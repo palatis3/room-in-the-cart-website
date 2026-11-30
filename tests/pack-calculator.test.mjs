@@ -56,8 +56,8 @@ for (const [locale, expected] of [
     assert.ok(html.includes(expected.heading));
     assert.ok(html.includes('12 tortillas'));
     assert.match(html, expected.summary);
-    assert.ok(html.includes('<td>' + expected.piece + '</td>'));
+    assert.ok(html.includes('<span data-value>' + expected.piece + '</span>'));
     assert.match(html, /<form[^>]*hidden>/);
-    assert.ok(html.includes('<table>'));
+    assert.ok(html.includes('<table role="table">'));
   });
 }

@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 
-from build import ORIGIN, PUBLISHER_ID, WEBSITE_ID, contact_path, footer, header, home_path, local, page_head
+from build import ORIGIN, PUBLISHER_ID, WEBSITE_ID, contact_path, footer, header, help_url, home_path, local, page_head
 from guide_catalog import GUIDES, RELATED
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,6 +112,10 @@ def render(key, lang):
     else:
         cover, beside_steps, after_steps = screenshot, example, ''
     jump = page.get('jump') or local(lang, "See the worked example", "Ver el ejemplo paso a paso")
+    receipt_help = ''
+    if key == 'receipt':
+        label = local(lang, "How to save a receipt draft and finish later", "Cómo guardar un borrador del recibo y terminar después")
+        receipt_help = f'<p><a href="{help_url(lang, "support", "receipt-draft")}">{label}</a></p>'
     return f'''{head}
 <body>{header(lang, path, alternate)}
 <main id="main" tabindex="-1" class="journal-main journal-{key}{'' if photo else ' field-guide'}"><article>
@@ -122,7 +126,7 @@ def render(key, lang):
 <p>{escape(page['intro'])}</p><a class="journal-jump" href="#{page.get('jump_id', 'example')}">{escape(jump)}</a></div>
 {cover}</div>
 <section class="journal-workflow" aria-labelledby="workflow-title"><div><h2 id="workflow-title">{escape(page['steps_title'])}</h2>
-<ol class="journal-steps">{steps}</ol></div>
+<ol class="journal-steps">{steps}</ol>{receipt_help}</div>
 {beside_steps}</section>
 {after_steps}
 {followup_section(page)}

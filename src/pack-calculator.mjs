@@ -31,11 +31,14 @@ export function packCalculator(locale) {
       <button type="submit">${content.compare}</button>
     </form>
     <p data-status role="status" aria-atomic="true">${output.summary}</p>
-    <table>
+    <table role="table">
       <caption>${content.caption}</caption>
-      <thead><tr><th scope="col">${content.pack}</th><th scope="col">${content.packs}</th><th scope="col">${content.cost}</th><th scope="col">${content.left}</th></tr></thead>
-      <tbody>${offers.map(id => `<tr data-offer="${id}"><th scope="row">${id}</th>${output[id].map(value => `<td>${value}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">${content.pack}</th><th role="columnheader" scope="col">${content.packs}</th><th role="columnheader" scope="col">${content.cost}</th><th role="columnheader" scope="col">${content.left}</th></tr></thead>
+      <tbody role="rowgroup">${offers.map(id => `<tr role="row" data-offer="${id}"><th role="rowheader" scope="row">${content.pack} ${id}</th>
+        ${[content.packs, content.cost, content.left].map((label, index) => `<td role="cell"><span class="pack-cell-label" aria-hidden="true">${label}</span><span data-value>${output[id][index]}</span></td>`).join('')}
+      </tr>`).join('')}</tbody>
     </table>
+    <p>${content.onPhone}</p>
     <script type="module" src="/assets/pack-calculator.mjs"></script>
   </section>`;
 }

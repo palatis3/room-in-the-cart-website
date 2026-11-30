@@ -74,3 +74,26 @@
 @container (max-width: 16em) {
   .pack-need { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 }
+
+.pack-cell-label { display: none; }
+@container (max-width: 29rem) {
+  .pack-calculator table,
+  .pack-calculator tbody { display: block; }
+  .pack-calculator thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .pack-calculator tbody tr {
+    display: block;
+    border-block-start: 1px solid var(--line);
+    padding-block: .6rem;
+  }
+  .pack-calculator tbody th { display: block; color: var(--plum); }
+  .pack-calculator tbody :is(th, td) { padding: .25rem 0; border: 0; }
+  .pack-calculator td { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; }
+  .pack-cell-label { display: inline; }
+  .pack-calculator [data-value] { font-weight: 600; min-width: 0; }
+}

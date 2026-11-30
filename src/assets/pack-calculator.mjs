@@ -4,7 +4,8 @@ export const copy = {
   'en-US': {
     heading: 'Compare your pack sizes',
     example: 'You need 12 tortillas. In this example, a pack of 8 costs $3.20 and a pack of 6 costs $2.70. All prices are in US dollars.',
-    instruction: 'Start with 12 tortillas or enter your own amounts. Use the same unit for the amount you need and both pack sizes.',
+    instruction: 'Start with 12 tortillas or enter your own amounts. Use USD for both prices and the same unit for all three quantities.',
+    onPhone: 'On iPhone, open Shop → Compare packs to compare and save prices in USD or MXN.',
     need: 'Amount you still need', unit: 'Unit', units: ['Pieces', 'Grams', 'Kilograms', 'Ounces by weight', 'Pounds', 'Milliliters', 'Liters'],
     size: 'Usable amount per pack', price: 'Price per pack (USD)', compare: 'Compare packs', pack: 'Pack',
     packs: 'Packs to buy', cost: 'Cost (USD)', left: 'Left over', caption: 'Whole packs for this item',
@@ -20,7 +21,8 @@ export const copy = {
   'es-MX': {
     heading: 'Compara dos tamaños de paquete',
     example: 'Necesitas 12 tortillas. En este ejemplo, el paquete de 8 cuesta 3.20 dólares y el de 6 cuesta 2.70 dólares. Los precios están en dólares estadounidenses.',
-    instruction: 'Empieza con 12 tortillas o ingresa tus propias cantidades. Usa la misma unidad para la cantidad que necesitas y el contenido de ambos paquetes.',
+    instruction: 'Empieza con 12 tortillas o ingresa tus propias cantidades. Ingresa los dos precios en USD y usa la misma unidad para las tres cantidades.',
+    onPhone: 'En el iPhone, abre Compras → Comparar paquetes para comparar y guardar precios en USD o MXN.',
     need: 'Cantidad que te falta', unit: 'Unidad', units: ['Piezas', 'Gramos', 'Kilogramos', 'Onzas de peso', 'Libras', 'Mililitros', 'Litros'],
     size: 'Cantidad aprovechable por paquete', price: 'Precio por paquete (USD)', compare: 'Comparar paquetes', pack: 'Paquete',
     packs: 'Paquetes a comprar', cost: 'Costo (USD)', left: 'Sobrante', caption: 'Paquetes completos para este producto',
@@ -124,7 +126,9 @@ export function enhanceCalculator(section) {
     }
     const output = formatComparison(result, locale, unit.value);
     for (const id of ['A', 'B']) {
-      section.querySelectorAll('[data-offer="' + id + '"] td').forEach((cell, index) => { cell.textContent = output[id][index]; });
+      section.querySelectorAll('[data-offer="' + id + '"] [data-value]').forEach((value, index) => {
+        value.textContent = output[id][index];
+      });
     }
     status.textContent = output.summary;
   }
@@ -133,7 +137,40 @@ export function enhanceCalculator(section) {
     event.preventDefault();
     render(true);
   });
-  render(false);
+  // Carry only the numeric draft for a deliberate same-tab language switch.
+  // Consume it once on the destination. Copied URLs contain just the task anchor.
+  const language = document.querySelector('header a.language');
+  const transferKey = 'pack-calculator-language';
+  const numericDraft = value => typeof value === 'string' && /^[0-9.]{0,24}$/.test(value) ? value : '';
+  language.addEventListener('click', event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const changed = unit.value !== 'piece' || Object.keys(fields).some(key => fields[key].value !== example[key]);
+    if (!changed && location.hash !== '#pack-calculator') return;
+    const destination = new URL(language.href);
+    destination.hash = 'pack-calculator';
+    language.href = destination.href;
+    const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, numericDraft(input.value)]));
+    try {
+      sessionStorage.setItem(transferKey, JSON.stringify({
+        destination: destination.pathname, values, unit: unit.value, pending: status.textContent === content.pending
+      }));
+    } catch { /* Navigation still works when tab storage is unavailable. */ }
+  });
+
+  let pending = false;
+  try {
+    const entry = sessionStorage.getItem(transferKey);
+    sessionStorage.removeItem(transferKey);
+    const draft = entry && JSON.parse(entry);
+    if (draft && draft.destination === location.pathname && location.hash === '#pack-calculator' &&
+        draft.values && units.includes(draft.unit)) {
+      for (const [key, input] of Object.entries(fields)) input.value = numericDraft(draft.values[key]);
+      unit.value = draft.unit;
+      pending = draft.pending === true;
+    }
+  } catch { /* Start with the worked example if the transfer cannot be read. */ }
+  if (pending) edit({ target: unit });
+  else render(false);
   section.querySelector('[data-example]').hidden = true;
   form.hidden = false;
 }

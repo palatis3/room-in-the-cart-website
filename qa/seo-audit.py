@@ -122,7 +122,9 @@ def run():
             assert site['@id'] == ORIGIN + '/#website' and site['url'] == ORIGIN + '/', path
             assert site['name'] == 'Room in the Cart', path
             assert site['publisher']['@id'] == ORIGIN + '/#publisher', path
-            assert {CONTACT[p.lang], *policy_links} <= set(p.main_links), path
+            language = p.lang.split('-')[0]
+            offline = f'https://help.roominthecart.com/support?lang={language}#offline-{language}'
+            assert {CONTACT[p.lang], offline, f'https://help.roominthecart.com/privacy{suffix}'} <= set(p.main_links), path
         else:
             match = next(node for node in graph if node['@type'] == 'WebPage')
             trail = next(node for node in graph if node['@type'] == 'BreadcrumbList')

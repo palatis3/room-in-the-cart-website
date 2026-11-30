@@ -1,4 +1,11 @@
 (() => {
+  const language = document.querySelector('header .language');
+  function updateLanguageLink() {
+    if (language) language.hash = document.getElementById(location.hash.slice(1)) ? location.hash : '';
+  }
+  updateLanguageLink();
+  window.addEventListener("hashchange", updateLanguageLink);
+
   const tabs = [...document.querySelectorAll(".tour-tab")];
   const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
   if (tabs.length && panels.every(Boolean)) {
@@ -15,6 +22,12 @@
       if (focus) tabs[index].focus();
     };
 
+    function choose(index, focus) {
+      select(index, focus);
+      history.replaceState(history.state, "", tabs[index].hash);
+      updateLanguageLink();
+    }
+
     tabs.forEach((tab, i) => {
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-controls", panels[i].id);
@@ -23,7 +36,7 @@
       tab.addEventListener("click", event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        select(i, false);
+        choose(i, false);
       });
       tab.addEventListener("keydown", event => {
         const next = {
@@ -34,7 +47,7 @@
         }[event.key];
         if (next !== undefined) {
           event.preventDefault();
-          select(next, true);
+          choose(next, true);
         }
       });
     });
@@ -43,6 +56,21 @@
     window.addEventListener("hashchange", () => {
       const index = indexForHash();
       if (index >= 0) select(index, false);
+    });
+  }
+
+  const faqItems = [...document.querySelectorAll('.faqs details')];
+  function openLinkedQuestion() {
+    const question = faqItems.find(item => '#' + item.id === location.hash);
+    if (question) question.open = true;
+  }
+  openLinkedQuestion();
+  window.addEventListener('hashchange', openLinkedQuestion);
+  for (const question of faqItems) {
+    question.querySelector('summary').addEventListener('click', () => {
+      const hash = question.open ? '#faq' : '#' + question.id;
+      history.replaceState(history.state, '', hash);
+      updateLanguageLink();
     });
   }
 
