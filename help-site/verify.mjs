@@ -65,6 +65,24 @@ try {
       await page.locator('nav a[hreflang="' + alternate + '"]').click();
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
+    const relevant = topic === 'support' ? ['offline', 'receipt-draft', 'recovery', 'share-list', 'household'] :
+      ['guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
+    for (const lang of ['en', 'es']) {
+      const other = lang === 'en' ? 'es' : 'en';
+      for (const key of relevant) {
+        await page.goto(source.href + '?lang=' + (lang === 'es' ? 'es-MX' : 'en-US') + '#' + key + '-' + lang);
+        assert.equal(await page.locator('article:visible').getAttribute('id'), lang);
+        const target = page.locator('#' + key + '-' + lang);
+        assert.ok(await target.isVisible());
+        const top = await target.evaluate(element => element.getBoundingClientRect().top);
+        assert.ok(top >= -1 && top < 200, key + ' heading position ' + top);
+        await page.locator('header [hreflang="' + other + '"]').click();
+        assert.equal(new URL(page.url()).hash, '#' + key + '-' + other);
+        assert.equal(await page.locator('article:visible').getAttribute('id'), other);
+        await page.goBack();
+        assert.equal(new URL(page.url()).hash, '#' + key + '-' + lang);
+      }
+    }
     if (!live) continue;
 
     const bytes = await readFile(source);

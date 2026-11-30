@@ -42,7 +42,10 @@ def home_path(lang):
 def contact_path(lang):
     return local(lang, "/contact/", "/es/contacto/")
 
-def help_url(lang, page):
+def help_url(lang, page, topic=None):
+    if topic:
+        language = local(lang, "en", "es")
+        return f'https://help.roominthecart.com/{page}?lang={language}#{topic}-{language}'
     return f'https://help.roominthecart.com/{page}{local(lang, "", "?lang=es#es")}'
 
 def publisher_schema():
@@ -150,11 +153,11 @@ GUIDE_INDEX = (
     ("recipes", "book", "Save recipes you cook often", "Guarda tus recetas de siempre"),
 )
 FAQ = (
-    (("When can I download Room in the Cart?","The iPhone app is planned for the United States and Mexico. The release date hasn’t been announced."),("¿Cuándo podré descargar Room in the Cart?","El lanzamiento para iPhone está previsto en México y Estados Unidos. Aún no se ha anunciado la fecha.")),
-    (("Can I use the app offline?","Yes. You can make a grocery list and compare pack sizes offline, without creating an account. Optional features such as looking up a barcode or importing a recipe link need an internet connection.", "support", "Read the offline instructions"),("¿Puedo usar la app sin conexión?","Sí. Puedes hacer tu lista y comparar paquetes sin conexión y sin crear una cuenta. Algunas funciones opcionales, como buscar un código de barras o importar una receta desde un enlace, requieren internet.", "support", "Ver cómo usar la app sin conexión")),
-    (("Which currency does the app use?","Grocery prices, budgets and estimates use US dollars (USD) in both languages, including in Mexico. Enter the prices you want to compare in USD."),("¿En qué moneda se muestran los precios?","Los precios, presupuestos y cálculos se expresan en dólares estadounidenses (USD), también en México. Anota en USD los precios que quieras comparar.")),
-    (("Can I use the app in Spanish?","Yes. Room in the Cart is available in English and Mexican Spanish. You can select the app’s language in Settings."),("¿Puedo usar la app en español?","Sí. Room in the Cart está en español de México y en inglés. Puedes elegir el idioma de la app en Configuración.")),
-    (("Where are my lists and receipts stored?", "The app saves your shopping records on your iPhone. The privacy policy explains how iPhone backups, optional lookups and support emails work.", "privacy", "Read the app privacy policy"), ("¿Dónde se guardan mis listas y recibos?", "La app guarda tus registros de compras en tu iPhone. La política de privacidad explica cómo funcionan los respaldos del iPhone, las consultas opcionales y los correos que envías a soporte.", "privacy", "Leer la política de privacidad de la app")),
+    ("release", ("When can I download Room in the Cart?","The iPhone app is planned for the United States and Mexico. The release date hasn’t been announced."),("¿Cuándo podré descargar Room in the Cart?","El lanzamiento para iPhone está previsto en México y Estados Unidos. Aún no se ha anunciado la fecha.")),
+    ("offline", ("Can I use the app offline?","Yes. You can make a grocery list and compare pack sizes offline, without creating an account. Optional features such as looking up a barcode or importing a recipe link need an internet connection.", "support", "Read the offline instructions", "offline"),("¿Puedo usar la app sin conexión?","Sí. Puedes hacer tu lista y comparar paquetes sin conexión y sin crear una cuenta. Algunas funciones opcionales, como buscar un código de barras o importar una receta desde un enlace, requieren internet.", "support", "Ver cómo usar la app sin conexión", "offline")),
+    ("currency", ("Which currency does the app use?","On iPhone you can track groceries in US dollars (USD) or Mexican pesos (MXN). Check the currency of your shopping trip before entering a price. For a separate pack comparison, choose one currency for both packs. This website’s pack calculator uses USD."),("¿En qué moneda se muestran los precios?","En el iPhone puedes registrar tus compras en dólares estadounidenses (USD) o pesos mexicanos (MXN). Revisa la moneda de tu compra antes de anotar un precio. Si comparas paquetes por separado, elige una sola moneda para ambos. La calculadora de paquetes de este sitio usa USD.")),
+    ("language", ("Can I use the app in Spanish?","Yes. Room in the Cart is available in English and Mexican Spanish. You can select the app’s language in Settings."),("¿Puedo usar la app en español?","Sí. Room in the Cart está en español de México y en inglés. Puedes elegir el idioma de la app en Configuración.")),
+    ("records", ("Where are my lists and receipts stored?", "The app saves your shopping records on your iPhone. The privacy policy explains how iPhone backups, optional lookups and support emails work.", "privacy", "Read the app privacy policy"), ("¿Dónde se guardan mis listas y recibos?", "La app guarda tus registros de compras en tu iPhone. La política de privacidad explica cómo funcionan los respaldos del iPhone, las consultas opcionales y los correos que envías a soporte.", "privacy", "Leer la política de privacidad de la app")),
 )
 
 def screen_image(lang, name, alt, eager=False, sizes="(max-width: 620px) 126px, (max-width: 940px) 142px, (max-width: 1450px) 13vw, 192px"):
@@ -202,13 +205,13 @@ def render_guides(lang):
 def render_faq(lang):
     t = lambda en, es: local(lang,en,es)
     items = []
-    for en,es in FAQ:
+    for key, en, es in FAQ:
         q, a, *destination = local(lang,en,es)
         link = ""
         if destination:
-            page, label = destination
-            link = f'<a class="text-link faq-resource" href="{help_url(lang,page)}">{label}</a>'
-        items.append(f'<details><summary><span>{q}</span>{icon("plus")}</summary><p>{a}</p>{link}</details>')
+            page, label, *topic = destination
+            link = f'<a class="text-link faq-resource" href="{help_url(lang,page,*topic)}">{label}</a>'
+        items.append(f'<details id="faq-{key}"><summary><span>{q}</span>{icon("plus")}</summary><p>{a}</p>{link}</details>')
     return f'''<section class="faq-section wrap" id="faq" aria-labelledby="faq-heading"><div class="faq-title"><p class="eyebrow">{t("Before launch","Antes del lanzamiento")}</p><h2 id="faq-heading">{t("A few <em>questions.</em>","Algunas <em>preguntas.</em>")}</h2><a class="text-link" href="{contact_path(lang)}">{t("Contact the team","Escríbenos")}</a></div><div class="faqs">{''.join(items)}</div></section>'''
 
 def home_page(lang):
@@ -235,7 +238,7 @@ def home_page(lang):
 <div class="wrap hero-inner"><div class="hero-copy"><p class="hero-kicker">{icon("phone")}{t("Coming to iPhone","Próximamente en iPhone")}</p>
 <h1 id="hero-heading">{t("From grocery list <em>to taco night.</em>","De la lista del súper <em>a la noche de tacos.</em>")}</h1>
 <p class="hero-desc">{t("Plan dinner with what’s in your pantry, compare prices in the aisle, and bring home the groceries you need.","Planea la cena con lo que tienes en la despensa, compara precios en el súper y lleva a casa lo que necesitas.")}</p>
-<div class="hero-actions"><a class="button" href="#tour">{icon("book")}{t("Explore the app","Explora la app")}</a><a class="hero-link" href="#guides">{t("Read the guides","Lee las guías")}</a></div>
+<div class="hero-actions"><a class="button" href="#tour">{icon("book")}{t("Explore the app","Explora la app")}</a><a class="hero-link" href="{GUIDE_PAGES['budget'][lang]['path']}#pack-calculator">{t("Compare two packs","Compara dos paquetes")}</a></div>
 </div><div class="hero-product"><div class="device hero-device" style="--preview:url(data:image/webp;base64,{HERO_PREVIEWS[lang]})">{image}</div></div></div>
 </section>'''
     return head + '<body>' + header(lang,path,alternate) + '<main id="main" tabindex="-1">' + hero + render_tour(lang) + render_guides(lang) + render_faq(lang) + '</main>' + footer(lang) + '</body></html>'

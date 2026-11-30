@@ -16,7 +16,7 @@ GUIDES = {
                 ('Count the whole packs you would buy', 'One small bag leaves you 200 g short, so you would buy two. Together they cost $6.50 and leave 200 g after breakfast. One large bag costs $5.45 and leaves 150 g. That’s $1.05 less at checkout and 50 g less to store.'),
                 ('Check the rest of the basket', 'The comparison covers the oats. To check the whole trip, add the other groceries, fees and discounts you know in checkout review. With a $30 budget and $24 already accounted for, the large bag brings the total to $29.45. If a fee is still unknown, the last $0.55 is provisional.')],
             'screen': '02-pack-comparison', 'screen_alt': 'Saved rolled oats comparison showing two small bags at $6.50 and one large bag at $5.45.',
-            'screen_caption': 'The saved comparison shows the extra oats as well as the price of each choice. Reopen it from Records.',
+            'screen_caption': 'The saved comparison shows the extra oats as well as the price of each choice. In iPhone build 12, reopen it from Records. If your app shows History, open that tab.',
             'followup_title': 'When does a lower unit price cost more at checkout?',
             'followup': [
                 ('If you need 12 tortillas', 'In the calculator’s starting example, the $3.20 pack of eight costs **40¢ per tortilla**. The $2.70 pack of six costs **45¢ per tortilla**. You need two packs either way. The eight-packs cost $6.40 and leave four extra tortillas. The six-packs cost $5.40 and give you exactly 12.'),
@@ -141,7 +141,7 @@ GUIDES = {
                 ('Confirma cuánto recibiste y cuánto te queda', 'Abre un renglón y revisa la cantidad recibida, la cantidad utilizable, la unidad y el lugar donde vas a guardar el alimento. Si llegaron cuatro aguacates y ya se comieron uno, recibiste cuatro y te quedan tres. Anota el importe pagado solo si puedes confirmar el total de ese producto.'),
                 ('Revisa los cambios y guárdalos', 'Revisa los alimentos seleccionados y confirma los cambios. Abre **Despensa** para ver dónde quedó guardado cada alimento. Puedes volver a **Historial de recibos** para consultar el texto original del ticket.')],
             'screen': '05-receipt-review', 'screen_alt': 'Al revisar las lentejas se muestran dos unidades recibidas, dos utilizables y la alacena como destino.',
-            'screen_caption': 'Se recibieron dos unidades de lentejas y se guardan las dos en la alacena. El importe pagado es opcional y se anota en USD.',
+            'screen_caption': 'Se recibieron dos unidades de lentejas y se guardan las dos en la alacena. En esta captura, el importe opcional está en USD.',
             'example_title': 'Tres renglones del mismo ticket',
             'example_intro': 'Imagina que el ticket trae estos tres conceptos. Al vaciar las bolsas decides qué registrar en tu despensa.',
             'headings': ['Renglón del ticket', 'Al desempacar', 'Registro'],

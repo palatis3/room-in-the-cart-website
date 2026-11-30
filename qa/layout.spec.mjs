@@ -133,3 +133,71 @@ test.describe('touch navigation', () => {
     });
   }
 });
+
+test('a selected tour panel can be shared and switched to the other language', async ({ page }) => {
+  await page.goto('/#tour');
+  await page.getByRole('tab').first().focus();
+  await page.keyboard.press('End');
+  await expect(page).toHaveURL(/#scene-receipt$/);
+  await page.locator('header .language').click();
+  await expect(page).toHaveURL(/\/es\/#scene-receipt$/);
+  await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'scene-receipt');
+  await page.reload();
+  await expect(page.locator('#tab-receipt')).toHaveAttribute('aria-selected', 'true');
+});
+
+test('the pack comparison transfers within the tab and the copied URL starts with the example', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.locator('.hero-actions a[href*="pack-calculator"]').click();
+  await page.locator('#pack-need').fill('16');
+  await page.locator('#pack-priceA').fill('3.14');
+  await page.locator('#pack-unit').selectOption('g');
+  await page.getByRole('button', { name: 'Compare packs' }).click();
+  await page.locator('header .language').click();
+  await expect(page).toHaveURL(/\/es\/guias\/presupuesto-del-super\/#pack-calculator$/);
+  await expect(page.locator('#pack-unit')).toHaveValue('g');
+  await expect(page.locator('#pack-priceA')).toHaveValue('3.14');
+  await expect(page.getByRole('status')).toContainText(/USD\s1\.82/);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const table = page.getByRole('table', { name: 'Paquetes completos para este producto' });
+  await expect(table.locator('tbody .pack-cell-label').first()).toBeVisible();
+  expect(await table.getByRole('rowheader').allTextContents()).toEqual(['Paquete A', 'Paquete B']);
+  expect(await table.getByRole('columnheader').allTextContents()).toEqual(['Paquete', 'Paquetes a comprar', 'Costo (USD)', 'Sobrante']);
+  expect(await layoutIssues(page)).toEqual([]);
+  const fresh = await context.newPage();
+  await fresh.goto(page.url());
+  await expect(fresh.locator('#pack-priceA')).toHaveValue('3.20');
+  await fresh.close();
+
+  await page.locator('#pack-sizeB').fill('');
+  await page.locator('header .language').click();
+  await expect(page.locator('#pack-sizeB')).toHaveValue('');
+  await expect(page.getByRole('status')).toContainText('Compare again');
+  await page.getByRole('button', { name: 'Compare packs' }).click();
+  await expect(page.locator('#pack-sizeB')).toBeFocused();
+});
+
+for (const [index, lang] of ['en', 'es'].entries()) {
+  test('marketing links reach the selected help heading and return in ' + lang, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('https://help.roominthecart.com/support*', route =>
+      route.fulfill({ path: 'help-site/public/support/index.html', contentType: 'text/html' }));
+    for (const [origin, task] of [[pairs[0][index], 'offline'], [pairs[3][index], 'receipt-draft']]) {
+      await page.goto(origin);
+      if (task === 'offline') await page.locator('#faq-offline summary').click();
+      const source = page.url();
+      await page.locator(`a[href$="#${task}-${lang}"]`).click();
+      const heading = page.locator('#' + task + '-' + lang);
+      await expect(heading).toBeInViewport();
+      expect(await heading.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(100);
+      await page.goBack();
+      await expect(page).toHaveURL(source);
+      if (task === 'offline') {
+        await expect(page.locator('#faq-offline')).toHaveAttribute('open', '');
+        await page.locator('header .language').click();
+        await expect(page.locator('#faq-offline')).toHaveAttribute('open', '');
+      }
+    }
+  });
+}
