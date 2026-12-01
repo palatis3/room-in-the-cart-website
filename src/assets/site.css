@@ -105,7 +105,7 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .screen-dialog{position:fixed;inset:0;width:min(94vw,520px);max-width:94vw;max-height:92vh;max-height:92dvh;padding:0;border:none;border-radius:.65rem;background:var(--paper);color:var(--plum);overflow:auto;box-shadow:0 1rem 4rem #0005}
 .screen-dialog::backdrop{background:#211620cb}
 .dialog-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--paper);border-bottom:1px solid var(--line);padding:.55rem .9rem}
-.dialog-top button{display:grid;place-items:center;min-width:2.75rem;min-height:2.75rem;border:1px solid var(--line);border-radius:50%;background:var(--paper)}
+.dialog-top button{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:0 .7rem;min-width:2.75rem;min-height:2.75rem;border:1px solid var(--line);border-radius:.45rem;background:var(--paper)}
 .dialog-image img{width:100%;height:auto}
 html:has(.screen-dialog[open]){overflow:hidden}
 .guides-section{padding-block:clamp(3.3rem,6vw,5.85rem) clamp(3.5rem,6.2vw,6.5rem);background:#eee9dd;border-block:1px solid var(--line)}

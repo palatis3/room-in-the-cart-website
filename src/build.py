@@ -165,6 +165,10 @@ def screen_image(lang, name, alt, eager=False, sizes="(max-width: 620px) 126px, 
     load = 'loading="eager" decoding="sync" fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return f'<img src="{path}-400.webp" srcset="{path}-400.webp 400w, {path}-760.webp 760w" sizes="{sizes}" width="400" height="869" {load} alt="{escape(alt)}">'
 
+def screen_dialog(lang):
+    t = lambda en, es: local(lang,en,es)
+    return f'''<dialog class="screen-dialog" aria-labelledby="screen-dialog-title"><div class="dialog-top"><strong id="screen-dialog-title"></strong><form method="dialog"><button aria-label="{t("Close screenshot","Cerrar captura")}">{icon("close")}<span>{t("Close","Cerrar")}</span></button></form></div><div class="dialog-image"><img alt=""></div></dialog>'''
+
 def render_tour(lang):
     is_es = lang == "es-MX"
     t = lambda en, es: local(lang,en,es)
@@ -183,7 +187,7 @@ def render_tour(lang):
 <div class="section-intro"><div><p class="eyebrow">{t("Inside the app","Dentro de la app")}</p><h2 id="tour-heading">{t("A grocery run, <em>start to finish.</em>","Una vuelta al súper, <em>de principio a fin.</em>")}</h2></div></div>
 <nav class="tour-tabs" aria-label="{t("App tour chapters","Secciones del recorrido")}">{''.join(tabs)}</nav>
 <div class="tour-panels">{''.join(panels)}</div></section>
-<dialog class="screen-dialog" aria-labelledby="screen-dialog-title"><div class="dialog-top"><strong id="screen-dialog-title"></strong><form method="dialog"><button aria-label="{t("Close screenshot","Cerrar captura")}">{icon("close")}</button></form></div><div class="dialog-image"><img alt=""></div></dialog>'''
+{screen_dialog(lang)}'''
 
 def render_guides(lang):
     t = lambda en, es: local(lang,en,es)
