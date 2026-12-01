@@ -27,7 +27,11 @@ test('a free pack and zero remaining need are valid', () => {
 
 test('large integer cents are never converted to floating point for display', () => {
   const result = comparePacks({ ...example, need: '1', sizeA: '1', priceA: '9007199254740993.01' });
-  assert.equal(formatComparison(result, 'en-US', 'g').A[1], '$9,007,199,254,740,993.01');
+  for (const code of ['USD', 'MXN']) {
+    for (const locale of ['en-US', 'es-MX']) {
+      assert.equal(formatComparison(result, locale, 'g', code).A[1].replace(/\s+/g, ' '), code + ' 9,007,199,254,740,993.01');
+    }
+  }
 });
 
 test('individual field errors replace the entire comparison', () => {
@@ -41,7 +45,7 @@ test('individual field errors replace the entire comparison', () => {
 });
 
 for (const [locale, expected] of [
-  ['en-US', { summary: /Pack B costs \$1\.00 less/, tie: /Both options cost \$0\.30/, piece: '4 pieces', heading: 'Compare your pack sizes' }],
+  ['en-US', { summary: /Pack B costs USD\s1\.00 less/, tie: /Both options cost USD\s0\.30/, piece: '4 pieces', heading: 'Compare your pack sizes' }],
   ['es-MX', { summary: /El paquete B cuesta USD\s1\.00 menos/, tie: /Ambas opciones cuestan USD\s0\.30/, piece: '4 piezas', heading: 'Compara dos tamaños de paquete' }]
 ]) {
   test(locale + ' shows localized winners, ties, exact leftovers and a static worked example', () => {

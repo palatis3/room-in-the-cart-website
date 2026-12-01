@@ -185,11 +185,17 @@ for (const [index, lang] of ['en', 'es'].entries()) {
       route.fulfill({ path: 'help-site/public/support/index.html', contentType: 'text/html' }));
     for (const [origin, task] of [[pairs[0][index], 'offline'], [pairs[3][index], 'receipt-draft']]) {
       await page.goto(origin);
-      if (task === 'offline') await page.locator('#faq-offline summary').click();
+      if (task === 'offline') {
+        await page.locator('#faq-offline summary').click();
+        await expect(page).toHaveURL(/#faq-offline$/);
+      }
       const source = page.url();
       await page.locator(`a[href$="#${task}-${lang}"]`).click();
       const heading = page.locator('#' + task + '-' + lang);
       await expect(heading).toBeInViewport();
+      if (task === 'receipt-draft') {
+        await expect(heading.locator('..')).toContainText(lang === 'en' ? 'History → Receipts and drafts' : 'Historial → Recibos y borradores');
+      }
       expect(await heading.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(100);
       await page.goBack();
       await expect(page).toHaveURL(source);
@@ -225,3 +231,71 @@ for (const [index, language] of ['en', 'es'].entries()) {
     expect(new URL(page.url()).pathname).toBe(pairs[3][index]);
   });
 }
+
+for (const [index, language] of ['en', 'es'].entries()) {
+  test(`currency changes clear both prices and preserve quantities in ${language}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(pairs[1][index] + '#pack-calculator');
+    const calc = page.locator('#pack-calculator');
+    const currency = calc.locator('#pack-currency');
+    const result = calc.getByRole('status');
+    await expect(currency).toHaveValue('USD');
+    await calc.locator('#pack-need').fill('16');
+    await calc.locator('#pack-unit').selectOption('g');
+    await currency.selectOption('MXN');
+    await expect(calc.locator('#pack-priceA')).toHaveValue('');
+    await expect(calc.locator('#pack-priceB')).toHaveValue('');
+    await expect(calc.locator('table')).toBeHidden();
+    await expect(result).toContainText('MXN');
+    await expect(calc.locator('label[for="pack-priceA"]')).toContainText('MXN');
+    await page.locator('header .language').click();
+    await expect(currency).toHaveValue('MXN');
+    await expect(result).toContainText('MXN');
+    await expect(calc.locator('table')).toBeHidden();
+    await expect(calc.locator('#pack-need')).toHaveValue('16');
+    await expect(calc.locator('#pack-unit')).toHaveValue('g');
+    await calc.locator('#pack-priceA').fill('19.75');
+    await calc.getByRole('button').click();
+    await expect(calc.locator('#pack-priceB')).toBeFocused();
+    await calc.locator('#pack-priceB').fill('14.00');
+    await calc.getByRole('button').click();
+    await expect(result).toContainText(/MXN\s2\.50/);
+    await expect(calc.locator('tr[data-offer="A"]')).toContainText(/MXN\s39\.50/);
+    await expect(calc.locator('tr[data-offer="B"]')).toContainText(/MXN\s42\.00/);
+    await page.locator('header .language').click();
+    await expect(result).toContainText(/MXN\s2\.50/);
+    await expect(calc.locator('#pack-priceA')).toHaveValue('19.75');
+    await expect(calc.getByRole('columnheader', {name: /MXN/})).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    expect(await layoutIssues(page)).toEqual([]);
+    await currency.selectOption('USD');
+    await expect(calc.locator('#pack-priceA')).toHaveValue('');
+    await expect(calc.locator('#pack-priceB')).toHaveValue('');
+    await expect(calc.locator('table')).toBeHidden();
+    await expect(result).toContainText('USD');
+  });
+}
+
+test('drafts from the USD-only calculator stay in USD and unknown currencies are discarded', async ({ page }) => {
+  const path = pairs[1][1];
+  await page.goto(path);
+  const openTransfer = async currency => {
+    await page.evaluate(({ path, currency }) => {
+      sessionStorage.setItem('pack-calculator-language', JSON.stringify({
+        destination: path, currency, unit: 'g', pending: false,
+        values: { need: '2', sizeA: '1', priceA: '12.30', sizeB: '2', priceB: '19.90' }
+      }));
+    }, { path, currency });
+    await page.goto('/');
+    await page.goto(path + '#pack-calculator');
+  };
+  await openTransfer(undefined);
+  const calc = page.locator('#pack-calculator');
+  await expect(calc.locator('#pack-currency')).toHaveValue('USD');
+  await expect(calc.locator('#pack-priceA')).toHaveValue('12.30');
+  await expect(calc.getByRole('status')).toContainText(/USD\s4\.70/);
+  await openTransfer('unrecognized');
+  await expect(calc.locator('#pack-currency')).toHaveValue('USD');
+  await expect(calc.locator('#pack-priceA')).toHaveValue('3.20');
+  await expect(calc.locator('#pack-need')).toHaveValue('12');
+});

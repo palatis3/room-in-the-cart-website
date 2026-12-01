@@ -23,6 +23,7 @@
 .pack-field { display: grid; align-content: start; gap: .3rem; }
 .pack-field + .pack-field { margin-top: .7rem; }
 .pack-need .pack-field { margin-top: 0; }
+.pack-calculator form > .pack-field { margin-bottom: 1rem; }
 .pack-field label { font-size: .95rem; font-weight: 600; }
 .pack-field :is(input, select) {
   box-sizing: border-box;

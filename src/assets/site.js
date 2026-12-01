@@ -66,6 +66,8 @@
   }
   openLinkedQuestion();
   window.addEventListener('hashchange', openLinkedQuestion);
+  // History traversal can restore an older <details> state after the document loads.
+  window.addEventListener('pageshow', () => requestAnimationFrame(openLinkedQuestion));
   for (const question of faqItems) {
     question.querySelector('summary').addEventListener('click', () => {
       const hash = question.open ? '#faq' : '#' + question.id;
