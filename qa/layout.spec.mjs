@@ -201,3 +201,27 @@ for (const [index, lang] of ['en', 'es'].entries()) {
     }
   });
 }
+
+for (const [index, language] of ['en', 'es'].entries()) {
+  test(`receipt example opens in place and restores its guide reader in ${language}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(pairs[3][index]);
+    const opener = page.locator('.journal-screen a');
+    const fallback = await opener.getAttribute('href');
+    expect(fallback).toMatch(/-760\.webp$/);
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    const viewer = page.getByRole('dialog', {name: /Example app screen|Ejemplo de la app/});
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator('img')).toHaveAttribute('src', new URL(fallback, page.url()).href);
+    const close = viewer.getByRole('button', {name: /Close screenshot|Cerrar captura/});
+    await expect(close).toBeFocused();
+    await expect(close).toHaveText(language === 'en' ? 'Close' : 'Cerrar');
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await page.keyboard.press('Enter');
+    await close.click();
+    await expect(opener).toBeFocused();
+    expect(new URL(page.url()).pathname).toBe(pairs[3][index]);
+  });
+}

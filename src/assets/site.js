@@ -78,12 +78,19 @@
   if (dialog && typeof dialog.showModal === "function") {
     const title = dialog.querySelector("#screen-dialog-title");
     const image = dialog.querySelector("img");
-    document.querySelectorAll(".screen-link").forEach(link => {
+    let opener;
+    dialog.addEventListener("close", () => {
+      opener?.focus({ preventScroll: true });
+    });
+    document.querySelectorAll("a[data-screen-title]").forEach(link => {
       link.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const thumbnail = link.querySelector("img") || link.closest("figure")?.querySelector("img");
+        if (!thumbnail) return;
         event.preventDefault();
+        opener = link;
         image.src = link.href;
-        image.alt = link.querySelector("img").alt;
+        image.alt = thumbnail.alt;
         title.textContent = link.dataset.screenTitle;
         dialog.showModal();
         dialog.scrollTop = 0;

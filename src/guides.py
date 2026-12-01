@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 
-from build import ORIGIN, PUBLISHER_ID, WEBSITE_ID, contact_path, footer, header, help_url, home_path, local, page_head
+from build import ORIGIN, PUBLISHER_ID, WEBSITE_ID, contact_path, footer, header, help_url, home_path, local, page_head, screen_dialog
 from guide_catalog import GUIDES, RELATED
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,12 +72,14 @@ def related_cards(key, lang):
 <div class="journal-related-grid">{''.join(cards)}</div></section>'''
 
 
-def screen_figure(page, lang, hero):
+def screen_figure(page, lang, hero, viewer=False):
     screen = f"/assets/screens/{lang}/{page['screen']}"
     priority = 'fetchpriority="high"' if hero else 'loading="lazy"'
     link = local(lang, "View full-size app screen", "Ver la pantalla de la app en grande")
+    title = local(lang, "Example app screen · Receipt review", "Ejemplo de la app · Revisión del recibo")
+    viewer_attributes = f' data-screen-title="{title}" aria-haspopup="dialog"' if viewer else ''
     return f'''<figure class="journal-screen"><div class="journal-device"><img src="{screen}-400.webp" srcset="{screen}-400.webp 400w, {screen}-760.webp 760w" sizes="(max-width:740px) 210px, 250px" width="400" height="869" {priority} decoding="async" alt="{escape(page['screen_alt'], quote=True)}"></div>
-<figcaption>{escape(page['screen_caption'])} <a href="{screen}-760.webp">{link}</a></figcaption></figure>'''
+<figcaption>{escape(page['screen_caption'])} <a href="{screen}-760.webp"{viewer_attributes}>{link}</a></figcaption></figure>'''
 
 
 def followup_section(page):
@@ -104,7 +106,7 @@ def render(key, lang):
     crumb_label = local(lang, 'Breadcrumb', 'Ruta de navegación')
     steps = ''.join(f'<li><h3>{escape(title)}</h3><p>{emphasis(content)}</p></li>' for title, content in page['steps'])
     photo = 'photo_alt' in page
-    screenshot = screen_figure(page, lang, hero=not photo)
+    screenshot = screen_figure(page, lang, hero=not photo, viewer=key == "receipt")
     example = guide_case(key, page, lang)
     if photo:
         cover = f'''<picture class="journal-cover-picture"><source media="(max-width:620px)" srcset="/assets/guide-{key}-480.webp 480w, /assets/guide-{key}-720.webp 720w" sizes="90vw"><img class="journal-cover" src="/assets/guide-{key}.webp" srcset="/assets/guide-{key}-480.webp 480w, /assets/guide-{key}.webp 960w" sizes="(max-width: 740px) 95vw, 50vw" width="960" height="600" fetchpriority="high" alt="{escape(page['photo_alt'], quote=True)}"></picture>'''
@@ -131,7 +133,7 @@ def render(key, lang):
 {after_steps}
 {followup_section(page)}
 {related_cards(key, lang)}
-</div></article></main>{footer(lang)}</body></html>'''
+</div></article></main>{screen_dialog(lang) if key == "receipt" else ""}{footer(lang)}</body></html>'''
 
 
 def build_guides():
