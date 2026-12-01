@@ -17,7 +17,7 @@ Open [the local preview](http://localhost:8050/). The generated site is in `dist
 
 - Edit homepage and contact copy, the public email address, navigation, language links, shared metadata and the 404 page in `src/build.py`.
 - Edit the guide registry and related reading in `src/guide_catalog.py`. The original kitchen guides are in `src/guide_copy.py`, and the shopping, inventory and recipe walkthroughs have their own data modules next to it. The renderer, sitemap and robots.txt are in `src/guides.py`.
-- Edit the calculator’s static example in `src/pack-calculator.mjs` and its exact arithmetic and browser interaction in `src/assets/pack-calculator.mjs`. The calculator compares whole packs using USD prices. Entries stay on the shopper’s device.
+- Edit the calculator’s static example in `src/pack-calculator.mjs` and its exact arithmetic and browser interaction in `src/assets/pack-calculator.mjs`. The calculator compares whole packs in USD or MXN. Changing currency clears the entered prices and preserves pack quantities. Entries stay on the shopper’s device.
 - Edit styles and scripts in `src/assets/`. Keep deployable media in `src/media/`. Instrument Serif’s license is in `src/media/fonts/OFL.txt`.
 
 ## Verify
