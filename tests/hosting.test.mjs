@@ -48,7 +48,7 @@ for (const [path, status] of [['/es/', 200], ['/assets/site.css', 200], ['/missi
 const aliases = ['http://roominthecart.com', 'https://www.roominthecart.com', 'https://room-in-the-cart-public.pages.dev'];
 const guidePairs = JSON.parse(await readFile(new URL('./guide-routes.json', import.meta.url)));
 
-for (const { old, path } of guidePairs.flatMap(Object.values)) {
+for (const { old, path } of guidePairs.flatMap(Object.values).filter(route => route.old)) {
   test(`legacy guide ${old} redirects directly to ${path}`, async () => {
     for (const host of [origin, ...aliases]) {
       for (const variant of [old, old.slice(0, -1), old + 'index.html']) {
@@ -86,12 +86,14 @@ for (const host of aliases) {
 }
 
 test('canonical page variants converge in one hop', async () => {
-  for (const path of ['/contact/', '/es/', ...guidePairs.flatMap(Object.values).map(route => route.path)]) {
+  for (const path of ['/contact/', '/es/', '/es/contacto/', ...guidePairs.flatMap(Object.values).map(route => route.path)]) {
     for (const host of [origin, ...aliases]) {
-      const response = await worker.fetch(new Request(host + path.slice(0, -1) + '?source=share', { method: 'HEAD' }), {});
-      assert.equal(response.status, 308, host + path);
-      assert.equal(response.headers.get('Location'), origin + path + '?source=share');
-      assert.equal(response.headers.get('X-Robots-Tag'), robots);
+      for (const variant of [path.slice(0, -1), path + 'index.html']) {
+        const response = await worker.fetch(new Request(host + variant + '?source=share', { method: 'HEAD' }), {});
+        assert.equal(response.status, 308, host + variant);
+        assert.equal(response.headers.get('Location'), origin + path + '?source=share');
+        assert.equal(response.headers.get('X-Robots-Tag'), robots);
+      }
     }
   }
 });

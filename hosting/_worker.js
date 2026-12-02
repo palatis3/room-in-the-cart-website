@@ -15,7 +15,11 @@ const legacyGuides = new Map([
   ["/guides/receipt-to-pantry", "/receipt-to-pantry/"],
   ["/es/guias/del-ticket-a-la-despensa", "/es/del-ticket-a-la-despensa/"],
 ]);
-const pagePaths = new Set(["/", "/es/", "/contact/", "/es/contacto/", ...legacyGuides.values()]);
+const pagePaths = new Set([
+  "/", "/es/", "/contact/", "/es/contacto/",
+  "/tools/grocery-cost-estimator/", "/es/herramientas/calcular-gasto-del-super/",
+  ...legacyGuides.values(),
+]);
 const helpPaths = new Map([
   ["/privacy", "/privacy"],
   ["/support", "/support"],

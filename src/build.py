@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 
 import field_guides
 import home
+import trip_estimator
 from routes import LOCALES, ROUTES, label, local, route
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,27 +31,30 @@ def brand(locale):
 def header(key, locale, alternate):
     t = lambda en, es: local(locale, en, es)
     home_url = route("home", locale)
-    calc_url = route("calculator", locale)
     destination = route(key, alternate) if key else route("home", alternate)
-    nav = f'<a href="{home_url}#tour">{t("Inside the app", "La app")}</a><a href="{home_url}#guides">{t("Field guides", "Guías")}</a>'
+    nav = f'<a href="{home_url}#tour">{t("How it works", "Cómo funciona")}</a><a href="{home_url}#guides">{t("Features", "Funciones")}</a>'
+    tools = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("calculator", "estimate"))
+    tools_label = t("Free tools", "Herramientas gratis")
     switch = t("Español", "English")
     mobile_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ROUTES if k != "home")
     menu = t("Menu", "Menú")
     return f'''<a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <header class="site-header"><div class="wrap header-row">{brand(locale)}
-<nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{nav}</nav>
-<div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}"><span aria-hidden="true">◎</span> {switch}</a>
-<a class="header-calc" href="{calc_url}">{t("Free calculator","Calculadora gratis")} <span aria-hidden="true">↗</span></a>
-<details class="site-menu"><summary aria-label="{menu}"><span class="hamburger" aria-hidden="true"></span></summary>
+<nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{nav}
+<details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{tools}</div></details></nav>
+<div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
+<details class="site-menu"><summary>{menu}</summary>
 <nav aria-label="{menu}">{nav}{mobile_links}</nav></details></div></div></header>'''
 
 
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
-    page_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("calculator","list","pantry","meals","recipes","receipt"))
+    page_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("list","pantry","meals","recipes","receipt"))
+    tool_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("calculator","estimate"))
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
-<nav aria-label="{t("Tools and guides", "Herramientas y guías")}"><strong>{t("Tools & guides","Herramientas y guías")}</strong>{page_links}</nav>
+<nav aria-label="{t("Features", "Funciones")}"><strong>{t("Features","Funciones")}</strong>{page_links}</nav>
+<nav aria-label="{t("Free tools", "Herramientas gratis")}"><strong>{t("Free tools","Herramientas gratis")}</strong>{tool_links}</nav>
 <nav aria-label="{t("Support and privacy","Soporte y privacidad")}"><strong>{t("Room in the Cart","Room in the Cart")}</strong>
 <a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a><a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>
 <a href="{help_url("privacy",locale)}">{t("Privacy policy","Política de privacidad")}</a></nav></div>
@@ -63,7 +67,9 @@ def metadata(key, locale):
     t = lambda en, es: local(locale, en, es)
     if key == "home":
         return (t("Grocery list and meal planner for iPhone", "Lista de compras y plan de comidas para iPhone"),
-                t("Compare two grocery packs. See how the iPhone app helps you make a list, plan dinner and set aside lunch for tomorrow.", "Compara dos paquetes del súper. Descubre cómo hacer la lista en tu iPhone, planear la cena y apartar comida para mañana."))
+                t("Plan dinner from the food in your kitchen, set lunch aside and make a grocery list for what you still need. Try a taco night in Room in the Cart.", "Planea la cena con lo que tienes en la despensa. Aparta comida para mañana y agrega a tu lista de compras lo que te falta. Prueba el ejemplo de los tacos."))
+    if key == "estimate":
+        return trip_estimator.metadata(locale)
     if key == "calculator":
         return (t("Grocery unit price and pack calculator", "Calculadora de precio por kilo, litro o pieza"),
                 t("Compare price per ounce, pound, kilo or item, then see the whole packs you need, the amount you’ll pay and what will be left.", "Compara el precio por kilo, litro o pieza. Calcula los paquetes que necesitas, cuánto pagarás y cuánto te sobrará."))
@@ -80,7 +86,7 @@ def document(key, locale, body):
         title, description = metadata(key, locale)
         url = ORIGIN + route(key,locale)
         title = title if BRAND.lower() in title.lower() else title + " · " + BRAND
-        entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage"}.get(key,"Article")
+        entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage","estimate":"WebPage"}.get(key,"Article")
         graph = [{"@type":"Organization","@id":ORIGIN+"/#publisher","name":OPERATOR,"email":EMAIL},
                  {"@type":"WebSite","@id":ORIGIN+"/#website","name":BRAND,"url":ORIGIN+"/","publisher":{"@id":ORIGIN+"/#publisher"}},
                  {"@type":entity_type,"@id":url+"#page","url":url,"name":title,"description":description,"inLanguage":locale,"isPartOf":{"@id":ORIGIN+"/#website"},"publisher":{"@id":ORIGIN+"/#publisher"}}]
@@ -96,14 +102,14 @@ def document(key, locale, body):
 <meta property="og:url" content="{url}"><meta property="og:type" content="{"article" if entity_type=="Article" else "website"}"><meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}"><meta property="og:locale" content="{locale.replace("-","_")}">
 <meta property="og:locale:alternate" content="{other.replace("-","_")}"><meta property="og:image" content="{social}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{t("Room in the Cart egg carton comparison","Comparación de paquetes de huevo de Room in the Cart")}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(description)}"><meta name="twitter:image" content="{social}">
+<meta property="og:image:alt" content="{t("Room in the Cart on iPhone, showing the pantry for taco night","Room in the Cart en iPhone, con la despensa para preparar tacos")}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(description)}"><meta name="twitter:image" content="{social}">
 <script type="application/ld+json">{schema}</script>'''
     else:
         title, description, discover = "Page not found · Room in the Cart", "Find the Room in the Cart website in English or Spanish.", ""
-    extra = {"home":"home", "calculator":"pack-calculator", "contact":None, None:None}.get(key,"field-guides")
+    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FBF7F0"><meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#43263D"><meta name="robots" content="noindex,follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
@@ -124,10 +130,10 @@ def calculator(locale):
     t = lambda en, es: local(locale, en, es)
     tool = subprocess.run(["node",str(SRC/"pack-calculator.mjs"),locale], cwd=ROOT,check=True,capture_output=True,text=True).stdout
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<div class="tool-intro"><h1>{t("Grocery pack calculator", "Calculadora de paquetes del súper")}</h1>
-<p>{t("Compare unit prices and see what it costs to buy enough. Try the egg example or enter the prices from your shelf.", "Compara el precio por unidad y calcula cuánto pagarás por la cantidad que necesitas. Prueba el ejemplo del huevo o escribe los precios de tu tienda.")}</p></div>
+<div class="tool-intro"><h1>{t("Unit price calculator for groceries", "Calculadora de precio por kilo, litro o pieza")}</h1>
+<p>{t("Compare two shelf prices and find the cost of buying enough.", "Compara dos paquetes y descubre cuánto pagarías por la cantidad que necesitas.")}</p></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
-<a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a> <a class="text-link" href="{route("meals",locale)}">{t("Plan dinner from the pantry","Planea la cena con tu despensa")} →</a></section></div>'''
+<a class="text-link" href="{route("estimate",locale)}">{t("Estimate your whole grocery trip","Calcula el gasto de toda tu compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
 
 
 def build():
@@ -151,6 +157,8 @@ def build():
                 body=home.render(locale)
             elif key=="calculator":
                 body=calculator(locale)
+            elif key=="estimate":
+                body=trip_estimator.render(locale)
             elif key=="contact":
                 body=contact(locale)
             else:

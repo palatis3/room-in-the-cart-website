@@ -74,8 +74,15 @@ def run():
     for file in DIST.rglob('*.html'):
         path = '/' + str(file.relative_to(DIST)).removesuffix('index.html')
         pages[path] = Page(file.read_text())
-    urls = [elem.text for elem in ET.parse(DIST / 'sitemap.xml').findall('.//{*}loc')]
-    assert len(set(urls)) == len(urls) == 16
+    sitemap = ET.parse(DIST / 'sitemap.xml')
+    urls = [elem.text for elem in sitemap.findall('.//{*}loc')]
+    assert len(set(urls)) == len(urls) == len(ALTERNATES) == 18
+    for entry in sitemap.findall('{*}url'):
+        url = entry.findtext('{*}loc')
+        alternates = entry.findall('{http://www.w3.org/1999/xhtml}link')
+        assert len(alternates) == 3, url
+        assert all(link.get('rel') == 'alternate' for link in alternates), url
+        assert {link.get('hreflang'): link.get('href') for link in alternates} == ALTERNATES[urlsplit(url).path], url
     assert set(pages) == set(ALTERNATES) | {'/404.html'}, 'canonical output paths and real 404 document'
     assert set(urls) == {ORIGIN + p for p in pages if p != '/404.html'}
     robots = (DIST / 'robots.txt').read_text().lower()
@@ -111,8 +118,10 @@ def run():
             if u.fragment: assert u.fragment in pages[dest].identifiers, (path, href)
         assert p.jsonld and all('alt' in img for img in p.images), path
         for img in p.images:
-            if 'src' in img:
-                assert disk_target(img['src']).is_file(), (path, img['src'])
+            sources = [img['src']] if img.get('src') else []
+            sources.extend(candidate.strip().split()[0] for candidate in img.get('srcset', '').split(',') if candidate.strip())
+            for source in sources:
+                assert disk_target(source).is_file(), (path, source)
         graph = p.jsonld[0]['@graph']
         if path in CONTACT.values():
             contact = next(node for node in graph if node['@type'] == 'ContactPage')
@@ -140,11 +149,11 @@ def run():
     assert len({p.meta['description'] for path,p in pages.items() if path != '/404.html'}) == len(urls)
     for lang, home in [('en-US', '/'), ('es-MX', '/es/')]:
         guides = {guide[lang]['path'] for guide in GUIDES}
-        assert len(guides) == 6 and guides <= set(pages[home].main_links), (lang, 'homepage guide discovery')
+        assert guides <= {urlsplit(link).path for link in pages[home].main_links}, (lang, 'homepage guide discovery')
         for path in guides:
-            related = guides.intersection(pages[path].main_links) - {path}
+            related = guides.intersection(urlsplit(link).path for link in pages[path].main_links) - {path}
             assert len(related) >= 2, (path, 'related guides in the same language')
-    print(json.dumps({'status': 'passed', 'html_documents': len(pages), 'canonical_documents': len(urls), 'guide_pages': len(urls) - 4, 'contact_pages': 2, '404_noindex': True, 'sitemap_advertised': False, 'pages': result}, ensure_ascii=False, indent=2))
+    print(json.dumps({'status': 'passed', 'html_documents': len(pages), 'canonical_documents': len(urls), 'guide_and_tool_pages': len(urls) - 4, 'contact_pages': 2, '404_noindex': True, 'sitemap_advertised': False, 'pages': result}, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__': run()

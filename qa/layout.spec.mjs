@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 const pages = {
   home: ['/', '/es/'],
   packs: ['/tools/pack-calculator/', '/es/herramientas/comparar-paquetes/'],
+  estimate: ['/tools/grocery-cost-estimator/', '/es/herramientas/calcular-gasto-del-super/'],
   shop: ['/grocery-list/', '/es/lista-del-super/'],
   inventory: ['/pantry-inventory/', '/es/inventario-de-despensa/'],
   meals: ['/meal-planner/', '/es/plan-de-comidas/'],
@@ -36,6 +37,12 @@ async function expectReflow(page) {
           problems.push(`Off-screen heading: ${heading.textContent.trim()}`);
           break;
         }
+      }
+    }
+    for (const control of document.querySelectorAll('main input, main select, main button, main textarea, main summary')) {
+      const rect = control.getBoundingClientRect();
+      if (rect.width >= 8 && rect.height >= 8 && (rect.left < -1 || rect.right > clientWidth + 1)) {
+        problems.push(`Off-screen control: ${control.id || control.name || control.textContent.trim().slice(0, 40)}`);
       }
     }
     return problems;
@@ -83,6 +90,9 @@ for (const [key, pair] of Object.entries(pages)) {
       await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.getByRole('banner')).toBeVisible();
       await expect(page.getByRole('contentinfo')).toBeVisible();
+      for (const role of ['link', 'button', 'textbox', 'spinbutton', 'combobox', 'radio', 'checkbox']) {
+        await expect(page.getByRole(role, { name: '', exact: true }), `${route} unnamed ${role}`).toHaveCount(0);
+      }
       await checkRenderedImages(page);
       await expectReflow(page);
 
@@ -91,7 +101,14 @@ for (const [key, pair] of Object.entries(pages)) {
       await page.setViewportSize({ width: 320, height: 568 });
       await checkRenderedImages(page);
       await expectReflow(page);
-      await page.addStyleTag({ content: 'html {font-size:200% !important}' });
+      const settings = await page.context().newCDPSession(page);
+      await settings.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+      await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+      if (key === 'meals') {
+        const editor = page.locator('details[data-night="0"]');
+        if (await editor.getAttribute('open') === null) await editor.locator('summary').click();
+        await expect(editor.locator('[name="servings"]')).toBeVisible();
+      }
       await expectReflow(page);
       const switchLanguage = page.getByRole('banner').locator(`a[hreflang="${locales[1 - index]}"]`);
       await expect(switchLanguage).toBeVisible();
@@ -144,7 +161,7 @@ for (const [index, locale] of locales.entries()) {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
 
-    const menu = header.locator('details');
+    const menu = header.locator('details').filter({ visible: true });
     const trigger = menu.locator('summary');
     await expect(trigger).toHaveAccessibleName(index ? /menú/i : /menu/i);
     await expect(menu.getByRole('navigation')).toBeHidden();
@@ -163,6 +180,93 @@ for (const [index, locale] of locales.entries()) {
     await calculatorLink.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(url => url.pathname === pages.packs[index]);
+  });
+
+  test(`desktop tools menu opens both local destinations from the keyboard in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPage(page, pages.home[index]);
+    const bar = page.getByRole('banner');
+    const tools = bar.locator('details').filter({ visible: true });
+    const trigger = tools.locator('summary');
+    await expect(trigger).toHaveAccessibleName(index ? /herramientas/i : /tools/i);
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    const packLink = tools.locator(`a[href="${pages.packs[index]}"]`);
+    const estimateLink = tools.locator(`a[href="${pages.estimate[index]}"]`);
+    await expect(packLink).toBeVisible();
+    await expect(estimateLink).toBeVisible();
+    await estimateLink.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(url => url.pathname === pages.estimate[index]);
+  });
+
+  test(`opening view shows the app and leads to the dinner demonstration in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, pages.home[index]);
+    const hero = page.locator('.hp-hero');
+    await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport();
+    const phone = hero.locator('.hp-phone img');
+    await expect(phone).toHaveAttribute('alt', /\S/);
+    await expect(phone).toHaveAttribute('src', new RegExp('/screens/' + locale + '/'));
+    await expect(phone).toBeInViewport({ ratio: 0.5 });
+    await expect(hero.getByRole('link').first()).toBeInViewport();
+    await expect(page.locator('#guides')).toBeAttached();
+    const household = page.locator('#household');
+    await expect(household.getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(household.getByRole('table').locator('tbody tr')).toHaveCount(3);
+    const proof = household.locator(`img[src$="/screens/${locale}/09-three-dinners.webp"]`);
+    await expect(proof).toBeVisible();
+    await expect(proof).toHaveAttribute('alt', /\S/);
+  });
+
+  test(`cost estimator preserves unknowns, recomputes the budget and prints in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, pages.estimate[index]);
+    const tool = page.locator('#trip-estimator');
+    const rows = tool.locator('[data-trip-row]');
+    const subtotal = tool.locator('[data-subtotal]');
+    const balance = tool.locator('[data-balance]');
+    const missing = tool.locator('[data-missing]');
+    const limit = tool.locator('#trip-limit');
+    await expect(rows).toHaveCount(3);
+    await expect(tool.getByRole('status')).toContainText(index ? /subtotal con precio/i : /known subtotal/i);
+    await expect(subtotal).toContainText(index ? /58[.,]00/ : /4[.,]90/);
+    await expect(balance).toContainText(index ? /42[.,]00/ : /5[.,]10/);
+    await expect(missing).toContainText(index ? /limones/i : /limes/i);
+    const price = rows.nth(2).locator('[data-price]');
+    await expect(price).toHaveAccessibleName(/\S/);
+    await price.fill(index ? '12' : '1.10');
+    await expect(subtotal).toContainText(index ? /70[.,]00/ : /6[.,]00/);
+    await expect(balance).toContainText(index ? /30[.,]00/ : /4[.,]00/);
+    await expect(missing).not.toContainText(index ? /limones/i : /limes/i);
+    await tool.locator('[data-add]').click();
+    await expect(rows).toHaveCount(4);
+    const extra = rows.nth(3);
+    await extra.locator('[data-item]').fill(index ? 'Aguacate' : 'Avocado');
+    await extra.locator('[data-qty]').fill('2');
+    await extra.locator('[data-price]').fill(index ? '25' : '3');
+    await expect(subtotal).toContainText(index ? /120[.,]00/ : /12[.,]00/);
+    await expect(balance).toContainText(index ? /20[.,]00/ : /2[.,]00/);
+    await expect(tool.locator('[data-balance-label]')).toContainText(index ? /te pasas/i : /over/i);
+    await extra.locator('[data-remove]').click();
+    await expect(rows).toHaveCount(3);
+    await expect(subtotal).toContainText(index ? /70[.,]00/ : /6[.,]00/);
+
+    await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = 'yes'; }; });
+    await tool.locator('[data-print-trip]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-print-requested', 'yes');
+    await page.emulateMedia({ media: 'print' });
+    await expect(subtotal).toBeVisible();
+    await expect(page.getByRole('banner')).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+    const item = await rows.first().locator('[data-item]').inputValue();
+    const bought = await rows.first().locator('[data-qty]').inputValue();
+    await tool.locator('#trip-currency').selectOption(index ? 'USD' : 'MXN');
+    await expect(limit).toHaveValue('');
+    await expect(rows.first().locator('[data-item]')).toHaveValue(item);
+    await expect(rows.first().locator('[data-qty]')).toHaveValue(bought);
+    for (const field of await rows.locator('[data-price]').all()) await expect(field).toHaveValue('');
+    await expectReflow(page);
   });
 
   test(`enlarged screenshot is keyboard accessible in ${locale}`, async ({ page }) => {
@@ -222,6 +326,99 @@ for (const [index, locale] of locales.entries()) {
     await expect(summary).toContainText(index ? /igual|mism[oa]|empat|amb[oa]s/i : /both|same|tie|equal/i);
   });
 
+  test(`a weekly dinner edit changes consolidated groceries and the printable plan in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, pages.meals[index] + '#weekly-menu');
+    const week = page.locator('#weekly-menu');
+    await expect(week.locator('details[data-night]')).toHaveCount(7);
+    const monday = week.locator('details[data-night="0"]');
+    const meal = index ? /enfrijoladas con queso fresco/i : /sheet-pan chicken and broccoli/i;
+    await expect(monday.locator('summary')).toContainText(meal);
+    const groceries = week.locator('#weekly-groceries');
+    const target = groceries.locator(index ? '[data-grocery="each|tortillas de maíz"]' : '[data-grocery="lb|boneless chicken thighs"]');
+    await expect(target.locator('[data-needed]')).toHaveAttribute('data-needed', index ? '26' : '1.5');
+    if (index) {
+      await expect(target.locator('[data-short]')).toHaveAttribute('data-short', '20');
+      await expect(target.locator('[data-buy]')).toHaveAttribute('data-buy', '24');
+    }
+    if (await monday.getAttribute('open') === null) await monday.locator('summary').click();
+    const servings = monday.locator('[name="servings"]');
+    await expect(servings).toHaveAccessibleName(/\S/);
+    await servings.selectOption('4');
+    const title = index ? 'Cena del lunes' : 'Our Monday dinner';
+    await monday.locator('[name="title"]').fill(title);
+    await monday.locator('[data-save-night]').click();
+    await expect(monday.locator('summary')).toContainText(title);
+    await expect(target.locator('[data-needed]')).toHaveAttribute('data-needed', index ? '32' : '2.25');
+    if (index) {
+      await expect(target.locator('[data-short]')).toHaveAttribute('data-short', '26');
+      await expect(target.locator('[data-buy]')).toHaveAttribute('data-buy', '36');
+    }
+    await week.locator('#wm-household').selectOption('3');
+    await expect(target.locator('[data-needed]')).toHaveAttribute('data-needed', index ? '39' : '2.25');
+
+    await page.evaluate(() => { window.print = () => { document.body.dataset.weekPrinted = 'yes'; }; });
+    await week.locator('[data-weekly-print]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-week-printed', 'yes');
+    await page.emulateMedia({ media: 'print' });
+    await expect(target.locator('[data-buy]')).toBeVisible();
+    await expect(page.getByRole('banner')).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+    await page.reload();
+    await expect(week.locator('#wm-household')).toHaveValue('3');
+    await expect(monday.locator('summary')).toContainText(title);
+  });
+
+  test(`rice preset compares a common weight and enough whole packs in ${locale}`, async ({ page }) => {
+    await openPage(page, pages.packs[index]);
+    const tool = page.locator('#pack-calculator');
+    await tool.locator('[data-sample=rice]').click();
+    const a = tool.locator('tr[data-offer=A]');
+    const b = tool.locator('tr[data-offer=B]');
+    await expect(tool.locator('#pack-unit')).toHaveValue('kg');
+    await expect(tool.getByRole('status')).toContainText(/(?:pack|paquete) B/i);
+    // For 400 g, two 250 g packs and one 400 g pack meet the need.
+    await expect(a).toContainText(index ? /40[.,]00/ : /3[.,]00/);
+    await expect(b).toContainText(index ? /28[.,]00/ : /2[.,]00/);
+    await tool.locator('#pack-mode-unit').check();
+    await expect(a).toContainText(index ? /80[.,]0/ : /6[.,]0/);
+    await expect(b).toContainText(index ? /70[.,]0/ : /5[.,]0/);
+    await expect(tool.getByRole('status')).toContainText(/(?:pack|paquete) B/i);
+  });
+
+  test(`app evidence and recipe imports are available alongside their tasks in ${locale}`, async ({ page, context }) => {
+    for (const [route, screen, before] of [
+      [pages.shop[index], '08-beans-partial', '#worksheet'],
+      [pages.inventory[index], '01-pantry', '#worksheet'],
+      [pages.receipts[index], 'receipt-line-review', 'h1'],
+    ]) {
+      await openPage(page, route);
+      const img = page.locator(`main figure img[src$="/screens/${locale}/${screen}.webp"]`).first();
+      await expect(img).toBeVisible();
+      await expect(img).toHaveAttribute('alt', /\S/);
+      const beforeImage = await img.evaluate((image, selector) =>
+        Boolean(document.querySelector(selector).compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING), before);
+      expect(beforeImage, route).toBe(true);
+      const example = page.locator('#example');
+      const imageBeforeExample = await example.evaluate((section, source) =>
+        Boolean(document.querySelector(source).compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING),
+      `main img[src$="/screens/${locale}/${screen}.webp"]`);
+      expect(imageBeforeExample, route).toBe(true);
+    }
+    await openPage(page, pages.recipes[index]);
+    const card = page.locator('#recipe-card');
+    const data = JSON.parse(await card.locator('script[type="application/ld+json"]').textContent());
+    expect(data['@type']).toBe('Recipe');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText(data.name);
+    await expect(card.locator('ul li')).toHaveText(data.recipeIngredient);
+    await expect(card.locator('ol li')).toHaveText(data.recipeInstructions);
+    await expect(page.locator('#recipe-imports')).toBeVisible();
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await card.locator('[data-copy-recipe]').click();
+    await expect(card.getByRole('status')).toContainText(index ? /copiado/i : /copied/i);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(origin + pages.recipes[index]);
+  });
+
   test(`guide and calculator print in ${locale}`, async ({ page }) => {
     for (const route of [pages.shop[index], pages.inventory[index], pages.packs[index]]) {
       await page.emulateMedia({ media: 'screen' });
@@ -229,6 +426,11 @@ for (const [index, locale] of locales.entries()) {
       const worksheet = page.locator('#worksheet');
       const quantity = worksheet.getByRole('textbox').last();
       if (route !== pages.packs[index]) {
+        const lines = worksheet.locator('tbody tr');
+        const initialCount = await lines.count();
+        await worksheet.locator('[data-add-line]').click();
+        await expect(lines).toHaveCount(initialCount + 1);
+        await expect(lines.last().getByRole('textbox').first()).toBeFocused();
         await expect(quantity).toHaveAccessibleName(/\S/);
         await quantity.fill(index ? '2 bolsas' : '2 bags');
         if (route === pages.shop[index]) await worksheet.getByRole('checkbox').first().check();
@@ -288,18 +490,23 @@ test.describe('touch and display preferences', () => {
   test.use({ hasTouch: true, isMobile: true, forcedColors: 'active', reducedMotion: 'reduce' });
 
   for (const [index, locale] of locales.entries()) {
-    test(`touch egg example and calculator tolerate text spacing in ${locale}`, async ({ page }) => {
+    test(`touch dinner example and calculator tolerate text spacing in ${locale}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openPage(page, pages.home[index]);
-      const six = page.getByRole('radio', { name: index ? '6 huevos' : '6 eggs' });
-      const twelve = page.getByRole('radio', { name: index ? '12 huevos' : '12 eggs' });
-      const result = page.locator('[data-egg-demo] [aria-live=polite]');
-      await expect(six).toBeChecked();
-      await twelve.tap();
-      await expect(twelve).toBeChecked();
-      await expect(result).toContainText(index ? /MXN\s*48/ : /USD\s*3[.,]60/);
-      await six.tap();
-      await expect(result).toContainText(index ? /MXN\s*32/ : /USD\s*2[.,]40/);
+      const demo = page.locator('[data-dinner-demo]');
+      const four = demo.locator('input[name="diners"][value="4"]');
+      const five = demo.locator('input[name="diners"][value="5"]');
+      const missing = demo.locator('[data-missing]');
+      await expect(four).toHaveAccessibleName(/4|four|cuatro/i);
+      await expect(five).toHaveAccessibleName(/5|five|cinco/i);
+      await expect(four).toBeChecked();
+      await expect(missing).toContainText(/\b2\b/);
+      await five.tap();
+      await expect(five).toBeChecked();
+      await expect(missing).toContainText(/\b4\b/);
+      await four.tap();
+      await expect(missing).toContainText(/\b2\b/);
+      await expect(demo.locator('[aria-live=polite], [role=status]').first()).toBeVisible();
       await expectReflow(page);
       await openPage(page, pages.packs[index]);
       await page.addStyleTag({ content: `
@@ -320,11 +527,22 @@ test.describe('progressive enhancement', () => {
   test.use({ javaScriptEnabled: false });
   for (const [index, locale] of locales.entries()) {
     test(`worked example is readable without scripts in ${locale}`, async ({ page }) => {
+      await openPage(page, pages.home[index]);
+      const demo = page.locator('[data-dinner-demo]');
+      await expect(demo.locator('[data-missing]')).toHaveText('2');
+      await expect(page.locator('.hp-phone img')).toBeVisible();
       await openPage(page, pages.packs[index]);
       const calculator = page.locator('#pack-calculator');
       await expect(calculator.getByRole('table')).toBeVisible();
       await expect(calculator.getByRole('rowheader')).toHaveCount(2);
       await expect(calculator).toContainText(index ? 'MXN' : 'USD');
+      await openPage(page, pages.estimate[index]);
+      const estimate = page.locator('#trip-estimator');
+      await expect(estimate.getByRole('table')).toBeVisible();
+      await expect(estimate.locator('[data-subtotal]')).toContainText(index ? /58[.,]00/ : /4[.,]90/);
+      await openPage(page, pages.meals[index]);
+      await expect(page.locator('#weekly-menu details[data-night]')).toHaveCount(7);
+      await expect(page.locator('#weekly-groceries')).toBeVisible();
     });
   }
 });

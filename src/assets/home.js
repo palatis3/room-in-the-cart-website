@@ -1,25 +1,24 @@
-(() => {
-  const demo = document.querySelector("[data-egg-demo]");
-  if (!demo) return;
+const dinnerDemo = document.querySelector("[data-dinner-demo]");
 
-  const results = JSON.parse(demo.dataset.results);
-  const choices = demo.querySelector("fieldset");
-  const amount = demo.querySelector("[data-amount]");
-  const purchase = demo.querySelector("[data-purchase]");
-  const explanation = demo.querySelector("[data-explanation]");
+if (dinnerDemo) {
+  const choices = dinnerDemo.querySelector("fieldset");
+  const demand = dinnerDemo.querySelector("[data-demand]");
+  const missing = dinnerDemo.querySelector("[data-missing]");
+  const arithmetic = dinnerDemo.querySelector("[data-arithmetic]");
 
-  function showSelected() {
-    const choice = choices.querySelector("input:checked");
-    if (!choice) return;
-    const [price, instruction, detail] = results[Number(choice.value)];
-    amount.textContent = price;
-    purchase.textContent = instruction;
-    explanation.textContent = detail;
+  function showDinner() {
+    const diners = Number(choices.querySelector("input:checked").value);
+    const tortillasForDinner = diners * 2;
+    const availableForDinner = 8 - 2;
+    demand.textContent = tortillasForDinner;
+    missing.textContent = Math.max(0, tortillasForDinner - availableForDinner);
+    arithmetic.textContent = dinnerDemo.dataset.calculation
+      .replace("{diners}", diners)
+      .replace("{demand}", tortillasForDinner);
   }
 
   choices.hidden = false;
-  demo.querySelector("[data-demo-hint]").hidden = false;
-  choices.addEventListener("change", showSelected);
-  window.addEventListener("pageshow", showSelected);
-  showSelected();
-})();
+  choices.addEventListener("change", showDinner);
+  window.addEventListener("pageshow", showDinner);
+  showDinner();
+}

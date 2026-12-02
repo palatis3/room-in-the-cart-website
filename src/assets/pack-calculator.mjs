@@ -18,10 +18,16 @@ export const examples = { 'en-US': example, 'es-MX': { ...example, priceA: '32',
 export const defaultCurrency = { 'en-US': 'USD', 'es-MX': 'MXN' };
 export const copy = {
   'en-US': {
-    heading: 'Your pack comparison',
+    heading: 'Your comparison',
+    tryExamples: 'Try an example',
+    riceButton: 'Rice by weight',
+    riceExample: 'Example prices for 250 g and 400 g bags of rice. You need 400 g.',
+    checkout: (n, cost) => 'Buy ' + n + (n === '1' ? ' pack' : ' packs') + ' for ' + cost + '.',
+    lowerRate: (p, u, rate) => 'Pack ' + p + ' has the lower price per ' + u + ' at ' + rate + '.',
+    equalRate: (u, rate) => 'Both packs cost ' + rate + ' per ' + u + '.',
     example:
-      'Example prices. A carton of 6 eggs costs USD 2.40. A dozen costs USD 3.60. Dinner needs 6 eggs.',
-    sample: 'Fictional egg prices. You can replace them with the prices on your shelf.',
+      'Example prices for a half-dozen and a dozen. Dinner needs 6 eggs.',
+    sample: 'Example prices. Enter the prices from your shelf.',
     scope: 'The total uses your pack prices. Count any additional tax or order fees separately.',
     mode: 'What do you want to compare?',
     whole: 'Whole packs',
@@ -29,11 +35,11 @@ export const copy = {
     need: 'Amount you need',
     common: 'Compare prices per',
     currency: 'Currency',
-    currencies: { USD: 'US dollars (USD)', MXN: 'Mexican pesos (MXN)' },
+    currencies: { USD: 'USD · US dollars', MXN: 'MXN · Mexican pesos' },
     pack: 'Pack',
-    size: 'Amount in one pack',
+    size: 'Pack size',
     sizeUnit: 'Pack unit',
-    price: 'Price for one pack',
+    price: 'Price',
     compare: 'Compare packs',
     modes: {
       whole: 'Compare what you would pay to bring home enough.',
@@ -79,23 +85,29 @@ export const copy = {
       'Divide the pack price by its weight in ounces. For example, 12 oz of oats for USD 3.60 costs USD 0.30 per ounce. Choose “Ounce by weight (oz)” to compare packs labeled in ounces, pounds or grams.',
   },
   'es-MX': {
-    heading: 'Compara tus paquetes',
+    heading: 'Tu comparación',
+    tryExamples: 'Prueba un ejemplo',
+    riceButton: 'Arroz por kilo',
+    riceExample: 'Precios de ejemplo para bolsas de arroz de 250 g y 400 g. Necesitas 400 g.',
+    checkout: (n, cost) => 'Compra ' + n + (n === '1' ? ' paquete' : ' paquetes') + ' por ' + cost + '.',
+    lowerRate: (p, u, rate) => 'Por ' + u + ' conviene el paquete ' + p + ' (' + rate + ').',
+    equalRate: (u, rate) => 'Ambos paquetes cuestan ' + rate + ' por ' + u + '.',
     example:
-      'Precios de ejemplo. El paquete de 6 huevos cuesta MXN 32 y la docena cuesta MXN 48. Para la cena necesitas 6 huevos.',
+      'Precios de ejemplo para media docena y una docena. Para la cena necesitas 6 huevos.',
     scope:
       'El total usa los precios que ingresas. Cuenta por separado cualquier impuesto o cargo adicional del pedido.',
-    sample: 'Precios de ejemplo del huevo. Puedes cambiarlos por los de tu tienda.',
+    sample: 'Precios de ejemplo. Puedes cambiarlos por los de tu tienda.',
     mode: '¿Qué quieres comparar?',
     whole: 'Paquetes completos',
     unitMode: 'Precios por unidad',
     need: 'Cantidad que necesitas',
     common: 'Comparar el precio por',
     currency: 'Moneda',
-    currencies: { USD: 'Dólares estadounidenses (USD)', MXN: 'Pesos mexicanos (MXN)' },
+    currencies: { USD: 'USD · Dólares', MXN: 'MXN · Pesos mexicanos' },
     pack: 'Paquete',
-    size: 'Cantidad por paquete',
-    sizeUnit: 'Unidad del paquete',
-    price: 'Precio de un paquete',
+    size: 'Cantidad',
+    sizeUnit: 'Unidad',
+    price: 'Precio',
     compare: 'Comparar paquetes',
     modes: {
       whole: 'Calcula cuánto pagarías para llevarte la cantidad que necesitas.',
@@ -138,7 +150,7 @@ export const copy = {
     fallback: 'Puedes leer o imprimir este ejemplo. Activa JavaScript para ingresar tus propios precios.',
     rateQuestion: '¿Cómo se calcula el precio por kilo?',
     rateAnswer:
-      'Divide el precio entre el peso en kilos. Por ejemplo, 750 g de arroz equivalen a 0.75 kg. Si la bolsa cuesta MXN 36, el kilo sale en MXN 48. Elige “Kilogramo (kg)” para comparar paquetes marcados en gramos o kilos.',
+      'Divide el precio entre el peso en kilos. Por ejemplo, 250 g son 0.25 kg. Una bolsa de MXN 20 sale en MXN 80 por kilo (20 ÷ 0.25). Una bolsa de 400 g a MXN 28 sale en MXN 70 por kilo (28 ÷ 0.4). Si necesitas 400 g, con una bolsa grande pagas MXN 28. Con dos chicas pagarías MXN 40.',
   },
 };
 export function compatibleUnits(unit) {
@@ -172,11 +184,12 @@ export function compareOffers(values) {
   function offer(size, price, packUnit) {
     const sizeInBase = size * measures[packUnit][1];
     const rate = { top: price * scale * unitFactor, bottom: 100n * sizeInBase };
-    if (mode === 'unit') return { rate };
+    const commonSize = { top: sizeInBase, bottom: scale * unitFactor };
+    if (mode === 'unit') return { rate, commonSize, price };
     const neededInBase = amounts.need * unitFactor;
     const packs = (neededInBase + sizeInBase - 1n) / sizeInBase;
     return {
-      rate,
+      rate, commonSize, price,
       packs,
       cents: packs * price,
       remaining: { top: packs * sizeInBase - neededInBase, bottom: scale * unitFactor },
@@ -242,6 +255,19 @@ export function comparisonView(result, locale, code) {
           ? c.cheaper(out.winner, money(delta < 0n ? -delta : delta, locale, code))
           : c.tie(money(A.cents, locale, code));
   }
+  const rateDetail = rateWinner ? c.lowerRate(rateWinner, unitLabel, out[rateWinner].rate) : c.equalRate(unitLabel, out.A.rate);
+  const checkout = mode === 'whole' && out.winner ? c.checkout(out[out.winner].packs, out[out.winner].cost) : '';
+  out.detail = [checkout, rateDetail].filter(Boolean).join(' ');
+  if (unit === 'kg' || unit === 'g') {
+    out.division = ['A', 'B'].map((id) => {
+      const item = result[id];
+      const size = roundRatio(item.commonSize, 9);
+      const exact = size * item.commonSize.bottom === item.commonSize.top * 1_000_000_000n;
+      const exactRate = roundRatio(item.rate, digits) * item.rate.bottom === item.rate.top * 10n ** BigInt(digits);
+      return c.pack + ' ' + id + ' · ' + money(item.price, locale, code) + ' ÷ ' +
+        decimal(size, 9, locale, true) + ' ' + unitLabel + (exact && exactRate ? ' = ' : ' ≈ ') + out[id].rate + '/' + unitLabel;
+    }).join('. ') + '.';
+  }
   return out;
 }
 // Keep the original like-unit arithmetic interface for callers using micro-units and cents.
@@ -296,6 +322,9 @@ export function enhanceCalculator(section) {
   }
   function markStale(next = 'pending') {
     state = next;
+    section.querySelector('[data-result-detail]').hidden = true;
+    section.querySelector('[data-division]').hidden = true;
+    status.parentElement.dataset.stale = 'true';
     results.hidden = true;
     print.hidden = true;
     const text = next === 'currency' ? c.enterPrices(currency) : next === 'invalid' ? c.invalid : c.pending;
@@ -315,6 +344,7 @@ export function enhanceCalculator(section) {
     markStale('currency');
   }
   function restrictOfferUnits() {
+    section.querySelector('[data-need-unit]').textContent = c.short[units.indexOf(fields.unit.value)];
     for (const key of ['unitA', 'unitB']) {
       const selected = fields[key].value,
         allowed = compatibleUnits(fields.unit.value);
@@ -329,10 +359,10 @@ export function enhanceCalculator(section) {
     });
     fields.need.disabled = unitOnly;
     if (unitOnly) clearError('need');
-    section.querySelector('[data-presets]').hidden = unitOnly || fields.unit.value !== 'egg';
+
     section.querySelector('[data-mode-help]').textContent = c.modes[mode()];
   }
-  function render(focusError) {
+  function render(focusError, editing = false) {
     if (currency !== fields.currency.value) {
       setCurrency();
       if (focusError) fields.priceA.focus();
@@ -340,6 +370,10 @@ export function enhanceCalculator(section) {
     }
     const input = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value]));
     const result = compareOffers({ ...input, mode: mode() });
+    if (editing && result.errors) {
+      markStale();
+      return;
+    }
     let first = null;
     for (const key of [...numericKeys, 'unit', 'unitA', 'unitB']) {
       clearError(key);
@@ -369,51 +403,77 @@ export function enhanceCalculator(section) {
     print.hidden = false;
     state = 'ready';
     status.textContent = view.summary;
+    status.parentElement.dataset.stale = 'false';
+    const detail = section.querySelector('[data-result-detail]');
+    detail.textContent = view.detail;
+    detail.hidden = false;
+    const division = section.querySelector('[data-division]');
+    division.textContent = view.division ?? '';
+    division.hidden = !view.division;
+  }
+  function riceInputs() {
+    return {
+      need: '0.4', unit: 'kg', sizeA: '250', unitA: 'g', sizeB: '400', unitB: 'g',
+      ...(currency === 'MXN' ? { priceA: '20', priceB: '28' } : { priceA: '1.50', priceB: '2.00' }),
+    };
   }
   function syncPresets() {
     for (const button of form.querySelectorAll('[data-need]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.need === fields.need.value));
+      const selected = mode() === 'whole' && fields.unit.value === 'egg' && button.dataset.need === fields.need.value;
+      button.setAttribute('aria-pressed', String(selected));
     }
+    const rice = Object.entries(riceInputs()).every(([key, value]) => fields[key].value === value);
+    form.querySelector('[data-sample="rice"]').setAttribute('aria-pressed', String(mode() === 'whole' && rice));
   }
-  form.addEventListener('input', (e) => {
-    const key = e.target.name;
-    if (!numericKeys.includes(key)) return;
-    clearError(key);
-    syncPresets();
+  function preview() {
     section.querySelector('[data-example]').textContent = c.changed;
-    markStale();
+    syncPresets();
+    render(false, true);
+  }
+  form.addEventListener('input', ({ target }) => {
+    if (!numericKeys.includes(target.name)) return;
+    clearError(target.name);
+    preview();
   });
-  form.addEventListener('change', (e) => {
-    const key = e.target.name;
+  form.addEventListener('change', ({ target }) => {
+    const key = target.name;
     if (key === 'mode') {
       setMode();
+      syncPresets();
       render(false);
-      return;
-    }
-    if (key === 'currency') {
+    } else if (key === 'currency') {
       setCurrency();
-      return;
-    }
-    if (key === 'unit') {
-      restrictOfferUnits();
-      setMode();
-    }
-    if (['unit', 'unitA', 'unitB'].includes(key)) {
-      section.querySelector('[data-example]').textContent = c.changed;
-      markStale();
+      syncPresets();
+    } else if (['unit', 'unitA', 'unitB'].includes(key)) {
+      if (key === 'unit') restrictOfferUnits();
+      preview();
     }
   });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
     render(true);
   });
-  for (const button of form.querySelectorAll('[data-need]')) {
-    button.addEventListener('click', () => {
-      fields.need.value = button.dataset.need;
-      syncPresets();
-      section.querySelector('[data-example]').textContent = c.changed;
-      render(true);
-    });
+  function loadSample(button) {
+    const isRice = button.dataset.sample === 'rice';
+    form.elements.namedItem('mode').value = 'whole';
+    // The egg quantity shortcuts also work with the shopper's own egg prices.
+    const exampleNote = section.querySelector('[data-example]');
+    const wasExample = exampleNote.textContent !== c.changed;
+    const loadPacks = isRice || fields.unit.value !== 'egg' || (!fields.priceA.value && !fields.priceB.value);
+    if (loadPacks) {
+      const values = isRice ? riceInputs() : { ...examples[currency === 'MXN' ? 'es-MX' : 'en-US'], unit: 'egg', unitA: 'egg', unitB: 'egg' };
+      fields.unit.value = values.unit;
+      restrictOfferUnits();
+      for (const [key, value] of Object.entries(values)) fields[key].value = value;
+    }
+    if (!isRice) fields.need.value = button.dataset.need;
+    exampleNote.textContent = isRice ? c.riceExample : loadPacks || wasExample ? c.sample : c.changed;
+    setMode();
+    syncPresets();
+    render(true);
+  }
+  for (const button of form.querySelectorAll('[data-need], [data-sample]')) {
+    button.addEventListener('click', () => loadSample(button));
   }
   print.addEventListener('click', () => window.print());
   const numericDraft = (v) => (typeof v === 'string' && /^[0-9.]{0,24}$/.test(v) ? v : '');

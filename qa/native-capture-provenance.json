@@ -1,0 +1,77 @@
+{
+  "capturedOn": "2026-12-02",
+  "device": "iPhone 17 simulator",
+  "runtime": "iOS 27.0 (24A434)",
+  "xcode": "27.1 (27A9275)",
+  "app": "Room in the Cart 1.0 (4), dev.roominthecart.app.debug",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "capture": "Light appearance, status bar set to 9:41. Each full-screen PNG came from xcrun simctl io screenshot. Each lossless WebP was decoded and compared pixel-for-pixel with the PNG in RGB. Original PNGs are stored with the desktop Website Research project, under Visuals/Originals/<locale>.",
+  "stockBuild": {
+    "source": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
+    "tree": "2a35c1e741e46b71c57adb8a18782a945d777aec",
+    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46895092188",
+    "artifact": 15614610563,
+    "debugDylibSHA256": "dda377c51fe36d25667fb27484cf2d0e88b8f1e1295706d7451b72840e3ff199"
+  },
+  "householdBuild": {
+    "source": "fcdc3481ea494aeb024fa41365b70bedf23c491e",
+    "tree": "2a35c1e741e46b71c57adb8a18782a945d777aec",
+    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46869902097",
+    "artifact": 15598685559,
+    "debugDylibSHA256": "f37e928f214f1177bf036d72ba65eefd9d0f6f95d82d8889e6f8ebe9d867d42d",
+    "role": "The dinner-decision Debug fixture supplies a simulated authorized adult planning seat and a private fictional shopping list. Its source tree is identical to the ordinary default-branch build."
+  },
+  "reproduction": {
+    "locale": "Launch with -AppleLanguages (en-US) and -AppleLocale en_US or -AppleLanguages (es-MX) and -AppleLocale es_MX.",
+    "shopping": "In the ordinary app’s Shop tab, enter 3 Black beans or 3 Frijoles negros. Edit the quantity unit to cans or latas. Open Shop in store, open item details, pick a partial amount of 2, save, then reopen the item.",
+    "household": "Launch the dinner-decision app with --ui-testing --ui-testing-three-dinner-seat --ui-testing-guest-boundary. Open Three dinners, one basket. Frame 10 shows the existing Arroz lunch hold, one serving, and the three selected recipes. Review groceries, enable Use the same grocery for these needs in the peppers section, and choose Find dinner combinations. Return to the top of the results for frame 09.",
+    "sampleValues": "The names Arroz, Tacos and Bean soup are fixture recipe titles in both locales. Twenty peppers (eight already on the list, eight for Arroz, four for Tacos) need three eight-count packs at USD 2.40. Beans have no price. USD 7.20 is the known grocery subtotal in both locales. The result excludes taxes, fees and stock deductions. The protected rice lunch appears on the setup screen."
+  },
+  "captures": [
+    {
+      "locale": "en-US",
+      "surface": "shopping",
+      "webPath": "src/media/screens/en-US/08-beans-partial.webp",
+      "pngSHA256": "af633323e513445492f19fe8464316c8c9d53a143103feee7b5014bf29c87736",
+      "webpSHA256": "5955346e0c21bca29826184db89e5693a67d1cc0d4e80ab67c497450065c3ea3"
+    },
+    {
+      "locale": "en-US",
+      "surface": "household",
+      "webPath": "src/media/screens/en-US/09-three-dinners.webp",
+      "pngSHA256": "4e6003304718a6a6eb3ad7cff2e6aa5db637ba0c384a62a7c234f9e7784c529e",
+      "webpSHA256": "94b50410e1cc1c28b6e3aff21dad283591d16bae7409646d95700d5d2020b5a6"
+    },
+    {
+      "locale": "en-US",
+      "surface": "household",
+      "webPath": "src/media/screens/en-US/10-reserved-lunch.webp",
+      "pngSHA256": "7e9051f174609b2d326b9ebf0a4f9db3ecd799cc2a86f31fad95f3e823453a60",
+      "webpSHA256": "854ef496be90311485eb9ee742f40a24cdd0a1e1d4e9908433e7f25facb4b6f2"
+    },
+    {
+      "locale": "es-MX",
+      "surface": "shopping",
+      "webPath": "src/media/screens/es-MX/08-beans-partial.webp",
+      "pngSHA256": "f787613b47a3b9ab6cadce26d9f16c88ac9fa6fcc3e68360fdbc91c810ff2254",
+      "webpSHA256": "40fbe19ee9df2edc8d7dec46263ef7ea7160e9725532b1b1150c8982db35d9e7"
+    },
+    {
+      "locale": "es-MX",
+      "surface": "household",
+      "webPath": "src/media/screens/es-MX/09-three-dinners.webp",
+      "pngSHA256": "aea5eeda4b366a9ee51c830e820ae6f7b04009c91896e839c06b9edd9741bccd",
+      "webpSHA256": "9459200c84ad74f1007f628f23da8cebbede66d0ddfe6237bcf75102936981ed"
+    },
+    {
+      "locale": "es-MX",
+      "surface": "household",
+      "webPath": "src/media/screens/es-MX/10-reserved-lunch.webp",
+      "pngSHA256": "5472663f79a11a1db99ff4140cf94672e2fc5b4c7c1a071740c562ce41ddf57a",
+      "webpSHA256": "22b9cab78409b0791f35a107117184502905bf3d48c60a3c3acbbef1c7136880"
+    }
+  ]
+}

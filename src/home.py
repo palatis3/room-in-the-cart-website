@@ -1,224 +1,272 @@
-"""The two localized homepage bodies for Room in the Cart."""
+"""Bilingual pantry-to-dinner homepage and its progressively enhanced example."""
 
 from html import escape
-from json import dumps
 
-from routes import route
+from routes import label, route
 
 
 COPY = {
     "en-US": {
-        "title": "Which pack costs less for dinner?",
-        "descriptor": "A grocery list and meal planner for iPhone",
-        "intro": "Compare pack prices, use what’s in your pantry, and set aside lunch for tomorrow.",
-        "calculator": "Compare my packs",
-        "tour_link": "See the iPhone app",
-        "photo_alt": "Eggs in grocery cartons on a kitchen worktop.",
-        "price_labels": ("Six eggs", "One dozen"),
-        "prices": ("2.40", "3.60"),
-        "currency": "USD",
-        "example_note": "Illustrative shelf prices",
-        "demo_title": "Six eggs or twelve?",
-        "demo_intro": "The dozen costs less per egg. See what happens to the total when you change how many you need.",
-        "quantity_label": "How many eggs do you need?",
-        "choices": ("6 eggs", "12 eggs"),
-        "demo_scope": "Example for eggs only. Other groceries, fees and taxes are separate.",
-        "result_label": "Lower total",
-        "results": (
-            ("2.40", "Buy one six-pack.", "It covers dinner exactly. A dozen costs USD 3.60 and leaves six eggs."),
-            ("3.60", "Buy one dozen.", "It covers dinner exactly. Two six-packs cost USD 4.80."),
+        "descriptor": "Grocery planning for iPhone",
+        "headline": ("Buy only", "what’s", "missing", "for dinner."),
+        "lead": "Choose a dinner, check what’s in your kitchen, and make a list of what you still need.",
+        "explore": "Explore taco night",
+        "pantry_alt": "Food at home on iPhone. The cupboard lists black beans, 2 units, limes, 3 units, and tortillas, 8 units.",
+        "enlarge_pantry": "Enlarge the pantry screen",
+        "tonight": "Tonight’s dinner",
+        "dinner": "Black bean tacos",
+        "tour_label": "Inside the app",
+        "tour_title": ("A taco night", "walkthrough."),
+        "tour_intro": "You already have most of dinner. Here’s how a quick cupboard check turns into a shorter shopping list.",
+        "steps": (
+            ("Check the cupboard", "Black beans, limes, and tortillas are already at home."),
+            ("Write the list", "Add avocados and tomatoes to finish tonight’s tacos."),
+            ("Shop for dinner", "Check off each grocery as it goes in your cart."),
         ),
-        "proof_title": "At the shelf, on your iPhone.",
-        "proof_copy": "Enter the prices you see. Room in the Cart shows how many whole packs cover dinner, what you’ll pay for the item and what you’ll have left. Save the comparison in History for your next trip.",
-        "screen_alt": "iPhone comparison for six eggs. One six-pack costs USD 2.40 and leaves no eggs. One dozen costs USD 3.60 and leaves six.",
-        "screen_link": "Enlarge the app screen",
-        "field_note": "More from the app",
-        "story_title": "From the aisle to tomorrow’s lunch.",
-        "story_intro": "Give each grocery a place on the list, on the shelf or in a meal.",
-        "guides": (
-            ("Grocery list", "Shop what’s still on the list.", "Pick up two cans when you need three and carry the missing one into your next stop.", "list"),
-            ("Pantry inventory", "Check the cupboard first.", "Count the beans, tortillas and limes you already have before buying more.", "pantry"),
-            ("Meal planning", "Leave a portion for tomorrow.", "Plan dinner around what’s on hand and set aside tomorrow’s lunch.", "meals"),
-            ("Receipt review", "Check what made it home.", "Review each receipt line, correct the amount and choose what goes into your pantry.", "receipt"),
-            ("Recipes", "Keep the dinners you repeat.", "Save a recipe, adjust the servings and add the groceries you still need.", "recipes"),
+        "demo_label": "Try the dinner example",
+        "demo_title": "Are there enough tortillas?",
+        "demo_intro": "Allow two tortillas per person. You have eight at home, but two are set aside for tomorrow’s lunch.",
+        "diners": "People at dinner",
+        "people": "people",
+        "ledger": "Tortillas for taco night",
+        "tonight_count": "Needed for dinner",
+        "at_home": "Already at home",
+        "for_lunch": "Set aside for lunch",
+        "need": "Tortillas to buy",
+        "calculation": "{diners} people need {demand} tortillas. You can use 6 of the 8 at home for dinner.",
+        "sample": "Illustrative shopping list",
+        "house_label": "Household",
+        "house_title": "Plan three dinners together.",
+        "house_copy": "With the planned annual subscription, up to two named adults can build a plan from three saved dinners. Review the extra packs you’d need and the portions you’re keeping for lunch before you confirm.",
+        "week_title": "Three nights on the calendar",
+        "week_note": "Saved dinners in this example",
+        "week_headings": ("Night", "Dinner"),
+        "nights": (("Dec 2", "Arroz"), ("Dec 3", "Tacos"), ("Dec 4", "Bean soup")),
+        "week_result": "One serving of Arroz stays reserved for lunch.",
+        "week_reason": "The list already calls for 8 peppers. The dinners add 12. That takes three packs of 8, two more packs than the original list.",
+        "hold_link": "See the reserved lunch on iPhone",
+        "hold_alt": "The planner setup shows one serving of Arroz reserved for lunch and three saved recipes selected.",
+        "example_label": "U.S. Household example on iPhone",
+        "example_title": "What will the basket cost?",
+        "example_copy": "The known grocery subtotal is USD 7.20 before taxes, fees, and pantry deductions. Beans still need a price. Enter the prices you see when you plan your own trip.",
+        "example_alt": "The real three-dinner result lists Arroz, Tacos, and Bean soup on December 2–4. The known subtotal is USD 7.20. One grocery still needs a price.",
+        "example_link": "Enlarge the three-dinner result",
+        "compare_title": "Compare two dinners",
+        "compare_copy": "In the app’s separate sample for two, tortilla soup costs USD 0.50 less than tacos for the priced items. Beans still need a price in both baskets.",
+        "compare_alt": "The two-dinner sample shows tacos at a known subtotal of USD 4.00, two four-packs of tortillas, and a missing price for beans.",
+        "compare_link": "Enlarge the two-dinner comparison",
+        "tools_label": "Tools and guides",
+        "tools_title": "For your next grocery trip.",
+        "tools": (
+            ("estimate", "Estimate a grocery trip", "Enter the items, quantities, and prices you expect to pay."),
+            ("calculator", "Compare two packs", "Use the shelf prices to see the cost of buying enough."),
         ),
-        "guide_image_alt": "Groceries and ingredients on a kitchen counter.",
-        "history": "In History, reopen a saved pack comparison to see the prices and quantities you entered.",
-        "plans_title": "Start with one grocery trip.",
+        "read_more": "Explore the guides",
+        "app_label": "Room in the Cart for iPhone",
+        "app_title": "Start with one dinner.",
         "free_title": "Free",
-        "free_copy": "Make a grocery list, compare pack prices and plan dinner manually. You can keep one reusable dinner. The local list and pack comparison work offline without an account.",
-        "house_title": "Household",
-        "house_copy": "The planned annual subscription adds multi-dinner planning and reusable dinner rotations for up to two named adults. Household is planned for the United States first.",
-        "store_alt": "Download on the App Store",
+        "free": "Plan dinner manually and keep one reusable dinner. Your local grocery list and pack comparisons work offline without an account.",
+        "house_plan": "The planned annual subscription adds multi-dinner planning and reusable dinner rotations for up to two named adults.",
         "availability": "The free iPhone app is planned for the United States and Mexico. A release date has yet to be announced.",
-        "support": "App support",
-        "privacy": "Privacy",
-        "support_path": "https://help.roominthecart.com/support",
-        "privacy_path": "https://help.roominthecart.com/privacy",
-        "try_again": "Open the pack calculator",
+        "house_availability": "Household is planned for the United States first.",
+        "store_alt": "Download on the App Store",
     },
     "es-MX": {
-        "title": "¿Qué paquete te conviene para la cena?",
-        "descriptor": "Lista del súper y plan de comidas para iPhone",
-        "intro": "Compara paquetes, aprovecha lo que tienes en la despensa y aparta comida para mañana.",
-        "calculator": "Comparar mis paquetes",
-        "tour_link": "Conoce la app para iPhone",
-        "photo_alt": "Huevos en sus cartones sobre una mesa de cocina.",
-        "price_labels": ("Seis huevos", "Una docena"),
-        "prices": ("32", "48"),
-        "currency": "MXN",
-        "example_note": "Precios de ejemplo",
-        "demo_title": "¿Seis huevos o doce?",
-        "demo_intro": "La docena sale más barata por pieza. Cambia la cantidad que necesitas para ver cuánto pagarías.",
-        "quantity_label": "¿Cuántos huevos necesitas?",
-        "choices": ("6 huevos", "12 huevos"),
-        "demo_scope": "El ejemplo solo incluye los huevos. Los demás productos, cargos e impuestos se calculan aparte.",
-        "result_label": "Menor costo total",
-        "results": (
-            ("32", "Compra el paquete de seis.", "Alcanza justo para la cena. La docena cuesta MXN 48 y sobran seis huevos."),
-            ("48", "Compra una docena.", "Alcanza justo para la cena. Dos paquetes de seis cuestan MXN 64."),
+        "descriptor": "Listas del súper para iPhone",
+        "headline": ("Compra solo", "lo que", "falta", "para la cena."),
+        "lead": "Elige qué cenar, revisa tu despensa y anota lo que te falta en la lista del súper.",
+        "explore": "Ver el ejemplo de los tacos",
+        "pantry_alt": "Comida en casa en el iPhone. En la alacena hay frijoles negros, 2 unidades, limones, 3 unidades, y tortillas, 8 unidades.",
+        "enlarge_pantry": "Ampliar la captura de la despensa",
+        "tonight": "Para cenar",
+        "dinner": "Tacos de frijoles negros",
+        "tour_label": "Así funciona",
+        "tour_title": ("Hoy cenamos", "tacos."),
+        "tour_intro": "Ya tienes casi todo para la cena. Revisa la despensa y haz una lista con lo que vas a comprar.",
+        "steps": (
+            ("Revisa la despensa", "Ya tienes frijoles negros, limones y tortillas en casa."),
+            ("Haz tu lista", "Agrega aguacates y jitomates para los tacos de esta noche."),
+            ("Ve al súper", "Marca cada producto al ponerlo en el carrito."),
         ),
-        "proof_title": "En el súper, desde tu iPhone.",
-        "proof_copy": "Anota los precios que ves. Room in the Cart te dice cuántos paquetes completos necesitas, cuánto pagarías por ese producto y cuánto te sobraría. Guarda la comparación en el historial para la próxima compra.",
-        "screen_alt": "Comparación en el iPhone para seis huevos. El paquete de seis cuesta MXN 32 y no sobra ninguno. La docena cuesta MXN 48 y sobran seis.",
-        "screen_link": "Ampliar la pantalla de la app",
-        "field_note": "Más de la app",
-        "story_title": "Del pasillo del súper a la comida de mañana.",
-        "story_intro": "Ten a la vista qué te falta comprar, qué hay en la despensa y qué vas a cocinar.",
-        "guides": (
-            ("Lista del súper", "Compra lo que aún te falta.", "¿Necesitas tres latas y solo quedan dos? Anota las que llevas y deja la otra en la lista.", "list"),
-            ("Inventario de despensa", "Primero, revisa la despensa.", "Cuenta los frijoles, las tortillas y los limones que ya tienes antes de comprar más.", "pantry"),
-            ("Plan de comidas", "Aparta una porción para mañana.", "Planea la cena con lo que tienes y aparta lo que vas a comer al día siguiente.", "meals"),
-            ("Revisión del ticket", "Revisa qué llegó a casa.", "Revisa cada renglón del ticket, corrige la cantidad y elige qué guardar en la despensa.", "receipt"),
-            ("Recetas", "Guarda las cenas de siempre.", "Guarda una receta, ajusta las porciones y agrega a tu lista solo lo que te falta.", "recipes"),
+        "demo_label": "Prueba el ejemplo",
+        "demo_title": "¿Alcanzan las tortillas?",
+        "demo_intro": "Calcula dos tortillas por persona. Hay ocho en casa y apartaste dos para el almuerzo de mañana.",
+        "diners": "¿Cuántas personas van a cenar?",
+        "people": "personas",
+        "ledger": "Tortillas para la cena",
+        "tonight_count": "Se necesitan para cenar",
+        "at_home": "Ya hay en casa",
+        "for_lunch": "Apartadas para el almuerzo",
+        "need": "Tortillas por comprar",
+        "calculation": "Para {diners} personas necesitas {demand} tortillas. De las 8 que hay en casa, puedes usar 6 para la cena.",
+        "sample": "Lista del súper de ejemplo",
+        "house_label": "Plan Hogar",
+        "house_title": "Planea tres cenas a la vez.",
+        "house_copy": "Con la suscripción anual prevista, hasta dos personas adultas podrán armar un plan con tres cenas guardadas. Antes de confirmarlo, podrás revisar qué paquetes hacen falta y qué porciones quieres apartar para el almuerzo.",
+        "week_title": "Tres noches en el calendario",
+        "week_note": "Cenas guardadas en este ejemplo",
+        "week_headings": ("Día", "Cena"),
+        "nights": (("2 dic", "Arroz"), ("3 dic", "Tacos"), ("4 dic", "Bean soup")),
+        "week_result": "Una porción de Arroz queda apartada para el almuerzo.",
+        "week_reason": "La lista ya incluye 8 pimientos y las cenas llevan otros 12. Se necesitan tres paquetes de 8, dos más que para la lista original.",
+        "hold_link": "Ver la porción apartada en el iPhone",
+        "hold_alt": "En la configuración del plan se ve una porción de Arroz apartada para el almuerzo y tres recetas seleccionadas.",
+        "example_label": "Plan Hogar · Ejemplo de Estados Unidos",
+        "example_title": "¿Cuánto costará la compra?",
+        "example_copy": "El subtotal conocido es de USD 7.20 antes de impuestos, cargos y ajustes por lo que hay en la despensa. Falta el precio de los frijoles. Para tu propia compra, tú anotas los precios del súper.",
+        "example_alt": "El resultado de las tres cenas muestra Arroz, Tacos y Bean soup del 2 al 4 de diciembre. El subtotal conocido es de USD 7.20 y falta el precio de un producto.",
+        "example_link": "Ampliar el resultado de las tres cenas",
+        "compare_title": "Compara dos cenas",
+        "compare_copy": "En el ejemplo para dos personas de la app, los productos con precio para la sopa de tortilla cuestan MXN 5.00 menos que los de los tacos. En ambas opciones falta el precio de los frijoles.",
+        "compare_alt": "En el ejemplo de dos cenas, el subtotal conocido de los tacos es de MXN 30.00. Se necesitan dos paquetes de cuatro tortillas y falta el precio de los frijoles.",
+        "compare_link": "Ampliar la comparación de dos cenas",
+        "tools_label": "Herramientas y guías",
+        "tools_title": "Para tu próxima ida al súper.",
+        "tools": (
+            ("estimate", "Calcula cuánto gastarás en el súper", "Anota qué vas a comprar, cuánto necesitas y cuánto cuesta."),
+            ("calculator", "Compara dos paquetes", "Usa los precios de la tienda para calcular cuánto cuesta llevar lo que necesitas."),
         ),
-        "guide_image_alt": "Alimentos e ingredientes sobre una mesa de cocina.",
-        "history": "En el historial puedes volver a una comparación guardada para consultar las cantidades y los precios que anotaste.",
-        "plans_title": "Empieza con una ida al súper.",
+        "read_more": "Consulta las guías",
+        "app_label": "Room in the Cart para iPhone",
+        "app_title": "Empieza con una cena.",
         "free_title": "Plan gratuito",
-        "free_copy": "Haz tu lista del súper, compara paquetes y planea la cena de forma manual. Puedes guardar una cena para volver a usarla. La lista local y la comparación de paquetes funcionan sin internet y sin cuenta.",
-        "house_title": "Household",
-        "house_copy": "La suscripción anual permitirá planear varias cenas y volver a usar un menú de cenas entre un máximo de dos adultos registrados. Household está previsto primero en Estados Unidos.",
+        "free": "Planea la cena a mano y guarda una para volver a usarla. En tu iPhone, la lista del súper y el comparador de paquetes funcionan sin conexión y sin cuenta.",
+        "house_plan": "La suscripción anual prevista permitirá que hasta dos personas adultas planeen varias cenas y vuelvan a usar sus menús.",
+        "availability": "El lanzamiento de la app gratuita para iPhone está previsto para México y Estados Unidos. Aún no se ha anunciado la fecha.",
+        "house_availability": "El plan Hogar está previsto primero para Estados Unidos.",
         "store_alt": "Descárgala en el App Store",
-        "availability": "La app gratuita para iPhone está prevista para México y Estados Unidos. La fecha de lanzamiento aún no se ha anunciado.",
-        "support": "Soporte de la app",
-        "privacy": "Privacidad",
-        "support_path": "https://help.roominthecart.com/support?lang=es#es",
-        "privacy_path": "https://help.roominthecart.com/privacy?lang=es#es",
-        "try_again": "Abrir la calculadora de paquetes",
     },
 }
 
+STEP_ICONS = (
+    '<path d="M5 3.5h18v21H5zM14 3.5v21M10.5 12v3m7-3v3M7 24.5v1m14-1v1"/>',
+    '<path d="M5.5 4.5h17v20h-17zM9 10h2m3 0h5M9 15h2m3 0h5M9 20h2m3 0h5"/>',
+    '<path d="m3 4 3 1 3.2 13h13L25 8H7.4m2.7 6h12"/><circle cx="11" cy="23" r="1.3"/><circle cx="21" cy="23" r="1.3"/>',
+)
+
 
 def render(locale, app_store=None):
-    """Render the homepage. A verified market offer supplies url, badge and availability."""
-    copy = COPY[locale]
-    currency = copy["currency"]
-    calculator = route("calculator", locale)
-    amount, purchase, explanation = copy["results"][0]
-    photo_prices = "".join(
-        f'<div class="hp-ticket"><dt>{label}</dt><dd><span>{currency}</span> {price}</dd></div>'
-        for label, price in zip(copy["price_labels"], copy["prices"])
+    """A verified storefront offer may supply the local URL, badge and availability."""
+    c = COPY[locale]
+    lead, middle, last, accent = c["headline"]
+    pantry = f"/assets/screens/{locale}/01-pantry.webp"
+    result = f"/assets/screens/{locale}/09-three-dinners.webp"
+    held_lunch = f"/assets/screens/{locale}/10-reserved-lunch.webp"
+    comparison = f"/assets/screens/{locale}/07-two-dinner-example.webp"
+    steps = "".join(
+        f'<li><svg viewBox="0 0 28 28" aria-hidden="true">{icon}</svg>'
+        f'<h3>{title}</h3><p>{detail}</p></li>'
+        for icon, (title, detail) in zip(STEP_ICONS, c["steps"])
     )
-    choices = "".join(
-        f'<label><input type="radio" name="egg-need" value="{index}"'
-        f'{" checked" if index == 0 else ""}><span>{label}</span></label>'
-        for index, label in enumerate(copy["choices"])
+    tools = "".join(
+        f'<li><h3><a href="{route(key, locale)}">{title}<span aria-hidden="true"> ↗</span></a></h3>'
+        f'<p>{detail}</p></li>'
+        for key, title, detail in c["tools"]
     )
     guides = "".join(
-        f'<article class="hp-guide"><p class="hp-kind">{label}</p>'
-        f'<h3><a href="{route(page, locale)}">{title}</a></h3><p>{description}</p></article>'
-        for label, title, description, page in copy["guides"]
+        f'<a href="{route(key, locale)}">{label(key, locale)} <span aria-hidden="true">→</span></a>'
+        for key in ("pantry", "list", "meals", "recipes", "receipt")
     )
-    result_data = escape(dumps(copy["results"], ensure_ascii=False), quote=True)
-    screen = f"/assets/screens/{locale}/03-pack-comparison.webp"
-    availability = copy["availability"]
+    week_headings = "".join(f'<th scope="col">{title}</th>' for title in c["week_headings"])
+    nights = "".join(
+        f'<tr><th scope="row">{night}</th><td>{meal}</td></tr>'
+        for night, meal in c["nights"]
+    )
+    choices = "".join(
+        f'<label><input type="radio" name="diners" value="{diners}"'
+        f'{" checked" if diners == 4 else ""}><span>{diners} {c["people"]}</span></label>'
+        for diners in (4, 5)
+    )
+    availability = escape(app_store["availability"] if app_store else c["availability"])
     store_link = ""
     if app_store:
-        store_url = escape(app_store["url"], quote=True)
+        url = escape(app_store["url"], quote=True)
         badge = escape(app_store["badge"], quote=True)
-        availability = escape(app_store["availability"])
-        store_link = (
-            f'<a class="hp-store-link" href="{store_url}">'
-            f'<img src="{badge}" alt="{copy["store_alt"]}"></a>'
-        )
-    final_action = store_link or (
-        f'<a class="hp-button" href="{calculator}">{copy["try_again"]}'
-        '<span aria-hidden="true">↗</span></a>'
-    )
+        store_link = f'<a class="hp-store-link" href="{url}"><img src="{badge}" alt="{c["store_alt"]}"></a>'
 
     return f'''
 <div class="hp">
-  <section class="hp-hero hp-wrap" aria-labelledby="hp-headline">
-    <div class="hp-hero-copy">
-      <p class="hp-descriptor">{copy["descriptor"]}</p>
-      <h1 id="hp-headline">{copy["title"]}</h1>
-      <p class="hp-lead">{copy["intro"]}</p>
-      <div class="hp-actions">
-        <a class="hp-button" href="{calculator}">{copy["calculator"]}<span aria-hidden="true">↗</span></a>
-        <a class="hp-link" href="#tour">{copy["tour_link"]}<span aria-hidden="true">↓</span></a>
+  <section class="hp-hero" aria-labelledby="hp-headline">
+    <div class="hp-wrap hp-hero-grid">
+      <div class="hp-hero-copy">
+        <p class="hp-kicker">{c["descriptor"]}</p>
+        <h1 id="hp-headline">{lead} <span class="hp-middle">{middle}</span> <span class="hp-last">{last}</span> <em>{accent}</em></h1>
+        <p class="hp-lead">{c["lead"]}</p>
+        <a class="hp-button" href="#tour">{c["explore"]}<span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hp-stage">
+        <figure class="hp-recipe">
+          <img src="/assets/guide-pantry-480.webp" srcset="/assets/guide-pantry-480.webp 480w, /assets/guide-pantry-720.webp 720w, /assets/guide-pantry.webp 960w" sizes="(max-width: 750px) 960px, 285px" alt="" width="480" height="300">
+          <figcaption><p class="hp-kicker">{c["tonight"]}</p><p class="hp-dish">{c["dinner"]}</p></figcaption>
+        </figure>
+        <a class="hp-phone" href="{pantry}" data-zoom data-zoom-alt="{c["pantry_alt"]}" aria-label="{c["enlarge_pantry"]}">
+          <img src="{pantry}" alt="{c["pantry_alt"]}" width="1206" height="2622" fetchpriority="high">
+        </a>
       </div>
     </div>
-    <figure class="hp-still-life">
-      <img class="hp-eggs" src="/assets/hero-eggs.webp" srcset="/assets/hero-eggs-540.webp 540w, /assets/hero-eggs-960.webp 960w, /assets/hero-eggs.webp 1536w" sizes="(max-width: 768px) calc(100vw - 40px), (max-width: 1440px) 48vw, 650px" alt="{copy["photo_alt"]}" fetchpriority="high" width="1536" height="1024">
-      <figcaption class="hp-photo-prices"><p>{copy["example_note"]}</p><dl>{photo_prices}</dl></figcaption>
-    </figure>
   </section>
-
-  <section class="hp-demo" aria-labelledby="hp-demo-title" data-egg-demo data-results="{result_data}">
-    <div class="hp-wrap hp-demo-grid">
-      <div class="hp-demo-input">
-        <h2 id="hp-demo-title">{copy["demo_title"]}</h2>
-        <p data-demo-hint hidden>{copy["demo_intro"]}</p>
-        <fieldset class="hp-choices" hidden><legend>{copy["quantity_label"]}</legend>{choices}</fieldset>
+  <section class="hp-wrap hp-tour" id="tour" aria-labelledby="hp-tour-title">
+    <div class="hp-tour-intro">
+      <div><p class="hp-kicker">{c["tour_label"]}</p><h2 id="hp-tour-title">{c["tour_title"][0]} <em>{c["tour_title"][1]}</em></h2></div>
+      <p>{c["tour_intro"]}</p>
+    </div>
+    <ol class="hp-steps">{steps}</ol>
+    <section class="hp-demo" data-dinner-demo aria-labelledby="hp-demo-title" data-calculation="{c["calculation"]}">
+      <div class="hp-demo-copy">
+        <p class="hp-kicker">{c["demo_label"]}</p><h3 id="hp-demo-title">{c["demo_title"]}</h3>
+        <p>{c["demo_intro"]}</p>
+        <fieldset class="hp-choices" hidden><legend>{c["diners"]}</legend>{choices}</fieldset>
       </div>
-      <div class="hp-answer" aria-live="polite" aria-atomic="true">
-        <div class="hp-answer-total">
-          <p>{copy["result_label"]}</p>
-          <strong class="hp-number"><span>{currency}</span> <b data-amount>{amount}</b></strong>
+      <div class="hp-ledger">
+        <p class="hp-kicker">{c["sample"]}</p><h4>{c["ledger"]}</h4>
+        <dl>
+          <div><dt>{c["tonight_count"]}</dt><dd data-demand>8</dd></div>
+          <div><dt>{c["at_home"]}</dt><dd>8</dd></div>
+          <div><dt>{c["for_lunch"]}</dt><dd>2</dd></div>
+          <div class="hp-total" aria-live="polite" aria-atomic="true"><dt>{c["need"]}</dt><dd data-missing>2</dd></div>
+        </dl>
+        <p class="hp-arithmetic" data-arithmetic>{c["calculation"].format(diners=4, demand=8)}</p>
+      </div>
+    </section>
+  </section>
+  <section class="hp-house" id="household" aria-labelledby="hp-house-title">
+    <div class="hp-wrap hp-house-grid">
+      <div class="hp-house-copy">
+        <p class="hp-kicker">{c["house_label"]}</p><h2 id="hp-house-title">{c["house_title"]}</h2>
+        <p>{c["house_copy"]}</p>
+        <div class="hp-week">
+          <p class="hp-kicker">{c["week_note"]}</p><h3 id="hp-week-title">{c["week_title"]}</h3>
+          <table aria-labelledby="hp-week-title"><thead><tr>{week_headings}</tr></thead>
+            <tbody>{nights}</tbody></table>
+          <p class="hp-week-result"><strong>{c["week_result"]}</strong> {c["week_reason"]}</p>
+          <a class="hp-text-link" href="{held_lunch}" data-zoom data-zoom-alt="{c["hold_alt"]}">{c["hold_link"]} <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hp-answer-detail">
-          <h3 data-purchase>{purchase}</h3><p data-explanation>{explanation}</p>
+        <details class="hp-alternate"><summary>{c["compare_title"]}</summary><p>{c["compare_copy"]}</p>
+          <a class="hp-text-link" href="{comparison}" data-zoom data-zoom-alt="{c["compare_alt"]}">{c["compare_link"]} <span aria-hidden="true">↗</span></a></details>
+      </div>
+      <div class="hp-house-example">
+        <div><p class="hp-kicker">{c["example_label"]}</p><h3>{c["example_title"]}</h3>
+          <p>{c["example_copy"]}</p>
+          <a class="hp-text-link" href="{result}" data-zoom data-zoom-alt="{c["example_alt"]}">{c["example_link"]} <span aria-hidden="true">↗</span></a>
         </div>
+        <a class="hp-sample" href="{result}" data-zoom data-zoom-alt="{c["example_alt"]}" aria-label="{c["example_link"]}">
+          <img src="{result}" alt="{c["example_alt"]}" width="1206" height="2622" loading="lazy" decoding="async">
+        </a>
       </div>
-      <p class="hp-example-note">{copy["demo_scope"]}</p>
     </div>
   </section>
-
-  <section class="hp-proof hp-wrap" id="tour" aria-labelledby="hp-proof-title">
-    <div class="hp-proof-copy">
-      <h2 id="hp-proof-title">{copy["proof_title"]}</h2>
-      <p>{copy["proof_copy"]}</p>
-      <a class="hp-link" href="{screen}" data-zoom data-zoom-alt="{copy["screen_alt"]}">{copy["screen_link"]}<span aria-hidden="true">↗</span></a>
-      {store_link}
-    </div>
-    <a class="hp-screen" href="{screen}" data-zoom data-zoom-alt="{copy["screen_alt"]}" aria-label="{copy["screen_link"]}">
-      <img src="{screen}" alt="{copy["screen_alt"]}" width="1206" height="2622" loading="lazy" decoding="async">
-    </a>
-  </section>
-
-  <section class="hp-stories" id="guides" aria-labelledby="hp-story-title">
-    <div class="hp-wrap">
-      <div class="hp-story-intro">
-        <div><p class="hp-kind">{copy["field_note"]}</p><h2 id="hp-story-title">{copy["story_title"]}</h2></div>
-        <p>{copy["story_intro"]}</p>
-      </div>
-      <div class="hp-guide-layout">
-        <figure class="hp-story-photo"><img src="/assets/guide-pantry-720.webp" srcset="/assets/guide-pantry-480.webp 480w, /assets/guide-pantry-720.webp 720w" sizes="(max-width: 544px) calc(100vw - 40px), 40vw" alt="{copy["guide_image_alt"]}" width="720" height="450" loading="lazy" decoding="async"></figure>
-        <div class="hp-guide-list">{guides}</div>
-      </div>
-      <p class="hp-history">{copy["history"]}</p>
+  <section class="hp-wrap hp-guides" id="guides" aria-labelledby="hp-guides-title">
+    <p class="hp-kicker">{c["tools_label"]}</p><h2 id="hp-guides-title">{c["tools_title"]}</h2>
+    <div class="hp-resources"><ul class="hp-tools">{tools}</ul>
+      <nav class="hp-guide-nav" aria-labelledby="hp-guide-nav-title"><h3 id="hp-guide-nav-title">{c["read_more"]}</h3>{guides}</nav>
     </div>
   </section>
-
-  <section class="hp-plans hp-wrap" id="household" aria-labelledby="hp-plans-title">
-    <h2 id="hp-plans-title">{copy["plans_title"]}</h2>
-    <div class="hp-plan-grid">
-      <div><h3>{copy["free_title"]}</h3><p>{copy["free_copy"]}</p></div>
-      <div><h3>{copy["house_title"]}</h3><p>{copy["house_copy"]}</p></div>
+  <section class="hp-availability" aria-labelledby="hp-app-title"><div class="hp-wrap">
+    <p class="hp-kicker">{c["app_label"]}</p><h2 id="hp-app-title">{c["app_title"]}</h2>
+    <div class="hp-app-grid">
+      <div><h3>{c["free_title"]}</h3><p>{c["free"]}</p><p>{availability}</p>{store_link}</div>
+      <div><h3>{c["house_label"]}</h3><p>{c["house_plan"]}</p><p>{c["house_availability"]}</p></div>
     </div>
-    <div class="hp-availability"><p>{availability}</p>{final_action}</div>
-    <div class="hp-trust"><a href="{copy["support_path"]}">{copy["support"]}</a><a href="{copy["privacy_path"]}">{copy["privacy"]}</a></div>
-  </section>
+  </div></section>
   <script src="/assets/home.js" defer></script>
 </div>'''
