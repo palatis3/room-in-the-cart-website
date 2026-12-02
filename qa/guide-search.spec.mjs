@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const sections = [
+  ["/tools/second-store-trip-calculator/", "/es/herramientas/conviene-ir-a-otra-tienda/", "secondstore"],
   ['/recipes/', '/es/recetas/', 'recipes'],
   ['/receipt-to-pantry/', '/es/del-ticket-a-la-despensa/', 'receipt'],
   ['/tools/pack-calculator/', '/es/herramientas/comparar-paquetes/', 'calculator'],
@@ -74,7 +75,7 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
       expect(size).toEqual([1200, 630]);
     }
     expect(previews.size).toBe(sections.length);
-    await page.goto(sections[0][localeIndex]);
+    await page.goto(sections.find(route => route[2] === 'recipes')[localeIndex]);
     const card = page.locator('#recipe-card');
     const recipe = JSON.parse(await card.locator('script[type="application/ld+json"]').textContent());
     const photo = card.locator('img');

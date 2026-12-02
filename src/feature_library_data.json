@@ -79,6 +79,14 @@
         "keywords": ["shared grocery list live picking", "lista compartida compras en tiempo real"],
         "copy": ["On a connected shop, the assigned shopper can give another eligible adult specific items to pick. If they find two of the three bags of rice, they can mark two picked and leave the last bag for the shopper.", "En una compra conectada, quien está a cargo puede darle a otra persona adulta autorizada algunos productos de la lista. Si encuentra dos de las tres bolsas de arroz, puede marcar esas dos y dejar la última para quien lleva la compra."],
         "guide": ["shared", "Follow the two shoppers through the store", "Sigue a las dos personas por los pasillos"]
+      },
+      {
+        "id": "ask-about-cupboard",
+        "title": ["Ask another adult to check the cupboard", "Pídele a otra persona que revise la alacena"],
+        "keywords": ["pantry cupboard check ask household adult", "preguntar despensa revisar alacena persona adulta hogar"],
+        "copy": ["On an eligible shared draft trip, two adults with Household planning seats can check one grocery before the shopper buys it. The shopper reviews the reply and decides whether to change the list.", "En el borrador de una compra compartida, dos personas adultas con lugares de planificación en el plan Hogar pueden consultar si queda un producto en casa. Quien hace la compra revisa la respuesta y decide si cambia la lista."],
+        "guide": ["household", "Try the cupboard replies", "Prueba las respuestas sobre la alacena"],
+        "fragment": "#cupboard-check"
       }
     ]
   },
@@ -188,7 +196,8 @@
       },
       {
         "title": ["Compare two stores", "Compara dos tiendas"],
-        "copy": ["Enter two quotes for the same groceries. Include any fees, travel cost and time, and check when you last saw each price.", "Anota los precios de la misma compra en dos tiendas. Incluye los cargos, el costo y el tiempo del traslado, y revisa de cuándo es cada precio."]
+        "copy": ["Enter two quotes for the same groceries. Include any fees, travel cost and time, and check when you last saw each price.", "Anota los precios de la misma compra en dos tiendas. Incluye los cargos, el costo y el tiempo del traslado, y revisa de cuándo es cada precio."],
+        "guide": ["secondstore", "Calculate the cost of adding a stop", "Calcula cuánto cuesta hacer otra parada"]
       },
       {
         "title": ["Check the spending cap", "Revisa el límite de gasto"],
@@ -249,6 +258,14 @@
       {
         "title": ["Leave instructions for the cook", "Deja indicaciones para quien cocina"],
         "copy": ["Prepare a dated note with the portions, food to set aside and anything still missing. Choose the recipient’s language and review the wording before you share it.", "Prepara una nota con fecha, las porciones, lo que hay que apartar y lo que todavía falta. Elige el idioma de quien va a cocinar y revisa el texto antes de compartirlo."]
+      },
+      {
+        "id": "compare-replacement-offers",
+        "title": ["Compare two pickup substitutions", "Compara dos sustituciones de un pedido"],
+        "keywords": ["replacement offer groceries pickup order budget", "sustituto reemplazo sustituciones pedido para recoger supermercado presupuesto"],
+        "copy": ["Before answering the store, compare what happens to dinner and the pickup budget if you accept one replacement or both.", "Antes de contestarle a la tienda, compara para qué cenas alcanza la comida y cuánto pagarías si eliges un sustituto o los dos."],
+        "guide": ["pickup", "Compare the tortilla and bean offers", "Compara las opciones de tortillas y frijoles"],
+        "fragment": "#competing-offers"
       }
     ]
   },

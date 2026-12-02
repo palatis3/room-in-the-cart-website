@@ -1,0 +1,65 @@
+.ss-page {
+  --ss-serif: "Instrument Serif","Instrument Serif Fallback",Georgia,serif;
+  padding-block: 1.25rem clamp(2.5rem,6vw,5rem);
+  max-width: 74rem;
+  overflow-wrap: anywhere;
+}
+.ss-page [hidden] { display: none !important; }
+.ss-crumb, .ss-help, .ss-hint { font-size: 1rem; color: var(--muted); }
+.ss-hero { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,.8fr); gap: clamp(1.6rem,5vw,5rem); align-items: end; padding: clamp(2rem,4.5vw,4rem) 0 clamp(2.1rem,4.5vw,4rem); }
+.ss-hero h1, .ss-topline h2, .ss-result h3, .ss-example h3 { font: 400 clamp(2.35rem,5vw,4.5rem)/1.01 var(--ss-serif); color: var(--plum); margin: 0; }
+.ss-hero h1 { font-size: clamp(2.85rem,6.7vw,6.65rem); line-height: .97; max-width: 16ch; }
+.ss-hero p { max-width: 36ch; margin: 0 0 .75rem; font-size: clamp(1.22rem,1.9vw,1.5rem); line-height: 1.4; }
+.ss-hero .text-link, .ss-related a { display: inline-flex; align-items: center; gap: .45em; min-height: 44px; max-width: 100%; }
+.ss-topline { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .55rem 1.5rem; border-block: 2px solid var(--plum); border-bottom-width: 1px; padding: .9rem 0; margin-bottom: 1.5rem; }
+.ss-topline h2 { font-size: clamp(2rem,3vw,3.15rem); }
+.ss-topline > span, .ss-label { font: 600 1.05rem/1.24 "Barlow Condensed",sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.ss-layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.85fr); align-items: start; gap: clamp(1.6rem,5vw,4.8rem); }
+.ss-entry { grid-column: 1; grid-row: 1; min-width: 0; }
+.ss-result { grid-column: 2; grid-row: 1; min-width: 0; padding: clamp(1.1rem,2.8vw,2.3rem); background: var(--pear); color: var(--selection-ink); border-top: .35rem solid var(--plum); scroll-margin-top: 1rem; }
+.ss-label { margin: 0 0 .55rem; }
+.ss-result h3 { color: inherit; font-size: clamp(2rem,3.5vw,3.65rem); }
+.ss-verdict-note { margin: .65rem 0 1.2rem; }
+.ss-ledger { margin: 0; }
+.ss-ledger > div { display: flex; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; padding: .55rem 0; border-top: 1px solid currentColor; flex-wrap: wrap; }
+.ss-ledger dt { max-width: 70%; }
+.ss-ledger dd { margin: 0 0 0 auto; font-weight: 680; font-variant-numeric: tabular-nums; }
+.ss-allowance { border-top: 2px solid currentColor; margin-top: .4rem; padding-top: .8rem; }
+.ss-allowance p { margin: 0; font-weight: 600; }
+.ss-allowance strong { display: block; font: 600 clamp(1.85rem,3vw,2.7rem)/1.15 "Barlow Condensed",system-ui,sans-serif; margin-block: .15rem; }
+.ss-allowance small { display: block; font-size: .95rem; line-height: 1.4; }
+.ss-entry form { container-type: inline-size; scroll-margin-top: 1rem; }
+.ss-entry fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.ss-entry form > fieldset + fieldset { margin-top: 1.5rem; }
+.ss-entry legend { max-width: 100%; padding: 0 0 .3rem; font-weight: 700; font-size: 1.48rem; line-height: 1.2; }
+.ss-entry .ss-help { margin: .1rem 0 .8rem; line-height: 1.43; }
+.ss-field { margin: .32rem 0 .75rem; }
+.ss-field label { display: block; font-weight: 630; line-height: 1.32; }
+.ss-field input { display: block; width: min(100%,19rem); min-width: 0; min-height: 44px; margin-top: .3rem; padding: .4rem .65rem; background: var(--paper); border: 1px solid var(--edge); border-radius: .25rem; font-variant-numeric: tabular-nums; }
+.ss-field input[aria-invalid=true] { border: 2px solid var(--plum); }
+.ss-hint { line-height: 1.38; margin: .15rem 0 .3rem; }
+.ss-error { display: block; color: var(--plum); font-weight: 600; line-height: 1.35; }
+.ss-error:not(:empty) { margin-top: .3rem; }
+.ss-check { display: flex; align-items: baseline; gap: .6rem; padding: .55rem 0; max-width: fit-content; cursor: pointer; min-height: 44px; }
+.ss-check input { flex: none; align-self: flex-start; width: 1.2rem; height: 1.2rem; margin: .22rem 0 0; accent-color: var(--plum); }
+.ss-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .2rem 1rem; }
+.ss-actions, .ss-related { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.3rem; }
+.ss-actions { margin: 1rem 0; }
+.ss-actions button { min-height: 44px; max-width: 100%; padding: .35rem .15rem; border: 0; background: transparent; color: var(--plum); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.ss-example { padding: .3rem 0; scroll-margin-top: 1rem; }
+.ss-entry form:not([hidden]) + .ss-example { border-top: 1px solid var(--divider); margin-top: 1.75rem; padding-top: 1.25rem; }
+.ss-example h3 { font-size: clamp(1.85rem,2.8vw,2.6rem); }
+.ss-example p { margin: .65rem 0 0; }
+.ss-related { border-top: 1px solid var(--divider); padding-top: 1rem; margin-top: 2.5rem; }
+.ss-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 22rem) { .ss-pair { grid-template-columns: minmax(0,1fr); } }
+@media(max-width: 730px) {
+  .ss-hero, .ss-layout { grid-template-columns: minmax(0,1fr); }
+  .ss-hero { gap: .65rem; }
+  .ss-result, .ss-entry { grid-column: 1; grid-row: auto; }
+}
+@media(max-width: 420px) {
+  .ss-page { width: 92%; }
+  .ss-hero h1 { font-size: clamp(2.35rem,1.45rem + 9vw,3.6rem); }
+  .ss-result { padding: min(1.1rem,4.5vw); }
+}

@@ -117,6 +117,7 @@ def render(locale):
 <p class="pb-source">{t("Illustrative prices in US dollars. The app uses dated records you enter. Check with the store for live prices.", "Precios de ejemplo en pesos mexicanos. La app usa los registros que anotas con fecha. Consulta en la tienda los precios de hoy.")}</p></div></section>
 
 <nav class="pb-related" aria-labelledby="pb-next"><h2 id="pb-next">{t("For your next shop", "Para tu próxima compra")}</h2><div>
+{link("secondstore", "Would a second stop save you money?", "¿Cuánto ahorrarías con otra parada?")}
 {link("calculator", "Compare your own pack sizes", "Compara tus propios paquetes")}
 {link("shopping", "Take your list through the store", "Lleva tu lista al súper")}
 {link("household", "Compare Free and Household", "Compara el plan gratuito y el plan Hogar")}</div></nav></article>'''

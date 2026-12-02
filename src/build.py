@@ -22,6 +22,7 @@ import shared_list_guide
 import trip_estimator
 import pickup_story
 import recipe_scaler
+import second_store
 from routes import LOCALES, ROUTES, label, local, route
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +67,7 @@ def tool_links(locale):
         ("pantry", "#worksheet", local(locale, "Printable pantry inventory", "Inventario de despensa para imprimir")),
         ("calculator", "", label("calculator", locale)),
         ("estimate", "", label("estimate", locale)),
+        ("secondstore", "", label("secondstore", locale)),
         ("scaler", "", label("scaler", locale)),
     )
     return "".join(f'<a href="{route(key, locale)}{fragment}">{name}</a>' for key, fragment, name in destinations)
@@ -117,6 +119,7 @@ def footer(locale):
 
 def social_card(key, locale):
     descriptions = {
+        "secondstore": ("A two-store grocery comparison showing what the extra trip costs in money and time.", "Una comparación de dos tiendas que toma en cuenta el dinero y el tiempo del traslado adicional."),
         "batch": ("A weekly plan for dinners and lunches from two cooking sessions.", "Plan semanal de cenas y almuerzos a partir de dos días de cocina."),
         "pricebook": ("A grocery price book comparing dated observations from two stores.", "Un historial con precios del súper anotados en dos tiendas."),
         "period": ("A weekly grocery budget showing the amount set aside for a later trip.", "Un presupuesto semanal con dinero apartado para otra ida al súper."),
@@ -151,6 +154,8 @@ def metadata(key, locale):
         return recipe_scaler.metadata(locale)
     if key == "pickup":
         return pickup_story.metadata(locale)
+    if key == "secondstore":
+        return second_store.metadata(locale)
     if key == "estimate":
         return trip_estimator.metadata(locale)
     if key == "calculator":
@@ -169,7 +174,7 @@ def document(key, locale, body, indexing="prelaunch"):
         title, description = metadata(key, locale)
         url = ORIGIN + route(key,locale)
         title = title if BRAND.lower() in title.lower() else title + " · " + BRAND
-        entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage","estimate":"WebPage","scaler":"WebPage"}.get(key,"Article")
+        entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage","estimate":"WebPage","secondstore":"WebPage","scaler":"WebPage"}.get(key,"Article")
         if key in NATIVE_PAGES:
             entity_type = "CollectionPage" if key == "features" else "WebPage"
         graph = [{"@type":"Organization","@id":ORIGIN+"/#publisher","name":OPERATOR,"email":EMAIL},
@@ -198,7 +203,7 @@ def document(key, locale, body, indexing="prelaunch"):
 <script type="application/ld+json">{schema}</script>'''
     else:
         title, description, discover = "Page not found · Room in the Cart", "Find the Room in the Cart website in English or Spanish.", ""
-    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
+    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator","secondstore":"second-store", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
     if key in NATIVE_PAGES:
         native_styles = {
@@ -264,6 +269,8 @@ def build(indexing="prelaunch"):
                 body=home.render(locale)
             elif key=="calculator":
                 body=calculator(locale)
+            elif key=="secondstore":
+                body=second_store.render(locale)
             elif key=="estimate":
                 body=trip_estimator.render(locale)
             elif key=="scaler":
