@@ -84,9 +84,14 @@ def feature_group(group, locale):
         card_id = f' id="{item["id"]}"' if "id" in item else ""
         keywords = f' data-keywords="{escape(local(locale, *item["keywords"]))}"' if "keywords" in item else ""
         expanded = ' open' if position == 0 or (group_id in ("pantry", "household") and position == 1) else ''
+        guide = ""
+        if "guide" in item:
+            key, en, es = item["guide"]
+            url = route(key, locale) + item.get("fragment", "")
+            guide = f'<a class="fl-card-link" href="{escape(url)}">{escape(local(locale, en, es))} <span aria-hidden="true">→</span></a>'
         cards.append(f'''<details class="fl-feature"{card_id}{keywords}{expanded}>
 <summary id="feature-{group_id}-{position + 1}"><h3>{escape(local(locale, *item["title"]))}</h3></summary>
-<p>{escape(local(locale, *item["copy"]))}</p></details>''')
+<p>{escape(local(locale, *item["copy"]))}</p>{guide}</details>''')
     back = local(locale, "Back to topics", "Volver a los temas")
     return f'''<section class="fl-group" id="{group_id}" aria-labelledby="heading-{group_id}" data-topic="{escape(local(locale, *group["nav"]))}">
 <div class="fl-group-intro"><h2 id="heading-{group_id}">{escape(local(locale, *group["title"]))}</h2>

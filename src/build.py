@@ -15,6 +15,10 @@ import food_storage_guide
 import household_guide
 import recipe_library_guide
 import shopping_guide
+import batch_week_guide
+import price_book
+import period_budget
+import shared_list_guide
 import trip_estimator
 import pickup_story
 import recipe_scaler
@@ -35,6 +39,10 @@ NATIVE_PAGES = {
     "food": food_storage_guide,
     "library": recipe_library_guide,
     "shopping": shopping_guide,
+    "batch": batch_week_guide,
+    "pricebook": price_book,
+    "period": period_budget,
+    "shared": shared_list_guide,
 }
 
 
@@ -89,7 +97,7 @@ def header(key, locale, alternate):
 
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
-    app_links = "".join(page_link(key, locale) for key in NATIVE_PAGES)
+    app_links = "".join(page_link(key, locale) for key in ("features", "household", "food", "library", "shopping"))
     guide_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup"))
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
@@ -109,6 +117,10 @@ def footer(locale):
 
 def social_card(key, locale):
     descriptions = {
+        "batch": ("A weekly plan for dinners and lunches from two cooking sessions.", "Plan semanal de cenas y almuerzos a partir de dos días de cocina."),
+        "pricebook": ("A grocery price book comparing dated observations from two stores.", "Un historial con precios del súper anotados en dos tiendas."),
+        "period": ("A weekly grocery budget showing the amount set aside for a later trip.", "Un presupuesto semanal con dinero apartado para otra ida al súper."),
+        "shared": ("A family grocery request and the shopper’s decision.", "Una petición para la lista del súper y la decisión de quien hace la compra."),
         "features": ("Pantry and dinner planning in Room in the Cart on iPhone.", "Despensa y cenas en Room in the Cart para iPhone."),
         "household": ("A three-dinner plan with a portion of rice reserved for lunch.", "Plan de tres cenas con una porción de arroz apartada para el almuerzo."),
         "food": ("Food listed by storage location in the iPhone pantry.", "Alimentos guardados por lugar en la despensa del iPhone."),
@@ -195,6 +207,10 @@ def document(key, locale, body, indexing="prelaunch"):
             "food": ("pickup-story", "native-guides"),
             "library": ("pickup-story", "native-guides", "recipe-library-guide"),
             "shopping": ("field-guides", "native-guides"),
+            "batch": ("batch-week",),
+            "pricebook": ("price-book",),
+            "period": ("period-budget",),
+            "shared": ("shared-list",),
         }
         style = "".join(f'<link rel="stylesheet" href="/assets/{name}.css">' for name in native_styles[key])
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
@@ -222,7 +238,7 @@ def calculator(locale):
 <div class="tool-intro"><h1>{t("Unit price calculator for groceries", "Calculadora de precio por kilo, litro o pieza")}</h1>
 <p>{t("Compare two shelf prices and find the cost of buying enough.", "Compara dos paquetes y descubre cuánto pagarías por la cantidad que necesitas.")}</p></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
-<p><a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
+<p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
 <a class="text-link" href="{route("estimate",locale)}">{t("Estimate your whole grocery trip","Calcula el gasto de toda tu compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
 
 

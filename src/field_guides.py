@@ -244,14 +244,16 @@ MEDIA = {
 }
 
 RELATED = {
-    "list": ("shopping", "pantry", "estimate"),
+    "list": ("shared", "shopping", "pantry", "estimate"),
     "pantry": ("food", "meals", "receipt"),
-    "meals": ("household", "scaler", "recipes", "calculator"),
+    "meals": ("batch", "household", "scaler", "recipes", "calculator"),
     "recipes": ("library", "scaler", "list", "meals"),
     "receipt": ("food", "pickup", "pantry", "estimate"),
 }
 
 LINK_LABELS = {
+    "shared": ("Split a grocery list with another shopper", "Repartir la lista del súper entre dos personas"),
+    "batch": ("Plan two cooking days and check what the food covers", "Planear dos días de cocina y ver para qué comidas alcanza"),
     "food": ("Track your fridge, pantry and freezer on iPhone", "Llevar el inventario del refri, la despensa y el congelador en el iPhone"),
     "shopping": ("Shop with your list on iPhone", "Llevar tu lista del súper en el iPhone"),
     "household": ("Plan meals with a second adult", "Planear las comidas entre dos personas adultas"),

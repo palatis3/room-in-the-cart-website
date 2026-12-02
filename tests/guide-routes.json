@@ -12,5 +12,9 @@
   {"en-US": {"path": "/household/"}, "es-MX": {"path": "/es/plan-hogar/"}},
   {"en-US": {"path": "/iphone/food-inventory/"}, "es-MX": {"path": "/es/iphone/inventario-de-alimentos/"}},
   {"en-US": {"path": "/iphone/recipe-organizer/"}, "es-MX": {"path": "/es/iphone/organizador-de-recetas/"}},
-  {"en-US": {"path": "/iphone/grocery-shopping/"}, "es-MX": {"path": "/es/iphone/compras-del-super/"}}
+  {"en-US": {"path": "/iphone/grocery-shopping/"}, "es-MX": {"path": "/es/iphone/compras-del-super/"}},
+  {"en-US": {"path": "/iphone/batch-cooking-planner/"}, "es-MX": {"path": "/es/iphone/plan-de-cocina-por-lotes/"}},
+  {"en-US": {"path": "/iphone/grocery-price-book/"}, "es-MX": {"path": "/es/iphone/historial-de-precios-del-super/"}},
+  {"en-US": {"path": "/iphone/weekly-grocery-budget/"}, "es-MX": {"path": "/es/iphone/presupuesto-semanal-del-super/"}},
+  {"en-US": {"path": "/iphone/shared-grocery-list/"}, "es-MX": {"path": "/es/iphone/lista-del-super-compartida/"}}
 ]

@@ -29,6 +29,10 @@ const pagePaths = new Set([
   "/iphone/food-inventory/", "/es/iphone/inventario-de-alimentos/",
   "/iphone/recipe-organizer/", "/es/iphone/organizador-de-recetas/",
   "/iphone/grocery-shopping/", "/es/iphone/compras-del-super/",
+  "/iphone/batch-cooking-planner/", "/es/iphone/plan-de-cocina-por-lotes/",
+  "/iphone/grocery-price-book/", "/es/iphone/historial-de-precios-del-super/",
+  "/iphone/weekly-grocery-budget/", "/es/iphone/presupuesto-semanal-del-super/",
+  "/iphone/shared-grocery-list/", "/es/iphone/lista-del-super-compartida/",
   ...legacyGuides.values(),
 ]);
 const helpPaths = new Map([

@@ -16,6 +16,10 @@ const pages = {
   meals: ['/meal-planner/', '/es/plan-de-comidas/'],
   recipes: ['/recipes/', '/es/recetas/'],
   receipts: ['/receipt-to-pantry/', '/es/del-ticket-a-la-despensa/'],
+  batch: ["/iphone/batch-cooking-planner/", "/es/iphone/plan-de-cocina-por-lotes/"],
+  pricebook: ["/iphone/grocery-price-book/", "/es/iphone/historial-de-precios-del-super/"],
+  period: ["/iphone/weekly-grocery-budget/", "/es/iphone/presupuesto-semanal-del-super/"],
+  shared: ["/iphone/shared-grocery-list/", "/es/iphone/lista-del-super-compartida/"],
   contact: ['/contact/', '/es/contacto/'],
 };
 
