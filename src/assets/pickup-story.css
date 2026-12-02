@@ -70,3 +70,44 @@
   .pickup-ticket dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
   .pickup-choice .button { max-inline-size: 100%; white-space: normal; }
 }
+
+.pickup-jumps a {
+  display: inline-flex; align-items: baseline; gap: .5em; min-height: 2.75rem;
+  padding: .55rem .05rem; border-bottom: 2px solid var(--plum); color: var(--plum);
+  font-weight: 650; text-decoration: none;
+}
+.pickup-jumps a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.pickup-backup {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: 1.4rem clamp(1.8rem, 5vw, 4.5rem); align-items: start;
+  padding: clamp(1.15rem, 4vw, 3.4rem); margin-block-start: 1.8rem;
+  background: #f1f4e7; color: #223d32; overflow-wrap: anywhere;
+}
+.pickup-backup .pickup-kicker { color: #3b5847; }
+.pickup-backup h3 { margin-block: 0 .6rem; }
+.pickup-starts {
+  padding: clamp(1rem, 2.8vw, 1.8rem); border-radius: .5rem;
+  background: #213e33; color: #fffaf1; min-width: 0;
+}
+.pickup-starts details { border-top: 1px solid #7c9687; }
+.pickup-starts summary {
+  padding-block: .8rem; cursor: pointer; font-weight: 650; color: #edf5b7;
+}
+.pickup-starts summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pickup-starts dl { margin: 0; }
+.pickup-starts dl > div {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  gap: .5rem; padding-block: .3rem;
+}
+.pickup-starts dd { margin: 0; font: 650 1.65rem/1.1 "Barlow Condensed", system-ui, sans-serif; }
+.pickup-starts details p { margin-block: .55rem .85rem; }
+.pickup-backup-screen { max-width: 24rem; }
+.pickup-backup-screen .pickup-frame img { aspect-ratio: 1.25; object-position: center 70%; }
+.pickup-manual { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; border-top: 1px solid #a6b4a3; padding-block-start: 1rem; }
+.pickup-manual p { margin: 0; }
+.pickup-choice .pickup-region { margin: 0; }
+@media (max-width: 720px) {
+  .pickup-backup { grid-template-columns: minmax(0, 1fr); }
+  .pickup-jumps { gap: .15rem .9rem; }
+}
+.pickup-backup { --plum: #5e2a50; --muted: #465a4c; }

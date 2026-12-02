@@ -184,8 +184,8 @@ for (const [index, locale] of locales.entries()) {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
 
-    const menu = header.locator('details').filter({ visible: true });
-    const trigger = menu.locator('summary');
+    const menu = header.locator('.site-menu');
+    const trigger = menu.locator(':scope > summary');
     await expect(trigger).toHaveAccessibleName(index ? /menú/i : /menu/i);
     await expect(menu.getByRole('navigation')).toBeHidden();
     await trigger.focus();
@@ -201,6 +201,7 @@ for (const [index, locale] of locales.entries()) {
     for (const path of [pages.features[index], pages.household[index]]) {
       await expect(nav.locator(`a[href="${path}"]`)).toBeVisible();
     }
+    await nav.locator('[data-group=tools] summary').click();
     const calculatorLink = nav.locator(`a[href^="${pages.packs[index]}"]`);
     await expect(calculatorLink).toHaveAccessibleName(/\S/);
     await calculatorLink.focus();
@@ -215,7 +216,7 @@ for (const [index, locale] of locales.entries()) {
     for (const path of [pages.features[index], pages.household[index]]) {
       await expect(bar.locator(`a[href="${path}"]:visible`)).toBeInViewport();
     }
-    const tools = bar.locator('details').filter({ visible: true });
+    const tools = bar.locator('.tool-menu');
     const trigger = tools.locator('summary');
     await expect(trigger).toHaveAccessibleName(index ? /herramientas/i : /tools/i);
     await trigger.focus();

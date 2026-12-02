@@ -87,6 +87,22 @@
         "copy": ["On an eligible shared draft trip, two adults with Household planning seats can check one grocery before the shopper buys it. The shopper reviews the reply and decides whether to change the list.", "En el borrador de una compra compartida, dos personas adultas con lugares de planificación en el plan Hogar pueden consultar si queda un producto en casa. Quien hace la compra revisa la respuesta y decide si cambia la lista."],
         "guide": ["household", "Try the cupboard replies", "Prueba las respuestas sobre la alacena"],
         "fragment": "#cupboard-check"
+      },
+      {
+        "id": "change-saved-week",
+        "title": ["Take two dinners off a saved week", "Quita dos cenas de un menú guardado"],
+        "keywords": ["change saved nights remove skip week rice packs", "quitar cancelar cenas semana guardada arroz bolsas"],
+        "copy": ["On a connected shared draft shop, see which saved dinners and lunches would stay if you removed two nights. The assigned shopper with a Household seat can review the bags before and after, then choose whether to confirm.", "En el borrador de una compra compartida y con conexión, revisa qué cenas y almuerzos quedarían si quitaras dos noches. Quien tiene la compra a su cargo y un lugar en el plan Hogar puede comparar cuántas bolsas se necesitan y decidir si confirma."],
+        "guide": ["household", "Try taking Tuesday and Thursday off the plan", "Prueba quitar el martes y el jueves del menú"],
+        "fragment": "#saved-week"
+      },
+      {
+        "id": "cost-of-saved-week",
+        "title": ["See how the cost of a shared week changed", "Revisa cómo cambió el costo del menú compartido"],
+        "keywords": ["cost history budget repeat week pending hold price coverage", "historial presupuesto semana compartida cargos abonos retención"],
+        "copy": ["Compare the original grocery estimate for a repeated week with the changes you accepted. Check how many items had prices, then look separately at the reported charges and credits. A second Household planner needs this shop’s budget permission.", "Compara la estimación original de una semana que repetiste con los cambios que aceptaste. Revisa cuántos productos tenían precio y consulta por separado los cargos y abonos registrados. La otra persona del plan Hogar necesita permiso para ver el presupuesto de esa compra."],
+        "guide": ["household", "See how the extra bag of rice changed the subtotal", "Ve cuánto subió el subtotal con otra bolsa de arroz"],
+        "fragment": "#shared-week-costs"
       }
     ]
   },
@@ -172,6 +188,14 @@
         "copy": ["When recording a shared meal, a Household planner with permission to record cooking can reserve counted leftovers for a meal and group shown in the app. Reserve one of three portions for Monday lunch and two remain unassigned.", "Al registrar una comida compartida, quien tiene un lugar en el plan Hogar y permiso para registrar lo que se cocinó puede apartar sobrantes para una de las comidas y grupos que aparecen en la app. Si apartas una de tres porciones para el almuerzo del lunes, quedan dos sin asignar."],
         "guide": ["household", "See how to reserve one of three portions", "Ve cómo apartar una de tres porciones"],
         "fragment": "#hh-leftovers"
+      },
+      {
+        "id": "offer-cooking-step",
+        "title": ["Ask another cook to take one step", "Pídele a otra persona que se encargue de un paso"],
+        "keywords": ["share a step hand off cooking handoff offer accept", "compartir un paso encargar tarea instrucción de cocina aceptar"],
+        "copy": ["Offer one instruction to the other named Household adult with access to the shop. They can accept or decline before the offer expires. You record the actual cooking progress separately.", "Ofrécele una sola instrucción a la otra persona adulta del plan Hogar con acceso a la compra. Puede aceptar o rechazarla antes de que venza. El avance de la receta se registra por separado."],
+        "guide": ["library", "Try handing off a single cooking step", "Prueba encargarle un paso a otra persona"],
+        "fragment": "#share-a-step"
       }
     ]
   },
@@ -266,6 +290,14 @@
         "copy": ["Before answering the store, compare what happens to dinner and the pickup budget if you accept one replacement or both.", "Antes de contestarle a la tienda, compara para qué cenas alcanza la comida y cuánto pagarías si eliges un sustituto o los dos."],
         "guide": ["pickup", "Compare the tortilla and bean offers", "Compara las opciones de tortillas y frijoles"],
         "fragment": "#competing-offers"
+      },
+      {
+        "id": "choose-backup-dinner",
+        "title": ["Choose a backup dinner after a short pickup", "Elige una cena de respaldo si algo faltó en el pedido"],
+        "keywords": ["backup dinner fallback pickup missing late", "cena alternativa de respaldo faltantes pedido incompleto pasar por pedido"],
+        "copy": ["When groceries are missing from a placed shared order, the assigned shopper with a Household seat can compare accepted backup dinners against the food that arrived, lunch portions already held and the time left to cook.", "Si faltan productos de un pedido compartido que ya hiciste, quien tiene la compra a su cargo y un lugar en el plan Hogar puede comparar cenas de respaldo ya aceptadas según lo que llegó, las porciones apartadas para el almuerzo y el tiempo para cocinar."],
+        "guide": ["pickup", "Work out which dinner can be ready by six", "Revisa qué cena puedes servir a las seis"],
+        "fragment": "#backup-dinner"
       }
     ]
   },

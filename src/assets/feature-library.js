@@ -7,12 +7,13 @@
   const count = form.querySelector("[role=status]");
   const matchesLink = form.querySelector("[data-matches]");
   const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const tokens = value => normalize(value).match(/[\p{L}\p{N}]+/gu) || [];
   const groups = [...page.querySelectorAll(".fl-group")].map(section => {
     const intro = section.querySelector(".fl-group-intro");
     const topic = [section.dataset.topic, intro.querySelector("h2").textContent, intro.querySelector("p").textContent].join(" ");
     const items = [...section.querySelectorAll(".fl-feature")].map(detail => ({
       detail,
-      words: normalize([topic, detail.textContent, detail.dataset.keywords].join(" ")),
+      words: tokens([topic, ...Array.from(detail.children, child => child.textContent), detail.dataset.keywords].join(" ")),
     }));
     return { section, items };
   });
@@ -20,7 +21,7 @@
   let beforeSearch;
 
   function filter() {
-    const terms = normalize(input.value).match(/[\p{L}\p{N}]+/gu) || [];
+    const terms = tokens(input.value);
     clearButton.disabled = input.value.length === 0;
     if (terms.length && !beforeSearch) {
       beforeSearch = new Set(page.querySelectorAll(".fl-feature[open]"));
@@ -29,7 +30,7 @@
     for (const { section, items } of groups) {
       let groupCount = 0;
       for (const { detail, words } of items) {
-        const matched = terms.every(term => words.includes(term));
+        const matched = terms.every(term => words.some(word => word.startsWith(term)));
         detail.hidden = !matched;
         if (terms.length) detail.open = matched;
         else if (beforeSearch) detail.open = beforeSearch.has(detail);

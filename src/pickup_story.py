@@ -57,6 +57,44 @@ def competing_offers(locale):
       "Si vuelves a revisar a las 4:35 p. m. y la tienda mantiene sus plazos, solo sigue vigente la oferta de los frijoles. Responde directamente a la tienda y luego registra su respuesta en el iPhone. Al recibir las bolsas, cuenta cuánto llegó y cuánto puedes usar.")}</p></div></section>'''
 
 
+def backup_dinner(locale):
+    def t(en, es):
+        return local(locale, en, es)
+
+    currency = t("USD", "MXN")
+    pack, extra, total, cap = t(("2", "0.50", "4.50", "5"), ("20", "5", "45", "50"))
+    times = (
+        ("early", "5:40", "5:50", "5:56", t("Either dinner can be ready by six. The second dinner still depends on buying the wraps.", "Puedes preparar cualquiera de las dos antes de las seis. La segunda depende de que consigas las tortillas.")),
+        ("late", "5:45", "5:55", "6:01", t("Make the three wraps you have. The extra stop would put dinner one minute past six.", "Prepara las tres tortillas que tienes. Si sales a comprar, servirías un minuto después de las seis.")),
+    )
+    outcomes = "".join(
+        f'<details id="backup-{key}" name="backup-start"{" open" if key == "early" else ""}>'
+        f'<summary>{t("Start at", "Empezar a las")} {start}</summary><dl>'
+        f'<div><dt>{t("Three warm wraps · 10 min", "Tres tortillas calientes · 10 min")}</dt><dd>{usual}</dd></div>'
+        f'<div><dt>{t("Dinner with a store stop · 16 min", "Cena con una vuelta a la tienda · 16 min")}</dt><dd>{trip}</dd></div>'
+        f'</dl><p>{decision}</p></details>'
+        for key, start, usual, trip, decision in times
+    )
+    alt = t("U.S. iPhone example showing a 10-minute dinner and a 16-minute alternative with two packs and USD 4.50 in extra costs.",
+            "Ejemplo del iPhone en inglés. La primera cena toma 10 minutos. La segunda toma 16 y requiere dos paquetes y un gasto de USD 4.50.")
+    return f'''<section class="pickup-backup" id="backup-dinner" aria-labelledby="backup-title">
+<div class="pickup-backup-intro"><p class="pickup-kicker">{t("After pickup · Household", "Después de recoger · Plan Hogar")}</p>
+<h2 id="backup-title">{t("Which last-minute dinner can you serve by six?", "¿Qué puedes preparar de último momento para las seis?")}</h2>
+<p>{t("In this shared pickup, five wraps are usable and two belong to tomorrow’s lunch. That leaves three. Your household has already accepted two backup recipes. One quick dinner uses the three wraps already in your kitchen. The other needs three more and a round trip to the store.",
+      "En este pedido compartido puedes usar cinco tortillas. Ya apartaste dos para el almuerzo de mañana, así que te quedan tres. En casa ya aceptaron dos recetas de respaldo. Una cena rápida se prepara con las tres tortillas que tienes en casa. Para la otra necesitas tres más y tendrías que ir a la tienda y volver.")}</p></div>
+<div class="pickup-starts"><h3>{t("Choose your start time", "Elige a qué hora empiezas")}</h3>{outcomes}</div>
+<div class="pickup-backup-cost"><h3>{t("Is the extra trip worth it?", "¿Conviene volver a la tienda?")}</h3>
+<p>{t(f"You checked that each pack has two usable wraps. To cover three missing wraps you need two whole packs at {currency} {pack} each. With {currency} {extra} for fees and travel, that’s {currency} {total} against a {currency} {cap} limit. Allow eight minutes to cook and eight for the round trip.",
+      f"Ya revisaste que cada paquete trae dos tortillas utilizables. Para completar las tres que faltan necesitas dos paquetes enteros. Cuestan {currency} {pack} cada uno. Con {currency} {extra} por cargos y traslado, gastarías {currency} {total} de tu límite de {currency} {cap}. Calcula ocho minutos para cocinar y ocho para ir y volver.")}</p>
+<p>{t("As the assigned shopper with an active named Household seat, open the placed shared order. Choose “What came home”, then “Repair a scheduled meal” and “Household fallback recipes”. Check the dinner deadline, usable food and prep. For another trip, check current availability, usable amounts per pack and costs. Before confirming, acknowledge any repeated dinner, extra trip and food still missing. Count the new food when you have it in hand.",
+      "Si te asignaron la compra y tienes un lugar activo a tu nombre en el plan Hogar, abre el pedido compartido que ya hiciste. Elige «Lo que llegó», luego «Resolver una comida programada» y «Recetas alternativas del hogar». Revisa la hora de servir, lo que puedes usar y la preparación. Si vas a salir, verifica existencias, cantidad útil por paquete y costo. Antes de confirmar, indica si aceptas repetir una cena, hacer otro viaje o dejar una cantidad pendiente. Cuenta la compra nueva cuando la tengas en casa.")}</p></div>
+<figure class="pickup-capture pickup-backup-screen"><a data-zoom href="/assets/screens/en-US/backup-dinner-comparison.webp" aria-label="{t("See the comparison on iPhone", "Ver la comparación en el iPhone")}" data-zoom-alt="{alt}">
+<div class="pickup-frame"><img {screen_sources("en-US", "backup-dinner-comparison", "(max-width: 720px) 84vw, 360px")} width="1206" height="2622" alt="{alt}" loading="lazy" decoding="async"></div>
+{t("See the comparison on iPhone", "Ver la comparación en el iPhone")} <span aria-hidden="true">↗</span></a>
+<figcaption>{t("U.S. iPhone example. The extra packs appear as a proposed purchase.", "Ejemplo de Estados Unidos, en inglés y en dólares. Los dos paquetes aparecen como una compra propuesta.")}</figcaption></figure>
+<div class="pickup-manual"><strong>{t("Free on iPhone", "Gratis en el iPhone")}</strong><p>{t("For an open private pickup linked to a dinner, enter a replacement meal yourself, check the portions and confirm the change.", "Si tu pedido privado sigue abierto y está vinculado a una cena, escribe el reemplazo, revisa las porciones y confirma el cambio.")}</p></div></section>'''
+
+
 def render(locale):
     def t(en, es):
         return local(locale, en, es)
@@ -89,8 +127,12 @@ def render(locale):
 <header class="pickup-hero"><div><p class="pickup-kicker">{t("Inside the iPhone app","Dentro de la app para iPhone")}</p>
 <h1>{t("When your grocery pickup comes up short.", "Cuando tu pedido del súper llega incompleto.")}</h1>
 <p class="pickup-lead">{t("You ordered 12 wraps. Eight came home. Two are already promised for lunch. How many can you count on for tacos?", "Pediste 12 tortillas. Llegaron ocho y ya apartaste dos para el almuerzo. ¿Cuántas te quedan para los tacos?")}</p>
-<div class="pickup-jumps"><a class="text-link" href="#meal-count">{t("Follow the count","Sigue la cuenta")} <span aria-hidden="true">↓</span></a><a class="text-link" href="#competing-offers">{t("Compare two store offers", "Comparar dos sustitutos")} <span aria-hidden="true">↓</span></a></div></div>
+<nav class="pickup-jumps" aria-label="{t("Pickup decisions", "Decisiones sobre el pedido")}">
+<a href="#offers-both">{t("Compare two store offers", "Comparar dos sustitutos")} <span aria-hidden="true">↓</span></a>
+<a href="#meal-count">{t("Count what arrived", "Contar lo que llegó")} <span aria-hidden="true">↓</span></a>
+<a href="#backup-dinner">{t("Choose a backup dinner", "Elegir una cena de respaldo")} <span aria-hidden="true">↓</span></a></nav></div>
 <div class="pickup-ticket"><p class="pickup-kicker">{t("Example pickup record","Ejemplo de pedido")}</p><h2>{t("Wraps","Tortillas")}</h2><dl>{counts}</dl><div class="pickup-answer"><strong>4</strong><span>{t("available for dinner","disponibles para la cena")}</span></div></div></header>
+{competing_offers(locale)}
 <section class="pickup-block" id="meal-count"><div><p class="pickup-kicker">{t("At the kitchen counter","Al guardar la compra")}</p><h2>{t("First, count what you can use.", "Primero, cuenta lo que puedes usar.")}</h2>
 <p>{t("The order called for 12 wraps. The shopper counted eight in the bag and confirmed that six could be used. The two set aside for lunch come out of those six. That leaves four for dinner.", "El pedido era de 12 tortillas. Al abrir la bolsa, la persona contó ocho y confirmó que podía usar seis. De esas seis, dos ya estaban apartadas para el almuerzo. Quedan cuatro para la cena.")}</p>
 <a class="text-link" href="{receipt_url}">{t("See how to correct a receipt quantity","Cómo corregir la cantidad de un ticket")} →</a></div>{arrival}</section>
@@ -98,9 +140,8 @@ def render(locale):
 <table><caption>{t("Wraps by meal","Tortillas por comida")}</caption><thead><tr><th scope="col">{t("Meal","Comida")}</th><th scope="col">{t("Needs","Necesita")}</th><th scope="col">{t("Has","Tiene")}</th><th scope="col">{t("Short","Faltan")}</th></tr></thead><tbody>{allocations}</tbody></table>
 <p>{t("Tuesday needs two more wraps. Wednesday still needs four. The cook can change one of those dinners or put the missing wraps on the shopping list.", "Al martes le faltan dos tortillas y al miércoles, cuatro. Puedes cambiar una de esas cenas o anotar en la lista las tortillas que faltan.")}</p>
 <a class="text-link" href="{list_url}#worksheet" data-pickup-handoff data-label="{t("Add the 6 missing wraps to my list","Agregar a mi lista las 6 tortillas que faltan")}">{t("Open a grocery list","Abrir una lista del súper")} →</a></div>{plans}</section>
-{competing_offers(locale)}
-<section class="pickup-choice"><h2>{t("Plan a different dinner", "Planea otra cena")}</h2>
-<div><h3>{t("Included with Free on iPhone","Incluido en el plan gratuito para iPhone")}</h3><p>{t("For an open private pickup linked to a dinner, enter a replacement meal yourself, review the portions and confirm the change. The purchase record keeps the quantities and charges you checked.", "Si tienes un pedido privado abierto vinculado a una cena, puedes escribir otra comida, revisar las porciones y confirmar el cambio. El registro de compra conserva las cantidades y los cargos que revisaste.")}</p></div>
-<div><h3>{t("With Household","Con el plan Hogar")}</h3><p>{t("A shopper with an active adult planning seat can also review a previously accepted dinner as a replacement. They check what is still missing before confirming. Household is planned for the United States first.", "Si haces la compra y tienes un lugar activo de planificación para adultos, también puedes revisar una cena aceptada anteriormente como reemplazo. Antes de confirmar, compruebas lo que todavía falta. Está previsto ofrecer el plan primero en Estados Unidos.")}</p></div>
+{backup_dinner(locale)}
+<section class="pickup-choice"><h2>{t("Plan your next dinner", "Planea tu próxima cena")}</h2>
+<p class="pickup-region">{t("Household is planned for the United States first.", "Está previsto ofrecer el plan Hogar primero en Estados Unidos.")}</p>
 <p class="pickup-note"><a href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas se guardaron en inglés.")}</p>
 <a class="button" href="{meal_url}#weekly-menu">{t("Try the free web meal planner","Prueba el planificador web gratis")} →</a></section></article>'''

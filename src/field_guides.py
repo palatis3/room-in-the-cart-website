@@ -115,9 +115,9 @@ GUIDES = {
     "meals": {
         "en-US": Guide(
             "Weekly dinner menu and grocery list",
-            "Edit a weekly dinner menu, change portions and see one grocery list for the week. Check what you already have and set food aside for lunch.",
+            "Plan seven dinners with one grocery list, from black bean quesadillas to tomato and white bean pasta. Change servings and set food aside for lunch.",
             "Meal planner", "Plan a week of dinners with one grocery list",
-            "Change the dinners and servings in this sample week. Use the combined grocery list to check your kitchen before you shop.",
+            "Black bean quesadillas on Tuesday, tomato and white bean pasta on Wednesday. Choose dinners for the rest of the week, change the servings and take one list to the store.",
             "See the taco-night plan", "The Dinners screen shows manual dinner entry, a recipe match and a weekly meal plan.",
             "Taco night for four",
             "Allow two tacos per person. Check the shelf and the lunch container before you write the shopping list.",
@@ -134,9 +134,9 @@ GUIDES = {
              ("What if dinner is already cooked?", "Count what is left and set aside the portions you want to keep. If four portions remain and two are for lunch, the next dinner can use two."))),
         "es-MX": Guide(
             "Menú semanal con lista de compras",
-            "Edita un menú semanal, ajusta las porciones y reúne los ingredientes en una lista de compras. Revisa lo que tienes y lo que apartaste para mañana.",
+            "Organiza la comida para toda la semana con siete cenas y una lista del súper. Cambia las porciones de las enfrijoladas o las tostadas de tinga y revisa qué comprar.",
             "Plan de comidas", "Arma tu menú semanal con una lista de compras",
-            "Cambia las cenas y las porciones de esta semana de ejemplo. Usa la lista de compras para revisar qué tienes en casa antes de ir al súper.",
+            "Organiza la comida para toda la semana. El lunes hay enfrijoladas y el miércoles, tostadas de tinga. Cambia los platillos o las porciones y lleva una sola lista al súper.",
             "Ver el plan para los tacos", "La pantalla Cenas permite agregar una cena, comparar recetas con la despensa y abrir el plan semanal.",
             "Tacos para cuatro",
             "Calcula dos tacos por persona. Revisa qué tienes y cuánto apartaste antes de hacer tu lista del súper.",
@@ -480,10 +480,15 @@ def render(key, locale):
         workflow_art = device_figure(MEDIA[key][1], locale, page.screen_alt, page.screen_caption)
     steps = "".join(f'<li><h3>{escape(title)}</h3><p>{escape(body)}</p></li>' for title, body in page.steps)
     answers = "".join(f'<details><summary>{escape(question)}</summary><p>{escape(answer)}</p></details>' for question, answer in page.followup)
-    related = "".join(
-        f'<a class="fg-related-link" href="{route(dest, locale)}">{local(locale, *LINK_LABELS[dest])}<span aria-hidden="true">→</span></a>'
-        for dest in RELATED[key]
-    )
+    def related_link(dest):
+        href = route(dest, locale)
+        name = local(locale, *LINK_LABELS[dest])
+        if key == "meals" and dest == "household":
+            href += "#saved-week"
+            name = t("See what stays on the list when two dinners change", "Ve qué queda en la lista si cancelas dos cenas")
+        return f'<a class="fg-related-link" href="{href}">{name}<span aria-hidden="true">→</span></a>'
+
+    related = "".join(related_link(dest) for dest in RELATED[key])
     help_link = ""
     if key == "receipt":
         lang = t("en", "es")

@@ -52,7 +52,8 @@ def render(locale):
     return f'''<article class="pickup food-guide wrap">
 <nav class="pickup-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features",locale)}">{t("iPhone features","Funciones para iPhone")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Food inventory","Inventario de alimentos")}</span></nav>
 <header class="pickup-hero food-hero"><div>
-<p class="pickup-kicker">{t("My Pantry · Free on iPhone", "Mi despensa · Gratis en iPhone")}</p>
+<p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
+<a href="{route('home', locale)}#hp-app-title">{t("iPhone preview", "Avance para iPhone")}</a></p>
 <h1>{t("Your fridge and freezer inventory on iPhone.", "Tu refrigerador y tu congelador, en el iPhone.")}</h1>
 <p class="pickup-lead">{t("Are the tortillas in the cupboard or the freezer? My Pantry keeps a private record of where you put food, how much is left and what you’ve set aside for another meal.",
                            "¿Guardaste las tortillas en la alacena o en el congelador? Con Mi despensa llevas un registro privado de dónde guardaste cada alimento, cuánto queda y qué apartaste para otra comida.")}</p>
@@ -84,9 +85,12 @@ def render(locale):
 <span>{receipt_action} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("A sample black-bean purchase in the iPhone app.", "Una compra de frijoles negros de ejemplo en la app para iPhone.")}</figcaption></figure></section>
 
-<section class="pickup-block food-dinner"><div><h2>{t("What can go toward dinner?", "¿Qué queda para la cena?")}</h2>
+<section class="pickup-block food-dinner" id="pantry-dinner"><div><h2>{t("What quick meal can you make from pantry staples?", "¿Qué puedes cenar con lo que hay en la despensa?")}</h2>
 <p>{t("Open a batch to find saved meals that use it. If two tortillas are already spoken for, give that reservation a name like “Tomorrow’s lunch.” With six tortillas on hand and two set aside, four are available for dinner.",
         "Abre un lote para buscar comidas guardadas que lleven ese ingrediente. Si ya apartaste dos tortillas, ponle nombre a la reserva, por ejemplo «Almuerzo de mañana». Con seis tortillas en casa y dos apartadas, te quedan cuatro para la cena.")}</p>
+<div class="food-supper"><p><strong>{t("Tonight, bean tacos for two.", "Para hoy, tacos de frijol para dos.")}</strong>
+{t("Warm the four available tortillas. Mash a cup of cooked beans in a skillet with a spoonful of water. Fill the tortillas and finish with lime. Tomorrow’s two tortillas stay set aside.", "Calienta las cuatro tortillas disponibles. Machaca una taza de frijoles cocidos en el sartén con un chorrito de agua. Rellena las tortillas y sírvelas con limón. Las dos del almuerzo de mañana siguen apartadas.")}</p>
+{link("meals", "Find a dinner with three ingredients", "Busca una cena con tres ingredientes", "#ingredient-dinners")}</div>
 {link("library", "Find a dinner in your recipe library", "Busca una cena en tu recetario")}</div>
 <div><h3>{t("Count leftovers after cooking", "Cuenta lo que sobró después de cocinar")}</h3>
 <p>{t("When you record a cooked dinner, enter what you actually used and count the portions you packed away. If you filled three single-serving containers of soup, record three portions, choose the fridge or freezer, then hold one for lunch or plan the others for a dinner.",
@@ -98,6 +102,6 @@ def render(locale):
 <div>{''.join(details)}</div></section>
 <section class="pickup-choice food-next"><h2>{t("Where to start", "Por dónde empezar")}</h2>
 <div><h3>{t("On your iPhone", "En tu iPhone")}</h3><p>{t("Start with one food in your private pantry. For groceries that several people manage, the Household guide explains shared pantry access.", "Empieza con un alimento en tu despensa privada. Si varias personas se encargan de la compra, consulta en la guía del plan Hogar quién puede usar la despensa compartida.")}</p>
-{link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}<br>{link("household", "Read about the shared pantry", "Conoce la despensa compartida")}</div>
+{link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}<br>{link("household", "See how two planners check the cupboard", "Ve cómo revisar la alacena entre dos", "#cupboard-check")}</div>
 <div><h3>{t("On paper", "En papel")}</h3><p>{t("Take a printable inventory sheet to the freezer. There’s space for the food, amount, location and anything you’ve set aside.", "Lleva una hoja de inventario al congelador. Tiene espacio para anotar el alimento, cuánto queda, dónde está y qué porciones apartaste.")}</p>
 {link("pantry", "Open the printable pantry worksheet", "Abrir la hoja imprimible de inventario", "#worksheet")}</div></section></article>'''

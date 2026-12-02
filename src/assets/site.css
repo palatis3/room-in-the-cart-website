@@ -134,3 +134,56 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .site-header a[aria-current=page] { text-decoration: underline; text-underline-offset: .32em; }
 @media (min-width: 63rem) { .footer-grid { grid-template-columns: 1.25fr 1fr 1fr .9fr .9fr; } }
 @media (min-width: 54.01rem) and (max-width: 63rem) { .desktop-links, .header-actions { gap: .8rem; } .header-row { gap: 1rem; } }
+
+/* The menu uses the same three shelves in both languages, at both sizes. */
+.tool-menu { position: static; }
+.header-row { position: relative; }
+.tool-menu-links {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 1.25rem 2rem;
+  inset: 100% 0 auto auto;
+  width: min(58rem,100%);
+  max-width: 100%;
+  padding: 1.5rem clamp(1.1rem,3vw,2.4rem) 1rem;
+  border-radius: 0 0 .9rem .9rem;
+  color: #fff9ed;
+  background: #352031;
+}
+.tool-menu:not([open]) > .tool-menu-links { display: none; }
+.nav-column { min-width: 0; border-top: 3px solid var(--nav-mark); }
+.nav-column strong { display: block; padding: .85rem 0 .5rem; color: var(--nav-mark); font-size: 1.1rem; }
+.desktop-links .nav-column a { display: flex; min-height: 2.75rem; line-height: 1.22; font-weight: 500; }
+[data-group=tools] { --nav-mark: #ffce91; }
+[data-group=kitchen] { --nav-mark: #d6e6aa; }
+[data-group=shop] { --nav-mark: #f0b8d2; }
+.nav-overview { grid-column: 1/-1; border-top: 1px solid #795e72; }
+.nav-overview a::after { content: " →"; margin-inline-start: .4rem; }
+@media (max-width:54rem){
+  .header-row { position: static; }
+  .site-menu nav { border-inline: 0; overscroll-behavior: contain; }
+  .site-menu .nav-group { border-bottom: 1px solid #876b80; }
+  .site-menu .nav-group summary {
+    display: flex; justify-content: space-between; padding: .75rem .25rem;
+    gap: .7rem; font-size: 1.05rem; color: var(--nav-mark);
+  }
+  .nav-group > div { padding: .1rem 0 .65rem .8rem; border-left: 2px solid var(--nav-mark); }
+  .site-menu .nav-group a { display: flex; border: 0; align-items: center; line-height: 1.2; }
+}
+
+/* Colors identify a guide family. Keep form inputs and native captures unfiltered. */
+body[data-chapter=kitchen] { --chapter-ink: #314e3c; --chapter-wash: #e6eddc; }
+body[data-chapter=dinner] { --chapter-ink: #773646; --chapter-wash: #f6e7e2; }
+body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
+@media screen {
+  body[data-chapter]:not([data-chapter=brand]) main {
+    display: flow-root;
+    background: linear-gradient(to bottom,var(--chapter-wash),var(--paper) min(48rem,85vh));
+  }
+  body[data-chapter]:not([data-chapter=brand]) main h1 { color: var(--chapter-ink); }
+}
+@media (prefers-color-scheme:dark) {
+  body[data-chapter=kitchen] { --chapter-ink: #cddec2; --chapter-wash: #22352e; }
+  body[data-chapter=dinner] { --chapter-ink: #efc7cd; --chapter-wash: #3d2931; }
+  body[data-chapter=shopping] { --chapter-ink: #f5d4ac; --chapter-wash: #382c25; }
+}

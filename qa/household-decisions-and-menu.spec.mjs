@@ -1,0 +1,110 @@
+import { expect, test } from '@playwright/test';
+
+const locales = [
+  {
+    code: 'en-US', home: '/', household: '/household/', pickup: '/grocery-pickup-shortages/',
+    guides: ['food-inventory', 'recipe-organizer', 'batch-cooking-planner', 'shared-grocery-list',
+      'grocery-shopping', 'grocery-price-book', 'weekly-grocery-budget'],
+  },
+  {
+    code: 'es-MX', home: '/es/', household: '/es/plan-hogar/', pickup: '/es/compra-del-super-incompleta/',
+    guides: ['inventario-de-alimentos', 'organizador-de-recetas', 'plan-de-cocina-por-lotes',
+      'lista-del-super-compartida', 'compras-del-super', 'historial-de-precios-del-super', 'presupuesto-semanal-del-super'],
+  },
+];
+
+for (const locale of locales) {
+  const mx = locale.code === 'es-MX';
+  const guides = locale.guides.map(slug => locale.home + 'iphone/' + slug + '/');
+
+  test.describe(`Household decisions without JavaScript in ${locale.code}`, () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('removing dinners preserves other rice and rounds up to whole bags', async ({ page }) => {
+      await page.goto(locale.household + '#saved-week');
+      const week = page.locator('#saved-week');
+      const tuesday = week.getByRole('checkbox', { name: mx ? /Cena del martes/ : /Tuesday dinner/ });
+      const thursday = week.getByRole('checkbox', { name: mx ? /Cena del jueves/ : /Thursday dinner/ });
+      const amount = week.getByRole('status').locator('strong:visible');
+      const two = mx ? '2 bolsas' : '2 bags';
+      await expect(tuesday).not.toBeChecked();
+      await expect(thursday).not.toBeChecked();
+      await expect(amount).toHaveText('1,000 g · ' + two);
+      await tuesday.press('Space');
+      await expect(amount).toHaveText('700 g · ' + two);
+      await thursday.press('Space');
+      await expect(amount).toHaveText('400 g · ' + (mx ? '1 bolsa' : '1 bag'));
+      await tuesday.press('Space');
+      await expect(thursday).toBeChecked();
+      await expect(amount).toHaveText('700 g · ' + two);
+      await thursday.press('Space');
+      await expect(amount).toHaveText('1,000 g · ' + two);
+    });
+
+    test('a five-minute delay makes only the extra store stop miss dinner', async ({ page }) => {
+      await page.goto(locale.pickup + '#backup-dinner');
+      const backup = page.locator('#backup-dinner');
+      const start = mx ? 'Empezar a las ' : 'Start at ';
+      const options = backup.locator('details');
+      const finishTimes = backup.getByRole('definition');
+      await expect(finishTimes).toHaveText(['5:50', '5:56']);
+      await options.getByText(start + '5:45', { exact: true }).press('Enter');
+      await expect(finishTimes).toHaveText(['5:55', '6:01']);
+      await expect(backup.getByText(mx ? /servirías un minuto/ : /one minute past six/)).toBeVisible();
+      await options.getByText(start + '5:40', { exact: true }).press('Space');
+      await expect(finishTimes).toHaveText(['5:50', '5:56']);
+    });
+
+    test('the cooking handoff distinguishes accepting, declining and returning a step', async ({ page }) => {
+      await page.goto(guides[1] + '#share-a-step');
+      const handoff = page.locator('#share-a-step');
+      await expect(handoff.getByRole('heading', { name: mx ? '¿Qué puede hacer Luis?' : 'What can Luis do?' })).toBeVisible();
+      const choices = mx ? [
+        ['Aceptar el paso', /marcar el avance por separado/],
+        ['Rechazar la solicitud', /calentar las tortillas ella misma/],
+        ['Devolver el paso después de aceptar', /Antes de las seis devuelve el paso/],
+      ] : [
+        ['Accept the step', /cooking progress is marked separately/],
+        ['Decline the request', /warm the tortillas herself/],
+        ['Give it back after accepting', /releases the step before six/],
+      ];
+      for (const [i, [label, reply]] of choices.entries()) {
+        const summary = handoff.getByText(label, { exact: true });
+        await expect(summary).toBeVisible();
+        if (i) await summary.press('Enter');
+        await expect(handoff.getByText(reply)).toBeVisible();
+        await expect(handoff.locator('details[open]')).toHaveCount(1);
+      }
+    });
+  });
+
+  for (const width of [320, 1280]) {
+    test(`all seven iPhone guides are keyboard reachable and Escape closes navigation at ${width}px in ${locale.code}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 680 });
+      await page.goto(locale.home);
+      const menu = page.getByRole('banner').locator('.site-menu:visible, .tool-menu:visible');
+      const trigger = menu.locator(':scope > summary');
+      await trigger.press('Enter');
+      const found = new Set();
+      for (let step = 0; step < 30 && found.size < guides.length; step++) {
+        await page.keyboard.press('Tab');
+        const tabStop = menu.locator(':focus');
+        await expect(tabStop).toHaveCount(1);
+        if (await tabStop.evaluate(el => el.matches('.nav-group > summary'))) {
+          await page.keyboard.press('Enter');
+          continue;
+        }
+        const href = await tabStop.getAttribute('href');
+        if (guides.includes(href)) found.add(href);
+      }
+      expect([...found].sort()).toEqual([...guides].sort());
+      await page.keyboard.press('Escape');
+      if (width === 320) {
+        await expect(menu.locator('.nav-group:not([open]) > summary:focus')).toHaveCount(1);
+        await page.keyboard.press('Escape');
+      }
+      await expect(menu).not.toHaveAttribute('open');
+      await expect(trigger).toBeFocused();
+    });
+  }
+}

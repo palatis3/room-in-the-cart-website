@@ -1,0 +1,90 @@
+[
+  {
+    "image": "en-US/batch-reserved-rice.webp",
+    "source": "Website Research/Visuals/Originals/en-US/10-reserved-lunch.png",
+    "source_sha256": "7e9051f174609b2d326b9ebf0a4f9db3ecd799cc2a86f31fad95f3e823453a60",
+    "source_size": [
+      1206,
+      2622
+    ],
+    "crop": [
+      35,
+      710,
+      1171,
+      1314
+    ],
+    "published_size": [
+      780,
+      415
+    ],
+    "bytes": 28132,
+    "sha256": "b7c90a407549e261fbad7c19e839195a9d0c508a6e33aa22a656182028e153a7",
+    "evidence": "Named three-dinner Household Debug fixture, source and original digests in qa/native-capture-provenance.json. Full native screen also published previously."
+  },
+  {
+    "image": "es-MX/batch-reserved-rice.webp",
+    "source": "Website Research/Visuals/Originals/es-MX/10-reserved-lunch.png",
+    "source_sha256": "5472663f79a11a1db99ff4140cf94672e2fc5b4c7c1a071740c562ce41ddf57a",
+    "source_size": [
+      1206,
+      2622
+    ],
+    "crop": [
+      35,
+      655,
+      1171,
+      1259
+    ],
+    "published_size": [
+      780,
+      415
+    ],
+    "bytes": 36460,
+    "sha256": "985d1f1573af0d11fd580baf01cd381b44cb50958ba2ffcf12ba10f4b3d1c212",
+    "evidence": "Named three-dinner Household Debug fixture, source and original digests in qa/native-capture-provenance.json. Full native screen also published previously."
+  },
+  {
+    "image": "en-US/shared-cereal-review.webp",
+    "source": "room-in-the-cart/docs/evidence/native/request-decision-measurements-20261108/measurement-final/screens/large-after.png",
+    "source_sha256": "d275db27705aaeb8af34128ccdc8e300e1ae2e8169d4411b97e8e76f4d1e4c6c",
+    "source_size": [
+      1206,
+      2622
+    ],
+    "crop": [
+      42,
+      1685,
+      1164,
+      2605
+    ],
+    "published_size": [
+      840,
+      689
+    ],
+    "bytes": 58536,
+    "sha256": "f3e7934d978a9d0286426710f7d61da58e36974865d5c72426435b15d401d34f",
+    "evidence": "RoomInTheCartUITests/HouseholdRequestPackUITests/testMeasureRequestDecisionMoneyAndReviewLabelsLarge, measurement source 44e82484e7c94a0d6cb14a8e55a2909562a329f3. Native USD values match current test."
+  },
+  {
+    "image": "en-US/period-planning-actions.webp",
+    "source": "room-in-the-cart/docs/evidence/native/library-history-civil-20261103/screenshots/E09-free-paid-analysis-and-write-denied-without-mutation.png",
+    "source_sha256": "ad21ddfbf545e9aecd40eaa6d02951cfc550f5a73cb37a73a0fb6fd68c2dc32e",
+    "source_size": [
+      1170,
+      2532
+    ],
+    "crop": [
+      38,
+      592,
+      1132,
+      1728
+    ],
+    "published_size": [
+      800,
+      831
+    ],
+    "bytes": 61028,
+    "sha256": "044bdccf28e3f0be4393daabdede13d93faf0442b79bf8fcad5ee24a1635f38d",
+    "evidence": "HistoryGrantReadUITests/testFreeGrantDiscoversReadOnlyShopOpensRawRecordsAndRejectsPaidAndForeignAccess. Production controls in a guarded local test with a fictional, currently authorized data source."
+  }
+]

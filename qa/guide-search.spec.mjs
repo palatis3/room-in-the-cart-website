@@ -34,6 +34,11 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
     await expect(result).toHaveAttribute('open');
     await input.press('Enter');
     await expect(result.locator('summary')).toBeFocused();
+    await input.fill(localeIndex ? 'arroz' : 'rice');
+    await expect(page.locator('.fl-feature:visible').first()).toBeVisible();
+    if (!localeIndex) {
+      await expect(page.getByRole('heading', {name: 'Choose two adult planners'})).toBeHidden();
+    }
     await input.fill('xqz784');
     await expect(search.getByRole('status')).toContainText(localeIndex ? 'No se encontraron' : 'No matching');
     await expect(page.locator('.fl-feature:visible')).toHaveCount(0);
