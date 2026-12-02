@@ -77,13 +77,13 @@ The calculator sends an empty same-origin request with no referrer or credential
 
 To enable counting, initialize a dedicated D1 database with [the aggregate schema](hosting/pack-counts.sql), bind it as `PACK_USAGE` to the production marketing Pages environment, and deploy. The worker advertises the capability only on successful production pack HTML responses with a binding. A normal GET has a `pack-counts` Server-Timing metric. Reloading with `DNT: 1` omits it. The calculator shows the localized count disclosure only when the client enables measurement. Remove the binding and redeploy to disable counting.
 
-For each completed UTC week, substitute the inclusive start and exclusive end in this read-only aggregate query. Save the reporting dates, raw counts and a single follow-up decision in the publisher's private review record. Use a longer combined window when a locale has few observations. The operational Pages request count includes static assets and automated traffic, and should stay separate.
+Run this read-only query in the dedicated database's D1 console for the previous seven complete UTC days. Save the reporting dates, raw counts and a single follow-up decision in the publisher's private review record. Use a longer combined window when a locale has few observations. The operational Pages request count includes static assets and automated traffic, and should stay separate.
 
 ```sql
 SELECT locale, SUM(ready) AS ready, SUM(completed) AS completed,
        ROUND(100.0 * SUM(completed) / NULLIF(SUM(ready), 0), 1) AS percent
 FROM pack_counts
-WHERE day >= :start_day AND day < :end_day
+WHERE day >= date('now', '-7 days') AND day < date('now')
 GROUP BY locale
 ORDER BY locale;
 ```

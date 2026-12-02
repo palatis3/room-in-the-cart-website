@@ -547,6 +547,7 @@ test.describe('progressive enhancement', () => {
       await openPage(page, pages.packs[index]);
       const calculator = page.locator('#pack-calculator');
       await expect(calculator.getByRole('table')).toBeVisible();
+      await expect(calculator.locator('form')).toBeHidden();
       await expect(calculator.getByRole('rowheader')).toHaveCount(2);
       await expect(calculator).toContainText(index ? 'MXN' : 'USD');
       await openPage(page, pages.estimate[index]);
