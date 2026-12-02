@@ -43,3 +43,30 @@
   .pickup-answer { flex-wrap: wrap; gap: .1rem .55rem; }
   .pickup-answer span { min-width: 0; overflow-wrap: anywhere; }
 }
+
+.pickup-jumps { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.3rem; }
+.pickup-offers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem clamp(2rem, 6vw, 5rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+  border-bottom: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.pickup-offers h3 { margin-block: .6rem; }
+.pickup-offer-cases { border-top: 2px solid var(--plum); }
+.pickup-offer-cases details { padding: .2rem 0 .35rem; border-bottom: 1px solid var(--edge); }
+.pickup-offer-cases summary { cursor: pointer; padding-block: .65rem; font-weight: 650; color: var(--plum); }
+.pickup-offer-cases summary:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+.pickup-offer-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .8rem; }
+.pickup-offer-total strong { font: 650 1.9rem/1.2 "Barlow Condensed", system-ui, sans-serif; color: var(--plum); }
+.pickup-offer-total span { font-weight: 650; }
+.pickup-offer-next { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+  .pickup-offers { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 380px) {
+  .pickup { overflow-wrap: anywhere; }
+  .pickup-ticket dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
+  .pickup-choice .button { max-inline-size: 100%; white-space: normal; }
+}

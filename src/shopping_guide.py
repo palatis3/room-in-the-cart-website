@@ -80,11 +80,12 @@ def render(locale):
 {link("shared", "See how two adults pick from the same list", "Ve cómo surten dos personas la misma lista", "#picking")}</details>
 <details><summary>{t("Can I compare two stores on iPhone?", "¿Puedo comparar dos tiendas en el iPhone?")}</summary>
 <p>{t("Free includes comparing two store quotes you enter yourself. On a shared shop, an adult with budget access and an active Household planning seat can preview what it would cost to split the groceries between those stores, including the extra trip. You get the prices from the stores and place any order with the retailer.", "El plan gratuito te permite comparar dos cotizaciones que tú anotes. En una compra compartida, un adulto con acceso al presupuesto y un lugar activo de planificación en el plan Hogar puede calcular cuánto costaría repartir la compra entre esas tiendas, con el costo del traslado adicional. Tú consultas los precios y haces el pedido directamente con la tienda.")}</p>
+{link("secondstore", "Try your two-store totals in the free trip calculator", "Compara tus dos tiendas en la calculadora gratuita")}
 {link("household", "See what Household includes", "Ver qué incluye el plan Hogar")}
 </details>
 <details><summary>{t("What if I ordered pickup instead?", "¿Y si pedí la compra para recoger?")}</summary>
 <p>{t("If a store offers a substitute, save the pack, price and response deadline while you decide. Respond through the retailer. When you unpack, record how much came home and how much you can use for dinner.", "Si la tienda te ofrece un sustituto, guarda los datos del paquete, el precio y la hora límite mientras decides. Responde directamente a la tienda. Al guardar la compra, anota cuánto recibiste y cuánto puedes usar para la cena.")}</p>
-{link("pickup", "Follow a short pickup order", "Ver un ejemplo de pedido incompleto")}</details>
+{link("pickup", "Compare competing replacements before pickup", "Compara dos sustituciones antes de recoger el pedido", "#competing-offers")}</details>
 {link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}</div></section>
 <nav class="fg-related" aria-labelledby="tools-title"><h2 id="tools-title">{t("Free tools for your next trip", "Herramientas gratis para tu próxima compra")}</h2>
 {link("estimate", "Estimate the cost of a grocery trip", "Calcula cuánto costará la compra")}{link("list", "Make an aisle checklist", "Haz una lista por pasillos", "#worksheet")}</nav>

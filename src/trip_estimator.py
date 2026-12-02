@@ -3,7 +3,7 @@ from decimal import Decimal
 from html import escape
 import json
 
-from routes import route
+from routes import local, route
 
 
 COPY = {
@@ -144,4 +144,5 @@ def render(locale):
     </section>
     <div class="te-links"><a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]} →</a>
     <a class="text-link te-next" href="{route("list", locale)}">{c["listLink"]} →</a>
+    <a class="text-link te-next" href="{route("secondstore", locale)}">{local(locale, "Is a second store worth the extra trip?", "¿Conviene hacer otra parada?")} <span aria-hidden="true">→</span></a>
     <a class="text-link te-next" href="{route("period", locale)}">{c["periodLink"]} <span aria-hidden="true">→</span></a></div></div>'''

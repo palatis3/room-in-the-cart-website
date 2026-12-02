@@ -61,6 +61,7 @@ COPY = {
         "tools_title": "For your next grocery trip.",
         "tools": (
             ("scaler", "Scale a recipe for dinner and lunch", "Adjust your ingredients for the people eating tonight and the portions you want to save."),
+            ("secondstore", "Is a second store worth the trip?", "See how much the lower grocery prices save after the extra travel and time."),
             ("estimate", "Estimate a grocery trip", "Enter the items, quantities, and prices you expect to pay."),
             ("calculator", "Compare two packs", "Use the shelf prices to see the cost of buying enough."),
         ),
@@ -132,6 +133,7 @@ COPY = {
         "tools_title": "Para tu próxima ida al súper.",
         "tools": (
             ("scaler", "Ajusta las porciones de una receta", "Calcula los ingredientes para la cena de hoy y las porciones que quieres guardar para mañana."),
+            ("secondstore", "¿Conviene ir a otra tienda?", "Compara lo que ahorras en la compra con lo que te cuesta dar otra vuelta."),
             ("estimate", "Calcula cuánto gastarás en el súper", "Prueba el ejemplo en pesos mexicanos (MXN) y cámbialo con los precios de tu tienda."),
             ("calculator", "Compara dos paquetes", "Compara dos precios en pesos mexicanos (MXN) y calcula cuánto cuesta llevar suficiente."),
         ),

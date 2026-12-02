@@ -10,9 +10,46 @@ def metadata(locale):
     return (
         local(locale, "Household Annual for family meal planning on iPhone", "Plan Hogar anual para planear las comidas en familia"),
         local(locale,
-              "See how two adult planners can reuse a dinner menu, protect tomorrow’s lunch and review the groceries together. Compare Free and Household Annual.",
-              "Descubre cómo dos personas adultas pueden repetir un menú, apartar el almuerzo y revisar la compra. Compara el plan gratuito con el plan Hogar anual."),
+              "Plan dinners and ask another adult to check the cupboard before you buy groceries. See how Free and Household Annual compare on iPhone.",
+              "Planea las cenas y pídele a otra persona adulta que revise la despensa antes de comprar. Compara el plan gratuito y el plan Hogar anual para iPhone."),
     )
+
+
+def cupboard_check(locale):
+    def t(en, es):
+        return local(locale, en, es)
+
+    replies = (
+        ("enough", t("Enough", "Alcanza"),
+         t("There’s a full kilo at home.", "Hay un kilo entero en casa."),
+         t("Ana replies “Enough.” She can add the amount she found, 1 kg. That covers both meals. You can mark her reply reviewed and decide whether you still want rice for this shop. The reply itself leaves both bags on the list.",
+           "Ana responde «Alcanza». Si quiere, puede anotar que encontró 1 kg. Con eso salen las dos comidas. Puedes marcar la respuesta como revisada y decidir si aún quieres comprar arroz. Las dos bolsas siguen en la lista hasta que tú la cambies.")),
+        ("low", t("Running low", "Queda poco"),
+         t("One 500 g bag would cover the gap.", "Con una bolsa de 500 g completas el kilo."),
+         t("Ana replies “Running low” and adds 500 g as the amount on hand. You still need 500 g. Open “Review this grocery,” change the planned bags from two to one, and review and confirm that change.",
+           "Ana responde «Queda poco» y anota que hay 500 g en casa. Faltan otros 500 g. En «Revisar este artículo» puedes pasar de dos bolsas a una. Revisa y confirma el cambio para actualizar la lista.")),
+        ("unknown", t("Can’t check", "No puedo revisar"),
+         t("The amount at home is still unknown.", "Sigue sin saberse cuánto hay en casa."),
+         t("Ana can’t check the shelf. You can leave the two bags on the list and check later. If the two hours pass without a reply, the question expires and the amount remains unknown.",
+           "Ana no puede revisar la alacena. Puedes dejar las dos bolsas en la lista y comprobar después cuánto queda. Si pasan las dos horas sin respuesta, la pregunta vence y la cantidad sigue sin conocerse.")),
+    )
+    controls = "".join(
+        f'<label><input type="radio" name="cupboard-reply" id="cupboard-{key}" value="{key}" aria-controls="cupboard-result-{key}"'
+        f'{" checked" if key == "low" else ""}><span>{label}</span></label>'
+        for key, label, _, _ in replies
+    )
+    results = "".join(
+        f'<section class="hh-reply-outcome" id="cupboard-result-{key}"><h3>{heading}</h3><p>{body}</p></section>'
+        for key, _, heading, body in replies
+    )
+    return f'''<section class="hh-cupboard" id="cupboard-check" aria-labelledby="hh-cupboard-title">
+<div class="hh-cupboard-intro"><p class="hh-eyebrow">{t("A cupboard check on iPhone", "Una consulta de despensa en el iPhone")}</p>
+<h2 id="hh-cupboard-title">{t("“Are we running low on rice?”", "«¿Nos queda arroz?»")}</h2>
+<p>{t("Picture another trip. You’re in the rice aisle and Ana is at home. You need 1 kg for two meals. Your list has two 500 g bags, but Ana can check the cupboard before you buy.", "Imagina otra ida al súper. Estás en el pasillo del arroz y Ana está en casa. Necesitas 1 kg para dos comidas. Llevas dos bolsas de 500 g en la lista, pero Ana puede mirar en la alacena antes de que las compres.")}</p>
+<p>{t("In <strong>Dinner and cupboard questions</strong>, the assigned shopper selects “Check one ingredient” and chooses rice from the shared draft list. Only Ana receives the question about the rice. Both adults need active, named Household planning seats and access to this shop. The question expires in two hours.", "En <strong>Preguntas sobre la cena y la despensa</strong>, quien tiene la compra a su cargo elige «Revisar un ingrediente» y selecciona el arroz del borrador de la lista compartida. Solo Ana recibe la pregunta sobre el arroz. Las dos personas necesitan un lugar activo a su nombre en el plan Hogar y acceso a esa compra. La pregunta vence en dos horas.")}</p></div>
+<div class="hh-cupboard-choice"><fieldset><legend>{t("Try Ana’s reply", "Prueba una respuesta de Ana")}</legend>
+<div class="hh-reply-options">{controls}</div></fieldset>
+<div class="hh-reply-results" role="status" aria-atomic="true">{results}</div></div></section>'''
 
 
 def render(locale):
@@ -63,7 +100,8 @@ def render(locale):
 <h1>{t("Plan this week’s dinners together.", "Planea en familia las cenas de la semana.")}</h1>
 <p class="hh-lead">{t("Thursday dinner is at Grandma’s. Can you leave a bag of rice at the store and still keep tomorrow’s lunch? Household helps up to two adults plan the meals and see what those changes mean for the grocery list.", "El jueves cenan en casa de la abuela. ¿Puedes comprar una bolsa menos de arroz y todavía guardar el almuerzo de mañana? Con el plan Hogar, hasta dos personas adultas pueden planear las comidas y ver qué cambia en la lista del súper.")}</p>
 <p class="hh-hero-links"><a class="button" href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratuito y el plan Hogar")} <span aria-hidden="true">↓</span></a>
-<a class="text-link" href="#hh-basket">{t("See the iPhone planner", "Ver el planificador en el iPhone")}</a></p>
+<a class="text-link" href="#hh-basket">{t("See the iPhone planner", "Ver el planificador en el iPhone")}</a>
+<a class="text-link" href="#cupboard-check">{t("Try a cupboard check", "Prueba una consulta de despensa")}</a></p>
 <p class="hh-note">{t("Household is planned for the United States first.", "El plan anual está previsto primero para Estados Unidos.")}</p></div>
 <div class="hh-ledger">
 <p class="hh-eyebrow">{t("Sample week from the app", "Semana de ejemplo de la app")}</p>
@@ -77,6 +115,7 @@ def render(locale):
 {t("The two dinners need 700 g. You can use 300 g from home, leaving 400 g to buy. Lunch keeps its full 200 g.", "Las dos cenas llevan 700 g. Puedes usar 300 g de casa, así que te faltan 400 g. Los 200 g del almuerzo siguen apartados.")}</p></details>
 <p class="hh-small">{t("Example shelf price per bag", "Precio de ejemplo por bolsa")} · {rice_price}. {t("Coffee on the list still needs a price.", "Todavía falta el precio del café en la lista.")}</p>
 </div></header>
+{cupboard_check(locale)}
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">
 <div><p class="hh-eyebrow">{t("Inside the iPhone app", "Dentro de la app para iPhone")}</p>
 <h2 id="hh-proof-title">{t("Put three saved dinners in one basket.", "Junta tres cenas en una sola compra.")}</h2>

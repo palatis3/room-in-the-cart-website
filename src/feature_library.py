@@ -34,6 +34,8 @@ WEB_TOOLS = (
      ("Assign meals to days and review the groceries for the week.", "Asigna comidas a los días de la semana y revisa qué hace falta comprar.")),
     ("calculator", "", ("Compare pack prices", "Compara precios de paquetes"),
      ("Find out what it costs to buy enough whole packs.", "Calcula cuánto pagarías por los paquetes completos que necesitas.")),
+    ("secondstore", "", ("Check the cost of a second stop", "Calcula cuánto cuesta ir a otra tienda"),
+     ("Compare grocery savings with the extra distance, fees and time.", "Compara el ahorro en el súper con la distancia, los cargos y el tiempo de la vuelta extra.")),
     ("estimate", "", ("Estimate a grocery trip", "Calcula el gasto del súper"),
      ("Enter the prices you know and check how the trip fits your budget.", "Anota los precios que conoces y revisa si la compra cabe en tu presupuesto.")),
     ("scaler", "", ("Adjust recipe servings", "Ajusta las porciones de una receta"),

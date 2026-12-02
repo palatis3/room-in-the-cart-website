@@ -16,5 +16,6 @@
   {"en-US": {"path": "/iphone/batch-cooking-planner/"}, "es-MX": {"path": "/es/iphone/plan-de-cocina-por-lotes/"}},
   {"en-US": {"path": "/iphone/grocery-price-book/"}, "es-MX": {"path": "/es/iphone/historial-de-precios-del-super/"}},
   {"en-US": {"path": "/iphone/weekly-grocery-budget/"}, "es-MX": {"path": "/es/iphone/presupuesto-semanal-del-super/"}},
-  {"en-US": {"path": "/iphone/shared-grocery-list/"}, "es-MX": {"path": "/es/iphone/lista-del-super-compartida/"}}
+  {"en-US": {"path": "/iphone/shared-grocery-list/"}, "es-MX": {"path": "/es/iphone/lista-del-super-compartida/"}},
+  {"en-US": {"path": "/tools/second-store-trip-calculator/"}, "es-MX": {"path": "/es/herramientas/conviene-ir-a-otra-tienda/"}}
 ]

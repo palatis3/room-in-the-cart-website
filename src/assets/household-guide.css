@@ -84,3 +84,54 @@
 .hh-terms-screen figcaption { line-height: 1.5; max-width: 40ch; }
 .hh-terms-screen figcaption strong { display: block; font: 400 clamp(1.9rem,3.2vw,3.1rem)/1.1 "Instrument Serif",Georgia,serif; margin-bottom: .6rem; }
 @media(max-width: 45rem) { .hh-terms-screen { grid-template-columns: minmax(0,1fr); } }
+
+.hh-cupboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.3rem, 4.5vw, 4.5rem);
+  align-items: start;
+  border-top: 1px solid var(--edge);
+  padding-block: clamp(2.1rem, 5vw, 5rem);
+  scroll-margin-block-start: 1rem;
+  overflow-wrap: anywhere;
+}
+.hh-cupboard-intro > p:last-child { margin-bottom: 0; }
+.hh-cupboard-choice {
+  background: var(--canvas);
+  border: 1px solid var(--divider);
+  border-top: .3rem solid var(--plum);
+  padding: clamp(1rem, 2.8vw, 2.5rem);
+}
+.hh-cupboard-choice fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+.hh-cupboard-choice legend {
+  max-width: 100%;
+  padding: 0;
+  font: 400 clamp(1.65rem, 2.7vw, 2.65rem)/1.15 "Instrument Serif", Georgia, serif;
+}
+.hh-reply-options { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.hh-reply-options label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .4rem .7rem;
+  border: 1px solid var(--edge);
+  border-radius: .3rem;
+  background: var(--paper);
+  cursor: pointer;
+  line-height: 1.25;
+}
+.hh-reply-options input { flex: none; margin: 0; accent-color: var(--plum); }
+.hh-reply-options label:has(:checked) { background: var(--pear); border-color: var(--plum); font-weight: 700; }
+.hh-reply-options label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.hh-reply-outcome { border-top: 1px solid var(--edge); padding-top: 1rem; }
+.hh-cupboard .hh-reply-outcome h3 { font-size: 1.25rem; line-height: 1.24; margin: 0; }
+.hh-reply-outcome p { margin-bottom: 0; }
+@supports selector(:has(*)) {
+  .hh-reply-outcome { display: none; }
+  .hh-cupboard-choice:has(#cupboard-enough:checked) #cupboard-result-enough,
+  .hh-cupboard-choice:has(#cupboard-low:checked) #cupboard-result-low,
+  .hh-cupboard-choice:has(#cupboard-unknown:checked) #cupboard-result-unknown { display: block; }
+}
+@media(max-width: 45rem) { .hh-cupboard { grid-template-columns: minmax(0, 1fr); } }

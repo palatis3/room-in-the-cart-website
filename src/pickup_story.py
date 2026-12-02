@@ -8,9 +8,53 @@ from routes import local, route
 def metadata(locale):
     return (
         local(locale, "Missing groceries in a pickup order? Replan dinner", "¿Faltaron productos en tu pedido del súper? Ajusta la cena"),
-        local(locale, "Follow a partial grocery pickup on iPhone. See how eight wraps received become four available for dinner after you check the order and set lunch aside.",
-              "Sigue una compra incompleta en el iPhone. De ocho tortillas que llegaron, descubre por qué solo quedan cuatro para la cena al revisar el pedido y apartar el almuerzo."),
+        local(locale, "Compare replacement offers against your grocery pickup budget on iPhone. When the bags arrive, count what you can use for dinner after setting lunch aside.",
+              "Compara los sustitutos con tu presupuesto antes de recoger el pedido. Anota en el iPhone cuánto llegó y cuánto queda para cenar después de apartar el almuerzo."),
     )
+
+
+def competing_offers(locale):
+    def t(en, es):
+        return local(locale, en, es)
+
+    basket, cap, tortillas, beans = t((36, 42, 4, 3), (290, 340, 38, 26))
+    currency = t("USD", "MXN")
+    both = basket + tortillas + beans
+    cases = (
+        ("both", t("Take both replacements", "Llevar los dos sustitutos"), both,
+         t(f"{currency} {both - cap} over the cap", f"{currency} {both - cap} por encima del límite"),
+         t("Both meals and the two lunch tortillas would be covered. Each offer fits the budget on its own. Together they cost more than you planned for this pickup.",
+           "Alcanzaría para las dos cenas y las dos tortillas del almuerzo. Cada sustituto cabe por separado en el presupuesto. Si llevas los dos, te pasas del límite del pedido.")),
+        ("tortillas", t("Take only the tortillas", "Llevar solo las tortillas"), basket + tortillas,
+         t(f"{currency} {cap - basket - tortillas} below the cap", f"{currency} {cap - basket - tortillas} por debajo del límite"),
+         t("The eight-count pack would cover the six tortillas for tacos and the two promised for lunch. The soup would still need one can of beans.",
+           "El paquete de ocho alcanza para los tacos y las dos tortillas del almuerzo. Para la sopa todavía faltaría una lata de frijoles.")),
+        ("beans", t("Take only the beans", "Llevar solo los frijoles"), basket + beans,
+         t(f"{currency} {cap - basket - beans} below the cap", f"{currency} {cap - basket - beans} por debajo del límite"),
+         t("The can would cover the soup. You would still need six tortillas for tacos and two for lunch.",
+           "La lata alcanzaría para la sopa. Seguirían faltando seis tortillas para los tacos y dos para el almuerzo.")),
+    )
+    choices = "".join(
+        f'<details id="offers-{key}"{" open" if key == "both" else ""}><summary>{label}</summary>'
+        f'<p class="pickup-offer-total"><strong>{currency} {total}</strong><span>{margin}</span></p><p>{effect}</p></details>'
+        for key, label, total, margin, effect in cases
+    )
+    return f'''<section class="pickup-offers" id="competing-offers" aria-labelledby="pickup-offers-title">
+<div><p class="pickup-kicker">{t("Before pickup · Free on iPhone", "Antes de recoger · Gratis en el iPhone")}</p>
+<h2 id="pickup-offers-title">{t("Can you afford both substitutions?", "¿Te alcanza para los dos sustitutos?")}</h2>
+<p>{t("On another trip, the store messages you after you’ve placed your order. The tortillas for tacos and the beans for soup are out. The replacement offers expire at 4:30 and 4:45 p.m., respectively, in the store’s time zone. It’s 4:10 p.m. and both are still open.",
+      "En otro pedido, la tienda te escribe después de que hiciste la compra. Se acabaron las tortillas para los tacos y los frijoles para la sopa. Tienes hasta las 4:30 p. m. para responder por las tortillas y hasta las 4:45 p. m. por los frijoles, en el horario de la tienda. Son las 4:10 y las dos opciones siguen vigentes.")}</p>
+<p>{t(f"The store offers one pack of eight corn tortillas for {currency} {tortillas}, and one can of black beans for {currency} {beans}. You checked the usable amounts and that the substitutions work for the dishes. Six tortillas go to tacos, two to the promised lunch. The whole can goes into the soup.",
+      f"La tienda ofrece un paquete de ocho tortillas de maíz por {currency} {tortillas} y una lata de frijoles negros por {currency} {beans}. Ya revisaste cuánto se puede usar y que los sustitutos sirven para los platillos. Seis tortillas son para los tacos y dos para el almuerzo que prometiste. La lata entera va en la sopa.")}</p></div>
+<div class="pickup-offer-options"><h3>{t("Compare the checkout totals", "Compara cuánto pagarías")}</h3>
+<p>{t(f"Both replacements meet their item price limits. Your cap for the whole order is {currency} {cap}. The rest of the order comes to {currency} {basket}, including all fees, taxes, deposits and discounts. The store quotes zero for both unavailable originals and charges only for the replacements you take.",
+      f"Los dos sustitutos están dentro del límite que fijaste para cada producto. Tu tope para todo el pedido es de {currency} {cap}. El resto del pedido suma {currency} {basket} con cargos, impuestos, depósitos y descuentos incluidos. La tienda indica que no cobrará los dos productos agotados y solo sumará los sustitutos que aceptes.")}</p>
+<div class="pickup-offer-cases">{choices}</div></div>
+<div class="pickup-offer-next"><h3>{t("Answer before the store’s cutoff", "Responde antes de que venza la oferta")}</h3>
+<p>{t("In the private pickup, save the reviewed forecast for each offer. Compare the ones still available for this order, selecting at most one replacement for each original grocery. If a price, pack, deadline or other charge changes, check the current offers and totals again. An unknown charge leaves the total open.",
+      "En tu pedido privado, revisa para qué comidas sirve cada sustituto, cuánto costaría y guarda ese cálculo. Compara las que sigan vigentes para ese pedido y elige como máximo un sustituto por producto original. Si cambia un precio, un paquete, la hora límite o algún cargo, vuelve a revisar las ofertas y los importes. Si falta un cargo, el total sigue pendiente.")}</p>
+<p>{t("If you check again at 4:35 p.m. and the store has kept its original deadlines, only the bean offer is still open. Reply through the retailer, then record its response on your iPhone. When the bags arrive, count what you received and what you can actually use.",
+      "Si vuelves a revisar a las 4:35 p. m. y la tienda mantiene sus plazos, solo sigue vigente la oferta de los frijoles. Responde directamente a la tienda y luego registra su respuesta en el iPhone. Al recibir las bolsas, cuenta cuánto llegó y cuánto puedes usar.")}</p></div></section>'''
 
 
 def render(locale):
@@ -45,7 +89,7 @@ def render(locale):
 <header class="pickup-hero"><div><p class="pickup-kicker">{t("Inside the iPhone app","Dentro de la app para iPhone")}</p>
 <h1>{t("When your grocery pickup comes up short.", "Cuando tu pedido del súper llega incompleto.")}</h1>
 <p class="pickup-lead">{t("You ordered 12 wraps. Eight came home. Two are already promised for lunch. How many can you count on for tacos?", "Pediste 12 tortillas. Llegaron ocho y ya apartaste dos para el almuerzo. ¿Cuántas te quedan para los tacos?")}</p>
-<a class="text-link" href="#meal-count">{t("Follow the count","Sigue la cuenta")} <span aria-hidden="true">↓</span></a></div>
+<div class="pickup-jumps"><a class="text-link" href="#meal-count">{t("Follow the count","Sigue la cuenta")} <span aria-hidden="true">↓</span></a><a class="text-link" href="#competing-offers">{t("Compare two store offers", "Comparar dos sustitutos")} <span aria-hidden="true">↓</span></a></div></div>
 <div class="pickup-ticket"><p class="pickup-kicker">{t("Example pickup record","Ejemplo de pedido")}</p><h2>{t("Wraps","Tortillas")}</h2><dl>{counts}</dl><div class="pickup-answer"><strong>4</strong><span>{t("available for dinner","disponibles para la cena")}</span></div></div></header>
 <section class="pickup-block" id="meal-count"><div><p class="pickup-kicker">{t("At the kitchen counter","Al guardar la compra")}</p><h2>{t("First, count what you can use.", "Primero, cuenta lo que puedes usar.")}</h2>
 <p>{t("The order called for 12 wraps. The shopper counted eight in the bag and confirmed that six could be used. The two set aside for lunch come out of those six. That leaves four for dinner.", "El pedido era de 12 tortillas. Al abrir la bolsa, la persona contó ocho y confirmó que podía usar seis. De esas seis, dos ya estaban apartadas para el almuerzo. Quedan cuatro para la cena.")}</p>
@@ -54,6 +98,7 @@ def render(locale):
 <table><caption>{t("Wraps by meal","Tortillas por comida")}</caption><thead><tr><th scope="col">{t("Meal","Comida")}</th><th scope="col">{t("Needs","Necesita")}</th><th scope="col">{t("Has","Tiene")}</th><th scope="col">{t("Short","Faltan")}</th></tr></thead><tbody>{allocations}</tbody></table>
 <p>{t("Tuesday needs two more wraps. Wednesday still needs four. The cook can change one of those dinners or put the missing wraps on the shopping list.", "Al martes le faltan dos tortillas y al miércoles, cuatro. Puedes cambiar una de esas cenas o anotar en la lista las tortillas que faltan.")}</p>
 <a class="text-link" href="{list_url}#worksheet" data-pickup-handoff data-label="{t("Add the 6 missing wraps to my list","Agregar a mi lista las 6 tortillas que faltan")}">{t("Open a grocery list","Abrir una lista del súper")} →</a></div>{plans}</section>
+{competing_offers(locale)}
 <section class="pickup-choice"><h2>{t("Plan a different dinner", "Planea otra cena")}</h2>
 <div><h3>{t("Included with Free on iPhone","Incluido en el plan gratuito para iPhone")}</h3><p>{t("For an open private pickup linked to a dinner, enter a replacement meal yourself, review the portions and confirm the change. The purchase record keeps the quantities and charges you checked.", "Si tienes un pedido privado abierto vinculado a una cena, puedes escribir otra comida, revisar las porciones y confirmar el cambio. El registro de compra conserva las cantidades y los cargos que revisaste.")}</p></div>
 <div><h3>{t("With Household","Con el plan Hogar")}</h3><p>{t("A shopper with an active adult planning seat can also review a previously accepted dinner as a replacement. They check what is still missing before confirming. Household is planned for the United States first.", "Si haces la compra y tienes un lugar activo de planificación para adultos, también puedes revisar una cena aceptada anteriormente como reemplazo. Antes de confirmar, compruebas lo que todavía falta. Está previsto ofrecer el plan primero en Estados Unidos.")}</p></div>

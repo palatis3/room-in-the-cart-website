@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const pages = {
+  secondstore: ["/tools/second-store-trip-calculator/", "/es/herramientas/conviene-ir-a-otra-tienda/"],
   home: ['/', '/es/'],
   packs: ['/tools/pack-calculator/', '/es/herramientas/comparar-paquetes/'],
   estimate: ['/tools/grocery-cost-estimator/', '/es/herramientas/calcular-gasto-del-super/'],
