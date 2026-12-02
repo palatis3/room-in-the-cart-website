@@ -1,6 +1,10 @@
 """Canonical destinations and display names for the two public locales."""
 LOCALES = ("en-US", "es-MX")
 ROUTES = {
+    "batch": ("/iphone/batch-cooking-planner/", "/es/iphone/plan-de-cocina-por-lotes/"),
+    "pricebook": ("/iphone/grocery-price-book/", "/es/iphone/historial-de-precios-del-super/"),
+    "period": ("/iphone/weekly-grocery-budget/", "/es/iphone/presupuesto-semanal-del-super/"),
+    "shared": ("/iphone/shared-grocery-list/", "/es/iphone/lista-del-super-compartida/"),
     "home": ("/", "/es/"),
     "features": ("/features/", "/es/funciones/"),
     "household": ("/household/", "/es/plan-hogar/"),
@@ -19,6 +23,10 @@ ROUTES = {
     "contact": ("/contact/", "/es/contacto/"),
 }
 NAMES = {
+    "batch": ("Batch cooking for the week", "Cocinar por tandas para la semana"),
+    "pricebook": ("Grocery price book", "Historial de precios del súper"),
+    "period": ("Weekly grocery budget", "Presupuesto semanal del súper"),
+    "shared": ("Shared grocery list", "Lista del súper compartida"),
     "features": ("iPhone features", "Funciones para iPhone"),
     "household": ("Household plan", "Plan Hogar"),
     "food": ("Pantry, fridge and freezer", "Despensa, refri y congelador"),
@@ -32,6 +40,12 @@ NAMES = {
     "meals": ("Meal planner", "Plan de comidas"), "recipes": ("Saved recipes", "Recetas guardadas"),
     "receipt": ("Receipt to pantry", "Del ticket a la despensa"), "contact": ("Contact", "Contacto"),
 }
+
+
+HOUSEHOLD_STOREFRONT_NOTE = (
+    "Household Annual is planned for the United States first. New annual subscriptions are currently unavailable in Mexico.",
+    "El plan Hogar anual se ofrecerá primero en Estados Unidos. Por ahora no se pueden contratar nuevas suscripciones anuales en México.",
+)
 
 
 def local(locale, en, es):

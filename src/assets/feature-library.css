@@ -234,6 +234,15 @@
   max-width: 68ch;
 }
 
+.fl-card-link {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 44px;
+  margin: -.45rem 0 .35rem;
+  padding: .35rem 0;
+  font-weight: 650;
+}
+
 .fl-back {
   display: inline-flex;
   align-items: center;

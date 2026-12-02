@@ -160,6 +160,7 @@ STEP_ICONS = (
 
 def render(locale, app_store=None):
     """A verified storefront offer may supply the local URL, badge and availability."""
+    t = lambda en, es: local(locale, en, es)
     c = COPY[locale]
     lead, middle, last, accent = c["headline"]
     pantry = f"/assets/screens/{locale}/01-pantry.webp"
@@ -178,6 +179,13 @@ def render(locale, app_store=None):
     )
     challenge_label = local(locale, "Play the shelf-price challenge", "Prueba el reto de los precios")
     pickup_link = local(locale, "See how a short pickup changes dinner", "Qué pasa con la cena si el pedido llega incompleto")
+    stories = (
+        ("batch", t("When two cooking days feed the week", "Cuando cocinas dos días para toda la semana")),
+        ("pricebook", t("Compare the same basket at two stores", "Compara la misma compra en dos tiendas")),
+        ("period", t("Set aside Saturday’s grocery money", "Aparta dinero para el súper del sábado")),
+        ("shared", t("Share the grocery list and see who picked what", "Comparte la lista y revisa quién lleva cada producto")),
+    )
+    story_links = "".join(f'<li><a href="{route(key, locale)}">{title} <span aria-hidden="true">→</span></a></li>' for key, title in stories)
     guides = "".join(
         f'<a href="{route(key, locale)}">{label(key, locale)} <span aria-hidden="true">→</span></a>'
         for key in ("pantry", "list", "meals", "recipes", "receipt", "pickup")
@@ -192,7 +200,6 @@ def render(locale, app_store=None):
         f'{" checked" if diners == 4 else ""}><span>{diners} {c["people"]}</span></label>'
         for diners in (4, 5)
     )
-    t = lambda en, es: local(locale, en, es)
     food_link = route("food", locale)
     family_link = route("household", locale)
     if locale == "es-MX":
@@ -269,7 +276,9 @@ def render(locale, app_store=None):
         <p>{t("Turn a family recipe into ingredients and steps you can follow at the stove.", "Convierte una receta familiar en una lista de ingredientes y pasos para cocinar.")}</p></article>
       <article class="hp-native-row"><h3><a href="{route("shopping", locale)}">{t("Take your list into the aisle", "Lleva tu lista al pasillo del súper")}</a></h3>
         <p>{t("Check what’s in the cart and compare the packs you actually see on the shelf.", "Marca lo que llevas en el carrito y compara los paquetes que ves en el anaquel.")}</p></article>
-    </div></div>
+    </div>
+    <nav class="hp-walkthroughs" aria-labelledby="hp-walk-title"><h3 id="hp-walk-title">{t("Try these cooking and shopping examples", "Prueba estos ejemplos de cocina y compras")}</h3><ul>{story_links}</ul></nav>
+    </div>
   </section>
   <section class="hp-wrap hp-tour" id="tour" aria-labelledby="hp-tour-title">
     <div class="hp-tour-intro">

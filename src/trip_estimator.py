@@ -31,6 +31,7 @@ COPY = {
         "fallback": "Read or print this example. Turn on JavaScript to enter your own list.",
         "scope": "Add taxes, deposits or delivery fees as separate items if you want to include them.",
         "related": "Compare two pack sizes", "listLink": "Make a grocery list", "home": "Home",
+        "periodLink": "Budgeting for several trips? Follow a week of grocery spending on iPhone.",
     },
     "es-MX": {
         "title": "Calculadora de gastos del súper",
@@ -56,6 +57,7 @@ COPY = {
         "fallback": "Puedes leer o imprimir este ejemplo. Activa JavaScript para editar tu lista.",
         "scope": "Si quieres incluir impuestos, depósitos o envío, agrégalos como renglones aparte.",
         "related": "Comparar dos tamaños de paquete", "listLink": "Hacer una lista de compras", "home": "Inicio",
+        "periodLink": "¿Vas a hacer varias compras? Revisa el presupuesto de una semana en el iPhone.",
     },
 }
 
@@ -141,4 +143,5 @@ def render(locale):
       <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
     </section>
     <div class="te-links"><a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]} →</a>
-    <a class="text-link te-next" href="{route("list", locale)}">{c["listLink"]} →</a></div></div>'''
+    <a class="text-link te-next" href="{route("list", locale)}">{c["listLink"]} →</a>
+    <a class="text-link te-next" href="{route("period", locale)}">{c["periodLink"]} <span aria-hidden="true">→</span></a></div></div>'''
