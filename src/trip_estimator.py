@@ -1,0 +1,123 @@
+"""Editable, printable trip estimate with a worked example in each currency."""
+from decimal import Decimal
+from html import escape
+import json
+
+from routes import route
+
+
+COPY = {
+    "en-US": {
+        "title": "Grocery cost estimator",
+        "description": "Estimate your grocery bill from your own prices. Add items and quantities, set a spending limit and see which prices you still need.",
+        "intro": "Enter shelf prices and quantities to see how much of your grocery budget is left.",
+        "heading": "Your trip estimate", "example": "Example prices for taco night. Replace them with yours.",
+        "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
+        "noLimit": "No limit set", "missingOne": "1 item still needs a price",
+        "missingMany": "{n} items still need a price", "complete": "Every item has a price and quantity.",
+        "incomplete": "Check the quantities for", "noItems": "Add an item to start your estimate.",
+        "item": "Item", "qty": "Quantity", "price": "Price each", "line": "Line total",
+        "remove": "Remove", "add": "Add an item", "limit": "Spending limit", "currency": "Currency",
+        "unpriced": "Unpriced", "invalidQty": "Check quantity",
+        "print": "Print estimate", "items": "Shopping list", "entered": "Using your entries.",
+        "enterCurrency": "Enter prices and a spending limit in {code}.",
+        "priceError": "Enter 0 or more, with up to 2 decimal places.",
+        "qtyError": "Enter a quantity above 0, with up to 6 decimal places.",
+        "fallback": "Read or print this example. Turn on JavaScript to enter your own list.",
+        "scope": "Add taxes, deposits or delivery fees as separate items if you want to include them.",
+        "related": "Compare two pack sizes", "listLink": "Make a grocery list", "home": "Home",
+    },
+    "es-MX": {
+        "title": "Calculadora de gastos del súper",
+        "description": "Calcula cuánto gastarás en el súper con tus precios y cantidades. Fija un presupuesto, revisa cuánto te queda y qué productos siguen sin precio.",
+        "intro": "Ingresa los precios y las cantidades para ver cuánto te queda del presupuesto para el súper.",
+        "heading": "Tu cuenta del súper", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
+        "known": "Subtotal con precio", "available": "Te queda", "over": "Te pasas por",
+        "noLimit": "Sin límite", "missingOne": "Falta el precio de 1 producto",
+        "missingMany": "Falta el precio de {n} productos", "complete": "Todos los productos tienen precio y cantidad.",
+        "incomplete": "Revisa las cantidades de", "noItems": "Agrega un producto para empezar.",
+        "item": "Producto", "qty": "Cantidad", "price": "Precio por unidad", "line": "Importe",
+        "remove": "Quitar", "add": "Agregar un producto", "limit": "Presupuesto", "currency": "Moneda",
+        "unpriced": "Sin precio", "invalidQty": "Revisa la cantidad",
+        "print": "Imprimir cuenta", "items": "Lista de compras", "entered": "Cálculo con tus datos.",
+        "enterCurrency": "Ingresa los precios y el presupuesto en {code}.",
+        "priceError": "Ingresa 0 o más, con hasta 2 decimales.",
+        "qtyError": "Ingresa una cantidad mayor que 0, con hasta 6 decimales.",
+        "fallback": "Puedes leer o imprimir este ejemplo. Activa JavaScript para editar tu lista.",
+        "scope": "Si quieres incluir impuestos, depósitos o envío, agrégalos como renglones aparte.",
+        "related": "Comparar dos tamaños de paquete", "listLink": "Hacer una lista de compras", "home": "Inicio",
+    },
+}
+
+EXAMPLES = {
+    "en-US": ("USD", "10.00", [("Beans (can)", "2", "1.25"), ("Tortillas (pack)", "1", "2.40"), ("Limes", "1", "")]),
+    "es-MX": ("MXN", "100.00", [("Frijoles (lata)", "2", "18.00"), ("Tortillas (paquete)", "1", "22.00"), ("Limones", "1", "")]),
+}
+
+
+def metadata(locale):
+    return COPY[locale]["title"], COPY[locale]["description"]
+
+
+def edit_row(c, code, index, item="", qty="1", price="", amount=""):
+    def field(key, label, value, numeric=False):
+        field_id = f'trip-{index}-{key}'
+        error_id = field_id + '-error'
+        return (f'<div class="te-field"><label for="{field_id}">{label}</label>'
+                f'<input type="text" id="{field_id}" data-{key} value="{escape(value, quote=True)}" '
+                + (f'inputmode="decimal" maxlength="24" aria-describedby="{error_id}">' if numeric else 'maxlength="160">')
+                + (f'<small id="{error_id}" data-error="{key}"></small>' if numeric else '') + '</div>')
+
+    return f'''<fieldset data-trip-row><legend>{c["item"]} {index}</legend>
+      <div class="te-row-fields">{field("item", c["item"], item)}{field("qty", c["qty"], qty, True)}
+      {field("price", c["price"] + ' (<span data-code>' + code + '</span>)', price, True)}</div>
+      <div class="te-row-bottom"><span>{c["line"]} <strong data-line-total>{amount or c["unpriced"]}</strong></span>
+      <button data-remove type="button" aria-label="{c["remove"]} {escape(item or c["item"], quote=True)}">{c["remove"]}</button></div>
+    </fieldset>'''
+
+
+def render(locale):
+    c = COPY[locale]
+    code, cap, rows = EXAMPLES[locale]
+    def money(amount):
+        return f'{code}\u00a0{amount:,.2f}'
+    subtotal = Decimal(0)
+    edits, static, missing = [], [], []
+    for i, (item, qty, price) in enumerate(rows, 1):
+        if price:
+            cost = Decimal(qty) * Decimal(price)
+            subtotal += cost
+            amount = money(cost)
+        else:
+            amount = c["unpriced"]
+            missing.append(item)
+        edits.append(edit_row(c, code, i, item, qty, price, amount))
+        static.append(f'<tr><th scope="row">{item}</th><td>{qty}</td><td>{money(Decimal(price)) if price else c["unpriced"]}</td><td>{amount}</td></tr>')
+    options = ''.join(f'<option value="{v}"{" selected" if v == code else ""}>{v}</option>' for v in ("USD", "MXN"))
+    copy_json = json.dumps(c, ensure_ascii=False).replace('<', '\\u003c')
+    return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
+    <header class="tool-intro"><h1>{c["title"]}</h1><p>{c["intro"]}</p></header>
+    <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
+      <h2 id="trip-heading">{c["heading"]}</h2><p data-entry-note>{c["example"]}</p>
+      <div class="te-result" role="status" aria-atomic="true"><dl>
+        <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
+        <div><dt data-balance-label>{c["available"]}</dt><dd data-balance>{money(Decimal(cap)-subtotal)}</dd></div>
+      </dl><p data-missing>{c["missingOne"]} ({", ".join(missing)}).</p></div>
+      <noscript><p>{c["fallback"]}</p></noscript>
+      <form hidden autocomplete="off" novalidate>
+        <div class="te-settings"><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
+        <input id="trip-limit" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
+        <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency">{options}</select></div></div>
+        <h3>{c["items"]}</h3><div data-trip-rows>{''.join(edits)}</div>
+        <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
+        <button type="button" data-print-trip>{c["print"]}</button></div>
+      </form>
+      <template data-row-template>{edit_row(c, code, 'new')}</template>
+      <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>
+        <table><caption>{c["items"]}</caption><thead><tr>{''.join('<th scope="col">' + c[k] + '</th>' for k in ('item','qty','price','line'))}</tr></thead>
+        <tbody>{''.join(static)}</tbody></table></div>
+      <p class="te-scope">{c["scope"]}</p>
+      <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
+    </section>
+    <div class="te-links"><a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]} →</a>
+    <a class="text-link te-next" href="{route("list", locale)}">{c["listLink"]} →</a></div></div>'''

@@ -1,0 +1,116 @@
+.weekly-menu { margin-block: clamp(1.2rem, 3vw, 3rem) var(--fg-gap, 3rem); scroll-margin-top: 1rem; }
+.wm-layout { display: grid; grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr); align-items: start; gap: clamp(1.25rem, 3vw, 2.8rem); }
+.wm-plan, .wm-list { container: weekly-panel / inline-size; min-width: 0; padding: clamp(1rem, 2.2vw, 1.9rem); border: 1px solid var(--divider); border-top: .25rem solid var(--plum); border-radius: .35rem; }
+.wm-list { background: var(--paper); }
+.wm-panel-head :is(h2, p), .wm-pantry-note, .wm-pricing, .wm-item-body p { margin: 0; }
+.weekly-menu .wm-panel-head h2 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.55rem); }
+.wm-panel-head p { margin-top: .6rem; line-height: 1.38; color: var(--muted); }
+.wm-panel-head a, .wm-text { font-size: 1rem; font-weight: 650; }
+.wm-panel-head a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.wm-household { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .85rem; margin: .4rem 0 .7rem; border-radius: .22rem; background: var(--pear); color: var(--selection-ink); font-size: 1.03rem; font-weight: 650; }
+.weekly-menu :is(input, select, textarea) { min-width: 0; max-width: 100%; width: 100%; min-height: 2.75rem; padding: .37rem .5rem; border: 1px solid var(--edge); border-radius: .28rem; color: var(--ink); background: var(--paper); font-size: 1rem; line-height: 1.25; }
+.weekly-menu textarea { display: block; resize: vertical; }
+.wm-household select { width: auto; min-width: 4.5rem; }
+.wm-column-labels { display: flex; justify-content: space-between; gap: .75rem; padding: 0 1.3rem .3rem 0; color: var(--muted); font-weight: 650; font-size: .97rem; }
+.wm-nights, .wm-items { border-top: 1px solid var(--divider); }
+.wm-night, .wm-grocery { border-bottom: 1px solid var(--divider); }
+.weekly-menu summary { list-style: none; }
+.weekly-menu summary::-webkit-details-marker { display: none; }
+.wm-night > summary, .wm-grocery summary { display: grid; align-items: center; gap: .65rem; padding-block: .85rem; line-height: 1.18; min-height: 3.15rem; }
+.wm-night > summary { grid-template-columns: minmax(4.4rem, .3fr) minmax(0, 1fr) .7rem; }
+.wm-day { font-weight: 700; color: var(--plum); font-size: 1rem; }
+.wm-dish strong, .wm-item-name { font-weight: 670; }
+.wm-dish small, .wm-item-name small { display: block; margin-top: .25rem; color: var(--muted); font-size: .93rem; font-weight: 450; }
+.wm-item-name small:empty { display: none; }
+.wm-chevron { display: block; width: .48rem; height: .48rem; margin-right: .16rem; border: solid var(--plum); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+details[open] > summary .wm-chevron { transform: rotate(225deg); }
+.wm-night > summary:hover .wm-dish strong, .wm-grocery summary:hover .wm-item-name { text-decoration: underline; }
+.wm-night-body, .wm-item-body { padding: .25rem 0 1rem; }
+.wm-night-form, .wm-item-form, .wm-extra form { display: grid; gap: .8rem; }
+.wm-night-form { margin-top: 1rem; }
+.wm-replace, .wm-night-form label, .wm-item-form label, .wm-extra label { display: grid; align-content: start; min-width: 0; gap: .24rem; font-size: .95rem; line-height: 1.2; font-weight: 600; }
+.wm-night-form fieldset { padding: .8rem 0 0; border: 0; border-top: 1px solid var(--divider); min-width: 0; margin: .4rem 0 0; }
+.wm-night-form legend { padding: 0 .4rem 0 0; font-size: 1.08rem; font-weight: 680; }
+.wm-pair, .wm-fields { display: grid; gap: .65rem; }
+.wm-pair { grid-template-columns: minmax(0, 2.1fr) minmax(4.3rem, .7fr); }
+.wm-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wm-ingredient { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(3.8rem, .65fr) minmax(4rem, .7fr) 2.75rem; align-items: end; gap: .35rem; margin-bottom: .65rem; }
+.wm-night-form .wm-hint, .wm-item-form .wm-hint, .wm-equation { color: var(--muted); font-weight: 400; font-size: .98rem; }
+.wm-night-form .wm-hint { margin: 0 0 .6rem; }
+.wm-remove, .wm-text, .wm-action { min-height: 2.75rem; font-weight: 650; }
+.wm-remove, .wm-text { color: var(--plum); background: transparent; }
+.wm-remove { border: 1px solid var(--divider); border-radius: .25rem; font-size: 1.3rem; }
+.wm-text { padding: 0 .1rem; border: 0; text-decoration: underline; text-underline-offset: .2rem; }
+.wm-action { justify-self: start; padding: .5rem 1.15rem; border: 1px solid transparent; border-radius: 2rem; color: var(--paper); background: var(--plum); font-size: 1rem; line-height: 1.25; }
+.wm-pantry-note, .wm-pricing { padding-block: .85rem; font-size: 1rem; line-height: 1.35; color: var(--muted); }
+.wm-pantry-note { padding-bottom: 0; }
+.wm-subtotal { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .1rem .6rem; margin-top: 1rem; padding: .75rem .85rem; border-radius: .25rem; background: var(--pear); color: var(--selection-ink); }
+.wm-subtotal span { font-size: 1rem; font-weight: 650; }
+.wm-subtotal strong { font-size: clamp(1.2rem, 2.3vw, 1.65rem); line-height: 1.1; }
+.wm-subtotal small { grid-column: 1 / -1; }
+.wm-grocery { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: start; }
+.wm-grocery summary { grid-template-columns: minmax(0, 1fr) auto .7rem; }
+.wm-check { display: flex; align-items: center; justify-content: start; min-height: 3.5rem; cursor: pointer; }
+.wm-check input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; accent-color: var(--plum); cursor: pointer; }
+.wm-grocery:has(.wm-check input:checked) .wm-item-name { text-decoration: line-through; }
+.wm-buy { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.wm-item-body .wm-equation { padding: .3rem 0 .8rem; }
+.wm-extra { padding-top: .3rem; }
+.wm-extra summary { display: flex; align-items: center; min-height: 2.75rem; color: var(--plum); font-weight: 650; }
+.wm-extra form { margin-block: .5rem; }
+.wm-extra .wm-ingredient { grid-template-columns: minmax(0, 1.65fr) minmax(3.8rem, .65fr) minmax(4rem, .7fr); margin-bottom: 0; }
+.wm-actions { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; padding-top: .7rem; }
+.wm-actions small { font-size: .94rem; color: var(--muted); }
+.wm-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.weekly-menu:not([data-ready]) .wm-interactive, .weekly-menu[data-ready] .wm-static { display: none; }
+@media (max-width: 64rem) {
+  .wm-layout { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+}
+@media (max-width: 35rem) {
+  .wm-plan, .wm-list { padding: .9rem; }
+  .wm-ingredient { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.75rem; }
+  .wm-ingredient label:first-child { grid-column: 1 / -1; }
+  .wm-extra .wm-ingredient { grid-template-columns: 1fr 1fr; }
+  .wm-grocery { grid-template-columns: 1.8rem minmax(0, 1fr); }
+  .wm-grocery summary { gap: .4rem; }
+  .wm-night > summary { grid-template-columns: minmax(0, 1fr) .7rem; gap: .2rem .4rem; }
+  .wm-day { grid-column: 1; }
+  .wm-dish { grid-column: 1; }
+  .wm-night > summary .wm-chevron { grid-column: 2; grid-row: 1 / 3; }
+}
+@media screen and (max-width: 24em) {
+  .wm-fields, .wm-pair { grid-template-columns: minmax(0, 1fr); }
+  .wm-subtotal { grid-template-columns: minmax(0, 1fr); }
+  .wm-ingredient { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .wm-remove { justify-self: start; min-width: 2.75rem; }
+}
+@container weekly-panel (max-width: 15rem) {
+  .wm-ingredient, .wm-extra .wm-ingredient, .wm-pair, .wm-fields, .wm-subtotal { grid-template-columns: minmax(0, 1fr); }
+  .wm-household { align-items: start; flex-direction: column; }
+  .wm-grocery { display: block; position: relative; }
+  .wm-grocery .wm-check { position: absolute; top: 0; left: 0; }
+  .wm-grocery summary { grid-template-columns: minmax(0, 1fr) .7rem; padding-inline-start: 1.75rem; }
+  .wm-item-name, .wm-buy { grid-column: 1; }
+  .wm-grocery summary .wm-chevron { grid-column: 2; grid-row: 1 / 3; }
+  .wm-grocery .wm-buy { color: var(--plum); }
+  .wm-remove { justify-self: start; min-width: 2.75rem; }
+  .wm-column-labels { display: none; }
+}
+@media print {
+  body:has(#weekly-menu) :is(.site-header, .site-footer, .skip, dialog),
+  body:has(#weekly-menu) main :not(:has(#weekly-menu), #weekly-menu, #weekly-menu *) { display: none !important; }
+  #weekly-menu { margin: 0; color: #111; background: white; font-size: 10pt; }
+  #weekly-menu .wm-layout { display: block; }
+  #weekly-menu :is(.wm-plan, .wm-list) { container-type: normal; padding: 0; border: 0; background: white; }
+  #weekly-menu .wm-list { margin-top: 10pt; }
+  #weekly-menu .wm-panel-head h2 { font-size: 16pt; margin: 0 0 4pt; }
+  #weekly-menu .wm-panel-head :is(p, a), #weekly-menu :is(.wm-interactive, .wm-night-body, .wm-item-body, .wm-chevron, .wm-pantry-note, noscript, [data-week-status]) { display: none !important; }
+  #weekly-menu .wm-subtotal { margin: 0; padding: 3pt 0; background: white; }
+  #weekly-menu .wm-pricing { padding: 2pt 0 4pt; font-size: 9pt; }
+  #weekly-menu :is(.wm-night, .wm-grocery) { break-inside: avoid; color: #111; }
+  #weekly-menu :is(.wm-night > summary, .wm-grocery summary, .wm-check) { min-height: 0; padding-block: 2pt; }
+  #weekly-menu .wm-grocery { grid-template-columns: 17pt minmax(0, 1fr); }
+  #weekly-menu .wm-dish small, #weekly-menu .wm-item-name small { display: inline; font-size: 9pt; margin: 0 0 0 .7rem; }
+  #weekly-menu .wm-buy, #weekly-menu .wm-day { font-size: 10pt; }
+  #weekly-menu .wm-check input { width: 10pt; height: 10pt; }
+}

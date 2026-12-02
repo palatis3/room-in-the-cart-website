@@ -67,14 +67,21 @@ def main():
             failures.append(label)
     status, _, headers, xml = get(origin + '/sitemap.xml')
     check(status == 200, 'sitemap status')
-    pages = [e.text for e in ET.fromstring(xml).findall('.//{*}loc')]
+    sitemap = ET.fromstring(xml)
+    pages = [e.text for e in sitemap.findall('.//{*}loc')]
     check(len(set(pages)) == len(pages), 'unique sitemap URLs')
     pairs = [('/', '/es/'), ('/contact/', '/es/contacto/')]
     guide_routes = json.loads((Path(__file__).resolve().parents[1] / 'tests/guide-routes.json').read_text())
     pairs.extend((guide['en-US']['path'], guide['es-MX']['path']) for guide in guide_routes)
     expected = {origin + path: {'en-US': origin + en, 'es-MX': origin + es, 'x-default': origin + en}
                 for en, es in pairs for path in (en, es)}
-    check(set(pages) == set(expected), 'sitemap must contain the 16 redesigned canonical URLs')
+    check(set(pages) == set(expected), f'sitemap must contain all {len(expected)} expected canonical URLs')
+    for entry in sitemap.findall('{*}url'):
+        url = entry.findtext('{*}loc')
+        links = entry.findall('{http://www.w3.org/1999/xhtml}link')
+        mapped = {link.get('hreflang'): link.get('href') for link in links}
+        check(len(links) == 3 and all(link.get('rel') == 'alternate' for link in links)
+              and mapped == expected.get(url), f'{url} sitemap alternates')
     check('noindex' in headers.get('X-Robots-Tag', '').lower(), 'sitemap HTTP noindex')
     entries, assets, titles, descriptions = {}, set(), [], []
     def route(url):
@@ -139,7 +146,10 @@ def main():
             if part.hostname != urlsplit(origin).hostname:
                 continue
             target=origin+(part.path or '/')
-            check(target in entries or href in assets,url+' internal link '+href)
+            if part.path.startswith('/assets/'):
+                assets.add(target)
+            else:
+                check(target in entries, url + ' internal link ' + href)
             if part.fragment and target in entries:
                 check(unquote(part.fragment) in entries[target][0],url+' fragment '+href)
     local_assets=sorted(a for a in assets if urlsplit(a).hostname==urlsplit(origin).hostname)
@@ -173,10 +183,18 @@ def main():
     probes = []
     for guide in guide_routes:
         for route_info in guide.values():
+            if 'old' not in route_info:
+                continue
             for hostname in marketing_hosts:
                 for variant in (route_info['old'], route_info['old'].rstrip('/')):
                     query = '?source=launch-check'
                     probes.append((hostname + variant + query, host + route_info['path'] + query, 301))
+    for en, es in pairs:
+        for path in (en, es):
+            if path == '/':
+                continue
+            query = '?source=launch-check'
+            probes.append((host + path.rstrip('/') + query, host + path + query, 308))
     for shortcut, destination in [('/support', '/support'), ('/privacy', '/privacy'),
                                   ('/es/soporte/', '/support?lang=es#es'), ('/es/privacidad/', '/privacy?lang=es#es')]:
         probes.append((host + shortcut, 'https://help.roominthecart.com' + destination, 308))

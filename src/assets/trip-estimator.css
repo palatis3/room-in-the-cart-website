@@ -1,0 +1,65 @@
+.trip-page { max-width: 63rem; padding-block: clamp(1.1rem, 3vw, 3rem); }
+.trip-page .tool-intro h1 { font-size: clamp(2.35rem, 5.4vw, 4.75rem); margin: .6rem 0 .45rem; }
+.trip-page .tool-intro p { margin-block-end: 1.1rem; font-size: clamp(1.05rem, 2vw, 1.32rem); }
+#trip-estimator {
+  container-type: inline-size; min-width: 0;
+  border: 1px solid var(--divider); border-radius: 1rem;
+  padding: clamp(.85rem, 3vw, 2rem); background: var(--paper);
+  overflow-wrap: anywhere;
+}
+#trip-estimator [hidden], #trip-estimator[data-enhanced] [data-trip-static] { display: none; }
+#trip-estimator h2 { font-size: clamp(1.65rem, 4vw, 2.7rem); margin: 0; }
+#trip-estimator [data-entry-note] { color: var(--muted); margin: .3rem 0 .75rem; }
+.te-result { padding: .8rem 1rem; background: var(--pear); color: var(--selection-ink); border-radius: .65rem; }
+.te-result dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin: 0; }
+.te-result dt { font-weight: 650; font-size: 1rem; }
+.te-result dd { margin: 0; font: 600 clamp(1.6rem, 4vw, 2.7rem)/1.12 "Barlow Condensed", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.te-result p { margin: .55rem 0 0; font-size: 1rem; border-block-start: 1px solid currentColor; padding-block-start: .4rem; }
+.te-settings { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0,1fr); gap: .65rem 1rem; max-width: 30rem; margin: 1rem 0; }
+.te-field { min-width: 0; }
+.te-field label { display: block; font-size: 1rem; font-weight: 650; margin-block-end: .2rem; }
+.te-field :is(input,select) {
+  display: block; width: 100%; min-width: 0; min-height: 44px; padding: .4rem .6rem;
+  font: inherit; font-size: 1rem; border: 1px solid var(--edge); border-radius: .42rem;
+  color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums;
+}
+.te-field [aria-invalid=true] { border: 2px solid #9d3329; }
+.te-field small { color: #91281f; }
+@media (prefers-color-scheme:dark) {
+  .te-field small { color: #ffb6a8; }
+  .te-field [aria-invalid=true] { border-color: #ffb6a8; }
+}
+#trip-estimator h3 { margin: 1rem 0 .5rem; font-size: 1.5rem; }
+#trip-estimator fieldset { min-width: 0; margin: 0 0 .6rem; border: 1px solid var(--divider); border-radius: .65rem; padding: .45rem .85rem .25rem; }
+#trip-estimator legend { padding: 0 .35rem; font-size: .95rem; font-weight: 650; color: var(--plum); }
+.te-row-fields { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,.8fr) minmax(0,1.25fr); gap: .45rem .8rem; }
+.te-row-bottom, .te-actions { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: space-between; }
+.te-row-bottom { font-size: .98rem; }
+.te-row-bottom strong { margin-inline-start: .25rem; font-variant-numeric: tabular-nums; }
+#trip-estimator button {
+  max-width: 100%; overflow-wrap: anywhere; min-height: 44px; padding: .35rem .15rem; border: none; background: transparent;
+  color: var(--plum); font-size: 1rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em;
+}
+#trip-estimator [data-add] { padding: .45rem 1rem; background: var(--plum); color: var(--paper); border: 1px solid var(--plum); border-radius: .5rem; text-decoration: none; }
+#trip-estimator table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: start; font-size: 1rem; }
+#trip-estimator caption { text-align: start; font-weight: 700; margin-bottom: .5rem; }
+#trip-estimator :is(th,td) { padding: .4rem; text-align: end; border-bottom: 1px solid var(--divider); }
+#trip-estimator tr > :first-child { text-align: start; }
+.te-scope { margin: .9rem 0 0; font-size: .95rem; color: var(--muted); }
+.te-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.te-next { display: inline-flex; align-items: center; min-height: 44px; margin-top: .8rem; }
+@container (max-width: 30rem) {
+  .te-row-fields { grid-template-columns: minmax(0,.8fr) minmax(0,1.15fr); }
+  .te-row-fields .te-field:first-child { grid-column: 1 / -1; }
+}
+@container (max-width: 12rem) {
+  .te-result dl, .te-settings, .te-row-fields { grid-template-columns: minmax(0,1fr); }
+}
+@media print {
+  .trip-page { max-width: none; width: 100%; padding: 0; }
+  .trip-page .te-next, .trip-page .tool-intro p, #trip-estimator form, #trip-estimator noscript { display: none; }
+  #trip-estimator { padding: 0; border: 0; container-type: normal; background: white; color: black; }
+  #trip-estimator[data-enhanced] [data-trip-static] { display: block; }
+  .te-result { border: 1px solid #555; color: black; background: white; break-inside: avoid; }
+  #trip-estimator tr { break-inside: avoid; }
+}

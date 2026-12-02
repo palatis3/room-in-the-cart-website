@@ -51,28 +51,29 @@ export function packCalculator(locale) {
   const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
   return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
     <header class="pc-heading"><h2 id="pack-heading">${c.heading}</h2><p data-example>${c.example}</p></header>
+    <div class="pc-result-summary"><p data-status role="status" aria-atomic="true">${result.summary}</p>
+      <p data-result-detail>${result.detail}</p></div>
     <noscript><p>${c.fallback}</p></noscript>
     <form hidden novalidate autocomplete="off">
-      <fieldset class="pc-mode"><legend>${c.mode}</legend><div class="pc-mode-options">
-        ${['whole', 'unit'].map((m) => `<label><input id="pack-mode-${m}" type="radio" name="mode" value="${m}"${m === 'whole' ? ' checked' : ''}><span>${m === 'whole' ? c.whole : c.unitMode}</span></label>`).join('')}
-      </div><p data-mode-help>${c.modes.whole}</p></fieldset>
+      <fieldset class="pc-samples"><legend>${c.tryExamples}</legend>
+        <div class="pc-presets" data-presets>${[6, 12].map((n) => `<button type="button" data-need="${n}" aria-pressed="${n === 6}">${c.preset(n)}</button>`).join('')}
+          <button type="button" data-sample="rice" aria-pressed="false">${c.riceButton}</button></div>
+      </fieldset>
+      <div class="pc-offers">${['A', 'B'].map((id) => `<fieldset class="pc-offer"><legend>${c.pack} ${id}</legend>
+        ${number('price' + id, c.price + ' (' + currencyLabel + ')')}
+        <div class="pc-offer-quantity">${number('size' + id, c.size)}${select('unit' + id, c.sizeUnit, unitOptions(compatibleUnits('egg')))}</div>
+      </fieldset>`).join('')}</div>
       <div class="pc-controls">
         ${select('currency', c.currency, currencyOptions)}
         ${select('unit', c.common, unitOptions(units))}
-        <div data-whole>${number('need', c.need)}</div>
+        <div data-whole>${number('need', c.need + ' (<span data-need-unit>' + c.short[units.indexOf('egg')] + '</span>)')}</div>
       </div>
-      <div class="pc-presets" data-presets>${[6, 12].map((n) => `<button type="button" data-need="${n}" aria-pressed="${n === 6}">${c.preset(n)}</button>`).join('')}</div>
-      <div class="pc-offers">${['A', 'B']
-        .map(
-          (id) => `<fieldset class="pc-offer"><legend><span>${c.pack} ${id}</span></legend>
-        ${number('price' + id, c.price + ' (' + currencyLabel + ')')}
-        <div class="pc-offer-quantity">${number('size' + id, c.size)}${select('unit' + id, c.sizeUnit, unitOptions(compatibleUnits('egg')))}</div>
-      </fieldset>`,
-        )
-        .join('')}</div>
+      <fieldset class="pc-mode"><legend>${c.mode}</legend><div class="pc-mode-options">
+        ${['whole', 'unit'].map((m) => `<label><input id="pack-mode-${m}" type="radio" name="mode" value="${m}"${m === 'whole' ? ' checked' : ''}><span>${m === 'whole' ? c.whole : c.unitMode}</span></label>`).join('')}
+      </div><p data-mode-help>${c.modes.whole}</p></fieldset>
       <button type="submit" class="pc-submit">${c.compare}<span aria-hidden="true"> →</span></button>
+      <p class="pc-division" data-division hidden></p>
     </form>
-    <div class="pc-result-summary"><p data-status role="status" aria-atomic="true">${result.summary}</p></div>
     <div data-pack-results><table role="table">
       <caption>${c.caption}</caption>
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${c.pack}</th>

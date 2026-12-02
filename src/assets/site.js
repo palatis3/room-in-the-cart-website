@@ -21,10 +21,9 @@ if (dialog && typeof dialog.showModal === 'function') {
   dialog.addEventListener('close', () => trigger?.focus());
 }
 
-const menu = document.querySelector('.site-menu');
-if (menu) {
+for (const menu of document.querySelectorAll('.site-header details')) {
   document.addEventListener('click', event => {
-    if (!menu.contains(event.target) || event.target.closest('.site-menu a')) menu.open = false;
+    if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && menu.open) {

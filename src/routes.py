@@ -3,6 +3,7 @@ LOCALES = ("en-US", "es-MX")
 ROUTES = {
     "home": ("/", "/es/"),
     "calculator": ("/tools/pack-calculator/", "/es/herramientas/comparar-paquetes/"),
+    "estimate": ("/tools/grocery-cost-estimator/", "/es/herramientas/calcular-gasto-del-super/"),
     "list": ("/grocery-list/", "/es/lista-del-super/"),
     "pantry": ("/pantry-inventory/", "/es/inventario-de-despensa/"),
     "meals": ("/meal-planner/", "/es/plan-de-comidas/"),
@@ -12,6 +13,7 @@ ROUTES = {
 }
 NAMES = {
     "home": ("Home", "Inicio"), "calculator": ("Pack calculator", "Calculadora de paquetes"),
+    "estimate": ("Grocery cost estimator", "Calculadora del gasto del súper"),
     "list": ("Grocery list", "Lista del súper"), "pantry": ("Pantry inventory", "Inventario de despensa"),
     "meals": ("Meal planner", "Plan de comidas"), "recipes": ("Saved recipes", "Recetas guardadas"),
     "receipt": ("Receipt to pantry", "Del ticket a la despensa"), "contact": ("Contact", "Contacto"),
