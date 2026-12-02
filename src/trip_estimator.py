@@ -114,7 +114,7 @@ def render(locale):
         <div><dt data-balance-label>{c["available"]}</dt><dd data-balance>{money(Decimal(cap)-subtotal)}</dd></div>
       </dl><p data-missing>{c["missingOne"]} ({", ".join(missing)}).</p></div>
       <noscript><p>{c["fallback"]}</p></noscript>
-      <form hidden autocomplete="off" novalidate>
+      <div class="te-editor"><form inert autocomplete="off" novalidate>
         <div class="te-settings"><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency">{options}</select></div></div>
@@ -126,7 +126,7 @@ def render(locale):
       <template data-row-template>{edit_row(c, code, 'new')}</template>
       <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>
         <table><caption>{c["items"]}</caption><thead><tr>{''.join('<th scope="col">' + c[k] + '</th>' for k in ('item','qty','price','line'))}</tr></thead>
-        <tbody>{''.join(static)}</tbody></table></div>
+        <tbody>{''.join(static)}</tbody></table></div></div>
       <p class="te-scope">{c["scope"]}</p>
       <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
     </section>

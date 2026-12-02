@@ -8,6 +8,12 @@
   overflow-wrap: anywhere;
 }
 #trip-estimator [hidden], #trip-estimator[data-enhanced] [data-trip-static] { display: none; }
+.te-editor { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.te-editor > form, .te-editor > [data-trip-static] { grid-area: 1 / 1; }
+.te-editor form[inert] { visibility: hidden; }
+@media not (scripting: enabled) {
+  #trip-estimator form[inert] { display: none; }
+}
 #trip-estimator h2 { font-size: clamp(1.65rem, 4vw, 2.7rem); margin: 0; }
 #trip-estimator [data-entry-note] { color: var(--muted); margin: .3rem 0 .75rem; }
 .te-result { padding: .8rem 1rem; background: var(--pear); color: var(--selection-ink); border-radius: .65rem; }

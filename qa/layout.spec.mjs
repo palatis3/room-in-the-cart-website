@@ -553,6 +553,7 @@ test.describe('progressive enhancement', () => {
       await openPage(page, pages.estimate[index]);
       const estimate = page.locator('#trip-estimator');
       await expect(estimate.getByRole('table')).toBeVisible();
+      await expect(estimate.locator('form')).toBeHidden();
       await expect(estimate.locator('[data-subtotal]')).toContainText(index ? /58[.,]00/ : /4[.,]90/);
       await openPage(page, pages.meals[index]);
       await expect(page.locator('#weekly-menu details[data-night]')).toHaveCount(7);

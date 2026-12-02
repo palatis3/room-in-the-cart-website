@@ -265,7 +265,7 @@ export function enhanceEstimate(section) {
     history.replaceState(history.state, '', url);
   }
   showDraft();
-  form.hidden = false;
+  form.inert = false;
   section.dataset.enhanced = 'true';
 }
 
