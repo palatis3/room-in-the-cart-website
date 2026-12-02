@@ -58,3 +58,24 @@ test('a positive fractional shortage still needs one large pack', () => {
   assert.equal(rice.short, .0005);
   assert.equal(rice.count, 1);
 });
+
+test('three usable pantry amounts produce two localized recipes with specific shortages', async () => {
+  const {starterFoods, matchDinners} = await import('../src/assets/weekly-menu-matches.js');
+  const en = matchDinners('en-US', starterFoods('en-US'));
+  assert.deepEqual(en.map(meal => [meal.id, meal.missing]), [
+    ['quesadillas', [['cheddar', 3]]],
+    ['rice-bowls', [['corn', 6], ['cheddar', 2]]]
+  ]);
+  const es = matchDinners('es-MX', starterFoods('es-MX'));
+  assert.deepEqual(es.map(meal => [meal.id, meal.missing]), [
+    ['enfrijoladas', [['frijol', 300]]],
+    ['tacos', [['calabacita', 300], ['queso', 20]]]
+  ]);
+});
+
+test('matching counts repeated foods once per quantity and scales the recipe to the chosen night', async () => {
+  const {matchDinners} = await import('../src/assets/weekly-menu-matches.js');
+  const matches = matchDinners('en-US', [['beans', 1], ['beans', .5], ['tortilla', 6]], 4);
+  assert.deepEqual(matches[0].missing, [['beans', .5], ['tortilla', 2], ['cheddar', 6]]);
+  assert.deepEqual(matchDinners('en-US', [['beans', 0], ['rice', ''], ['corn', 0]]), []);
+});

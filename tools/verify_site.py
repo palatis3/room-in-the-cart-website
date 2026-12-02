@@ -1,4 +1,4 @@
-"""Verify deployed public pages, alternates, real assets and noindex directives."""
+"""Verify deployed public pages, alternates, real assets and release-specific indexing/cache directives."""
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -52,7 +52,15 @@ def main():
     parser.add_argument('--preview-origin', help='Request staging while checking production canonical URLs')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--manifest', type=Path, help='Compare delivered files against the packaged SHA-256 inventory')
+    parser.add_argument('--indexing', choices=('prelaunch', 'public'), default='prelaunch')
+    parser.add_argument('--require-http-single-hop', action='store_true',
+                        help='Fail if the upstream HTTP edge needs more than one redirect')
     args = parser.parse_args()
+    indexable = args.indexing == 'public' and not args.preview_origin
+    expected_robots = {'index' if indexable else 'noindex', 'follow'}
+    def policy_matches(header):
+        return {v.strip().lower() for v in header.split(',')} == expected_robots
+
     origin = args.origin.rstrip('/')
     host = (args.preview_origin or origin).rstrip('/')
     def get(url):
@@ -82,7 +90,7 @@ def main():
         mapped = {link.get('hreflang'): link.get('href') for link in links}
         check(len(links) == 3 and all(link.get('rel') == 'alternate' for link in links)
               and mapped == expected.get(url), f'{url} sitemap alternates')
-    check('noindex' in headers.get('X-Robots-Tag', '').lower(), 'sitemap HTTP noindex')
+    check(policy_matches(headers.get('X-Robots-Tag', '')), 'sitemap HTTP indexing policy')
     entries, assets, titles, descriptions = {}, set(), [], []
     def route(url):
         return urlsplit(url).path or '/'
@@ -97,8 +105,9 @@ def main():
         canonical = [t.get('href') for t in tags['link'] if t.get('rel')=='canonical']
         check(status == 200 and final == url, url+' canonical returns 200 directly')
         check(canonical == [url], url+' canonical tag')
-        check('noindex' in metas.get('robots','').lower(), url+' noindex meta')
-        check('noindex' in head.get('X-Robots-Tag','').lower(), url+' noindex response')
+        check(policy_matches(metas.get('robots','')), url+' indexing meta')
+        check(policy_matches(head.get('X-Robots-Tag','')), url+' indexing response')
+        check('must-revalidate' in head.get('Cache-Control',''), url+' HTML revalidates')
         check(len(tags['h1']) == 1 and len(dom.title.strip()) > 0, url+' h1/title')
         check(bool(metas.get('description')), url+' description')
         check(bool(metas.get('og:image')), url+' open graph image')
@@ -155,16 +164,18 @@ def main():
     local_assets=sorted(a for a in assets if urlsplit(a).hostname==urlsplit(origin).hostname)
     def verify_asset(url):
         status,_,head,body=get(url)
-        return url,status,head.get('X-Robots-Tag',''),len(body)
+        return url,status,head,len(body)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for url,status,robots,size in pool.map(verify_asset,local_assets):
+        for url,status,head,size in pool.map(verify_asset,local_assets):
             check(status==200 and size>0,url+' asset response')
-            check('noindex' in robots.lower(),url+' asset noindex')
+            check(policy_matches(head.get('X-Robots-Tag','')),url+' asset indexing policy')
+            check('/assets/v/' in urlsplit(url).path and 'immutable' in head.get('Cache-Control','')
+                  and 'max-age=31536000' in head.get('Cache-Control',''), url+' versioned, immutable asset')
     status, _, head, body = get(origin + '/robots.txt')
     robots = body.decode('utf8').lower()
-    check(status == 200 and 'noindex' in head.get('X-Robots-Tag', '').lower(), 'robots.txt status and HTTP noindex')
-    check('allow: /' in robots and 'sitemap:' not in robots and 'disallow: /' not in robots,
-          'robots.txt permits discovery of noindex and omits a sitemap announcement')
+    check(status == 200 and policy_matches(head.get('X-Robots-Tag', '')), 'robots.txt status and indexing header')
+    check(robots.splitlines() == ['user-agent: *','allow: /'] + ([f'sitemap: {origin}/sitemap.xml'] if indexable else []),
+          'robots.txt discovery and sitemap announcement')
     status, _, head, missing = get(origin + '/this-page-does-not-exist-ritc-qa')
     dom = Markup()
     dom.feed(missing.decode('utf8'))
@@ -202,6 +213,19 @@ def main():
         for ok, source in pool.map(verify_redirect, probes):
             check(ok, source + ' one-hop redirect and HTTP noindex')
 
+    http_probes = []
+    if not args.preview_origin:
+        for source, target in [
+            ('http://www.roominthecart.com/recipes/', '/recipes/'),
+            ('http://roominthecart.com/recipes', '/recipes/'),
+            ('http://roominthecart.com/guides/pantry-inventory/', '/pantry-inventory/'),
+        ]:
+            query = '?source=launch-check'
+            status, _, head, _ = fetch(source + query)
+            direct = status in (301, 308) and head.get('Location') == origin + target + query
+            http_probes.append({'source':source + query, 'status':status, 'location':head.get('Location'), 'oneHop':direct})
+            if args.require_http_single_hop:
+                check(direct, source + ' upstream HTTP normalization')
     matched_files = 0
     if args.manifest:
         manifest = json.loads(args.manifest.read_text())
@@ -212,14 +236,23 @@ def main():
                 return sha256(missing).hexdigest() == expected_hash, name
             path = '/' + name.removesuffix('index.html') if name.endswith('index.html') else '/' + name
             status, _, head, data = get(origin + path)
-            return (status == 200 and sha256(data).hexdigest() == expected_hash
-                    and 'noindex' in head.get('X-Robots-Tag', '').lower()), path
+            # The public artifact serves stricter HTML/robots bytes on its preview hostname.
+            if args.preview_origin and args.indexing == 'public':
+                if name.endswith('index.html'):
+                    data = data.replace(b'<meta name="robots" content="noindex,follow">',
+                                        b'<meta name="robots" content="index,follow">', 1)
+                elif name == 'robots.txt':
+                    data += f'Sitemap: {origin}/sitemap.xml\n'.encode()
+            cache = head.get('Cache-Control', '')
+            cache_ok = ('max-age=31536000' in cache and 'immutable' in cache) if name.startswith('assets/v/') else 'must-revalidate' in cache
+            return (status == 200 and sha256(data).hexdigest() == expected_hash and cache_ok
+                    and policy_matches(head.get('X-Robots-Tag', ''))), path
         with ThreadPoolExecutor(max_workers=6) as pool:
             for ok, path in pool.map(verify_file, files):
-                check(ok, path + ' packaged file SHA-256 and HTTP noindex')
+                check(ok, path + ' packaged file SHA-256 and indexing policy')
                 matched_files += int(ok)
     result={'checkedAt':datetime.now(timezone.utc).isoformat(),'pages':checks,'checkedAssets':len(local_assets),
-            'redirectChecks':len(probes),'matchedManifestFiles':matched_files,'issues':failures}
+            'indexingMode':args.indexing, 'upstreamHttpRedirects':http_probes, 'redirectChecks':len(probes),'matchedManifestFiles':matched_files,'issues':failures}
     args.output.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
     print(len(pages),'pages;',len(local_assets),'assets;',len(failures),'issues')
     for failure in failures:

@@ -214,7 +214,7 @@ for (const [index, locale] of locales.entries()) {
     const household = page.locator('#household');
     await expect(household.getByRole('heading', { level: 2 })).toBeVisible();
     await expect(household.getByRole('table').locator('tbody tr')).toHaveCount(3);
-    const proof = household.locator(`img[src$="/screens/${locale}/09-three-dinners.webp"]`);
+    const proof = household.locator(`a[data-zoom][href$="/screens/${locale}/09-three-dinners.webp"] img`);
     await expect(proof).toBeVisible();
     await expect(proof).toHaveAttribute('alt', /\S/);
   });
@@ -393,16 +393,29 @@ for (const [index, locale] of locales.entries()) {
       [pages.receipts[index], 'receipt-line-review', 'h1'],
     ]) {
       await openPage(page, route);
-      const img = page.locator(`main figure img[src$="/screens/${locale}/${screen}.webp"]`).first();
+      const source = `main figure a[data-zoom][href$="/screens/${locale}/${screen}.webp"] img`;
+      const img = page.locator(source).first();
+      await expect(img).toHaveAttribute('src', new RegExp('/screens/' + locale + '/' + screen));
       await expect(img).toBeVisible();
       await expect(img).toHaveAttribute('alt', /\S/);
+      if (route === pages.receipts[index]) {
+        const full = page.locator('.fg-receipt-proof a[data-zoom]');
+        await expect(img).toHaveAttribute('src', new RegExp(`/screens/${locale}/receipt-line-review-detail\\.webp$`));
+        await expect(full).toHaveAttribute('href', new RegExp(`/screens/${locale}/receipt-line-review\\.webp$`));
+        const caption = page.locator('.fg-receipt-proof figcaption');
+        await expect(caption).toContainText(index ? '2 latas de frijoles negros' : '2 cans of black beans');
+        await expect(caption).toContainText(index ? '1 en «Cantidad recibida» y 1 en «Cantidad utilizable»' : '1 for the amount actually received and 1 for the amount usable');
+        await full.click();
+        await expect(page.locator('#screen-dialog img')).toHaveAttribute('src', new RegExp(`/screens/${locale}/receipt-line-review\\.webp$`));
+        await page.keyboard.press('Escape');
+      }
       const beforeImage = await img.evaluate((image, selector) =>
         Boolean(document.querySelector(selector).compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING), before);
       expect(beforeImage, route).toBe(true);
       const example = page.locator('#example');
       const imageBeforeExample = await example.evaluate((section, source) =>
         Boolean(document.querySelector(source).compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING),
-      `main img[src$="/screens/${locale}/${screen}.webp"]`);
+      source);
       expect(imageBeforeExample, route).toBe(true);
     }
     await openPage(page, pages.recipes[index]);
@@ -534,6 +547,7 @@ test.describe('progressive enhancement', () => {
       await openPage(page, pages.packs[index]);
       const calculator = page.locator('#pack-calculator');
       await expect(calculator.getByRole('table')).toBeVisible();
+      await expect(calculator.locator('form')).toBeHidden();
       await expect(calculator.getByRole('rowheader')).toHaveCount(2);
       await expect(calculator).toContainText(index ? 'MXN' : 'USD');
       await openPage(page, pages.estimate[index]);

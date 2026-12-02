@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test",
-    "verify": "python3 -B src/build.py && python3 qa/seo-audit.py && npm test && python3 hosting/package.py ci && npm run test:browser && node help-site/verify.mjs"
+    "verify": "python3 -B src/build.py && python3 qa/seo-audit.py && npm test && python3 hosting/package.py ci && npm run test:browser && node help-site/verify.mjs && npm run verify:indexing -- --check-prelaunch",
+    "verify:indexing": "python3 -B qa/test_asset_build.py && python3 -B src/build.py --indexing public && python3 qa/seo-audit.py --indexing public && python3 hosting/package.py ci-public --indexing public && node qa/public-release.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0"

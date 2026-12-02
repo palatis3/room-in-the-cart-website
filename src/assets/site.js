@@ -2,11 +2,25 @@
 const dialog = document.querySelector('#screen-dialog');
 let trigger;
 if (dialog && typeof dialog.showModal === 'function') {
+  const image = dialog.querySelector('img');
+  const viewport = dialog.querySelector('#screen-viewport');
+  const fullSize = dialog.querySelector('[data-toggle-zoom]');
+  function setFullSize(enabled) {
+    dialog.toggleAttribute('data-full-size', enabled);
+    fullSize.setAttribute('aria-pressed', String(enabled));
+    if (enabled) {
+      viewport.tabIndex = 0;
+      viewport.focus();
+    } else {
+      viewport.removeAttribute('tabindex');
+    }
+    viewport.scrollTo(0, 0);
+  }
+  fullSize.addEventListener('click', () => setFullSize(!dialog.hasAttribute('data-full-size')));
   document.querySelectorAll('a[data-zoom]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const image = dialog.querySelector('img');
       image.src = link.href;
       const thumbnail = link.querySelector('img') || Array.from(document.images).find(item => item.src === link.href);
       image.alt = link.dataset.zoomAlt || thumbnail?.alt || link.getAttribute('aria-label') || link.textContent.trim();
@@ -18,10 +32,16 @@ if (dialog && typeof dialog.showModal === 'function') {
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
-  dialog.addEventListener('close', () => trigger?.focus());
+  dialog.addEventListener('close', () => {
+    setFullSize(false);
+    trigger?.focus();
+  });
 }
 
 for (const menu of document.querySelectorAll('.site-header details')) {
+  menu.addEventListener('focusout', event => {
+    if (!menu.contains(event.relatedTarget)) menu.open = false;
+  });
   document.addEventListener('click', event => {
     if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
   });
@@ -31,6 +51,20 @@ for (const menu of document.querySelectorAll('.site-header details')) {
       menu.querySelector('summary').focus();
     }
   });
+}
+
+const languageLink = document.querySelector('.switch-lang');
+if (languageLink) {
+  const translatedPage = new URL(languageLink.href);
+  function syncLanguageSection() {
+    const section = document.getElementById(location.hash.slice(1));
+    const isSection = section?.matches('main, main :is(section, article, nav, h1, h2, h3, h4, .fg-recipe-card)');
+    translatedPage.hash = isSection && !section.closest('[data-localized-only]') ? location.hash : '';
+    languageLink.href = translatedPage.href;
+  }
+  syncLanguageSection();
+  window.addEventListener('hashchange', syncLanguageSection);
+  window.addEventListener('pageshow', syncLanguageSection);
 }
 
 document.querySelectorAll('[data-print-guide]').forEach(button => {

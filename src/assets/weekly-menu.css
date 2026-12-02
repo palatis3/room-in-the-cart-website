@@ -114,3 +114,65 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
   #weekly-menu .wm-buy, #weekly-menu .wm-day { font-size: 10pt; }
   #weekly-menu .wm-check input { width: 10pt; height: 10pt; }
 }
+
+/* The week and the shopping total are separate working surfaces. */
+.fg-meals .fg-compact { padding-bottom: clamp(.5rem, 1.5vw, 1rem); }
+.weekly-menu { margin-top: .35rem; }
+.wm-plan, .wm-list { padding: clamp(.85rem, 1.6vw, 1.45rem); }
+.wm-plan { background: var(--paper); }
+.wm-jumps { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.wm-jumps a { min-height: 2.75rem; }
+.wm-household { background: transparent; color: var(--ink); margin: 0; padding: .32rem 0 .68rem; }
+.wm-list .wm-subtotal { margin-top: .65rem; }
+.wm-pricing { padding-block: .55rem; }
+.wm-day { display: block; padding-inline-start: .55rem; border-inline-start: .2rem solid var(--plum); }
+.wm-night > summary, .wm-grocery summary { padding-block: .65rem; }
+.wm-undo:not([hidden]) { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .8rem; padding: .5rem 0; border-block-start: 1px solid var(--divider); color: var(--muted); }
+.wm-undo[hidden], .wm-print-warning { display: none; }
+.wm-finder { margin-top: clamp(2rem, 5vw, 5rem); padding: clamp(1rem, 3.2vw, 2.7rem); border-top: .22rem solid var(--plum); background: var(--canvas); }
+.wm-finder-head h2 { margin: 0; color: var(--plum); font: 400 clamp(2rem, 4.2vw, 4rem)/1.02 "Instrument Serif", Georgia, serif; }
+.wm-finder-head p, .wm-match p, .wm-finder-foot { max-width: 65ch; color: var(--muted); }
+.wm-finder-head p { margin: .65rem 0 1.3rem; }
+.wm-match-form { display: grid; align-items: end; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1.25rem; }
+.wm-match-form label { display: grid; gap: .3rem; min-width: 0; font-size: .98rem; font-weight: 650; }
+.wm-food { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(4.6rem, .8fr); align-items: end; gap: .5rem; }
+.wm-match-form > label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; grid-column: 1 / -1; }
+.wm-match-form select[name=matchDay] { width: auto; }
+.wm-match-count { margin: 1.55rem 0 .4rem; font-weight: 650; color: var(--plum); }
+.wm-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 2rem); }
+.wm-match { display: flex; flex-direction: column; align-items: start; padding: 1.1rem; border: 1px solid var(--divider); border-top: .2rem solid var(--plum); background: var(--paper); }
+.wm-match h3 { font-size: clamp(1.25rem, 2.2vw, 1.65rem); line-height: 1.15; margin: 0; }
+.wm-match p { margin: .5rem 0 .8rem; }
+.wm-match ul { padding-inline-start: 1.15rem; margin: .35rem 0 .75rem; }
+.wm-match .wm-action { max-width: 100%; margin-top: auto; overflow-wrap: anywhere; }
+.wm-finder-foot { margin: .85rem 0 0; font-size: .99rem; }
+@media screen and (min-width: 64.01rem) {
+  .fg-meals .fg-compact h1 { max-width: 27ch; font-size: clamp(3.25rem, 4.6vw, 4.8rem); }
+  .fg-meals .fg-compact p { margin-top: .45rem; }
+}
+@media (max-width: 60rem) {
+  .wm-match-form { grid-template-columns: minmax(0, 1fr); }
+  .wm-food { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+@media (max-width: 38rem) {
+  .wm-results { grid-template-columns: minmax(0, 1fr); }
+  .wm-finder { container: food-finder / inline-size; }
+}
+@container food-finder (max-width: 13rem) {
+  .wm-food { grid-template-columns: minmax(0, 1fr); padding-bottom: .6rem; border-bottom: 1px solid var(--divider); }
+}
+@media print {
+  #weekly-menu .wm-finder { display: none; }
+  #weekly-menu .wm-print-warning:not(:empty) { display: block; border: 1px solid; padding: .4rem; }
+  #weekly-menu .wm-jumps { display: none; }
+  #weekly-menu .wm-day { padding: 0; border: 0; }
+}
+.wm-week-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem 1.15rem; padding-bottom: .65rem; }
+.wm-week-of, .wm-week-controls .wm-household { display: grid; justify-content: start; gap: .22rem; max-width: 100%; margin: 0; padding: 0; font-size: .94rem; font-weight: 650; line-height: 1.14; }
+.wm-week-of { width: min(100%, 10rem); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.wm-week-of input { width: 100%; }
+.wm-week-controls .wm-household select { min-width: 4.5rem; width: fit-content; }
+.wm-day time { display: block; color: var(--muted); font-size: .85rem; font-weight: 550; margin-top: .15rem; }
+@media print {
+  #weekly-menu .wm-day time { display: inline; font-size: 8.5pt; margin: 0 0 0 .3rem; color: #222; }
+}

@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 /dist/
+/dist-public/
 /node_modules/
 /test-results/
 /playwright-report/

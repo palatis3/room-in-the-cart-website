@@ -2,6 +2,7 @@
 
 from html import escape
 
+from responsive_media import screen_sources
 from routes import label, route
 
 
@@ -9,7 +10,7 @@ COPY = {
     "en-US": {
         "descriptor": "Grocery planning for iPhone",
         "headline": ("Buy only", "what’s", "missing", "for dinner."),
-        "lead": "Choose a dinner, check what’s in your kitchen, and make a list of what you still need.",
+        "lead": "Plan taco night with the 8 tortillas in your pantry. Set 2 aside for tomorrow’s lunch and list just what’s missing for dinner.",
         "explore": "Explore taco night",
         "pantry_alt": "Food at home on iPhone. The cupboard lists black beans, 2 units, limes, 3 units, and tortillas, 8 units.",
         "enlarge_pantry": "Enlarge the pantry screen",
@@ -35,9 +36,10 @@ COPY = {
         "need": "Tortillas to buy",
         "calculation": "{diners} people need {demand} tortillas. You can use 6 of the 8 at home for dinner.",
         "sample": "Illustrative shopping list",
+        "add_to_list": "Add {count} tortillas to my grocery list",
         "house_label": "Household",
         "house_title": "Plan three dinners together.",
-        "house_copy": "With the planned annual subscription, up to two named adults can build a plan from three saved dinners. Review the extra packs you’d need and the portions you’re keeping for lunch before you confirm.",
+        "house_copy": "With the planned annual subscription, two adults can plan meals together. See how three saved dinners change the packs on the list while keeping a serving for lunch.",
         "week_title": "Three nights on the calendar",
         "week_note": "Saved dinners in this example",
         "week_headings": ("Night", "Dinner"),
@@ -66,7 +68,11 @@ COPY = {
         "app_title": "Start with one dinner.",
         "free_title": "Free",
         "free": "Plan dinner manually and keep one reusable dinner. Your local grocery list and pack comparisons work offline without an account.",
-        "house_plan": "The planned annual subscription adds multi-dinner planning and reusable dinner rotations for up to two named adults.",
+        "house_plan": "Plan several dinners and reuse a rotation. The adult who buys Household manages the annual subscription and names up to two adults who can plan meals.",
+        "annual_price": "If Household is offered in your region, Apple shows the annual price before you confirm.",
+        "free_help": "How free access works",
+        "house_help": "Membership and billing",
+        "try_week": "Try the free weekly planner",
         "availability": "The free iPhone app is planned for the United States and Mexico. A release date has yet to be announced.",
         "house_availability": "Household is planned for the United States first.",
         "store_alt": "Download on the App Store",
@@ -74,7 +80,7 @@ COPY = {
     "es-MX": {
         "descriptor": "Listas del súper para iPhone",
         "headline": ("Compra solo", "lo que", "falta", "para la cena."),
-        "lead": "Elige qué cenar, revisa tu despensa y anota lo que te falta en la lista del súper.",
+        "lead": "¿Hay 8 tortillas en casa? Aparta 2 para el almuerzo de mañana y anota solo las que te faltan para cenar tacos.",
         "explore": "Ver el ejemplo de los tacos",
         "pantry_alt": "Comida en casa en el iPhone. En la alacena hay frijoles negros, 2 unidades, limones, 3 unidades, y tortillas, 8 unidades.",
         "enlarge_pantry": "Ampliar la captura de la despensa",
@@ -100,21 +106,22 @@ COPY = {
         "need": "Tortillas por comprar",
         "calculation": "Para {diners} personas necesitas {demand} tortillas. De las 8 que hay en casa, puedes usar 6 para la cena.",
         "sample": "Lista del súper de ejemplo",
+        "add_to_list": "Agregar {count} tortillas a mi lista del súper",
         "house_label": "Plan Hogar",
         "house_title": "Planea tres cenas a la vez.",
-        "house_copy": "Con la suscripción anual prevista, hasta dos personas adultas podrán armar un plan con tres cenas guardadas. Antes de confirmarlo, podrás revisar qué paquetes hacen falta y qué porciones quieres apartar para el almuerzo.",
+        "house_copy": "La suscripción anual prevista permitirá que dos personas adultas planeen sus comidas juntas. Mira cómo cambian los paquetes de la lista al preparar tres cenas y apartar una porción para el almuerzo.",
         "week_title": "Tres noches en el calendario",
         "week_note": "Cenas guardadas en este ejemplo",
         "week_headings": ("Día", "Cena"),
-        "nights": (("2 dic", "Arroz"), ("3 dic", "Tacos"), ("4 dic", "Bean soup")),
+        "nights": (("2 dic", "Arroz"), ("3 dic", "Tacos"), ("4 dic", "Bean soup (sopa de frijoles)")),
         "week_result": "Una porción de Arroz queda apartada para el almuerzo.",
         "week_reason": "La lista ya incluye 8 pimientos y las cenas llevan otros 12. Se necesitan tres paquetes de 8, dos más que para la lista original.",
         "hold_link": "Ver la porción apartada en el iPhone",
         "hold_alt": "En la configuración del plan se ve una porción de Arroz apartada para el almuerzo y tres recetas seleccionadas.",
         "example_label": "Plan Hogar · Ejemplo de Estados Unidos",
         "example_title": "¿Cuánto costará la compra?",
-        "example_copy": "El subtotal conocido es de USD 7.20 antes de impuestos, cargos y ajustes por lo que hay en la despensa. Falta el precio de los frijoles. Para tu propia compra, tú anotas los precios del súper.",
-        "example_alt": "El resultado de las tres cenas muestra Arroz, Tacos y Bean soup del 2 al 4 de diciembre. El subtotal conocido es de USD 7.20 y falta el precio de un producto.",
+        "example_copy": "Este ejemplo de Estados Unidos usa dólares. El subtotal conocido es de USD 7.20 antes de impuestos, cargos y ajustes por lo que hay en la despensa. Falta el precio de los frijoles.",
+        "example_alt": "El resultado muestra Arroz, Tacos y Bean soup (sopa de frijoles) del 2 al 4 de diciembre. El subtotal conocido es de USD 7.20 y falta el precio de un producto.",
         "example_link": "Ampliar el resultado de las tres cenas",
         "compare_title": "Compara dos cenas",
         "compare_copy": "En el ejemplo para dos personas de la app, los productos con precio para la sopa de tortilla cuestan MXN 5.00 menos que los de los tacos. En ambas opciones falta el precio de los frijoles.",
@@ -123,15 +130,19 @@ COPY = {
         "tools_label": "Herramientas y guías",
         "tools_title": "Para tu próxima ida al súper.",
         "tools": (
-            ("estimate", "Calcula cuánto gastarás en el súper", "Anota qué vas a comprar, cuánto necesitas y cuánto cuesta."),
-            ("calculator", "Compara dos paquetes", "Usa los precios de la tienda para calcular cuánto cuesta llevar lo que necesitas."),
+            ("estimate", "Calcula cuánto gastarás en el súper", "Prueba el ejemplo en pesos mexicanos (MXN) y cámbialo con los precios de tu tienda."),
+            ("calculator", "Compara dos paquetes", "Compara dos precios en pesos mexicanos (MXN) y calcula cuánto cuesta llevar suficiente."),
         ),
         "read_more": "Consulta las guías",
         "app_label": "Room in the Cart para iPhone",
         "app_title": "Empieza con una cena.",
         "free_title": "Plan gratuito",
         "free": "Planea la cena a mano y guarda una para volver a usarla. En tu iPhone, la lista del súper y el comparador de paquetes funcionan sin conexión y sin cuenta.",
-        "house_plan": "La suscripción anual prevista permitirá que hasta dos personas adultas planeen varias cenas y vuelvan a usar sus menús.",
+        "house_plan": "Planea varias cenas y vuelve a usar tus menús. La persona adulta que compre el plan Hogar administrará la suscripción anual y podrá asignar el acceso a un máximo de dos personas adultas, cada una por su nombre.",
+        "annual_price": "Si el plan se ofrece en tu región, Apple te mostrará el precio anual antes de que confirmes la compra.",
+        "free_help": "Cómo funciona el acceso gratuito",
+        "house_help": "Membresía y cobros",
+        "try_week": "Prueba el planificador semanal gratuito",
         "availability": "El lanzamiento de la app gratuita para iPhone está previsto para México y Estados Unidos. Aún no se ha anunciado la fecha.",
         "house_availability": "El plan Hogar está previsto primero para Estados Unidos.",
         "store_alt": "Descárgala en el App Store",
@@ -177,6 +188,9 @@ def render(locale, app_store=None):
         f'{" checked" if diners == 4 else ""}><span>{diners} {c["people"]}</span></label>'
         for diners in (4, 5)
     )
+    list_url = route("list", locale)
+    membership_url = ("https://help.roominthecart.com/support?lang=es#household-es"
+                      if locale == "es-MX" else "https://help.roominthecart.com/support#household-en")
     availability = escape(app_store["availability"] if app_store else c["availability"])
     store_link = ""
     if app_store:
@@ -196,11 +210,14 @@ def render(locale, app_store=None):
       </div>
       <div class="hp-stage">
         <figure class="hp-recipe">
-          <img src="/assets/guide-pantry-480.webp" srcset="/assets/guide-pantry-480.webp 480w, /assets/guide-pantry-720.webp 720w, /assets/guide-pantry.webp 960w" sizes="(max-width: 750px) 960px, 285px" alt="" width="480" height="300">
+          <picture>
+            <source media="(max-width: 750px)" srcset="/assets/guide-pantry-square.webp" width="600" height="600">
+            <img src="/assets/guide-pantry-480.webp" srcset="/assets/guide-pantry-480.webp 480w, /assets/guide-pantry-720.webp 720w" sizes="clamp(130px, 18vw, 263px)" alt="" width="480" height="300" fetchpriority="high">
+          </picture>
           <figcaption><p class="hp-kicker">{c["tonight"]}</p><p class="hp-dish">{c["dinner"]}</p></figcaption>
         </figure>
         <a class="hp-phone" href="{pantry}" data-zoom data-zoom-alt="{c["pantry_alt"]}" aria-label="{c["enlarge_pantry"]}">
-          <img src="{pantry}" alt="{c["pantry_alt"]}" width="1206" height="2622" fetchpriority="high">
+          <img {screen_sources(locale, "01-pantry", "(max-width: 750px) min(74.6vw, 320px), clamp(212px, 20.9vw, 301px)")} alt="{c["pantry_alt"]}" width="1206" height="2622">
         </a>
       </div>
     </div>
@@ -226,6 +243,7 @@ def render(locale, app_store=None):
           <div class="hp-total" aria-live="polite" aria-atomic="true"><dt>{c["need"]}</dt><dd data-missing>2</dd></div>
         </dl>
         <p class="hp-arithmetic" data-arithmetic>{c["calculation"].format(diners=4, demand=8)}</p>
+        <a class="hp-text-link" data-list-link data-label="{c["add_to_list"]}" href="{list_url}?tortillas=2#worksheet">{c["add_to_list"].format(count=2)}</a>
       </div>
     </section>
   </section>
@@ -247,10 +265,10 @@ def render(locale, app_store=None):
       <div class="hp-house-example">
         <div><p class="hp-kicker">{c["example_label"]}</p><h3>{c["example_title"]}</h3>
           <p>{c["example_copy"]}</p>
-          <a class="hp-text-link" href="{result}" data-zoom data-zoom-alt="{c["example_alt"]}">{c["example_link"]} <span aria-hidden="true">↗</span></a>
         </div>
         <a class="hp-sample" href="{result}" data-zoom data-zoom-alt="{c["example_alt"]}" aria-label="{c["example_link"]}">
-          <img src="{result}" alt="{c["example_alt"]}" width="1206" height="2622" loading="lazy" decoding="async">
+          <span class="hp-text-link">{c["example_link"]} <span aria-hidden="true">↗</span></span>
+          <img {screen_sources(locale, "09-three-dinners", "(max-width: 750px) min(82vw, 288px), 260px")} alt="{c["example_alt"]}" width="1206" height="2622" loading="lazy" decoding="async">
         </a>
       </div>
     </div>
@@ -264,9 +282,12 @@ def render(locale, app_store=None):
   <section class="hp-availability" aria-labelledby="hp-app-title"><div class="hp-wrap">
     <p class="hp-kicker">{c["app_label"]}</p><h2 id="hp-app-title">{c["app_title"]}</h2>
     <div class="hp-app-grid">
-      <div><h3>{c["free_title"]}</h3><p>{c["free"]}</p><p>{availability}</p>{store_link}</div>
-      <div><h3>{c["house_label"]}</h3><p>{c["house_plan"]}</p><p>{c["house_availability"]}</p></div>
+      <div><h3>{c["free_title"]}</h3><p>{c["free"]}</p><p>{availability}</p>{store_link}
+        <a class="hp-text-link" href="{membership_url}">{c["free_help"]}</a></div>
+      <div><h3>{c["house_label"]}</h3><p>{c["house_plan"]}</p><p>{c["house_availability"]} {c["annual_price"]}</p>
+        <a class="hp-text-link" href="{membership_url}">{c["house_help"]}</a></div>
     </div>
+    <a class="hp-button hp-planner-link" href="{route("meals", locale)}#weekly-menu">{c["try_week"]} <span aria-hidden="true">→</span></a>
   </div></section>
   <script src="/assets/home.js" defer></script>
 </div>'''

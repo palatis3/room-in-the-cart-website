@@ -20,7 +20,11 @@ COPY = {
         "remove": "Remove", "add": "Add an item", "limit": "Spending limit", "currency": "Currency",
         "unpriced": "Unpriced", "invalidQty": "Check quantity",
         "print": "Print estimate", "items": "Shopping list", "entered": "Using your entries.",
-        "enterCurrency": "Enter prices and a spending limit in {code}.",
+        "enterCurrency": "Prices and spending limits are saved separately for USD and MXN. Enter your shelf prices in {code}.",
+        "imported": "Your checklist is ready. Add shelf prices and review any quantities written in words.",
+        "sourceQty": "Checklist quantity", "quantityReview": "Enter the number of units you will price.",
+        "emptyQty": "No quantity entered", "reset": "Reset estimate", "resetConfirm": "Replace this estimate and both currencies’ prices with the original example?",
+        "storage": "Your estimate stays in this browser.", "temporary": "Your estimate lasts in this tab. Print a copy to keep it.", "unsaved": "This browser cannot save your estimate. Print a copy to keep it.",
         "priceError": "Enter 0 or more, with up to 2 decimal places.",
         "qtyError": "Enter a quantity above 0, with up to 6 decimal places.",
         "fallback": "Read or print this example. Turn on JavaScript to enter your own list.",
@@ -40,7 +44,11 @@ COPY = {
         "remove": "Quitar", "add": "Agregar un producto", "limit": "Presupuesto", "currency": "Moneda",
         "unpriced": "Sin precio", "invalidQty": "Revisa la cantidad",
         "print": "Imprimir cuenta", "items": "Lista de compras", "entered": "Cálculo con tus datos.",
-        "enterCurrency": "Ingresa los precios y el presupuesto en {code}.",
+        "enterCurrency": "Los precios y presupuestos se guardan por separado en USD y MXN. Ingresa los precios de tu tienda en {code}.",
+        "imported": "Revisa las cantidades de tu lista y agrega los precios de tu tienda.",
+        "sourceQty": "Cantidad en tu lista", "quantityReview": "Indica cuántas unidades vas a cotizar.",
+        "emptyQty": "Sin cantidad", "reset": "Restablecer cuenta", "resetConfirm": "¿Restablecer esta cuenta y los precios en ambas monedas con los datos del ejemplo?",
+        "storage": "Tu cuenta se queda en este navegador.", "temporary": "Tu cuenta dura en esta pestaña. Imprime una copia para conservarla.", "unsaved": "Este navegador no puede guardar tu cuenta. Imprime una copia para conservarla.",
         "priceError": "Ingresa 0 o más, con hasta 2 decimales.",
         "qtyError": "Ingresa una cantidad mayor que 0, con hasta 6 decimales.",
         "fallback": "Puedes leer o imprimir este ejemplo. Activa JavaScript para editar tu lista.",
@@ -63,10 +71,12 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
     def field(key, label, value, numeric=False):
         field_id = f'trip-{index}-{key}'
         error_id = field_id + '-error'
+        description_ids = error_id + (f' {field_id}-source' if key == 'qty' else '')
         return (f'<div class="te-field"><label for="{field_id}">{label}</label>'
                 f'<input type="text" id="{field_id}" data-{key} value="{escape(value, quote=True)}" '
-                + (f'inputmode="decimal" maxlength="24" aria-describedby="{error_id}">' if numeric else 'maxlength="160">')
-                + (f'<small id="{error_id}" data-error="{key}"></small>' if numeric else '') + '</div>')
+                + (f'inputmode="decimal" maxlength="24" aria-describedby="{description_ids}">' if numeric else 'maxlength="160">')
+                + (f'<small id="{error_id}" data-error="{key}"></small>' if numeric else '')
+                + (f'<span class="te-source" id="{field_id}-source" data-source-qty hidden></span>' if key == 'qty' else '') + '</div>')
 
     return f'''<fieldset data-trip-row><legend>{c["item"]} {index}</legend>
       <div class="te-row-fields">{field("item", c["item"], item)}{field("qty", c["qty"], qty, True)}
@@ -99,7 +109,7 @@ def render(locale):
     <header class="tool-intro"><h1>{c["title"]}</h1><p>{c["intro"]}</p></header>
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
       <h2 id="trip-heading">{c["heading"]}</h2><p data-entry-note>{c["example"]}</p>
-      <div class="te-result" role="status" aria-atomic="true"><dl>
+      <p class="te-sr" role="status" aria-atomic="true" data-trip-status></p><div class="te-result"><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
         <div><dt data-balance-label>{c["available"]}</dt><dd data-balance>{money(Decimal(cap)-subtotal)}</dd></div>
       </dl><p data-missing>{c["missingOne"]} ({", ".join(missing)}).</p></div>
@@ -110,7 +120,8 @@ def render(locale):
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency">{options}</select></div></div>
         <h3>{c["items"]}</h3><div data-trip-rows>{''.join(edits)}</div>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
-        <button type="button" data-print-trip>{c["print"]}</button></div>
+        <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
+        <p class="te-scope" data-storage-note>{c["storage"]}</p>
       </form>
       <template data-row-template>{edit_row(c, code, 'new')}</template>
       <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>

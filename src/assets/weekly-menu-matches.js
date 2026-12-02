@@ -1,0 +1,30 @@
+import {weeks} from './weekly-menu-food.js';
+
+export function starterFoods(locale) {
+  return locale === 'es-MX'
+    ? [['tortilla', 6], ['queso', 60], ['cebolla', 40]]
+    : [['beans', 1], ['tortilla', 4], ['rice', 4]];
+}
+
+// Compare usable quantities for one dinner, before rounding shortages to store packs.
+export function matchDinners(locale, foods, servings = 2) {
+  const available = new Map();
+  for (const [id, amount] of foods) {
+    if (Number.isFinite(Number(amount)) && Number(amount) > 0) {
+      available.set(id, (available.get(id) || 0) + Number(amount));
+    }
+  }
+  return weeks[locale].meals.map(([id, title, note, ingredients]) => {
+    const missing = [];
+    let coverage = 0;
+    for (const [food, amount] of ingredients) {
+      const required = amount * servings / 2;
+      const have = available.get(food) || 0;
+      coverage += Math.min(1, have / required);
+      if (required > have) missing.push([food, Math.round((required - have) * 1e6) / 1e6]);
+    }
+    return {id, title, note, missing, coverage: coverage / ingredients.length};
+  }).filter(meal => meal.coverage > 0)
+    .sort((a, b) => b.coverage - a.coverage || a.missing.length - b.missing.length)
+    .slice(0, 2);
+}

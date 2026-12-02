@@ -1,3 +1,5 @@
+import { startPackCounts } from './pack-usage.mjs';
+
 // The integer factors below use one scale within each measurement family.
 const scale = 1_000_000n;
 const measures = {
@@ -313,6 +315,7 @@ export function enhanceCalculator(section) {
     [...numericKeys, 'unit', 'unitA', 'unitB', 'currency'].map((k) => [k, form.elements.namedItem(k)]),
   );
   const mode = () => form.elements.namedItem('mode').value;
+  let countFirstComparison;
   let currency = defaultCurrency[locale],
     state = 'ready';
   function clearError(key) {
@@ -410,6 +413,7 @@ export function enhanceCalculator(section) {
     const division = section.querySelector('[data-division]');
     division.textContent = view.division ?? '';
     division.hidden = !view.division;
+    return true;
   }
   function riceInputs() {
     return {
@@ -451,7 +455,7 @@ export function enhanceCalculator(section) {
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    render(true);
+    if (render(true)) countFirstComparison?.();
   });
   function loadSample(button) {
     const isRice = button.dataset.sample === 'rice';
@@ -539,7 +543,8 @@ export function enhanceCalculator(section) {
   syncPresets();
   if (state === 'currency' || state === 'pending') markStale(state);
   else render(false);
-  form.hidden = false;
+  form.inert = false;
+  countFirstComparison = startPackCounts(section);
 }
 if (typeof document !== 'undefined')
   document.querySelectorAll('.pack-calculator').forEach(enhanceCalculator);

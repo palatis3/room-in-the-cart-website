@@ -28,7 +28,8 @@
     "locale": "Launch with -AppleLanguages (en-US) and -AppleLocale en_US or -AppleLanguages (es-MX) and -AppleLocale es_MX.",
     "shopping": "In the ordinary app’s Shop tab, enter 3 Black beans or 3 Frijoles negros. Edit the quantity unit to cans or latas. Open Shop in store, open item details, pick a partial amount of 2, save, then reopen the item.",
     "household": "Launch the dinner-decision app with --ui-testing --ui-testing-three-dinner-seat --ui-testing-guest-boundary. Open Three dinners, one basket. Frame 10 shows the existing Arroz lunch hold, one serving, and the three selected recipes. Review groceries, enable Use the same grocery for these needs in the peppers section, and choose Find dinner combinations. Return to the top of the results for frame 09.",
-    "sampleValues": "The names Arroz, Tacos and Bean soup are fixture recipe titles in both locales. Twenty peppers (eight already on the list, eight for Arroz, four for Tacos) need three eight-count packs at USD 2.40. Beans have no price. USD 7.20 is the known grocery subtotal in both locales. The result excludes taxes, fees and stock deductions. The protected rice lunch appears on the setup screen."
+    "sampleValues": "The names Arroz, Tacos and Bean soup are fixture recipe titles in both locales. Twenty peppers (eight already on the list, eight for Arroz, four for Tacos) need three eight-count packs at USD 2.40. Beans have no price. USD 7.20 is the known grocery subtotal in both locales. The result excludes taxes, fees and stock deductions. The protected rice lunch appears on the setup screen.",
+    "receipt": "In the ordinary app, open My Pantry, Add a receipt, then Type or paste receipt lines. Use the fictional printed line and confirm its two count units. After selecting the purchase date and food, open Edit amount. Change the amount actually received from 2 to 1 and the amount usable from 2 to 1. The original quantity remains 2. Capture the native fields before confirming. Both locale sessions then saved one can to the cupboard. The priced fields were left blank."
   },
   "captures": [
     {
@@ -72,6 +73,40 @@
       "webPath": "src/media/screens/es-MX/10-reserved-lunch.webp",
       "pngSHA256": "5472663f79a11a1db99ff4140cf94672e2fc5b4c7c1a071740c562ce41ddf57a",
       "webpSHA256": "22b9cab78409b0791f35a107117184502905bf3d48c60a3c3acbbef1c7136880"
+    },
+    {
+      "locale": "en-US",
+      "surface": "receipt",
+      "printedLine": "Black bean cans 2 count",
+      "pngName": "receipt-correction-beans.png",
+      "pngSHA256": "6852d03e1394c798ac4e7a3bcfac9cf133e2dd355118087983d190196ed2b83a",
+      "webPath": "src/media/screens/en-US/receipt-line-review.webp",
+      "webpSHA256": "2e47846d92ff9e04ec588da6d646fdb332b24d19f27691016168e55f74adb5ee",
+      "detailPath": "src/media/screens/en-US/receipt-line-review-detail.webp",
+      "detailSHA256": "d74bc028cb8ebaf85b8e8ed6aca36514a21b7a2b7c371022f6f46f2d88ff3372",
+      "detailCropLTRB": [
+        48,
+        436,
+        1158,
+        1576
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "surface": "receipt",
+      "printedLine": "Latas de frijoles negros 2 unidades",
+      "pngName": "receipt-correction-beans.png",
+      "pngSHA256": "1780dc51f30d15a9b9765a8d0a560ae35ed927d1c762500b30e8070f9bcc1bce",
+      "webPath": "src/media/screens/es-MX/receipt-line-review.webp",
+      "webpSHA256": "e409dd9eab0f9bd42d714809fa131a2afa4501fe7f4022a58155987975be4f08",
+      "detailPath": "src/media/screens/es-MX/receipt-line-review-detail.webp",
+      "detailSHA256": "c22fa58496a7a9e5a75625b084bb03121eb0e67a4685ff85a4728acf4a3d90ef",
+      "detailCropLTRB": [
+        48,
+        450,
+        1158,
+        1590
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Room in the Cart website
 
-Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a dinner walkthrough, a contact page, two grocery calculators and five product pages covering grocery lists, pantry inventory, recipes, meal planning and receipt review. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. HTML and HTTP responses carry `noindex` on the apex and preview deployments.
+Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a dinner walkthrough, a contact page, two grocery calculators and five product pages covering grocery lists, pantry inventory, recipes, meal planning and receipt review. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
 
 ## Build and preview
 
@@ -36,7 +36,7 @@ The checks cover the 18 canonical routes, reciprocal language links, metadata, i
 
 ## Publish the marketing site
 
-Build from a clean checkout, review both languages, then run `python3 hosting/package.py release`. The packager checks every HTML document for a robots meta tag containing `noindex` and adds the Cloudflare worker and HTTP header rules. It writes `hosting/release.zip` and a per-file SHA-256 inventory in `hosting/release-manifest.json`.
+Build from a clean checkout, review both languages, then run `python3 hosting/package.py release`. The packager checks each HTML robots directive and the matching robots.txt for the chosen mode, then adds the Cloudflare worker and fallback headers. It writes `hosting/release.zip` and a per-file SHA-256 inventory in `hosting/release-manifest.json`.
 
 Upload the ZIP in the existing Cloudflare Pages direct-upload project `room-in-the-cart-public`. Select the production environment to update the apex and www. The existing production deployment remains available in Pages if a rollback is needed. After publishing, run `python3 tools/verify_site.py --manifest hosting/release-manifest.json --output live-check.json`. It checks canonical and alternate links, shared URLs, media, real 404s, noindex headers and the deployed bytes against the package. The support and privacy pages are served separately at `help.roominthecart.com`.
 
@@ -49,6 +49,43 @@ Upload the ZIP in the existing Cloudflare Pages direct-upload project `room-in-t
 
 ## URLs and indexing
 
-Every marketing page and asset carries `noindex`. Each HTML document supplies a robots meta tag, the worker adds the equivalent response header, and the Cloudflare static fallback supplies it for every path. The sitemap lists the 18 canonical pages for verification. Robots.txt permits fetching the noindex directives and omits a sitemap announcement. [Google’s noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
+Prelaunch is the default for every normal build and package. Marketing pages and assets return `X-Robots-Tag: noindex, follow`. Each HTML document also includes a robots meta tag. The sitemap lists the 18 canonical pages for verification. Robots.txt permits fetching their directives and omits the sitemap announcement. [Google’s noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
 
 English and Spanish each have direct task URLs. The earlier 12 guide URLs redirect permanently to the corresponding new page in one hop. The worker preserves the query string, and an existing fragment is inherited by the browser. Maintain the mappings in `hosting/_worker.js` and the test inventory in `tests/guide-routes.json` when URLs change. The help shortcuts keep their existing localized destinations on the Vercel help site.
+
+### Asset caching
+
+HTML, robots.txt, the sitemap and the original `/assets/` URLs revalidate on each use. The build gives browser resources a versioned path derived from the complete asset inventory, its transformation code and the indexing mode. Shared CSS, JavaScript imports, fonts, social images and responsive image candidates use the same version. Successful versioned assets can stay in a browser cache for one year. A resource first requested from a retired version redirects temporarily to its current stable path when that file still exists. The redirect and missing resources send `Cache-Control: no-store`.
+
+### Preparing a public release
+
+`npm run verify:indexing` builds an alternate candidate in `dist-public/`, writes `hosting/ci-public.zip` and exercises its packaged worker offline. A normal `python3 -B src/build.py` followed by `python3 hosting/package.py release` always uses prelaunch mode.
+
+After a separate decision to open production to search, build and audit with `--indexing public`, then run `python3 hosting/package.py release-public --indexing public`. On the HTTPS apex this archive serves indexable canonical pages and images and announces the sitemap. Preview hosts retain the noindex response header, HTML robots exclusion and an unadvertised sitemap. Redirects, errors and the static fallback stay excluded. The opt-in is baked into the archive. To reverse the change, restore the previous prelaunch production deployment in Pages. Verify a public archive with `tools/verify_site.py --indexing public` and the matching manifest and output arguments.
+
+### HTTP edge redirects
+
+The worker combines host, scheme and page normalization in one response when the request reaches it. The live custom domains currently use DNS-only CNAMEs to Pages. Their upstream HTTP listener upgrades the scheme before Pages runs the worker, which leaves a second hop for some HTTP links. The zone also contains an enabled temporary apex-to-www parking rule. Proxying that record without first resolving the parking rule could introduce a loop. HTTPS canonical redirects and localized help shortcuts already run in the worker. [Cloudflare proxy behavior](https://developers.cloudflare.com/dns/proxy-status/)
+
+`python3 hosting/http_redirects.py > /tmp/ritc-http-redirects.csv` exports a candidate list of exact HTTP marketing URLs for both hosts. Its 178 entries preserve the query string and use permanent redirects to the final HTTPS apex paths. An offline test compares every row with the worker. The list is separate from the Pages ZIP. Applying a zone-level rule requires proxied traffic and a separately reviewed proxy migration. The live verifier records representative HTTP first hops and can enforce them with `--require-http-single-hop` after such a migration. [Cloudflare Bulk Redirect setup](https://developers.cloudflare.com/rules/url-forwarding/bulk-redirects/create-dashboard/)
+
+## Review pack calculator use
+
+The marketing owner reviews the two interface languages weekly. The first review is December 10, 2026 for the first complete UTC days after activation. Compare the share of eligible pack pages that submitted a valid comparison. A ready load is an interactive calculator opened with the production counter enabled. The first successful, explicit Compare action on that document adds one completion. Editing, preset buttons, automatic results and repeated submissions add none. A reload starts another document. These are counts of pages and actions. An overnight session can start and finish on different UTC days.
+
+The calculator sends an empty same-origin request with no referrer or credentials. It honors Global Privacy Control and Do Not Track and skips WebDriver. The counter stores UTC date, language and two integer totals. Prices, quantities and grocery entries stay in the browser. A counter outage leaves the calculator usable. Browsers that withhold navigation timing or block the requests are outside the measured sample. Use a DNT header on production performance tests and local browser fixtures for synthetic completions.
+
+To enable counting, initialize a dedicated D1 database with [the aggregate schema](hosting/pack-counts.sql), bind it as `PACK_USAGE` to the production marketing Pages environment, and deploy. The worker advertises the capability only on successful production pack HTML responses with a binding. A normal GET has a `pack-counts` Server-Timing metric. Reloading with `DNT: 1` omits it. The calculator shows the localized count disclosure only when the client enables measurement. Remove the binding and redeploy to disable counting.
+
+Run this read-only query in the dedicated database's D1 console for the previous seven complete UTC days. Save the reporting dates, raw counts and a single follow-up decision in the publisher's private review record. Use a longer combined window when a locale has few observations. The operational Pages request count includes static assets and automated traffic, and should stay separate.
+
+```sql
+SELECT locale, SUM(ready) AS ready, SUM(completed) AS completed,
+       ROUND(100.0 * SUM(completed) / NULLIF(SUM(ready), 0), 1) AS percent
+FROM pack_counts
+WHERE day >= date('now', '-7 days') AND day < date('now')
+GROUP BY locale
+ORDER BY locale;
+```
+
+A missing row means that the counter recorded no eligible requests for that locale in the window. Confirm deployment, the response metric and database availability before interpreting it. [Cloudflare Pages D1 bindings](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases) · [D1 limits and pricing](https://developers.cloudflare.com/d1/platform/pricing/)

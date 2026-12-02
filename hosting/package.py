@@ -1,24 +1,29 @@
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
+import argparse
 import json
-import sys
 import zipfile
 
 hosting = Path(__file__).resolve().parent
-public = hosting.parent / "dist"
-name = sys.argv[1]
+parser = argparse.ArgumentParser(description="Package one verified indexing mode for Cloudflare Pages.")
+parser.add_argument("name")
+parser.add_argument("--indexing", choices=("prelaunch", "public"), default="prelaunch")
+args = parser.parse_args()
+public_indexing = args.indexing == "public"
+public = hosting.parent / ("dist-public" if public_indexing else "dist")
+name = args.name
 archive_path = hosting / f"{name}.zip"
 
 class Robots(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.noindex = False
+        self.values = []
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
         if tag == "meta" and attrs.get("name", "").lower() == "robots":
-            self.noindex |= "noindex" in {v.strip().lower() for v in attrs.get("content", "").split(",")}
+            self.values.append({v.strip().lower() for v in attrs.get("content", "").split(",")})
 
 assets = {}
 for path in sorted(public.rglob("*")):
@@ -37,6 +42,10 @@ if packaged_pages != expected_pages:
 for needed in ("robots.txt", "sitemap.xml"):
     if needed not in assets:
         raise ValueError(f"Missing discovery file: {needed}")
+robots_text = (public / "robots.txt").read_text()
+announcement = "Sitemap: https://roominthecart.com/sitemap.xml"
+if robots_text.splitlines() != ["User-agent: *", "Allow: /"] + ([announcement] if public_indexing else []):
+    raise ValueError(f"robots.txt disagrees with {args.indexing} release")
 for special in ("_worker.js", "_headers"):
     if special in assets:
         raise ValueError(f"Conflicting deployment config in dist: {special}")
@@ -46,13 +55,19 @@ manifest = {}
 with zipfile.ZipFile(archive_path.with_suffix(".partial"), "w", compression=zipfile.ZIP_DEFLATED) as archive:
     for relative, local in sorted(assets.items()):
         data = local.read_bytes()
+        if relative == "_worker.js" and public_indexing:
+            marker = b"const publicIndexing = false;"
+            if data.count(marker) != 1:
+                raise ValueError("Worker indexing mode marker missing or ambiguous")
+            data = data.replace(marker, b"const publicIndexing = true;")
         if len(data) > 25 * 1024 * 1024:
             raise ValueError(f"Exceeds dashboard asset limit: {relative}")
         if relative.lower().endswith(".html"):
             parser = Robots()
             parser.feed(data.decode("utf-8"))
-            if not parser.noindex:
-                raise ValueError(f"Missing robots meta noindex: {relative}")
+            expected = "index" if public_indexing and relative != "404.html" else "noindex"
+            if parser.values != [{expected, "follow"}]:
+                raise ValueError(f"Expected one robots meta with {expected}, follow: {relative}")
         # Fix archive metadata so packaging identical files reproduces the upload.
         member = zipfile.ZipInfo(relative, date_time=(1980, 1, 1, 0, 0, 0))
         member.create_system = 3
@@ -61,4 +76,4 @@ with zipfile.ZipFile(archive_path.with_suffix(".partial"), "w", compression=zipf
         manifest[relative] = {"bytes": len(data), "sha256": sha256(data).hexdigest()}
 archive_path.with_suffix(".partial").replace(archive_path)
 (hosting / f"{name}-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-print(f"{len(manifest)} files, {archive_path.stat().st_size:,} compressed bytes, SHA-256 {sha256(archive_path.read_bytes()).hexdigest()}")
+print(f"{args.indexing}: {len(manifest)} files, {archive_path.stat().st_size:,} compressed bytes, SHA-256 {sha256(archive_path.read_bytes()).hexdigest()}")

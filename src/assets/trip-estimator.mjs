@@ -1,3 +1,5 @@
+import { clearDraft, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
+
 // Quantities have six decimal places. Round each purchased line to the nearest cent.
 const quantityScale = 1_000_000n;
 function scaled(input, places) {
@@ -31,10 +33,40 @@ function money(cents, currency, locale) {
 }
 
 function markError(input, message) {
-  const error = document.getElementById(input.getAttribute('aria-describedby'));
+  const error = document.getElementById(input.getAttribute('aria-describedby').split(' ')[0]);
   if (message) input.setAttribute('aria-invalid', 'true');
   else input.removeAttribute('aria-invalid');
-  error.textContent = message;
+  setText(error, message);
+}
+
+function validTrip(draft) {
+  return ['USD', 'MXN'].includes(draft?.currency) && draft.limits &&
+    Array.isArray(draft.rows) && new Set(draft.rows.map(r => r?.id)).size === draft.rows.length &&
+    draft.rows.every(r => typeof r?.id === 'string' && typeof r.name === 'string' &&
+      typeof r.qty === 'string' && r.prices && ['USD', 'MXN'].every(code =>
+        r.prices[code] === undefined || typeof r.prices[code] === 'string')) &&
+    ['USD', 'MXN'].every(code => draft.limits[code] === undefined || typeof draft.limits[code] === 'string');
+}
+
+// Keep manual rows and reuse the shopper's confirmed quantity and prices on repeat imports.
+export function mergeWorksheet(previous, worksheetRows) {
+  const prior = new Map(previous.map(row => [row.id, row]));
+  const transferred = worksheetRows.filter(row => !row.checked && row.values[0].trim()).map(row => {
+    const id = 'sheet:' + row.id;
+    const name = row.values[0].trim();
+    const originalQty = row.values[1].trim();
+    const parsed = scaled(originalQty, 6);
+    const qty = parsed !== null && parsed > 0n ? originalQty : '';
+    const old = prior.get(id);
+    if (old?.sourceName === name && old.sourceQty === originalQty) return old;
+    const sameUnit = old?.sourceName === name && qty && scaled(old.sourceQty, 6) !== null;
+    return {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
+  });
+  return [...transferred, ...previous.filter(row => !row.id.startsWith('sheet:'))];
+}
+
+function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
 }
 
 export function enhanceEstimate(section) {
@@ -48,7 +80,59 @@ export function enhanceEstimate(section) {
   const printed = section.querySelector('[data-trip-static]');
   const add = form.querySelector('[data-add]');
   const format = (cents) => money(cents, currency.value, section.dataset.locale);
-  let lastId = getRows().length;
+  const status = section.querySelector('[data-trip-status]');
+  const storageNote = section.querySelector('[data-storage-note]');
+  const defaultCode = currency.value;
+  const initial = {
+    currency: defaultCode, limits: {[defaultCode]: limit.value},
+    rows: getRows().map((row, index) => ({
+      id: 'sample-' + index, name: row.querySelector('[data-item]').value,
+      qty: row.querySelector('[data-qty]').value, prices: {[defaultCode]: row.querySelector('[data-price]').value},
+    })),
+  };
+  let draft;
+  let lastId = 0;
+  let announcement;
+  function restore() {
+    const saved = readDraft(tripKey);
+    const valid = validTrip(saved);
+    draft = valid ? saved : structuredClone(initial);
+    return valid;
+  }
+  function persist() {
+    const store = saveDraft(tripKey, draft);
+    setText(storageNote, store === 'localStorage' ? c.storage : store === 'sessionStorage' ? c.temporary : c.unsaved);
+  }
+  function appendRow(entry) {
+    const row = section.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
+    const nextId = String(++lastId);
+    row.dataset.rowId = entry.id;
+    for (const node of row.querySelectorAll('[id], [for], [aria-describedby]')) {
+      for (const attr of ['id', 'for', 'aria-describedby']) {
+        if (node.hasAttribute(attr)) node.setAttribute(attr, node.getAttribute(attr).replaceAll('-new-', '-' + nextId + '-'));
+      }
+    }
+    row.querySelector('[data-item]').value = entry.name;
+    row.querySelector('[data-qty]').value = entry.qty;
+    row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
+    row.querySelector('[data-code]').textContent = draft.currency;
+    const source = row.querySelector('[data-source-qty]');
+    if (entry.sourceQty !== undefined && !(scaled(entry.sourceQty, 6) > 0n)) {
+      source.textContent = c.sourceQty + ' · ' + (entry.sourceQty || c.emptyQty) + '. ' + c.quantityReview;
+      source.hidden = false;
+    }
+    list.append(row);
+    return row;
+  }
+  function showDraft() {
+    currency.value = draft.currency;
+    limit.value = draft.limits[draft.currency] ?? '';
+    list.replaceChildren();
+    lastId = 0;
+    for (const entry of draft.rows) appendRow(entry);
+    for (const label of form.querySelectorAll('[data-code]')) label.textContent = draft.currency;
+    render();
+  }
   function render() {
     const rows = getRows();
     const values = rows.map(row => ({
@@ -74,7 +158,9 @@ export function enhanceEstimate(section) {
       row.querySelector('[data-line-total]').textContent = lineTotal;
 
       const tr = document.createElement('tr');
-      for (const [col, value] of [label, qty || '—', unitPrice === null ? c.unpriced : format(unitPrice), lineTotal].entries()) {
+      const original = row.querySelector('[data-source-qty]');
+      const printQty = original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
+      for (const [col, value] of [label, printQty, unitPrice === null ? c.unpriced : format(unitPrice), lineTotal].entries()) {
         const cell = document.createElement(col === 0 ? 'th' : 'td');
         if (col === 0) cell.scope = 'row';
         cell.textContent = value;
@@ -86,43 +172,54 @@ export function enhanceEstimate(section) {
     markError(limit, invalidLimit ? c.priceError : '');
     const under = result.balance === null || result.balance >= 0n;
     const balance = result.balance === null ? (invalidLimit ? '—' : c.noLimit) : format(under ? result.balance : -result.balance);
-    section.querySelector('[data-subtotal]').textContent = format(result.subtotal);
-    section.querySelector('[data-balance-label]').textContent = under ? c.available : c.over;
-    section.querySelector('[data-balance]').textContent = balance;
+    setText(section.querySelector('[data-subtotal]'), format(result.subtotal));
+    setText(section.querySelector('[data-balance-label]'), under ? c.available : c.over);
+    setText(section.querySelector('[data-balance]'), balance);
     const messages = [];
     if (missing.length) {
       const message = missing.length === 1 ? c.missingOne : c.missingMany.replace('{n}', missing.length);
       messages.push(message + ' (' + missing.join(', ') + ').');
     }
     if (incomplete.length) messages.push(c.incomplete + ' ' + incomplete.join(', ') + '.');
-    section.querySelector('[data-missing]').textContent = messages.join(' ') || (rows.length ? c.complete : c.noItems);
+    const detail = messages.join(' ') || (rows.length ? c.complete : c.noItems);
+    setText(section.querySelector('[data-missing]'), detail);
+    const summary = [c.known + ' ' + format(result.subtotal), (under ? c.available : c.over) + ' ' + balance, detail].join('. ');
+    clearTimeout(announcement);
+    if (!status.textContent) setText(status, summary);
+    else if (status.textContent !== summary) announcement = setTimeout(() => setText(status, summary), 350);
     printed.querySelector('tbody').replaceChildren(printRows);
     printed.querySelector('[data-print-limit]').textContent = result.cap === null ? (invalidLimit ? '—' : c.noLimit) : format(result.cap);
   }
   form.addEventListener('submit', (event) => { event.preventDefault(); render(); });
   form.addEventListener('input', ({ target }) => {
     if (target === currency) return;
-    note.textContent = c.entered;
+    if (target === limit) draft.limits[draft.currency] = target.value;
+    else {
+      const entry = draft.rows.find(row => row.id === target.closest('[data-trip-row]')?.dataset.rowId);
+      if (!entry) return;
+      if (target.matches('[data-item]')) entry.name = target.value;
+      if (target.matches('[data-qty]')) entry.qty = target.value;
+      if (target.matches('[data-price]')) entry.prices[draft.currency] = target.value;
+    }
+    setText(note, c.entered);
+    persist();
     render();
   });
   currency.addEventListener('change', () => {
-    limit.value = '';
-    for (const price of list.querySelectorAll('[data-price]')) price.value = '';
-    form.querySelectorAll('[data-code]').forEach(el => { el.textContent = currency.value; });
-    note.textContent = c.enterCurrency.replace('{code}', currency.value);
+    draft.currency = currency.value;
+    limit.value = draft.limits[draft.currency] ?? '';
+    getRows().forEach((row, i) => { row.querySelector('[data-price]').value = draft.rows[i].prices[draft.currency] ?? ''; });
+    form.querySelectorAll('[data-code]').forEach(el => { el.textContent = draft.currency; });
+    setText(note, c.enterCurrency.replace('{code}', draft.currency));
+    persist();
     render();
   });
   add.addEventListener('click', () => {
-    const row = section.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
-    const nextId = String(++lastId);
-    for (const node of row.querySelectorAll('[id], [for], [aria-describedby]')) {
-      for (const attr of ['id', 'for', 'aria-describedby']) {
-        if (node.hasAttribute(attr)) node.setAttribute(attr, node.getAttribute(attr).replace('-new-', '-' + nextId + '-'));
-      }
-    }
-    row.querySelector('[data-code]').textContent = currency.value;
-    list.append(row);
-    note.textContent = c.entered;
+    const entry = {id: crypto.randomUUID(), name: '', qty: '1', prices: {}};
+    draft.rows.push(entry);
+    const row = appendRow(entry);
+    setText(note, c.entered);
+    persist();
     render();
     row.querySelector('[data-item]').focus();
   });
@@ -131,13 +228,43 @@ export function enhanceEstimate(section) {
     if (!remove) return;
     const row = remove.closest('[data-trip-row]');
     const next = row.nextElementSibling || row.previousElementSibling;
+    draft.rows = draft.rows.filter(entry => entry.id !== row.dataset.rowId);
     row.remove();
-    note.textContent = c.entered;
+    setText(note, c.entered);
+    persist();
     render();
     (next?.querySelector('[data-remove]') || add).focus();
   });
+  form.querySelector('[data-trip-reset]').addEventListener('click', () => {
+    if (!window.confirm(c.resetConfirm)) return;
+    clearDraft(tripKey);
+    restore();
+    setText(note, c.example);
+    showDraft();
+  });
+  function refresh() {
+    const saved = restore();
+    setText(note, saved ? c.entered : c.example);
+    showDraft();
+  }
+  window.addEventListener('storage', event => { if (event.key === tripKey || event.key === null) refresh(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   form.querySelector('[data-print-trip]').addEventListener('click', () => window.print());
-  render();
+  const saved = restore();
+  if (saved) setText(note, c.entered);
+  const url = new URL(location.href);
+  if (url.searchParams.get('from') === 'checklist') {
+    const sheet = readDraft(worksheetKey('list'));
+    if (validSheet(sheet, 'list')) {
+      draft.rows = mergeWorksheet(saved ? draft.rows : [], sheet.rows);
+      if (!saved) draft.limits = {};
+      persist();
+      setText(note, c.imported);
+    }
+    url.searchParams.delete('from');
+    history.replaceState(history.state, '', url);
+  }
+  showDraft();
   form.hidden = false;
   section.dataset.enhanced = 'true';
 }
