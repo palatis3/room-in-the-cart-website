@@ -2,7 +2,7 @@
 .fg-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 1.4rem 0; color: var(--muted); font-size: .96rem; }
 .fg-breadcrumb a { font-weight: 650; }
 .fg-hero { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-bottom: var(--fg-gap); border-bottom: 1px solid var(--edge); }
-.fg-hero h1 { max-width: 16ch; margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: clamp(3.1rem, 6.1vw, 6.4rem); font-weight: 400; letter-spacing: -.025em; line-height: .99; }
+.fg-hero h1 { max-width: 16ch; margin: 0; font-family: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; font-size: clamp(3.1rem, 6.1vw, 6.4rem); font-weight: 400; letter-spacing: -.025em; line-height: .99; }
 .fg-hero-copy p { max-width: 40ch; margin: 1.4rem 0 1.6rem; color: var(--muted); font-size: clamp(1.12rem, 1.7vw, 1.45rem); }
 .fg-hero-copy { min-width: 0; }
 .fg-hero .button { max-width: 100%; text-align: start; }
@@ -89,7 +89,7 @@
 .fg-list .fg-worksheet th:nth-child(2) { width: 30%; }
 .fg-list .fg-worksheet th:last-child { width: 32%; }
 .fg-recipe-card { background: var(--paper); color: var(--ink); padding: clamp(1.15rem, 3.5vw, 3rem); border: 1px solid var(--divider); border-top: .38rem solid var(--plum); border-radius: .3rem; box-shadow: .45rem .45rem 0 var(--pear); }
-.fg .fg-recipe-card h2 { font: 400 clamp(2.4rem, 4.3vw, 4.5rem)/1.03 "Instrument Serif", Georgia, serif; margin: 0; color: var(--plum); }
+.fg .fg-recipe-card h2 { font: 400 clamp(2.4rem, 4.3vw, 4.5rem)/1.03 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; margin: 0; color: var(--plum); }
 .fg-recipe-card .fg-yield { margin: .45rem 0 1.05rem; color: var(--muted); }
 .fg-recipe-card h3 { margin: .9rem 0 .3rem; font-size: 1.06rem; color: var(--plum); }
 .fg-recipe-card :is(ul, ol) { padding-inline-start: 1.25rem; margin: 0; }
@@ -195,7 +195,7 @@
   box-shadow: .28rem .28rem 0 var(--pear);
 }
 .fg .fg-sheet-head h2 {
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   font-weight: 400;
   font-size: clamp(1.9rem, 3.2vw, 3rem);
   line-height: 1.06;
@@ -231,7 +231,7 @@
 .fg-month header, .fg-month form, .fg-month > p { max-width: 54rem; }
 .fg .fg-month h2 {
   max-width: 23ch;
-  font: 400 clamp(2.1rem, 4.4vw, 4.2rem)/1.04 "Instrument Serif", Georgia, serif;
+  font: 400 clamp(2.1rem, 4.4vw, 4.2rem)/1.04 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   color: var(--plum);
 }
 .fg-month header p, .fg-month > p { max-width: 65ch; }

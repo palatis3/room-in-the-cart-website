@@ -20,28 +20,72 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     expect(await screen.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   });
 
-  test(`pack results stay in place during startup in ${locale}`, async ({ page }) => {
+  for (const [toolName, url, module, section, position] of [
+    ['pack', packs, '**/pack-calculator.mjs', '#pack-calculator', '[data-pack-results]'],
+    ['trip', trip, '**/trip-estimator.mjs', '#trip-estimator', '.te-links'],
+  ]) {
+    test(`${toolName} layout stays in place during startup in ${locale}`, async ({ page }) => {
+      let release;
+      const held = new Promise(resolve => { release = resolve; });
+      await page.route(module, async route => {
+        await held;
+        await route.continue();
+      });
+      try {
+        await page.goto(url, { waitUntil: 'commit' });
+        const landmark = page.locator(position);
+        await expect(landmark).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const form = page.locator(section + ' form');
+        await expect(form).toHaveAttribute('inert', '');
+        const before = await landmark.boundingBox();
+        release();
+        await expect(form).not.toHaveAttribute('inert', '');
+        const after = await landmark.boundingBox();
+        expect(Math.abs(before.y - after.y)).toBeLessThanOrEqual(2);
+      } finally {
+        release();
+      }
+    });
+  }
+
+  test(`weekly dinners stay in place during startup in ${locale}`, async ({ page }) => {
     let release;
     const held = new Promise(resolve => { release = resolve; });
-    const results = page.locator('[data-pack-results]');
-    await page.route(/pack-calculator[^/]*\.mjs(?:\?.*)?$/, async route => {
+    await page.route(/\/weekly-menu\.js(?:\?.*)?$/, async route => {
       await held;
       await route.continue();
     });
     try {
-      await page.goto(packs, { waitUntil: 'commit' });
-      await expect(results).toBeVisible();
+      await page.goto(planner, { waitUntil: 'commit' });
+      const dinnerList = page.locator('.wm-nights');
+      await expect(dinnerList).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      const form = page.locator('#pack-calculator form');
-      await expect(form).toHaveAttribute('inert', '');
-      const before = await results.boundingBox();
+      const before = await dinnerList.boundingBox();
       release();
-      await expect(form).not.toHaveAttribute('inert', '');
-      const after = await results.boundingBox();
+      await expect(page.locator('#weekly-menu')).toHaveAttribute('data-ready', 'true');
+      const after = await dinnerList.boundingBox();
       expect(Math.abs(before.y - after.y)).toBeLessThanOrEqual(2);
     } finally {
       release();
     }
+  });
+
+  test(`worked examples remain readable when scripts fail in ${locale}`, async ({ page }) => {
+    await page.route(/\.m?js(?:\?.*)?$/, route => route.abort());
+    await page.goto(planner);
+    const dinner = page.locator('details[data-night]').first();
+    await dinner.locator('summary').click();
+    await expect(dinner.locator('.wm-static li').first()).toBeVisible();
+    await expect(dinner.locator('form.wm-interactive')).toBeHidden();
+    await expect(page.locator('#ingredient-dinners .wm-static')).toBeVisible();
+
+    await page.goto(trip);
+    const calculator = page.locator('#trip-estimator');
+    await expect(calculator.getByRole('table')).toBeVisible();
+    await expect(calculator.locator('tbody tr')).toHaveCount(3);
+    await expect(calculator.locator('form')).toBeHidden();
+    await expect(calculator.locator('[data-subtotal]')).toContainText(locale === 'mx' ? /58[.,]00/ : /4[.,]90/);
   });
 
   test(`forced colors distinguish pack mode focus and selection in ${locale}`, async ({ page }) => {
