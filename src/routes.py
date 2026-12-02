@@ -2,6 +2,11 @@
 LOCALES = ("en-US", "es-MX")
 ROUTES = {
     "home": ("/", "/es/"),
+    "features": ("/features/", "/es/funciones/"),
+    "household": ("/household/", "/es/plan-hogar/"),
+    "food": ("/iphone/food-inventory/", "/es/iphone/inventario-de-alimentos/"),
+    "library": ("/iphone/recipe-organizer/", "/es/iphone/organizador-de-recetas/"),
+    "shopping": ("/iphone/grocery-shopping/", "/es/iphone/compras-del-super/"),
     "calculator": ("/tools/pack-calculator/", "/es/herramientas/comparar-paquetes/"),
     "estimate": ("/tools/grocery-cost-estimator/", "/es/herramientas/calcular-gasto-del-super/"),
     "list": ("/grocery-list/", "/es/lista-del-super/"),
@@ -14,6 +19,11 @@ ROUTES = {
     "contact": ("/contact/", "/es/contacto/"),
 }
 NAMES = {
+    "features": ("iPhone features", "Funciones para iPhone"),
+    "household": ("Household plan", "Plan Hogar"),
+    "food": ("Pantry, fridge and freezer", "Despensa, refri y congelador"),
+    "library": ("Recipe organizer and cooking", "Recetario y modo cocina"),
+    "shopping": ("Shopping with your iPhone", "De compras con tu iPhone"),
     "scaler": ("Recipe serving calculator", "Calculadora de porciones"),
     "pickup": ("When groceries are missing", "Cuando faltan productos del súper"),
     "home": ("Home", "Inicio"), "calculator": ("Pack calculator", "Calculadora de paquetes"),

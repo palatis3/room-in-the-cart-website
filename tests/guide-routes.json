@@ -7,5 +7,10 @@
   {"en-US": {"old": "/guides/receipt-to-pantry/", "path": "/receipt-to-pantry/"}, "es-MX": {"old": "/es/guias/del-ticket-a-la-despensa/", "path": "/es/del-ticket-a-la-despensa/"}},
   {"en-US": {"path": "/tools/grocery-cost-estimator/"}, "es-MX": {"path": "/es/herramientas/calcular-gasto-del-super/"}},
   {"en-US": {"path": "/tools/recipe-scaler/"}, "es-MX": {"path": "/es/herramientas/calculadora-de-porciones/"}},
-  {"en-US": {"path": "/grocery-pickup-shortages/"}, "es-MX": {"path": "/es/compra-del-super-incompleta/"}}
+  {"en-US": {"path": "/grocery-pickup-shortages/"}, "es-MX": {"path": "/es/compra-del-super-incompleta/"}},
+  {"en-US": {"path": "/features/"}, "es-MX": {"path": "/es/funciones/"}},
+  {"en-US": {"path": "/household/"}, "es-MX": {"path": "/es/plan-hogar/"}},
+  {"en-US": {"path": "/iphone/food-inventory/"}, "es-MX": {"path": "/es/iphone/inventario-de-alimentos/"}},
+  {"en-US": {"path": "/iphone/recipe-organizer/"}, "es-MX": {"path": "/es/iphone/organizador-de-recetas/"}},
+  {"en-US": {"path": "/iphone/grocery-shopping/"}, "es-MX": {"path": "/es/iphone/compras-del-super/"}}
 ]

@@ -105,8 +105,14 @@ def run(indexing="prelaunch"):
         assert PUBLISHER in ' '.join(p.footer_text), path
         assert p.canonical() == [canon], path
         assert p.meta['og:url'] == canon and p.meta['og:locale'] == p.lang.replace('-','_'), path
+        other = 'en_US' if p.lang == 'es-MX' else 'es_MX'
+        assert p.meta['og:locale:alternate'] == other, path
         assert p.meta['og:title'] == p.meta['twitter:title'] == p.title, path
         assert p.meta['og:description'] == p.meta['description'] == p.meta['twitter:description'], path
+        assert p.title.strip() and p.meta['description'].strip(), path
+        assert p.meta['twitter:card'] == 'summary_large_image', path
+        assert p.meta['og:image:alt'].strip() and p.meta['twitter:image:alt'] == p.meta['og:image:alt'], path
+        assert p.meta['og:image'].startswith(ORIGIN + '/assets/'), path
         assert p.meta['twitter:image'] == p.meta['og:image'] and disk_target(urlsplit(p.meta['og:image']).path, output).is_file(), path
         alts = p.alternates()
         assert alts == ALTERNATES[path] and sum(a.get('rel') == 'alternate' for a in p.links) == 3, path

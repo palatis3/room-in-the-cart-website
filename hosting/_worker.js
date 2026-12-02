@@ -24,6 +24,11 @@ const pagePaths = new Set([
   "/tools/grocery-cost-estimator/", "/es/herramientas/calcular-gasto-del-super/",
   "/tools/recipe-scaler/", "/es/herramientas/calculadora-de-porciones/",
   "/grocery-pickup-shortages/", "/es/compra-del-super-incompleta/",
+  "/features/", "/es/funciones/",
+  "/household/", "/es/plan-hogar/",
+  "/iphone/food-inventory/", "/es/iphone/inventario-de-alimentos/",
+  "/iphone/recipe-organizer/", "/es/iphone/organizador-de-recetas/",
+  "/iphone/grocery-shopping/", "/es/iphone/compras-del-super/",
   ...legacyGuides.values(),
 ]);
 const helpPaths = new Map([

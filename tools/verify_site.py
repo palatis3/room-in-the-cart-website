@@ -110,7 +110,13 @@ def main():
         check('must-revalidate' in head.get('Cache-Control',''), url+' HTML revalidates')
         check(len(tags['h1']) == 1 and len(dom.title.strip()) > 0, url+' h1/title')
         check(bool(metas.get('description')), url+' description')
-        check(bool(metas.get('og:image')), url+' open graph image')
+        check(bool(metas.get('og:image')) and metas.get('twitter:image') == metas.get('og:image'),
+              url+' matching social images')
+        check(bool(metas.get('og:image:alt')) and metas.get('twitter:image:alt') == metas.get('og:image:alt'),
+              url+' social image text alternatives')
+        check(metas.get('og:title') == metas.get('twitter:title') == dom.title and
+              metas.get('og:description') == metas.get('twitter:description') == metas.get('description'),
+              url+' social titles and descriptions')
         check(metas.get('og:url') == url, url+' open graph URL')
         check(alternates == expected.get(url) and sum(bool(t.get('hreflang')) for t in tags['link']) == 3,
               url + ' exact locale pair and x-default')
@@ -142,7 +148,9 @@ def main():
             check(any(link.split('?')[0].rstrip('/') == help_url and
                       (not spanish or 'lang=es' in urlsplit(link).query.split('&'))
                       for link in hrefs), url+' localized official link '+help_url)
-        check(lang.startswith('es' if route(url).startswith('/es/') else 'en'),url+' html language')
+        check(lang == ('es-MX' if route(url).startswith('/es/') else 'en-US'),url+' html language')
+        check(metas.get('og:locale') == lang.replace('-', '_') and
+              metas.get('og:locale:alternate') == ('en_US' if spanish else 'es_MX'), url+' social locales')
         checks[url] = {'status':status,'lang':lang,'title':dom.title,'canonical':canonical,'alternate':alternates,'robots':head.get('X-Robots-Tag')}
         titles.append(dom.title);descriptions.append(metas.get('description'))
     check(len(set(titles))==len(pages),'unique page titles')

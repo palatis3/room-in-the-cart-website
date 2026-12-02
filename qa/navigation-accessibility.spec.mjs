@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const locales = [
-  { name: 'en-US', home: '/', meal: '/meal-planner/', list: '/grocery-list/', pantry: '/pantry-inventory/', recipe: '/recipes/' },
-  { name: 'es-MX', home: '/es/', meal: '/es/plan-de-comidas/', list: '/es/lista-del-super/', pantry: '/es/inventario-de-despensa/', recipe: '/es/recetas/' },
+  { name: 'en-US', home: '/', features: '/features/', meal: '/meal-planner/', list: '/grocery-list/', pantry: '/pantry-inventory/', recipe: '/recipes/' },
+  { name: 'es-MX', home: '/es/', features: '/es/funciones/', meal: '/es/plan-de-comidas/', list: '/es/lista-del-super/', pantry: '/es/inventario-de-despensa/', recipe: '/es/recetas/' },
 ];
 
 for (const [index, locale] of locales.entries()) {
@@ -37,7 +37,11 @@ for (const [index, locale] of locales.entries()) {
   }
 
   test(`language links preserve the current section in ${locale.name}`, async ({ page }) => {
-    for (const [key, fragment] of [['home', '#tour'], ['home', '#guides'], ['meal', '#weekly-menu'], ['list', '#worksheet'], ['recipe', '#recipe-card']]) {
+    const sections = [
+      ['home', '#tour'], ['home', '#guides'], ['features', '#topics'], ['features', '#talk-or-type'],
+      ['features', '#feature-pantry-1'], ['meal', '#weekly-menu'], ['list', '#worksheet'], ['recipe', '#recipe-card'],
+    ];
+    for (const [key, fragment] of sections) {
       await page.goto(locale[key] + fragment);
       const switcher = page.locator('.switch-lang');
       await expect(switcher).toHaveAttribute('href', new RegExp(fragment + '$'));

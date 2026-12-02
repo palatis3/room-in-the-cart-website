@@ -144,5 +144,59 @@
         "webpSHA256": "e5bccdbec88aa4b9f0c8739a319a159e8bfe15dbede10f883b9f050266c1e331"
       }
     ]
+  },
+  "foodScreenReview": {
+    "source": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
+    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46895092188",
+    "researchFolder": "Native feature and membership audit",
+    "screens": [
+      {
+        "locale": "en-US",
+        "sourcePNG": "Original screenshots/food-voice-en.png",
+        "capturedAtUTC": "2026-12-02T19:50:55.062386+00:00",
+        "pngSHA256": "5f47dea282938b81b1c604ea7594c7896b5bb6e86cfcc776c078efed041a6f81",
+        "webPath": "src/media/screens/en-US/pantry-use-review.webp",
+        "webpSHA256": "4ec42922f29d8df29eca9d277d3d4dd82a34be2d863764f43010e04985e52986",
+        "detailPath": "src/media/screens/en-US/pantry-use-review-detail.webp",
+        "detailSHA256": "03516d0f2e46b6a98367007e9f968dddcc29b546e5d3aba8a2871259bab5ff08"
+      },
+      {
+        "locale": "es-MX",
+        "sourcePNG": "Original screenshots/food-voice-es.png",
+        "capturedAtUTC": "2026-12-02T19:49:53.142391+00:00",
+        "pngSHA256": "5a7925a02cbc467c6964257301d398b5c12e9f7f63db609ad523b652c9323ea0",
+        "webPath": "src/media/screens/es-MX/pantry-use-review.webp",
+        "webpSHA256": "d1107a04fe2eb733e85463ead0fb132b66ebd735e17e8d45de64c359875fe02f",
+        "detailPath": "src/media/screens/es-MX/pantry-use-review-detail.webp",
+        "detailSHA256": "7c394bc5c47789ec2d20da6cecc9057e3832af5b1991e8d483ec5d3c4fd9308f"
+      }
+    ]
+  },
+  "householdScreenReview": {
+    "source": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
+    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46895092188",
+    "researchFolder": "Native feature and membership audit",
+    "screens": [
+      {
+        "locale": "en-US",
+        "sourcePNG": "Original screenshots/household-screen-en.png",
+        "capturedAtUTC": "2026-12-02T19:53:34.647941+00:00",
+        "pngSHA256": "09fa5fe1be5de11bee8739f9a32e9d7c9fedd08c2c20bd0f672a8a197b7931f7",
+        "webPath": "src/media/screens/en-US/household-membership.webp",
+        "webpSHA256": "be17951b1ce291830378147731e1a47ec27c796823f4dfa46ca53bfb028de1a4",
+        "detailPath": "src/media/screens/en-US/household-membership-detail.webp",
+        "detailSHA256": "6c26935955c75a11600a8205929bedf1b850ca4a0eadf1d964302fe895c15174"
+      },
+      {
+        "locale": "es-MX",
+        "sourcePNG": "Original screenshots/household-screen-es.png",
+        "capturedAtUTC": "2026-12-02T19:53:07.737034+00:00",
+        "pngSHA256": "540e290a566e3c91d45dcc0d9d832ea8c3a7b3fb3b65d3c2c5dcf5291f1479fa",
+        "webPath": "src/media/screens/es-MX/household-membership.webp",
+        "webpSHA256": "8d68c7ea1b3e6238c9f9687b7ea514e70f984d473295d4b9039c7911610f3ca0",
+        "detailPath": "src/media/screens/es-MX/household-membership-detail.webp",
+        "detailSHA256": "fc3bba5385ff1908ab7adbf03594d4dc52fd0401a2d26ddf3bc7bc8beebf9c1c"
+      }
+    ]
   }
 }

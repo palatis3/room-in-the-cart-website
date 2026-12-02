@@ -1,6 +1,6 @@
 # Room in the Cart website
 
-Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a dinner walkthrough, a contact page, the pack, grocery cost and recipe serving calculators, plus guides to grocery lists, pantry inventory, recipes, meal planning, receipt review and partial pickups. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
+Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a searchable iPhone feature directory, an annual Household plan comparison, and guides to food storage, saved recipes and in-store shopping. The dinner walkthrough, worksheets and calculators are free to use in a browser. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
 
 ## Build and preview
 
@@ -32,7 +32,7 @@ npx playwright install --with-deps --only-shell chromium
 npm run verify
 ```
 
-The checks cover the 18 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
+The checks cover the 32 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
 
 ## Publish the marketing site
 
@@ -67,7 +67,7 @@ After a separate decision to open production to search, build and audit with `--
 
 The worker combines host, scheme and page normalization in one response when the request reaches it. The live custom domains currently use DNS-only CNAMEs to Pages. Their upstream HTTP listener upgrades the scheme before Pages runs the worker, which leaves a second hop for some HTTP links. The zone also contains an enabled temporary apex-to-www parking rule. Proxying that record without first resolving the parking rule could introduce a loop. HTTPS canonical redirects and localized help shortcuts already run in the worker. [Cloudflare proxy behavior](https://developers.cloudflare.com/dns/proxy-status/)
 
-`python3 hosting/http_redirects.py > /tmp/ritc-http-redirects.csv` exports a candidate list of exact HTTP marketing URLs for both hosts. Its 178 entries preserve the query string and use permanent redirects to the final HTTPS apex paths. An offline test compares every row with the worker. The list is separate from the Pages ZIP. Applying a zone-level rule requires proxied traffic and a separately reviewed proxy migration. The live verifier records representative HTTP first hops and can enforce them with `--require-http-single-hop` after such a migration. [Cloudflare Bulk Redirect setup](https://developers.cloudflare.com/rules/url-forwarding/bulk-redirects/create-dashboard/)
+`python3 hosting/http_redirects.py > /tmp/ritc-http-redirects.csv` exports a candidate list of exact HTTP marketing URLs for both hosts. Its 262 entries preserve the query string and use permanent redirects to the final HTTPS apex paths. An offline test compares every row with the worker. The list is separate from the Pages ZIP. Applying a zone-level rule requires proxied traffic and a separately reviewed proxy migration. The live verifier records representative HTTP first hops and can enforce them with `--require-http-single-hop` after such a migration. [Cloudflare Bulk Redirect setup](https://developers.cloudflare.com/rules/url-forwarding/bulk-redirects/create-dashboard/)
 
 ## Review pack calculator use
 

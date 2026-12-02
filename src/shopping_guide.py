@@ -1,0 +1,87 @@
+"""A private iPhone grocery trip, from the first list to the receipt."""
+from html import escape
+
+from field_guides import device_figure, screen_link
+from routes import local, route
+
+
+def metadata(locale):
+    return (
+        local(locale, "Grocery shopping on iPhone, from list to receipt", "Del súper al ticket con tu lista de compras en iPhone"),
+        local(locale, "Follow a private iPhone grocery list through two store stops. Compare whole packs, keep track of missing groceries and check the shelf price against your receipt.",
+              "Lleva tu lista de mandado en el iPhone a dos tiendas. Compara paquetes, marca lo que quedó pendiente y comprueba en el ticket cuánto pagaste."),
+    )
+
+
+def render(locale):
+    def t(en, es):
+        return local(locale, en, es)
+
+    def link(key, en, es, fragment=""):
+        return f'<a class="text-link" href="{route(key, locale)}{fragment}">{escape(t(en, es))} <span aria-hidden="true">→</span></a>'
+
+    partial = screen_link("08-beans-partial", locale,
+        t("The iPhone list shows three cans of black beans requested, two picked and one still needed.",
+          "La lista en iPhone muestra tres latas de frijoles negros pedidas, dos en el carrito y una por comprar."), eager=True)
+    steps = (
+        (t("Start with the groceries you need", "Empieza con lo que necesitas"),
+         t("Make a private list on iPhone without creating an account. Type or paste your groceries. If the same item appears twice, review the quantities before adding it.",
+           "Haz una lista privada en el iPhone sin crear una cuenta. Escribe o pega los productos. Si alguno aparece dos veces, revisa las cantidades antes de agregarlo.")),
+        (t("Walk the aisles in your order", "Recorre los pasillos a tu manera"),
+         t("Set an aisle in each item’s details and arrange the aisles for your store. If you turn on aisle learning, the app can suggest an order after you follow the same sequence on two lists at that store.",
+           "Asigna un pasillo a cada producto y acomódalos en el orden de tu recorrido. Si activas la opción para recordar el recorrido, la app puede sugerirte un orden cuando sigas la misma secuencia con dos listas en esa tienda.")),
+        (t("Leave the third can on the list", "Deja pendiente la tercera lata"),
+         t("When you find two cans of beans, enter two as the picked amount. If someone else is making the second stop, select the missing can and preview a dated message they can read without the app.",
+           "Si encuentras dos latas de frijoles, anota que ya llevas dos. Si otra persona va a la segunda tienda, selecciona la lata que falta y revisa el mensaje con la fecha. Podrá leerlo aunque no tenga la app.")),
+    )
+    walk = "".join(f"<li><h3>{escape(title)}</h3><p>{escape(body)}</p></li>" for title, body in steps)
+    aisle = device_figure("04-in-store", locale,
+        t("The Shop in store screen lists eggs, avocados, plain yogurt and tomatoes still to pick.",
+          "La pantalla de compras en tienda muestra huevo, aguacates, yogur natural y jitomates pendientes."),
+        t("A private iPhone list in store mode. Open an item’s details to record a partial quantity.",
+          "Lista privada en el modo de compras en tienda del iPhone. Abre los detalles del producto para anotar una cantidad parcial."))
+    rows = (
+        (t("10 tortillas", "10 tortillas"), t("$2.25", "$20"), t("2 packs · $4.50", "2 paquetes · $40")),
+        (t("16 tortillas", "16 tortillas"), t("$4.00", "$36"), t("1 pack · $4.00", "1 paquete · $36")),
+    )
+    table = "".join(f'<tr><th scope="row">{size}</th><td>{price}</td><td>{total}</td></tr>' for size, price, total in rows)
+    return f'''<article class="fg fg-shopping"><div class="wrap">
+<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
+<span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
+<header class="fg-hero"><div class="fg-hero-copy">
+<h1>{t("One grocery list, two stops and a receipt", "Una lista del súper, dos paradas y un ticket")}</h1>
+<p>{t("Dinner takes three cans of beans and 14 tortillas. The first store has two cans and two sizes of tortilla pack. Here’s how the iPhone app keeps track of what’s in your cart, what it costs and what you still need.", "Para la cena necesitas tres latas de frijoles y 14 tortillas. En la primera tienda solo quedan dos latas y hay dos tamaños de paquete de tortillas. Así llevas en el iPhone la cuenta de lo que traes, cuánto cuesta y qué te falta.")}</p>
+{link("list", "Try the free web grocery list", "Prueba la lista gratis en la web", "#worksheet")}</div>
+<div class="fg-hero-screen">{partial}</div></header>
+
+<section class="fg-workflow" aria-labelledby="aisle-title"><div class="fg-workflow-copy">
+<h2 id="aisle-title">{t("From your kitchen to the second stop", "De tu cocina a la segunda tienda")}</h2><ol>{walk}</ol></div>{aisle}</section>
+
+<section class="fg-example" aria-labelledby="pack-title"><div class="fg-example-intro">
+<h2 id="pack-title">{t("Which pack covers 14 tortillas?", "¿Qué paquete alcanza para 14 tortillas?")}</h2>
+<p>{t("In the app, enter the amount you need, each pack’s size and its shelf price. In this example, the smaller pack has the lower price per tortilla. To get all 14, you’d have to buy it twice.", "En la app, anota cuántas tortillas necesitas, cuántas trae cada paquete y qué precio marca el estante. En este ejemplo, cada tortilla sale más barata en el paquete chico. Para llevarte al menos 14, tendrías que comprar dos.")}</p>
+{link("calculator", "Compare your own packs for free", "Compara tus paquetes gratis")}</div>
+<div class="fg-example-ledger"><table aria-label="{t("Example shelf prices in US dollars", "Precios de ejemplo en pesos mexicanos")}"><thead><tr>
+<th scope="col">{t("Pack size", "Contenido")}</th><th scope="col">{t("Shelf price (USD)", "Precio (MXN)")}</th><th scope="col">{t("Enough for dinner", "Para completar la cena")}</th></tr></thead>
+<tbody>{table}</tbody></table><p class="fg-takeaway">{t("One 16-pack costs 50¢ less at checkout and leaves two tortillas for tomorrow. These are example prices.", "Un paquete de 16 te cuesta cuatro pesos menos en caja y te quedan dos tortillas para mañana. Los precios son de ejemplo.")}</p></div></section>
+
+<section class="fg-example" aria-labelledby="paid-title"><div class="fg-example-intro"><h2 id="paid-title">{t("What did you actually pay?", "¿Cuánto pagaste al final?")}</h2>
+<p>{t("At the register, the discount goes through. Your receipt shows $3.60 for the 16-pack you saw on the shelf for $4.00.", "En caja sí te aplican el descuento. Tu ticket marca 32 pesos por el paquete de 16 que viste a 36 en el estante.")}</p>
+{link("receipt", "See how to review a receipt", "Cómo revisar un ticket")}</div>
+<div><h3>{t("Match the two amounts", "Compara los dos importes")}</h3>
+<p>{t("Enter the shelf price on the picked item. Once you’ve saved a dated receipt in Pantry, choose it from the in-store list and match the tortilla line yourself. The comparison shows the picked price beside the paid line total.", "Anota el precio del estante en el producto que llevas. Cuando hayas guardado un ticket con fecha en Despensa, selecciónalo desde la lista de compras en tienda y elige el renglón de las tortillas. Verás juntos el precio que anotaste y el total que pagaste por ese producto.")}</p>
+<h3>{t("Look it up on your next trip", "Consulta el precio la próxima vez")}</h3>
+<p>{t("In your private price history, filter to paid prices to find the 16-pack, the store and the date. Next time you see an offer, open the pack comparison and choose “Compare with my last purchase.” Check the product, pack size and any promotion conditions to compare the price per tortilla.", "En tu historial privado, filtra por precios pagados para encontrar el paquete de 16, la tienda y la fecha. La próxima vez que veas una oferta, abre el comparador de paquetes y elige la opción para comparar con tu última compra. Revisa el producto, el tamaño del paquete y las condiciones de la promoción para comparar el precio por tortilla.")}</p></div></section>
+
+<section class="fg-faq" aria-labelledby="next-title"><h2 id="next-title">{t("Planning another trip", "Para tu próxima compra")}</h2><div>
+<details><summary>{t("Can I compare two stores on iPhone?", "¿Puedo comparar dos tiendas en el iPhone?")}</summary>
+<p>{t("Free includes comparing two store quotes you enter yourself. On a shared shop, an adult with budget access and an active Household planning seat can preview what it would cost to split the groceries between those stores, including the extra trip. You get the prices from the stores and place any order with the retailer.", "El plan gratuito te permite comparar dos cotizaciones que tú anotes. En una compra compartida, un adulto con acceso al presupuesto y un lugar activo de planificación en el plan Hogar puede calcular cuánto costaría repartir la compra entre esas tiendas, con el costo del traslado adicional. Tú consultas los precios y haces el pedido directamente con la tienda.")}</p>
+{link("household", "See what Household includes", "Ver qué incluye el plan Hogar")}
+</details>
+<details><summary>{t("What if I ordered pickup instead?", "¿Y si pedí la compra para recoger?")}</summary>
+<p>{t("If a store offers a substitute, save the pack, price and response deadline while you decide. Respond through the retailer. When you unpack, record how much came home and how much you can use for dinner.", "Si la tienda te ofrece un sustituto, guarda los datos del paquete, el precio y la hora límite mientras decides. Responde directamente a la tienda. Al guardar la compra, anota cuánto recibiste y cuánto puedes usar para la cena.")}</p>
+{link("pickup", "Follow a short pickup order", "Ver un ejemplo de pedido incompleto")}</details>
+{link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}</div></section>
+<nav class="fg-related" aria-labelledby="tools-title"><h2 id="tools-title">{t("Free tools for your next trip", "Herramientas gratis para tu próxima compra")}</h2>
+{link("estimate", "Estimate the cost of a grocery trip", "Calcula cuánto costará la compra")}{link("list", "Make an aisle checklist", "Haz una lista por pasillos", "#worksheet")}</nav>
+</div></article>'''
