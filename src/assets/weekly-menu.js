@@ -198,8 +198,8 @@ function matchResults(locale, foods, day, servings) {
       const [,name,unit] = groceries.find(item => item[0] === id);
       return '<li>' + h(name) + ' · ' + quantity(locale, amount, unit) + '</li>';
     }).join('');
-    return `<article class="wm-match"><h3>${h(meal.title)}</h3><p>${h(meal.note)}</p>
-      <strong>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
+    return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
+      <strong data-match-shortage>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
       ${missing ? '<ul>' + missing + '</ul>' : ''}
       <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button></article>`;
   }).join('');
@@ -226,8 +226,10 @@ function ingredientFinder(locale, state) {
     <form class="wm-interactive wm-match-form">${fields}
       <label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
     </form>
-    <p class="wm-match-count" data-match-count>${servingCount(locale,state.nights[0].servings)}</p>
-    <div class="wm-results" data-match-results>${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
+    <div class="wm-match-options"><p class="wm-match-count" data-match-count>${servingCount(locale,state.nights[0].servings)}</p>
+    <div class="wm-draw wm-interactive"><button type="button" class="wm-action" data-draw-dinner aria-controls="wm-match-results">${t('Pick a dinner for me', 'Elige una cena por mí')}</button>
+    <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
+    <div class="wm-results" id="wm-match-results" data-match-results>${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
     <p class="wm-finder-foot">${t('Planning a dinner replaces that night’s meal. Your weekly list uses the pantry amounts saved in the list.', 'Al programar una cena, cambias la de ese día. La lista semanal usa las cantidades de despensa que guardaste en ella.')}</p>
     </section>`;
 }
@@ -337,6 +339,9 @@ function mount(root) {
   const weekOf = root.querySelector('[data-week-of]');
   weekOf.value = work.monday;
   const finder = root.querySelector('.wm-match-form');
+  const matchResultsBox = root.querySelector('[data-match-results]');
+  const drawButton = root.querySelector('[data-draw-dinner]');
+  let drawnId = null;
   const extraForm = root.querySelector('[data-extra-form]');
   const printButton = root.querySelector('[data-weekly-print]');
   const undoBox = root.querySelector('[data-undo-box]');
@@ -361,6 +366,33 @@ function mount(root) {
     }
     removalLabels(form);
   }
+  function showDraw() {
+    const cards = [...matchResultsBox.querySelectorAll('[data-match-id]')];
+    const chosen = cards.find(card => card.dataset.matchId === drawnId);
+    if (!chosen) drawnId = null;
+    for (const card of cards) {
+      card.querySelector('.wm-draw-label').hidden = card !== chosen;
+      card.toggleAttribute('data-drawn', card === chosen);
+    }
+    if (chosen && chosen !== cards[0]) matchResultsBox.prepend(chosen);
+    drawButton.disabled = !cards.length;
+    let label = t('Pick a dinner for me', 'Elige una cena por mí');
+    if (chosen && cards.length > 1) label = t('Pick another dinner', 'Elegir otra cena');
+    if (chosen && cards.length === 1) label = t('Show my one match', 'Ver mi única opción');
+    if (drawButton.textContent !== label) drawButton.textContent = label;
+    return chosen;
+  }
+  function drawDinner() {
+    const cards = [...matchResultsBox.querySelectorAll('[data-match-id]')];
+    if (!cards.length) return;
+    const choices = cards.length > 1 ? cards.filter(card => card.dataset.matchId !== drawnId) : cards;
+    drawnId = choices[Math.floor(Math.random() * choices.length)].dataset.matchId;
+    const chosen = showDraw();
+    const amounts = [...chosen.querySelectorAll('li')].map(item => item.textContent).join(', ');
+    announce([chosen.querySelector('.wm-draw-label').textContent, chosen.querySelector('h3').textContent,
+      chosen.querySelector('[data-match-shortage]').textContent, amounts].filter(Boolean).join('. '));
+    if (cards.length === 1) chosen.querySelector('h3').focus();
+  }
   function updateFinder() {
     let valid = true;
     const foods = Array.from(finder.querySelectorAll('.wm-food'), row => {
@@ -376,8 +408,9 @@ function mount(root) {
     const day = Number(finder.elements.matchDay.value) || 0;
     const servings = state.nights[day].servings;
     root.querySelector('[data-match-count]').textContent = servingCount(locale, servings);
-    root.querySelector('[data-match-results]').innerHTML = valid ? matchResults(locale, foods, day, servings)
+    matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings)
       : '<p>' + t('Enter a quantity of zero or more for each ingredient.', 'Anota una cantidad de cero o más para cada ingrediente.') + '</p>';
+    showDraw();
   }
   function showUndo() {
     undoBox.hidden = !work.undo;
@@ -527,6 +560,7 @@ function mount(root) {
   root.addEventListener('click', event => {
     const btn = event.target.closest('button');
     if (!btn) return;
+    if (btn === drawButton) drawDinner();
     if (btn.matches('[data-use-match]')) {
       const card = replaceNight(Number(finder.elements.matchDay.value), btn.dataset.useMatch);
       card.querySelector('summary').focus();

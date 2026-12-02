@@ -13,6 +13,7 @@ COPY = {
         "intro": "Enter shelf prices and quantities to see how much of your grocery budget is left.",
         "heading": "Your trip estimate", "example": "Example prices for taco night. Replace them with yours.",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
+        "availablePartial": "Available for unpriced items", "overPartial": "Over budget on priced items alone",
         "noLimit": "No limit set", "missingOne": "1 item still needs a price",
         "missingMany": "{n} items still need a price", "complete": "Every item has a price and quantity.",
         "incomplete": "Check the quantities for", "noItems": "Add an item to start your estimate.",
@@ -37,6 +38,7 @@ COPY = {
         "intro": "Ingresa los precios y las cantidades para ver cuánto te queda del presupuesto para el súper.",
         "heading": "Tu cuenta del súper", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "known": "Subtotal con precio", "available": "Te queda", "over": "Te pasas por",
+        "availablePartial": "Disponible para los productos sin precio", "overPartial": "Exceso con los precios conocidos",
         "noLimit": "Sin límite", "missingOne": "Falta el precio de 1 producto",
         "missingMany": "Falta el precio de {n} productos", "complete": "Todos los productos tienen precio y cantidad.",
         "incomplete": "Revisa las cantidades de", "noItems": "Agrega un producto para empezar.",
@@ -103,16 +105,24 @@ def render(locale):
             missing.append(item)
         edits.append(edit_row(c, code, i, item, qty, price, amount))
         static.append(f'<tr><th scope="row">{item}</th><td>{qty}</td><td>{money(Decimal(price)) if price else c["unpriced"]}</td><td>{amount}</td></tr>')
+    balance = Decimal(cap) - subtotal
+    balance_key = "available" if balance >= 0 else "over"
+    balance_label = c[balance_key + "Partial"] if missing else c[balance_key]
+    detail = c["complete"]
+    if missing:
+        message = c["missingOne"] if len(missing) == 1 else c["missingMany"].format(n=len(missing))
+        detail = f'{message} ({", ".join(missing)}).'
+    summary = f'{c["known"]} {money(subtotal)}. {balance_label} {money(abs(balance))}. {detail}'
     options = ''.join(f'<option value="{v}"{" selected" if v == code else ""}>{v}</option>' for v in ("USD", "MXN"))
     copy_json = json.dumps(c, ensure_ascii=False).replace('<', '\\u003c')
     return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
     <header class="tool-intro"><h1>{c["title"]}</h1><p>{c["intro"]}</p></header>
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
       <h2 id="trip-heading">{c["heading"]}</h2><p data-entry-note>{c["example"]}</p>
-      <p class="te-sr" role="status" aria-atomic="true" data-trip-status></p><div class="te-result"><dl>
+      <p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p><div class="te-result"><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
-        <div><dt data-balance-label>{c["available"]}</dt><dd data-balance>{money(Decimal(cap)-subtotal)}</dd></div>
-      </dl><p data-missing>{c["missingOne"]} ({", ".join(missing)}).</p></div>
+        <div><dt data-balance-label>{balance_label}</dt><dd data-balance>{money(abs(balance))}</dd></div>
+      </dl><p data-missing>{escape(detail)}</p></div>
       <noscript><p>{c["fallback"]}</p></noscript>
       <div class="te-editor"><form inert autocomplete="off" novalidate>
         <div class="te-settings"><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>

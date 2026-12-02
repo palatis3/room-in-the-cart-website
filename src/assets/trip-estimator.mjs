@@ -171,9 +171,11 @@ export function enhanceEstimate(section) {
     const invalidLimit = result.cap === null && limit.value.trim() !== '';
     markError(limit, invalidLimit ? c.priceError : '');
     const under = result.balance === null || result.balance >= 0n;
+    const balanceKey = under ? 'available' : 'over';
+    const label = missing.length && result.balance !== null ? c[balanceKey + 'Partial'] : c[balanceKey];
     const balance = result.balance === null ? (invalidLimit ? '—' : c.noLimit) : format(under ? result.balance : -result.balance);
     setText(section.querySelector('[data-subtotal]'), format(result.subtotal));
-    setText(section.querySelector('[data-balance-label]'), under ? c.available : c.over);
+    setText(section.querySelector('[data-balance-label]'), label);
     setText(section.querySelector('[data-balance]'), balance);
     const messages = [];
     if (missing.length) {
@@ -183,7 +185,7 @@ export function enhanceEstimate(section) {
     if (incomplete.length) messages.push(c.incomplete + ' ' + incomplete.join(', ') + '.');
     const detail = messages.join(' ') || (rows.length ? c.complete : c.noItems);
     setText(section.querySelector('[data-missing]'), detail);
-    const summary = [c.known + ' ' + format(result.subtotal), (under ? c.available : c.over) + ' ' + balance, detail].join('. ');
+    const summary = [c.known + ' ' + format(result.subtotal), label + ' ' + balance, detail].join('. ');
     clearTimeout(announcement);
     if (!status.textContent) setText(status, summary);
     else if (status.textContent !== summary) announcement = setTimeout(() => setText(status, summary), 350);

@@ -1,5 +1,6 @@
 import { copyFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { shelfChallenge, shelfPresetAnchors, shelfRounds } from './shelf-challenge.mjs';
 import {
   compareOffers,
   comparisonView,
@@ -15,6 +16,7 @@ export function packCalculator(locale) {
   if (!c) throw new Error('Unsupported calculator locale: ' + locale);
   const inputs = examples[locale];
   const currency = defaultCurrency[locale];
+  const shelves = shelfRounds(locale);
   const result = comparisonView(compareOffers({ ...inputs, unit: 'egg' }), locale, currency);
   const currencyLabel = '<span data-currency-code>' + currency + '</span>';
   function control(key, label, element) {
@@ -50,7 +52,7 @@ export function packCalculator(locale) {
   ];
   const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
   return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
-    <header class="pc-heading"><h2 id="pack-heading">${c.heading}</h2><p data-example>${c.example}</p></header>
+    <header class="pc-heading">${shelfPresetAnchors(shelves)}<h2 id="pack-heading">${c.heading}</h2><p data-example>${c.example}</p></header>
     <div class="pc-result-summary"><p data-status role="status" aria-atomic="true">${result.summary}</p>
       <p data-result-detail>${result.detail}</p></div>
     <noscript><p>${c.fallback}</p></noscript>
@@ -95,13 +97,13 @@ export function packCalculator(locale) {
       : 'We count calculator loads and confirmed comparisons by language. Your prices and quantities stay on this device.'}</p>
     <details class="pc-explanation"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p></details>
     <script type="module" src="/assets/pack-calculator.mjs"></script>
-  </section>`;
+  </section>${shelfChallenge(locale, shelves)}`;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const output = packCalculator(process.argv[2]);
   const assets = new URL('../dist/assets/', import.meta.url);
   await mkdir(assets, { recursive: true });
-  for (const filename of ['pack-calculator.mjs', 'pack-usage.mjs', 'pack-calculator.css']) {
+  for (const filename of ['pack-calculator.mjs', 'pack-usage.mjs', 'pack-calculator.css', 'shelf-challenge.mjs', 'shelf-challenge.css']) {
     await copyFile(new URL('./assets/' + filename, import.meta.url), new URL(filename, assets));
   }
   process.stdout.write(output);

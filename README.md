@@ -1,6 +1,6 @@
 # Room in the Cart website
 
-Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a dinner walkthrough, a contact page, two grocery calculators and five product pages covering grocery lists, pantry inventory, recipes, meal planning and receipt review. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
+Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a dinner walkthrough, a contact page, the pack, grocery cost and recipe serving calculators, plus guides to grocery lists, pantry inventory, recipes, meal planning, receipt review and partial pickups. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
 
 ## Build and preview
 

@@ -1,0 +1,36 @@
+.sc-challenge {
+  container-type: inline-size; max-width: 62rem; margin: clamp(1.5rem,4vw,3rem) auto 0;
+  padding: clamp(1rem,3.5vw,2.5rem); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--edge); border-top: .3rem solid var(--plum); border-radius: .55rem;
+  overflow-wrap: anywhere;
+}
+.sc-challenge [hidden] { display: none !important; }
+.sc-challenge header { margin-bottom: 1.4rem; }
+.sc-challenge h2 { margin: 0; color: var(--plum); font: 400 clamp(2.1rem,5vw,3.5rem)/1.03 "Instrument Serif", Georgia, serif; }
+.sc-challenge header p, .sc-question { margin: .45rem 0 0; }
+.sc-challenge h3 { margin: .3rem 0; font-size: clamp(1.45rem,3vw,2rem); line-height: 1.15; }
+.sc-progress { margin: 0; color: var(--plum); font-weight: 650; }
+.sc-tickets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; margin-top: .9rem; }
+.sc-ticket {
+  display: grid; gap: .5rem; min-width: 0; text-align: start; padding: .85rem 1rem;
+  font: inherit; color: var(--ink); background: var(--canvas); border: 1px solid var(--edge);
+  border-bottom: .32rem solid var(--plum); border-radius: .25rem; cursor: pointer;
+}
+.sc-ticket-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; padding-bottom: .5rem; border-bottom: 1px dashed var(--edge); }
+.sc-price { font: 600 clamp(2.45rem,7vw,3.6rem)/1 "Barlow Condensed",sans-serif; font-variant-numeric: tabular-nums; }
+.sc-price small { font: 650 1rem/1 "Source Sans 3", sans-serif; }
+.sc-ticket[aria-pressed=true] { outline: 2px solid var(--plum); outline-offset: -3px; background: var(--pear); color: var(--selection-ink); }
+.sc-challenge :is(a,button,summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sc-reveal > p { padding-inline-start: .75rem; border-inline-start: 3px solid var(--plum); margin: 1rem 0 .5rem; max-width: 62ch; }
+.sc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; }
+.sc-actions a, .sc-challenge summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+.sc-actions button, .sc-receipt button { min-height: 44px; padding: .5rem .95rem; border: 1px solid var(--plum); border-radius: .3rem; background: var(--plum); color: var(--paper); font: inherit; font-weight: 650; cursor: pointer; }
+.sc-receipt ul { list-style: none; padding: 0; margin: 1rem 0; }
+.sc-receipt li { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: .7rem 0; border-top: 1px dashed var(--edge); }
+.sc-receipt li strong { flex: 1 1 13rem; }
+.sc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 17.5rem) { .sc-tickets { grid-template-columns: minmax(0,1fr); } }
+@media (forced-colors: active) { .sc-ticket[aria-pressed=true] { border: 3px solid Highlight; } }
+@media print { .sc-challenge { display: none; } }
+.sc-mark { display: inline-block; width: 1.05em; height: 1.05em; margin-inline-end: .35em; vertical-align: -.12em; border: 1px solid currentColor; border-radius: 50%; }
+.sc-ticket[aria-pressed=true] .sc-mark::after { content: ""; display: block; width: .28em; height: .5em; margin: .12em auto; border: solid currentColor; border-width: 0 .12em .12em 0; transform: rotate(45deg); }

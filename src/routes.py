@@ -9,9 +9,13 @@ ROUTES = {
     "meals": ("/meal-planner/", "/es/plan-de-comidas/"),
     "recipes": ("/recipes/", "/es/recetas/"),
     "receipt": ("/receipt-to-pantry/", "/es/del-ticket-a-la-despensa/"),
+    "scaler": ("/tools/recipe-scaler/", "/es/herramientas/calculadora-de-porciones/"),
+    "pickup": ("/grocery-pickup-shortages/", "/es/compra-del-super-incompleta/"),
     "contact": ("/contact/", "/es/contacto/"),
 }
 NAMES = {
+    "scaler": ("Recipe serving calculator", "Calculadora de porciones"),
+    "pickup": ("When groceries are missing", "Cuando faltan productos del súper"),
     "home": ("Home", "Inicio"), "calculator": ("Pack calculator", "Calculadora de paquetes"),
     "estimate": ("Grocery cost estimator", "Calculadora del gasto del súper"),
     "list": ("Grocery list", "Lista del súper"), "pantry": ("Pantry inventory", "Inventario de despensa"),
