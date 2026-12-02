@@ -2,10 +2,11 @@
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from hashlib import sha256
 from html.parser import HTMLParser
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, unquote
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 import argparse
 import json
 from pathlib import Path
@@ -31,10 +32,15 @@ class Markup(HTMLParser):
         if self.in_title:
             self.title += data
 
+class InspectRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
 def fetch(url):
     request = Request(url, headers={'User-Agent': 'RITC-Site-Verification/1.0'})
     try:
-        response = urlopen(request, timeout=20)
+        response = build_opener(InspectRedirect).open(request, timeout=20)
     except HTTPError as error:
         response = error
     with response:
@@ -45,6 +51,7 @@ def main():
     parser.add_argument('--origin', default='https://roominthecart.com')
     parser.add_argument('--preview-origin', help='Request staging while checking production canonical URLs')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--manifest', type=Path, help='Compare delivered files against the packaged SHA-256 inventory')
     args = parser.parse_args()
     origin = args.origin.rstrip('/')
     host = (args.preview_origin or origin).rstrip('/')
@@ -62,8 +69,13 @@ def main():
     check(status == 200, 'sitemap status')
     pages = [e.text for e in ET.fromstring(xml).findall('.//{*}loc')]
     check(len(set(pages)) == len(pages), 'unique sitemap URLs')
-    required = ('/', '/es/', '/contact/', '/es/contacto/')
-    check(all(origin + path in pages for path in required), 'home and contact in both languages')
+    pairs = [('/', '/es/'), ('/contact/', '/es/contacto/')]
+    guide_routes = json.loads((Path(__file__).resolve().parents[1] / 'tests/guide-routes.json').read_text())
+    pairs.extend((guide['en-US']['path'], guide['es-MX']['path']) for guide in guide_routes)
+    expected = {origin + path: {'en-US': origin + en, 'es-MX': origin + es, 'x-default': origin + en}
+                for en, es in pairs for path in (en, es)}
+    check(set(pages) == set(expected), 'sitemap must contain the 16 redesigned canonical URLs')
+    check('noindex' in headers.get('X-Robots-Tag', '').lower(), 'sitemap HTTP noindex')
     entries, assets, titles, descriptions = {}, set(), [], []
     def route(url):
         return urlsplit(url).path or '/'
@@ -84,7 +96,8 @@ def main():
         check(bool(metas.get('description')), url+' description')
         check(bool(metas.get('og:image')), url+' open graph image')
         check(metas.get('og:url') == url, url+' open graph URL')
-        check(any(k.startswith('en') for k in alternates) and any(k.startswith('es') for k in alternates), url+' alternates')
+        check(alternates == expected.get(url) and sum(bool(t.get('hreflang')) for t in tags['link']) == 3,
+              url + ' exact locale pair and x-default')
         ids = {a['id'] for elements in tags.values() for a in elements if 'id' in a}
         hrefs = [urljoin(url,t['href']) for t in tags['a'] if t.get('href')]
         for tag, attr in [('img','src'),('source','src'),('script','src'),('link','href')]:
@@ -137,10 +150,58 @@ def main():
         for url,status,robots,size in pool.map(verify_asset,local_assets):
             check(status==200 and size>0,url+' asset response')
             check('noindex' in robots.lower(),url+' asset noindex')
-    robots=get(origin+'/robots.txt')[3].decode('utf8')
-    check(not any(line.split('#')[0].strip().lower().replace(' ','')=='disallow:/' for line in robots.splitlines()),'robots.txt must permit noindex discovery')
-    check(get(origin+'/this-page-does-not-exist-ritc-qa')[0]==404, 'custom 404 status')
-    result={'checkedAt':datetime.now(timezone.utc).isoformat(),'pages':checks,'checkedAssets':len(local_assets),'issues':failures}
+    status, _, head, body = get(origin + '/robots.txt')
+    robots = body.decode('utf8').lower()
+    check(status == 200 and 'noindex' in head.get('X-Robots-Tag', '').lower(), 'robots.txt status and HTTP noindex')
+    check('allow: /' in robots and 'sitemap:' not in robots and 'disallow: /' not in robots,
+          'robots.txt permits discovery of noindex and omits a sitemap announcement')
+    status, _, head, missing = get(origin + '/this-page-does-not-exist-ritc-qa')
+    dom = Markup()
+    dom.feed(missing.decode('utf8'))
+    check(status == 404 and 'noindex' in head.get('X-Robots-Tag', '').lower(), 'real 404 with HTTP noindex')
+    check(any(tag.get('name') == 'robots' and 'noindex' in tag.get('content', '').lower()
+              for tag in dom.elements['meta']), '404 HTML noindex')
+
+    def verify_redirect(probe):
+        source, destination, expected_status = probe
+        status, _, head, _ = fetch(source)
+        return (status == expected_status and head.get('Location') == destination
+                and 'noindex' in head.get('X-Robots-Tag', '').lower(), source)
+
+    marketing_hosts = [host] if args.preview_origin else [origin, 'https://www.roominthecart.com',
+                                                          'https://room-in-the-cart-public.pages.dev']
+    probes = []
+    for guide in guide_routes:
+        for route_info in guide.values():
+            for hostname in marketing_hosts:
+                for variant in (route_info['old'], route_info['old'].rstrip('/')):
+                    query = '?source=launch-check'
+                    probes.append((hostname + variant + query, host + route_info['path'] + query, 301))
+    for shortcut, destination in [('/support', '/support'), ('/privacy', '/privacy'),
+                                  ('/es/soporte/', '/support?lang=es#es'), ('/es/privacidad/', '/privacy?lang=es#es')]:
+        probes.append((host + shortcut, 'https://help.roominthecart.com' + destination, 308))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for ok, source in pool.map(verify_redirect, probes):
+            check(ok, source + ' one-hop redirect and HTTP noindex')
+
+    matched_files = 0
+    if args.manifest:
+        manifest = json.loads(args.manifest.read_text())
+        files = [(name, data['sha256']) for name, data in manifest.items() if name not in {'_headers', '_worker.js'}]
+        def verify_file(item):
+            name, expected_hash = item
+            if name == '404.html':
+                return sha256(missing).hexdigest() == expected_hash, name
+            path = '/' + name.removesuffix('index.html') if name.endswith('index.html') else '/' + name
+            status, _, head, data = get(origin + path)
+            return (status == 200 and sha256(data).hexdigest() == expected_hash
+                    and 'noindex' in head.get('X-Robots-Tag', '').lower()), path
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for ok, path in pool.map(verify_file, files):
+                check(ok, path + ' packaged file SHA-256 and HTTP noindex')
+                matched_files += int(ok)
+    result={'checkedAt':datetime.now(timezone.utc).isoformat(),'pages':checks,'checkedAssets':len(local_assets),
+            'redirectChecks':len(probes),'matchedManifestFiles':matched_files,'issues':failures}
     args.output.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
     print(len(pages),'pages;',len(local_assets),'assets;',len(failures),'issues')
     for failure in failures:

@@ -1,0 +1,8 @@
+[
+  {"en-US": {"old": "/guides/grocery-budget/", "path": "/tools/pack-calculator/"}, "es-MX": {"old": "/es/guias/presupuesto-del-super/", "path": "/es/herramientas/comparar-paquetes/"}},
+  {"en-US": {"old": "/guides/grocery-list-in-store/", "path": "/grocery-list/"}, "es-MX": {"old": "/es/guias/lista-del-super-en-tienda/", "path": "/es/lista-del-super/"}},
+  {"en-US": {"old": "/guides/pantry-inventory/", "path": "/pantry-inventory/"}, "es-MX": {"old": "/es/guias/inventario-de-despensa/", "path": "/es/inventario-de-despensa/"}},
+  {"en-US": {"old": "/guides/pantry-to-dinner/", "path": "/meal-planner/"}, "es-MX": {"old": "/es/guias/de-la-despensa-a-la-cena/", "path": "/es/plan-de-comidas/"}},
+  {"en-US": {"old": "/guides/save-recipes/", "path": "/recipes/"}, "es-MX": {"old": "/es/guias/guardar-recetas/", "path": "/es/recetas/"}},
+  {"en-US": {"old": "/guides/receipt-to-pantry/", "path": "/receipt-to-pantry/"}, "es-MX": {"old": "/es/guias/del-ticket-a-la-despensa/", "path": "/es/del-ticket-a-la-despensa/"}}
+]

@@ -27,9 +27,16 @@ for path in sorted(public.rglob("*")):
         raise ValueError(f"Unexpected hidden path or symlink: {relative}")
     if path.is_file():
         assets[str(relative)] = path
-for needed in ("index.html", "es/index.html"):
+guide_routes = json.loads((hosting.parent / "tests/guide-routes.json").read_text())
+page_paths = ["/", "/es/", "/contact/", "/es/contacto/"]
+page_paths.extend(route["path"] for pair in guide_routes for route in pair.values())
+expected_pages = {path.lstrip("/") + "index.html" for path in page_paths}
+packaged_pages = {name for name in assets if name.endswith(".html") and name != "404.html"}
+if packaged_pages != expected_pages:
+    raise ValueError(f"Unexpected page inventory: missing {sorted(expected_pages - packaged_pages)}, extra {sorted(packaged_pages - expected_pages)}")
+for needed in ("robots.txt", "sitemap.xml"):
     if needed not in assets:
-        raise ValueError(f"Missing locale homepage: {needed}")
+        raise ValueError(f"Missing discovery file: {needed}")
 for special in ("_worker.js", "_headers"):
     if special in assets:
         raise ValueError(f"Conflicting deployment config in dist: {special}")

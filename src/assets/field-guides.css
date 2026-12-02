@@ -1,0 +1,119 @@
+.fg { --fg-gap: clamp(2.5rem, 7vw, 7rem); padding-bottom: clamp(2.5rem, 6vw, 6rem); overflow-wrap: anywhere; }
+.fg-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 1.4rem 0; color: var(--muted); font-size: .96rem; }
+.fg-breadcrumb a { font-weight: 650; }
+.fg-hero { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-bottom: var(--fg-gap); border-bottom: 1px solid var(--edge); }
+.fg-hero h1 { max-width: 16ch; margin: 0; font-size: clamp(2.8rem, 5.4vw, 5.7rem); font-weight: 650; line-height: .99; }
+.fg-hero-copy p { max-width: 40ch; margin: 1.4rem 0 1.6rem; color: var(--muted); font-size: clamp(1.12rem, 1.7vw, 1.45rem); }
+.fg-hero-copy { min-width: 0; }
+.fg-hero .button { max-width: 100%; text-align: start; }
+.fg-hero .button span { font-size: 1.15em; }
+.fg-hero-photo { position: relative; min-width: 0; aspect-ratio: 1.27; overflow: hidden; border-radius: .4rem; background: var(--canvas); }
+.fg-hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+.fg-pantry .fg-hero-photo img { object-position: 58% 50%; }
+.fg-receipt .fg-hero-photo img { object-position: 54% 50%; }
+.fg-hero-screen, .fg-device-stage { display: grid; place-items: center; min-width: 0; padding: clamp(1.4rem, 3.5vw, 3rem); background: var(--plum); border-radius: .4rem; }
+.fg-hero-screen { background: var(--pear); }
+.fg-meals .fg-hero-screen { background: #e8dce6; }
+.fg-screen-link { position: relative; display: block; width: min(100%, 13.5rem); color: var(--paper); border-radius: 1.25rem; }
+.fg-screen-link img { width: 100%; border: 1px solid #695367; border-radius: inherit; box-shadow: 0 8px 19px #281b2924; }
+.fg-expand { position: absolute; right: -.65rem; bottom: 1rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--ink); color: white; font-size: 1.4rem; line-height: 1; border: 2px solid var(--paper); }
+.fg h2 { font-size: clamp(1.9rem, 3.7vw, 3.65rem); line-height: 1.06; font-weight: 650; margin-bottom: 1rem; }
+.fg-example, .fg-faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.24fr); gap: clamp(1.75rem, 7vw, 7rem); padding: var(--fg-gap) 0; border-bottom: 1px solid var(--divider); }
+.fg-example-intro h2, .fg-faq h2 { max-width: 16ch; }
+.fg-example-intro p, .fg-workflow li p, .fg-faq details p, .fg-worksheet > p { color: var(--muted); }
+.fg table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: start; line-height: 1.35; }
+.fg table th, .fg table td { padding: .85rem .55rem; border-bottom: 1px solid var(--divider); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.fg table thead th { color: var(--plum); border-top: 2px solid var(--plum); border-bottom: 1px solid var(--edge); font-size: .94rem; font-weight: 650; }
+.fg table tbody th { font-weight: 650; }
+.fg-example-ledger td:last-child { color: var(--plum); font-weight: 650; }
+.fg-takeaway { background: var(--pear); color: var(--selection-ink); padding: 1rem 1.15rem; margin: 1rem 0 0; border-radius: .3rem; }
+.fg-workflow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--fg-gap); align-items: start; padding: var(--fg-gap) 0; }
+.fg-workflow h2 { max-width: 20ch; }
+.fg-workflow ol { padding: 0; margin: 1.75rem 0 0; list-style-position: inside; }
+.fg-workflow li { padding: 1.1rem 0; border-top: 1px solid var(--divider); }
+.fg-workflow li::marker { color: var(--plum); font-weight: 700; }
+.fg-workflow li h3 { display: inline; font-size: clamp(1.14rem, 1.8vw, 1.45rem); margin: 0; }
+.fg-workflow li p { margin: .5rem 0 0; max-width: 55ch; }
+.fg-device { margin: 0; max-width: 31rem; }
+.fg-device-stage { background: #e8dce6; }
+.fg-pantry .fg-device-stage, .fg-recipes .fg-device-stage { background: var(--pear); }
+.fg-receipt .fg-device-stage { background: var(--plum); }
+.fg-device-stage .fg-screen-link { width: min(100%, 15rem); }
+.fg-device figcaption { margin-top: .8rem; font-size: 1rem; color: var(--muted); }
+.fg-worksheet { padding: clamp(1.1rem, 4.5vw, 4rem); border: 1px solid var(--divider); border-top: .28rem solid var(--plum); background: #fffdf9; border-radius: .4rem; }
+.fg-worksheet h2 { margin-bottom: .5rem; }
+.fg-worksheet > p { max-width: 65ch; }
+.fg-worksheet table th, .fg-worksheet table td { padding-inline: .4rem; vertical-align: middle; }
+.fg-worksheet thead th { border-top: 0; }
+.fg-list .fg-worksheet th:first-child { width: 12%; }
+.fg-list .fg-worksheet th:last-child { width: 22%; }
+.fg-worksheet input[type=text] { min-width: 0; width: 100%; padding: .45rem .32rem; border-radius: .2rem; border: 1px solid #857981; background: var(--paper); line-height: 1.3; }
+.fg-picked input { width: 1.4rem; height: 1.4rem; display: block; margin-inline: .25rem; accent-color: var(--plum); cursor: pointer; }
+.fg-print-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-top: 1.2rem; }
+.fg-print-actions span { color: var(--muted); font-size: .94rem; }
+.fg-faq { border-top: 1px solid var(--divider); }
+.fg-worksheet + .fg-faq { margin-top: var(--fg-gap); }
+.fg-faq details { border-bottom: 1px solid var(--divider); }
+.fg-faq summary { padding: 1rem .3rem; color: var(--plum); font-size: 1.18rem; font-weight: 650; }
+.fg-faq details p { padding-inline: .3rem; margin: .25rem 0 1rem; }
+.fg-faq .text-link { display: inline-flex; margin: 1rem 0 0; }
+.fg-related { display: grid; grid-template-columns: minmax(0, .8fr) repeat(2, minmax(0, .6fr)); align-items: center; gap: 1rem 2rem; padding-top: max(2rem, 4vw); }
+.fg-related h2 { margin: 0; font-size: clamp(1.4rem, 2.5vw, 2.25rem); }
+.fg-related-link { display: flex; gap: .7rem; align-items: baseline; justify-content: space-between; padding: .75rem 0; border-bottom: 1px solid var(--edge); color: var(--plum); font-weight: 650; text-decoration: none; }
+.fg-related-link:hover, .fg-related-link:focus-visible { text-decoration: underline; }
+.fg-related-link span { font-size: 1.2em; }
+.fg :is(section, nav)[id] { scroll-margin-top: 5rem; }
+@media (max-width: 48rem) {
+  .fg-hero, .fg-example, .fg-workflow, .fg-faq { grid-template-columns: minmax(0, 1fr); }
+  .fg-hero { gap: 1.75rem; }
+  .fg-hero h1 { font-size: clamp(2.6rem, 9vw, 4.8rem); max-width: 20ch; }
+  .fg-hero-copy p { margin: 1rem 0 1.25rem; }
+  .fg-hero-photo { aspect-ratio: 1.8; }
+  .fg-hero-screen { padding: 1.25rem; }
+  .fg-hero-screen .fg-screen-link { width: min(100%, 11rem); }
+  .fg-example, .fg-faq { gap: .65rem; }
+  .fg-workflow { gap: 1.5rem; }
+  .fg-example h2, .fg-faq h2, .fg-workflow h2 { max-width: 24ch; }
+  .fg-device { width: 100%; max-width: none; }
+  .fg-device-stage .fg-screen-link { width: min(100%, 14rem); }
+  .fg-related { grid-template-columns: 1fr; gap: .5rem; }
+}
+@media (max-width: 32rem) {
+  .fg { font-size: 1.04rem; }
+  .fg-breadcrumb { margin: 1rem 0 1.35rem; }
+  .fg-example table { font-size: .98rem; }
+  .fg-example table td, .fg-example table th { padding: .7rem .24rem; }
+  .fg-worksheet { padding: 1rem .65rem; }
+  .fg-worksheet table td, .fg-worksheet table th { padding: .55rem .15rem; font-size: .94rem; }
+  .fg-worksheet input[type=text] { font-size: 1rem; }
+}
+@media print {
+  body:has(.fg) :is(.site-header, .site-footer, .skip, dialog), .fg-breadcrumb,
+  .fg-hero .button, .fg-expand, .fg-related, .fg-print-actions, .fg-worksheet noscript { display: none !important; }
+  .fg-list > .wrap > :not(.fg-worksheet), .fg-pantry > .wrap > :not(.fg-worksheet) { display: none !important; }
+  .fg > .wrap { width: 100%; }
+  .fg-worksheet { padding: 0; border: none; background: white; box-shadow: none; }
+  .fg-worksheet input[type=text] { border: 0; background: white; padding-inline: 0; }
+  .fg-worksheet td { height: 3rem; }
+  .fg-example, .fg-workflow, .fg-faq { display: block; padding: 1rem 0; }
+  .fg-hero { display: block; padding-bottom: 1rem; }
+  .fg :is(.fg-device, .fg-hero-screen, .fg-hero-photo) { display: none; }
+  .fg-workflow li, .fg-example tr { break-inside: avoid; }
+}
+@media (prefers-color-scheme: dark) {
+  .fg-hero-screen, .fg-device-stage { background: #493848; }
+  .fg-meals .fg-hero-screen, .fg-receipt .fg-device-stage { background: #40343d; }
+  .fg-pantry .fg-device-stage, .fg-recipes .fg-device-stage { background: #444333; }
+  .fg-worksheet { background: var(--paper); }
+  .fg-worksheet input[type=text] { border-color: var(--edge); }
+  .fg-expand { background: #281b29; border-color: #fbf7f0; }
+}
+@media (forced-colors: active) {
+  .fg-hero-screen, .fg-device-stage, .fg-worksheet, .fg-takeaway { border: 1px solid CanvasText; }
+  .fg-expand { color: LinkText; border-color: LinkText; background: Canvas; }
+  .fg :is(a, button, summary, input):focus-visible { outline: 3px solid Highlight; }
+  .fg-worksheet input[type=text] { border-color: FieldText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg, .fg *, .fg *::before, .fg *::after { scroll-behavior: auto; animation: none; transition: none; }
+}

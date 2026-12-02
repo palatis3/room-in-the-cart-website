@@ -1,57 +1,104 @@
 import { copyFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { comparePacks, copy, example, formatComparison, units } from './assets/pack-calculator.mjs';
+import {
+  compareOffers,
+  comparisonView,
+  compatibleUnits,
+  copy,
+  examples,
+  defaultCurrency,
+  units,
+} from './assets/pack-calculator.mjs';
 
 export function packCalculator(locale) {
-  const content = copy[locale];
-  if (!content) throw new Error('Unsupported calculator locale: ' + locale);
-  const output = formatComparison(comparePacks(example), locale, 'piece');
-  const field = (key, label) => `<div class="pack-field">
-    <label for="pack-${key}">${label}</label>
-    <input type="text" inputmode="decimal" id="pack-${key}" value="${example[key]}" required aria-describedby="pack-${key}-error">
-    <span id="pack-${key}-error" class="pack-error"></span>
-  </div>`;
-  const options = units.map((unit, index) => `<option value="${unit}">${content.units[index]}</option>`).join('');
-  const pricedLabel = label => `${label} (<span data-currency-code>USD</span>)`;
-  const currencies = Object.entries(content.currencies).map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
-  const offers = ['A', 'B'];
-  return `<section class="pack-calculator" data-locale="${locale}" id="pack-calculator" aria-labelledby="pack-heading">
-    <h2 id="pack-heading">${content.heading}</h2>
-    <p data-example>${content.example}</p>
-    <form autocomplete="off" novalidate hidden>
-      <p id="pack-instructions">${content.instruction}</p>
-      <div class="pack-field"><label for="pack-currency">${content.currency}</label><select id="pack-currency" aria-describedby="pack-instructions">${currencies}</select></div>
-      <div class="pack-need">
-        ${field('need', content.need)}
-        <div class="pack-field"><label for="pack-unit">${content.unit}</label><select id="pack-unit">${options}</select></div>
+  const c = copy[locale];
+  if (!c) throw new Error('Unsupported calculator locale: ' + locale);
+  const inputs = examples[locale];
+  const currency = defaultCurrency[locale];
+  const result = comparisonView(compareOffers({ ...inputs, unit: 'egg' }), locale, currency);
+  const currencyLabel = '<span data-currency-code>' + currency + '</span>';
+  function control(key, label, element) {
+    return `<div class="pc-field"><label for="pack-${key}">${label}</label>${element}<span class="pc-error" id="pack-${key}-error"></span></div>`;
+  }
+  function number(key, label) {
+    return control(
+      key,
+      label,
+      `<input name="${key}" id="pack-${key}" type="text" inputmode="decimal" required value="${inputs[key]}" aria-describedby="pack-${key}-error">`,
+    );
+  }
+  function select(key, label, options) {
+    return control(
+      key,
+      label,
+      `<select name="${key}" id="pack-${key}" aria-describedby="pack-${key}-error">${options}</select>`,
+    );
+  }
+  const unitOptions = (list) =>
+    list.map((u) => `<option value="${u}">${c.units[units.indexOf(u)]}</option>`).join('');
+  const currencyOptions = Object.entries(c.currencies)
+    .map(
+      ([code, label]) => `<option value="${code}"${code === currency ? ' selected' : ''}>${label}</option>`,
+    )
+    .join('');
+  const rateLabel = `<span data-rate-label>${result.rateLabel}</span>`;
+  const cols = [
+    ['rate', rateLabel],
+    ['packs', c.packs],
+    ['cost', c.amount],
+    ['left', c.left],
+  ];
+  const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
+  return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
+    <header class="pc-heading"><h2 id="pack-heading">${c.heading}</h2><p data-example>${c.example}</p></header>
+    <noscript><p>${c.fallback}</p></noscript>
+    <form hidden novalidate autocomplete="off">
+      <fieldset class="pc-mode"><legend>${c.mode}</legend><div class="pc-mode-options">
+        ${['whole', 'unit'].map((m) => `<label><input id="pack-mode-${m}" type="radio" name="mode" value="${m}"${m === 'whole' ? ' checked' : ''}><span>${m === 'whole' ? c.whole : c.unitMode}</span></label>`).join('')}
+      </div><p data-mode-help>${c.modes.whole}</p></fieldset>
+      <div class="pc-controls">
+        ${select('currency', c.currency, currencyOptions)}
+        ${select('unit', c.common, unitOptions(units))}
+        <div data-whole>${number('need', c.need)}</div>
       </div>
-      <div class="pack-options">
-        ${offers.map(id => `<fieldset><legend>${content.pack} ${id}</legend>
-          ${field('size' + id, content.size)}
-          ${field('price' + id, pricedLabel(content.price))}
-        </fieldset>`).join('')}
-      </div>
-      <button type="submit">${content.compare}</button>
+      <div class="pc-presets" data-presets>${[6, 12].map((n) => `<button type="button" data-need="${n}" aria-pressed="${n === 6}">${c.preset(n)}</button>`).join('')}</div>
+      <div class="pc-offers">${['A', 'B']
+        .map(
+          (id) => `<fieldset class="pc-offer"><legend><span>${c.pack} ${id}</span></legend>
+        ${number('price' + id, c.price + ' (' + currencyLabel + ')')}
+        <div class="pc-offer-quantity">${number('size' + id, c.size)}${select('unit' + id, c.sizeUnit, unitOptions(compatibleUnits('egg')))}</div>
+      </fieldset>`,
+        )
+        .join('')}</div>
+      <button type="submit" class="pc-submit">${c.compare}<span aria-hidden="true"> →</span></button>
     </form>
-    <p data-status role="status" aria-atomic="true">${output.summary}</p>
-    <table role="table">
-      <caption>${content.caption}</caption>
-      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">${content.pack}</th><th role="columnheader" scope="col">${content.packs}</th><th role="columnheader" scope="col">${pricedLabel(content.cost)}</th><th role="columnheader" scope="col">${content.left}</th></tr></thead>
-      <tbody role="rowgroup">${offers.map(id => `<tr role="row" data-offer="${id}"><th role="rowheader" scope="row">${content.pack} ${id}</th>
-        ${[content.packs, pricedLabel(content.cost), content.left].map((label, index) => `<td role="cell"><span class="pack-cell-label" aria-hidden="true">${label}</span><span data-value>${output[id][index]}</span></td>`).join('')}
-      </tr>`).join('')}</tbody>
-    </table>
-    <p>${content.onPhone}</p>
+    <div class="pc-result-summary"><p data-status role="status" aria-atomic="true">${result.summary}</p></div>
+    <div data-pack-results><table role="table">
+      <caption>${c.caption}</caption>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${c.pack}</th>
+        ${cols.map(([key, label]) => `<th scope="col" role="columnheader"${onlyWhole(key)}>${label}</th>`).join('')}
+      </tr></thead>
+      <tbody role="rowgroup">${['A', 'B']
+        .map(
+          (
+            id,
+          ) => `<tr role="row" data-offer="${id}" data-winner="${result.winner === id}"><th scope="row" role="rowheader">${c.pack} ${id}</th>
+        ${cols.map(([key, label]) => `<td role="cell"${onlyWhole(key)}><span class="pc-cell-label" aria-hidden="true">${label}</span><span data-value="${key}">${result[id][key]}</span></td>`).join('')}
+      </tr>`,
+        )
+        .join('')}</tbody>
+    </table></div>
+    <footer class="pc-footer"><p>${c.scope}</p><button type="button" data-pack-print hidden>${c.print}</button></footer>
+    <details class="pc-explanation"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p></details>
     <script type="module" src="/assets/pack-calculator.mjs"></script>
   </section>`;
 }
-
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const html = packCalculator(process.argv[2]);
-  const destination = new URL('../dist/assets/', import.meta.url);
-  await mkdir(destination, { recursive: true });
-  for (const file of ['pack-calculator.mjs', 'pack-calculator.css']) {
-    await copyFile(new URL('./assets/' + file, import.meta.url), new URL(file, destination));
+  const output = packCalculator(process.argv[2]);
+  const assets = new URL('../dist/assets/', import.meta.url);
+  await mkdir(assets, { recursive: true });
+  for (const filename of ['pack-calculator.mjs', 'pack-calculator.css']) {
+    await copyFile(new URL('./assets/' + filename, import.meta.url), new URL(filename, assets));
   }
-  process.stdout.write(html);
+  process.stdout.write(output);
 }

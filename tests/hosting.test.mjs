@@ -25,7 +25,7 @@ test('public help shortcuts reach the official localized documents', async () =>
   }
 });
 
-test('static fallback headers cover every path while indexing is paused', async () => {
+test('static fallback headers exclude every path from indexing', async () => {
   const rules = await readFile(new URL('../hosting/_headers', import.meta.url), 'utf8');
   assert.match(rules, /^\/\*\r?\n[ \t]+X-Robots-Tag: noindex, follow\s*$/im);
 });
@@ -45,12 +45,53 @@ for (const [path, status] of [['/es/', 200], ['/assets/site.css', 200], ['/missi
   });
 }
 
-for (const host of ['http://roominthecart.com', 'https://www.roominthecart.com']) {
+const aliases = ['http://roominthecart.com', 'https://www.roominthecart.com', 'https://room-in-the-cart-public.pages.dev'];
+const guidePairs = JSON.parse(await readFile(new URL('./guide-routes.json', import.meta.url)));
+
+for (const { old, path } of guidePairs.flatMap(Object.values)) {
+  test(`legacy guide ${old} redirects directly to ${path}`, async () => {
+    for (const host of [origin, ...aliases]) {
+      for (const variant of [old, old.slice(0, -1), old + 'index.html']) {
+        const response = await worker.fetch(new Request(host + variant + '?lang=es'), {});
+        assert.equal(response.status, 301);
+        assert.equal(response.headers.get('Location'), origin + path + '?lang=es');
+        assert.equal(response.headers.get('X-Robots-Tag'), robots);
+      }
+    }
+  });
+}
+
+test('preview redirects stay on the preview origin', async () => {
+  const preview = 'https://branch.room-in-the-cart-public.pages.dev';
+  const response = await worker.fetch(new Request(preview + '/guides/grocery-budget'), {});
+  assert.equal(response.headers.get('Location'), preview + '/tools/pack-calculator/');
+  assert.equal(response.headers.get('X-Robots-Tag'), robots);
+});
+
+test('unsupported methods return 405 and stay excluded from indexing', async () => {
+  const response = await worker.fetch(new Request(origin + '/', { method: 'POST' }), {});
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('Allow'), 'GET, HEAD');
+  assert.equal(response.headers.get('X-Robots-Tag'), robots);
+});
+
+for (const host of aliases) {
   test(`${host} redirects to the canonical host with the path and query`, async () => {
-    const path = '/es/guias/presupuesto-del-super/?lang=es';
+    const path = '/es/herramientas/comparar-paquetes/?lang=es';
     const response = await worker.fetch(new Request(host + path), {});
     assert.equal(response.status, 308);
     assert.equal(response.headers.get('Location'), origin + path);
     assert.equal(response.headers.get('X-Robots-Tag'), robots);
   });
 }
+
+test('canonical page variants converge in one hop', async () => {
+  for (const path of ['/contact/', '/es/', ...guidePairs.flatMap(Object.values).map(route => route.path)]) {
+    for (const host of [origin, ...aliases]) {
+      const response = await worker.fetch(new Request(host + path.slice(0, -1) + '?source=share', { method: 'HEAD' }), {});
+      assert.equal(response.status, 308, host + path);
+      assert.equal(response.headers.get('Location'), origin + path + '?source=share');
+      assert.equal(response.headers.get('X-Robots-Tag'), robots);
+    }
+  }
+});
