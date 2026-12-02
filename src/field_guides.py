@@ -130,7 +130,7 @@ GUIDES = {
              ("Review what you need to buy", "Add the missing ingredients to your chosen shopping list. At the store, compare the cost of the packs large enough to cover the gap.")),
             "The sample dinner comparison shows tacos and tortilla soup with two portions of tortillas set aside for lunch and a missing bean price.",
             "In the app’s separate two-person sample, four tortillas are on hand. Two are reserved for lunch. The bean price remains open when switching from tacos to soup.",
-            (("Can I plan without a subscription?", "Yes. Free includes manual dinner planning and one reusable dinner. Household adds tools for comparing several dinners and reusing dinner rotations. The annual plan is planned for the US first."),
+            (("Can I plan without a subscription?", "Yes. In the free iPhone app, you can plan manually, keep one reusable dinner and choose meals from a previous week to repeat. Household adds saved dinner rotations and can suggest staples from past shops for you to review. The annual plan is planned for the US first."),
              ("What if dinner is already cooked?", "Count what is left and set aside the portions you want to keep. If four portions remain and two are for lunch, the next dinner can use two."))),
         "es-MX": Guide(
             "Menú semanal con lista de compras",
@@ -149,7 +149,7 @@ GUIDES = {
              ("Elige qué vas a comprar", "Agrega lo que falta a la lista de compras que prefieras. En la tienda, compara cuánto pagarías por los paquetes completos que cubren esa cantidad.")),
             "El ejemplo compara tacos y sopa de tortilla, aparta tortillas para dos almuerzos y señala que falta el precio de los frijoles.",
             "En este otro ejemplo para dos personas tienes cuatro tortillas. Aparta dos para mañana. Al cambiar de tacos a sopa, el precio de los frijoles sigue pendiente.",
-            (("¿Puedo planear la cena gratis?", "Sí. El plan gratuito incluye planeación manual y una cena que puedes volver a usar. Household agrega herramientas para comparar varias cenas y repetir un menú. La suscripción anual está prevista primero para Estados Unidos."),
+            (("¿Puedo planear la cena gratis?", "Sí. Con la app gratuita puedes planear a mano, guardar una cena reutilizable y elegir comidas de una semana anterior para repetirlas. El plan Hogar permite guardar menús rotativos y revisar sugerencias de productos básicos de compras anteriores. La suscripción anual está prevista primero para Estados Unidos."),
              ("¿Qué hago con lo que ya cociné?", "Cuenta lo que sobró y aparta las porciones que quieras guardar. Si hay cuatro porciones y apartas dos para mañana, quedan dos para otra cena."))),
     },
     "recipes": {
@@ -244,14 +244,18 @@ MEDIA = {
 }
 
 RELATED = {
-    "list": ("pantry", "estimate"),
-    "pantry": ("meals", "receipt"),
-    "meals": ("scaler", "recipes", "calculator"),
-    "recipes": ("scaler", "list", "meals"),
-    "receipt": ("pickup", "pantry", "estimate"),
+    "list": ("shopping", "pantry", "estimate"),
+    "pantry": ("food", "meals", "receipt"),
+    "meals": ("household", "scaler", "recipes", "calculator"),
+    "recipes": ("library", "scaler", "list", "meals"),
+    "receipt": ("food", "pickup", "pantry", "estimate"),
 }
 
 LINK_LABELS = {
+    "food": ("Track your fridge, pantry and freezer on iPhone", "Llevar el inventario del refri, la despensa y el congelador en el iPhone"),
+    "shopping": ("Shop with your list on iPhone", "Llevar tu lista del súper en el iPhone"),
+    "household": ("Plan meals with a second adult", "Planear las comidas entre dos personas adultas"),
+    "library": ("Organize family recipes on iPhone", "Organizar las recetas de casa en el iPhone"),
     "scaler": ("Scale a recipe and set lunch aside", "Ajustar las porciones y apartar el almuerzo"),
     "pickup": ("Replan dinner after a short pickup", "Ajustar la cena si el pedido llega incompleto"),
     "estimate": ("Estimate the cost of your grocery list", "Calcular el gasto de tu lista del súper"),

@@ -5,9 +5,41 @@ const sections = [
   ['/receipt-to-pantry/', '/es/del-ticket-a-la-despensa/', 'receipt'],
   ['/tools/pack-calculator/', '/es/herramientas/comparar-paquetes/', 'calculator'],
   ['/tools/grocery-cost-estimator/', '/es/herramientas/calcular-gasto-del-super/', 'estimate'],
+  ['/features/', '/es/funciones/', 'features'],
+  ['/household/', '/es/plan-hogar/', 'household'],
+  ['/iphone/food-inventory/', '/es/iphone/inventario-de-alimentos/', 'food'],
+  ['/iphone/recipe-organizer/', '/es/iphone/organizador-de-recetas/', 'library'],
+  ['/iphone/grocery-shopping/', '/es/iphone/compras-del-super/', 'shopping'],
 ];
 
 for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
+  test(`feature search finds a task by keyboard and restores the directory in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(localeIndex ? '/es/funciones/' : '/features/');
+    const search = page.getByRole('search');
+    const input = search.getByRole('searchbox');
+    const clear = search.getByRole('button');
+    const initial = await page.locator('.fl-feature[open] summary').evaluateAll(items => items.map(item => item.id));
+    const total = await page.locator('.fl-feature').count();
+    await expect(search.getByRole('status')).toContainText(String(total));
+    // An alternate word and an unaccented spelling both lead to the native dictation task.
+    await input.fill(localeIndex ? 'microfono' : 'microphone');
+    const result = page.locator('#talk-or-type');
+    await expect(result).toBeVisible();
+    await expect(result).toHaveAttribute('open');
+    await input.press('Enter');
+    await expect(result.locator('summary')).toBeFocused();
+    await input.fill('xqz784');
+    await expect(search.getByRole('status')).toContainText(localeIndex ? 'No se encontraron' : 'No matching');
+    await expect(page.locator('.fl-feature:visible')).toHaveCount(0);
+    await clear.focus();
+    await clear.press('Enter');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('');
+    await expect(page.locator('.fl-feature:visible')).toHaveCount(total);
+    expect(await page.locator('.fl-feature[open] summary').evaluateAll(items => items.map(item => item.id))).toEqual(initial);
+  });
+
   test(`pantry inventory leads directly to dinner ingredient selection in ${locale}`, async ({ page }) => {
     const inventory = localeIndex ? '/es/inventario-de-despensa/' : '/pantry-inventory/';
     const planner = localeIndex ? '/es/plan-de-comidas/' : '/meal-planner/';
@@ -37,7 +69,7 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
       }, og);
       expect(size).toEqual([1200, 630]);
     }
-    expect(previews.size).toBe(4);
+    expect(previews.size).toBe(sections.length);
     await page.goto(sections[0][localeIndex]);
     const card = page.locator('#recipe-card');
     const recipe = JSON.parse(await card.locator('script[type="application/ld+json"]').textContent());

@@ -27,13 +27,18 @@ const ASSETS = { async fetch(request) {
   });
 } };
 const current = (await readFile(new URL('index.html', publicDir), 'utf8')).match(/\/assets\/v\/[0-9a-f]{24}\//)[0];
+const guidePairs = JSON.parse(await readFile(new URL('../tests/guide-routes.json', import.meta.url), 'utf8'));
+const paths = ['/', '/es/', '/contact/', '/es/contacto/', ...guidePairs.flatMap(pair => Object.values(pair).map(route => route.path))];
 for (const host of [apex, preview]) {
   const previewed = host === preview;
-  const result = await worker.fetch(new Request(host + '/', { headers: { 'If-None-Match': '"artifact"' } }), { ASSETS });
-  assert.equal(result.status, 200);
-  assert.equal(result.headers.get('X-Robots-Tag'), previewed ? exclude : index);
-  assert.ok((await result.text()).includes(`<meta name="robots" content="${previewed ? 'noindex' : 'index'},follow">`));
-  assert.equal(result.headers.get('ETag'), previewed ? null : '"artifact"');
+  for (const path of paths) {
+    const url = host + path;
+    const result = await worker.fetch(new Request(url, { headers: { 'If-None-Match': '"artifact"' } }), { ASSETS });
+    assert.equal(result.status, 200, url);
+    assert.equal(result.headers.get('X-Robots-Tag'), previewed ? exclude : index, url);
+    assert.ok((await result.text()).includes(`<meta name="robots" content="${previewed ? 'noindex' : 'index'},follow">`), url);
+    assert.equal(result.headers.get('ETag'), previewed ? null : '"artifact"', url);
+  }
   for (const path of [current + 'favicon.png', '/sitemap.xml', '/robots.txt', '/not-a-real-page']) {
     const response = await worker.fetch(new Request(host + path), { ASSETS });
     const error = path === '/not-a-real-page';

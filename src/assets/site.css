@@ -130,3 +130,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
  .header-row{padding-block:.65rem;row-gap:.5rem}
  .header-actions,.desktop-links{flex-wrap:wrap;max-width:100%}
 }
+
+.site-header a[aria-current=page] { text-decoration: underline; text-underline-offset: .32em; }
+@media (min-width: 63rem) { .footer-grid { grid-template-columns: 1.25fr 1fr 1fr .9fr .9fr; } }
+@media (min-width: 54.01rem) and (max-width: 63rem) { .desktop-links, .header-actions { gap: .8rem; } .header-row { gap: 1rem; } }

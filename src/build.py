@@ -10,6 +10,11 @@ import xml.etree.ElementTree as ET
 from asset_build import build_assets
 import field_guides
 import home
+import feature_library
+import food_storage_guide
+import household_guide
+import recipe_library_guide
+import shopping_guide
 import trip_estimator
 import pickup_story
 import recipe_scaler
@@ -22,6 +27,20 @@ ORIGIN = "https://roominthecart.com"
 BRAND = "Room in the Cart"
 OPERATOR = "Venture House Group LLC"
 EMAIL = "hello@roominthecart.com"
+
+
+NATIVE_PAGES = {
+    "features": feature_library,
+    "household": household_guide,
+    "food": food_storage_guide,
+    "library": recipe_library_guide,
+    "shopping": shopping_guide,
+}
+
+
+def page_link(key, locale, current=None):
+    active = ' aria-current="page"' if key == current else ""
+    return f'<a href="{route(key, locale)}"{active}>{label(key, locale)}</a>'
 
 
 def help_url(topic, locale):
@@ -49,6 +68,8 @@ def header(key, locale, alternate):
     home_url = route("home", locale)
     destination = route(key, alternate) if key else route("home", alternate)
     tour = f'<a href="{home_url}#tour">{t("How it works", "Cómo funciona")}</a>'
+    features = page_link("features", locale, key)
+    household = page_link("household", locale, key)
     tools_label = t("Tools and guides", "Herramientas y guías")
     directory = tool_links(locale) + "".join(
         f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup")
@@ -59,18 +80,20 @@ def header(key, locale, alternate):
     menu = t("Menu", "Menú")
     return f'''<a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <header class="site-header"><div class="wrap header-row">{brand(locale)}
-<nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{tour}
+<nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{features}{household}{tour}
 <details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{directory}{overview}</div></details></nav>
 <div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
 <details class="site-menu"><summary>{menu}</summary>
-<nav aria-label="{menu}">{tour}{directory}{overview}{contact}</nav></details></div></div></header>'''
+<nav aria-label="{menu}">{features}{household}{tour}{directory}{overview}{contact}</nav></details></div></div></header>'''
 
 
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
+    app_links = "".join(page_link(key, locale) for key in NATIVE_PAGES)
     guide_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup"))
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
+<nav aria-label="{t("iPhone app", "App para iPhone")}"><strong>{t("iPhone app", "App para iPhone")}</strong>{app_links}</nav>
 <nav aria-label="{t("Free tools", "Herramientas gratis")}"><strong>{t("Free tools", "Herramientas gratis")}</strong>{tool_links(locale)}</nav>
 <nav aria-label="{t("Guides", "Guías")}"><strong>{t("Guides", "Guías")}</strong>{guide_links}<a href="{route("home", locale)}#guides">{t("All tools and guides", "Todas las herramientas y guías")}</a></nav>
 <nav aria-label="{t("Support and privacy","Soporte y privacidad")}"><strong>{t("Room in the Cart","Room in the Cart")}</strong>
@@ -86,6 +109,11 @@ def footer(locale):
 
 def social_card(key, locale):
     descriptions = {
+        "features": ("Pantry and dinner planning in Room in the Cart on iPhone.", "Despensa y cenas en Room in the Cart para iPhone."),
+        "household": ("A three-dinner plan with a portion of rice reserved for lunch.", "Plan de tres cenas con una porción de arroz apartada para el almuerzo."),
+        "food": ("Food listed by storage location in the iPhone pantry.", "Alimentos guardados por lugar en la despensa del iPhone."),
+        "library": ("The iPhone dinner library for saving family recipes.", "El recetario del iPhone para guardar recetas de casa."),
+        "shopping": ("A grocery list in Store mode on iPhone.", "Una lista del súper en el modo Tienda del iPhone."),
         "scaler": ("Tomato eggs scaled for dinner and tomorrow’s lunch.", "Huevos con jitomate para la cena y el almuerzo de mañana."),
         "pickup": ("A sample short pickup with six usable wraps, two set aside and four available for dinner.", "Ejemplo de pedido incompleto: seis tortillas utilizables, dos apartadas y cuatro para la cena."),
         "recipes": ("Tomato eggs made with four eggs and one tomato.", "Huevos con jitomate preparados con cuatro huevos y un jitomate."),
@@ -102,9 +130,11 @@ def social_card(key, locale):
 
 def metadata(key, locale):
     t = lambda en, es: local(locale, en, es)
+    if key in NATIVE_PAGES:
+        return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
         return (t("Grocery list and meal planner for iPhone", "Lista de compras y plan de comidas para iPhone"),
-                t("Plan dinner from the food in your kitchen, set lunch aside and make a grocery list for what you still need. Try a taco night in Room in the Cart.", "Planea la cena con lo que tienes en la despensa. Aparta comida para mañana y agrega a tu lista de compras lo que te falta. Prueba el ejemplo de los tacos."))
+                t("Track your pantry and fridge, save family recipes and shop for what’s missing. Compare the free iPhone app and the annual Household meal plan for two adults.", "Lleva la cuenta de tu despensa y tu refri, guarda recetas familiares y compra lo que falta. Conoce la app gratuita y el plan Hogar anual para dos personas adultas."))
     if key == "scaler":
         return recipe_scaler.metadata(locale)
     if key == "pickup":
@@ -128,6 +158,8 @@ def document(key, locale, body, indexing="prelaunch"):
         url = ORIGIN + route(key,locale)
         title = title if BRAND.lower() in title.lower() else title + " · " + BRAND
         entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage","estimate":"WebPage","scaler":"WebPage"}.get(key,"Article")
+        if key in NATIVE_PAGES:
+            entity_type = "CollectionPage" if key == "features" else "WebPage"
         graph = [{"@type":"Organization","@id":ORIGIN+"/#publisher","name":OPERATOR,"email":EMAIL},
                  {"@type":"WebSite","@id":ORIGIN+"/#website","name":BRAND,"url":ORIGIN+"/","publisher":{"@id":ORIGIN+"/#publisher"}},
                  {"@type":entity_type,"@id":url+"#page","url":url,"name":title,"description":description,"inLanguage":locale,"isPartOf":{"@id":ORIGIN+"/#website"},"publisher":{"@id":ORIGIN+"/#publisher"}}]
@@ -135,7 +167,14 @@ def document(key, locale, body, indexing="prelaunch"):
             graph[-1]["mainEntity"] = {"@id":ORIGIN+"/#publisher"}
         if key not in ("home","contact"):
             graph[-1]["breadcrumb"] = {"@id":url+"#breadcrumb"}
-            graph.append({"@type":"BreadcrumbList","@id":url+"#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":label("home",locale),"item":ORIGIN+route("home",locale)},{"@type":"ListItem","position":2,"name":label(key,locale),"item":url}]})
+            trail = ["home"]
+            if key in NATIVE_PAGES and key != "features":
+                trail.append("features")
+            trail.append(key)
+            graph.append({"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": position, "name": label(part, locale), "item": ORIGIN + route(part, locale)}
+                for position, part in enumerate(trail, start=1)
+            ]})
         schema = json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False).replace("<","\\u003c")
         alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="{ORIGIN}{route(key,l)}">' for l in LOCALES)
         social, social_alt = social_card(key, locale)
@@ -149,6 +188,15 @@ def document(key, locale, body, indexing="prelaunch"):
         title, description, discover = "Page not found · Room in the Cart", "Find the Room in the Cart website in English or Spanish.", ""
     extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
+    if key in NATIVE_PAGES:
+        native_styles = {
+            "features": ("feature-library",),
+            "household": ("pickup-story", "native-guides", "household-guide"),
+            "food": ("pickup-story", "native-guides"),
+            "library": ("pickup-story", "native-guides", "recipe-library-guide"),
+            "shopping": ("field-guides", "native-guides"),
+        }
+        style = "".join(f'<link rel="stylesheet" href="/assets/{name}.css">' for name in native_styles[key])
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#43263D"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
@@ -194,7 +242,9 @@ def build(indexing="prelaunch"):
             path = route(key,locale)
             directory = output / path.strip("/")
             directory.mkdir(parents=True,exist_ok=True)
-            if key=="home":
+            if key in NATIVE_PAGES:
+                body = NATIVE_PAGES[key].render(locale)
+            elif key=="home":
                 body=home.render(locale)
             elif key=="calculator":
                 body=calculator(locale)

@@ -1,0 +1,10 @@
+/* Shared treatments for the native food and membership guides. */
+.food-hero .food-phone { display: grid; justify-items: center; }
+.food-phone img { width: min(100%, 15rem); height: auto; aspect-ratio: auto; object-fit: contain; margin-inline: auto; }
+.food-receipt img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
+.food-details summary { min-height: 44px; padding-block: .7rem; color: var(--plum); font-weight: 650; }
+.food-details details { border-top: 1px solid var(--divider); }
+.food-details details > p { margin-inline-start: 1rem; }
+@media (max-width: 30rem) {
+  .pickup [class*=food-], .pickup [class*=household-] { min-width: 0; overflow-wrap: break-word; }
+}

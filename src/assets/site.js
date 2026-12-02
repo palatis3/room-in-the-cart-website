@@ -58,7 +58,7 @@ if (languageLink) {
   const translatedPage = new URL(languageLink.href);
   function syncLanguageSection() {
     const section = document.getElementById(location.hash.slice(1));
-    const isSection = section?.matches('main, main :is(section, article, nav, h1, h2, h3, h4, .fg-recipe-card)');
+    const isSection = section?.matches('main, main :is(section, article, nav, details, h1, h2, h3, h4, .fg-recipe-card, .fl-topics, .fl-feature summary)');
     translatedPage.hash = isSection && !section.closest('[data-localized-only]') ? location.hash : '';
     languageLink.href = translatedPage.href;
   }

@@ -6,6 +6,11 @@ const pages = {
   estimate: ['/tools/grocery-cost-estimator/', '/es/herramientas/calcular-gasto-del-super/'],
   scaler: ['/tools/recipe-scaler/', '/es/herramientas/calculadora-de-porciones/'],
   pickup: ['/grocery-pickup-shortages/', '/es/compra-del-super-incompleta/'],
+  features: ['/features/', '/es/funciones/'],
+  household: ['/household/', '/es/plan-hogar/'],
+  food: ['/iphone/food-inventory/', '/es/iphone/inventario-de-alimentos/'],
+  library: ['/iphone/recipe-organizer/', '/es/iphone/organizador-de-recetas/'],
+  shopping: ['/iphone/grocery-shopping/', '/es/iphone/compras-del-super/'],
   shop: ['/grocery-list/', '/es/lista-del-super/'],
   inventory: ['/pantry-inventory/', '/es/inventario-de-despensa/'],
   meals: ['/meal-planner/', '/es/plan-de-comidas/'],
@@ -95,6 +100,17 @@ for (const [key, pair] of Object.entries(pages)) {
       for (const role of ['link', 'button', 'textbox', 'spinbutton', 'combobox', 'radio', 'checkbox']) {
         await expect(page.getByRole(role, { name: '', exact: true }), `${route} unnamed ${role}`).toHaveCount(0);
       }
+      if (key === 'food') {
+        for (const link of await main.locator('a[data-zoom]').all()) {
+          // A shopper using voice control must be able to say the action printed beside the image.
+          const action = await link.evaluate(element => {
+            const copy = element.cloneNode(true);
+            copy.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove());
+            return copy.textContent.replace(/\s+/g, ' ').trim();
+          });
+          if (action) await expect(link).toHaveAccessibleName(new RegExp(RegExp.escape(action), 'i'));
+        }
+      }
       await checkRenderedImages(page);
       await expectReflow(page);
 
@@ -177,6 +193,9 @@ for (const [index, locale] of locales.entries()) {
     await expect(nav).toBeHidden();
     await expect(trigger).toBeFocused();
     await page.keyboard.press('Space');
+    for (const path of [pages.features[index], pages.household[index]]) {
+      await expect(nav.locator(`a[href="${path}"]`)).toBeVisible();
+    }
     const calculatorLink = nav.locator(`a[href^="${pages.packs[index]}"]`);
     await expect(calculatorLink).toHaveAccessibleName(/\S/);
     await calculatorLink.focus();
@@ -188,6 +207,9 @@ for (const [index, locale] of locales.entries()) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage(page, pages.home[index]);
     const bar = page.getByRole('banner');
+    for (const path of [pages.features[index], pages.household[index]]) {
+      await expect(bar.locator(`a[href="${path}"]:visible`)).toBeInViewport();
+    }
     const tools = bar.locator('details').filter({ visible: true });
     const trigger = tools.locator('summary');
     await expect(trigger).toHaveAccessibleName(index ? /herramientas/i : /tools/i);
@@ -202,7 +224,7 @@ for (const [index, locale] of locales.entries()) {
     await expect(page).toHaveURL(url => url.pathname === pages.estimate[index]);
   });
 
-  test(`opening view shows the app and leads to the dinner demonstration in ${locale}`, async ({ page }) => {
+  test(`opening view shows the app and leads to food inventory, Household and the dinner demonstration in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, pages.home[index]);
     const hero = page.locator('.hp-hero');
@@ -211,7 +233,12 @@ for (const [index, locale] of locales.entries()) {
     await expect(phone).toHaveAttribute('alt', /\S/);
     await expect(phone).toHaveAttribute('src', new RegExp('/screens/' + locale + '/'));
     await expect(phone).toBeInViewport({ ratio: 0.5 });
-    await expect(hero.getByRole('link').first()).toBeInViewport();
+    await expect(hero.locator('a[href="#taco-night"]')).toBeInViewport();
+    for (const path of [pages.food[index], pages.household[index]]) {
+      const link = hero.locator(`a[href="${path}"]`);
+      await expect(link).toBeInViewport();
+      await expect(link).toHaveAccessibleName(/\S/);
+    }
     await expect(page.locator('#guides')).toBeAttached();
     const household = page.locator('#household');
     await expect(household.getByRole('heading', { level: 2 })).toBeVisible();
@@ -543,6 +570,23 @@ test.describe('touch and display preferences', () => {
 test.describe('progressive enhancement', () => {
   test.use({ javaScriptEnabled: false });
   for (const [index, locale] of locales.entries()) {
+    test(`iPhone feature directory reaches each guide by keyboard without scripts in ${locale}`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      for (const key of ['household', 'food', 'library', 'shopping']) {
+        await openPage(page, pages.features[index]);
+        await expect(page.getByRole('searchbox')).toHaveCount(0);
+        const link = page.getByRole('main').locator(`a[href="${pages[key][index]}"]:visible`).first();
+        await expect(link).toHaveAccessibleName(/\S/);
+        await link.focus();
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(url => url.pathname === pages[key][index]);
+        const main = page.getByRole('main');
+        const headings = await main.getByRole('heading').evaluateAll(elements => elements.map(h => Number(h.tagName.slice(1))));
+        expect(headings[0]).toBe(1);
+        expect(headings).toContain(2);
+        expect(headings.every((level, i) => i === 0 || level <= headings[i - 1] + 1), key).toBe(true);
+      }
+    });
     test(`worked example is readable without scripts in ${locale}`, async ({ page }) => {
       await openPage(page, pages.home[index]);
       const demo = page.locator('[data-dinner-demo]');

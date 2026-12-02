@@ -8,9 +8,8 @@ from routes import label, local, route
 
 COPY = {
     "en-US": {
-        "descriptor": "Grocery planner · iPhone preview",
-        "headline": ("Buy only", "what’s", "missing", "for dinner."),
-        "lead": "Plan taco night with the 8 tortillas in your pantry. Set 2 aside for tomorrow’s lunch and list just what’s missing for dinner.",
+        "descriptor": "Food and family meal planning for iPhone",
+        "headline": ("From your", "fridge", "to", "the table."),
         "explore": "Try taco night",
         "web_planner": "Free web planner",
         "pantry_alt": "Food at home on iPhone. The cupboard lists black beans, 2 units, limes, 3 units, and tortillas, 8 units.",
@@ -80,9 +79,8 @@ COPY = {
         "store_alt": "Download on the App Store",
     },
     "es-MX": {
-        "descriptor": "Plan del súper · Avance para iPhone",
-        "headline": ("Compra solo", "lo que", "falta", "para la cena."),
-        "lead": "¿Hay 8 tortillas en casa? Aparta 2 para el almuerzo de mañana y anota solo las que te faltan para cenar tacos.",
+        "descriptor": "Despensa y comidas en familia para iPhone",
+        "headline": ("De tu", "refri", "a", "la mesa."),
         "explore": "Prueba los tacos",
         "web_planner": "Planificador web gratis",
         "pantry_alt": "Comida en casa en el iPhone. En la alacena hay frijoles negros, 2 unidades, limones, 3 unidades, y tortillas, 8 unidades.",
@@ -194,6 +192,13 @@ def render(locale, app_store=None):
         f'{" checked" if diners == 4 else ""}><span>{diners} {c["people"]}</span></label>'
         for diners in (4, 5)
     )
+    t = lambda en, es: local(locale, en, es)
+    food_link = route("food", locale)
+    family_link = route("household", locale)
+    if locale == "es-MX":
+        lead_copy = f'Revisa tu <a href="{food_link}">despensa y tu refri</a>, guarda recetas y anota lo que falta para la cena. Conoce el <a href="{family_link}">plan Hogar anual</a> para dos personas adultas.'
+    else:
+        lead_copy = f'Check your <a href="{food_link}">pantry and fridge</a>, save recipes, and list what’s missing for dinner. Explore the <a href="{family_link}">annual Household plan</a> for two adult planners.'
     list_url = route("list", locale)
     membership_url = ("https://help.roominthecart.com/support?lang=es#household-es"
                       if locale == "es-MX" else "https://help.roominthecart.com/support#household-en")
@@ -230,7 +235,7 @@ def render(locale, app_store=None):
       <div class="hp-hero-copy">
         <p class="hp-kicker">{c["descriptor"]}</p>
         <h1 id="hp-headline">{lead} <span class="hp-middle">{middle}</span> <span class="hp-last">{last}</span> <em>{accent}</em></h1>
-        <p class="hp-lead">{c["lead"]}</p>
+        <p class="hp-lead">{lead_copy}</p>
         <div class="hp-hero-actions"><a class="hp-button" href="#taco-night">{c["explore"]}<span aria-hidden="true">↓</span></a>
         <a class="hp-hero-secondary" href="{route('meals', locale)}#weekly-menu">{c["web_planner"]}</a></div>
       </div>
@@ -247,6 +252,24 @@ def render(locale, app_store=None):
         </a>
       </div>
     </div>
+  </section>
+  <section class="hp-native" id="inside-iphone" aria-labelledby="inside-title"><div class="hp-wrap">
+    <div class="hp-native-heading"><h2 id="inside-title">{t("Inside the iPhone app", "Así se usa la app en el iPhone")}</h2>
+      <a class="hp-text-link" href="{route("features", locale)}">{t("Browse all iPhone features", "Explorar las funciones para iPhone")} <span aria-hidden="true">→</span></a></div>
+    <div class="hp-native-grid">
+      <article class="hp-chapter food"><div><p class="hp-kicker">{t("Your private kitchen", "Tu cocina privada")}</p>
+        <h3><a href="{food_link}">{t("What’s left in the fridge?", "¿Qué queda en el refri?")}</a></h3>
+        <p>{t("Used the last lime? Speak or type what you used, check the amount, and update the food you have at home.", "¿Usaste el último limón? Di o escribe lo que usaste, revisa la cantidad y actualiza lo que tienes en casa.")}</p></div>
+        <img src="/assets/guide-pantry-480.webp" width="480" height="300" loading="lazy" alt=""></article>
+      <article class="hp-chapter plan"><div><p class="hp-kicker">{t("Paid annual plan", "Suscripción anual")}</p>
+        <h3><a href="{family_link}">{t("Who’s planning dinner?", "¿Quién planea la cena?")}</a></h3>
+        <p>{t("Give two named adults access to plan several dinners, hold tomorrow’s lunch, and see which groceries the week still needs.", "Elige a dos personas adultas para planear varias cenas, apartar el almuerzo de mañana y ver qué falta comprar para la semana.")}</p></div>
+        <img src="/assets/screens/{locale}/household-membership-detail.webp" width="850" height="{635 if locale == 'es-MX' else 550}" loading="lazy" alt=""></article>
+      <article class="hp-native-row"><h3><a href="{route("library", locale)}">{t("Cook from your saved recipes", "Cocina con tus recetas guardadas")}</a></h3>
+        <p>{t("Turn a family recipe into ingredients and steps you can follow at the stove.", "Convierte una receta familiar en una lista de ingredientes y pasos para cocinar.")}</p></article>
+      <article class="hp-native-row"><h3><a href="{route("shopping", locale)}">{t("Take your list into the aisle", "Lleva tu lista al pasillo del súper")}</a></h3>
+        <p>{t("Check what’s in the cart and compare the packs you actually see on the shelf.", "Marca lo que llevas en el carrito y compara los paquetes que ves en el anaquel.")}</p></article>
+    </div></div>
   </section>
   <section class="hp-wrap hp-tour" id="tour" aria-labelledby="hp-tour-title">
     <div class="hp-tour-intro">
@@ -279,6 +302,7 @@ def render(locale, app_store=None):
       <div class="hp-house-copy">
         <p class="hp-kicker">{local(locale, c["house_label"], "Menús en el iPhone")}</p><h2 id="hp-house-title">{local(locale, c["house_title"], "Elige la cena con los precios a la vista.")}</h2>
         <p>{local(locale, c["house_copy"], "Compara dos cenas para dos personas con los precios que ya tienes. Puedes ver qué falta por cotizar antes de decidir qué cocinar.")}</p>
+        <a class="hp-house-link" href="{family_link}">{t("Compare Free and Household", "Comparar el plan gratuito y el plan Hogar")} <span aria-hidden="true">→</span></a>
         {household_detail}
       </div>
       <div class="hp-house-example">
@@ -305,7 +329,7 @@ def render(locale, app_store=None):
       <div><h3>{c["free_title"]}</h3><p>{c["free"]}</p><p>{availability}</p>{store_link}
         <a class="hp-text-link" href="{membership_url}">{c["free_help"]}</a></div>
       <div><h3>{c["house_label"]}</h3><p>{c["house_plan"]}</p><p>{c["house_availability"]} {c["annual_price"]}</p>
-        <a class="hp-text-link" href="{membership_url}">{c["house_help"]}</a></div>
+        <a class="hp-text-link" href="{family_link}">{t("See what the paid plan includes", "Ver qué incluye la suscripción")}</a></div>
     </div>
     <a class="hp-button hp-planner-link" href="{route("meals", locale)}#weekly-menu">{c["try_week"]} <span aria-hidden="true">→</span></a>
   </div></section>
