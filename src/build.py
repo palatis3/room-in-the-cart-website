@@ -75,14 +75,38 @@ def tool_links(locale):
 
 def navigation_groups(locale, current, compact=False):
     t = lambda en, es: local(locale, en, es)
+    def links(items):
+        entries = []
+        for key, fragment, name in items:
+            active = ' aria-current="page"' if key == current and not fragment else ""
+            entries.append(f'<a href="{route(key, locale)}{fragment}"{active}>{name}</a>')
+        return "".join(entries)
+
     groups = (
-        (t("Free tools", "Herramientas gratis"), "tools", tool_links(locale)),
-        (t("Plan & cook", "Planear y cocinar"), "kitchen", "".join(
-            page_link(k, locale, current) for k in ("food", "library", "batch", "recipes")
-        )),
-        (t("Shop & track spending", "Compras y gastos"), "shop", "".join(
-            page_link(k, locale, current) for k in ("shared", "shopping", "pricebook", "period", "pickup", "receipt")
-        )),
+        (t("Plan a meal", "Planear una comida"), "plan", links((
+            ("meals", "#weekly-menu", t("Edit a free weekly menu", "Editar un menú semanal gratis")),
+            ("pantry", "#worksheet", t("Print a pantry inventory", "Imprimir un inventario de despensa")),
+            ("food", "", t("Track food on iPhone", "Llevar el inventario en iPhone")),
+            ("library", "", t("Organize recipes on iPhone", "Organizar recetas en iPhone")),
+            ("recipes", "", t("Try a recipe-to-list example", "Pasar una receta a la lista")),
+            ("scaler", "", t("Adjust recipe servings", "Ajustar las porciones de una receta")),
+        ))),
+        (t("Shop and compare", "Comprar y comparar"), "shop", links((
+            ("list", "#worksheet", t("Edit or print a grocery list", "Editar o imprimir la lista del súper")),
+            ("shopping", "", t("Shop with a list on iPhone", "Hacer el súper con el iPhone")),
+            ("calculator", "", t("Compare grocery packs", "Comparar paquetes del súper")),
+            ("estimate", "", t("Estimate a grocery trip", "Estimar cuánto vas a gastar")),
+            ("secondstore", "", t("Price a second stop", "Calcular si conviene otra parada")),
+            ("pricebook", "", t("Compare prices you saved", "Comparar precios que guardaste")),
+            ("receipt", "", t("Review a receipt on iPhone", "Revisar un ticket en iPhone")),
+        ))),
+        (t("Plan together", "Planear en familia"), "share", links((
+            ("household", "#saved-week", t("Change a saved dinner plan", "Cambiar un plan de cenas guardado")),
+            ("shared", "", t("Share a grocery list on iPhone", "Compartir la lista del súper en iPhone")),
+            ("batch", "", t("Plan dinners and packed lunches", "Planear cenas y comida para llevar")),
+            ("period", "", t("Plan the week’s grocery budget", "Planear el presupuesto semanal del súper")),
+            ("pickup", "", t("Choose a backup dinner", "Elegir otra cena si falta algo")),
+        ))),
     )
     if compact:
         return "".join(
@@ -166,7 +190,7 @@ def metadata(key, locale):
         return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
         return (t("Grocery list and meal planner for iPhone", "Lista de compras y plan de comidas para iPhone"),
-                t("Track your pantry and fridge, save family recipes and shop for what’s missing. Compare the free iPhone app and the annual Household meal plan for two adults.", "Lleva la cuenta de tu despensa y tu refri, guarda recetas familiares y compra lo que falta. Conoce la app gratuita y el plan Hogar anual para dos personas adultas."))
+                t("Try planning taco night without using tomorrow’s lunch. See what goes on the grocery list and how the iPhone Household plan handles a change of dinner.", "Prueba cómo planear la cena sin usar lo que apartaste para mañana. Ve qué falta en la lista del súper y cómo se ajusta una semana con el plan Hogar para iPhone."))
     if key == "scaler":
         return recipe_scaler.metadata(locale)
     if key == "pickup":
@@ -179,8 +203,8 @@ def metadata(key, locale):
         return (t("Grocery unit price and pack calculator", "Calculadora de precio por kilo, litro o pieza"),
                 t("Compare price per ounce, pound, kilo or item, then see the whole packs you need, the amount you’ll pay and what will be left.", "Compara el precio por kilo, litro o pieza. Calcula los paquetes que necesitas, cuánto pagarás y cuánto te sobrará."))
     if key == "contact":
-        return (t("Contact Room in the Cart","Contacta a Room in the Cart"),
-                t("Contact Venture House Group LLC with a question about the iPhone app, a grocery guide or your account.", "Escribe a Venture House Group LLC si tienes dudas sobre la app para iPhone, una guía de compras o tu cuenta."))
+        return (t("App support and guide corrections · Room in the Cart", "Ayuda con la app y correcciones · Room in the Cart"),
+                t("Find help with your iPhone lists, receipts or account. Send a guide correction to Venture House Group LLC or find instructions for a privacy request.", "Consulta la ayuda para listas, tickets y cuentas. Envía una corrección a Venture House Group LLC o lee cómo hacer una solicitud de privacidad."))
     return field_guides.metadata(key, locale)
 
 
@@ -191,16 +215,30 @@ def document(key, locale, body, indexing="prelaunch"):
         title, description = metadata(key, locale)
         url = ORIGIN + route(key,locale)
         title = title if BRAND.lower() in title.lower() else title + " · " + BRAND
-        entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage","estimate":"WebPage","secondstore":"WebPage","scaler":"WebPage"}.get(key,"Article")
-        if key in NATIVE_PAGES:
-            entity_type = "CollectionPage" if key == "features" else "WebPage"
-        graph = [{"@type":"Organization","@id":ORIGIN+"/#publisher","name":OPERATOR,"email":EMAIL},
-                 {"@type":"WebSite","@id":ORIGIN+"/#website","name":BRAND,"url":ORIGIN+"/","publisher":{"@id":ORIGIN+"/#publisher"}},
-                 {"@type":entity_type,"@id":url+"#page","url":url,"name":title,"description":description,"inLanguage":locale,"isPartOf":{"@id":ORIGIN+"/#website"},"publisher":{"@id":ORIGIN+"/#publisher"}}]
+        is_article = key in field_guides.GUIDES or key == "pickup"
+        entity_type = {"contact": "ContactPage", "features": "CollectionPage"}.get(key, "WebPage")
+        publisher = {"@id": ORIGIN + "/#publisher"}
+        site = {"@id": ORIGIN + "/#website"}
+        page = {
+            "@type": entity_type, "@id": url + "#page", "url": url, "name": title,
+            "description": description, "inLanguage": locale, "isPartOf": site, "publisher": publisher,
+        }
+        graph = [
+            {"@type": "Organization", **publisher, "name": OPERATOR, "email": EMAIL},
+            {"@type": "WebSite", **site, "name": BRAND, "url": ORIGIN + "/", "publisher": publisher},
+            page,
+        ]
         if key == "contact":
-            graph[-1]["mainEntity"] = {"@id":ORIGIN+"/#publisher"}
+            page["mainEntity"] = publisher
+        if is_article:
+            article_id = {"@id": url + "#article"}
+            page["mainEntity"] = article_id
+            graph.append({
+                "@type": "Article", **article_id, "headline": title, "description": description,
+                "inLanguage": locale, "publisher": publisher, "mainEntityOfPage": {"@id": page["@id"]},
+            })
         if key not in ("home","contact"):
-            graph[-1]["breadcrumb"] = {"@id":url+"#breadcrumb"}
+            page["breadcrumb"] = {"@id":url+"#breadcrumb"}
             trail = ["home"]
             if key in NATIVE_PAGES and key != "features":
                 trail.append("features")
@@ -213,13 +251,16 @@ def document(key, locale, body, indexing="prelaunch"):
         alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="{ORIGIN}{route(key,l)}">' for l in LOCALES)
         social, social_alt = social_card(key, locale)
         discover = f'''<link rel="canonical" href="{url}">{alternates}<link rel="alternate" hreflang="x-default" href="{ORIGIN}{route(key,"en-US")}">
-<meta property="og:url" content="{url}"><meta property="og:type" content="{"article" if entity_type=="Article" else "website"}"><meta property="og:site_name" content="{BRAND}">
+<meta property="og:url" content="{url}"><meta property="og:type" content="{"article" if is_article else "website"}"><meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}"><meta property="og:locale" content="{locale.replace("-","_")}">
 <meta property="og:locale:alternate" content="{other.replace("-","_")}"><meta property="og:image" content="{social}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{escape(social_alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(description)}"><meta name="twitter:image" content="{social}"><meta name="twitter:image:alt" content="{escape(social_alt)}">
 <script type="application/ld+json">{schema}</script>'''
     else:
-        title, description, discover = "Page not found · Room in the Cart", "Find the Room in the Cart website in English or Spanish.", ""
+        title = t("Page not found", "Página no encontrada") + " · " + BRAND
+        description = t("Find a grocery planning tool or return to the homepage.",
+                        "Busca una herramienta para planear tus compras o vuelve al inicio.")
+        discover = ""
     extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator","secondstore":"second-store", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
     if key in NATIVE_PAGES:
@@ -251,22 +292,26 @@ def document(key, locale, body, indexing="prelaunch"):
 
 def contact(locale):
     t = lambda en, es: local(locale, en, es)
-    return f'''<div class="wrap info-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<h1>{t("Get in touch.", "Escríbenos.")}</h1><div class="info-grid"><section>
-<h2>{t("Contact the publisher","Contacta a la empresa")}</h2><p>{t("Have a question about the app or a correction to a guide? Email Venture House Group LLC, the publisher of Room in the Cart.","¿Tienes una duda sobre la app o encontraste un error en una guía? Escribe a Venture House Group LLC, la empresa que publica Room in the Cart.")}</p><a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a></section>
-<section><h2>{t("Help with the app","Ayuda con la app")}</h2><p>{t("Find help with offline shopping lists, receipts, account access and saved records.","Consulta cómo usar las listas sin conexión, revisar tickets, acceder a tu cuenta y recuperar registros.")}</p><a class="text-link" href="{help_url("support",locale)}">{t("Visit app support","Ver el soporte de la app")} →</a></section>
-<section><h2>{t("Your privacy","Tu privacidad")}</h2><p>{t("Read how Room in the Cart handles shopping records, account information and optional services.","Consulta cómo Room in the Cart maneja tus registros de compras, la información de tu cuenta y los servicios opcionales.")}</p><a class="text-link" href="{help_url("privacy",locale)}">{t("Read the privacy policy","Leer la política de privacidad")} →</a></section></div></div>'''
+    return f'''<div class="wrap info-page contact-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
+<h1>{t("Contact Room in the Cart", "Contacto de Room in the Cart")}</h1>
+<div class="info-grid"><section><h2>{t("Help with the iPhone app", "Ayuda con la app para iPhone")}</h2>
+<p>{t("Find help with your grocery lists, receipt drafts or account. You can also look up how Household access works.", "Consulta cómo usar tus listas, revisar un ticket guardado o acceder a tu cuenta. También puedes ver cómo funciona el plan Hogar.")}</p>
+<a class="button" href="{help_url("support",locale)}">{t("Get help with the app","Consultar la ayuda de la app")}</a></section>
+<section><h2>{t("Correct a guide","Corregir una guía")}</h2>
+<p>{t("Send Venture House Group LLC the page link and the wording or calculation that needs a correction.", "Si viste un error, manda el enlace de la página y el texto o cálculo que habría que corregir a Venture House Group LLC.")}</p>
+<a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a></section></div>
+<p class="contact-policy"><a class="text-link" href="{help_url("privacy",locale)}">{t("Read the privacy policy","Leer el aviso de privacidad")}</a> · {t("Personal records and privacy requests", "Consulta sobre datos personales y solicitudes de privacidad")}</p></div>'''
 
 
 def calculator(locale):
     t = lambda en, es: local(locale, en, es)
     tool = subprocess.run(["node",str(SRC/"pack-calculator.mjs"),locale], cwd=ROOT,check=True,capture_output=True,text=True).stdout
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<div class="tool-intro"><h1>{t("Unit price calculator for groceries", "Calculadora de precio por kilo, litro o pieza")}</h1>
-<p>{t("Compare two shelf prices and find the cost of buying enough.", "Compara dos paquetes y descubre cuánto pagarías por la cantidad que necesitas.")}</p></div>
+<div class="tool-intro"><h1>{t("Compare grocery unit prices and the cost of buying enough", "Compara el precio por kilo, litro o pieza en el súper")}</h1>
+<p>{t("In this example, six eggs cost USD 2.40. A dozen costs less per egg but comes to USD 3.60 at checkout. Enter what you need to compare both totals.", "Una bolsa de arroz de 250 g cuesta 20 pesos y la de 400 g cuesta 28 en este ejemplo. Compara el precio por kilo y lo que pagarías por llevar suficiente arroz.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
-<a class="text-link" href="{route("estimate",locale)}">{t("Estimate your whole grocery trip","Calcula el gasto de toda tu compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
+<a class="text-link" href="{route("estimate",locale)}">{t("Enter your prices to estimate the whole trip","Anota tus precios y calcula el total de la compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
 
 
 def build(indexing="prelaunch"):
@@ -309,7 +354,19 @@ def build(indexing="prelaunch"):
             for lang in (*LOCALES,"x-default"):
                 target=route(key,lang if lang in LOCALES else "en-US")
                 ET.SubElement(entry,f"{{{hreflang}}}link",rel="alternate",hreflang=lang,href=ORIGIN+target)
-    (output/"404.html").write_text(document(None,"en-US",'''<div class="wrap info-page"><h1>Page not found</h1><p>Find Room in the Cart in your language.</p><a class="button" href="/">English home</a> <a class="text-link" lang="es-MX" href="/es/">Inicio en español</a></div>''').replace("/assets/", asset_prefix),encoding="utf-8")
+    # Cloudflare Pages serves the closest 404.html in the requested directory tree.
+    for locale in LOCALES:
+        t = lambda en, es: local(locale, en, es)
+        home_url = route("home", locale)
+        body = f'''<div class="wrap info-page">
+<h1>{t("We couldn’t find that page", "No encontramos esta página")}</h1>
+<p>{t("You can browse the grocery tools or return to the homepage.", "Puedes buscar la herramienta que querías usar o volver al inicio.")}</p>
+<a class="button" href="{home_url}#guides">{t("Browse tools", "Ver herramientas")}</a>
+<a class="text-link" href="{home_url}">{t("Go home", "Volver al inicio")}</a>
+<p><a href="{help_url("support", locale)}">{t("Get help with the iPhone app", "Consultar la ayuda de la app para iPhone")}</a></p>
+</div>'''
+        target = output / home_url.lstrip("/") / "404.html"
+        target.write_text(document(None, locale, body).replace("/assets/", asset_prefix), encoding="utf-8")
     ET.ElementTree(sitemap).write(output/"sitemap.xml",encoding="utf-8",xml_declaration=True)
     robots = "User-agent: *\nAllow: /\n"
     if indexing == "public":

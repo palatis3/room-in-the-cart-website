@@ -1,6 +1,7 @@
 """A bilingual grocery price book with dated examples and a whole-pack basket."""
 from html import escape
 
+from responsive_media import screen_sources
 from routes import HOUSEHOLD_STOREFRONT_NOTE, local, route
 
 
@@ -55,33 +56,45 @@ def render(locale):
             reason = t("At Elm, five bags cover all 48 tortillas with just two extra. Its lower unit price now pays off.",
                        "En el Olmo, cinco bolsas de 400 g suman los dos kilos justos. Ahora sí conviene su precio por kilo.")
         return f'''<details name="pb-quantity" class="pb-choice"{" open" if opened else ""}><summary>{summary}</summary>
-<div class="pb-answer"><table><caption>{t("Cost of the two matched groceries", "Costo de los dos productos comparables")} ({currency})</caption>
+<div class="pb-answer"><p class="pb-verdict"><strong>{t(f"{cheaper} comes out {difference} lower on the two matched items.", f"Los dos productos comparables cuestan {difference} menos en el {cheaper}.")}</strong> <span>{t(f"{money(first_total)} at {first_store}, {money(second_total)} at {second_store}.", f"{money(first_total)} en el {first_store} y {money(second_total)} en el {second_store}.")}</span> {reason}</p><table><caption>{t("Cost of the two matched groceries", "Costo de los dos productos comparables")} ({currency})</caption>
 <thead><tr><th scope="col">{t("Groceries", "Producto")}</th><th scope="col">{first_store}</th><th scope="col">{second_store}</th></tr></thead>
 <tbody><tr><th scope="row">{t("Tortillas", "Tortillas")}</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span><strong>{money(first_tortillas)}</strong><small>{first_count} × {money(first_price)}</small></td>
 <td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span><strong>{money(second_tortillas)}</strong><small>{second_count} × {money(second_price)}</small></td></tr>
 <tr><th scope="row">{t("Black beans", "Frijoles negros")}</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span><strong>{money(2 * first_bean)}</strong><small>{t("2 cans", "2 latas")} × {money(first_bean)}</small></td>
 <td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span><strong>{money(2 * second_bean)}</strong><small>{t("2 cans", "2 latas")} × {money(second_bean)}</small></td></tr></tbody>
 <tfoot><tr><th scope="row">Subtotal</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span>{money(first_total)}</td><td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span>{money(second_total)}</td></tr></tfoot></table>
-<p class="pb-verdict"><strong>{t(f"{cheaper} comes out {difference} lower on the two matched items.", f"Los dos productos comparables cuestan {difference} menos en el {cheaper}.")}</strong> {reason}</p></div></details>'''
+</div></details>'''
 
     alt = t("History on iPhone, with Private price history under On this iPhone.",
             "El Historial del iPhone muestra la opción Historial privado de precios en la sección En este iPhone.")
     screen = f"/assets/screens/{locale}/06-history.webp"
     enlarge_history = t("Enlarge the iPhone History screen", "Ampliar la pantalla Historial del iPhone")
+    public_prices = (
+        '<p class="pb-method"><a href="https://qqp.profeco.gob.mx/">Consultar precios de referencia en Profeco</a>. '
+        'Los precios que anotas en tu historial conservan su propia fecha y sucursal.</p>'
+        if locale == "es-MX" else ""
+    )
     return f'''<article class="pb-page wrap">
 <nav class="pb-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery price book", "Historial de precios del súper")}</span></nav>
 
-<header class="pb-hero"><div><h1>{t("Your grocery price book.", "Tu historial de precios del súper.")}</h1>
-<p class="pb-lead">{t("The bag of corn tortillas you picked up last week cost more. It also held more. Use the prices you keep on your iPhone to work out which bag makes sense for tonight.",
-                        "La bolsa de tortillas de maíz que compraste la semana pasada costó más, pero también pesaba más. Con los precios que guardas en el iPhone puedes ver qué bolsa te conviene llevar hoy.")}</p>
-<a class="text-link" href="#compare-basket">{t("Try the two-store basket", "Compara la compra en dos tiendas")} <span aria-hidden="true">↓</span></a></div>
-<aside class="pb-notebook" aria-labelledby="pb-notes"><div class="pb-notebook-head">
+<header class="pb-hero"><div><p class="pb-label">{t("Grocery price book · iPhone", "Historial de precios del súper · iPhone")}</p>
+<h1>{t("Which store is cheaper for the tortillas you actually need?", "¿Dónde conviene comprar las tortillas y los frijoles?")}</h1><p class="pb-lead">{t("One bag holds 12 tortillas for $3.60. Another holds 10 for $2.80. See which store wins when you buy enough tortillas and two cans of beans, then see how your iPhone saves the prices.", "En el Parque, medio kilo de tortillas cuesta $18. En el Olmo, 400 g cuestan $14. Lleva dos latas de frijoles y cambia la cantidad de tortillas: para medio kilo conviene una tienda y para dos kilos, la otra.")}</p>
+<a class="text-link" href="#compare-basket">{t("Compare 12 tortillas with 48", "Comparar medio kilo con dos kilos")} <span aria-hidden="true">↓</span></a></div></header>
+<section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-work-title">
+<div class="pb-work"><h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
+<p class="pb-experiment">{t("Both baskets include two cans of beans. Choose a quantity to compare the whole packs and the two priced items.", "Las dos compras llevan dos latas de frijoles. Elige cuánta tortilla necesitas y compara los paquetes completos y el subtotal de los dos productos.")}</p>
+{basket_choice(1, opened=True)}{basket_choice(4)}
+<div class="pb-unmatched"><h3>{t("2 of 3 items matched", "2 de 3 productos comparables")}</h3>
+<p>{t("Yogurt is $3.50 at Park, but Elm’s $2.50 is members-only. Both subtotals leave it out until you have comparable prices.", "El yogur cuesta $32 en el Parque, pero el precio de $26 del Olmo es solo para socios. Los dos subtotales lo dejan fuera hasta que tengas precios comparables.")}</p></div>
+{link("calculator", "Compare my own package sizes", "Compara tus propios paquetes")}
+<p class="pb-source">{t("You can try the example here for free. On iPhone, shared price comparisons require a Household seat and price access to both shops.", "Puedes probar el ejemplo aquí gratis. En el iPhone, para comparar precios compartidos necesitas un lugar en el plan Hogar y permiso para consultar los precios de ambas compras.")}</p></div>
+<section class="pb-notebook" aria-labelledby="pb-notes"><div class="pb-notebook-head">
 <h2 id="pb-notes">{t("Corn tortillas", "Tortillas de maíz")}</h2><span>{currency}</span></div>
 <dl><div><dt><span>{t("Nov 1 · Receipt", "1 nov · Ticket")}</span>{first_store}</dt><dd><strong>{money(first_price)}</strong><span>{first_pack}</span></dd></div>
 <div><dt><span>{t("Nov 8 · Shelf tag", "8 nov · Estante")}</span>{second_store}</dt><dd><strong>{money(second_price)}</strong><span>{second_pack}</span></dd></div></dl>
-<p>{t("From a sample price book · November 2026", "Ejemplo de un historial de precios · Noviembre de 2026")}</p></aside></header>
-
+<p>{t("From a sample price book · November 2026", "Ejemplo de un historial de precios · Noviembre de 2026")}</p><p>{t("These are sample US prices. Check current prices at your store.", "Son precios de ejemplo en pesos mexicanos. Consulta los precios vigentes en tu tienda.")}</p>{public_prices}
+<p class="pb-method">{link("contact", "Report a correction to this calculation", "Avisar de un error en este cálculo")}</p></section></section>
 <section class="pb-private pb-section" aria-labelledby="pb-paid"><div class="pb-instructions">
 <p class="pb-label">{t("Free · On this iPhone", "Plan gratuito · En este iPhone")}</p><h2 id="pb-paid">{t("What did you actually pay?", "¿Cuánto pagaste de verdad?")}</h2>
 <p>{t("In History, open <strong>Private price history</strong>. Record the store, date and pack size. Choose the source so you can tell a shelf tag or checkout quote apart from the amount you paid.",
@@ -91,13 +104,13 @@ def render(locale):
 <div class="pb-unit"><h3>{t("Check the smaller bag", "Revisa la bolsa chica")}</h3>
 <p>{t("In the pack comparison, choose <strong>Compare with my last purchase</strong>. Check that both bags are the same brand and kind of tortilla, with the same tax and offer terms. Elm’s $2.80 bag has 10 tortillas. That’s 28¢ each, down from the 30¢ each you paid at Park.",
        "En el comparador de paquetes, elige <strong>Comparar con mi última compra</strong>. Revisa que las tortillas sean del mismo tipo y marca, con los mismos impuestos y condiciones de oferta. La bolsa de 400 g del Olmo cuesta $14. El kilo sale en $35, un peso menos de lo que pagaste en el Parque.")}</p></div></div>
-<figure class="pb-screen"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img src="{screen}" width="1206" height="2622" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
+<figure class="pb-screen"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img {screen_sources(locale, "06-history", "(max-width: 760px) min(84vw, 288px), 288px")} width="1206" height="2622" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{enlarge_history} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("History has a separate entry for the prices you keep on this iPhone.", "Desde Historial puedes abrir los precios que guardas en este iPhone.")}</figcaption></figure></section>
 
-<section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-basket-title"><div class="pb-instructions">
+<section class="pb-section pb-shared" aria-labelledby="pb-basket-title"><div class="pb-instructions">
 <p class="pb-label">{t("Household · Shared price history", "Plan Hogar · Historial compartido")}</p>
-<h2 id="pb-basket-title">{t("Which store for tortillas and beans?", "¿Dónde conviene comprar las tortillas y los frijoles?")}</h2>
+<h2 id="pb-basket-title">{t("Compare dated shelf prices on iPhone", "Compara en el iPhone los precios que viste en el estante")}</h2>
 <p>{t("You also need two cans of black beans and a tub of plain yogurt. This time, use the household’s saved shelf prices. An adult with an active Household planning seat and current permission to read prices for both shops can open <strong>Compare the same basket</strong>.",
        "También te hacen falta dos latas de frijoles negros y un bote de yogur natural. Esta vez, usa los precios del estante guardados en el historial del hogar. Un adulto con un lugar activo de planificación en el plan Hogar y permiso vigente para consultar los precios de ambas compras puede abrir <strong>Comparar la misma canasta</strong>.")}</p>
 <p>{t(*HOUSEHOLD_STOREFRONT_NOTE)}</p>
@@ -108,16 +121,9 @@ def render(locale):
 <details class="pb-filter"><summary>{t("Looking for a particular branch or pickup price?", "¿Buscas una sucursal o un precio de compra para recoger?")}</summary>
 <p>{t("To find the family’s November 4 pickup quote, filter Household price history to Elm Market, the Station Road branch, November 4, the retailer app and pickup. Load more records if the quote is missing. For this basket, clear those filters and use the in-store shelf prices from both stores on November 7–8.",
        "Para encontrar la cotización del pedido que hicieron el 4 de noviembre, filtra el historial del hogar por Súper del Olmo, sucursal Estación, fecha del 4 de noviembre, app de la tienda y entrega para recoger. Si no aparece, carga más registros. Para comparar esta compra, quita esos filtros y busca los precios del estante de ambas tiendas del 7 al 8 de noviembre.")}</p></details></div>
-<div class="pb-work"><h3>{t("Choose how many tortillas to buy", "Elige cuánta tortilla vas a llevar")}</h3>
-<p class="pb-experiment">{t("Keep the two cans of beans. Change the tortillas to see which store has the lower subtotal.", "Deja las dos latas de frijoles en la compra. Cambia la cantidad de tortillas para ver en qué tienda cuestan menos los dos productos.")}</p>
-{basket_choice(1, opened=True)}{basket_choice(4)}
-<div class="pb-unmatched"><h4>{t("2 of 3 items matched", "2 de 3 productos comparables")}</h4>
-<p>{t("The yogurt stays unresolved. Park recorded $3.50 at the regular price. Elm recorded a $2.50 members-only price. Both subtotals leave it out. Check an eligible yogurt price at each store before choosing where to buy all three groceries.",
-       "El yogur queda pendiente. En el Parque se registró a $32 a precio regular. En el Olmo, los $26 eran solo para socios. Los dos subtotales excluyen el yogur. Para decidir dónde comprar las tres cosas, averigua qué precio te corresponde en cada tienda.")}</p></div>
-<p class="pb-source">{t("Illustrative prices in US dollars. The app uses dated records you enter. Check with the store for live prices.", "Precios de ejemplo en pesos mexicanos. La app usa los registros que anotas con fecha. Consulta en la tienda los precios de hoy.")}</p></div></section>
-
+</section>
 <nav class="pb-related" aria-labelledby="pb-next"><h2 id="pb-next">{t("For your next shop", "Para tu próxima compra")}</h2><div>
 {link("secondstore", "Would a second stop save you money?", "¿Cuánto ahorrarías con otra parada?")}
-{link("calculator", "Compare your own pack sizes", "Compara tus propios paquetes")}
+
 {link("shopping", "Take your list through the store", "Lleva tu lista al súper")}
 {link("household", "Compare Free and Household", "Compara el plan gratuito y el plan Hogar")}</div></nav></article>'''

@@ -8,7 +8,9 @@ from routes import route
 COPY = {
     "en-US": {
         "title": "Recipe serving calculator", "description": "Scale recipe ingredients for dinner and tomorrow’s lunch. Enter what you have to see exact quantities and what’s still missing, in the recipe’s own units.",
-        "intro": "Adjust the ingredients for dinner, set aside lunch for tomorrow and see what’s missing from your pantry.",
+        "heading": "Scale a recipe for dinner and tomorrow’s lunch",
+        "intro": "Choose how many servings to cook. Scaling tomato eggs from two servings to three takes six eggs. If you have four at home, buy two more.",
+        "yieldHeading": "How many servings?", "totalHint": "{total} {servings} in total", "shortHeading": "Still to buy", "sampleGaps": "2 eggs and 1½ tomatoes",
         "home": "Home", "sampleCaption": "Serving illustration · Tomato eggs", "photoAlt": "Scrambled eggs with tomato and oregano.",
         "recipeName": "Tomato eggs", "egg": "Eggs", "tomato": "Tomatoes", "oregano": "Oregano",
         "eggUnit": "eggs", "tomatoUnit": "tomatoes", "originalYield": "Original recipe yield", "dinner": "For dinner", "lunch": "For tomorrow’s lunch (optional)",
@@ -17,7 +19,7 @@ COPY = {
         "item": "Ingredient", "amount": "Original amount", "unit": "Unit (optional)", "have": "On hand (optional)", "taste": "To taste",
         "add": "Add an ingredient", "remove": "Remove", "apply": "Show scaled recipe", "reset": "Reset to example",
         "confirm": "Replace your recipe with the original tomato eggs example?", "print": "Print recipe",
-        "result": "Scaled recipe", "seeResult": "Jump to scaled recipe", "original": "Original", "pantry": "On hand",
+        "result": "Scaled recipe", "seeResult": "See my scaled ingredients", "original": "Original", "pantry": "On hand",
         "needed": "For the recipe", "gap": "Still needed", "unknown": "Pantry amount unknown", "enough": "Have enough", "tasteGap": "Check your seasoning",
         "empty": "Add an ingredient to see its scaled quantity.", "incomplete": "Complete the highlighted entries for the full result.",
         "unfinished": "Complete the entries for the full result.", "yieldMissing": "Enter the servings to scale the recipe.",
@@ -39,7 +41,9 @@ COPY = {
     },
     "es-MX": {
         "title": "Calculadora de porciones para recetas", "description": "Ajusta los ingredientes para la cena y la comida de mañana. Anota cuánto tienes para calcular lo que falta en las mismas unidades de tu receta.",
-        "intro": "Ajusta los ingredientes para la cena, aparta comida para mañana y calcula lo que te falta en la despensa.",
+        "heading": "Calcula las porciones para la cena y la comida de mañana",
+        "intro": "¿Van a cenar dos y quieres guardar una porción para mañana? La receta de cuatro huevos ahora lleva seis. Anota cuántos tienes para ver qué te falta.",
+        "yieldHeading": "¿Cuántas porciones vas a preparar?", "totalHint": "{total} {servings} en total", "shortHeading": "Te falta comprar", "sampleGaps": "2 huevos y 1½ jitomates",
         "home": "Inicio", "sampleCaption": "Sugerencia de presentación · Huevos con jitomate", "photoAlt": "Huevos revueltos con jitomate y orégano.",
         "recipeName": "Huevos con jitomate", "egg": "Huevos", "tomato": "Jitomates", "oregano": "Orégano",
         "eggUnit": "huevos", "tomatoUnit": "jitomates", "originalYield": "Porciones de la receta original", "dinner": "Para la cena", "lunch": "Para la comida de mañana (opcional)",
@@ -48,7 +52,7 @@ COPY = {
         "item": "Ingrediente", "amount": "Cantidad original", "unit": "Unidad (opcional)", "have": "En casa (opcional)", "taste": "Al gusto",
         "add": "Agregar un ingrediente", "remove": "Quitar", "apply": "Ver receta ajustada", "reset": "Restablecer el ejemplo",
         "confirm": "¿Quieres reemplazar tu receta con el ejemplo original de huevos con jitomate?", "print": "Imprimir receta",
-        "result": "Receta ajustada", "seeResult": "Ir a la receta ajustada", "original": "Original", "pantry": "En casa",
+        "result": "Receta ajustada", "seeResult": "Ver las cantidades para mi receta", "original": "Original", "pantry": "En casa",
         "needed": "Para la receta", "gap": "Falta", "unknown": "Sin dato de despensa", "enough": "Ya alcanza", "tasteGap": "Revisa si tienes",
         "empty": "Agrega un ingrediente para ver la cantidad ajustada.", "incomplete": "Revisa los campos marcados para completar el cálculo.",
         "unfinished": "Completa los datos para ver el cálculo.", "yieldMissing": "Anota las porciones para ajustar la receta.",
@@ -119,16 +123,19 @@ def render(locale):
     yield_line = c["servingLine"].format(dinner=2, lunch=1, total=3, servings=c["manyServings"])
     return f'''<div class="wrap rs" data-recipe-scaler data-locale="{locale}">
 <a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
-<header class="rs-hero"><div><h1>{c["title"]}</h1><p>{c["intro"]}</p><a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} ↓</a></div>
+<header class="rs-hero"><div><h1>{c["heading"]}</h1><p>{c["intro"]}</p><a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} ↓</a></div>
 <figure><img src="/assets/tomato-eggs-560.webp" width="560" height="373" alt="{c["photoAlt"]}"><figcaption>{c["sampleCaption"]}</figcaption></figure></header>
 <noscript><style>.rs .rs-editor, .rs .rs-result-actions {{display:none!important}} .rs .rs-layout {{grid-template-columns:minmax(0,48rem)}}</style></noscript>
 <div class="rs-layout">
-<form class="rs-editor" data-editor inert novalidate><h2>{c["editor"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}
+<form class="rs-editor" data-editor inert novalidate><h2>{c["yieldHeading"]}</h2>
 <div class="rs-servings">{field("original", c["originalYield"], "2", quantity=True)}{field("dinner", c["dinner"], "2", quantity=True)}{field("lunch", c["lunch"], "1", quantity=True)}</div>
 <p class="rs-hint">{c["servingHelp"]}</p>
-<h2>{c["ingredients"]}</h2><p class="rs-hint">{c["formatHelp"]}</p>
+<div class="rs-shopping-summary" aria-live="polite" aria-atomic="true"><strong data-total>{c["totalHint"].format(total=3, servings=c["manyServings"])}</strong>
+<p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b></p></div>
+<button class="button rs-show-result" type="submit">{c["apply"]}</button>
+<h2 class="rs-edit-title">{c["ingredients"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}<p class="rs-hint">{c["formatHelp"]}</p>
 <div data-ingredients>{initial_rows}</div><button type="button" data-add>+ {c["add"]}</button>
-<div class="rs-actions"><button class="button" type="submit">{c["apply"]}</button><button type="button" data-reset>{c["reset"]}</button></div>
+<div class="rs-actions"><a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} →</a><button type="button" data-reset>{c["reset"]}</button></div>
 <p class="rs-hint" data-saved>{c["save"]}</p></form>
 <section class="rs-result" id="recipe-amounts" aria-labelledby="rs-result-heading">
 <p class="rs-label">{c["result"]}</p><h2 id="rs-result-heading" tabindex="-1" data-result-name>{c["recipeName"]}</h2>

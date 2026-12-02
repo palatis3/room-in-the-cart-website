@@ -86,15 +86,19 @@ def run(indexing="prelaunch"):
         assert len(alternates) == 3, url
         assert all(link.get('rel') == 'alternate' for link in alternates), url
         assert {link.get('hreflang'): link.get('href') for link in alternates} == ALTERNATES[urlsplit(url).path], url
-    assert set(pages) == set(ALTERNATES) | {'/404.html'}, 'canonical output paths and real 404 document'
-    assert set(urls) == {ORIGIN + p for p in pages if p != '/404.html'}
+    error_pages = {'/404.html', '/es/404.html'}
+    assert set(pages) == set(ALTERNATES) | error_pages, 'canonical output paths and localized 404 documents'
+    assert set(urls) == {ORIGIN + p for p in pages if p not in error_pages}
     robots = (output / 'robots.txt').read_text().lower()
     assert robots.splitlines() == ['user-agent: *', 'allow: /'] + ([f'sitemap: {ORIGIN}/sitemap.xml'] if public else [])
     result = []
     for path, p in sorted(pages.items()):
         assert p.h1 == 1 and len(set(p.identifiers)) == len(p.identifiers), path
-        assert set(p.meta['robots'].replace(' ', '').lower().split(',')) == {'index' if public and path != '/404.html' else 'noindex', 'follow'}, path
-        if path == '/404.html':
+        assert set(p.meta['robots'].replace(' ', '').lower().split(',')) == {'index' if public and path not in error_pages else 'noindex', 'follow'}, path
+        if path in error_pages:
+            home = '/es/' if path.startswith('/es/') else '/'
+            assert p.lang == ('es-MX' if home == '/es/' else 'en-US'), path
+            assert {home + '#guides', home} <= set(p.main_links), path
             assert not p.canonical() and not p.alternates(), path
             continue
         canon = ORIGIN + path
@@ -132,6 +136,14 @@ def run(indexing="prelaunch"):
             for source in sources:
                 assert disk_target(source, output).is_file(), (path, source)
         graph = p.jsonld[0]['@graph']
+        nodes = {node['@id']: node for node in graph}
+        web_page = nodes[canon + '#page']
+        assert web_page['@type'] in {'WebPage', 'CollectionPage', 'ContactPage'}, path
+        if p.meta['og:type'] == 'article':
+            article = nodes[web_page['mainEntity']['@id']]
+            assert article['@type'] == 'Article' and article['mainEntityOfPage']['@id'] == web_page['@id'], path
+            assert article['inLanguage'] == p.lang and article['headline'] == p.title, path
+            assert 'breadcrumb' in web_page and 'breadcrumb' not in article, path
         if path in CONTACT.values():
             contact = next(node for node in graph if node['@type'] == 'ContactPage')
             publisher = next(node for node in graph if node['@type'] == 'Organization')
@@ -155,7 +167,7 @@ def run(indexing="prelaunch"):
             assert trail['itemListElement'][-1]['item'] == canon and match['breadcrumb']['@id'] == trail['@id'], path
         result.append({'route': path, 'language': p.lang, 'title': p.title, 'canonical': canon, 'noindex': not public, 'alternates': alts})
     assert len({p['title'] for p in result}) == len(urls)
-    assert len({p.meta['description'] for path,p in pages.items() if path != '/404.html'}) == len(urls)
+    assert len({p.meta['description'] for path,p in pages.items() if path not in error_pages}) == len(urls)
     for lang, home in [('en-US', '/'), ('es-MX', '/es/')]:
         guides = {guide[lang]['path'] for guide in GUIDES}
         assert guides <= {urlsplit(link).path for link in pages[home].main_links}, (lang, 'homepage guide discovery')

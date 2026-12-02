@@ -111,3 +111,11 @@
   .pickup-jumps { gap: .15rem .9rem; }
 }
 .pickup-backup { --plum: #5e2a50; --muted: #465a4c; }
+
+.pickup-allocation { align-items: start; }
+.pickup-order-evidence { min-width: 0; }
+.pickup-order-evidence details { margin-top: 1.2rem; border-top: 1px solid var(--divider); }
+.pickup-order-evidence summary, .pickup-branches a { min-height: 44px; padding-block: .55rem; font-weight: 650; }
+.pickup-order-evidence summary { cursor: pointer; }
+.pickup-branches { display: flex; flex-wrap: wrap; gap: .2rem 2rem; border-bottom: 1px solid var(--divider); }
+.pickup-branches a { display: inline-flex; align-items: center; }

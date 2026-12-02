@@ -10,17 +10,10 @@ COPY = {
     "en-US": {
         "pantry_alt": "Food at home on iPhone. The cupboard lists black beans, 2 units, limes, 3 units, and tortillas, 8 units.",
         "enlarge_pantry": "Enlarge the pantry screen",
-        "demo_label": "Try the dinner example",
-        "demo_title": "Are there enough tortillas?",
-        "demo_intro": "Allow two tortillas per person. You have eight at home, but two are set aside for tomorrow’s lunch.",
         "diners": "People at dinner",
         "people": "people",
-        "ledger": "Tortillas for taco night",
-        "tonight_count": "Needed for dinner",
-        "at_home": "Already at home",
-        "for_lunch": "Set aside for lunch",
         "need": "Tortillas to buy",
-        "calculation": "{diners} people need {demand} tortillas. You can use 6 of the 8 at home for dinner.",
+        "calculation": "{demand} needed for dinner − 6 available.",
         "add_to_list": "Add {count} tortillas to my grocery list",
         "week_title": "Three nights on the calendar",
         "week_headings": ("Night", "Dinner"),
@@ -55,17 +48,10 @@ COPY = {
     "es-MX": {
         "pantry_alt": "Comida en casa en el iPhone. En la alacena hay frijoles negros, 2 unidades, limones, 3 unidades, y tortillas, 8 unidades.",
         "enlarge_pantry": "Ampliar la captura de la despensa",
-        "demo_label": "Prueba el ejemplo",
-        "demo_title": "¿Alcanzan las tortillas?",
-        "demo_intro": "Calcula dos tortillas por persona. Hay ocho en casa y apartaste dos para el almuerzo de mañana.",
-        "diners": "¿Cuántas personas van a cenar?",
+        "diners": "Personas en la cena",
         "people": "personas",
-        "ledger": "Tortillas para la cena",
-        "tonight_count": "Se necesitan para cenar",
-        "at_home": "Ya hay en casa",
-        "for_lunch": "Apartadas para el almuerzo",
         "need": "Tortillas por comprar",
-        "calculation": "Para {diners} personas necesitas {demand} tortillas. De las 8 que hay en casa, puedes usar 6 para la cena.",
+        "calculation": "Se necesitan {demand} para cenar y quedan 6 disponibles.",
         "add_to_list": "Agregar {count} tortillas a mi lista del súper",
         "week_title": "Tres noches en el calendario",
         "week_headings": ("Día", "Cena"),
@@ -178,6 +164,7 @@ def render(locale, app_store=None):
         menu_link("shopping", "Finish a partly filled grocery list", "Completa una compra que quedó pendiente")
         + menu_link("pricebook", "Compare the same basket at two stores", "Compara la misma compra en dos tiendas")
         + menu_link("period", "Set aside Saturday’s grocery money", "Aparta dinero para el súper del sábado")
+        + menu_link("pickup", "Find a backup dinner after pickup", "Elige otra cena si el pedido llega incompleto", "#backup-dinner")
         + menu_link("shared", "See which groceries the other shopper picked", "Revisa qué productos tomó la otra persona")
     )
     membership_help = ("https://help.roominthecart.com/support?lang=es#household-es"
@@ -190,17 +177,18 @@ def render(locale, app_store=None):
         store_link = f'<a class="hp-store-link" href="{url}"><img src="{badge}" alt="{c["store_alt"]}"></a>'
 
     plans = t("Household", "Plan Hogar")
-    primary, secondary = (("Eight tortillas.", "Dinner for four?") if locale == "en-US" else ("Ocho tortillas.", "¿Alcanzan?"))
-    lead = t(f'Open your <a href="{food}">pantry</a>. Save two tortillas for tomorrow’s lunch. At two tacos per person, you only need to buy two more for tonight.',
-             f'Hoy cenan cuatro. Aparta dos tortillas de tu <a href="{food}">despensa</a> para el almuerzo de mañana. Para servir dos tacos por persona, solo necesitas comprar dos tortillas más.')
+    primary, secondary = t(("Can eight tortillas", "feed four tonight?"), ("¿Alcanzan ocho", "tortillas para cuatro?"))
+    lead = t(f'Set aside two tortillas from your <a href="{food}">pantry</a> for tomorrow’s lunch. That leaves six for tonight. Allow two tacos each.',
+             f'Aparta dos tortillas de tu <a href="{food}">despensa</a> para el almuerzo de mañana. Quedan seis para hoy. Calcula dos tacos por persona.')
     pantry_caption = t("Black bean tacos", "Tacos de frijoles negros")
-    plan_money = t("USD 49.99 per year", "USD 49.99 al año")
+    offer = t("<strong>Planned U.S. price · USD 49.99 per year</strong> Up to two named adult planners. Apple shows the final price before purchase.",
+              "<strong>En México todavía no se puede contratar el plan Hogar.</strong> El precio previsto en Estados Unidos es de USD 49.99 al año para un máximo de dos personas adultas con acceso a su nombre. Apple mostrará el precio antes de la compra.")
     return f'''
 <div class="hp">
-  <section class="hp-hero" aria-labelledby="hp-headline"><div class="hp-hero-grid">
-    <div class="hp-hero-copy"><p class="hp-kicker">{t("Pantry and meal planning for iPhone", "Despensa y plan de comidas para iPhone")}</p>
+  <section class="hp-hero" id="tour" aria-labelledby="hp-headline"><div class="hp-hero-grid">
+    <div class="hp-hero-copy"><p class="hp-kicker">{t("Meal planner for iPhone · Preview", "Plan de comidas para iPhone · Avance")}</p>
       <h1 id="hp-headline">{primary} <em>{secondary}</em></h1><p class="hp-lead">{lead}</p>
-      <div class="hp-hero-actions"><a class="hp-button" href="#taco-night">{t("Try taco night", "Prueba los tacos")} <span aria-hidden="true">↓</span></a>
+      <div class="hp-hero-actions"><a class="hp-hero-secondary" href="#taco-night">{t("Try 4 or 5 diners", "Prueba con 4 o 5")} <span aria-hidden="true">↓</span></a>
         <a class="hp-hero-secondary" href="{household}">{t("Explore Household", "Ver el plan Hogar")} <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="hp-stage"><figure class="hp-recipe"><picture>
@@ -213,6 +201,14 @@ def render(locale, app_store=None):
       </picture><figcaption>{pantry_caption}</figcaption></figure>
       <a class="hp-phone" href="{pantry}" data-zoom data-zoom-alt="{c["pantry_alt"]}" aria-label="{c["enlarge_pantry"]}">
       <img src="{screen}/01-pantry-320.webp" srcset="{image_set(f'{screen}/01-pantry', (160, *SCREEN_WIDTHS), 'webp')}" sizes="{pantry_sizes}" alt="{c["pantry_alt"]}" width="1206" height="2622"></a>
+    </div>
+    <div class="hp-demo" id="taco-night" data-dinner-demo data-calculation="{c["calculation"]}">
+      <p class="hp-demo-label">{t("Free web grocery list", "Lista del súper gratis en la web")}</p>
+      <div class="hp-demo-row"><fieldset class="hp-choices" disabled><legend id="hp-tour-title">{c["diners"]}</legend>{choices}</fieldset>
+        <div class="hp-total" role="status" aria-atomic="true"><strong data-missing>2</strong> {c["need"]}</div></div>
+      <p class="hp-arithmetic" data-arithmetic>{c["calculation"].format(demand=8)}</p>
+      <a class="hp-button" data-list-link data-label="{c["add_to_list"]}" href="{list_url}?tortillas=2#worksheet">{c["add_to_list"].format(count=2)}</a>
+      <noscript><p>{t("For five people, dinner needs ten tortillas. Buy four and keep two for lunch.", "Para cinco personas hacen falta diez tortillas. Compra cuatro y conserva las dos del almuerzo.")}</p></noscript>
     </div></div>
   </section>
   <nav class="hp-shortcuts" aria-label="{t("Free web tools", "Herramientas web gratuitas")}"><div class="hp-wrap">
@@ -225,32 +221,20 @@ def render(locale, app_store=None):
   <section class="hp-house" id="household" aria-labelledby="hp-house-title"><div class="hp-wrap hp-house-grid">
     <div class="hp-house-story"><p class="hp-kicker">{t("Household · Shared meal planning", "Plan Hogar · Comidas en familia")}</p>
       <h2 id="hp-house-title">{t("Two dinners off the calendar. One fewer bag of rice.", "Dos cenas menos. Una bolsa de arroz en vez de dos.")}</h2>
-      <p>{t("Tuesday and Thursday change. Each dinner needed 300 g of rice. If you’re the assigned shopper on a connected draft shop, you can review the two cancellations and the new pack count before confirming.", "Cambian los planes del martes y del jueves. Cada cena llevaba 300 g de arroz. Si tienes a tu cargo la compra compartida y sigue en borrador, conéctate para revisar las dos cancelaciones y cuántas bolsas quedan por comprar antes de confirmar.")}</p>
+      <p>{t("Tuesday and Thursday change. Each dinner needed 300 g of rice. On a connected shared draft shop, only the assigned shopper with an active Household seat can review the new pack count and confirm the removals.", "Cambian los planes del martes y del jueves. Cada cena llevaba 300 g de arroz. En una compra compartida en borrador y con conexión, solo quien está a cargo de la compra y tiene un lugar activo en el plan Hogar puede revisar cuántas bolsas quedan por comprar y confirmar que se quiten las cenas.")}</p>
       <dl class="hp-rice"><div><dt>{t("Original list", "Lista original")}</dt><dd>1,000 g</dd></div><div><dt>{t("After Tuesday", "Sin el martes")}</dt><dd>700 g</dd></div><div><dt>{t("After Thursday", "Sin el jueves")}</dt><dd>400 g</dd></div></dl>
       <p>{t("One 500 g bag now covers Wednesday’s 100 g, the 100 g you added yourself and the 200 g promised for lunch.", "Ahora una bolsa de 500 g alcanza para los 100 g del miércoles, los 100 g que agregaste a mano y los 200 g apartados para el almuerzo.")}</p>
       <a class="hp-story-link" href="{household}#saved-week">{t("See how to change a saved week", "Mira cómo ajustar una semana guardada")} <span aria-hidden="true">→</span></a>
-      <p class="hp-offer"><strong>{t("Planned U.S. price", "Precio previsto en EE. UU.")} · {plan_money}</strong>
-      {t("Up to two named adult planners. U.S. first. Apple shows the final price before purchase.", "Hasta dos personas adultas con acceso a la planeación. Primero en EE. UU. En México aún no se puede contratar. Apple mostrará el precio vigente antes de la compra.")}</p>
+      <p class="hp-offer">{offer}</p>
     </div>
-    <aside class="hp-house-example"><p class="hp-kicker">{t("U.S. Household example on iPhone", "Ejemplo gratuito en pesos mexicanos")}</p><h3>{feature_title}</h3>
+    <section class="hp-house-example"><p class="hp-kicker">{t("U.S. Household example on iPhone", "Ejemplo gratuito en pesos mexicanos")}</p><h3>{feature_title}</h3>
       <a class="hp-sample" href="{screen}/{feature_stem}.webp" data-zoom data-zoom-alt="{feature_alt}" aria-label="{feature_link}"><span class="hp-proof-window">
         <img src="{proof_base}-360.webp" srcset="{image_set(proof_base, (360, 720, 1080), "webp")}"
           sizes="auto, (max-width: 750px) min(88vw, 526px), 396px" alt="{feature_alt}" width="360" height="169" loading="lazy" decoding="async"></span>
         <span class="hp-enlarge">{feature_link} <span aria-hidden="true">↗</span></span></a>
       <p>{feature_copy}</p>{detail}
-    </aside></div>
+    </section></div>
   </section>
-
-  <section class="hp-wrap hp-tour" id="tour" aria-labelledby="hp-tour-title"><section class="hp-demo" id="taco-night" data-dinner-demo data-calculation="{c["calculation"]}">
-    <div class="hp-demo-copy"><p class="hp-kicker">{c["demo_label"]}</p><h2 id="hp-tour-title">{c["demo_title"]}</h2><p>{c["demo_intro"]}</p>
-      <fieldset class="hp-choices" hidden><legend>{c["diners"]}</legend>{choices}</fieldset></div>
-    <div class="hp-ledger"><h3>{c["ledger"]}</h3><dl>
-      <div><dt>{c["tonight_count"]}</dt><dd data-demand>8</dd></div><div><dt>{c["at_home"]}</dt><dd>8</dd></div>
-      <div><dt>{c["for_lunch"]}</dt><dd>2</dd></div>
-      <div class="hp-total" aria-live="polite" aria-atomic="true"><dt>{c["need"]}</dt><dd data-missing>2</dd></div></dl>
-      <p class="hp-arithmetic" data-arithmetic>{c["calculation"].format(diners=4, demand=8)}</p>
-      <a class="hp-text-link" data-list-link data-label="{c["add_to_list"]}" href="{list_url}?tortillas=2#worksheet">{c["add_to_list"].format(count=2)}</a></div>
-  </section><a class="hp-next-story" href="{route("pickup", locale)}#backup-dinner">{t("Find a backup dinner when the pickup comes up short", "Busca otra cena si el pedido llega incompleto")} <span aria-hidden="true">↗</span></a></section>
 
   <section class="hp-native" id="inside-iphone" aria-labelledby="inside-title"><div class="hp-wrap">
     <div class="hp-section-heading"><h2 id="inside-title">{t("From the kitchen to the checkout.", "De la cocina a la caja del súper.")}</h2>

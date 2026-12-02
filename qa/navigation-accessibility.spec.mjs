@@ -15,11 +15,12 @@ for (const [index, locale] of locales.entries()) {
       const trigger = menu.locator(':scope > summary');
       await trigger.focus();
       await page.keyboard.press('Enter');
-      if (width === 320) {
-        await menu.locator('[data-group=tools] summary').click();
-      }
-      for (const href of [locale.meal + '#weekly-menu', locale.list + '#worksheet', locale.pantry + '#worksheet']) {
-        await expect(menu.locator(`a[href="${href}"]`)).toBeVisible();
+      for (const [group, hrefs] of [
+        ['plan', [locale.meal + '#weekly-menu', locale.pantry + '#worksheet']],
+        ['shop', [locale.list + '#worksheet']],
+      ]) {
+        if (width === 320) await menu.locator(`[data-group=${group}] summary`).click();
+        for (const href of hrefs) await expect(menu.locator(`a[href="${href}"]`)).toBeVisible();
       }
 
       await menu.locator('a').last().focus();
@@ -105,3 +106,46 @@ test('Spanish-only pantry sections switch to the English grocery list', async ({
     await expect(page).toHaveURL(url => url.pathname === locales[0].list && url.hash === '');
   }
 });
+
+for (const mode of ['enabled', 'disabled', 'shared script failed']) {
+  test.describe(`Navigation and worksheet printing with scripts ${mode}`, () => {
+    test.use({ javaScriptEnabled: mode !== 'disabled' });
+
+    for (const [index, locale] of locales.entries()) {
+      test(`menu exit and print options work in ${locale.name}`, async ({ page }) => {
+        if (mode === 'shared script failed') await page.route('**/site.js', route => route.abort());
+        for (const [width, path] of [[320, locale.list], [390, locale.pantry], [1280, locale.list]]) {
+          await page.setViewportSize({ width, height: 740 });
+          await page.goto(path);
+          const menu = page.locator('.site-menu:visible, .tool-menu:visible');
+          await menu.locator(':scope > summary').focus();
+          await page.keyboard.press('Enter');
+          await menu.locator('a:visible').last().focus();
+          await page.keyboard.press('Tab');
+          const target = page.locator(':focus');
+          await expect(target).toBeInViewport();
+          expect(await target.evaluate(element => {
+            const box = element.getBoundingClientRect();
+            return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+          })).toBe(true);
+          await page.keyboard.press('Shift+Tab');
+          await expect(page.locator(':focus')).toBeInViewport();
+          const print = page.locator('#worksheet [data-print-guide]');
+          const hint = page.locator('#worksheet [data-print-fallback]');
+          if (mode === 'enabled') {
+            await expect(print).toBeVisible();
+            await expect(hint).toBeHidden();
+            await page.evaluate(() => { window.print = () => { window.printCalls = (window.printCalls || 0) + 1; }; });
+            await print.focus();
+            await page.keyboard.press('Enter');
+            expect(await page.evaluate(() => window.printCalls)).toBe(1);
+          } else {
+            await expect(print).toBeHidden();
+            await expect(hint).toBeVisible();
+            await expect(hint).toContainText(index ? /Imprimir/ : /Print/);
+          }
+        }
+      });
+    }
+  });
+}

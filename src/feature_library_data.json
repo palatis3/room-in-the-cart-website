@@ -268,8 +268,11 @@
         "copy": ["Record the item you received, how many arrived and how many are usable. Open the meal breakdown to see which dinners still need food after lunch reservations.", "Anota qué producto te entregaron, cuántas piezas llegaron y cuántas puedes usar. Revisa qué falta para cada cena después de respetar lo que apartaste para el almuerzo."]
       },
       {
+        "id": "review-receipt-photo",
+        "keywords": ["scan receipt scanner photograph till grocery receipt digitize upload take a picture of my receipt", "escanear escanea escáner digitalizar fotografiar subir tomar foto de mi ticket de compra recibo del súper nota de compra"],
         "title": ["Correct receipt lines before putting food away", "Corrige el ticket antes de guardar la compra"],
-        "copy": ["Open a receipt photo or screenshot and review the lines. Correct the food name, quantity and currency, and choose the groceries that belong in your pantry.", "Abre una foto o captura de tu ticket y revisa cada renglón. Corrige el nombre, la cantidad y la moneda, y elige qué productos vas a guardar en la despensa."]
+        "copy": ["Open a receipt photo or screenshot and review the lines. Correct the food name, quantity and currency, and choose the groceries that belong in your pantry.", "Abre una foto o captura de tu ticket y revisa cada renglón. Corrige el nombre, la cantidad y la moneda, y elige qué productos vas a guardar en la despensa."],
+        "guide": ["receipt", "Review a receipt photo before updating the pantry", "Revisa la foto de un ticket antes de actualizar la despensa"]
       },
       {
         "title": ["Finish a receipt later", "Termina de revisar el ticket después"],

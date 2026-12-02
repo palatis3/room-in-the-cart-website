@@ -66,7 +66,7 @@ try {
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
     const relevant = topic === 'support' ? ['offline', 'receipt-draft', 'recovery', 'share-list', 'household'] :
-      ['guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
+      ['private', 'household', 'rights', 'guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
     for (const lang of ['en', 'es']) {
       const other = lang === 'en' ? 'es' : 'en';
       for (const key of relevant) {
@@ -106,6 +106,12 @@ try {
     const context = await browser.newContext({ locale, viewport: { width: 320, height: 812 } });
     try {
       const guardianPage = await context.newPage();
+      const support = new URL('./public/support/index.html', import.meta.url);
+      await guardianPage.goto(support.href);
+      assert.equal(await guardianPage.locator('article:visible').getAttribute('lang'), language);
+      assert.equal(await guardianPage.locator('[aria-current="true"]').getAttribute('hreflang'), language);
+      await guardianPage.goto(support.href + '?lang=en#en');
+      assert.equal(await guardianPage.locator('article:visible').getAttribute('lang'), 'en');
       await guardianPage.goto(privacy.href);
       assert.equal(await guardianPage.locator('html').getAttribute('lang'), language);
       await guardianPage.locator('article:visible a[href="#guardian-' + language + '"]').click();
@@ -125,6 +131,22 @@ try {
     } finally {
       await context.close();
     }
+  }
+
+  // The language and topic links also work as ordinary document fragments.
+  const noScript = await browser.newContext({ javaScriptEnabled: false, locale: 'en-US' });
+  try {
+    const reader = await noScript.newPage();
+    for (const [topic, fragment] of [['support', 'receipt-draft-es'], ['privacy', 'rights-es']]) {
+      const source = new URL('./public/' + topic + '/index.html', import.meta.url);
+      await reader.goto(source.href + '?lang=es#' + fragment);
+      assert.equal(await reader.locator('article:visible').getAttribute('lang'), 'es');
+      assert.ok(await reader.locator('#' + fragment).isVisible());
+      await reader.locator('header [hreflang="en"]').click();
+      assert.equal(await reader.locator('article:visible').getAttribute('lang'), 'en');
+    }
+  } finally {
+    await noScript.close();
   }
 
   if (live) {

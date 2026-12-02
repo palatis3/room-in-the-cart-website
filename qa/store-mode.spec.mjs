@@ -84,6 +84,14 @@ for (const locale of locales) {
     await expect(rows.nth(3).getByRole('checkbox')).toBeChecked();
     await expect(rows.nth(1).getByRole('checkbox')).not.toBeChecked();
     await page.emulateMedia({media:'screen',forcedColors:'none'});
+    await page.getByRole('button', {name:locale.edit,exact:true}).click();
+    await page.getByRole('button', {name:locale.lang === 'en-US' ? 'Group by aisle' : 'Agrupar por pasillo'}).click();
+    await page.reload();
+    expect((await values(rows)).map(record => record[0])).toEqual(['Tortillas','Lentils','Rice','Milk','']);
+    await expect(rows.nth(2).getByRole('checkbox')).toBeChecked();
+    await expect(rows.nth(2).getByRole('textbox').first()).toHaveAccessibleName(/3$/);
+    await page.getByRole('button', {name:locale.store,exact:true}).click();
+    await expect(box).toBeChecked();
     await page.locator('[data-sheet-estimate]').click();
     await expect(page.locator('#trip-estimator')).toHaveAttribute('data-enhanced', 'true');
     const tripRows = page.locator('[data-trip-row]');

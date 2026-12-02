@@ -171,10 +171,12 @@ function groceryCard(locale, row) {
 function subtotal(locale, rows) {
   const t = (en, es) => tr(locale, en, es);
   const priced = rows.filter(row => row.buy > 0 && row.cost != null);
-  const unknown = rows.filter(row => row.buy > 0 && row.cost == null).length;
+  const missing = rows.filter(row => row.buy > 0 && row.cost == null);
+  const unknown = missing.length;
   const total = priced.reduce((sum, row) => sum + row.cost, 0);
   const priceStatus = locale === 'es-MX' ? (unknown === 1 ? '1 producto sin precio' : unknown + ' productos sin precio') : (unknown === 1 ? '1 unpriced item' : unknown + ' unpriced items');
-  return `<span>${t('Estimated priced subtotal', 'Subtotal estimado con precio')}</span><strong>${money(locale, total)}</strong><small>${priceStatus}</small>`;
+  const names = missing.length === 1 ? ` · ${h(missing[0].name)}` : '';
+  return `<span>${t('Estimated priced subtotal', 'Subtotal estimado con precio')}</span><strong>${money(locale, total)}</strong><small>${priceStatus}${names}</small>`;
 }
 
 function groceryListHTML(locale, rows) {
@@ -241,11 +243,12 @@ function planner(locale, state) {
   const pantryNote = t('The example assumes water, oil and salt are on hand. Add any you need below.', 'El ejemplo supone que tienes agua, aceite y sal. Si te falta algo, agrégalo a la lista.');
   return `<div class="wm-layout"><section class="wm-plan" aria-labelledby="wm-plan-title">
     <div class="wm-panel-head"><h2 id="wm-plan-title">${t('This week’s dinners', 'Cenas de la semana')}</h2>
-    <nav class="wm-jumps" aria-label="${t('Weekly menu shortcuts','Atajos del menú semanal')}"><a href="#weekly-groceries">${t('Jump to shopping list', 'Ir a la lista de compras')} ↓</a>
-    <a href="#ingredient-dinners">${t('Start with 3 ingredients', 'Empezar con 3 ingredientes')} ↓</a></nav></div>
+    <nav class="wm-jumps" aria-label="${t('Weekly menu shortcuts','Atajos del menú semanal')}"><a href="#weekly-groceries">${t('Review the weekly grocery list', 'Ver mi lista semanal del súper')} ↓</a>
+    <a href="#ingredient-dinners">${t('Start with three ingredients I have', 'Ya tengo ingredientes')} ↓</a></nav></div>
     <div class="wm-interactive wm-week-controls"><label class="wm-week-of">${t('Week of', 'Semana del')}<input type="date" data-week-of></label>
     <div class="wm-household"><label for="wm-household">${t('Servings for every dinner', 'Porciones para todas las cenas')}</label><select id="wm-household">
     <option value="0" disabled${count === 0 ? ' selected' : ''}>${t('Varies', 'Varía')}</option>${servingOptions(count)}</select></div></div>
+    <div class="wm-subtotal wm-near-servings" data-plan-subtotal>${subtotal(locale, rows)}</div>
     <div class="wm-interactive wm-undo" data-undo-box hidden><span data-undo-description></span><button class="wm-text" type="button" data-undo-night>${t('Undo change', 'Deshacer el cambio')}</button></div><div class="wm-nights">${state.nights.map((n, i) => nightCard(locale, n, i)).join('')}</div>
     <p class="wm-pantry-note">${pantryNote}</p>
     </section><section class="wm-list" id="weekly-groceries" aria-labelledby="wm-list-title">
@@ -472,7 +475,9 @@ function mount(root) {
       next.querySelector('form').replaceWith(old.querySelector('form'));
     }
     groceries.replaceChildren(template.content);
-    root.querySelector('[data-subtotal]').innerHTML = subtotal(locale, rows);
+    const currentSubtotal = subtotal(locale, rows);
+    root.querySelector('[data-subtotal]').innerHTML = currentSubtotal;
+    root.querySelector('[data-plan-subtotal]').innerHTML = currentSubtotal;
     house.value = String(houseValue(state.nights));
     updateFinder();
     showUndo();

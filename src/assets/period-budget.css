@@ -48,3 +48,21 @@
 @media (prefers-color-scheme: dark) {
   .period-proof { background: #3a302c; color: #f5e5d4; border-color: #c9a075; }
 }
+
+.period-hero { display: block; padding-block: clamp(1.15rem,3vw,3.2rem); }
+.period-hero > div { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: .25rem clamp(1.5rem,5vw,4rem); }
+.period-hero .period-label { grid-column: 1 / -1; }
+.period-hero h1 { grid-row: span 2; max-width: 19ch; font-size: clamp(2.65rem,5.3vw,5.2rem); }
+.period-hero .period-lead { margin: .4rem 0; }
+.period-hero .button { justify-self: start; align-self: start; }
+.period-split { padding-block: clamp(1.3rem,3.5vw,3.4rem); align-items: start; }
+.period-cases > h2 { margin-bottom: .65rem; }
+.period-split .period-sheet { margin: 0; }
+.period-next .period-try { grid-column: 1 / -1; border-top: 1px solid var(--divider); padding-block: 1rem; }
+@media(max-width: 720px) {
+  .period-hero > div { grid-template-columns: minmax(0,1fr); }
+  .period-hero h1 { grid-row: auto; }
+}
+
+.period-method > p, .period-method > a { margin: .5rem 1rem 1rem; }
+.period-method > a { display: inline-block; }

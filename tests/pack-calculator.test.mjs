@@ -55,9 +55,10 @@ for (const [locale, amount, small, dozen] of [
       'data-pack-print',
     ])
       assert.ok(html.includes(bit), bit);
-    assert.ok(clean(html).includes(code + ' ' + amount));
-    assert.ok(clean(html).includes(code + ' ' + small));
-    assert.ok(html.includes(locale === 'en-US' ? '6 eggs' : '6 huevos'));
+    const sample = locale === 'es-MX'
+      ? ['MXN 12.00', 'MXN 80.00', 'MXN 70.00', 'MXN 40.00', 'MXN 28.00', '400 g (Paquete B)']
+      : ['USD ' + amount, 'USD ' + small, '6 eggs (Pack A)'];
+    for (const value of sample) assert.ok(clean(html).includes(value), value);
   });
 }
 test('ounces against pounds and grams against kilograms convert without floating point drift', () => {

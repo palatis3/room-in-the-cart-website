@@ -57,6 +57,7 @@ for (const menu of document.querySelectorAll('.tool-menu, .site-menu')) {
       menu.querySelector('summary').focus();
     }
   });
+  menu.dataset.menuReady = '';
 }
 
 const languageLink = document.querySelector('.switch-lang');
@@ -75,6 +76,7 @@ if (languageLink) {
 
 document.querySelectorAll('[data-print-guide]').forEach(button => {
   button.addEventListener('click', () => window.print());
+  button.hidden = false;
 });
 
 const pickupList = document.querySelector('[data-pickup-handoff]');

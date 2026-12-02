@@ -81,6 +81,8 @@ export function enhanceEstimate(section) {
   const add = form.querySelector('[data-add]');
   const format = (cents) => money(cents, currency.value, section.dataset.locale);
   const status = section.querySelector('[data-trip-status]');
+  const missingNote = section.querySelector('[data-missing]');
+  const firstUnresolved = section.querySelector('[data-first-unresolved]');
   const storageNote = section.querySelector('[data-storage-note]');
   const defaultCode = currency.value;
   const initial = {
@@ -149,8 +151,8 @@ export function enhanceEstimate(section) {
       const id = c.item + ' ' + (i + 1);
       const label = name || id;
       const lineTotal = cents !== null ? format(cents) : unitPrice === null ? c.unpriced : c.invalidQty;
-      if (unitPrice === null) missing.push(label);
-      if (!validQuantity) incomplete.push(label);
+      if (unitPrice === null) missing.push({label, field: row.querySelector('[data-price]')});
+      if (!validQuantity) incomplete.push({label, field: row.querySelector('[data-qty]')});
       markError(row.querySelector('[data-price]'), invalidPrice ? c.priceError : '');
       markError(row.querySelector('[data-qty]'), validQuantity ? '' : c.qtyError);
       row.querySelector('legend').textContent = id;
@@ -172,27 +174,63 @@ export function enhanceEstimate(section) {
     markError(limit, invalidLimit ? c.priceError : '');
     const under = result.balance === null || result.balance >= 0n;
     const balanceKey = under ? 'available' : 'over';
-    const label = missing.length && result.balance !== null ? c[balanceKey + 'Partial'] : c[balanceKey];
+    let label = c[balanceKey];
+    if (result.balance !== null && (missing.length || incomplete.length)) {
+      label = under && !missing.length ? c.beforeIncomplete : c[balanceKey + 'Partial'];
+    }
     const balance = result.balance === null ? (invalidLimit ? '—' : c.noLimit) : format(under ? result.balance : -result.balance);
+    const shownLimit = result.cap === null ? (invalidLimit ? '—' : c.noLimit) : format(result.cap);
+    setText(section.querySelector('[data-summary-limit]'), shownLimit);
     setText(section.querySelector('[data-subtotal]'), format(result.subtotal));
     setText(section.querySelector('[data-balance-label]'), label);
     setText(section.querySelector('[data-balance]'), balance);
-    const messages = [];
+    const messages = document.createDocumentFragment();
+    function appendFields(message, fields) {
+      messages.append(message + ' (');
+      for (const [i, item] of fields.entries()) {
+        if (i) messages.append(', ');
+        const link = document.createElement('a');
+        link.href = '#' + item.field.id;
+        link.textContent = item.label;
+        link.setAttribute('aria-label', message + ' · ' + item.label);
+        messages.append(link);
+      }
+      messages.append(').');
+    }
     if (missing.length) {
       const message = missing.length === 1 ? c.missingOne : c.missingMany.replace('{n}', missing.length);
-      messages.push(message + ' (' + missing.join(', ') + ').');
+      appendFields(message, missing);
     }
-    if (incomplete.length) messages.push(c.incomplete + ' ' + incomplete.join(', ') + '.');
-    const detail = messages.join(' ') || (rows.length ? c.complete : c.noItems);
-    setText(section.querySelector('[data-missing]'), detail);
+    if (incomplete.length) {
+      if (missing.length) messages.append(' ');
+      appendFields(c.incomplete, incomplete);
+    }
+    if (!messages.hasChildNodes()) messages.append(rows.length ? c.complete : c.noItems);
+    missingNote.replaceChildren(messages);
+    const next = missing[0] || incomplete[0];
+    firstUnresolved.hidden = !next;
+    if (next) {
+      firstUnresolved.href = '#' + next.field.id;
+      setText(firstUnresolved, missing.length ? c.reviewPrices : c.reviewQuantity);
+    }
+    const detail = missingNote.textContent;
     const summary = [c.known + ' ' + format(result.subtotal), label + ' ' + balance, detail].join('. ');
     clearTimeout(announcement);
     if (!status.textContent) setText(status, summary);
     else if (status.textContent !== summary) announcement = setTimeout(() => setText(status, summary), 350);
     printed.querySelector('tbody').replaceChildren(printRows);
-    printed.querySelector('[data-print-limit]').textContent = result.cap === null ? (invalidLimit ? '—' : c.noLimit) : format(result.cap);
+    printed.querySelector('[data-print-limit]').textContent = shownLimit;
   }
   form.addEventListener('submit', (event) => { event.preventDefault(); render(); });
+  section.querySelector('.te-result').addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#trip-"]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const field = document.getElementById(link.hash.slice(1));
+    if (!field || !list.contains(field)) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(history.state, '', link.hash);
+    field.focus();
+  });
   form.addEventListener('input', ({ target }) => {
     if (target === currency) return;
     if (target === limit) draft.limits[draft.currency] = target.value;
@@ -268,7 +306,10 @@ export function enhanceEstimate(section) {
   }
   showDraft();
   form.inert = false;
+  firstUnresolved.inert = false;
   section.dataset.enhanced = 'true';
+  const linkedField = document.getElementById(location.hash.slice(1));
+  if (linkedField && list.contains(linkedField)) linkedField.focus();
 }
 
 if (typeof document !== 'undefined') document.querySelectorAll('#trip-estimator').forEach(enhanceEstimate);

@@ -311,7 +311,7 @@
 .fg-store li label:has(:checked) .fg-store-name { text-decoration: line-through; }
 @media screen {
   .fg-worksheet[data-view=store] > table,
-  .fg-worksheet[data-view=store] :is([data-add-line], [data-reset-sheet]) { display: none; }
+  .fg-worksheet[data-view=store] :is([data-add-line], [data-group-aisles], [data-reset-sheet]) { display: none; }
 }
 @media print {
   .fg-view-switch, .fg-store { display: none !important; }
@@ -324,4 +324,51 @@
 @media (forced-colors: active) {
   .fg-view-switch button[aria-pressed=true] { border-color: Highlight; outline: 1px solid Highlight; }
   .fg-store h3 { border-bottom: 1px solid CanvasText; }
+}
+
+.fg .fg-compact .fg-hero-copy > a, .fg-list-choices { margin-top: .9rem; }
+.fg-list-choices, .fg-sheet-toolbar, .fg-recipe-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.fg-list-choices a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+.fg-list-choices a[aria-current="true"] { text-decoration-thickness: .13em; }
+.fg-sheet-head { align-items: baseline; gap: .2rem .85rem; margin-bottom: .55rem; }
+.fg-sheet-head [data-sheet-example] { font-size: .95rem; color: var(--muted); }
+.fg-sheet-toolbar { justify-content: space-between; }
+.fg-sheet-toolbar .fg-view-switch { margin: 0; }
+.fg-sheet-toolbar p { margin: 0; }
+.fg-sheet-print { min-width: 0; max-width: 100%; }
+.fg-worksheet .fg-draft-note { margin: .5rem 0 .75rem; font-size: .95rem; color: var(--muted); }
+.fg-pantry-print { margin-top: .85rem; justify-content: flex-start; }
+.fg-estimate-next { margin-top: 1rem; padding-top: .65rem; border-top: 1px solid var(--divider); }
+.fg-estimate-next a, .fg-receipt-next { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+.fg-estimate-next p { margin: .1rem 0 .65rem; color: var(--muted); }
+.fg-inventory-notes { min-width: 0; }
+.fg-inventory-notes .fg-example { display: block; margin: 0 0 1.5rem; padding: 0; border: 0; }
+.fg-inventory-notes .fg-example h2 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
+.fg-receipt-case { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr); gap: clamp(1.25rem, 4vw, 4rem); align-items: start; }
+.fg-receipt-case .fg-example { display: block; padding-block: .7rem 0; margin: 0; }
+.fg-receipt-case .fg-example h2 { font-size: clamp(1.85rem, 3.2vw, 3.2rem); }
+.fg-receipt-next { margin-top: 1rem; }
+.fg .fg-proof-label { font-size: .92rem; font-weight: 680; color: var(--muted); margin: 0 0 .5rem; }
+.fg-recipe-heading .fg-yield { margin: 0; }
+.fg-recipe-source .button { min-height: 2.75rem; }
+.fg-recipe-source [data-recipe-address] { overflow-wrap: anywhere; }
+.fg .fg-recipe-shortage { margin: .8rem 0 0; border-top: 1px solid var(--divider); padding-top: .65rem; }
+.fg-recipe-shortage strong { margin-inline-end: .4rem; }
+.fg [hidden] { display: none !important; }
+@media (max-width: 48rem) {
+  .fg-receipt-case { grid-template-columns: minmax(0, 1fr); }
+  .fg-inventory-notes { margin-top: .8rem; }
+  .fg-list-choices { gap: .3rem .8rem; }
+}
+@media print {
+  .fg-worksheet :is(.fg-estimate-next, .fg-draft-note, [data-sheet-example]), .fg-inventory-notes, .fg-list-choices, .fg-sheet-toolbar { display: none !important; }
+}
+.fg-worksheet .fg-print-scope { margin: .4rem 0 0; font-size: .95rem; color: var(--muted); }
+.fg-recipes .fg-hero-copy { align-self: start; }
+.fg-recipe-source button.button { color: var(--button-text, var(--paper)); background: var(--plum); border-color: var(--plum); }
+@media print { .fg-print-scope { display: none; } }
+@media print {
+  .fg-list:has(#despensa-mensual:target) > .wrap > #despensa-mensual,
+  .fg-list:has(.fg-list-choices [href="#despensa-mensual"][aria-current=true]) > .wrap > #despensa-mensual { display: block !important; }
+  .fg-list:has(#despensa-mensual:target) > .wrap > .fg-tool-grid { display: none !important; }
 }

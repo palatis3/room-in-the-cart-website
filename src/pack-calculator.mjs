@@ -7,6 +7,7 @@ import {
   compatibleUnits,
   copy,
   examples,
+  riceInputs,
   defaultCurrency,
   units,
 } from './assets/pack-calculator.mjs';
@@ -14,10 +15,11 @@ import {
 export function packCalculator(locale) {
   const c = copy[locale];
   if (!c) throw new Error('Unsupported calculator locale: ' + locale);
-  const inputs = examples[locale];
   const currency = defaultCurrency[locale];
+  const isRice = locale === 'es-MX';
+  const inputs = isRice ? riceInputs(currency) : { ...examples[locale], unit: 'egg', unitA: 'egg', unitB: 'egg' };
   const shelves = shelfRounds(locale);
-  const result = comparisonView(compareOffers({ ...inputs, unit: 'egg' }), locale, currency);
+  const result = comparisonView(compareOffers(inputs), locale, currency);
   const currencyLabel = '<span data-currency-code>' + currency + '</span>';
   function control(key, label, element) {
     return `<div class="pc-field"><label for="pack-${key}">${label}</label>${element}<span class="pc-error" id="pack-${key}-error"></span></div>`;
@@ -36,8 +38,8 @@ export function packCalculator(locale) {
       `<select name="${key}" id="pack-${key}" aria-describedby="pack-${key}-error">${options}</select>`,
     );
   }
-  const unitOptions = (list) =>
-    list.map((u) => `<option value="${u}">${c.units[units.indexOf(u)]}</option>`).join('');
+  const unitOptions = (list, selected) =>
+    list.map((u) => `<option value="${u}"${u === selected ? ' selected' : ''}>${c.units[units.indexOf(u)]}</option>`).join('');
   const currencyOptions = Object.entries(c.currencies)
     .map(
       ([code, label]) => `<option value="${code}"${code === currency ? ' selected' : ''}>${label}</option>`,
@@ -45,37 +47,37 @@ export function packCalculator(locale) {
     .join('');
   const rateLabel = `<span data-rate-label>${result.rateLabel}</span>`;
   const cols = [
+    ['cost', c.amount],
     ['rate', rateLabel],
     ['packs', c.packs],
-    ['cost', c.amount],
     ['left', c.left],
   ];
   const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
   return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
-    <header class="pc-heading">${shelfPresetAnchors(shelves)}<h2 id="pack-heading">${c.heading}</h2><p data-example>${c.example}</p></header>
-    <div class="pc-result-summary"><p data-status role="status" aria-atomic="true">${result.summary}</p>
-      <p data-result-detail>${result.detail}</p></div>
+    <header class="pc-heading">${shelfPresetAnchors(shelves)}<h2 id="pack-heading">${c.heading}</h2><p data-example>${isRice ? c.riceExample : c.example}</p></header>
     <noscript><p>${c.fallback}</p></noscript>
     <form inert novalidate autocomplete="off">
       <fieldset class="pc-samples"><legend>${c.tryExamples}</legend>
-        <div class="pc-presets" data-presets>${[6, 12].map((n) => `<button type="button" data-need="${n}" aria-pressed="${n === 6}">${c.preset(n)}</button>`).join('')}
-          <button type="button" data-sample="rice" aria-pressed="false">${c.riceButton}</button></div>
+        <div class="pc-presets" data-presets>${[6, 12].map((n) => `<button type="button" data-need="${n}" aria-pressed="${!isRice && n === 6}">${c.preset(n)}</button>`).join('')}
+          <button type="button" data-sample="rice" aria-pressed="${isRice}">${c.riceButton}</button></div>
       </fieldset>
-      <div class="pc-offers">${['A', 'B'].map((id) => `<fieldset class="pc-offer"><legend>${c.pack} ${id}</legend>
-        ${number('price' + id, c.price + ' (' + currencyLabel + ')')}
-        <div class="pc-offer-quantity">${number('size' + id, c.size)}${select('unit' + id, c.sizeUnit, unitOptions(compatibleUnits('egg')))}</div>
-      </fieldset>`).join('')}</div>
       <div class="pc-controls">
         ${select('currency', c.currency, currencyOptions)}
-        ${select('unit', c.common, unitOptions(units))}
-        <div data-whole>${number('need', c.need + ' (<span data-need-unit>' + c.short[units.indexOf('egg')] + '</span>)')}</div>
+        ${select('unit', c.common, unitOptions(units, inputs.unit))}
+        <div data-whole>${number('need', c.need + ' (<span data-need-unit>' + c.short[units.indexOf(inputs.unit)] + '</span>)')}</div>
       </div>
       <fieldset class="pc-mode"><legend>${c.mode}</legend><div class="pc-mode-options">
         ${['whole', 'unit'].map((m) => `<label><input id="pack-mode-${m}" type="radio" name="mode" value="${m}"${m === 'whole' ? ' checked' : ''}><span>${m === 'whole' ? c.whole : c.unitMode}</span></label>`).join('')}
       </div><p data-mode-help>${c.modes.whole}</p></fieldset>
+      <div class="pc-offers">${['A', 'B'].map((id) => `<fieldset class="pc-offer"><legend>${c.pack} ${id}</legend>
+        ${number('price' + id, c.price + ' (' + currencyLabel + ')')}
+        <div class="pc-offer-quantity">${number('size' + id, c.size)}${select('unit' + id, c.sizeUnit, unitOptions(compatibleUnits(inputs.unit), inputs['unit' + id]))}</div>
+      </fieldset>`).join('')}</div>
       <button type="submit" class="pc-submit">${c.compare}<span aria-hidden="true"> →</span></button>
-      <p class="pc-division" data-division hidden></p>
+      <p class="pc-division" data-division${result.division ? '' : ' hidden'}>${result.division ?? ''}</p>
     </form>
+    <div class="pc-result-summary"><p data-status role="status" tabindex="-1" aria-atomic="true">${result.summary}</p>
+      <p data-result-detail>${result.detail}</p></div>
     <div data-pack-results><table role="table">
       <caption>${c.caption}</caption>
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${c.pack}</th>
@@ -85,7 +87,7 @@ export function packCalculator(locale) {
         .map(
           (
             id,
-          ) => `<tr role="row" data-offer="${id}" data-winner="${result.winner === id}"><th scope="row" role="rowheader">${c.pack} ${id}</th>
+          ) => `<tr role="row" data-offer="${id}" data-winner="${result.winner === id}"><th scope="row" role="rowheader" data-value="label">${result[id].label}</th>
         ${cols.map(([key, label]) => `<td role="cell"${onlyWhole(key)}><span class="pc-cell-label" aria-hidden="true">${label}</span><span data-value="${key}">${result[id][key]}</span></td>`).join('')}
       </tr>`,
         )
@@ -95,7 +97,8 @@ export function packCalculator(locale) {
     <p data-pack-counts-note class="pc-counts-note" hidden>${locale === 'es-MX'
       ? 'Contamos cuántas veces se abre la calculadora y se confirma una comparación en cada idioma. Tus precios y cantidades se quedan en este dispositivo.'
       : 'We count calculator loads and confirmed comparisons by language. Your prices and quantities stay on this device.'}</p>
-    <details class="pc-explanation"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p></details>
+    <details class="pc-explanation"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p>
+    <a href="${isRice ? 'https://bibliotecadelconsumidor.profeco.gob.mx/media/revistas/RC-333%20Noviembre%202004.pdf#page=46' : 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/1181e2025/NIST.SP.1181e2025.html'}">${isRice ? 'Cómo comparar el precio por unidad de medida · Profeco (PDF)' : 'How to compare equal units · NIST Unit Pricing Guide'}</a></details>
     <script type="module" src="/assets/pack-calculator.mjs"></script>
   </section>${shelfChallenge(locale, shelves)}`;
 }

@@ -201,7 +201,7 @@ for (const [index, locale] of locales.entries()) {
     for (const path of [pages.features[index], pages.household[index]]) {
       await expect(nav.locator(`a[href="${path}"]`)).toBeVisible();
     }
-    await nav.locator('[data-group=tools] summary').click();
+    await nav.locator('[data-group=shop] summary').click();
     const calculatorLink = nav.locator(`a[href^="${pages.packs[index]}"]`);
     await expect(calculatorLink).toHaveAccessibleName(/\S/);
     await calculatorLink.focus();
@@ -240,6 +240,10 @@ for (const [index, locale] of locales.entries()) {
     await expect(phone).toHaveAttribute('src', new RegExp('/screens/' + locale + '/'));
     await expect(phone).toBeInViewport({ ratio: 0.5 });
     await expect(hero.locator('a[href="#taco-night"]')).toBeInViewport();
+    const dinner = hero.locator('[data-dinner-demo]');
+    await expect(dinner.getByRole('radio', { name: /5/ })).toBeInViewport();
+    await expect(dinner.getByRole('status')).toBeInViewport();
+    await expect(dinner.locator('[data-list-link]')).toBeInViewport();
     for (const path of [pages.food[index], pages.household[index]]) {
       const link = hero.locator(`a[href="${path}"]`);
       await expect(link).toBeInViewport();
@@ -332,6 +336,14 @@ for (const [index, locale] of locales.entries()) {
     const calculator = page.locator('#pack-calculator');
     const currency = calculator.locator('#pack-currency');
     await expect(currency).toHaveValue(index ? 'MXN' : 'USD');
+    if (index) {
+      await expect(calculator.locator('#pack-unit')).toHaveValue('kg');
+      await expect(calculator.locator('[data-offer="A"] [data-value="rate"]')).toHaveText(/MXN\s80\.00/);
+      await expect(calculator.locator('[data-offer="B"] [data-value="rate"]')).toHaveText(/MXN\s70\.00/);
+      await expect(calculator.locator('[data-offer="A"] [data-value="cost"]')).toHaveText(/MXN\s40\.00/);
+      await expect(calculator.locator('[data-offer="B"] [data-value="cost"]')).toHaveText(/MXN\s28\.00/);
+      await calculator.getByRole('button', { name: '6 huevos', exact: true }).click();
+    }
     const submit = calculator.getByRole('button', { name: index ? 'Comparar paquetes' : 'Compare packs', exact: true });
     const summary = calculator.getByRole('status');
     const a = calculator.getByRole('row').filter({ has: page.getByRole('rowheader', { name: /(?:pack|paquete) A/i }) });
@@ -453,7 +465,7 @@ for (const [index, locale] of locales.entries()) {
       const imageBeforeExample = await example.evaluate((section, source) =>
         Boolean(document.querySelector(source).compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING),
       source);
-      expect(imageBeforeExample, route).toBe(true);
+      expect(imageBeforeExample, route).toBe(route === pages.shop[index]);
     }
     await openPage(page, pages.recipes[index]);
     const card = page.locator('#recipe-card');
@@ -568,7 +580,7 @@ test.describe('touch and display preferences', () => {
       await page.setViewportSize({ width: 320, height: 568 });
       await expectReflow(page);
       await page.getByRole('button', { name: index ? 'Comparar paquetes' : 'Compare packs', exact: true }).tap();
-      await expect(page.locator('#pack-calculator').getByRole('status')).toContainText(/(?:pack|paquete) A/i);
+      await expect(page.locator('#pack-calculator').getByRole('status')).toContainText(index ? /400 g \(paquete B\)/i : /6 eggs \(pack A\)/i);
     });
   }
 });

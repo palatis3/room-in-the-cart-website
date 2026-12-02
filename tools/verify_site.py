@@ -184,12 +184,27 @@ def main():
     check(status == 200 and policy_matches(head.get('X-Robots-Tag', '')), 'robots.txt status and indexing header')
     check(robots.splitlines() == ['user-agent: *','allow: /'] + ([f'sitemap: {origin}/sitemap.xml'] if indexable else []),
           'robots.txt discovery and sitemap announcement')
-    status, _, head, missing = get(origin + '/this-page-does-not-exist-ritc-qa')
-    dom = Markup()
-    dom.feed(missing.decode('utf8'))
-    check(status == 404 and 'noindex' in head.get('X-Robots-Tag', '').lower(), 'real 404 with HTTP noindex')
-    check(any(tag.get('name') == 'robots' and 'noindex' in tag.get('content', '').lower()
-              for tag in dom.elements['meta']), '404 HTML noindex')
+    missing_documents = {}
+    for filename, home, lang in [('404.html', '/', 'en-US'), ('es/404.html', '/es/', 'es-MX')]:
+        status, _, head, body = get(origin + home + 'this-page-does-not-exist-ritc-qa')
+        dom = Markup()
+        dom.feed(body.decode('utf8'))
+        check(status == 404 and 'noindex' in head.get('X-Robots-Tag', '').lower(), filename + ' HTTP 404 and noindex')
+        check(any(tag.get('name') == 'robots' and 'noindex' in tag.get('content', '').lower()
+                  for tag in dom.elements['meta']), filename + ' HTML noindex')
+        check(any(tag.get('lang') == lang for tag in dom.elements['html']), filename + ' language')
+        check({home, home + '#guides'} <= {tag.get('href') for tag in dom.elements['a']}, filename + ' recovery links')
+        missing_documents[filename] = body
+        direct_url = origin + '/' + filename
+        direct_status, _, direct_head, direct_body = get(direct_url)
+        if direct_status in (301, 302, 307, 308):
+            location = urljoin(direct_url, direct_head.get('Location', ''))
+            allowed = {origin + '/' + filename.removesuffix('.html'), host + '/' + filename.removesuffix('.html')}
+            check(location in allowed, filename + ' direct URL normalization')
+            if location in allowed:
+                direct_status, _, direct_head, direct_body = get(location)
+        check(direct_status in (200, 404) and direct_body == body and 'noindex' in direct_head.get('X-Robots-Tag', '').lower(),
+              filename + ' direct URL excluded from indexing')
 
     def verify_redirect(probe):
         source, destination, expected_status = probe
@@ -240,8 +255,8 @@ def main():
         files = [(name, data['sha256']) for name, data in manifest.items() if name not in {'_headers', '_worker.js'}]
         def verify_file(item):
             name, expected_hash = item
-            if name == '404.html':
-                return sha256(missing).hexdigest() == expected_hash, name
+            if name in missing_documents:
+                return sha256(missing_documents[name]).hexdigest() == expected_hash, name
             path = '/' + name.removesuffix('index.html') if name.endswith('index.html') else '/' + name
             status, _, head, data = get(origin + path)
             # The public artifact serves stricter HTML/robots bytes on its preview hostname.

@@ -54,7 +54,7 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
     const inventory = localeIndex ? '/es/inventario-de-despensa/' : '/pantry-inventory/';
     const planner = localeIndex ? '/es/plan-de-comidas/' : '/meal-planner/';
     await page.goto(inventory);
-    const next = page.locator('.fg-tool-grid').getByRole('link', { name: localeIndex ? /elige tres ingredientes/i : /choose three ingredients/i });
+    const next = page.locator('.fg-tool-grid').getByRole('link', { name: localeIndex ? /buscar qué cenar con tres ingredientes/i : /find dinner ideas with three ingredients/i });
     await expect(next).toHaveAttribute('href', planner + '#ingredient-dinners');
     await next.click();
     await expect(page).toHaveURL(url => url.pathname === planner && url.hash === '#ingredient-dinners');

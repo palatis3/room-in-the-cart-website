@@ -50,10 +50,12 @@ export function enhanceSecondStore(section) {
   const form = section.querySelector('form');
   const fields = form.elements;
   const heading = section.querySelector('[data-ss-heading]');
+  const origin = section.querySelector('[data-ss-origin]');
   const note = section.querySelector('[data-ss-note]');
   const status = section.querySelector('[data-ss-status]');
   const timeFields = form.querySelector('[data-ss-time-fields]');
   const reset = form.querySelector('[data-ss-reset]');
+  const adjustedRow = section.querySelector('[data-ss-result="net"]').closest('div');
   const formatted = value => formatMoney(value, currency, locale);
   let timer;
 
@@ -70,6 +72,9 @@ export function enhanceSecondStore(section) {
     const result = compareTrips(values);
     timeFields.hidden = !countTime;
     timeFields.disabled = !countTime;
+    adjustedRow.hidden = !countTime;
+    const example = complete && countTime && Object.keys(places).every(name => fields[name].value === fields[name].defaultValue);
+    origin.textContent = example ? copy.example : copy.myResult;
     for (const [name, digits] of Object.entries(places)) {
       const error = result.errors[name];
       const input = fields[name];
@@ -104,8 +109,11 @@ export function enhanceSecondStore(section) {
     update(true);
   });
   update(false);
-  form.hidden = false;
-  section.closest('article').querySelector('[data-ss-start]').href = '#ss-inputs';
+  section.querySelectorAll('[data-ss-edit]').forEach(element => { element.hidden = false; });
+  section.querySelector('[data-ss-fallback]').hidden = true;
+  const start = section.closest('article').querySelector('[data-ss-start]');
+  start.href = '#ss-inputs';
+  start.firstElementChild.textContent = copy.start;
   section.dataset.enhanced = '';
 }
 

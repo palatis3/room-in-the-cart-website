@@ -46,9 +46,7 @@
 .rg-capture { max-width: 25rem; margin: 0; justify-self: center; }
 .rg-capture a { display: block; font-weight: 650; }
 .rg-screen { border: 1px solid var(--divider); border-radius: .85rem; background: var(--canvas); overflow: hidden; margin-block-end: .5rem; }
-.rg-screen img { width: 100%; aspect-ratio: 1.23; object-fit: cover; }
-.rg-screen-05-dinners img { object-position: center 76%; }
-.rg-screen-10-reserved-lunch img { object-position: center 64%; }
+.rg-screen img { display: block; width: 100%; height: auto; }
 .rg-capture figcaption { color: var(--muted); font-size: 1rem; line-height: 1.4; margin-top: .35rem; }
 .rg-sources { margin-left: auto; max-width: 62rem; padding-bottom: clamp(2rem, 5vw, 3.75rem); }
 .rg-sources h2 { font-size: clamp(2.15rem, 3.7vw, 3.35rem); }
@@ -106,13 +104,6 @@
 .rg-app-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; }
 .rg-app-line .rg-eyebrow { margin: 0; }
 .rg-app-line a { display: inline-block; min-height: 24px; color: var(--muted); font-size: 1rem; }
-.rg-jumps { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
-.rg-jumps a {
-  display: inline-flex; align-items: baseline; gap: .45em; min-height: 2.75rem;
-  padding: .55rem .05rem; border-bottom: 2px solid var(--plum); font-weight: 650;
-  color: var(--plum); text-decoration: none;
-}
-.rg-jumps a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .rg-handoff {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
   align-items: start; gap: 1.5rem clamp(2rem, 5vw, 4.4rem);
@@ -136,4 +127,12 @@
 .rg-handoff-card summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (max-width: 700px) {
   .rg-handoff { grid-template-columns: minmax(0, 1fr); }
+}
+
+.rg-letter li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .75rem; }
+.rg-letter li strong { color: var(--plum); font-size: .95rem; }
+@media (max-width: 700px) {
+  .rg-hero { padding-block: 1.25rem 2rem; }
+  .rg-article h1 { font-size: clamp(2.2rem, 10vw, 3.7rem); }
+  .rg-letter { margin-inline: 0; transform: none; }
 }

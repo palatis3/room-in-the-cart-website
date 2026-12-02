@@ -77,6 +77,48 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     for (const [name, expected] of Object.entries(example)) await amount(name, expected);
   });
 
+  test(`mobile trip totals lead into a neutral comparison in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(paths.calculator);
+    const section = page.locator('#second-store-calculator');
+    const net = section.locator('[data-ss-result="net"]');
+    await expect(page.locator('[data-ss-start]')).toHaveAttribute('href', '#ss-inputs');
+    await expect(section.locator('label[for="ss-one"]')).toBeInViewport();
+    await expect(section.locator('label[for="ss-split"]')).toBeInViewport();
+    await expect(section.locator('#ss-one')).toBeInViewport();
+    await expect(section.locator('[data-ss-origin]')).toContainText(mx ? /Ejemplo/ : /example/);
+    const firstPrice = await section.locator('#ss-one').boundingBox();
+    const cashVerdict = await section.locator('#ss-outcome').boundingBox();
+    expect(cashVerdict.y).toBeGreaterThan(firstPrice.y + firstPrice.height);
+    await section.locator('#ss-one').fill(mx ? '720' : '55');
+    await expect(section.locator('#ss-outcome')).toBeInViewport({ ratio: 1 });
+    await expect(section.locator('#ss-outcome')).toContainText(mx ? /MXN.10.00/ : /USD.3.00/);
+    await section.locator('#ss-one').fill(mx ? '780' : '62');
+
+    await section.locator('#ss-count-time').uncheck();
+    await section.locator('#ss-distance').fill(mx ? '30' : '20');
+    await expect(section.locator('[data-ss-origin]')).toHaveText(mx ? 'Tu comparación' : 'Your comparison');
+    await expect(section.locator('#ss-outcome')).toContainText(mx ? /Una sola parada.*MXN.27.00/ : /One stop.*USD.3.00/);
+    await expect(net).toBeHidden();
+    await expect(section.locator('#ss-minutes')).toBeDisabled();
+    await section.locator('#ss-complete').uncheck();
+    await expect(section.locator('[data-ss-result="cash"]')).toHaveText('—');
+    await expect(section.locator('#ss-outcome')).toContainText(mx ? /falta calcular/ : /unknown/);
+    await section.locator('[data-ss-reset]').click();
+    await expect(net).toBeVisible();
+    await expect(section.locator('[data-ss-origin]')).toContainText(mx ? /Ejemplo/ : /example/);
+  });
+
+  test(`the trip example survives a failed calculator module in ${locale}`, async ({ page }) => {
+    await page.route('**/second-store.mjs', route => route.abort());
+    await page.goto(paths.calculator);
+    await expect(page.locator('[data-ss-start]')).toHaveAttribute('href', '#worked-example');
+    await expect(page.locator('#ss-inputs').getByRole('textbox')).toHaveCount(0);
+    await expect(page.locator('[data-ss-fallback]')).toBeVisible();
+    await expect(page.locator('[data-ss-result="cash"]')).toHaveText(mx ? 'MXN 50.00' : 'USD 4.00');
+    await expect(page.locator('[data-ss-result="net"]')).toHaveText(mx ? 'MXN 20.00' : 'USD 1.00');
+  });
+
   test(`translated decisions keep their sections and reflow with enlarged text in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const session = await page.context().newCDPSession(page);
