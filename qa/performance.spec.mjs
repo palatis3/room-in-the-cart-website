@@ -7,6 +7,18 @@ const locales = {
 
 test.use({ viewport: { width: 412, height: 823 } });
 
+async function waitForStyledLayout(page) {
+  await page.waitForFunction(() => {
+    const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')];
+    return stylesheets.length > 0 && stylesheets.every(link => link.sheet);
+  });
+  await page.evaluate(async () => {
+    document.body.getBoundingClientRect();
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  });
+}
+
 for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
   test(`mobile hero uses its small crop and keeps full resolution for zoom in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'mx' ? '/es/' : '/');
@@ -35,7 +47,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
         await page.goto(url, { waitUntil: 'commit' });
         const landmark = page.locator(position);
         await expect(landmark).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        await waitForStyledLayout(page);
         const form = page.locator(section + ' form');
         await expect(form).toHaveAttribute('inert', '');
         const before = await landmark.boundingBox();
@@ -60,7 +72,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
       await page.goto(planner, { waitUntil: 'commit' });
       const dinnerList = page.locator('.wm-nights');
       await expect(dinnerList).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
+      await waitForStyledLayout(page);
       const before = await dinnerList.boundingBox();
       release();
       await expect(page.locator('#weekly-menu')).toHaveAttribute('data-ready', 'true');
