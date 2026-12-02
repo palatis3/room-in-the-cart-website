@@ -208,3 +208,22 @@
   .bw-tuesday :is(i, i::before, i::after) { color: black; }
   .bw-first-pot, .bw-second-pot { break-inside: avoid; }
 }
+
+.bw-proof {
+  margin: 0;
+  padding: clamp(1.1rem, 3.3vw, 2.65rem);
+  background: #e2e6cf;
+  color: #2e442f;
+  border-top: 4px solid #59744e;
+}
+.bw-proof figcaption > span, .bw-proof figcaption strong { display: block; }
+.bw-proof figcaption > span { font-size: .94rem; font-weight: 680; }
+.bw-proof figcaption strong { max-width: 19ch; margin: .5rem 0 1.15rem; font: 400 clamp(2rem, 3.1vw, 3.1rem)/1.05 var(--bw-serif); }
+.bw-proof a { display: block; color: inherit; }
+.bw-proof img { display: block; width: 100%; height: auto; border: 1px solid #8d987e; border-radius: .65rem; }
+.bw-proof a > span { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; text-decoration: underline; text-underline-offset: .18em; font-weight: 650; }
+.bw-proof p { margin: 0; max-width: 46ch; line-height: 1.42; }
+.bw-kitchen .bw-tuesday { margin-top: 1.65rem; }
+@media (prefers-color-scheme: dark) {
+  .bw-proof { color: #e5edd9; background: #303d2b; border-color: #a7c09b; }
+}

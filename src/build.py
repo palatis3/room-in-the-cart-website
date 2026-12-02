@@ -73,6 +73,26 @@ def tool_links(locale):
     return "".join(f'<a href="{route(key, locale)}{fragment}">{name}</a>' for key, fragment, name in destinations)
 
 
+def navigation_groups(locale, current, compact=False):
+    t = lambda en, es: local(locale, en, es)
+    groups = (
+        (t("Free tools", "Herramientas gratis"), "tools", tool_links(locale)),
+        (t("Plan & cook", "Planear y cocinar"), "kitchen", "".join(
+            page_link(k, locale, current) for k in ("food", "library", "batch", "recipes")
+        )),
+        (t("Shop & track spending", "Compras y gastos"), "shop", "".join(
+            page_link(k, locale, current) for k in ("shared", "shopping", "pricebook", "period", "pickup", "receipt")
+        )),
+    )
+    if compact:
+        return "".join(
+            f'<details class="nav-group" data-group="{group}"><summary>{title}</summary><div>{links}</div></details>'
+            for title, group, links in groups
+        )
+    return "".join(f'<div class="nav-column" data-group="{group}"><strong>{title}</strong>{links}</div>'
+                   for title, group, links in groups)
+
+
 def header(key, locale, alternate):
     t = lambda en, es: local(locale, en, es)
     home_url = route("home", locale)
@@ -81,9 +101,6 @@ def header(key, locale, alternate):
     features = page_link("features", locale, key)
     household = page_link("household", locale, key)
     tools_label = t("Tools and guides", "Herramientas y guías")
-    directory = tool_links(locale) + "".join(
-        f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup")
-    )
     overview = f'<a href="{home_url}#guides">{t("All tools and guides", "Todas las herramientas y guías")}</a>'
     contact = f'<a href="{route("contact", locale)}">{label("contact", locale)}</a>'
     switch = t("Español", "English")
@@ -91,10 +108,10 @@ def header(key, locale, alternate):
     return f'''<a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <header class="site-header"><div class="wrap header-row">{brand(locale)}
 <nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{features}{household}{tour}
-<details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{directory}{overview}</div></details></nav>
+<details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{navigation_groups(locale, key)}<div class="nav-overview">{overview}</div></div></details></nav>
 <div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
 <details class="site-menu"><summary>{menu}</summary>
-<nav aria-label="{menu}">{features}{household}{tour}{directory}{overview}{contact}</nav></details></div></div></header>'''
+<nav aria-label="{menu}">{features}{household}{tour}{navigation_groups(locale, key, compact=True)}{overview}{contact}</nav></details></div></div></header>'''
 
 
 def footer(locale):
@@ -218,12 +235,17 @@ def document(key, locale, body, indexing="prelaunch"):
             "shared": ("shared-list",),
         }
         style = "".join(f'<link rel="stylesheet" href="/assets/{name}.css">' for name in native_styles[key])
+    chapter = next((name for name, pages in (
+        ("kitchen", ("food", "pantry", "receipt")),
+        ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
+        ("shopping", ("shopping", "list", "pricebook", "calculator", "secondstore", "estimate", "pickup", "period", "shared")),
+    ) if key in pages), "brand")
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#43263D"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">{style}</head><body>{header(key,locale,other)}
+<link rel="stylesheet" href="/assets/site.css">{style}</head><body data-chapter="{chapter}">{header(key,locale,other)}
 <main id="main" tabindex="-1">{body}</main>{footer(locale)}</body></html>'''
 
 

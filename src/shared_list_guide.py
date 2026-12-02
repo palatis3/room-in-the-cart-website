@@ -40,12 +40,10 @@ def render(locale):
 <p class="sl-lead">{t("Someone at home asks for cereal. Someone at the store offers to get the rice. One needs an answer before you buy. The other needs to know how many bags are already in the cart.", "En casa te piden cereal. En la tienda, otra persona se ofrece a buscar el arroz. La primera quiere saber si vas a comprar el cereal. La segunda necesita saber cuántas bolsas de arroz llevas.")}</p>
 <nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#request">{t("Review a request", "Revisar una solicitud")}</a><a href="#picking">{t("Split the aisles", "Repartir los pasillos")}</a><a href="#copy">{t("Send a text copy", "Mandar una copia")}</a></nav>
 <p class="sl-availability">{t("Requests and live picking are Free features for eligible connected households where the service is enabled.", "Las solicitudes y la lista en tiempo real son funciones gratuitas para hogares conectados que cumplen los requisitos y tienen habilitado el servicio.")}</p></div>
-<figure class="sl-ticket">
-<figcaption>{t("Live picking example", "Ejemplo de una lista en tiempo real")}</figcaption>
-<div class="sl-ticket-heading"><h2>{t("Bags of rice", "Bolsas de arroz")}</h2><span>{t("3 needed", "Se necesitan 3")}</span></div>
-<ol class="sl-tally">{tally}</ol>
-<p class="sl-ticket-bottom"><strong>{t("2 of 3 picked", "2 de 3 en el carrito")}</strong><span>{t("1 left to find", "Falta 1 bolsa")}</span></p>
-</figure></header>
+<figure class="sl-proof"><figcaption><span>{t("iPhone · Family requests", "iPhone · Solicitudes de la familia")}</span>
+<strong>{t("The cereal puts the trip over budget.", "¿Alcanza para el cereal?")}</strong></figcaption>
+<a data-zoom href="/assets/screens/en-US/shared-cereal-review.webp"><img src="/assets/screens/en-US/shared-cereal-review.webp" width="840" height="689" decoding="async" alt="{t('The native checkout preview shows a $40.69 total, $2.69 over a $38 cap after adding $3.49 cereal.', 'Captura en inglés con dólares de Estados Unidos. El cereal de 3.49 USD lleva la cuenta a 40.69 USD, 2.69 USD por encima del límite.')}"><span>{t("Enlarge the checkout review", "Ampliar el detalle de la compra")} <span aria-hidden="true">↗</span></span></a>
+<p>{t("US example in USD. The shopper sees the new total before deciding whether to add the box.", "La captura está en inglés y muestra un ejemplo de Estados Unidos en dólares. Más abajo puedes revisar una compra en pesos.")}</p></figure></header>
 
 <section class="sl-case" id="request" aria-labelledby="sl-request-title">
 <div class="sl-section-head"><p class="sl-kicker">{t("A request from home", "Una solicitud desde casa")}</p>
@@ -76,7 +74,12 @@ def render(locale):
 <h2 id="sl-picking-title">{t("“I’ll get the rice. Can you grab the tortillas?”", "«Yo busco el arroz. ¿Tú vas por las tortillas?»")}</h2></div>
 <div class="sl-pick-grid"><div class="sl-pick-copy"><h3>{t("Choose what the other adult sees", "Elige qué puede ver la otra persona")}</h3>
 <p>{t("In <strong>Live shared list</strong>, the assigned shopper opens <strong>Choose adult and rows</strong> and picks one eligible adult from the household. For this trip, the shopper shares three bags of rice and one pack of tortillas from their own entries. Items linked to someone’s request, such as the cereal, stay out of this picker.", "En <strong>Lista compartida en tiempo real</strong>, quien tiene la compra a su cargo toca <strong>Elegir la persona y los artículos</strong> y elige a otra persona adulta del hogar con permiso. Para esta compra comparte tres bolsas de arroz y un paquete de tortillas que había anotado por su cuenta. Los productos vinculados a una solicitud, como el cereal, quedan fuera de esta selección.")}</p>
-<p>{t(f"The shopper sets <strong>Shared until</strong> to {time} today and chooses <strong>Share selected rows</strong>. Access to these rows ends at that time. The shopper can also choose <strong>End sharing</strong> earlier.", f"Quien hace el súper fija la hora de vencimiento en <strong>Se comparte hasta</strong> para las {time} de hoy y toca <strong>Compartir los artículos seleccionados</strong>. A esa hora termina el acceso a los artículos. También puede tocar <strong>Dejar de compartir</strong> antes.")}</p></div>
+<p>{t(f"The shopper sets <strong>Shared until</strong> to {time} today and chooses <strong>Share selected rows</strong>. Access to these rows ends at that time. The shopper can also choose <strong>End sharing</strong> earlier.", f"Quien hace el súper fija la hora de vencimiento en <strong>Se comparte hasta</strong> para las {time} de hoy y toca <strong>Compartir los artículos seleccionados</strong>. A esa hora termina el acceso a los artículos. También puede tocar <strong>Dejar de compartir</strong> antes.")}</p><figure class="sl-ticket">
+<figcaption>{t("Live picking example", "Ejemplo de una lista en tiempo real")}</figcaption>
+<div class="sl-ticket-heading"><h2>{t("Bags of rice", "Bolsas de arroz")}</h2><span>{t("3 needed", "Se necesitan 3")}</span></div>
+<ol class="sl-tally">{tally}</ol>
+<p class="sl-ticket-bottom"><strong>{t("2 of 3 picked", "2 de 3 en el carrito")}</strong><span>{t("1 left to find", "Falta 1 bolsa")}</span></p>
+</figure></div>
 <div class="sl-aisle"><h3>{t("Count the bags in the cart", "Cuenta las bolsas del carrito")}</h3>
 <ol><li>{t("The other adult opens the rice and chooses <strong>Claim this row</strong>. The shopper takes the tortillas.", "La otra persona abre el arroz y elige <strong>Encargarme de este artículo</strong>. Quien hace el súper va por las tortillas.")}</li>
 <li>{t("There are two bags on the shelf. The adult sets <strong>Packs to pick</strong> to 2 and taps <strong>Mark picked</strong>. Once confirmed, both see 2 of 3. One bag is still outstanding.", "En el estante hay dos bolsas. En <strong>Paquetes que voy a recoger</strong> pone 2 y toca <strong>Marcar como recogido</strong>. Cuando se confirma el cambio, ambas personas ven 2 de 3. Falta una bolsa.")}</li>

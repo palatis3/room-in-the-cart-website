@@ -29,3 +29,22 @@
 .period-next p { max-width: 60ch; }
 @media(max-width: 48rem) { .period-hero,.period-split,.period-reading,.period-next { grid-template-columns: minmax(0,1fr); gap: 1.3rem; } }
 @media print { .period-crumb,.period-guide .button,.period-next { display:none; } .period-sheet { color:#222; background:white; border:1px solid; box-shadow:none; } .period-sheet h2,.period-balance { color:#222; } }
+
+.period-proof {
+  margin: 0;
+  padding: clamp(1.1rem, 3vw, 2.4rem);
+  background: #eee1cd;
+  color: #483426;
+  border-top: 4px solid #99754d;
+}
+.period-proof figcaption > span, .period-proof figcaption strong { display: block; }
+.period-proof figcaption > span { font-size: .94rem; font-weight: 670; }
+.period-proof figcaption strong { max-width: 21ch; margin: .45rem 0 1.05rem; font: 400 clamp(2rem, 3.1vw, 3rem)/1.05 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; }
+.period-proof a { display: block; color: inherit; }
+.period-proof img { display: block; width: 100%; height: auto; max-width: 23rem; border: 1px solid #b7a894; border-radius: .45rem; }
+.period-proof a > span { display: inline-flex; align-items: center; min-height: 44px; gap: .5em; text-decoration: underline; text-underline-offset: .18em; font-weight: 650; }
+.period-proof p { margin: 0; max-width: 48ch; line-height: 1.4; }
+.period-split .period-sheet { margin-top: 1.25rem; }
+@media (prefers-color-scheme: dark) {
+  .period-proof { background: #3a302c; color: #f5e5d4; border-color: #c9a075; }
+}

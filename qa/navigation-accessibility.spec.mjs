@@ -11,10 +11,13 @@ for (const [index, locale] of locales.entries()) {
     test(`menu exposes the planner and worksheets and closes on Tab at ${width}px in ${locale.name}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 660 });
       await page.goto(locale.recipe);
-      const menu = page.locator('header details:visible');
-      const trigger = menu.locator('summary');
+      const menu = page.locator('.site-menu:visible, .tool-menu:visible');
+      const trigger = menu.locator(':scope > summary');
       await trigger.focus();
       await page.keyboard.press('Enter');
+      if (width === 320) {
+        await menu.locator('[data-group=tools] summary').click();
+      }
       for (const href of [locale.meal + '#weekly-menu', locale.list + '#worksheet', locale.pantry + '#worksheet']) {
         await expect(menu.locator(`a[href="${href}"]`)).toBeVisible();
       }

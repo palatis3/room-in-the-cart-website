@@ -38,7 +38,7 @@ if (dialog && typeof dialog.showModal === 'function') {
   });
 }
 
-for (const menu of document.querySelectorAll('.site-header details')) {
+for (const menu of document.querySelectorAll('.tool-menu, .site-menu')) {
   menu.addEventListener('focusout', event => {
     if (!menu.contains(event.relatedTarget)) menu.open = false;
   });
@@ -46,7 +46,13 @@ for (const menu of document.querySelectorAll('.site-header details')) {
     if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.open) {
+    if (event.key === 'Escape' && menu.open && menu.contains(document.activeElement)) {
+      const group = document.activeElement.closest('.nav-group[open]');
+      if (group) {
+        group.open = false;
+        group.querySelector('summary').focus();
+        return;
+      }
       menu.open = false;
       menu.querySelector('summary').focus();
     }

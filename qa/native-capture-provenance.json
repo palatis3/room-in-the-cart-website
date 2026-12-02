@@ -198,5 +198,19 @@
         "detailSHA256": "fc3bba5385ff1908ab7adbf03594d4dc52fd0401a2d26ddf3bc7bc8beebf9c1c"
       }
     ]
+  },
+  "backupDinnerComparison": {
+    "locale": "en-US",
+    "test": "SharedFallbackUITests/testFiveUsableWrapsProtectLunchAndCompareUsualDinnerWithTwoPackTrip()",
+    "sourceBundle": ".build/SharedFallbackSwitchNov13/Tests.xcresult",
+    "attachment": "C98C1878-EAFA-4114-A932-CB2A82E5A6DB.png",
+    "sourceSHA256": "1f039ea25c875b5e31fb25d84d42980d892dff8ee026999b49d7dc603b87268c",
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "webPath": "src/media/screens/en-US/backup-dinner-comparison.webp",
+    "webpSHA256": "11d613c8ac714b3dbae70fbbacbf115a2713e460d3283219a4f6b505210df8c0",
+    "use": "Full simulator screen from the passing fallback UI test. Both pages identify the US example. The Spanish explanation uses its own illustrative Mexican peso amounts."
   }
 }

@@ -95,3 +95,19 @@
   .sl-ticket figcaption, .sl-ticket-bottom > span { color: black; }
   .sl-guide details::details-content { display: contents; }
 }
+
+.sl-proof {
+  margin: 0;
+  padding: clamp(1.1rem, 3vw, 2.4rem);
+  background: #4b2843;
+  color: #fff9ed;
+  border-top: 4px solid #b1bf84;
+}
+.sl-proof figcaption > span, .sl-proof figcaption strong { display: block; }
+.sl-proof figcaption > span { color: #e3e6ba; font-size: .94rem; font-weight: 650; }
+.sl-guide .sl-proof figcaption strong { margin: .45rem 0 1.05rem; font: 400 clamp(2rem, 3vw, 2.9rem)/1.05 var(--sl-serif); max-width: 19ch; }
+.sl-proof a { color: inherit; display: block; }
+.sl-proof img { display: block; width: 100%; height: auto; border-radius: .5rem; }
+.sl-proof a > span { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
+.sl-proof p { margin: 0; max-width: 49ch; line-height: 1.4; }
+.sl-pick-copy .sl-ticket { margin-top: 1.5rem; }

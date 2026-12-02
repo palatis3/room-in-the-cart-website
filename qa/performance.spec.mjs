@@ -25,7 +25,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     const photo = page.locator('.hp-recipe img');
     const screen = page.locator('.hp-phone img');
     await expect(photo).toHaveAttribute('fetchpriority', 'high');
-    expect(await photo.evaluate(image => image.currentSrc)).toMatch(/guide-pantry-square\.webp$/);
+    expect(await photo.evaluate(image => image.currentSrc)).toMatch(/taco-table-mobile\.webp$/);
     expect(await screen.evaluate(image => image.currentSrc)).toMatch(/01-pantry-(320|560|720)\.webp$/);
     await expect(page.locator('.hp-phone')).toHaveAttribute('href', /01-pantry\.webp$/);
     await expect(screen).toBeVisible();

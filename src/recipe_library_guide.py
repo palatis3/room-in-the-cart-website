@@ -23,6 +23,39 @@ def _capture(locale, stem, alt, action, caption):
 <span>{action} <span aria-hidden="true">↗</span></span></a><figcaption>{caption}</figcaption></figure>'''
 
 
+def share_step(locale):
+    def t(en, es):
+        return local(locale, en, es)
+
+    responses = (
+        ("accept", t("Accept the step", "Aceptar el paso"),
+         t("Luis agrees to warm the tortillas. Mar sees his reply and can finish the soup. Once the tortillas are warm, cooking progress is marked separately in the cooking session.",
+           "Luis se encarga de calentar las tortillas. Mar ve la respuesta y puede terminar la sopa. Cuando las tortillas estén calientes, hay que marcar el avance por separado en la sesión de cocina.")),
+        ("decline", t("Decline the request", "Rechazar la solicitud"),
+         t("Luis can’t leave the table. Mar sees that he declined and can warm the tortillas herself.",
+           "Luis está poniendo la mesa y no puede ayudar. Mar ve su respuesta y puede calentar las tortillas ella misma.")),
+        ("release", t("Give it back after accepting", "Devolver el paso después de aceptar"),
+         t("Luis accepted, then had to take a call. He releases the step before six. Mar can see he’s no longer taking it and can pick it up herself.",
+           "Luis ya había aceptado, pero recibe una llamada. Antes de las seis devuelve el paso. Mar ve que Luis ya no se encargará y que ella puede calentar las tortillas.")),
+    )
+    replies = "".join(
+        f'<details id="step-{key}" name="step-reply"{" open" if key == "accept" else ""}>'
+        f'<summary>{label}</summary><p>{effect}</p></details>'
+        for key, label, effect in responses
+    )
+    return f'''<section id="share-a-step" class="rg-handoff" aria-labelledby="rg-handoff-title">
+<div class="rg-handoff-context"><p class="rg-eyebrow">{t("Household · Cooking together", "Plan Hogar · Cocinar en equipo")}</p>
+<h2 id="rg-handoff-title">{t("Who’s warming the tortillas?", "¿Quién calienta las tortillas?")}</h2>
+<p>{t("At 5:40 p.m., Mar is watching the soup. Luis can give her a hand with the tortillas. With their shared shop selected, Mar opens “Hand off this step” from the current instruction. She checks the one line Luis will see and sets it to expire at six.",
+      "Son las 5:40 p. m. Mar está al pendiente de la sopa y Luis puede ayudar con las tortillas. Con la compra compartida seleccionada, Mar toca «Encargar este paso» desde la instrucción actual. Revisa la única instrucción que verá Luis y fija las seis como hora límite.")}</p>
+<p>{t("Both adults have active named Household seats and access to the same open shop. Mar is its assigned shopper. She can withdraw the request if plans change.",
+      "Los dos tienen un lugar activo a su nombre en el plan Hogar y acceso a la misma compra abierta. A Mar le asignaron la compra. Si cambian los planes, ella puede retirar la solicitud.")}</p></div>
+<div class="rg-handoff-card"><div class="rg-handoff-label"><span>{t("Mar to Luis", "De Mar para Luis")}</span><time datetime="17:40">{t("5:40 p.m.", "5:40 p. m.")}</time></div>
+<p class="rg-handoff-request">{t("“Warm 6 tortillas.”", "«Calienta 6 tortillas».")}</p>
+<p class="rg-handoff-expiry">{t("Request expires at 6 p.m.", "La solicitud vence a las 6 p. m.")}</p>
+<h3>{t("What can Luis do?", "¿Qué puede hacer Luis?")}</h3>{replies}</div></section>'''
+
+
 def render(locale):
     def t(en, es):
         return local(locale, en, es)
@@ -61,10 +94,13 @@ def render(locale):
 
     return f'''<article class="wrap rg-article">
 <nav aria-label="{t("Breadcrumb", "Ruta de navegación")}" class="rg-crumb"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Recipe organizer", "Recetario")}</nav>
-<header class="rg-hero"><div class="rg-intro"><p class="rg-eyebrow">{t("Recipe organizer for iPhone", "Organizador de recetas para iPhone")}</p>
+<header class="rg-hero"><div class="rg-intro"><div class="rg-app-line"><p class="rg-eyebrow">{t("Recipe organizer for iPhone", "Organizador de recetas para iPhone")}</p><a href="{route("home", locale)}#hp-app-title">{t("iPhone availability", "Disponibilidad para iPhone")}</a></div>
 <h1>{t("Your family recipes, ready for the stove.", "Las recetas de tu familia, listas para cocinar.")}</h1>
 <p class="rg-deck">{t("Start your digital recipe book with the lentil soup your aunt sent by text. On Sunday, check how long it should simmer. After dinner, record which portion you packed for Monday’s lunch.", "Tu recetario digital puede empezar con la sopa de lentejas que te mandó tu tía por mensaje. El domingo, consulta cuánto tiempo se cocina. Después de cenar, anota qué porción apartaste para el almuerzo del lunes.")}</p>
-<a class="text-link" href="#recipe-review">{t("Save your first recipe", "Guarda tu primera receta")} <span aria-hidden="true">↓</span></a></div>
+<nav class="rg-jumps" aria-label="{t("Recipe tasks", "Opciones del recetario")}">
+<a href="#recipe-review">{t("Save your first recipe", "Guardar mi primera receta")} <span aria-hidden="true">↓</span></a>
+<a href="#serve-time">{t("Work back from dinner", "Calcular cuándo empezar")} <span aria-hidden="true">↓</span></a>
+<a href="#share-a-step">{t("Hand off one cooking step", "Encargar un paso de cocina")} <span aria-hidden="true">↓</span></a></nav></div>
 <figure class="rg-letter"><figcaption>{t("From Elena’s message", "Del mensaje de Elena")}</figcaption>
 <p class="rg-letter-title">{t("Sunday lentil soup", "Sopa de lentejas del domingo")}</p>
 <ul>{note}</ul><p class="rg-yield">{t("Makes four bowls.", "Salen cuatro platos.")}</p></figure></header>
@@ -100,6 +136,8 @@ def render(locale):
 <li><h3>{t("Hear the instruction", "Escucha la instrucción")}</h3><p>{t("Prepare the step for read-aloud, check the words and tap play. The iPhone uses an installed voice. With VoiceOver on, use VoiceOver to read the step.", "Prepara la lectura en voz alta, revisa el texto y toca reproducir. El iPhone usa una voz instalada. Si tienes VoiceOver activado, úsalo para escuchar el paso.")}</p></li>
 <li><h3>{t("Leave a note for next time", "Deja una nota para la próxima vez")}</h3><p>{t("If the lentils needed five more minutes in your pot, add that observation or a private photo to the step. You’ll know why you checked them a second time.", "Si en tu olla las lentejas necesitaron cinco minutos más, anótalo en ese paso o agrega una foto privada. Así recordarás por qué volviste a probarlas.")}</p></li></ol></section>
 
+{share_step(locale)}
+
 <section class="rg-counted"><p class="rg-eyebrow">{t("After dinner", "Después de cenar")}</p><h2>{t("Count what’s actually left in the pot.", "Cuenta lo que quedó en la olla.")}</h2>
 <p>{t("With My Pantry set up, open Record cooking and leftovers from the planned dinner. Choose the ingredients and batches you used. In this example you made four bowls, ate two and counted two more as you packed them.", "Con Mi despensa configurada, abre la opción de registrar la cocción y las sobras desde la cena planeada. Selecciona los ingredientes y los lotes que usaste. En el ejemplo preparaste cuatro porciones, se comieron dos y contaste otras dos al guardarlas.")}</p>
 <dl class="rg-portions" aria-label="{t("Sunday soup portions", "Porciones de la sopa del domingo")}">{count}</dl>
@@ -110,7 +148,7 @@ def render(locale):
 <p>{t("In a private draft shop, an adult with an active planning seat can choose two cooking dates and an accepted recipe for each. Enter the dinner portions and the lunches you’ve promised for each day. Review how much to cook and which groceries that takes before confirming the week.", "En el borrador de una compra privada, una persona adulta con un lugar activo de planificación puede elegir dos fechas para cocinar y una receta aceptada para cada una. Indica cuántas porciones necesitas para cenar y cuántos almuerzos ya prometiste para cada día. Revisa cuánto vas a cocinar y qué necesitas comprar antes de confirmar la semana.")}</p>
 <p><a class="text-link" href="{route("batch", locale)}#portion-calendar">{t("See which lunches and dinners two pots can cover", "Mira para cuántas comidas y cenas alcanzan dos ollas")} <span aria-hidden="true">→</span></a></p>
 <p>{t("If you're choosing three different dinners instead, the three-night basket shows existing holds alongside the recipes. You can see the lunch you promised before choosing what else to cook.", "Si prefieres elegir tres cenas distintas, la canasta de tres noches muestra las reservas que ya hiciste junto a las recetas. Así puedes ver el almuerzo que apartaste antes de decidir qué más cocinar.")}</p>
-{link("household", "Explore Household planning", "Explora la planeación con el plan Hogar")}</div>{reserved_screen}</section>
+<a class="text-link" href="{route("household", locale)}#saved-week">{t("Reuse a saved week and check what changed", "Reutiliza una semana guardada y revisa qué cambió")} <span aria-hidden="true">→</span></a></div>{reserved_screen}</section>
 <footer class="rg-next"><h2>{t("Planning your next pot of soup?", "¿Vas a preparar otra olla de sopa?")}</h2>
 <p>{t("Use the free web calculator to work out ingredient amounts for a different number of servings. If you need another carton of broth, check when and where you bought the last one and which pack size that price covered.", "Usa la calculadora web gratis para ajustar los ingredientes si cambias el número de porciones. Si necesitas otra caja de caldo, consulta cuándo y dónde compraste la anterior y de qué tamaño era la caja por la que pagaste ese precio.")}</p>
 <a class="text-link" href="{route("pricebook", locale)}#pb-paid">{t("Look up a price you recorded on iPhone", "Consulta un precio que guardaste en tu iPhone")} <span aria-hidden="true">→</span></a>

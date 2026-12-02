@@ -67,15 +67,16 @@ def feature_links(group, locale):
     )
 
 
-def screen_preview(group_id, locale):
+def screen_preview(group_id, locale, featured=False):
     if group_id not in SCREENS:
         return ""
     stem, labels, descriptions = SCREENS[group_id]
     label = escape(local(locale, *labels))
     alt = escape(local(locale, *descriptions))
-    sizes = "(max-width: 680px) min(78vw, 320px), (max-width: 1080px) 28vw, 320px"
+    sizes = "(max-width: 680px) min(82vw, 320px), (max-width: 1080px) 28vw, 320px"
+    loading = "eager" if featured else "lazy"
     return f'''<a class="fl-screen fl-screen-{group_id}" data-zoom data-zoom-alt="{alt}" href="/assets/screens/{locale}/{stem}.webp" aria-label="{label}">
-<span class="fl-screen-crop"><img {screen_sources(locale, stem, sizes)} alt="{alt}" width="1206" height="2622" loading="lazy" decoding="async"></span>
+<span class="fl-screen-crop"><img {screen_sources(locale, stem, sizes)} alt="{alt}" width="1206" height="2622" loading="{loading}" decoding="async"></span>
 <span class="fl-screen-label">{label} <span aria-hidden="true">↗</span></span></a>'''
 
 
@@ -97,7 +98,7 @@ def feature_group(group, locale):
     back = local(locale, "Back to topics", "Volver a los temas")
     return f'''<section class="fl-group" id="{group_id}" aria-labelledby="heading-{group_id}" data-topic="{escape(local(locale, *group["nav"]))}">
 <div class="fl-group-intro"><h2 id="heading-{group_id}">{escape(local(locale, *group["title"]))}</h2>
-<p>{escape(local(locale, *group["intro"]))}</p>{feature_links(group, locale)}{screen_preview(group_id, locale)}</div>
+<p>{escape(local(locale, *group["intro"]))}</p>{feature_links(group, locale)}{screen_preview(group_id, locale) if group_id != "pantry" else ""}</div>
 <div class="fl-group-list">{"".join(cards)}<a class="fl-back" href="#topics">{back} <span aria-hidden="true">↑</span></a></div></section>'''
 
 
@@ -111,6 +112,16 @@ def render(locale):
         f'<li><a href="#{section_id}">{escape(label)} <span aria-hidden="true">↓</span></a></li>'
         for section_id, label in topics
     )
+    examples = (
+        ("household", "#saved-week", t("Take two dinners off the week", "Quitar dos cenas de la semana")),
+        ("library", "#share-a-step", t("Hand off one cooking step", "Encargarle a alguien un paso de la receta")),
+        ("pickup", "#backup-dinner", t("Choose a backup after pickup", "Elegir otra cena si algo faltó en el pedido")),
+        ("household", "#shared-week-costs", t("Check what a shared week cost", "Revisar cuánto costó el menú compartido")),
+    )
+    example_links = "".join(
+        f'<li><a href="{route(key, locale)}{fragment}">{label} <span aria-hidden="true">→</span></a></li>'
+        for key, fragment, label in examples
+    )
     tools = "".join(
         f'<li><a href="{route(key, locale)}{fragment}">{escape(local(locale, *labels))} <span aria-hidden="true">→</span></a>'
         f'<p>{escape(local(locale, *descriptions))}</p></li>'
@@ -119,9 +130,10 @@ def render(locale):
     return f'''<article class="fl-page wrap">
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> {t("iPhone features", "Funciones para iPhone")}</nav>
 <header class="fl-hero">
-<div><p class="fl-kicker">{t("iPhone app preview", "Vista previa de la app para iPhone")}</p>
-<h1>{t("What can I do with Room in the Cart on iPhone?", "¿Qué puedo hacer con Room in the Cart en el iPhone?")}</h1>
-<p class="fl-lead">{t("Check what’s in the fridge, decide what to cook and find the groceries you still need. See what you can do on your own and what two adults can plan together.", "Revisa lo que hay en el refri, decide qué cocinar y anota lo que falta del súper. Ve qué puedes hacer por tu cuenta y qué pueden planear entre dos personas adultas.")}</p></div>
+<div class="fl-hero-intro"><p class="fl-kicker">{t("iPhone feature guide", "Guía de funciones para iPhone")}</p>
+<h1>{t("What can you do on iPhone?", "¿Qué puedes hacer en el iPhone?")}</h1>
+<p class="fl-lead">{t("Start with what’s in the fridge. Find the iPhone tools for cooking, shopping and planning together, or try a free worksheet in your browser.", "Empieza por lo que tienes en el refri. Encuentra las funciones del iPhone para cocinar, hacer el súper y planear en familia, o prueba una hoja de trabajo gratis en el navegador.")}</p>
+<a class="fl-example-jump" href="#fl-example-title">{t("Explore four examples", "Ver cuatro ejemplos")} <span aria-hidden="true">↓</span></a></div>
 <div class="fl-topics" id="topics"><h2 id="fl-menu-title">{t("Find a task", "¿Qué quieres hacer?")}</h2>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
 <label id="fl-search-label" for="fl-search-input">{t("Search iPhone features", "Buscar funciones para iPhone")}</label>
@@ -134,6 +146,8 @@ def render(locale):
  data-none="{t("No matching features. Try a food, a task or a shorter word.", "No se encontraron funciones. Prueba con un alimento, una tarea o una palabra más corta.")}"></p>
 <a class="fl-matches" data-matches hidden>{t("Go to matches", "Ir a los resultados")} <span aria-hidden="true">↓</span></a></form>
 <nav aria-labelledby="fl-menu-title"><ul>{topic_links}</ul></nav></div>
+<div class="fl-examples"><div class="fl-pantry-preview">{screen_preview("pantry", locale, featured=True)}</div>
+<nav aria-labelledby="fl-example-title"><h2 id="fl-example-title">{t("What would you do?", "¿Qué harías en estos casos?")}</h2><ul>{example_links}</ul></nav></div>
 </header>
 {"".join(feature_group(group, locale) for group in GROUPS)}
 <section class="fl-web" id="web-tools" aria-labelledby="fl-web-title">
