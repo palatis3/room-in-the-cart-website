@@ -36,6 +36,9 @@
 .pack-calculator *::after {
   box-sizing: border-box;
 }
+@media (scripting: none) {
+  .pack-calculator form[inert] { display: none; }
+}
 .pack-calculator [hidden] {
   display: none !important;
 }
@@ -421,10 +424,20 @@
   }
 }
 @media (forced-colors: active) {
-  .pack-calculator .pc-mode-options input:checked + span,
+  .pack-calculator .pc-mode-options input:checked + span::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 3px double Highlight;
+    border-radius: inherit;
+  }
+  .pack-calculator .pc-mode-options input:focus-visible + span,
+  .pack-calculator [aria-pressed]:focus-visible {
+    outline: 3px solid ButtonText;
+    outline-offset: 3px;
+  }
   .pack-calculator [aria-pressed='true'] {
-    outline: 2px solid Highlight;
-    outline-offset: -3px;
+    border: 3px double Highlight;
   }
   .pack-calculator .pc-result-summary {
     border: 1px solid CanvasText;
@@ -480,4 +493,9 @@
   .pack-calculator .pc-result-summary {
     border: 1px solid #777;
   }
+}
+
+.pc-counts-note {
+  margin: 1rem 0;
+  font-size: .9375rem;
 }

@@ -1,5 +1,9 @@
 const canonicalHost = "roominthecart.com";
 const robots = "noindex, follow";
+const publicIndexing = false; // Set only by the validated public packager.
+const fingerprinted = /^\/assets\/v\/[0-9a-f]{24}\/(.+)$/;
+const revalidate = "public, max-age=0, must-revalidate";
+const immutable = "public, max-age=31536000, immutable";
 const publicAlias = "room-in-the-cart-public.pages.dev";
 const legacyGuides = new Map([
   ["/guides/grocery-budget", "/tools/pack-calculator/"],
@@ -52,6 +56,7 @@ function redirect(url, status) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/_counts/pack/")) return recordPackCount(request, env, url);
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", {
         status: 405,
@@ -73,13 +78,90 @@ export default {
     url.pathname = canonicalPath;
     if (url.href !== request.url) return redirect(url, moved ? 301 : 308);
 
-    const asset = await env.ASSETS.fetch(request);
+    const preview = url.hostname !== canonicalHost;
+    if (publicIndexing && preview && url.pathname === "/robots.txt") {
+      return new Response(request.method === "HEAD" ? null : "User-agent: *\nAllow: /\n", {
+        headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": robots, "Cache-Control": revalidate },
+      });
+    }
+
+    const previewDocument = publicIndexing && preview && pagePaths.has(url.pathname);
+    let assetRequest = request;
+    if (previewDocument) {
+      // The release's public pages have different bytes under a preview hostname.
+      const requestHeaders = new Headers(request.headers);
+      for (const name of ["If-None-Match", "If-Modified-Since", "Range", "If-Range"]) requestHeaders.delete(name);
+      assetRequest = new Request(request, { headers: requestHeaders });
+    }
+    const asset = await env.ASSETS.fetch(assetRequest);
+    const versioned = url.pathname.match(fingerprinted);
+    if (versioned && asset.status === 404) {
+      // An open tab can request a lazy resource for the first time after deployment.
+      // A temporary redirect lets it recover without caching new bytes at the old URL.
+      const stable = new URL(url);
+      stable.pathname = "/assets/" + versioned[1];
+      const previous = await env.ASSETS.fetch(new Request(stable, { method: "HEAD" }));
+      if (previous.status === 200) {
+        return new Response(null, { status: 307, headers: {
+          Location: stable.href, "Cache-Control": "no-store", "X-Robots-Tag": robots,
+        } });
+      }
+    }
+
     const headers = new Headers(asset.headers);
-    headers.set("X-Robots-Tag", robots);
-    return new Response(asset.body, {
+    const success = asset.ok || asset.status === 304;
+    const searchResource = pagePaths.has(url.pathname) || url.pathname.startsWith("/assets/") ||
+      url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml";
+    headers.set("X-Robots-Tag", publicIndexing && !preview && success && searchResource ? "index, follow" : robots);
+    headers.set("Cache-Control", success ? (versioned ? immutable : revalidate) : "no-store");
+    const packPage = url.pathname === "/tools/pack-calculator/" || url.pathname === "/es/herramientas/comparar-paquetes/";
+    if (env.PACK_USAGE && !preview && packPage && request.method === "GET" && asset.status === 200 &&
+        request.headers.get("DNT") !== "1" && request.headers.get("Sec-GPC") !== "1" &&
+        headers.get("Content-Type")?.includes("text/html")) {
+      headers.append("Server-Timing", 'pack-counts;desc="available"');
+    }
+    let body = asset.body;
+    if (previewDocument && asset.status === 200) {
+      for (const name of ["ETag", "Content-Length", "Content-Encoding", "Last-Modified"]) headers.delete(name);
+      if (request.method === "GET") {
+        body = (await asset.text()).replace('<meta name="robots" content="index,follow">',
+          '<meta name="robots" content="noindex,follow">');
+      }
+    }
+    return new Response(body, {
       status: asset.status,
       statusText: asset.statusText,
       headers,
     });
   },
 };
+
+// These two counts share one aggregate row for each UTC date and interface language.
+async function recordPackCount(request, env, url) {
+  const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+  const match = /^\/_counts\/pack\/(en-US|es-MX)\/(ready|completed)$/.exec(url.pathname);
+  if (!match || url.origin !== 'https://roominthecart.com' || !env.PACK_USAGE) {
+    return new Response(null, { status: 404, headers });
+  }
+  if (request.method !== 'POST') {
+    return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST' } });
+  }
+  if (url.search || request.body || request.headers.get('Sec-Fetch-Site') !== 'same-origin' ||
+      request.headers.get('X-Pack-Count') !== '1') {
+    return new Response(null, { status: 400, headers });
+  }
+  if (request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1') {
+    return new Response(null, { status: 204, headers });
+  }
+  const [, locale, action] = match;
+  try {
+    await env.PACK_USAGE.prepare(
+      `INSERT INTO pack_counts (day, locale, ready, completed) VALUES (date('now'), ?, ?, ?)
+       ON CONFLICT(day, locale) DO UPDATE SET ready = ready + excluded.ready,
+                                             completed = completed + excluded.completed`
+    ).bind(locale, Number(action === 'ready'), Number(action === 'completed')).run();
+    return new Response(null, { status: 204, headers });
+  } catch {
+    return new Response(null, { status: 503, headers });
+  }
+}

@@ -39,6 +39,12 @@
 .fg-pantry .fg-device-stage, .fg-recipes .fg-device-stage { background: var(--pear); }
 .fg-receipt .fg-device-stage { background: var(--plum); }
 .fg-device-stage .fg-screen-link { width: min(100%, 15rem); }
+.fg-receipt-proof { width: 100%; max-width: 28rem; min-width: 0; }
+.fg-receipt-zoom { display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: .45rem; color: var(--plum); }
+.fg-receipt-zoom img { width: 100%; }
+.fg-receipt-zoom > span { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem .9rem; border-top: 1px solid var(--divider); font-weight: 650; }
+.fg-receipt-zoom:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
 .fg-hero-photo { margin: 0; }
 .fg-device figcaption { margin-top: .8rem; font-size: 1rem; color: var(--muted); }
 .fg-worksheet { padding: clamp(1.1rem, 4.5vw, 4rem); border: 1px solid var(--divider); border-top: .28rem solid var(--plum); background: var(--paper); border-radius: .4rem; }
@@ -181,4 +187,104 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .fg, .fg *, .fg *::before, .fg *::after { scroll-behavior: auto; animation: none; transition: none; }
+}
+
+/* Kitchen worksheets share the printed recipe card's plum rule and serif heading. */
+.fg-tool-grid .fg-worksheet {
+  border-top: .32rem solid var(--plum);
+  box-shadow: .28rem .28rem 0 var(--pear);
+}
+.fg .fg-sheet-head h2 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  line-height: 1.06;
+  color: var(--plum);
+}
+.fg-worksheet thead { background: var(--pear); }
+.fg .fg-worksheet table thead th { color: var(--selection-ink); }
+.fg-serving { margin: .8rem 0 1.15rem; }
+.fg-serving figcaption { margin-top: .35rem; font-size: .94rem; color: var(--muted); }
+.fg-recipe-card .fg-finished-dish {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: .2rem;
+
+}
+.fg-sheet-column { min-width: 0; }
+.fg-pantry-dinner { display: inline-block; margin-top: 1rem; }
+.fg-month-jump { display: inline-flex; margin-top: .5rem; }
+.fg-reader {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fg-month {
+  border-top: .24rem solid var(--plum);
+  margin-top: var(--fg-gap);
+  padding-block: clamp(1.2rem, 2.5vw, 2rem);
+}
+.fg-month header, .fg-month form, .fg-month > p { max-width: 54rem; }
+.fg .fg-month h2 {
+  max-width: 23ch;
+  font: 400 clamp(2.1rem, 4.4vw, 4.2rem)/1.04 "Instrument Serif", Georgia, serif;
+  color: var(--plum);
+}
+.fg-month header p, .fg-month > p { max-width: 65ch; }
+.fg-month [hidden] { display: none; }
+.fg-month-controls, .fg-month-actions { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; align-items: end; }
+.fg-month-controls label { display: grid; gap: .25rem; font-weight: 650; }
+.fg-month input {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  width: 6rem;
+  border: 1px solid var(--edge);
+  border-radius: .25rem;
+  padding: .3rem .45rem;
+  background: var(--paper);
+}
+.fg-month table { width: 100%; border-collapse: collapse; margin-block: 1.1rem; }
+.fg-month th, .fg-month td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--divider); }
+.fg-month thead { background: var(--pear); color: var(--selection-ink); }
+.fg-month tbody th { font-weight: 600; }
+.fg-month [data-month-total] { font-weight: 700; color: var(--plum); }
+.fg-month[data-month-enhanced] [data-month-rate-text] { display: none; }
+.fg-month-example { border-inline-start: .2rem solid var(--plum); padding-inline-start: .7rem; }
+.fg-month-actions button { max-width: 100%; min-height: 2.75rem; }
+.fg-month-print { background: transparent; border: 1px solid var(--edge); border-radius: .3rem; padding: .48rem .8rem; }
+@media screen and (max-width: 39rem) {
+  :is(.fg-list, .fg-pantry) > .wrap { width: calc(100% - 1.15rem); }
+  .fg-tool-grid .fg-worksheet { padding: .75rem clamp(.35rem, 2.5vw, 1rem) 1rem; }
+  .fg .fg-sheet-head h2 { max-width: 100%; font-size: clamp(1.5rem, 6vw, 2.25rem); overflow-wrap: normal; }
+  .fg-sheet-head { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .fg .fg-print-button { width: 100%; padding: .4rem .2rem; overflow-wrap: normal; }
+  .fg-month-controls { align-items: start; }
+  .fg-month table { table-layout: fixed; }
+  .fg-month th, .fg-month td { vertical-align: top; padding: .45rem .1rem; }
+  .fg-month td label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .18rem; }
+}
+@media screen and (max-width: 24em) {
+  .fg-month { container-type: inline-size; }
+}
+@container (max-width: 15em) {
+  .fg-month table, .fg-month tbody, .fg-month tr, .fg-month th, .fg-month td { display: block; }
+  .fg-month thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fg-month tbody tr { padding-block: .45rem; border-top: 1px solid var(--edge); }
+  .fg-month th, .fg-month td { border-bottom: 0; }
+  .fg-month td:nth-child(2)::before { content: "Por persona al día"; display: block; }
+  .fg-month [data-month-total]::before { content: "Total: "; }
+}
+@media print {
+  .fg-tool-grid .fg-worksheet { box-shadow: none; }
+  .fg-pantry-dinner { display: none; }
+  body[data-print-monthly-pantry] .fg-list > .wrap > .fg-tool-grid { display: none !important; }
+  body[data-print-monthly-pantry] .fg-list > .wrap > #despensa-mensual { display: block !important; }
+  .fg-month { border: 0; margin: 0; }
+  .fg-month[data-month-enhanced] [data-month-rate-text] { display: inline; }
+  .fg-month [data-month-edit] { display: none; }
 }

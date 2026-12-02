@@ -47,7 +47,7 @@ for (const [locale, amount, small, dozen] of [
       'data-offer="A"',
       'data-offer="B"',
       '<noscript>',
-      '<form hidden',
+      '<form inert',
       'role="status"',
       'id="pack-mode-unit"',
       'id="pack-unitA"',

@@ -63,3 +63,5 @@
   .te-result { border: 1px solid #555; color: black; background: white; break-inside: avoid; }
   #trip-estimator tr { break-inside: avoid; }
 }
+.te-source:not([hidden]) { display: block; font-size: .95rem; overflow-wrap: anywhere; }
+.te-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

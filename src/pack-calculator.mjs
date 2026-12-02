@@ -54,7 +54,7 @@ export function packCalculator(locale) {
     <div class="pc-result-summary"><p data-status role="status" aria-atomic="true">${result.summary}</p>
       <p data-result-detail>${result.detail}</p></div>
     <noscript><p>${c.fallback}</p></noscript>
-    <form hidden novalidate autocomplete="off">
+    <form inert novalidate autocomplete="off">
       <fieldset class="pc-samples"><legend>${c.tryExamples}</legend>
         <div class="pc-presets" data-presets>${[6, 12].map((n) => `<button type="button" data-need="${n}" aria-pressed="${n === 6}">${c.preset(n)}</button>`).join('')}
           <button type="button" data-sample="rice" aria-pressed="false">${c.riceButton}</button></div>
@@ -90,6 +90,9 @@ export function packCalculator(locale) {
         .join('')}</tbody>
     </table></div>
     <footer class="pc-footer"><p>${c.scope}</p><button type="button" data-pack-print hidden>${c.print}</button></footer>
+    <p data-pack-counts-note class="pc-counts-note" hidden>${locale === 'es-MX'
+      ? 'Contamos cuántas veces se abre la calculadora y se confirma una comparación en cada idioma. Tus precios y cantidades se quedan en este dispositivo.'
+      : 'We count calculator loads and confirmed comparisons by language. Your prices and quantities stay on this device.'}</p>
     <details class="pc-explanation"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p></details>
     <script type="module" src="/assets/pack-calculator.mjs"></script>
   </section>`;
@@ -98,7 +101,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const output = packCalculator(process.argv[2]);
   const assets = new URL('../dist/assets/', import.meta.url);
   await mkdir(assets, { recursive: true });
-  for (const filename of ['pack-calculator.mjs', 'pack-calculator.css']) {
+  for (const filename of ['pack-calculator.mjs', 'pack-usage.mjs', 'pack-calculator.css']) {
     await copyFile(new URL('./assets/' + filename, import.meta.url), new URL(filename, assets));
   }
   process.stdout.write(output);

@@ -1,4 +1,5 @@
 """Check the canonical page map, crawl directives, page graph and bilingual metadata. No external requests."""
+import argparse
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -64,17 +65,19 @@ class Page(HTMLParser):
         return {a['hreflang']: a['href'] for a in self.links if a.get('rel') == 'alternate'}
 
 
-def disk_target(path):
-    target = DIST / unquote(path.lstrip('/'))
+def disk_target(path, output):
+    target = output / unquote(path.lstrip('/'))
     return target / 'index.html' if path.endswith('/') else target
 
 
-def run():
+def run(indexing="prelaunch"):
+    public = indexing == "public"
+    output = ROOT / "dist-public" if public else DIST
     pages = {}
-    for file in DIST.rglob('*.html'):
-        path = '/' + str(file.relative_to(DIST)).removesuffix('index.html')
+    for file in output.rglob('*.html'):
+        path = '/' + str(file.relative_to(output)).removesuffix('index.html')
         pages[path] = Page(file.read_text())
-    sitemap = ET.parse(DIST / 'sitemap.xml')
+    sitemap = ET.parse(output / 'sitemap.xml')
     urls = [elem.text for elem in sitemap.findall('.//{*}loc')]
     assert len(set(urls)) == len(urls) == len(ALTERNATES) == 18
     for entry in sitemap.findall('{*}url'):
@@ -85,12 +88,12 @@ def run():
         assert {link.get('hreflang'): link.get('href') for link in alternates} == ALTERNATES[urlsplit(url).path], url
     assert set(pages) == set(ALTERNATES) | {'/404.html'}, 'canonical output paths and real 404 document'
     assert set(urls) == {ORIGIN + p for p in pages if p != '/404.html'}
-    robots = (DIST / 'robots.txt').read_text().lower()
-    assert 'allow: /' in robots and 'sitemap:' not in robots and 'disallow: /' not in robots
+    robots = (output / 'robots.txt').read_text().lower()
+    assert robots.splitlines() == ['user-agent: *', 'allow: /'] + ([f'sitemap: {ORIGIN}/sitemap.xml'] if public else [])
     result = []
     for path, p in sorted(pages.items()):
         assert p.h1 == 1 and len(set(p.identifiers)) == len(p.identifiers), path
-        assert set(p.meta['robots'].replace(' ', '').lower().split(',')) == {'noindex','follow'}, path
+        assert set(p.meta['robots'].replace(' ', '').lower().split(',')) == {'index' if public and path != '/404.html' else 'noindex', 'follow'}, path
         if path == '/404.html':
             assert not p.canonical() and not p.alternates(), path
             continue
@@ -104,7 +107,7 @@ def run():
         assert p.meta['og:url'] == canon and p.meta['og:locale'] == p.lang.replace('-','_'), path
         assert p.meta['og:title'] == p.meta['twitter:title'] == p.title, path
         assert p.meta['og:description'] == p.meta['description'] == p.meta['twitter:description'], path
-        assert p.meta['twitter:image'] == p.meta['og:image'] and disk_target(urlsplit(p.meta['og:image']).path).is_file(), path
+        assert p.meta['twitter:image'] == p.meta['og:image'] and disk_target(urlsplit(p.meta['og:image']).path, output).is_file(), path
         alts = p.alternates()
         assert alts == ALTERNATES[path] and sum(a.get('rel') == 'alternate' for a in p.links) == 3, path
         for url in alts.values():
@@ -114,14 +117,14 @@ def run():
             if (u.scheme or u.netloc) and (u.scheme, u.netloc) != ('https', 'roominthecart.com'):
                 continue
             dest = u.path or path
-            assert disk_target(dest).is_file(), (path, href)
+            assert disk_target(dest, output).is_file(), (path, href)
             if u.fragment: assert u.fragment in pages[dest].identifiers, (path, href)
         assert p.jsonld and all('alt' in img for img in p.images), path
         for img in p.images:
             sources = [img['src']] if img.get('src') else []
             sources.extend(candidate.strip().split()[0] for candidate in img.get('srcset', '').split(',') if candidate.strip())
             for source in sources:
-                assert disk_target(source).is_file(), (path, source)
+                assert disk_target(source, output).is_file(), (path, source)
         graph = p.jsonld[0]['@graph']
         if path in CONTACT.values():
             contact = next(node for node in graph if node['@type'] == 'ContactPage')
@@ -144,7 +147,7 @@ def run():
             assert match['url'] == canon and match['inLanguage'] == p.lang, path
             assert match['publisher']['@id'] == ORIGIN + '/#publisher' and match['isPartOf']['@id'] == ORIGIN + '/#website', path
             assert trail['itemListElement'][-1]['item'] == canon and match['breadcrumb']['@id'] == trail['@id'], path
-        result.append({'route': path, 'language': p.lang, 'title': p.title, 'canonical': canon, 'noindex': True, 'alternates': alts})
+        result.append({'route': path, 'language': p.lang, 'title': p.title, 'canonical': canon, 'noindex': not public, 'alternates': alts})
     assert len({p['title'] for p in result}) == len(urls)
     assert len({p.meta['description'] for path,p in pages.items() if path != '/404.html'}) == len(urls)
     for lang, home in [('en-US', '/'), ('es-MX', '/es/')]:
@@ -153,7 +156,10 @@ def run():
         for path in guides:
             related = guides.intersection(urlsplit(link).path for link in pages[path].main_links) - {path}
             assert len(related) >= 2, (path, 'related guides in the same language')
-    print(json.dumps({'status': 'passed', 'html_documents': len(pages), 'canonical_documents': len(urls), 'guide_and_tool_pages': len(urls) - 4, 'contact_pages': 2, '404_noindex': True, 'sitemap_advertised': False, 'pages': result}, ensure_ascii=False, indent=2))
+    print(json.dumps({'status': 'passed', 'html_documents': len(pages), 'canonical_documents': len(urls), 'guide_and_tool_pages': len(urls) - 4, 'contact_pages': 2, '404_noindex': True, 'sitemap_advertised': public, 'pages': result}, ensure_ascii=False, indent=2))
 
 
-if __name__ == '__main__': run()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--indexing', choices=('prelaunch', 'public'), default='prelaunch')
+    run(parser.parse_args().indexing)
