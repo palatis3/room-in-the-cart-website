@@ -18,6 +18,8 @@ def render(locale):
     # Independent market examples in whole currency units, with all known charges included.
     limit, paid, upcoming, reserve, actual = (1600, 610, 350, 280, 305) if locale == "es-MX" else (120, 46, 24, 20, 22)
     currency = t("USD", "MXN")
+    proof_url = f"/assets/screens/{locale}/period-planning-actions.webp"
+    proof_size = t('width="800" height="831"', 'width="1138" height="1138"')
 
     def money(value):
         return f"{currency} {value:,}"
@@ -62,8 +64,8 @@ def render(locale):
 <a class="button" href="#budget-choices">{t("Try changing Saturday’s plan", "Prueba a cambiar la compra del sábado")} ↓</a></div>
 <figure class="period-proof"><figcaption><span>{t("iPhone · Connected History", "iPhone · Historial conectado")}</span>
 <strong>{t("Give the week its own spending period.", "Elige qué días cubre el presupuesto.")}</strong></figcaption>
-<a data-zoom href="/assets/screens/en-US/period-planning-actions.webp"><img src="/assets/screens/en-US/period-planning-actions.webp" width="800" height="831" decoding="async" alt="{t('The native History screen offers Refresh saved periods and Plan a new period, and describes planning access.', 'Captura en inglés del Historial. Desde aquí se actualizan los periodos guardados o se planea uno nuevo.')}"><span>{t("Enlarge the period controls", "Ampliar las opciones del periodo")} <span aria-hidden="true">↗</span></span></a>
-<p>{t("With Household, choose “Plan a new period” to start. On Free, you can reopen your own saved plan while you still have access to its source records.", "La captura está en inglés. Con el plan Hogar, «Plan a new period» inicia un periodo. Con el plan gratuito puedes consultar un plan que tú guardaste mientras conserves acceso a sus registros.")}</p></figure></header>
+<a data-zoom href="{proof_url}"><img src="{proof_url}" {proof_size} decoding="async" alt="{t('The native History screen offers Refresh saved periods and Plan a new period, and describes planning access.', 'Historial del iPhone con las opciones «Actualizar períodos guardados» y «Planificar un período nuevo».')}"><span>{t("Enlarge the period controls", "Ampliar las opciones del periodo")} <span aria-hidden="true">↗</span></span></a>
+<p>{t("With Household, choose “Plan a new period” to start. On Free, you can reopen your own saved plan while you still have access to its source records.", "Con el plan Hogar, toca «Planificar un período nuevo» para empezar. Con el plan gratuito puedes consultar un plan que guardaste mientras conserves acceso a todos sus registros.")}</p></figure></header>
 
 <section id="budget-choices" class="period-split"><div><h2>{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
 <p>{t("These three versions start with the same week. Open one to follow the money from a future plan into a grocery trip.",

@@ -211,6 +211,6 @@
     ],
     "webPath": "src/media/screens/en-US/backup-dinner-comparison.webp",
     "webpSHA256": "11d613c8ac714b3dbae70fbbacbf115a2713e460d3283219a4f6b505210df8c0",
-    "use": "Full simulator screen from the passing fallback UI test. Both pages identify the US example. The Spanish explanation uses its own illustrative Mexican peso amounts."
+    "use": "Full simulator screen from the passing fallback UI test on the English page. The Spanish page has its own MXN capture, documented in qa/pickup-es-MX-capture.json."
   }
 }
