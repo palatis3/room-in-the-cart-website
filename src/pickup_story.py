@@ -76,7 +76,7 @@ def backup_dinner(locale):
         for key, start, usual, trip, decision in times
     )
     alt = t("U.S. iPhone example showing a 10-minute dinner and a 16-minute alternative with two packs and USD 4.50 in extra costs.",
-            "Ejemplo del iPhone en inglés. La primera cena toma 10 minutos. La segunda toma 16 y requiere dos paquetes y un gasto de USD 4.50.")
+            "La cena con las tortillas que ya tienes toma 10 minutos. La otra toma 16 y requiere comprar dos paquetes. El viaje y la compra suman 45 pesos.")
     return f'''<section class="pickup-backup" id="backup-dinner" aria-labelledby="backup-title">
 <div class="pickup-backup-intro"><p class="pickup-kicker">{t("After pickup · Household", "Después de recoger · Plan Hogar")}</p>
 <h2 id="backup-title">{t("Which last-minute dinner can you serve by six?", "¿Qué puedes preparar de último momento para las seis?")}</h2>
@@ -88,10 +88,10 @@ def backup_dinner(locale):
       f"Ya revisaste que cada paquete trae dos tortillas utilizables. Para completar las tres que faltan necesitas dos paquetes enteros. Cuestan {currency} {pack} cada uno. Con {currency} {extra} por cargos y traslado, gastarías {currency} {total} de tu límite de {currency} {cap}. Calcula ocho minutos para cocinar y ocho para ir y volver.")}</p>
 <p>{t("As the assigned shopper with an active named Household seat, open the placed shared order. Choose “What came home”, then “Repair a scheduled meal” and “Household fallback recipes”. Check the dinner deadline, usable food and prep. For another trip, check current availability, usable amounts per pack and costs. Before confirming, acknowledge any repeated dinner, extra trip and food still missing. Count the new food when you have it in hand.",
       "Si te asignaron la compra y tienes un lugar activo a tu nombre en el plan Hogar, abre el pedido compartido que ya hiciste. Elige «Lo que llegó», luego «Resolver una comida programada» y «Recetas alternativas del hogar». Revisa la hora de servir, lo que puedes usar y la preparación. Si vas a salir, verifica existencias, cantidad útil por paquete y costo. Antes de confirmar, indica si aceptas repetir una cena, hacer otro viaje o dejar una cantidad pendiente. Cuenta la compra nueva cuando la tengas en casa.")}</p></div>
-<figure class="pickup-capture pickup-backup-screen"><a data-zoom href="/assets/screens/en-US/backup-dinner-comparison.webp" aria-label="{t("See the comparison on iPhone", "Ver la comparación en el iPhone")}" data-zoom-alt="{alt}">
-<div class="pickup-frame"><img {screen_sources("en-US", "backup-dinner-comparison", "(max-width: 720px) 84vw, 360px")} width="1206" height="2622" alt="{alt}" loading="lazy" decoding="async"></div>
+<figure class="pickup-capture pickup-backup-screen"><a data-zoom href="/assets/screens/{locale}/backup-dinner-comparison.webp" aria-label="{t("See the comparison on iPhone", "Ver la comparación en el iPhone")}" data-zoom-alt="{alt}">
+<div class="pickup-frame"><img {screen_sources(locale, "backup-dinner-comparison", "(max-width: 720px) 84vw, 360px")} width="1206" height="2622" alt="{alt}" loading="lazy" decoding="async"></div>
 {t("See the comparison on iPhone", "Ver la comparación en el iPhone")} <span aria-hidden="true">↗</span></a>
-<figcaption>{t("U.S. iPhone example. The extra packs appear as a proposed purchase.", "Ejemplo de Estados Unidos, en inglés y en dólares. Los dos paquetes aparecen como una compra propuesta.")}</figcaption></figure>
+<figcaption>{t("U.S. iPhone example. The extra packs appear as a proposed purchase.", "En el iPhone, los dos paquetes cuestan 40 pesos. Con 5 pesos de traslado y cargos, la compra propuesta suma 45 pesos.")}</figcaption></figure>
 <div class="pickup-manual"><strong>{t("Free on iPhone", "Gratis en el iPhone")}</strong><p>{t("For an open private pickup linked to a dinner, enter a replacement meal yourself, check the portions and confirm the change.", "Si tu pedido privado sigue abierto y está vinculado a una cena, escribe el reemplazo, revisa las porciones y confirma el cambio.")}</p></div></section>'''
 
 
@@ -143,5 +143,5 @@ def render(locale):
 {backup_dinner(locale)}
 <section class="pickup-choice"><h2>{t("Plan your next dinner", "Planea tu próxima cena")}</h2>
 <p class="pickup-region">{t("Household is planned for the United States first.", "Está previsto ofrecer el plan Hogar primero en Estados Unidos.")}</p>
-<p class="pickup-note"><a href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas se guardaron en inglés.")}</p>
+<p class="pickup-note"><a href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas en las dos primeras capturas se guardaron en inglés.")}</p>
 <a class="button" href="{meal_url}#weekly-menu">{t("Try the free web meal planner","Prueba el planificador web gratis")} →</a></section></article>'''

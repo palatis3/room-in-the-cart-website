@@ -1,0 +1,48 @@
+{
+  "locale": "es-MX",
+  "device": "iPhone 17 Simulator",
+  "runtime": "iOS 27.0 (24A434)",
+  "xcode": "27.1 (27A9275)",
+  "app": "Room in the Cart 1.0 (4), dev.roominthecart.app.debug",
+  "nativeRevision": "8c2218e1046ce44357256f41259968827172296c",
+  "verifiedWebsiteSourceRevision": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
+  "revisionCheck": "The backup-dinner screens, contributor fixture, and source fixture JSON are identical between these two native revisions.",
+  "appDebugDylibSHA256": "0e5638918b02ace99a45ddf447700ac1933c618aa165e423a17c9634d08a0f0f",
+  "captureMethod": "Xcode UI automation with the existing contributor Debug build. The full original PNG comes from xcrun simctl io screenshot while the verified comparison was displayed. The full-size WebP decoded identically to every original RGB pixel.",
+  "capturedAtUTC": "2026-12-02T21:59:19.209416+00:00",
+  "sourceFixture": "ios/UITests/Fixtures/SharedFallbackShop.json",
+  "sourceFixtureSHA256": "ba9f151cad7ec011fea0a43ae6b2f6a67031490e686e87cc7374e454629cb502",
+  "localizedFixtureSHA256": "5bfe1ce9c6f906e7fb2ba5ad776919838bf640e3a37285e816e608ac308b5516",
+  "referenceTest": "ios/UITests/SharedFallbackUITests.swift · testFiveUsableWrapsProtectLunchAndCompareUsualDinnerWithTwoPackTrip",
+  "captureTest": "SharedFallbackUITests/testSpanishPickup",
+  "reproduction": "Use the existing --shared-delivery-fixture, --shared-pantry-fixture, --shared-recovery-fixture and --shared-fallback-fixture with --ui-testing, -AppleLanguages (es-MX) and -AppleLocale es_MX. Translate the fictional food and dinner names, regenerate meal digests and supply the MXN shop quote. In the placed shared pickup open Lo que llegó, Resolver una comida programada, Recetas alternativas del hogar, then the dated dinner. Select both recipes, review their counted food and enter the pack offer through the app. Compare the recipes before choosing or confirming either dinner.",
+  "fixtureValues": {
+    "usableTortillas": 5,
+    "protectedForLunch": 2,
+    "onHandDinnerMinutes": 10,
+    "largerDinnerCookingMinutes": 8,
+    "roundTripMinutes": 8,
+    "largerDinnerElapsedMinutes": 16,
+    "missingTortillas": 3,
+    "tortillasPerPack": 2,
+    "packsRequired": 2,
+    "packPriceMXN": 20,
+    "merchandiseMXN": 40,
+    "extraChargesAndTravelMXN": 5,
+    "wholeTripMXN": 45,
+    "spendingLimitMXN": 50
+  },
+  "originalPNG": "backup-dinner-comparison.png",
+  "pngSHA256": "d24b9e1f1cf4b90b0671a4150f395f88cd28aada3c311424b424b89b4e6cf78c",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "webPath": "src/media/screens/es-MX/backup-dinner-comparison.webp",
+  "webpSHA256": "e20cf439216a80aa5b56efbaced48a12a72a36c027628cbe5b45d5e5bf3ac813",
+  "responsiveWebPSHA256": {
+    "src/media/screens/es-MX/backup-dinner-comparison-320.webp": "ab9197358c7aa6e8eb042674bcb11dbc8276034799e63dc471d5f435e5cf972d",
+    "src/media/screens/es-MX/backup-dinner-comparison-560.webp": "e1c0f508104ae1493dace5c1de797fcd6d94948121d560797fb815a9e9679248",
+    "src/media/screens/es-MX/backup-dinner-comparison-720.webp": "db16935c1636dd47d9f4271228dab237694f8ba7dcc383a73b0db2c3c7037819"
+  }
+}

@@ -1,3 +1,22 @@
+/* Subsets cover the English and Mexican Spanish headings. Other glyphs use the full family. */
+@font-face {
+  font-family: "Instrument Serif Home";
+  src: url("/assets/fonts/instrument-serif-regular-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif Home";
+  src: url("/assets/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --hp-serif: "Instrument Serif Home", "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+}
+.brand { font-family: var(--hp-serif); }
 .hp {
   --hp-paper: #faf6ec;
   --hp-canvas: #f1ebdf;
@@ -7,7 +26,6 @@
   --hp-pear: #e1e8a4;
   --hp-radish: #bd3862;
   --hp-rule: #c4b7ad;
-  --hp-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   --hp-gutter: clamp(1.15rem, 5.3vw, 5.4rem);
   background: var(--hp-paper);
   color: var(--hp-ink);
@@ -70,8 +88,7 @@
 .hp-house-example > p:not(.hp-kicker) { font-size: 1.02rem; }
 .hp-sample { display: block; font-size: .92rem; font-weight: 650; cursor: zoom-in; }
 .hp-proof-window { display: block; overflow: hidden; border: 1px solid #b6a79d; border-radius: .45rem; }
-.hp-proof-window img { width: 100%; height: auto; aspect-ratio: 2.13; object-fit: cover; object-position: 50% 71%; }
-:lang(es) .hp-proof-window img { object-position: 50% 65%; }
+.hp-proof-window img { width: 100%; height: auto; aspect-ratio: 2.13; }
 .hp-enlarge { display: inline-flex; align-items: center; min-height: 44px; gap: .35rem; }
 .hp-proof-more { border-top: 1px solid #c3b6ab; margin-top: .8rem; }
 .hp-proof-more summary { min-height: 44px; padding: .7rem 0 0; font-weight: 650; }
@@ -106,7 +123,8 @@
 .hp-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.25rem; margin-bottom: clamp(1rem,2.5vw,2.1rem); }
 .hp-chapters { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.25rem,3vw,2.7rem); }
 .hp-chapter { min-width: 0; }
-.hp-chapter > img { width: 100%; object-fit: cover; aspect-ratio: 3/1; border-radius: .4rem; }
+.hp-chapter picture { display: block; }
+.hp-chapter img { width: 100%; object-fit: cover; aspect-ratio: 3/1; border-radius: .4rem; }
 .hp-chapter h3 { margin: 1rem 0 .5rem; font-size: clamp(2rem,3vw,3rem); }
 .hp-chapter a,.hp-guide-nav a { border-top: 1px solid var(--hp-rule); display: flex; align-items: center; justify-content: space-between; gap: .6em; min-height: 44px; padding-block: .47rem; font-weight: 635; text-decoration: none; }
 .hp-chapter a:hover,.hp-guide-nav a:hover { text-decoration: underline; }
@@ -153,7 +171,7 @@
   .hp-demo-copy,.hp-ledger { padding: 1.15rem; }
   .hp-ledger { border-inline-start: 0; border-top: 1px solid var(--hp-rule); }
   .hp-chapters { grid-template-columns: minmax(0,1fr); }
-  .hp-chapter > img { aspect-ratio: 3.75/1; }
+  .hp-chapter img { aspect-ratio: 3.75/1; }
   .hp-tools { gap: 1rem; }
   .hp-guide-nav ul { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.1rem; }
 }

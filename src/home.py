@@ -2,7 +2,7 @@
 
 from html import escape
 
-from responsive_media import screen_sources
+from responsive_media import SCREEN_WIDTHS
 from routes import HOUSEHOLD_STOREFRONT_NOTE, label, local, route
 
 
@@ -100,6 +100,20 @@ COPY = {
 }
 
 
+def image_set(stem, widths, extension):
+    return ", ".join(f"{stem}-{width}.{extension} {width}w" for width in widths)
+
+
+def chapter_photo(stem, alt):
+    base = f"/assets/{stem}"
+    sizes = "auto, (max-width: 750px) 90vw, (min-width: 1432px) 619px, 44vw"
+    return f'''<picture>
+        <source type="image/avif" srcset="{image_set(base, (400, 700), "avif")}" sizes="{sizes}">
+        <img src="{base}-400.webp" srcset="{image_set(base, (400, 700), "webp")}" sizes="{sizes}"
+          alt="{alt}" width="400" height="133" loading="lazy" decoding="async">
+      </picture>'''
+
+
 def render(locale, app_store=None):
     """A verified storefront offer may supply a local URL, badge and availability."""
     def t(en, es):
@@ -111,6 +125,15 @@ def render(locale, app_store=None):
     pantry = f"/assets/screens/{locale}/01-pantry.webp"
     screen = f"/assets/screens/{locale}"
     list_url = route("list", locale)
+    mobile_photo = "/assets/taco-table-mobile"
+    wide_photo = "/assets/taco-table-wide"
+    wide_sizes = "(min-width: 1696px) 933px, (max-width: 1020px) 52.5vw, 55vw"
+    # Match the CSS frame minus its padding and border, including with larger default text.
+    pantry_sizes = (
+        "(max-width: 750px) calc(clamp(7.125rem, 31vw, 11.5rem) - .5rem - 4px), "
+        "(max-width: 1020px) calc(clamp(7.7rem, 14.5vw, 9.2rem) - .5rem - 4px), "
+        "calc(clamp(8.9rem, 13.8vw, 13.9rem) - .5rem - 4px)"
+    )
     week_panel = "".join(f'<tr><th scope="row">{day}</th><td>{meal}</td></tr>' for day, meal in c["nights"])
     week_headings = "".join(f'<th scope="col">{heading}</th>' for heading in c["week_headings"])
     week_panel = f'''<div class="hp-week"><h4 id="hp-week-title">{c["week_title"]}</h4>
@@ -129,6 +152,7 @@ def render(locale, app_store=None):
         feature_alt, feature_link = c["example_alt"], c["example_link"]
         detail = f'''<details class="hp-proof-more"><summary>Open the menu and compare another dinner</summary>
         {week_panel}<p>{c["compare_copy"]}</p><a href="{screen}/07-two-dinner-example.webp" data-zoom data-zoom-alt="{c["compare_alt"]}">{c["compare_link"]} ↗</a></details>'''
+    proof_base = f"{screen}/{feature_stem}-home"
     def arrow(key, text, fragment=""):
         return f'<a href="{route(key, locale)}{fragment}">{text}<span aria-hidden="true"> ↗</span></a>'
     def menu_link(key, en, es, fragment=""):
@@ -180,13 +204,15 @@ def render(locale, app_store=None):
         <a class="hp-hero-secondary" href="{household}">{t("Explore Household", "Ver el plan Hogar")} <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="hp-stage"><figure class="hp-recipe"><picture>
-      <source media="(max-width: 750px)" srcset="/assets/taco-table-mobile.webp" width="560" height="420">
-      <img src="/assets/taco-table-800.webp" srcset="/assets/taco-table-480.webp 480w, /assets/taco-table-800.webp 800w, /assets/taco-table-1120.webp 1120w"
-        sizes="(max-width: 750px) 100vw, (min-width: 1680px) 910px, 55vw" width="800" height="533" fetchpriority="high"
+      <source media="(max-width: 750px)" type="image/avif" srcset="{image_set(mobile_photo, (440, 832, 1120), "avif")}" sizes="100vw" width="440" height="330">
+      <source media="(max-width: 750px)" srcset="{image_set(mobile_photo, (440, 832, 1120), "webp")}" sizes="100vw" width="440" height="330">
+      <source type="image/avif" srcset="{image_set(wide_photo, (560, 832, 1280), "avif")}" sizes="{wide_sizes}">
+      <img src="/assets/taco-table-800.webp" srcset="{image_set("/assets/taco-table", (480, 800, 1120), "webp")}"
+        sizes="{wide_sizes}" width="800" height="533" fetchpriority="high"
         alt="{t("Black bean tacos topped with shredded cabbage, radish and cilantro, with a cut lime on the plate.", "Tacos de frijoles negros con col morada, rábano y cilantro, acompañados de limón.")}">
       </picture><figcaption>{pantry_caption}</figcaption></figure>
       <a class="hp-phone" href="{pantry}" data-zoom data-zoom-alt="{c["pantry_alt"]}" aria-label="{c["enlarge_pantry"]}">
-      <img {screen_sources(locale, "01-pantry", "(max-width: 750px) clamp(114px, 31vw, 184px), clamp(142px, 13.8vw, 222px)")} alt="{c["pantry_alt"]}" width="1206" height="2622"></a>
+      <img src="{screen}/01-pantry-320.webp" srcset="{image_set(f'{screen}/01-pantry', (160, *SCREEN_WIDTHS), 'webp')}" sizes="{pantry_sizes}" alt="{c["pantry_alt"]}" width="1206" height="2622"></a>
     </div></div>
   </section>
   <nav class="hp-shortcuts" aria-label="{t("Free web tools", "Herramientas web gratuitas")}"><div class="hp-wrap">
@@ -208,7 +234,8 @@ def render(locale, app_store=None):
     </div>
     <aside class="hp-house-example"><p class="hp-kicker">{t("U.S. Household example on iPhone", "Ejemplo gratuito en pesos mexicanos")}</p><h3>{feature_title}</h3>
       <a class="hp-sample" href="{screen}/{feature_stem}.webp" data-zoom data-zoom-alt="{feature_alt}" aria-label="{feature_link}"><span class="hp-proof-window">
-        <img {screen_sources(locale, feature_stem, "(max-width: 750px) min(88vw, 396px), 396px")} alt="{feature_alt}" width="1206" height="2622" loading="lazy" decoding="async"></span>
+        <img src="{proof_base}-360.webp" srcset="{image_set(proof_base, (360, 720, 1080), "webp")}"
+          sizes="auto, (max-width: 750px) min(88vw, 526px), 396px" alt="{feature_alt}" width="360" height="169" loading="lazy" decoding="async"></span>
         <span class="hp-enlarge">{feature_link} <span aria-hidden="true">↗</span></span></a>
       <p>{feature_copy}</p>{detail}
     </aside></div>
@@ -228,13 +255,9 @@ def render(locale, app_store=None):
   <section class="hp-native" id="inside-iphone" aria-labelledby="inside-title"><div class="hp-wrap">
     <div class="hp-section-heading"><h2 id="inside-title">{t("From the kitchen to the checkout.", "De la cocina a la caja del súper.")}</h2>
       {arrow("features",t("All iPhone features", "Todas las funciones para iPhone"))}</div>
-    <div class="hp-chapters"><article class="hp-chapter"><img src="/assets/chapter-tomato-eggs-400.webp"
-        srcset="/assets/chapter-tomato-eggs-400.webp 400w, /assets/chapter-tomato-eggs-700.webp 700w" sizes="(max-width: 750px) 90vw, (min-width: 1432px) 619px, 44vw"
-        alt="{t("Scrambled eggs with tomato on a plate.", "Un plato de huevos revueltos con jitomate.")}" width="400" height="133" loading="lazy" decoding="async">
+    <div class="hp-chapters"><article class="hp-chapter">{chapter_photo("chapter-tomato-eggs", t("Scrambled eggs with tomato on a plate.", "Un plato de huevos revueltos con jitomate."))}
       <div><h3>{t("Decide what to cook", "Elige qué cocinar")}</h3><ul>{kitchen_links}</ul></div></article>
-      <article class="hp-chapter"><img src="/assets/chapter-grocery-packs-400.webp"
-        srcset="/assets/chapter-grocery-packs-400.webp 400w, /assets/chapter-grocery-packs-700.webp 700w" sizes="(max-width: 750px) 90vw, (min-width: 1432px) 619px, 44vw"
-        alt="" width="400" height="133" loading="lazy" decoding="async">
+      <article class="hp-chapter">{chapter_photo("chapter-grocery-packs", "")}
       <div><h3>{t("Decide what to buy", "Elige qué comprar")}</h3><ul>{shop_links}</ul></div></article></div>
   </div></section>
 

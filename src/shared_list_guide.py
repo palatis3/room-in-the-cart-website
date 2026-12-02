@@ -25,6 +25,7 @@ def render(locale):
         ("$342", "$49", "$350", "$391", "$41"),
     )
     time = t("6:00 pm", "6:00 p. m.")
+    review_width, review_height = t((840, 689), (1120, 869))
     tally = "".join(
         f'<li class="sl-count{"" if picked else " sl-remaining"}"><span aria-hidden="true">{"✓" if picked else "○"}</span>{label}</li>'
         for picked, label in (
@@ -41,9 +42,9 @@ def render(locale):
 <nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#request">{t("Review a request", "Revisar una solicitud")}</a><a href="#picking">{t("Split the aisles", "Repartir los pasillos")}</a><a href="#copy">{t("Send a text copy", "Mandar una copia")}</a></nav>
 <p class="sl-availability">{t("Requests and live picking are Free features for eligible connected households where the service is enabled.", "Las solicitudes y la lista en tiempo real son funciones gratuitas para hogares conectados que cumplen los requisitos y tienen habilitado el servicio.")}</p></div>
 <figure class="sl-proof"><figcaption><span>{t("iPhone · Family requests", "iPhone · Solicitudes de la familia")}</span>
-<strong>{t("The cereal puts the trip over budget.", "¿Alcanza para el cereal?")}</strong></figcaption>
-<a data-zoom href="/assets/screens/en-US/shared-cereal-review.webp"><img src="/assets/screens/en-US/shared-cereal-review.webp" width="840" height="689" decoding="async" alt="{t('The native checkout preview shows a $40.69 total, $2.69 over a $38 cap after adding $3.49 cereal.', 'Captura en inglés con dólares de Estados Unidos. El cereal de 3.49 USD lleva la cuenta a 40.69 USD, 2.69 USD por encima del límite.')}"><span>{t("Enlarge the checkout review", "Ampliar el detalle de la compra")} <span aria-hidden="true">↗</span></span></a>
-<p>{t("US example in USD. The shopper sees the new total before deciding whether to add the box.", "La captura está en inglés y muestra un ejemplo de Estados Unidos en dólares. Más abajo puedes revisar una compra en pesos.")}</p></figure></header>
+<strong>{t("The cereal puts the trip over budget.", "Con el cereal, la compra rebasa el límite.")}</strong></figcaption>
+<a data-zoom href="/assets/screens/{locale}/shared-cereal-review.webp"><img src="/assets/screens/{locale}/shared-cereal-review.webp" width="{review_width}" height="{review_height}" decoding="async" alt="{t('The native checkout preview shows a $40.69 total, $2.69 over a $38 cap after adding $3.49 cereal.', 'En esta compra en dólares estadounidenses, el cereal de 3.49 sube el total de 37.20 a 40.69. La compra rebasa el límite de 38.00 por 2.69 dólares.')}"><span>{t("Enlarge the checkout review", "Ampliar el detalle de la compra")} <span aria-hidden="true">↗</span></span></a>
+<p>{t("US example in USD. The shopper sees the new total before deciding whether to add the box.", "En esta compra de ejemplo, la app muestra los precios en dólares estadounidenses. Abajo puedes probar la misma decisión con un presupuesto en pesos mexicanos.")}</p></figure></header>
 
 <section class="sl-case" id="request" aria-labelledby="sl-request-title">
 <div class="sl-section-head"><p class="sl-kicker">{t("A request from home", "Una solicitud desde casa")}</p>

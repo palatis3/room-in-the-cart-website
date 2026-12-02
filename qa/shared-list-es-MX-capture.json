@@ -1,0 +1,58 @@
+{
+  "original": "shared-cereal-es-MX.png",
+  "source_sha256": "cf8de21e0f3f8eaf62250c9c8a5c202ffb6852bcf6973e94302a9f6be2c75767",
+  "source_size": [
+    1206,
+    2622
+  ],
+  "captured_utc": "2026-12-02T21:53:10.936403+00:00",
+  "device": "iPhone 17 simulator, iOS 26.2 (23C54)",
+  "device_udid": "A3AE9916-EAE2-4551-A292-C283496EF3F9",
+  "xcode": "27.1 (27A9275)",
+  "application": "dev.roominthecart.app.debug, version 1.0 (4)",
+  "application_debug_dylib_sha256": "0e5638918b02ace99a45ddf447700ac1933c618aa165e423a17c9634d08a0f0f",
+  "application_launcher_sha256": "e5a64547dfbcb56e4a4eff6b32a634a6ce9be27abce8686f90835fcd87f2a891",
+  "launch_arguments": [
+    "--ui-testing",
+    "--request-pack-fixture",
+    "--request-meal-fixture",
+    "-AppleLanguages",
+    "(es-MX)",
+    "-AppleLocale",
+    "es_MX",
+    "-UIPreferredContentSizeCategoryName",
+    "UICTContentSizeCategoryL"
+  ],
+  "screen": "Family requests → Revisar solicitud → Agregar paquetes a esta compra → Revisar decisión",
+  "fixture": "S24FixtureServer cerealScenario, one fictional box of brown rice cereal at USD 3.49, a USD 37.20 initial whole-checkout estimate and a USD 38.00 whole-checkout cap. Source fixture fixes the currency to USD independently of the app locale.",
+  "capture": "xcrun simctl io screenshot after opening the preview through native controls. The request was pending at launch and the review did not apply a decision.",
+  "source_verification": {
+    "revision": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
+    "note": "The frozen contributor-build source files matched this reference revision byte for byte. The compiled product is identified by its binary digests.",
+    "ios/UITestSupport/HouseholdRequestPackUIFixture.swift": "c2d908353720c745f44db2618ea16be23365ccdba34195b2238f46cd77d04386",
+    "ios/Features/Household/HouseholdInboxView.swift": "d9acba4cb17623f6c85837d1de58f3c9d07e520b329ec2ccf8759a3c7ff5a652"
+  },
+  "native_labels": {
+    "household.decision.after-total": "Total previsto, USD 40.69",
+    "household.decision.over-cap": "Exceso sobre el límite, USD 2.69",
+    "household.decision.before-total": "Antes de esta decisión, USD 37.20"
+  },
+  "crop": [
+    43,
+    1166,
+    1163,
+    2035
+  ],
+  "derivatives": "Single contiguous rectangle in original left/top/right/bottom pixel coordinates. Lossless WebP at original pixel resolution. Decoded pixels equal the source crop.",
+  "outputs": [
+    {
+      "image": "es-MX/shared-cereal-review.webp",
+      "size": [
+        1120,
+        869
+      ],
+      "bytes": 26656,
+      "sha256": "386a301d9dcfce818f547f3fbd5059b77d7afb8bdab00eb8fe1364e462a480b3"
+    }
+  ]
+}

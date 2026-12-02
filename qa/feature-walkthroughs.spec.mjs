@@ -12,6 +12,34 @@ const routes = {
 for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
   const mx = locale === 'es-MX';
 
+  test(`guide thumbnails and their enlarged native screens use ${locale}`, async ({ page }) => {
+    const pickup = mx ? '/es/compra-del-super-incompleta/' : '/grocery-pickup-shortages/';
+    for (const [path, selector] of [
+      [routes.budget[i], '.period-proof'], [routes.shared[i], '.sl-proof'], [pickup, '.pickup-backup-screen'],
+    ]) {
+      await page.goto(path);
+      const link = page.locator(selector).locator('a[data-zoom]');
+      const thumbnail = link.locator('img');
+      await thumbnail.scrollIntoViewIfNeeded();
+      await thumbnail.evaluate(img => img.decode());
+      const sources = await thumbnail.evaluate(img => [
+        img.src, img.currentSrc, ...img.srcset.split(',').filter(Boolean).map(item => item.trim().split(/\s+/)[0]),
+      ]);
+      for (const url of sources) expect(url).toContain('/screens/' + locale + '/');
+      await expect(thumbnail).toHaveAttribute('alt', /\S/);
+      await expect(link).toHaveAttribute('href', new RegExp('/screens/' + locale + '/'));
+      await link.focus();
+      await link.press('Enter');
+      const viewer = page.getByRole('dialog');
+      await expect(viewer).toBeVisible();
+      const image = viewer.locator('img');
+      await image.evaluate(img => img.decode());
+      expect(await image.evaluate(img => img.currentSrc)).toContain('/screens/' + locale + '/');
+      await page.keyboard.press('Escape');
+      await expect(link).toBeFocused();
+    }
+  });
+
   test(`walkthrough examples fit narrow screens with enlarged and spaced text in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const settings = await page.context().newCDPSession(page);
