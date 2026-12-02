@@ -143,5 +143,5 @@ def render(locale):
 {backup_dinner(locale)}
 <section class="pickup-choice"><h2>{t("Plan your next dinner", "Planea tu próxima cena")}</h2>
 <p class="pickup-region">{t("Household is planned for the United States first.", "Está previsto ofrecer el plan Hogar primero en Estados Unidos.")}</p>
-<p class="pickup-note"><a href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas se guardaron en inglés.")}</p>
+<p class="pickup-note"><a href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas en las dos primeras capturas se guardaron en inglés.")}</p>
 <a class="button" href="{meal_url}#weekly-menu">{t("Try the free web meal planner","Prueba el planificador web gratis")} →</a></section></article>'''
