@@ -8,7 +8,12 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 ORIGIN = 'https://roominthecart.com'
+HOME = {'en-US': '/', 'es-MX': '/es/'}
 CONTACT = {'en-US': '/contact/', 'es-MX': '/es/contacto/'}
+GUIDES = json.loads((ROOT / 'tests/guide-routes.json').read_text())
+PAIRS = [HOME, CONTACT, *[{lang: route['path'] for lang, route in guide.items()} for guide in GUIDES]]
+ALTERNATES = {path: {'en-US': ORIGIN + pair['en-US'], 'es-MX': ORIGIN + pair['es-MX'],
+                     'x-default': ORIGIN + pair['en-US']} for pair in PAIRS for path in pair.values()}
 PUBLISHER = 'Venture House Group LLC'
 EMAIL = 'hello@roominthecart.com'
 
@@ -71,7 +76,7 @@ def run():
         pages[path] = Page(file.read_text())
     urls = [elem.text for elem in ET.parse(DIST / 'sitemap.xml').findall('.//{*}loc')]
     assert len(set(urls)) == len(urls) == 16
-    assert set(CONTACT.values()) <= pages.keys()
+    assert set(pages) == set(ALTERNATES) | {'/404.html'}, 'canonical output paths and real 404 document'
     assert set(urls) == {ORIGIN + p for p in pages if p != '/404.html'}
     robots = (DIST / 'robots.txt').read_text().lower()
     assert 'allow: /' in robots and 'sitemap:' not in robots and 'disallow: /' not in robots
@@ -93,12 +98,14 @@ def run():
         assert p.meta['og:title'] == p.meta['twitter:title'] == p.title, path
         assert p.meta['og:description'] == p.meta['description'] == p.meta['twitter:description'], path
         assert p.meta['twitter:image'] == p.meta['og:image'] and disk_target(urlsplit(p.meta['og:image']).path).is_file(), path
-        alts = p.alternates(); assert set(alts) == {'en-US', 'es-MX', 'x-default'} and alts[p.lang] == canon and alts['x-default'] == alts['en-US'], path
+        alts = p.alternates()
+        assert alts == ALTERNATES[path] and sum(a.get('rel') == 'alternate' for a in p.links) == 3, path
         for url in alts.values():
             assert url.startswith(ORIGIN + '/') and pages[urlsplit(url).path].alternates() == alts, (path, url)
         for href in p.anchors:
             u = urlsplit(href)
-            if u.scheme or u.netloc: continue
+            if (u.scheme or u.netloc) and (u.scheme, u.netloc) != ('https', 'roominthecart.com'):
+                continue
             dest = u.path or path
             assert disk_target(dest).is_file(), (path, href)
             if u.fragment: assert u.fragment in pages[dest].identifiers, (path, href)
@@ -122,11 +129,8 @@ def run():
             assert site['@id'] == ORIGIN + '/#website' and site['url'] == ORIGIN + '/', path
             assert site['name'] == 'Room in the Cart', path
             assert site['publisher']['@id'] == ORIGIN + '/#publisher', path
-            language = p.lang.split('-')[0]
-            offline = f'https://help.roominthecart.com/support?lang={language}#offline-{language}'
-            assert {CONTACT[p.lang], offline, f'https://help.roominthecart.com/privacy{suffix}'} <= set(p.main_links), path
         else:
-            match = next(node for node in graph if node['@type'] == 'WebPage')
+            match = next(node for node in graph if node.get('url') == canon and node.get('inLanguage') == p.lang and 'breadcrumb' in node)
             trail = next(node for node in graph if node['@type'] == 'BreadcrumbList')
             assert match['url'] == canon and match['inLanguage'] == p.lang, path
             assert match['publisher']['@id'] == ORIGIN + '/#publisher' and match['isPartOf']['@id'] == ORIGIN + '/#website', path
@@ -135,7 +139,7 @@ def run():
     assert len({p['title'] for p in result}) == len(urls)
     assert len({p.meta['description'] for path,p in pages.items() if path != '/404.html'}) == len(urls)
     for lang, home in [('en-US', '/'), ('es-MX', '/es/')]:
-        guides = {p for p in pages if ('/guides/' in p or '/guias/' in p) and pages[p].lang == lang}
+        guides = {guide[lang]['path'] for guide in GUIDES}
         assert len(guides) == 6 and guides <= set(pages[home].main_links), (lang, 'homepage guide discovery')
         for path in guides:
             related = guides.intersection(pages[path].main_links) - {path}

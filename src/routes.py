@@ -1,0 +1,30 @@
+"""Canonical destinations and display names for the two public locales."""
+LOCALES = ("en-US", "es-MX")
+ROUTES = {
+    "home": ("/", "/es/"),
+    "calculator": ("/tools/pack-calculator/", "/es/herramientas/comparar-paquetes/"),
+    "list": ("/grocery-list/", "/es/lista-del-super/"),
+    "pantry": ("/pantry-inventory/", "/es/inventario-de-despensa/"),
+    "meals": ("/meal-planner/", "/es/plan-de-comidas/"),
+    "recipes": ("/recipes/", "/es/recetas/"),
+    "receipt": ("/receipt-to-pantry/", "/es/del-ticket-a-la-despensa/"),
+    "contact": ("/contact/", "/es/contacto/"),
+}
+NAMES = {
+    "home": ("Home", "Inicio"), "calculator": ("Pack calculator", "Calculadora de paquetes"),
+    "list": ("Grocery list", "Lista del súper"), "pantry": ("Pantry inventory", "Inventario de despensa"),
+    "meals": ("Meal planner", "Plan de comidas"), "recipes": ("Saved recipes", "Recetas guardadas"),
+    "receipt": ("Receipt to pantry", "Del ticket a la despensa"), "contact": ("Contact", "Contacto"),
+}
+
+
+def local(locale, en, es):
+    return es if locale == "es-MX" else en
+
+
+def route(key, locale):
+    return local(locale, *ROUTES[key])
+
+
+def label(key, locale):
+    return local(locale, *NAMES[key])

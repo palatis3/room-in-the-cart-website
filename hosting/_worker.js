@@ -1,5 +1,21 @@
 const canonicalHost = "roominthecart.com";
 const robots = "noindex, follow";
+const publicAlias = "room-in-the-cart-public.pages.dev";
+const legacyGuides = new Map([
+  ["/guides/grocery-budget", "/tools/pack-calculator/"],
+  ["/es/guias/presupuesto-del-super", "/es/herramientas/comparar-paquetes/"],
+  ["/guides/grocery-list-in-store", "/grocery-list/"],
+  ["/es/guias/lista-del-super-en-tienda", "/es/lista-del-super/"],
+  ["/guides/pantry-inventory", "/pantry-inventory/"],
+  ["/es/guias/inventario-de-despensa", "/es/inventario-de-despensa/"],
+  ["/guides/pantry-to-dinner", "/meal-planner/"],
+  ["/es/guias/de-la-despensa-a-la-cena", "/es/plan-de-comidas/"],
+  ["/guides/save-recipes", "/recipes/"],
+  ["/es/guias/guardar-recetas", "/es/recetas/"],
+  ["/guides/receipt-to-pantry", "/receipt-to-pantry/"],
+  ["/es/guias/del-ticket-a-la-despensa", "/es/del-ticket-a-la-despensa/"],
+]);
+const pagePaths = new Set(["/", "/es/", "/contact/", "/es/contacto/", ...legacyGuides.values()]);
 const helpPaths = new Map([
   ["/privacy", "/privacy"],
   ["/support", "/support"],
@@ -22,11 +38,9 @@ function helpDestination(url) {
   return target;
 }
 
-function redirectToCanonical(url) {
-  url.protocol = "https:";
-  url.host = canonicalHost;
+function redirect(url, status) {
   return new Response(null, {
-    status: 308,
+    status,
     headers: { Location: url.href, "X-Robots-Tag": robots },
   });
 }
@@ -34,11 +48,6 @@ function redirectToCanonical(url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.hostname === "www." + canonicalHost ||
-        (url.hostname === canonicalHost && url.protocol === "http:")) {
-      return redirectToCanonical(url);
-    }
-
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", {
         status: 405,
@@ -46,12 +55,20 @@ export default {
       });
     }
     const help = helpDestination(url);
-    if (help) {
-      return new Response(null, {
-        status: 308,
-        headers: { Location: help.href, "X-Robots-Tag": robots },
-      });
+    if (help) return redirect(help, 308);
+
+    const publicHost = url.hostname === canonicalHost ||
+      url.hostname === "www." + canonicalHost || url.hostname === publicAlias;
+    const path = url.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "");
+    const moved = legacyGuides.get(path);
+    const canonicalPath = moved || (pagePaths.has(path + "/") ? path + "/" : url.pathname);
+    if (publicHost) {
+      url.protocol = "https:";
+      url.host = canonicalHost;
     }
+    url.pathname = canonicalPath;
+    if (url.href !== request.url) return redirect(url, moved ? 301 : 308);
+
     const asset = await env.ASSETS.fetch(request);
     const headers = new Headers(asset.headers);
     headers.set("X-Robots-Tag", robots);
