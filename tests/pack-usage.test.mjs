@@ -24,7 +24,12 @@ test('the aggregate counter stores one UTC row per locale, including concurrent 
       return { bind(...args) { return { run() { db.prepare(sql).run(...args); } }; } };
     } } };
     const paths = ['en-US/ready', 'en-US/completed', 'es-MX/ready', 'en-US/ready'];
-    const results = await Promise.all(paths.map((path) => send('/_counts/pack/' + path, {}, env)));
+    const emptyPost = {
+      body: new ReadableStream({ start(controller) { controller.close(); } }),
+      duplex: 'half', headers: { 'Content-Length': '0' },
+    };
+    const results = await Promise.all(paths.map((path, index) =>
+      send('/_counts/pack/' + path, index === 0 ? emptyPost : {}, env)));
     assert.deepEqual(results.map((r) => r.status), [204, 204, 204, 204]);
     const rows = db.prepare('SELECT * FROM pack_counts ORDER BY locale').all().map((row) => ({...row}));
     const day = db.prepare("SELECT date('now') AS day").get().day;
@@ -41,11 +46,16 @@ test('invalid, disabled, cross-site and opted-out requests never write counts', 
   for (const [suffix, options, expected] of [
     ['', { method: 'GET' }, 405],
     ['', { body: 'private input' }, 400],
+    ['', { body: 'x', headers: { 'Content-Length': '1', DNT: '1' } }, 400],
     ['?q=something', {}, 400],
     ['', { headers: { 'Sec-Fetch-Site': 'cross-site' } }, 400],
     ['', { headers: { 'X-Pack-Count': '' } }, 400],
     ['/extra', {}, 404],
     ['', { headers: { DNT: '1' } }, 204],
+    ['', {
+      body: new ReadableStream({ start(controller) { controller.close(); } }),
+      duplex: 'half', headers: { DNT: '1', 'Content-Length': '0' },
+    }, 204],
     ['', { headers: { 'Sec-GPC': '1' } }, 204],
   ]) {
     const result = await send(path + suffix, options, env);

@@ -146,9 +146,20 @@ async function recordPackCount(request, env, url) {
   if (request.method !== 'POST') {
     return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST' } });
   }
-  if (url.search || request.body || request.headers.get('Sec-Fetch-Site') !== 'same-origin' ||
+  if (url.search || request.headers.get('Sec-Fetch-Site') !== 'same-origin' ||
       request.headers.get('X-Pack-Count') !== '1') {
     return new Response(null, { status: 400, headers });
+  }
+  const length = request.headers.get('Content-Length');
+  if (length !== null && length !== '0') return new Response(null, { status: 400, headers });
+  // Pages can supply an empty stream for a browser's zero-byte POST. Probe once;
+  // cancel a payload at its first chunk without buffering or decoding its contents.
+  if (request.body) {
+    const reader = request.body.getReader();
+    if (!(await reader.read()).done) {
+      await reader.cancel();
+      return new Response(null, { status: 400, headers });
+    }
   }
   if (request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1') {
     return new Response(null, { status: 204, headers });
