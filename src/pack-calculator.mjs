@@ -89,6 +89,7 @@ export function packCalculator(locale) {
         .join('')}</tbody>
     </table></div>
     <footer class="pc-footer"><p>${c.scope}</p><button type="button" data-pack-print hidden>${c.print}</button></footer>
+    <details class="pc-explanation"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p></details>
     <script type="module" src="/assets/pack-calculator.mjs"></script>
   </section>`;
 }

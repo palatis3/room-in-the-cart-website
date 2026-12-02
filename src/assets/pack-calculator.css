@@ -391,6 +391,24 @@
     border: 1px solid CanvasText;
   }
 }
+.pack-calculator .pc-explanation {
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--pc-line);
+}
+.pack-calculator .pc-explanation summary {
+  padding-block: .7rem;
+  color: var(--pc-action);
+  font-weight: 650;
+  cursor: pointer;
+}
+.pack-calculator .pc-explanation p {
+  max-width: 66ch;
+  padding-block-end: .6rem;
+}
+.pack-calculator .pc-explanation summary:focus-visible {
+  outline: 3px solid var(--pc-focus);
+  outline-offset: 3px;
+}
 @media print {
   .pack-calculator {
     color-scheme: light;

@@ -74,6 +74,9 @@ export const copy = {
     unitError: 'Choose units of the same type, such as grams and pounds.',
     changed: 'Using your entries.',
     fallback: 'This example is available to read or print. Turn on JavaScript to enter your own prices.',
+    rateQuestion: 'How do I calculate the price per ounce?',
+    rateAnswer:
+      'Divide the pack price by its weight in ounces. For example, 12 oz of oats for USD 3.60 costs USD 0.30 per ounce. Choose “Ounce by weight (oz)” to compare packs labeled in ounces, pounds or grams.',
   },
   'es-MX': {
     heading: 'Compara tus paquetes',
@@ -133,6 +136,9 @@ export const copy = {
     unitError: 'Elige unidades del mismo tipo, como gramos y libras.',
     changed: 'Cálculo con los datos que ingresaste.',
     fallback: 'Puedes leer o imprimir este ejemplo. Activa JavaScript para ingresar tus propios precios.',
+    rateQuestion: '¿Cómo se calcula el precio por kilo?',
+    rateAnswer:
+      'Divide el precio entre el peso en kilos. Por ejemplo, 750 g de arroz equivalen a 0.75 kg. Si la bolsa cuesta MXN 36, el kilo sale en MXN 48. Elige “Kilogramo (kg)” para comparar paquetes marcados en gramos o kilos.',
   },
 };
 export function compatibleUnits(unit) {
