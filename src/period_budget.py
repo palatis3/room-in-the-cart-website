@@ -61,9 +61,9 @@ def render(locale):
                            "Supón que apartas 1,600 pesos para el súper de dos personas. Gastas 610 el lunes, calculas 350 para el miércoles y guardas 280 para la fruta y verdura del sábado. Te quedan 360 pesos.")}</p>
 <a class="button" href="#budget-choices">{t("Try changing Saturday’s plan", "Prueba a cambiar la compra del sábado")} ↓</a></div>
 <figure class="period-proof"><figcaption><span>{t("iPhone · Connected History", "iPhone · Historial conectado")}</span>
-<strong>{t("Give the week its own spending period.", "Aparta un periodo para los gastos de la semana.")}</strong></figcaption>
+<strong>{t("Give the week its own spending period.", "Elige qué días cubre el presupuesto.")}</strong></figcaption>
 <a data-zoom href="/assets/screens/en-US/period-planning-actions.webp"><img src="/assets/screens/en-US/period-planning-actions.webp" width="800" height="831" decoding="async" alt="{t('The native History screen offers Refresh saved periods and Plan a new period, and describes planning access.', 'Captura en inglés del Historial. Desde aquí se actualizan los periodos guardados o se planea uno nuevo.')}"><span>{t("Enlarge the period controls", "Ampliar las opciones del periodo")} <span aria-hidden="true">↗</span></span></a>
-<p>{t("With Household, choose “Plan a new period” to start. A saved plan can be reopened on Free while its source records are still available to you.", "La captura está en inglés. Con el plan Hogar, «Plan a new period» inicia un periodo. Con el plan gratuito puedes consultar uno guardado mientras sigas teniendo acceso a sus registros.")}</p></figure></header>
+<p>{t("With Household, choose “Plan a new period” to start. On Free, you can reopen your own saved plan while you still have access to its source records.", "La captura está en inglés. Con el plan Hogar, «Plan a new period» inicia un periodo. Con el plan gratuito puedes consultar un plan que tú guardaste mientras conserves acceso a sus registros.")}</p></figure></header>
 
 <section id="budget-choices" class="period-split"><div><h2>{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
 <p>{t("These three versions start with the same week. Open one to follow the money from a future plan into a grocery trip.",
