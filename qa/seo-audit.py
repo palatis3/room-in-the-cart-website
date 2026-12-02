@@ -79,7 +79,7 @@ def run(indexing="prelaunch"):
         pages[path] = Page(file.read_text())
     sitemap = ET.parse(output / 'sitemap.xml')
     urls = [elem.text for elem in sitemap.findall('.//{*}loc')]
-    assert len(set(urls)) == len(urls) == len(ALTERNATES) == 18
+    assert len(set(urls)) == len(urls) == len(ALTERNATES) == 2 * len(PAIRS)
     for entry in sitemap.findall('{*}url'):
         url = entry.findtext('{*}loc')
         alternates = entry.findall('{http://www.w3.org/1999/xhtml}link')

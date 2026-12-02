@@ -143,7 +143,13 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 .wm-food { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(4.6rem, .8fr); align-items: end; gap: .5rem; }
 .wm-match-form > label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; grid-column: 1 / -1; }
 .wm-match-form select[name=matchDay] { width: auto; }
-.wm-match-count { margin: 1.55rem 0 .4rem; font-weight: 650; color: var(--plum); }
+.wm-match-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem 1rem; margin: 1.35rem 0 .65rem; }
+.wm-draw { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: center; }
+.wm-draw span { color: var(--muted); font-size: .95rem; }
+.wm-draw button:disabled { opacity: .65; }
+.wm-match[data-drawn] { outline: 2px solid var(--plum); outline-offset: -2px; }
+.wm-draw-label:not([hidden]) { display: inline-block; margin-bottom: .45rem; padding: .1rem .55rem; background: var(--pear); color: var(--selection-ink); font-weight: 650; }
+.wm-match-count { margin: 0; font-weight: 650; color: var(--plum); }
 .wm-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 2rem); }
 .wm-match { display: flex; flex-direction: column; align-items: start; padding: 1.1rem; border: 1px solid var(--divider); border-top: .2rem solid var(--plum); background: var(--paper); }
 .wm-match h3 { font-size: clamp(1.25rem, 2.2vw, 1.65rem); line-height: 1.15; margin: 0; }

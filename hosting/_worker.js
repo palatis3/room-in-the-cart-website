@@ -22,6 +22,8 @@ const legacyGuides = new Map([
 const pagePaths = new Set([
   "/", "/es/", "/contact/", "/es/contacto/",
   "/tools/grocery-cost-estimator/", "/es/herramientas/calcular-gasto-del-super/",
+  "/tools/recipe-scaler/", "/es/herramientas/calculadora-de-porciones/",
+  "/grocery-pickup-shortages/", "/es/compra-del-super-incompleta/",
   ...legacyGuides.values(),
 ]);
 const helpPaths = new Map([

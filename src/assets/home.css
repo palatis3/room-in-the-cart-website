@@ -280,3 +280,11 @@
   .hp-choices input:checked + span { border: 3px solid Highlight; }
   .hp-steps svg { stroke: CanvasText; }
 }
+
+.hp-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.2rem; }
+.hp-hero-secondary { display: inline-flex; align-items: center; min-height: 44px; color: #f6eadd; font-size: 1.05rem; font-weight: 600; text-decoration: underline; text-underline-offset: .24em; }
+.hp-hero-secondary:focus-visible { outline: 2px solid #f5f0a9; outline-offset: 3px; }
+#taco-night { scroll-margin-block-start: .75rem; }
+@media(max-width: 750px) { .hp-hero-actions { gap: .2rem 1rem; } .hp-hero-secondary { font-size: 1rem; } }
+.hp-next-story { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; margin: .75rem 0 0; font-weight: 650; text-underline-offset: .2em; }
+.hp-resources > div > .hp-text-link { display: inline-block; padding-block: .65rem; }

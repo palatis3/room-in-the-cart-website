@@ -1,0 +1,332 @@
+import { addRecipeShortages, readDraft, saveDraft } from './shopping-drafts.mjs';
+
+const fractions = {
+  '¼': [1n, 4n], '½': [1n, 2n], '¾': [3n, 4n], '⅐': [1n, 7n], '⅑': [1n, 9n],
+  '⅒': [1n, 10n], '⅓': [1n, 3n], '⅔': [2n, 3n], '⅕': [1n, 5n], '⅖': [2n, 5n],
+  '⅗': [3n, 5n], '⅘': [4n, 5n], '⅙': [1n, 6n], '⅚': [5n, 6n], '⅛': [1n, 8n],
+  '⅜': [3n, 8n], '⅝': [5n, 8n], '⅞': [7n, 8n],
+};
+const symbols = new Map(Object.entries(fractions).map(([symbol, [n, d]]) => [n + '/' + d, symbol]));
+
+function rational(n, d = 1n) {
+  if (d === 0n) return null;
+  let a = n < 0n ? -n : n;
+  let b = d;
+  while (b) [a, b] = [b, a % b];
+  return { n: n / a, d: d / a };
+}
+
+export function parseQuantity(value) {
+  if (typeof value !== 'string' || value.length > 32) return null;
+  const s = value.trim().replace(/[⁄／]/g, '/');
+  const last = s.slice(-1);
+  if (Object.hasOwn(fractions, last)) {
+    const whole = s.slice(0, -1).trim();
+    if (!/^\d*$/.test(whole)) return null;
+    const [n, d] = fractions[last];
+    return rational(BigInt(whole || 0) * d + n, d);
+  }
+  const ratio = s.match(/^(?:(\d+)(?:\s+|\s*-\s*))?(\d+)\s*\/\s*(\d+)$/);
+  if (ratio) {
+    const [, whole = '0', numerator, denominator] = ratio;
+    const d = BigInt(denominator);
+    return rational(BigInt(whole) * d + BigInt(numerator), d);
+  }
+  if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s)) return null;
+  const [whole, decimal = ''] = s.split(/[.,]/);
+  return rational(BigInt(whole + decimal), 10n ** BigInt(decimal.length));
+}
+
+export function formatQuantity({ n, d }) {
+  const whole = n / d;
+  const remainder = n % d;
+  if (remainder === 0n) return String(whole);
+  const key = remainder + '/' + d;
+  const symbol = symbols.get(key);
+  if (symbol) return (whole > 0n ? String(whole) : '') + symbol;
+  const mixed = (whole > 0n ? whole + ' ' : '') + key;
+  // Use a decimal only if it terminates exactly and is easier to read than the fraction.
+  let remaining = remainder;
+  let digits = '';
+  while (remaining && digits.length + String(whole).length + 1 < mixed.length) {
+    remaining *= 10n;
+    digits += String(remaining / d);
+    remaining %= d;
+  }
+  return remaining ? mixed : whole + '.' + digits;
+}
+
+const zero = rational(0n);
+const add = (a, b) => rational(a.n * b.d + b.n * a.d, a.d * b.d);
+const multiply = (a, b) => rational(a.n * b.n, a.d * b.d);
+const shortage = (need, have) => {
+  const difference = need.n * have.d - have.n * need.d;
+  return difference > 0n ? rational(difference, need.d * have.d) : zero;
+};
+
+export function scaleRecipe(recipe) {
+  const errors = new Map();
+  const original = parseQuantity(recipe.original);
+  const dinner = parseQuantity(recipe.dinner);
+  const lunch = recipe.lunch.trim() ? parseQuantity(recipe.lunch) : zero;
+  if (!recipe.name.trim()) errors.set('recipeName', 'errorName');
+  if (!original?.n) errors.set('original', 'errorPositive');
+  if (!dinner) errors.set('dinner', 'errorZero');
+  if (!lunch) errors.set('lunch', 'errorZero');
+  const total = dinner && lunch ? add(dinner, lunch) : null;
+  if (total && total.n === 0n) errors.set('dinner', 'errorTotal');
+  const factor = original?.n && total?.n ? rational(total.n * original.d, total.d * original.n) : null;
+  if (!recipe.ingredients.length) errors.set('rows', 'errorRows');
+  const rows = recipe.ingredients.map((item, i) => {
+    if (!item.name.trim()) errors.set(i + '.name', 'errorName');
+    if (item.taste) return { taste: true };
+    const amount = parseQuantity(item.amount);
+    const hasStock = item.have.trim() !== '';
+    const have = hasStock ? parseQuantity(item.have) : null;
+    if (!amount?.n) errors.set(i + '.amount', 'errorPositive');
+    if (hasStock && !have) errors.set(i + '.have', 'errorZero');
+    const scaled = amount?.n && factor ? multiply(amount, factor) : null;
+    return { amount, have, hasStock, scaled, gap: scaled && have ? shortage(scaled, have) : null };
+  });
+  return { errors, original, dinner, lunch, total, factor, rows };
+}
+
+function validDraft(draft) {
+  const strings = (object, names) => object && names.every(name => typeof object[name] === 'string');
+  return draft?.version === 1 && strings(draft, ['name', 'original', 'dinner', 'lunch']) &&
+    Array.isArray(draft.ingredients) && draft.ingredients.every(item =>
+      strings(item, ['name', 'amount', 'unit', 'have']) && typeof item.taste === 'boolean');
+}
+
+function fill(message, values) {
+  return message.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+}
+
+function amountWithUnit(amount, unit) {
+  if (!amount) return '—';
+  const singular = { eggs: 'egg', tomatoes: 'tomato', huevos: 'huevo', jitomates: 'jitomate' };
+  const displayUnit = amount.n === amount.d && Object.hasOwn(singular, unit) ? singular[unit] : unit;
+  return [formatQuantity(amount), displayUnit].filter(Boolean).join(' ');
+}
+
+function element(tag, text, className) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+
+export function enhanceScaler(root) {
+  const { copy: c, example } = JSON.parse(root.querySelector('[data-scaler-config]').textContent);
+  const locale = root.dataset.locale;
+  const storageKey = 'roominthecart:recipe-scaler:v1:' + locale;
+  const form = root.querySelector('[data-editor]');
+  const fields = Object.fromEntries(['recipeName', 'original', 'dinner', 'lunch'].map(key => [key, form.elements.namedItem(key)]));
+  const list = form.querySelector('[data-ingredients]');
+  const addButton = form.querySelector('[data-add]');
+  const status = root.querySelector('[data-status]');
+  const saved = form.querySelector('[data-saved]');
+  const printButton = root.querySelector('[data-print]');
+  const transferStatus = root.querySelector('[data-transfer-status]');
+  const openList = root.querySelector('[data-open-list]');
+  const resultHeading = root.querySelector('[data-result-name]');
+  let lastRowId = 0;
+  const stored = readDraft(storageKey);
+  const cached = validDraft(stored) ? stored : example;
+
+  function addRow(item) {
+    const row = root.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
+    lastRowId++;
+    for (const input of row.querySelectorAll('input')) {
+      if (input.type === 'checkbox') input.checked = item.taste;
+      else input.value = item[input.name];
+      input.id = 'rs-' + lastRowId + '-' + input.name;
+    }
+    row.dataset.ingredientId = item.id || crypto.randomUUID();
+    row.querySelector('.rs-amount-fields').hidden = item.taste;
+    list.append(row);
+    return row;
+  }
+
+  function setRecipe(recipe) {
+    fields.recipeName.value = recipe.name;
+    for (const f of ['original', 'dinner', 'lunch']) fields[f].value = recipe[f];
+    list.replaceChildren();
+    const ids = new Set();
+    for (const item of recipe.ingredients) {
+      const id = typeof item.id === 'string' && item.id && !ids.has(item.id) ? item.id : crypto.randomUUID();
+      ids.add(id);
+      addRow({ ...item, id });
+    }
+  }
+
+  function collect() {
+    const ingredients = Array.from(list.children, row => {
+      const f = row.elements;
+      return { id: row.dataset.ingredientId, name: f.namedItem('name').value, amount: f.namedItem('amount').value, unit: f.namedItem('unit').value,
+        have: f.namedItem('have').value, taste: f.namedItem('taste').checked };
+    });
+    return { version: 1, name: fields.recipeName.value, original: fields.original.value,
+      dinner: fields.dinner.value, lunch: fields.lunch.value, ingredients };
+  }
+
+  function showField(input, message) {
+    const error = input.closest('label').querySelector('[data-error]');
+    error.id = input.id + '-error';
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', error.id);
+      error.textContent = message;
+      error.hidden = false;
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      error.hidden = true;
+    }
+  }
+
+  for (const [name, input] of Object.entries(fields)) input.id = 'rs-' + name;
+
+  function outputRow(item, calc, index) {
+    const card = element('li');
+    card.append(element('h3', item.name.trim() || c.item + ' ' + (index + 1)));
+    const values = calc.taste ? [c.taste, '—', c.taste, c.tasteGap] : [
+      amountWithUnit(calc.amount, item.unit.trim()), calc.hasStock ? amountWithUnit(calc.have, item.unit.trim()) : c.unknown,
+      amountWithUnit(calc.scaled, item.unit.trim()), !calc.scaled ? '—' :
+        !calc.hasStock ? c.unknown : calc.gap?.n === 0n ? c.enough : amountWithUnit(calc.gap, item.unit.trim()),
+    ];
+    const details = element('dl');
+    [c.original, c.pantry, c.needed, c.gap].forEach((label, i) => {
+      const cell = element('div', '', i >= 2 ? 'rs-key' : '');
+      cell.append(element('dt', label), element('dd', values[i]));
+      details.append(cell);
+    });
+    card.append(details);
+    return card;
+  }
+
+  function refresh({ save = true, validate = false, changed } = {}) {
+    const recipe = collect();
+    const calc = scaleRecipe(recipe);
+    const entries = new Map(Object.entries(fields));
+    for (const [i, row] of Array.from(list.children).entries()) {
+      row.querySelector('[data-number]').textContent = String(i + 1);
+      row.querySelector('[data-remove]').setAttribute('aria-label', c.remove + ' ' + (recipe.ingredients[i].name.trim() || c.item + ' ' + (i + 1)));
+      for (const field of ['name', 'amount', 'have']) entries.set(i + '.' + field, row.elements.namedItem(field));
+    }
+    for (const [key, input] of entries) {
+      if (validate || input === changed || input.hasAttribute('aria-invalid')) {
+        const message = calc.errors.get(key);
+        showField(input, message ? c[message] : '');
+      }
+    }
+    resultHeading.textContent = recipe.name.trim() || c.result;
+    const servings = count => count.n === count.d ? c.oneServing : c.manyServings;
+    root.querySelector('[data-original]').textContent = calc.original?.n ? fill(c.originalLine, {
+      original: formatQuantity(calc.original) + ' ' + servings(calc.original),
+    }) : '';
+    root.querySelector('[data-yield]').textContent = calc.factor ? fill(c.servingLine, {
+      dinner: formatQuantity(calc.dinner), lunch: formatQuantity(calc.lunch), total: formatQuantity(calc.total), servings: servings(calc.total),
+    }) : c.yieldMissing;
+    root.querySelector('[data-factor]').textContent = calc.factor ? fill(c.scaleLine, { factor: formatQuantity(calc.factor) }) : '';
+    const output = root.querySelector('[data-results]');
+    output.replaceChildren(...recipe.ingredients.map((item, i) => outputRow(item, calc.rows[i], i)));
+    if (!recipe.ingredients.length) output.append(element('li', c.empty));
+    if (save) {
+      const store = saveDraft(storageKey, recipe);
+      saved.textContent = store === 'localStorage' ? c.save : store === 'sessionStorage' ? c.saveSession : c.saveIssue;
+    }
+    return { calc, entries, recipe };
+  }
+
+  function validate() {
+    const result = refresh({ validate: true });
+    const { calc: { errors }, entries } = result;
+    if (!errors.size) return result;
+    const first = errors.keys().next().value;
+    status.textContent = c[errors.get(first)];
+    (entries.get(first) || addButton).focus();
+    return false;
+  }
+
+  setRecipe(cached);
+  refresh({ save: false });
+  function clearTransfer() {
+    transferStatus.textContent = '';
+    openList.hidden = true;
+  }
+  form.addEventListener('input', event => {
+    clearTransfer();
+    if (event.target.name === 'taste') {
+      event.target.closest('fieldset').querySelector('.rs-amount-fields').hidden = event.target.checked;
+    }
+    refresh();
+  });
+  form.addEventListener('focusout', event => {
+    if (event.target.matches('input:not([type=checkbox])')) refresh({ changed: event.target, save: false });
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (validate()) { status.textContent = c.updated; resultHeading.focus(); }
+  });
+  addButton.addEventListener('click', () => {
+    clearTransfer();
+    const row = addRow({ name: '', amount: '', unit: '', have: '', taste: false });
+    refresh();
+    row.elements.namedItem('name').focus();
+    status.textContent = c.added;
+  });
+  list.addEventListener('click', event => {
+    const remove = event.target.closest('[data-remove]');
+    if (!remove) return;
+    clearTransfer();
+    const row = remove.closest('fieldset');
+    const next = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    refresh();
+    (next?.querySelector('[data-remove]') || addButton).focus();
+    status.textContent = c.removed;
+  });
+  form.querySelector('[data-reset]').addEventListener('click', () => {
+    if (!window.confirm(c.confirm)) return;
+    clearTransfer();
+    setRecipe(example);
+    refresh({ validate: true });
+    fields.recipeName.focus();
+    status.textContent = c.resetDone;
+  });
+  root.querySelector('[data-transfer]').addEventListener('click', () => {
+    const result = validate();
+    openList.hidden = true;
+    if (!result) { transferStatus.textContent = c.transferInvalid; return; }
+    const { calc, recipe } = result;
+    const lines = [];
+    let unknown = 0, seasonings = 0;
+    for (const [i, row] of calc.rows.entries()) {
+      if (row.taste) { seasonings++; continue; }
+      if (!row.hasStock) { unknown++; continue; }
+      if (!row.gap?.n) continue;
+      const ingredient = recipe.ingredients[i];
+      lines.push({ id: locale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
+    }
+    const parts = [];
+    if (lines.length) {
+      if (!addRecipeShortages(lines)) { transferStatus.textContent = c.transferFail; return; }
+      parts.push(c.listReady, lines.length === 1 ? c.oneSelected : fill(c.manySelected, {n: lines.length}));
+      openList.hidden = false;
+    } else {
+      parts.push(seasonings === calc.rows.length ? c.tasteOnly : unknown ? c.noKnown : c.fullyStocked);
+    }
+    if (unknown) parts.push(unknown === 1 ? c.oneUnknown : fill(c.manyUnknown, {n: unknown}));
+    if (seasonings && seasonings < calc.rows.length) parts.push(seasonings === 1 ? c.oneSeasoning : fill(c.manySeasonings, {n: seasonings}));
+    transferStatus.textContent = parts.join(' ');
+  });
+  printButton.addEventListener('click', () => { if (validate()) window.print(); });
+  form.inert = false;
+  root.querySelector('[data-result-actions]').inert = false;
+}
+
+if (typeof document !== 'undefined') {
+  const root = document.querySelector('[data-recipe-scaler]');
+  if (root) enhanceScaler(root);
+}

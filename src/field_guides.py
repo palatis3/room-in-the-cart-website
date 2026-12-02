@@ -246,12 +246,14 @@ MEDIA = {
 RELATED = {
     "list": ("pantry", "estimate"),
     "pantry": ("meals", "receipt"),
-    "meals": ("recipes", "calculator"),
-    "recipes": ("list", "meals"),
-    "receipt": ("pantry", "estimate"),
+    "meals": ("scaler", "recipes", "calculator"),
+    "recipes": ("scaler", "list", "meals"),
+    "receipt": ("pickup", "pantry", "estimate"),
 }
 
 LINK_LABELS = {
+    "scaler": ("Scale a recipe and set lunch aside", "Ajustar las porciones y apartar el almuerzo"),
+    "pickup": ("Replan dinner after a short pickup", "Ajustar la cena si el pedido llega incompleto"),
     "estimate": ("Estimate the cost of your grocery list", "Calcular el gasto de tu lista del súper"),
     "calculator": ("Compare two grocery packs", "Comparar dos paquetes"),
     "list": ("Make a grocery list", "Hacer una lista de compras"),
@@ -358,17 +360,29 @@ def worksheet(key, locale):
     empty = worksheet_row(key, fields, tuple("" for _ in records[0]), "__row__", locale)
     print_label = t("Print checklist", "Imprimir lista") if key == "list" else t("Print inventory", "Imprimir inventario")
     add_label = t("Add a grocery", "Agregar un producto") if key == "list" else t("Add a food", "Agregar un alimento")
+    reset_label = t("Use example checklist", "Usar lista de ejemplo") if key == "list" else t("Reset worksheet", "Restablecer hoja")
     estimate_link = (f'<a hidden class="text-link" data-sheet-estimate href="{route("estimate", locale)}">'
                      + t("Estimate this shopping list", "Calcular el costo de esta lista") + "</a>") if key == "list" else ""
+    store_tools = ""
+    if key == "list":
+        store_tools = f'''<div class="fg-view-switch" data-list-views role="group" aria-label="{t("Checklist view", "Vista de la lista")}" hidden>
+<button type="button" data-list-view="edit" aria-pressed="true">{t("Edit list", "Editar lista")}</button>
+<button type="button" data-list-view="store" aria-pressed="false">{t("Store mode", "En la tienda")}</button></div>
+<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
+<p class="fg-store-instruction">{t("Check each grocery as it goes into your cart. The estimate includes everything you still need to buy.", "Marca cada producto cuando lo pongas en el carrito. El cálculo incluye todo lo que necesitas comprar.")}</p>
+<div class="fg-store-summary"><p role="status" data-store-progress></p>
+<button type="button" data-store-undo disabled>{t("Undo last pick", "Deshacer último cambio")}</button></div>
+<div data-store-groups></div></section>'''
     return f'''<section class="fg-worksheet" id="worksheet" data-kind="{key}" data-estimate-url="{route('estimate', locale)}" aria-labelledby="worksheet-title">
 <div class="fg-sheet-head"><h2 id="worksheet-title">{heading}</h2>
 <button class="fg-print-button" type="button" data-print-guide>{print_label}</button></div>
-<div class="fg-print-actions"><span data-sheet-status role="status"></span></div>
+<div class="fg-print-actions fg-draft-note"><span data-sheet-status role="status"></span></div>
+{store_tools}
 <table aria-labelledby="worksheet-title"><thead><tr>{columns}</tr></thead><tbody>{rows}</tbody></table>
 <template data-sheet-template><table><tbody>{empty}</tbody></table></template><div class="fg-print-actions">
 <button hidden class="fg-add-row" type="button" data-add-line>+ {add_label}</button>
 {estimate_link}
-<button hidden class="fg-add-row" type="button" data-reset-sheet>{t("Reset worksheet", "Restablecer hoja")}</button>
+<button hidden class="fg-add-row" type="button" data-reset-sheet>{reset_label}</button>
 </div>
 <noscript><p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir de tu navegador para obtener una copia.")}</p></noscript>
 </section>'''

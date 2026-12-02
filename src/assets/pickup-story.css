@@ -1,0 +1,45 @@
+.pickup { max-width: 76rem; padding-block-end: clamp(3rem, 7vw, 6rem); }
+.pickup-crumb { margin: 1.25rem 0; font-size: .98rem; color: var(--muted); }
+.pickup-hero, .pickup-block { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr); align-items: center; gap: clamp(2rem, 8vw, 7rem); padding-block: clamp(2rem, 5vw, 5rem); border-bottom: 1px solid var(--edge); }
+.pickup h1, .pickup h2 { font: 400 clamp(2.1rem, 4.1vw, 4.2rem)/1.04 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; letter-spacing: -.025em; color: var(--plum); }
+.pickup h1 { font-size: clamp(3rem, 6.4vw, 6.5rem); margin: .55rem 0 1.25rem; max-width: 15ch; }
+.pickup h2 { margin: .55rem 0 1rem; }
+.pickup .pickup-lead { font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.42; max-width: 40ch; }
+.pickup p { max-width: 62ch; margin-block: .6rem 1.1rem; }
+.pickup .pickup-kicker { font-weight: 660; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-size: .83rem; }
+.pickup-ticket { padding: clamp(1.25rem, 4vw, 3rem); border: 1px solid var(--edge); border-top: .4rem solid var(--plum); background: var(--paper); box-shadow: .48rem .48rem 0 var(--pear); }
+.pickup-ticket h2 { font-size: clamp(2rem, 3.3vw, 3.2rem); }
+.pickup-ticket dl { margin: 1.1rem 0 1.25rem; }
+.pickup-ticket dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--edge); }
+.pickup-ticket dd { font-variant-numeric: tabular-nums; font-weight: 700; margin: 0; }
+.pickup-answer { display: flex; align-items: baseline; gap: .7rem; padding: .65rem 1rem; color: var(--selection-ink); background: var(--pear); }
+.pickup-answer strong { font: 600 3.5rem/1.05 "Barlow Condensed", system-ui, sans-serif; }
+.pickup-answer span { font-weight: 650; }
+.pickup-capture { margin: 0; min-width: 0; }
+.pickup-capture > a { display: block; color: var(--plum); font-weight: 650; text-underline-offset: .2em; }
+.pickup-frame { background: #f6eee5; overflow: hidden; border: 1px solid var(--edge); border-radius: .7rem; margin-bottom: .55rem; }
+.pickup-frame img { display: block; width: 100%; height: auto; aspect-ratio: 1.82; object-fit: cover; }
+.pickup-frame.pickup-arrival img { object-position: center 69%; }
+.pickup-frame.pickup-allocation img { aspect-ratio: 1.06; object-position: center 26%; }
+.pickup-capture figcaption { color: var(--muted); margin: .4rem 0 0; line-height: 1.5; }
+.pickup table { width: 100%; max-width: 34rem; border-collapse: collapse; margin: 1.5rem 0; font-variant-numeric: tabular-nums; }
+.pickup caption { text-align: start; font-weight: 650; margin-bottom: .4rem; }
+.pickup :is(th,td) { text-align: end; border-bottom: 1px solid var(--divider); padding: .5rem .25rem; }
+.pickup th:first-child { text-align: start; }
+.pickup-choice { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem clamp(2rem, 7vw, 6rem); margin-block: clamp(2rem, 6vw, 5rem) 0; }
+.pickup-choice > :is(h2,.pickup-note) { grid-column: 1 / -1; }
+.pickup-choice > div { padding-top: .9rem; border-top: 2px solid var(--plum); }
+.pickup-choice h3 { margin: 0; }
+.pickup-choice .button { justify-self: start; }
+.pickup-note { color: var(--muted); font-size: 1rem; }
+@media (max-width: 680px) {
+  .pickup-hero, .pickup-block, .pickup-choice { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .pickup :is(td,th) { padding-inline: .15rem; overflow-wrap: anywhere; }
+}
+@media print { .pickup-crumb,.pickup .button { display: none; } .pickup-block,.pickup-ticket { break-inside: avoid; } }
+
+@media (max-width: 380px) {
+  .pickup h1 { font-size: max(1.7rem, 12.8vw); overflow-wrap: anywhere; }
+  .pickup-answer { flex-wrap: wrap; gap: .1rem .55rem; }
+  .pickup-answer span { min-width: 0; overflow-wrap: anywhere; }
+}

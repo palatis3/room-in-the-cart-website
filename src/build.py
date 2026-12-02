@@ -11,6 +11,8 @@ from asset_build import build_assets
 import field_guides
 import home
 import trip_estimator
+import pickup_story
+import recipe_scaler
 from routes import LOCALES, ROUTES, label, local, route
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +39,7 @@ def tool_links(locale):
         ("pantry", "#worksheet", local(locale, "Printable pantry inventory", "Inventario de despensa para imprimir")),
         ("calculator", "", label("calculator", locale)),
         ("estimate", "", label("estimate", locale)),
+        ("scaler", "", label("scaler", locale)),
     )
     return "".join(f'<a href="{route(key, locale)}{fragment}">{name}</a>' for key, fragment, name in destinations)
 
@@ -48,7 +51,7 @@ def header(key, locale, alternate):
     tour = f'<a href="{home_url}#tour">{t("How it works", "Cómo funciona")}</a>'
     tools_label = t("Tools and guides", "Herramientas y guías")
     directory = tool_links(locale) + "".join(
-        f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt")
+        f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup")
     )
     overview = f'<a href="{home_url}#guides">{t("All tools and guides", "Todas las herramientas y guías")}</a>'
     contact = f'<a href="{route("contact", locale)}">{label("contact", locale)}</a>'
@@ -65,7 +68,7 @@ def header(key, locale, alternate):
 
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
-    guide_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt"))
+    guide_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup"))
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
 <nav aria-label="{t("Free tools", "Herramientas gratis")}"><strong>{t("Free tools", "Herramientas gratis")}</strong>{tool_links(locale)}</nav>
@@ -83,6 +86,8 @@ def footer(locale):
 
 def social_card(key, locale):
     descriptions = {
+        "scaler": ("Tomato eggs scaled for dinner and tomorrow’s lunch.", "Huevos con jitomate para la cena y el almuerzo de mañana."),
+        "pickup": ("A sample short pickup with six usable wraps, two set aside and four available for dinner.", "Ejemplo de pedido incompleto: seis tortillas utilizables, dos apartadas y cuatro para la cena."),
         "recipes": ("Tomato eggs made with four eggs and one tomato.", "Huevos con jitomate preparados con cuatro huevos y un jitomate."),
         "receipt": ("Receipt review on iPhone showing two cans of black beans on the receipt and one actually received.", "Revisión en el iPhone de dos latas de frijoles negros en el ticket y una lata recibida."),
         "calculator": ("Comparing the unit price and checkout cost of two grocery packs.", "Comparación del precio por unidad y del total de dos paquetes del súper."),
@@ -100,6 +105,10 @@ def metadata(key, locale):
     if key == "home":
         return (t("Grocery list and meal planner for iPhone", "Lista de compras y plan de comidas para iPhone"),
                 t("Plan dinner from the food in your kitchen, set lunch aside and make a grocery list for what you still need. Try a taco night in Room in the Cart.", "Planea la cena con lo que tienes en la despensa. Aparta comida para mañana y agrega a tu lista de compras lo que te falta. Prueba el ejemplo de los tacos."))
+    if key == "scaler":
+        return recipe_scaler.metadata(locale)
+    if key == "pickup":
+        return pickup_story.metadata(locale)
     if key == "estimate":
         return trip_estimator.metadata(locale)
     if key == "calculator":
@@ -118,7 +127,7 @@ def document(key, locale, body, indexing="prelaunch"):
         title, description = metadata(key, locale)
         url = ORIGIN + route(key,locale)
         title = title if BRAND.lower() in title.lower() else title + " · " + BRAND
-        entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage","estimate":"WebPage"}.get(key,"Article")
+        entity_type = {"contact":"ContactPage","home":"WebPage","calculator":"WebPage","estimate":"WebPage","scaler":"WebPage"}.get(key,"Article")
         graph = [{"@type":"Organization","@id":ORIGIN+"/#publisher","name":OPERATOR,"email":EMAIL},
                  {"@type":"WebSite","@id":ORIGIN+"/#website","name":BRAND,"url":ORIGIN+"/","publisher":{"@id":ORIGIN+"/#publisher"}},
                  {"@type":entity_type,"@id":url+"#page","url":url,"name":title,"description":description,"inLanguage":locale,"isPartOf":{"@id":ORIGIN+"/#website"},"publisher":{"@id":ORIGIN+"/#publisher"}}]
@@ -138,7 +147,7 @@ def document(key, locale, body, indexing="prelaunch"):
 <script type="application/ld+json">{schema}</script>'''
     else:
         title, description, discover = "Page not found · Room in the Cart", "Find the Room in the Cart website in English or Spanish.", ""
-    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "contact":None, None:None}.get(key,"field-guides")
+    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#43263D"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
@@ -191,6 +200,10 @@ def build(indexing="prelaunch"):
                 body=calculator(locale)
             elif key=="estimate":
                 body=trip_estimator.render(locale)
+            elif key=="scaler":
+                body=recipe_scaler.render(locale)
+            elif key=="pickup":
+                body=pickup_story.render(locale)
             elif key=="contact":
                 body=contact(locale)
             else:

@@ -70,3 +70,11 @@ if (languageLink) {
 document.querySelectorAll('[data-print-guide]').forEach(button => {
   button.addEventListener('click', () => window.print());
 });
+
+const pickupList = document.querySelector('[data-pickup-handoff]');
+if (pickupList) {
+  const destination = new URL(pickupList.href);
+  destination.searchParams.set('pickup', 'wraps');
+  pickupList.href = destination.href;
+  pickupList.textContent = pickupList.dataset.label + ' →';
+}

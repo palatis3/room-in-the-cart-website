@@ -3,15 +3,16 @@
 from html import escape
 
 from responsive_media import screen_sources
-from routes import label, route
+from routes import label, local, route
 
 
 COPY = {
     "en-US": {
-        "descriptor": "Grocery planning for iPhone",
+        "descriptor": "Grocery planner · iPhone preview",
         "headline": ("Buy only", "what’s", "missing", "for dinner."),
         "lead": "Plan taco night with the 8 tortillas in your pantry. Set 2 aside for tomorrow’s lunch and list just what’s missing for dinner.",
-        "explore": "Explore taco night",
+        "explore": "Try taco night",
+        "web_planner": "Free web planner",
         "pantry_alt": "Food at home on iPhone. The cupboard lists black beans, 2 units, limes, 3 units, and tortillas, 8 units.",
         "enlarge_pantry": "Enlarge the pantry screen",
         "tonight": "Tonight’s dinner",
@@ -21,7 +22,7 @@ COPY = {
         "tour_intro": "You already have most of dinner. Here’s how a quick cupboard check turns into a shorter shopping list.",
         "steps": (
             ("Check the cupboard", "Black beans, limes, and tortillas are already at home."),
-            ("Write the list", "Add avocados and tomatoes to finish tonight’s tacos."),
+            ("Write the list", "Set aside two tortillas for lunch and list the extras you need for dinner."),
             ("Shop for dinner", "Check off each grocery as it goes in your cart."),
         ),
         "demo_label": "Try the dinner example",
@@ -60,6 +61,7 @@ COPY = {
         "tools_label": "Tools and guides",
         "tools_title": "For your next grocery trip.",
         "tools": (
+            ("scaler", "Scale a recipe for dinner and lunch", "Adjust your ingredients for the people eating tonight and the portions you want to save."),
             ("estimate", "Estimate a grocery trip", "Enter the items, quantities, and prices you expect to pay."),
             ("calculator", "Compare two packs", "Use the shelf prices to see the cost of buying enough."),
         ),
@@ -78,10 +80,11 @@ COPY = {
         "store_alt": "Download on the App Store",
     },
     "es-MX": {
-        "descriptor": "Listas del súper para iPhone",
+        "descriptor": "Plan del súper · Avance para iPhone",
         "headline": ("Compra solo", "lo que", "falta", "para la cena."),
         "lead": "¿Hay 8 tortillas en casa? Aparta 2 para el almuerzo de mañana y anota solo las que te faltan para cenar tacos.",
-        "explore": "Ver el ejemplo de los tacos",
+        "explore": "Prueba los tacos",
+        "web_planner": "Planificador web gratis",
         "pantry_alt": "Comida en casa en el iPhone. En la alacena hay frijoles negros, 2 unidades, limones, 3 unidades, y tortillas, 8 unidades.",
         "enlarge_pantry": "Ampliar la captura de la despensa",
         "tonight": "Para cenar",
@@ -91,7 +94,7 @@ COPY = {
         "tour_intro": "Ya tienes casi todo para la cena. Revisa la despensa y haz una lista con lo que vas a comprar.",
         "steps": (
             ("Revisa la despensa", "Ya tienes frijoles negros, limones y tortillas en casa."),
-            ("Haz tu lista", "Agrega aguacates y jitomates para los tacos de esta noche."),
+            ("Haz tu lista", "Aparta dos tortillas para mañana y anota las que falten para la cena."),
             ("Ve al súper", "Marca cada producto al ponerlo en el carrito."),
         ),
         "demo_label": "Prueba el ejemplo",
@@ -130,6 +133,7 @@ COPY = {
         "tools_label": "Herramientas y guías",
         "tools_title": "Para tu próxima ida al súper.",
         "tools": (
+            ("scaler", "Ajusta las porciones de una receta", "Calcula los ingredientes para la cena de hoy y las porciones que quieres guardar para mañana."),
             ("estimate", "Calcula cuánto gastarás en el súper", "Prueba el ejemplo en pesos mexicanos (MXN) y cámbialo con los precios de tu tienda."),
             ("calculator", "Compara dos paquetes", "Compara dos precios en pesos mexicanos (MXN) y calcula cuánto cuesta llevar suficiente."),
         ),
@@ -174,9 +178,11 @@ def render(locale, app_store=None):
         f'<p>{detail}</p></li>'
         for key, title, detail in c["tools"]
     )
+    challenge_label = local(locale, "Play the shelf-price challenge", "Prueba el reto de los precios")
+    pickup_link = local(locale, "See how a short pickup changes dinner", "Qué pasa con la cena si el pedido llega incompleto")
     guides = "".join(
         f'<a href="{route(key, locale)}">{label(key, locale)} <span aria-hidden="true">→</span></a>'
-        for key in ("pantry", "list", "meals", "recipes", "receipt")
+        for key in ("pantry", "list", "meals", "recipes", "receipt", "pickup")
     )
     week_headings = "".join(f'<th scope="col">{title}</th>' for title in c["week_headings"])
     nights = "".join(
@@ -191,6 +197,25 @@ def render(locale, app_store=None):
     list_url = route("list", locale)
     membership_url = ("https://help.roominthecart.com/support?lang=es#household-es"
                       if locale == "es-MX" else "https://help.roominthecart.com/support#household-en")
+    week_panel = f'''<div class="hp-week">
+          <p class="hp-kicker">{c["week_note"]}</p><h3 id="hp-week-title">{c["week_title"]}</h3>
+          <table aria-labelledby="hp-week-title"><thead><tr>{week_headings}</tr></thead>
+            <tbody>{nights}</tbody></table>
+          <p class="hp-week-result"><strong>{c["week_result"]}</strong> {c["week_reason"]}</p>
+          <a class="hp-text-link" href="{held_lunch}" data-zoom data-zoom-alt="{c["hold_alt"]}">{c["hold_link"]} <span aria-hidden="true">↗</span></a>
+        </div>'''
+    if locale == "es-MX":
+        feature_stem, feature_url = "07-two-dinner-example", comparison
+        feature_label, feature_title = "Ejemplo en pesos mexicanos", "¿Tacos o sopa de tortilla?"
+        feature_copy, feature_alt, feature_link = c["compare_copy"], c["compare_alt"], c["compare_link"]
+        household_detail = f'''<details class="hp-alternate"><summary>Ver el plan de tres cenas en Estados Unidos</summary>
+        {week_panel}<p>{c["example_copy"]}</p><a class="hp-text-link" href="{result}" data-zoom data-zoom-alt="{c["example_alt"]}">{c["example_link"]} ↗</a></details>'''
+    else:
+        feature_stem, feature_url = "09-three-dinners", result
+        feature_label, feature_title = c["example_label"], c["example_title"]
+        feature_copy, feature_alt, feature_link = c["example_copy"], c["example_alt"], c["example_link"]
+        household_detail = week_panel + f'''<details class="hp-alternate"><summary>{c["compare_title"]}</summary><p>{c["compare_copy"]}</p>
+          <a class="hp-text-link" href="{comparison}" data-zoom data-zoom-alt="{c["compare_alt"]}">{c["compare_link"]} <span aria-hidden="true">↗</span></a></details>'''
     availability = escape(app_store["availability"] if app_store else c["availability"])
     store_link = ""
     if app_store:
@@ -206,7 +231,8 @@ def render(locale, app_store=None):
         <p class="hp-kicker">{c["descriptor"]}</p>
         <h1 id="hp-headline">{lead} <span class="hp-middle">{middle}</span> <span class="hp-last">{last}</span> <em>{accent}</em></h1>
         <p class="hp-lead">{c["lead"]}</p>
-        <a class="hp-button" href="#tour">{c["explore"]}<span aria-hidden="true">↓</span></a>
+        <div class="hp-hero-actions"><a class="hp-button" href="#taco-night">{c["explore"]}<span aria-hidden="true">↓</span></a>
+        <a class="hp-hero-secondary" href="{route('meals', locale)}#weekly-menu">{c["web_planner"]}</a></div>
       </div>
       <div class="hp-stage">
         <figure class="hp-recipe">
@@ -228,7 +254,7 @@ def render(locale, app_store=None):
       <p>{c["tour_intro"]}</p>
     </div>
     <ol class="hp-steps">{steps}</ol>
-    <section class="hp-demo" data-dinner-demo aria-labelledby="hp-demo-title" data-calculation="{c["calculation"]}">
+    <section class="hp-demo" id="taco-night" data-dinner-demo aria-labelledby="hp-demo-title" data-calculation="{c["calculation"]}">
       <div class="hp-demo-copy">
         <p class="hp-kicker">{c["demo_label"]}</p><h3 id="hp-demo-title">{c["demo_title"]}</h3>
         <p>{c["demo_intro"]}</p>
@@ -246,36 +272,30 @@ def render(locale, app_store=None):
         <a class="hp-text-link" data-list-link data-label="{c["add_to_list"]}" href="{list_url}?tortillas=2#worksheet">{c["add_to_list"].format(count=2)}</a>
       </div>
     </section>
+    <a class="hp-next-story" href="{route("pickup", locale)}">{pickup_link} <span aria-hidden="true">→</span></a>
   </section>
   <section class="hp-house" id="household" aria-labelledby="hp-house-title">
     <div class="hp-wrap hp-house-grid">
       <div class="hp-house-copy">
-        <p class="hp-kicker">{c["house_label"]}</p><h2 id="hp-house-title">{c["house_title"]}</h2>
-        <p>{c["house_copy"]}</p>
-        <div class="hp-week">
-          <p class="hp-kicker">{c["week_note"]}</p><h3 id="hp-week-title">{c["week_title"]}</h3>
-          <table aria-labelledby="hp-week-title"><thead><tr>{week_headings}</tr></thead>
-            <tbody>{nights}</tbody></table>
-          <p class="hp-week-result"><strong>{c["week_result"]}</strong> {c["week_reason"]}</p>
-          <a class="hp-text-link" href="{held_lunch}" data-zoom data-zoom-alt="{c["hold_alt"]}">{c["hold_link"]} <span aria-hidden="true">↗</span></a>
-        </div>
-        <details class="hp-alternate"><summary>{c["compare_title"]}</summary><p>{c["compare_copy"]}</p>
-          <a class="hp-text-link" href="{comparison}" data-zoom data-zoom-alt="{c["compare_alt"]}">{c["compare_link"]} <span aria-hidden="true">↗</span></a></details>
+        <p class="hp-kicker">{local(locale, c["house_label"], "Menús en el iPhone")}</p><h2 id="hp-house-title">{local(locale, c["house_title"], "Elige la cena con los precios a la vista.")}</h2>
+        <p>{local(locale, c["house_copy"], "Compara dos cenas para dos personas con los precios que ya tienes. Puedes ver qué falta por cotizar antes de decidir qué cocinar.")}</p>
+        {household_detail}
       </div>
       <div class="hp-house-example">
-        <div><p class="hp-kicker">{c["example_label"]}</p><h3>{c["example_title"]}</h3>
-          <p>{c["example_copy"]}</p>
+        <div><p class="hp-kicker">{feature_label}</p><h3>{feature_title}</h3>
+          <p>{feature_copy}</p>
         </div>
-        <a class="hp-sample" href="{result}" data-zoom data-zoom-alt="{c["example_alt"]}" aria-label="{c["example_link"]}">
-          <span class="hp-text-link">{c["example_link"]} <span aria-hidden="true">↗</span></span>
-          <img {screen_sources(locale, "09-three-dinners", "(max-width: 750px) min(82vw, 288px), 260px")} alt="{c["example_alt"]}" width="1206" height="2622" loading="lazy" decoding="async">
+        <a class="hp-sample" href="{feature_url}" data-zoom data-zoom-alt="{feature_alt}" aria-label="{feature_link}">
+          <span class="hp-text-link">{feature_link} <span aria-hidden="true">↗</span></span>
+          <img {screen_sources(locale, feature_stem, "(max-width: 750px) min(82vw, 288px), 260px")} alt="{feature_alt}" width="1206" height="2622" loading="lazy" decoding="async">
         </a>
       </div>
     </div>
   </section>
   <section class="hp-wrap hp-guides" id="guides" aria-labelledby="hp-guides-title">
     <p class="hp-kicker">{c["tools_label"]}</p><h2 id="hp-guides-title">{c["tools_title"]}</h2>
-    <div class="hp-resources"><ul class="hp-tools">{tools}</ul>
+    <div class="hp-resources"><div><ul class="hp-tools">{tools}</ul>
+      <a class="hp-text-link" href="{route("calculator",locale)}#pack-challenge">{challenge_label} <span aria-hidden="true">→</span></a></div>
       <nav class="hp-guide-nav" aria-labelledby="hp-guide-nav-title"><h3 id="hp-guide-nav-title">{c["read_more"]}</h3>{guides}</nav>
     </div>
   </section>

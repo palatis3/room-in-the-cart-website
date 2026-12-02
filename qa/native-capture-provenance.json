@@ -108,5 +108,41 @@
         1590
       ]
     }
-  ]
+  ],
+  "pickupRecovery": {
+    "sourceCommit": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
+    "fixture": "ios/UITestSupport/PrivatePickupRecoveryFixture.swift",
+    "sample": "Private sample records in the Debug build on iPhone 17, iOS 27. Full WebPs preserve the PNG pixels; smaller web sizes are compressed. The Spanish app displays the saved meal names in their original English.",
+    "originalFolder": "Three-judge opportunity audit",
+    "files": [
+      {
+        "locale": "en-US",
+        "original": "judge3-en-US-short-pickup.png",
+        "asset": "screens/en-US/pickup-arrival.webp",
+        "pngSHA256": "862c05c60c147c64ad57ca2c29b1313ede1580a096932791cfc2c5bfb0b2c5b8",
+        "webpSHA256": "b7b04b57192b2ade8f6b9002d7fdf59a64cd07bb1000982b86c78b74d2740580"
+      },
+      {
+        "locale": "en-US",
+        "original": "judge3-en-US-protected-portions.png",
+        "asset": "screens/en-US/pickup-allocation.webp",
+        "pngSHA256": "16d8e3ef281d376bfa83ebd8c1b0f7a865d0489127df051fd25851e520a68c23",
+        "webpSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c"
+      },
+      {
+        "locale": "es-MX",
+        "original": "judge3-es-MX-short-pickup.png",
+        "asset": "screens/es-MX/pickup-arrival.webp",
+        "pngSHA256": "a937d9fed5b768c15221308771381e54c35666dbe2ee5de2b3b9608de22de61c",
+        "webpSHA256": "e7d07f2c9c9dffec748f0eabcb5ab064051c41517a9fd303670f7657bdc4d20a"
+      },
+      {
+        "locale": "es-MX",
+        "original": "judge3-es-MX-protected-portions.png",
+        "asset": "screens/es-MX/pickup-allocation.webp",
+        "pngSHA256": "bb8c41ea91fe40435a880c025b525458ae69bb759b939289c8ebad4cf95252d7",
+        "webpSHA256": "e5bccdbec88aa4b9f0c8739a319a159e8bfe15dbede10f883b9f050266c1e331"
+      }
+    ]
+  }
 }

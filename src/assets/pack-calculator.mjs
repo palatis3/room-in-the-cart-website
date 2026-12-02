@@ -538,7 +538,18 @@ export function enhanceCalculator(section) {
     });
     section.querySelector('[data-example]').textContent = draft.usingExample === true ? c.sample : c.changed;
     state = draft.state ?? (draft.enteringPrices ? 'currency' : draft.pending ? 'pending' : 'ready');
-  } else restrictOfferUnits();
+  } else {
+    // Each challenge link opens a fresh tab with a fixed, public shelf example.
+    const shelf = document.getElementById(location.hash.slice(1));
+    if (shelf?.hasAttribute('data-shelf-preset') && section.contains(shelf)) {
+      const preset = JSON.parse(shelf.dataset.shelfPreset);
+      fields.unit.value = preset.unit;
+      restrictOfferUnits();
+      for (const key of [...numericKeys, 'unitA', 'unitB']) fields[key].value = preset[key];
+      form.querySelector('#pack-mode-' + preset.mode).checked = true;
+      section.querySelector('[data-example]').textContent = shelf.dataset.shelfTitle + ' · ' + c.sample;
+    } else restrictOfferUnits();
+  }
   setMode();
   syncPresets();
   if (state === 'currency' || state === 'pending') markStale(state);

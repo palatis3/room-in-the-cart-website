@@ -4,6 +4,8 @@ const pages = {
   home: ['/', '/es/'],
   packs: ['/tools/pack-calculator/', '/es/herramientas/comparar-paquetes/'],
   estimate: ['/tools/grocery-cost-estimator/', '/es/herramientas/calcular-gasto-del-super/'],
+  scaler: ['/tools/recipe-scaler/', '/es/herramientas/calculadora-de-porciones/'],
+  pickup: ['/grocery-pickup-shortages/', '/es/compra-del-super-incompleta/'],
   shop: ['/grocery-list/', '/es/lista-del-super/'],
   inventory: ['/pantry-inventory/', '/es/inventario-de-despensa/'],
   meals: ['/meal-planner/', '/es/plan-de-comidas/'],
@@ -213,8 +215,10 @@ for (const [index, locale] of locales.entries()) {
     await expect(page.locator('#guides')).toBeAttached();
     const household = page.locator('#household');
     await expect(household.getByRole('heading', { level: 2 })).toBeVisible();
-    await expect(household.getByRole('table').locator('tbody tr')).toHaveCount(3);
-    const proof = household.locator(`a[data-zoom][href$="/screens/${locale}/09-three-dinners.webp"] img`);
+    await expect(household.locator('.hp-week tbody tr')).toHaveCount(3);
+    if (index) await expect(household.locator('.hp-house-example')).toContainText('MXN');
+    const primaryProof = index ? '07-two-dinner-example' : '09-three-dinners';
+    const proof = household.locator(`a[data-zoom][href$="/screens/${locale}/${primaryProof}.webp"] img`);
     await expect(proof).toBeVisible();
     await expect(proof).toHaveAttribute('alt', /\S/);
   });
