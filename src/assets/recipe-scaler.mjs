@@ -131,6 +131,7 @@ export function enhanceScaler(root) {
   const openList = root.querySelector('[data-open-list]');
   const resultHeading = root.querySelector('[data-result-name]');
   let lastRowId = 0;
+  let recipeKey;
   const stored = readDraft(storageKey);
   const cached = validDraft(stored) ? stored : example;
 
@@ -149,6 +150,10 @@ export function enhanceScaler(root) {
   }
 
   function setRecipe(recipe) {
+    // Existing worksheets use this legacy name-based key. Keep it with the
+    // editable draft so subsequent title changes still update that worksheet.
+    recipeKey = typeof recipe.recipeKey === 'string' && recipe.recipeKey
+      ? recipe.recipeKey : JSON.stringify([locale, recipe.name.trim().normalize('NFC')]);
     fields.recipeName.value = recipe.name;
     for (const f of ['original', 'dinner', 'lunch']) fields[f].value = recipe[f];
     list.replaceChildren();
@@ -166,7 +171,7 @@ export function enhanceScaler(root) {
       return { id: row.dataset.ingredientId, name: f.namedItem('name').value, amount: f.namedItem('amount').value, unit: f.namedItem('unit').value,
         have: f.namedItem('have').value, taste: f.namedItem('taste').checked };
     });
-    return { version: 1, name: fields.recipeName.value, original: fields.original.value,
+    return { version: 1, recipeKey, name: fields.recipeName.value, original: fields.original.value,
       dinner: fields.dinner.value, lunch: fields.lunch.value, ingredients };
   }
 
@@ -311,7 +316,8 @@ export function enhanceScaler(root) {
   form.querySelector('[data-reset]').addEventListener('click', () => {
     if (!window.confirm(c.confirm)) return;
     clearTransfer();
-    setRecipe(example);
+    const resetKey = fields.recipeName.value.trim() === example.name ? recipeKey : crypto.randomUUID();
+    setRecipe({...example, recipeKey: resetKey});
     refresh({ validate: true });
     fields.recipeName.focus();
     status.textContent = c.resetDone;
@@ -331,7 +337,7 @@ export function enhanceScaler(root) {
       lines.push({ id: locale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
     }
     const parts = [];
-    if (!addRecipeShortages(lines, {locale, name: recipe.name, ingredients: recipe.ingredients})) {
+    if (!addRecipeShortages(lines, {...recipe, locale})) {
       transferStatus.textContent = c.transferFail;
       return;
     }

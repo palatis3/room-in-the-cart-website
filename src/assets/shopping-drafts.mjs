@@ -59,7 +59,7 @@ export function addRecipeShortages(lines, recipe) {
     break;
   }
   const draft = previous && previous.sampleOnly !== true ? previous : {rows: []};
-  const recipeKey = recipe && JSON.stringify([recipe.locale, recipe.name.trim().normalize('NFC')]);
+  const recipeKey = recipe && (recipe.recipeKey || JSON.stringify([recipe.locale, recipe.name.trim().normalize('NFC')]));
   const byIngredient = new Map();
   if (recipe) {
     // Older transfers stored the locale and ingredient ID but no recipe name.

@@ -9,6 +9,7 @@ const pages = {
   scaler: ['/tools/recipe-scaler/', '/es/herramientas/calculadora-de-porciones/'],
   pickup: ['/grocery-pickup-shortages/', '/es/compra-del-super-incompleta/'],
   features: ['/features/', '/es/funciones/'],
+  free: ['/free/', '/es/plan-gratis/'],
   household: ['/household/', '/es/plan-hogar/'],
   food: ['/iphone/food-inventory/', '/es/iphone/inventario-de-alimentos/'],
   library: ['/iphone/recipe-organizer/', '/es/iphone/organizador-de-recetas/'],
@@ -45,8 +46,11 @@ async function expectReflow(page) {
     for (const heading of document.querySelectorAll('main h1, main h2, main h3')) {
       const range = document.createRange();
       range.selectNodeContents(heading);
+      // A carousel slide is its own reading area, including when scrolled offscreen.
+      const slide = heading.closest('[data-feature-slider][data-ready] .hf-slide');
+      const bounds = slide?.getBoundingClientRect() ?? { left: 0, right: clientWidth };
       for (const rect of range.getClientRects()) {
-        if (rect.width && (rect.left < -1 || rect.right > clientWidth + 1)) {
+        if (rect.width && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1)) {
           problems.push(`Off-screen heading: ${heading.textContent.trim()}`);
           break;
         }
@@ -106,7 +110,7 @@ for (const [key, pair] of Object.entries(pages)) {
       for (const role of ['link', 'button', 'textbox', 'spinbutton', 'combobox', 'radio', 'checkbox']) {
         await expect(page.getByRole(role, { name: '', exact: true }), `${route} unnamed ${role}`).toHaveCount(0);
       }
-      if (key === 'food') {
+      if (key === 'food' || key === 'free') {
         for (const link of await main.locator('a[data-zoom]').all()) {
           // A shopper using voice control must be able to say the action printed beside the image.
           const action = await link.evaluate(element => {
@@ -231,7 +235,7 @@ for (const [index, locale] of locales.entries()) {
     await expect(page).toHaveURL(url => url.pathname === pages.estimate[index]);
   });
 
-  test(`opening view shows the app and leads to food inventory, Household and the dinner demonstration in ${locale}`, async ({ page }) => {
+  test(`opening view shows the app, the tortilla reservation and both plan links in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, pages.home[index]);
     const hero = page.locator('.hp-hero');
@@ -240,14 +244,22 @@ for (const [index, locale] of locales.entries()) {
     await expect(phone).toHaveAttribute('alt', /\S/);
     await expect(phone).toHaveAttribute('src', new RegExp('/screens/' + locale + '/'));
     await expect(phone).toBeInViewport({ ratio: 0.5 });
-    await expect(hero.locator('a[href="#taco-night"]')).toBeInViewport();
     const dinner = hero.locator('[data-dinner-demo]');
-    await expect(dinner.getByRole('radio', { name: /5/ })).toBeInViewport();
+    const reserve = dinner.getByRole('checkbox');
+    await expect(reserve).toBeChecked();
+    await expect(reserve).toBeInViewport();
     await expect(dinner.getByRole('status')).toBeInViewport();
     await expect(dinner.locator('[data-list-link]')).toBeInViewport();
-    for (const path of [pages.food[index], pages.household[index]]) {
-      const link = hero.locator(`a[href="${path}"]`);
-      await expect(link).toBeInViewport();
+    await reserve.uncheck();
+    await expect(dinner.getByRole('status')).toContainText('0 tortillas');
+    expect(await dinner.locator('[data-list-link]').evaluate(link => {
+      const destination = new URL(link.href);
+      return destination.pathname + destination.search + destination.hash;
+    })).toBe(`${pages.shop[index]}#worksheet`);
+    const plans = page.locator('.hp-hero + .hp-plan-row');
+    for (const path of [pages.free[index], pages.household[index]]) {
+      const link = plans.locator(`a[href="${path}"]`);
+      await expect(link).toBeVisible();
       await expect(link).toHaveAccessibleName(/\S/);
     }
     await expect(page.locator('#guides')).toBeAttached();
@@ -557,6 +569,7 @@ test.describe('touch and display preferences', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openPage(page, pages.home[index]);
       const demo = page.locator('[data-dinner-demo]');
+      await demo.locator('.hp-diners summary').tap();
       const four = demo.locator('input[name="diners"][value="4"]');
       const five = demo.locator('input[name="diners"][value="5"]');
       const missing = demo.locator('[data-missing]');
@@ -567,6 +580,15 @@ test.describe('touch and display preferences', () => {
       await five.tap();
       await expect(five).toBeChecked();
       await expect(missing).toContainText(/\b4\b/);
+      await demo.getByRole('checkbox').uncheck();
+      await expect(missing).toContainText(/\b2\b/);
+      await page.locator('.switch-lang').tap();
+      await expect(page.locator('html')).toHaveAttribute('lang', locales[1 - index]);
+      await expect(demo.getByRole('checkbox')).not.toBeChecked();
+      await expect(five).toBeChecked();
+      await expect(missing).toContainText(/\b2\b/);
+      await demo.locator('.hp-diners summary').tap();
+      await demo.getByRole('checkbox').check();
       await four.tap();
       await expect(missing).toContainText(/\b2\b/);
       await expect(demo.locator('[aria-live=polite], [role=status]').first()).toBeVisible();

@@ -60,9 +60,11 @@ export function mergeWorksheet(previous, worksheetRows) {
     const old = prior.get(id);
     if (old?.sourceName === name && old.sourceQty === originalQty) return old;
     const sameUnit = old?.sourceName === name && qty && scaled(old.sourceQty, 6) !== null;
-    return {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
+    const entry = {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
+    if (old?.fieldNumber) entry.fieldNumber = old.fieldNumber;
+    return entry;
   });
-  return [...transferred, ...previous.filter(row => !row.id.startsWith('sheet:'))];
+  return [...transferred, ...previous.filter(row => !row.id.startsWith('sheet:') && !row.example)];
 }
 
 function setText(element, text) {
@@ -88,7 +90,7 @@ export function enhanceEstimate(section) {
   const initial = {
     currency: defaultCode, limits: {[defaultCode]: limit.value},
     rows: getRows().map((row, index) => ({
-      id: 'sample-' + index, name: row.querySelector('[data-item]').value,
+      id: 'sample-' + index, example: true, name: row.querySelector('[data-item]').value,
       qty: row.querySelector('[data-qty]').value, prices: {[defaultCode]: row.querySelector('[data-price]').value},
     })),
   };
@@ -99,6 +101,16 @@ export function enhanceEstimate(section) {
     const saved = readDraft(tripKey);
     const valid = validTrip(saved);
     draft = valid ? saved : structuredClone(initial);
+    for (const row of draft.rows) {
+      if (row.example !== undefined || !/^sample-\d+$/.test(row.id)) continue;
+      // Earlier drafts had no example marker. Keep any customized sample row,
+      // including a price entered in the shopper's other currency.
+      const prices = Object.entries(row.prices);
+      if (prices.length !== 1) continue;
+      const [[code, price]] = prices;
+      const sample = c.exampleRows[code]?.[Number(row.id.slice(7))];
+      row.example = !!sample && row.name === sample[0] && row.qty === sample[1] && price === sample[2];
+    }
     return valid;
   }
   function persist() {
@@ -107,7 +119,8 @@ export function enhanceEstimate(section) {
   }
   function appendRow(entry) {
     const row = section.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
-    const nextId = String(++lastId);
+    entry.fieldNumber ??= ++lastId;
+    const nextId = String(entry.fieldNumber);
     row.dataset.rowId = entry.id;
     for (const node of row.querySelectorAll('[id], [for], [aria-describedby]')) {
       for (const attr of ['id', 'for', 'aria-describedby']) {
@@ -130,7 +143,17 @@ export function enhanceEstimate(section) {
     currency.value = draft.currency;
     limit.value = draft.limits[draft.currency] ?? '';
     list.replaceChildren();
+    // Keep saved field anchors across deletion, translation, and reload.
+    const used = new Set();
     lastId = 0;
+    for (const entry of draft.rows) {
+      if (!Number.isSafeInteger(entry.fieldNumber) || entry.fieldNumber < 1 || used.has(entry.fieldNumber)) {
+        delete entry.fieldNumber;
+      } else {
+        used.add(entry.fieldNumber);
+        lastId = Math.max(lastId, entry.fieldNumber);
+      }
+    }
     for (const entry of draft.rows) appendRow(entry);
     for (const label of form.querySelectorAll('[data-code]')) label.textContent = draft.currency;
     render();
@@ -237,6 +260,7 @@ export function enhanceEstimate(section) {
     else {
       const entry = draft.rows.find(row => row.id === target.closest('[data-trip-row]')?.dataset.rowId);
       if (!entry) return;
+      if (entry.example) entry.example = false;
       if (target.matches('[data-item]')) entry.name = target.value;
       if (target.matches('[data-qty]')) entry.qty = target.value;
       if (target.matches('[data-price]')) entry.prices[draft.currency] = target.value;

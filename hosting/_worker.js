@@ -27,6 +27,7 @@ const pagePaths = new Set([
   "/tools/recipe-scaler/", "/es/herramientas/calculadora-de-porciones/",
   "/grocery-pickup-shortages/", "/es/compra-del-super-incompleta/",
   "/features/", "/es/funciones/",
+  "/free/", "/es/plan-gratis/",
   "/household/", "/es/plan-hogar/",
   "/iphone/food-inventory/", "/es/iphone/inventario-de-alimentos/",
   "/iphone/recipe-organizer/", "/es/iphone/organizador-de-recetas/",

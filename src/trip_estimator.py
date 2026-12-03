@@ -120,7 +120,8 @@ def render(locale):
         detail = f'{message} ({", ".join(missing)}).'
     summary = f'{c["known"]} {money(subtotal)}. {balance_label} {money(abs(balance))}. {detail}'
     options = ''.join(f'<option value="{v}"{" selected" if v == code else ""}>{v}</option>' for v in ("USD", "MXN"))
-    copy_json = json.dumps(c, ensure_ascii=False).replace('<', '\\u003c')
+    sample_rows = {currency: records for currency, _, records in EXAMPLES.values()}
+    copy_json = json.dumps({**c, "exampleRows": sample_rows}, ensure_ascii=False).replace('<', '\\u003c')
     return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
     <header class="tool-intro"><h1>{c["headline"]}</h1><p>{c["intro"]}</p></header>
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">

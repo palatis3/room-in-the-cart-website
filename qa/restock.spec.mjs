@@ -8,6 +8,29 @@ const markets = [
 test.use({viewport:{width:390, height:844}});
 
 for (const market of markets) {
+  test('only the edited restock row announces its food, amount or correction in ' + market.lang, async ({page}) => {
+    await page.goto(market.path);
+    const status = page.locator('[data-restock-status]');
+    const card = page.locator('[data-restock-row]').first();
+    await expect(card).toBeVisible();
+    await expect(status).toHaveText('');
+    const localeHint = market.lang === 'es-MX' ? 'se guardan por separado' : 'saved separately';
+    await expect(page.locator('[data-restock-storage]')).toContainText(localeHint);
+    await card.locator('[name=food]').fill(market.food);
+    await card.locator('[name=minimum]').fill('8');
+    await expect(card).toHaveAccessibleName(new RegExp(market.food.split(' (')[0]));
+    const visibleAnswer = await card.locator('[data-row-answer]').innerText();
+    await expect(status).toHaveText(market.food + '. ' + visibleAnswer);
+    await expect(page.locator('[data-restock-storage]')).toContainText(localeHint);
+    await expect(page.locator('[data-result-buy]').first()).toHaveText('5');
+    await card.locator('[name=held]').fill('10');
+    const error = await card.locator('[data-row-error]').innerText();
+    await expect(status).toHaveText(market.food + '. ' + error);
+    await page.reload();
+    await expect(card).toBeVisible();
+    await expect(status).toHaveText('');
+  });
+
   test(`reserved food and arriving packs keep their meaning after reload in ${market.lang}`, async ({ page }) => {
     await page.goto(market.path);
     const card = page.locator('[data-restock-row]').first();

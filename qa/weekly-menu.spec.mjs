@@ -3,6 +3,30 @@ import {test, expect} from '@playwright/test';
 const routes = { 'en-US': '/meal-planner/', 'es-MX': '/es/plan-de-comidas/' };
 for (const [locale, path] of Object.entries(routes)) {
   const es = locale === 'es-MX';
+  test('serving changes announce the visible subtotal and missing prices in ' + locale, async ({page}) => {
+    await page.goto(path);
+    const status = page.locator('[data-week-status]');
+    const summary = page.locator('[data-plan-subtotal]');
+    await expect(status).toHaveText('');
+    await page.locator('#wm-household').selectOption('4');
+    await expect(status).toContainText(es ? '4 porciones' : '4 servings');
+    await expect(status).toContainText(es ? '500.56' : '47.30');
+    await expect(status).toContainText(es ? '1 producto sin precio' : '1 unpriced item');
+    const missing = page.locator('[data-grocery]').filter({has:page.locator('input[name=price][value=""]')}).first();
+    await missing.locator('summary').click();
+    await missing.locator('[name=price]').fill('3');
+    await missing.locator('button[type=submit]').click();
+    const monday = page.locator('[data-night="0"]');
+    await monday.locator('summary').click();
+    await monday.locator('[name=servings]').selectOption('3');
+    await monday.locator('button[type=submit]').click();
+    await expect(status).toContainText(es ? '3 porciones' : '3 servings');
+    await expect(status).toContainText(await summary.locator('strong').innerText());
+    await expect(status).toContainText(es ? '0 productos sin precio' : '0 unpriced items');
+    await page.reload();
+    await expect(status).toHaveText('');
+  });
+
   test('weekly drafts, undo and printing in ' + locale, async ({page}) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
