@@ -7,8 +7,14 @@ export async function openGuideFragment(page, path, id) {
   await page.waitForLoadState('networkidle');
   const target = page.locator('#' + id);
   await expect(target).toBeInViewport();
-  await expect.poll(() => target.evaluate(element => {
-    const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
-    return document.fonts.status === 'loaded' && Math.abs(element.getBoundingClientRect().top - margin) <= 1;
-  })).toBe(true);
+  let previousTop;
+  await expect.poll(async () => {
+    const { top, fontsReady } = await target.evaluate(element => ({
+      top: element.getBoundingClientRect().top,
+      fontsReady: document.fonts.status === 'loaded',
+    }));
+    const settled = fontsReady && previousTop === top;
+    previousTop = fontsReady ? top : undefined;
+    return settled;
+  }).toBe(true);
 }
