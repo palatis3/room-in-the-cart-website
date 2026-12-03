@@ -41,7 +41,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     const italicFonts = await page.evaluate(() => performance.getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname.split('/').pop())
       .filter(name => name.startsWith('instrument-serif-italic')));
-    expect(italicFonts).toEqual(['instrument-serif-italic-latin.woff2']);
+    expect(italicFonts).toHaveLength(0);
 
     const zoom = page.locator('.hp-phone');
     const original = await zoom.evaluate(link => link.href);

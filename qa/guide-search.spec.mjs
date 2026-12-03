@@ -16,6 +16,7 @@ const sections = [
   ["/iphone/weekly-grocery-budget/", "/es/iphone/presupuesto-semanal-del-super/", "period"],
   ["/iphone/shared-grocery-list/", "/es/iphone/lista-del-super-compartida/", "shared"],
   ['/features/', '/es/funciones/', 'features'],
+  ['/free/', '/es/plan-gratis/', 'free'],
   ['/household/', '/es/plan-hogar/', 'household'],
   ['/iphone/food-inventory/', '/es/iphone/inventario-de-alimentos/', 'food'],
   ['/iphone/recipe-organizer/', '/es/iphone/organizador-de-recetas/', 'library'],

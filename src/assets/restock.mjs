@@ -36,16 +36,20 @@ function initRestock(root) {
   const cards = Array.from(editor.querySelectorAll('[data-restock-row]'));
   const summaries = Array.from(root.querySelectorAll('[data-restock-result]'));
   const storageHint = root.querySelector('[data-restock-storage]');
+  const status = root.querySelector('[data-restock-status]');
+  let announcement;
   const print = root.querySelector('[data-restock-print]');
   const start = root.querySelector('[data-restock-start]');
   const readCard = card => Object.fromEntries(fields.map(field => [field, card.elements.namedItem(field).value]));
   const defaults = cards.map(readCard);
 
-  function display(rows) {
+  function display(rows, editedIndex) {
     rows.forEach((row, i) => {
       const card = cards[i];
       const summary = summaries[i];
       const name = row.food.trim();
+      const rowLabel = copy.unnamed + ' ' + (i + 1);
+      setText(card.querySelector('legend'), name ? rowLabel + ' · ' + name : rowLabel);
       const result = name ? calculateRestock(row) : {error:'name', fields:['food']};
       fields.forEach(field => {
         const input = card.elements.namedItem(field);
@@ -54,8 +58,14 @@ function initRestock(root) {
         else input.removeAttribute('aria-invalid');
       });
       setText(card.querySelector('[data-row-error]'), result.error ? copy[result.error] : '');
-      setText(card.querySelector('[data-row-answer]'), result.error ? copy.pending : copy.buy + ' · ' + result.buy);
-      setText(summary.querySelector('[data-result-name]'), name || copy.unnamed + ' ' + (i + 1));
+      const answer = result.error ? copy.pending : copy.buy + ' · ' + result.buy;
+      setText(card.querySelector('[data-row-answer]'), answer);
+      setText(summary.querySelector('[data-result-name]'), name || rowLabel);
+      if (i === editedIndex) {
+        clearTimeout(announcement);
+        announcement = setTimeout(() => setText(status, (name || rowLabel) + '. ' +
+          (result.error ? copy[result.error] : answer)), 300);
+      }
       setText(summary.querySelector('[data-result-buy]'), result.error ? copy.pending : String(result.buy));
       for (const field of counts) {
         setText(summary.querySelector('[data-amount="' + field + '"]'), row[field].trim() || '—');
@@ -66,6 +76,7 @@ function initRestock(root) {
 
   const saved = readDraft(key);
   display(validDraft(saved) ? saved : defaults);
+  delete root.dataset.restoring;
   editor.hidden = false;
   print.hidden = false;
   root.querySelector('[data-restock-review]').hidden = false;
@@ -80,8 +91,9 @@ function initRestock(root) {
     const rows = validDraft(latest) ? latest : cards.map(readCard);
     rows[cardIndex][field] = event.target.value;
     const store = saveDraft(key, rows);
-    display(rows);
-    setText(storageHint, store === 'localStorage' ? copy.saved : store === 'sessionStorage' ? copy.session : copy.unsaved);
+    display(rows, cardIndex);
+    const sessionMessage = copy.session + ' ' + copy.saved;
+    setText(storageHint, store === 'localStorage' ? copy.saved : store === 'sessionStorage' ? sessionMessage : copy.unsaved);
   });
 
   function reload() {

@@ -12,6 +12,7 @@ import field_guides
 import home
 import feature_library
 import food_storage_guide
+import free_plan
 import household_guide
 import recipe_library_guide
 import shopping_guide
@@ -37,6 +38,7 @@ EMAIL = "hello@roominthecart.com"
 
 NATIVE_PAGES = {
     "features": feature_library,
+    "free": free_plan,
     "household": household_guide,
     "food": food_storage_guide,
     "library": recipe_library_guide,
@@ -126,6 +128,7 @@ def header(key, locale, alternate):
     destination = route(key, alternate) if key else route("home", alternate)
     tour = f'<a href="{home_url}#tour">{t("How it works", "Cómo funciona")}</a>'
     features = page_link("features", locale, key)
+    free = page_link("free", locale, key)
     household = page_link("household", locale, key)
     tools_label = t("Tools and guides", "Herramientas y guías")
     overview = f'<a href="{home_url}#guides">{t("All tools and guides", "Todas las herramientas y guías")}</a>'
@@ -134,16 +137,16 @@ def header(key, locale, alternate):
     menu = t("Menu", "Menú")
     return f'''<a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <header class="site-header"><div class="wrap header-row">{brand(locale)}
-<nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{features}{household}{tour}
+<nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{features}{free}{household}{tour}
 <details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{navigation_groups(locale, key)}<div class="nav-overview">{overview}</div></div></details></nav>
 <div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
 <details class="site-menu"><summary>{menu}</summary>
-<nav aria-label="{menu}">{features}{household}{tour}{navigation_groups(locale, key, compact=True)}{overview}{contact}</nav></details></div></div></header>'''
+<nav aria-label="{menu}">{features}{free}{household}{tour}{navigation_groups(locale, key, compact=True)}{overview}{contact}</nav></details></div></div></header>'''
 
 
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
-    app_links = "".join(page_link(key, locale) for key in ("features", "household", "food", "library", "shopping"))
+    app_links = "".join(page_link(key, locale) for key in ("features", "free", "household", "food", "library", "shopping"))
     guide_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup"))
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
@@ -174,6 +177,7 @@ def social_card(key, locale):
         "period": ("A weekly grocery budget showing the amount set aside for a later trip.", "Un presupuesto semanal con dinero apartado para otra ida al súper."),
         "shared": ("A family grocery request and the shopper’s decision.", "Una petición para la lista del súper y la decisión de quien hace la compra."),
         "features": ("Pantry and dinner planning in Room in the Cart on iPhone.", "Despensa y cenas en Room in the Cart para iPhone."),
+        "free": ("The Free iPhone plan and a private list with two of three black bean cans picked.", "El plan gratis para iPhone y una lista privada con dos de tres latas de frijoles en el carrito."),
         "household": ("A three-dinner plan with a portion of rice reserved for lunch.", "Plan de tres cenas con una porción de arroz apartada para el almuerzo."),
         "food": ("Food listed by storage location in the iPhone pantry.", "Alimentos guardados por lugar en la despensa del iPhone."),
         "library": ("The iPhone dinner library for saving family recipes.", "El recetario del iPhone para guardar recetas de casa."),
@@ -250,7 +254,7 @@ def document(key, locale, body, indexing="prelaunch"):
         if key not in ("home","contact"):
             page["breadcrumb"] = {"@id":url+"#breadcrumb"}
             trail = ["home"]
-            if key in NATIVE_PAGES and key != "features":
+            if key in NATIVE_PAGES and key not in ("features", "free"):
                 trail.append("features")
             trail.append(key)
             graph.append({"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
@@ -273,9 +277,12 @@ def document(key, locale, body, indexing="prelaunch"):
         discover = ""
     extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "restock":"restock", "secondstore":"second-store", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
+    if key == "home":
+        style += '<link rel="stylesheet" href="/assets/home-features.css">'
     if key in NATIVE_PAGES:
         native_styles = {
             "features": ("feature-library",),
+            "free": ("free-plan",),
             "household": ("pickup-story", "native-guides", "household-guide"),
             "food": ("pickup-story", "native-guides"),
             "library": ("pickup-story", "native-guides", "recipe-library-guide"),

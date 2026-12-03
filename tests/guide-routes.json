@@ -10,6 +10,7 @@
   {"en-US": {"path": "/tools/recipe-scaler/"}, "es-MX": {"path": "/es/herramientas/calculadora-de-porciones/"}},
   {"en-US": {"path": "/grocery-pickup-shortages/"}, "es-MX": {"path": "/es/compra-del-super-incompleta/"}},
   {"en-US": {"path": "/features/"}, "es-MX": {"path": "/es/funciones/"}},
+  {"en-US": {"path": "/free/"}, "es-MX": {"path": "/es/plan-gratis/"}},
   {"en-US": {"path": "/household/"}, "es-MX": {"path": "/es/plan-hogar/"}},
   {"en-US": {"path": "/iphone/food-inventory/"}, "es-MX": {"path": "/es/iphone/inventario-de-alimentos/"}},
   {"en-US": {"path": "/iphone/recipe-organizer/"}, "es-MX": {"path": "/es/iphone/organizador-de-recetas/"}},

@@ -2,6 +2,7 @@
 
 from html import escape
 
+from home_feature_slider import feature_slider
 from responsive_media import SCREEN_WIDTHS
 from routes import HOUSEHOLD_STOREFRONT_NOTE, label, local, route
 
@@ -10,11 +11,7 @@ COPY = {
     "en-US": {
         "pantry_alt": "Food at home on iPhone. The cupboard lists black beans, 2 units, limes, 3 units, and tortillas, 8 units.",
         "enlarge_pantry": "Enlarge the pantry screen",
-        "diners": "People at dinner",
         "people": "people",
-        "need": "Tortillas to buy",
-        "calculation": "{demand} needed for dinner − 6 available.",
-        "add_to_list": "Add {count} tortillas to my grocery list",
         "week_title": "Three nights on the calendar",
         "week_headings": ("Night", "Dinner"),
         "nights": (("Dec 2", "Arroz"), ("Dec 3", "Tacos"), ("Dec 4", "Bean soup")),
@@ -48,11 +45,7 @@ COPY = {
     "es-MX": {
         "pantry_alt": "Comida en casa en el iPhone. En la alacena hay frijoles negros, 2 unidades, limones, 3 unidades, y tortillas, 8 unidades.",
         "enlarge_pantry": "Ampliar la captura de la despensa",
-        "diners": "Personas en la cena",
         "people": "personas",
-        "need": "Tortillas por comprar",
-        "calculation": "Se necesitan {demand} para cenar y quedan 6 disponibles.",
-        "add_to_list": "Agregar {count} tortillas a mi lista del súper",
         "week_title": "Tres noches en el calendario",
         "week_headings": ("Día", "Cena"),
         "nights": (("2 dic", "Arroz"), ("3 dic", "Tacos"), ("4 dic", "Bean soup (sopa de frijoles)")),
@@ -106,20 +99,13 @@ def render(locale, app_store=None):
         return local(locale, en, es)
 
     c = COPY[locale]
-    food = route("food", locale)
     household = route("household", locale)
     pantry = f"/assets/screens/{locale}/01-pantry.webp"
     screen = f"/assets/screens/{locale}"
     list_url = route("list", locale)
-    mobile_photo = "/assets/taco-table-mobile"
-    wide_photo = "/assets/taco-table-wide"
-    wide_sizes = "(min-width: 1696px) 933px, (max-width: 1020px) 52.5vw, 55vw"
-    # Match the CSS frame minus its padding and border, including with larger default text.
-    pantry_sizes = (
-        "(max-width: 750px) calc(clamp(7.125rem, 31vw, 11.5rem) - .5rem - 4px), "
-        "(max-width: 1020px) calc(clamp(7.7rem, 14.5vw, 9.2rem) - .5rem - 4px), "
-        "calc(clamp(8.9rem, 13.8vw, 13.9rem) - .5rem - 4px)"
-    )
+    photo = "/assets/kitchen-tortillas"
+    photo_sizes = "(max-width: 700px) 22vw, 33vw"
+    pantry_sizes = "(max-width: 15em) min(78vw, 12rem), (max-width: 700px) min(28vw, 8rem), min(15.6vw, 16rem)"
     week_panel = "".join(f'<tr><th scope="row">{day}</th><td>{meal}</td></tr>' for day, meal in c["nights"])
     week_headings = "".join(f'<th scope="col">{heading}</th>' for heading in c["week_headings"])
     week_panel = f'''<div class="hp-week"><h4 id="hp-week-title">{c["week_title"]}</h4>
@@ -144,6 +130,7 @@ def render(locale, app_store=None):
     def menu_link(key, en, es, fragment=""):
         return f'<li>{arrow(key,t(en,es),fragment)}</li>'
 
+    diner_label = t("Dinner for {people}", "Cena para {people}")
     choices = "".join(
         f'<label><input type="radio" name="diners" value="{diners}"'
         f'{" checked" if diners == 4 else ""}><span>{diners} {c["people"]}</span></label>'
@@ -168,8 +155,7 @@ def render(locale, app_store=None):
         + menu_link("pickup", "Find a backup dinner after pickup", "Elige otra cena si el pedido llega incompleto", "#backup-dinner")
         + menu_link("shared", "See which groceries the other shopper picked", "Revisa qué productos tomó la otra persona")
     )
-    membership_help = ("https://help.roominthecart.com/support?lang=es#household-es"
-                       if locale == "es-MX" else "https://help.roominthecart.com/support#household-en")
+    free = route("free", locale)
     availability = escape(app_store["availability"] if app_store else c["availability"])
     store_link = ""
     if app_store:
@@ -178,40 +164,51 @@ def render(locale, app_store=None):
         store_link = f'<a class="hp-store-link" href="{url}"><img src="{badge}" alt="{c["store_alt"]}"></a>'
 
     plans = t("Household", "Plan Hogar")
-    primary, secondary = t(("Plan dinner.", "Buy what’s missing."), ("Planea la cena.", "Compra lo que falta."))
-    lead = t(f'Try taco night here for free. You have eight tortillas in your <a href="{food}">pantry</a>. Save two for lunch. How many more do you need for four or five people at two tacos each?',
-             f'Prueba aquí con una cena de tacos. Tienes ocho tortillas en la <a href="{food}">despensa</a>. Aparta dos para mañana. ¿Cuántas te faltan si cenan cuatro o cinco y cada quien come dos tacos?')
-    pantry_caption = t("Black bean tacos", "Tacos de frijoles negros")
     offer = t("<strong>Planned U.S. price · USD 49.99 per year</strong> Up to two named adult planners. Apple shows the final price before purchase.",
               "<strong>En México todavía no se puede contratar el plan Hogar.</strong> El precio previsto en Estados Unidos es de USD 49.99 al año para un máximo de dos personas adultas con acceso a su nombre. Apple mostrará el precio antes de la compra.")
     return f'''
 <div class="hp">
-  <section class="hp-hero" id="tour" aria-labelledby="hp-headline"><div class="hp-hero-grid">
-    <div class="hp-hero-copy"><p class="hp-kicker">{t("Meal planner for iPhone · Preview", "Plan de comidas para iPhone · Avance")}</p>
-      <h1 id="hp-headline">{primary} <em>{secondary}</em></h1><p class="hp-lead">{lead}</p>
-      <div class="hp-hero-actions"><a class="hp-hero-secondary" href="#taco-night">{t("Try 4 or 5 diners", "Prueba con 4 o 5")} <span aria-hidden="true">↓</span></a>
-        <a class="hp-hero-secondary" href="{household}">{t("Explore Household", "Ver el plan Hogar")} <span aria-hidden="true">↗</span></a></div>
+  <section class="hp-hero" id="tour" aria-labelledby="hp-headline">
+    <header class="hp-hero-copy">
+      <h1 id="hp-headline">{t("Plan dinner. Buy what’s missing.", "Planea la cena. Compra lo que falta.")}</h1>
+      <p>{t("Preview the iPhone app with taco night.", "Prueba aquí un ejemplo de la app para iPhone con una cena de tacos.")}</p>
+    </header>
+    <div class="hp-hero-grid" data-dinner-demo>
+      <figure class="hp-recipe"><img src="{photo}-400.webp" srcset="{image_set(photo, (400, 800, 1200), 'webp')}"
+        sizes="{photo_sizes}" width="400" height="500" fetchpriority="high"
+        alt="{t("Corn tortillas with cilantro, onion and lime.", "Tortillas de maíz con cilantro, cebolla y limón.")}"></figure>
+      <section class="hp-counter" id="taco-night" aria-labelledby="hp-tour-title">
+        <h2 id="hp-tour-title">{t("The tortilla check", "Cuenta las tortillas")}</h2>
+        <dl class="hp-counts">
+          <div><dt><details class="hp-diners"><summary><span data-diner-label data-pattern="{diner_label}">{diner_label.format(people=4)}</span></summary>
+            <fieldset class="hp-choices" disabled><legend>{t("Diners · 2 tacos each", "Personas · 2 tacos por persona")}</legend>{choices}</fieldset></details></dt>
+            <dd data-demand>8</dd></div>
+          <div><dt>{t("In the pantry", "En la despensa")}</dt><dd>8</dd></div>
+          <div><dt>{t("Saved for lunch", "Para el almuerzo")}</dt><dd data-held>2</dd></div>
+        </dl>
+        <label class="hp-hold"><input type="checkbox" name="reserve-lunch" checked disabled>
+          <span>{t("Save two for lunch", "Aparta dos para el almuerzo")}</span></label>
+        <p class="hp-static" data-demo-fallback>{t("Two tacos each for four people. You have six tortillas free for dinner, so write two on your list.", "Son dos tacos por persona para cuatro. Hay seis tortillas disponibles para cenar, así que anota dos en tu lista.")}</p>
+      </section>
+      <div class="hp-counter-result">
+        <div class="hp-result-copy">
+          <a class="hp-result-link" data-list-link href="{list_url}#worksheet" aria-describedby="hp-needed"
+             data-add="{t("Add to your list", "Agrega a tu lista")}"
+             data-open="{t("Open your list", "Abre tu lista")}"><span data-link-text>{t("Open the printable list", "Abre la lista para imprimir")}</span><span aria-hidden="true"> ↗</span></a>
+          <p class="hp-total" id="hp-needed" role="status" aria-atomic="true"><strong><span data-missing>2</span> tortillas</strong>
+             <span class="hp-visually-hidden">{t("to buy for dinner.", "por comprar para la cena.")}</span></p>
+        </div>
+        <a class="hp-phone" href="{pantry}" data-zoom data-zoom-alt="{c["pantry_alt"]}" aria-label="{c["enlarge_pantry"]}">
+          <img src="{screen}/01-pantry-320.webp" srcset="{image_set(f'{screen}/01-pantry', (160, *SCREEN_WIDTHS), 'webp')}"
+            sizes="{pantry_sizes}" alt="{c["pantry_alt"]}" width="1206" height="2622"></a>
+      </div>
     </div>
-    <div class="hp-stage"><figure class="hp-recipe"><picture>
-      <source media="(max-width: 750px)" type="image/avif" srcset="{image_set(mobile_photo, (440, 832, 1120), "avif")}" sizes="100vw" width="440" height="330">
-      <source media="(max-width: 750px)" srcset="{image_set(mobile_photo, (440, 832, 1120), "webp")}" sizes="100vw" width="440" height="330">
-      <source type="image/avif" srcset="{image_set(wide_photo, (560, 832, 1280), "avif")}" sizes="{wide_sizes}">
-      <img src="/assets/taco-table-800.webp" srcset="{image_set("/assets/taco-table", (480, 800, 1120), "webp")}"
-        sizes="{wide_sizes}" width="800" height="533" fetchpriority="high"
-        alt="{t("Black bean tacos topped with shredded cabbage, radish and cilantro, with a cut lime on the plate.", "Tacos de frijoles negros con col morada, rábano y cilantro, acompañados de limón.")}">
-      </picture><figcaption>{pantry_caption}</figcaption></figure>
-      <a class="hp-phone" href="{pantry}" data-zoom data-zoom-alt="{c["pantry_alt"]}" aria-label="{c["enlarge_pantry"]}">
-      <img src="{screen}/01-pantry-320.webp" srcset="{image_set(f'{screen}/01-pantry', (160, *SCREEN_WIDTHS), 'webp')}" sizes="{pantry_sizes}" alt="{c["pantry_alt"]}" width="1206" height="2622"></a>
-    </div>
-    <div class="hp-demo" id="taco-night" data-dinner-demo data-calculation="{c["calculation"]}">
-      <p class="hp-demo-label">{t("Free web grocery list", "Lista del súper gratis en la web")}</p>
-      <div class="hp-demo-row"><fieldset class="hp-choices" disabled><legend id="hp-tour-title">{c["diners"]}</legend>{choices}</fieldset>
-        <div class="hp-total" role="status" aria-atomic="true"><strong data-missing>2</strong> {c["need"]}</div></div>
-      <p class="hp-arithmetic" data-arithmetic>{c["calculation"].format(demand=8)}</p>
-      <noscript><p>{t("On your paper list, write 2 tortillas for four people or 4 for five. The link opens a sample list you can print.", "En tu lista de papel, anota 2 tortillas si cenan cuatro o 4 si cenan cinco. El enlace abre una lista de ejemplo para imprimir.")}</p></noscript>
-      <a class="hp-button" data-list-link data-label="{c["add_to_list"]}" href="{list_url}#worksheet">{t("Open the printable grocery list", "Abrir la lista del súper para imprimir")}</a>
-    </div></div>
   </section>
+  <nav class="hp-plan-row" aria-label="{t("Explore the iPhone plans", "Conoce los planes para iPhone")}">
+    <a href="{free}"><strong>{t("Free", "Plan gratis")}</strong><span>{t("Keep one favorite dinner.", "Guarda una cena favorita.")}</span><b aria-hidden="true">→</b></a>
+    <a href="{household}"><strong>{t("Household Annual", "Plan Hogar anual")}</strong><span>{t("Save a week of dinners.", "Guarda las cenas de la semana.")}</span><b aria-hidden="true">→</b></a>
+  </nav>
+  {feature_slider(locale)}
   <nav class="hp-shortcuts" aria-label="{t("Free web tools", "Herramientas web gratuitas")}"><div class="hp-wrap">
     <strong>{t("Free web tools", "Herramientas web gratis")}</strong>
     {arrow("meals",t("Plan the week", "Planea la semana"),"#weekly-menu")}
@@ -255,7 +252,7 @@ def render(locale, app_store=None):
 
   <section class="hp-availability" aria-labelledby="hp-app-title"><div class="hp-wrap"><p class="hp-kicker">{c["app_label"]}</p><h2 id="hp-app-title">{t("iPhone availability", "Disponibilidad para iPhone")}</h2>
     <div class="hp-app-grid"><div><h3>{c["free_title"]}</h3><p>{c["free"]}</p><p>{availability}</p>{store_link}
-      <a class="hp-text-link" href="{membership_help}">{c["free_help"]}</a></div>
+      <a class="hp-text-link" href="{free}">{c["free_help"]}</a></div>
     <div><h3>{plans}</h3><p>{c["house_plan"]}</p><p>{local(locale, *HOUSEHOLD_STOREFRONT_NOTE)}</p>
       {arrow("household",t("See the annual plan", "Consulta el plan anual"))}
       <a class="hp-membership-screen" href="{screen}/household-membership.webp" data-zoom data-zoom-alt="{t("The iPhone membership screen explains the annual Household plan and its two named adult planning seats.", "La pantalla de membresía del iPhone explica el plan Hogar anual y el acceso de dos personas adultas a la planeación.")}">{t("View the iPhone membership screen", "Ver la pantalla de membresía del iPhone")} <span aria-hidden="true">↗</span></a></div></div>
