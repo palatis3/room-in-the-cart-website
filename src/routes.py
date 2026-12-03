@@ -1,6 +1,7 @@
 """Canonical destinations and display names for the two public locales."""
 LOCALES = ("en-US", "es-MX")
 ROUTES = {
+    "restock": ("/tools/pantry-restock-checklist/", "/es/herramientas/que-falta-en-la-despensa/"),
     "secondstore": ("/tools/second-store-trip-calculator/", "/es/herramientas/conviene-ir-a-otra-tienda/"),
     "batch": ("/iphone/batch-cooking-planner/", "/es/iphone/plan-de-cocina-por-lotes/"),
     "pricebook": ("/iphone/grocery-price-book/", "/es/iphone/historial-de-precios-del-super/"),
@@ -24,6 +25,7 @@ ROUTES = {
     "contact": ("/contact/", "/es/contacto/"),
 }
 NAMES = {
+    "restock": ("Pantry restock checklist", "Lista para reponer la despensa"),
     "secondstore": ("Second-store trip calculator", "Calculadora para comparar dos paradas"),
     "batch": ("Batch cooking for the week", "Cocinar por tandas para la semana"),
     "pricebook": ("Grocery price book", "Historial de precios del súper"),

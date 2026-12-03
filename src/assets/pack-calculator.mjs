@@ -37,7 +37,7 @@ export const copy = {
     example:
       'Example prices for a half-dozen and a dozen. Dinner needs 6 eggs.',
     sample: 'Example prices. Enter the prices from your shelf.',
-    scope: 'The total uses your pack prices. Count any additional tax or order fees separately.',
+    scope: 'Use the price you’d pay for each pack. A mixed total assumes both sizes are available at the same store. Add any extra tax or fees separately.',
     mode: 'What do you want to compare?',
     whole: 'Whole packs',
     unitMode: 'Unit prices',
@@ -46,12 +46,12 @@ export const copy = {
     currency: 'Currency',
     currencies: { USD: 'USD · US dollars', MXN: 'MXN · Mexican pesos' },
     pack: 'Pack',
-    size: 'Pack size',
+    size: 'Amount in one pack',
     sizeUnit: 'Pack unit',
     price: 'Price',
     compare: 'Compare packs',
     modes: {
-      whole: 'Compare what you would pay to bring home enough.',
+      whole: 'Find the lowest cost for the amount you need. You can buy either size or mix the two.',
       unit: 'Compare prices for the same amount of food.',
     },
     units: [
@@ -68,10 +68,17 @@ export const copy = {
     short: ['egg', 'piece', 'g', 'kg', 'oz', 'lb', 'mL', 'L', 'US fl oz'],
     plurals: ['eggs', 'pieces'],
     rate: (u) => 'Price per ' + u,
-    amount: 'Amount paid',
+    amount: 'What you’d pay',
     left: 'Left over',
     packs: 'Packs to buy',
-    caption: 'Comparison for one grocery item',
+    caption: 'Buying only pack A or only pack B',
+    unitCaption: 'Price per unit for each pack',
+    mixed: (a, b, cost) => a === '1' && b === '1'
+      ? 'Buy one of each for ' + cost + '.'
+      : 'Buy ' + a + ' of pack A and ' + b + ' of pack B for ' + cost + '.',
+    mixSaves: saving => 'You save ' + saving + ' compared with the lowest total for one size.',
+    mixTies: 'You pay the same as the cheapest single-size option and have less left over.',
+    mixLeft: left => left ? 'You’d have ' + left + ' left.' : 'You’d have exactly what you need.',
     print: 'Print comparison',
     preset: (n) => n + ' eggs',
     cheaper: (p, s) => 'Pack ' + p + ' costs ' + s + ' less.',
@@ -104,7 +111,7 @@ export const copy = {
     example:
       'Precios de ejemplo para media docena y una docena. Para la cena necesitas 6 huevos.',
     scope:
-      'El total usa los precios que ingresas. Cuenta por separado cualquier impuesto o cargo adicional del pedido.',
+      'Anota el precio que pagarías por cada paquete. Para combinarlos, los dos tamaños deben estar disponibles en la misma tienda. Suma aparte los impuestos o cargos que falten.',
     sample: 'Precios de ejemplo. Puedes cambiarlos por los de tu tienda.',
     mode: '¿Qué quieres comparar?',
     whole: 'Paquetes completos',
@@ -114,12 +121,12 @@ export const copy = {
     currency: 'Moneda',
     currencies: { USD: 'USD · Dólares', MXN: 'MXN · Pesos mexicanos' },
     pack: 'Paquete',
-    size: 'Cantidad',
+    size: 'Cuánto trae el paquete',
     sizeUnit: 'Unidad',
     price: 'Precio',
     compare: 'Comparar paquetes',
     modes: {
-      whole: 'Calcula cuánto pagarías para llevarte la cantidad que necesitas.',
+      whole: 'Calcula cuánto pagarías por llevar lo que necesitas. Puedes comprar un solo tamaño o combinar los dos.',
       unit: 'Compara los precios de la misma cantidad de alimento.',
     },
     units: [
@@ -139,7 +146,14 @@ export const copy = {
     amount: 'Total a pagar',
     left: 'Sobrante',
     packs: 'Paquetes que compras',
-    caption: 'Comparación para un producto del súper',
+    caption: 'Cuánto pagas si llevas solo A o solo B',
+    unitCaption: 'Precio por unidad de cada paquete',
+    mixed: (a, b, cost) => a === '1' && b === '1'
+      ? 'Lleva uno de cada tamaño por ' + cost + '.'
+      : 'Con ' + a + ' del paquete A y ' + b + ' del B pagas ' + cost + '.',
+    mixSaves: saving => 'Ahorras ' + saving + ' frente a la mejor opción de un solo tamaño.',
+    mixTies: 'Pagas lo mismo que con la mejor opción de un solo tamaño y te sobra menos.',
+    mixLeft: left => left ? 'Te llevas ' + left + ' de más.' : 'Te llevas justo lo que necesitas.',
     print: 'Imprimir comparación',
     preset: (n) => n + ' huevos',
     cheaper: (p, s) => 'El paquete ' + p + ' cuesta ' + s + ' menos.',
@@ -170,6 +184,52 @@ function readAmount(input, places) {
   const [integer, fraction = ''] = input.split('.');
   return fraction.length > places ? null : BigInt(integer + fraction.padEnd(places, '0'));
 }
+
+// Find an integer x in [0, last] minimizing step*x + jump*floor((rise*x + offset)/run).
+// After removing whole steps, the floor rises by zero or one. Between rises the cost
+// is linear, so only an endpoint or the position just before/after a rise can win.
+function cheapestStep(last, step, jump, rise, offset, run) {
+  step += jump * (rise / run);
+  rise %= run;
+  offset %= run;
+  if (step >= 0n && step + jump >= 0n) return 0n;
+  if (step <= 0n && step + jump <= 0n) return last;
+
+  const rises = (rise * last + offset) / run;
+  const increasingBetweenRises = step > 0n;
+  const endpoint = increasingBetweenRises ? 0n : last;
+  if (rises === 0n) return endpoint;
+
+  // Number rises from zero. The first x after rise i is
+  // ceil(((i+1)*run - offset)/rise). Reverse the two axes to find the best rise.
+  // The new divisor is the old remainder, as in Euclid’s algorithm.
+  const boundary = run - offset - 1n + (increasingBetweenRises ? rise : 0n);
+  const i = cheapestStep(rises - 1n, jump, step, run, boundary, rise);
+  const candidate = (run * i + boundary) / rise;
+  const cost = x => step * x + jump * ((rise * x + offset) / run);
+  return cost(candidate) < cost(endpoint) ? candidate : endpoint;
+}
+
+function bestMix(A, B, need) {
+  if (need === 0n) return null;
+  const a = A.commonSize.top, b = B.commonSize.top;
+  const solo = A.cents < B.cents || (A.cents === B.cents && A.remaining.top <= B.remaining.top) ? A : B;
+  if (solo.cents === 0n && solo.remaining.top === 0n) return null;
+
+  // For each possible number of A packs, take just enough B packs to finish.
+  // The excess is always smaller than a pack. This weight ranks every lower
+  // price first and uses the smaller excess to break equal-price ties.
+  const weight = a > b ? a : b;
+  const rankA = A.price * weight + a, rankB = B.price * weight + b;
+  const countA = cheapestStep((need - 1n) / a, rankA, -rankB, a, B.remaining.top, b);
+  const countB = (need - countA * a + b - 1n) / b;
+  if (!countA || !countB) return null;
+  const cents = countA * A.price + countB * B.price;
+  const remaining = { top: countA * a + countB * b - need, bottom: A.remaining.bottom };
+  if (cents > solo.cents || (cents === solo.cents && remaining.top >= solo.remaining.top)) return null;
+  return { countA, countB, cents, remaining, saving: solo.cents - cents };
+}
+
 export function compareOffers(values) {
   const { unit = 'piece', unitA = unit, unitB = unit, mode = 'whole' } = values;
   const errors = {},
@@ -204,12 +264,9 @@ export function compareOffers(values) {
       remaining: { top: packs * sizeInBase - neededInBase, bottom: scale * unitFactor },
     };
   }
-  return {
-    A: offer(amounts.sizeA, amounts.priceA, unitA),
-    B: offer(amounts.sizeB, amounts.priceB, unitB),
-    mode,
-    unit,
-  };
+  const A = offer(amounts.sizeA, amounts.priceA, unitA);
+  const B = offer(amounts.sizeB, amounts.priceB, unitB);
+  return { A, B, mode, unit, mix: mode === 'whole' ? bestMix(A, B, amounts.need * unitFactor) : null };
 }
 function roundRatio({ top, bottom }, digits) {
   return (top * 10n ** BigInt(digits) * 2n + bottom) / (2n * bottom);
@@ -222,6 +279,13 @@ function decimal(value, digits, locale, trim = false) {
   return digits && frac ? whole + '.' + frac : whole;
 }
 const money = (cents, locale, code) => code + '\u00a0' + decimal(cents, 2, locale);
+function leftoverLabel(remaining, unit, locale) {
+  const c = copy[locale], i = units.indexOf(unit);
+  const rounded = roundRatio(remaining, 6);
+  const exact = rounded * remaining.bottom === remaining.top * scale;
+  const label = i < 2 && remaining.top !== remaining.bottom ? c.plurals[i] : c.short[i];
+  return (exact ? '' : '≈ ') + decimal(rounded, 6, locale, true) + ' ' + label;
+}
 export function comparisonView(result, locale, code) {
   const c = copy[locale],
     { A, B, unit, mode } = result;
@@ -245,15 +309,9 @@ export function comparisonView(result, locale, code) {
     const label = decimal(item.size, 6, locale, true) + ' ' + sizeUnit + ' (' + c.pack + ' ' + letter + ')';
     const cells = { label, rate: rateDigits(item.rate) };
     if (mode === 'whole') {
-      const rounded = roundRatio(item.remaining, 6);
-      const exact = rounded * item.remaining.bottom === item.remaining.top * scale;
-      const label =
-        measures[unit][0] === 'count' && item.remaining.top !== item.remaining.bottom
-          ? c.plurals[units.indexOf(unit)]
-          : unitLabel;
       cells.packs = new Intl.NumberFormat(locale).format(item.packs);
       cells.cost = money(item.cents, locale, code);
-      cells.left = (exact ? '' : '≈ ') + decimal(rounded, 6, locale, true) + ' ' + label;
+      cells.left = leftoverLabel(item.remaining, unit, locale);
     }
     out[letter] = cells;
   }
@@ -274,6 +332,14 @@ export function comparisonView(result, locale, code) {
   const rateDetail = rateWinner ? c.lowerRate(rateWinner, unitLabel, out[rateWinner].rate) : c.equalRate(unitLabel, out.A.rate);
   const checkout = mode === 'whole' && out.winner ? c.checkout(out[out.winner].packs, out[out.winner].cost) : '';
   out.detail = [checkout, rateDetail].filter(Boolean).join(' ');
+  if (result.mix) {
+    const { countA, countB, cents, remaining, saving } = result.mix;
+    const count = new Intl.NumberFormat(locale);
+    out.winner = 'mix';
+    out.summary = c.mixed(count.format(countA), count.format(countB), money(cents, locale, code));
+    const left = remaining.top ? leftoverLabel(remaining, unit, locale) : null;
+    out.detail = [saving ? c.mixSaves(money(saving, locale, code)) : c.mixTies, c.mixLeft(left), rateDetail].join(' ');
+  }
   if (unit === 'kg' || unit === 'g') {
     out.division = ['A', 'B'].map((id) => {
       const item = result[id];
@@ -376,7 +442,7 @@ export function enhanceCalculator(section) {
     });
     fields.need.disabled = unitOnly;
     if (unitOnly) clearError('need');
-
+    section.querySelector('[data-comparison-caption]').textContent = unitOnly ? c.unitCaption : c.caption;
     section.querySelector('[data-mode-help]').textContent = c.modes[mode()];
   }
   function render(focusError, editing = false) {

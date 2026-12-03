@@ -65,13 +65,17 @@ if (languageLink) {
   const translatedPage = new URL(languageLink.href);
   function syncLanguageSection() {
     const section = document.getElementById(location.hash.slice(1));
-    const isSection = section?.matches('main, main :is(section, article, nav, details, h1, h2, h3, h4, .fg-recipe-card, .fl-topics, .fl-feature summary)');
-    translatedPage.hash = isSection && !section.closest('[data-localized-only]') ? location.hash : '';
+    translatedPage.hash = section?.closest('main') && !section.closest('[data-localized-only]') ? location.hash : '';
     languageLink.href = translatedPage.href;
   }
   syncLanguageSection();
   window.addEventListener('hashchange', syncLanguageSection);
   window.addEventListener('pageshow', syncLanguageSection);
+  // The estimator and worksheet can update the URL through history.pushState or
+  // replaceState, which do not dispatch hashchange.
+  languageLink.addEventListener('focus', syncLanguageSection);
+  languageLink.addEventListener('pointerdown', syncLanguageSection);
+  languageLink.addEventListener('click', syncLanguageSection, true);
 }
 
 document.querySelectorAll('[data-print-guide]').forEach(button => {

@@ -41,8 +41,8 @@ export function validSheet(data, kind) {
 
 // Add a recipe's known shortages to the same worksheet the shopper already edits.
 // Source values distinguish a changed recipe quantity from a shopper's correction.
-export function addRecipeShortages(lines) {
-  if (!Array.isArray(lines) || !lines.length || lines.some(line =>
+export function addRecipeShortages(lines, recipe) {
+  if (!Array.isArray(lines) || (!recipe && !lines.length) || lines.some(line =>
     ![line?.id, line?.name, line?.quantity].every(value => typeof value === 'string' && value.trim()) ||
     (line.aisle !== undefined && typeof line.aisle !== 'string')
   ) || new Set(lines.map(line => line.id)).size !== lines.length) return null;
@@ -59,15 +59,41 @@ export function addRecipeShortages(lines) {
     break;
   }
   const draft = previous && previous.sampleOnly !== true ? previous : {rows: []};
+  const recipeKey = recipe && JSON.stringify([recipe.locale, recipe.name.trim().normalize('NFC')]);
+  const byIngredient = new Map();
+  if (recipe) {
+    // Older transfers stored the locale and ingredient ID but no recipe name.
+    // Keep recognized row IDs so prices already entered in the estimator survive.
+    const legacyIngredients = new Map(recipe.ingredients.map(item => ['recipe:' + recipe.locale + ':' + item.id, item]));
+    const needed = new Set(lines.map(line => line.id));
+    draft.rows = draft.rows.filter(row => {
+      const source = row.recipeSource;
+      if (!source) return true;
+      const oldIngredient = legacyIngredients.get(row.id);
+      if (!source.recipeKey && oldIngredient && source.name === oldIngredient.name.trim()) {
+        source.recipeKey = recipeKey;
+        source.ingredientId = recipe.locale + ':' + oldIngredient.id;
+      }
+      if (source.recipeKey !== recipeKey) return true;
+      byIngredient.set(source.ingredientId, row);
+      if (needed.has(source.ingredientId)) return true;
+      return row.edited || row.checked || row.picked || row.values[2] ||
+        row.values[0] !== source.name || row.values[1] !== source.quantity;
+    });
+    if (!lines.length && !byIngredient.size) return 'unchanged';
+    if (draft.lastPick && !draft.rows.some(row => row.id === draft.lastPick.id)) draft.lastPick = null;
+  }
   const byId = new Map(draft.rows.map(row => [row.id, row]));
   for (const line of lines) {
     const id = 'recipe:' + line.id;
     const name = line.name.trim();
     const quantity = line.quantity.trim();
-    const recipeSource = {name, quantity};
-    const row = byId.get(id);
+    const row = recipe ? byIngredient.get(line.id) : byId.get(id);
+    const recipeSource = {...row?.recipeSource, name, quantity};
+    if (recipe) Object.assign(recipeSource, {recipeKey, ingredientId:line.id});
     if (!row) {
-      draft.rows.push({id, values: [name, quantity, line.aisle?.trim() || ''], checked:false, recipeSource});
+      const rowId = byId.has(id) ? 'recipe:' + crypto.randomUUID() : id;
+      draft.rows.push({id:rowId, values: [name, quantity, line.aisle?.trim() || ''], checked:false, recipeSource});
       continue;
     }
     const source = row.recipeSource;
@@ -79,7 +105,7 @@ export function addRecipeShortages(lines) {
       row.values[1] = nextQuantity;
       row.checked = false;
       row.picked = false;
-      if (draft.lastPick?.id === id) draft.lastPick = null;
+      if (draft.lastPick?.id === row.id) draft.lastPick = null;
     }
     row.recipeSource = recipeSource;
   }

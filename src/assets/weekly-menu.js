@@ -223,7 +223,7 @@ function ingredientFinder(locale, state) {
   }).join('');
   return `<section class="wm-finder" id="ingredient-dinners" aria-labelledby="wm-match-heading">
     <div class="wm-finder-head"><h2 id="wm-match-heading">${t('What can I make with these ingredients?', '¿Qué puedo cocinar con lo que tengo?')}</h2>
-    <p>${t('Choose three ingredients and how much you can use for one dinner. See what each recipe still needs.', 'Elige tres ingredientes y anota cuánto puedes usar para una cena. Revisa qué te falta para cada receta.')}</p></div>
+    <p>${t('Choose three foods and enter how much you can spare for dinner. With a can of black beans and four tortillas, for example, you’re just 3 oz of cheddar away from quesadillas for two.', 'Elige tres ingredientes que tengas en casa y anota cuánto puedes usar. Por ejemplo, con seis tortillas, 60 g de queso fresco y 40 g de cebolla, solo te faltan 300 g de frijoles cocidos para hacer enfrijoladas para dos.')}</p></div>
     <p class="wm-static">${labels.join(' · ')}</p>
     <form class="wm-interactive wm-match-form">${fields}
       <label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
@@ -232,7 +232,7 @@ function ingredientFinder(locale, state) {
     <div class="wm-draw wm-interactive"><button type="button" class="wm-action" data-draw-dinner aria-controls="wm-match-results">${t('Pick a dinner for me', 'Elige una cena por mí')}</button>
     <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
     <div class="wm-results" id="wm-match-results" data-match-results>${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
-    <p class="wm-finder-foot">${t('Planning a dinner replaces that night’s meal. Your weekly list uses the pantry amounts saved in the list.', 'Al programar una cena, cambias la de ese día. La lista semanal usa las cantidades de despensa que guardaste en ella.')}</p>
+    <p class="wm-finder-foot">${t('Schedule a suggestion to replace dinner on the day you picked. The grocery list uses the amounts you entered in the list.', 'Cuando programes un platillo, ocupará el lugar de la cena de ese día. Para calcular qué comprar, la lista usa lo que anotaste en ella.')}</p>
     </section>`;
 }
 
@@ -250,12 +250,13 @@ function planner(locale, state) {
     <option value="0" disabled${count === 0 ? ' selected' : ''}>${t('Varies', 'Varía')}</option>${servingOptions(count)}</select></div></div>
     <div class="wm-subtotal wm-near-servings" data-plan-subtotal>${subtotal(locale, rows)}</div>
     <div class="wm-interactive wm-undo" data-undo-box hidden><span data-undo-description></span><button class="wm-text" type="button" data-undo-night>${t('Undo change', 'Deshacer el cambio')}</button></div><div class="wm-nights">${state.nights.map((n, i) => nightCard(locale, n, i)).join('')}</div>
+    <p class="wm-pantry-note">${t('Try a swap in the sample week for two. Open Monday and switch the chicken and broccoli to black bean quesadillas. The groceries with prices drop from $26.85 to $22.73. The corn still needs a price.', 'Para gastar menos en el menú de ejemplo para dos, abre el miércoles. Cambia las tostadas de tinga por las lentejas con zanahoria. Con los precios del ejemplo, la cuenta baja de 284.78 a 251.28 pesos. Todavía falta el precio del chipotle.')}</p>
     <p class="wm-pantry-note">${pantryNote}</p>
     </section><section class="wm-list" id="weekly-groceries" aria-labelledby="wm-list-title">
     <div class="wm-panel-head"><h2 id="wm-list-title">${t('Weekly shopping list', 'Lista de compras semanal')}</h2>
     <p>${t('Adjust pantry amounts and prices below.', 'Ajusta abajo las cantidades de despensa y los precios.')}</p></div>
     <div class="wm-subtotal" data-subtotal>${subtotal(locale, rows)}</div>
-    <p class="wm-pricing">${t('Illustrative US prices, December 2026. Replace them with your store’s prices. Whole packs round up.', 'Precios de ejemplo en México, diciembre de 2026. Cámbialos por los de tu tienda. Los paquetes se redondean hacia arriba.')}</p>
+    <p class="wm-pricing">${t('These are sample US prices for December 2026. Enter your store’s prices. If you need 20 oz of broccoli and the bags hold 12 oz each, the list counts two bags.', 'Son precios de ejemplo en México, de diciembre de 2026. Puedes poner los de tu tienda. Si te faltan 20 tortillas y el paquete trae 12, la lista cuenta dos paquetes.')}</p>
     <div class="wm-column-labels"><span>${t('Grocery', 'Producto')}</span><span>${t('To buy', 'Por comprar')}</span></div>
     <div class="wm-items" data-groceries>${groceryListHTML(locale, rows)}</div>
     <details class="wm-interactive wm-extra"><summary>+ ${t('Add a grocery', 'Agregar un producto')}</summary>

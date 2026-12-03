@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openGuideFragment } from './guide-fragment.mjs';
 
 const routes = {
   household: ['/household/', '/es/plan-hogar/'],
@@ -187,7 +188,7 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     });
 
     test('the two individual pickup offers each fit a cap that the combined offer exceeds', async ({ page }) => {
-      await page.goto(paths.pickup + '#competing-offers');
+      await openGuideFragment(page, paths.pickup, 'competing-offers');
       const offers = page.locator('#competing-offers');
       const totals = mx ? [354, 328, 316] : [43, 40, 39];
       const margins = mx ? [14, 12, 24] : [1, 2, 3];

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const pages = {
+  restock: ['/tools/pantry-restock-checklist/', '/es/herramientas/que-falta-en-la-despensa/'],
   secondstore: ["/tools/second-store-trip-calculator/", "/es/herramientas/conviene-ir-a-otra-tienda/"],
   home: ['/', '/es/'],
   packs: ['/tools/pack-calculator/', '/es/herramientas/comparar-paquetes/'],
@@ -270,7 +271,7 @@ for (const [index, locale] of locales.entries()) {
     const missing = tool.locator('[data-missing]');
     const limit = tool.locator('#trip-limit');
     await expect(rows).toHaveCount(3);
-    await expect(tool.getByRole('status')).toContainText(index ? /subtotal con precio/i : /known subtotal/i);
+    await expect(tool.getByRole('status')).toContainText(index ? /suma de los productos que ya tienen precio/i : /known subtotal/i);
     await expect(subtotal).toContainText(index ? /58[.,]00/ : /4[.,]90/);
     await expect(balance).toContainText(index ? /42[.,]00/ : /5[.,]10/);
     await expect(missing).toContainText(index ? /limones/i : /limes/i);

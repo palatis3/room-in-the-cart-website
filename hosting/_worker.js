@@ -20,6 +20,7 @@ const legacyGuides = new Map([
   ["/es/guias/del-ticket-a-la-despensa", "/es/del-ticket-a-la-despensa/"],
 ]);
 const pagePaths = new Set([
+  "/tools/pantry-restock-checklist/", "/es/herramientas/que-falta-en-la-despensa/",
   "/tools/second-store-trip-calculator/", "/es/herramientas/conviene-ir-a-otra-tienda/",
   "/", "/es/", "/contact/", "/es/contacto/",
   "/tools/grocery-cost-estimator/", "/es/herramientas/calcular-gasto-del-super/",
