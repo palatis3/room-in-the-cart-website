@@ -30,7 +30,7 @@ COPY = {
         "storage": "Your estimate stays in this browser.", "temporary": "Your estimate lasts in this tab. Print a copy to keep it.", "unsaved": "This browser cannot save your estimate. Print a copy to keep it.",
         "priceError": "Enter 0 or more, with up to 2 decimal places.",
         "qtyError": "Enter a quantity above 0, with up to 6 decimal places.",
-        "fallback": "Read or print this example. Turn on JavaScript to enter your own list.",
+        "fallback": "You can read or print this example. Reload the page with JavaScript enabled to enter your own list.",
         "scope": "Add taxes, deposits or delivery fees as separate items if you want to include them.",
         "related": "Compare two pack sizes", "listLink": "Build a grocery list by aisle", "home": "Home",
         "periodLink": "Budgeting for several trips? Follow a week of grocery spending on iPhone.",
@@ -58,7 +58,7 @@ COPY = {
         "storage": "Tu cuenta se queda en este navegador.", "temporary": "Tu cuenta dura en esta pestaña. Imprime una copia para conservarla.", "unsaved": "Este navegador no puede guardar tu cuenta. Imprime una copia para conservarla.",
         "priceError": "Ingresa 0 o más, con hasta 2 decimales.",
         "qtyError": "Ingresa una cantidad mayor que 0, con hasta 6 decimales.",
-        "fallback": "Puedes leer o imprimir este ejemplo. Activa JavaScript para editar tu lista.",
+        "fallback": "Puedes leer o imprimir este ejemplo. Para editar tu lista, vuelve a cargar la página con JavaScript activado.",
         "scope": "Si quieres incluir impuestos, depósitos o envío, agrégalos como renglones aparte.",
         "related": "Comparar dos tamaños de paquete", "listLink": "Prepara tu lista por pasillo", "home": "Inicio",
         "periodLink": "¿Vas a hacer varias compras? Revisa el presupuesto de una semana en el iPhone.",
@@ -124,13 +124,20 @@ def render(locale):
     return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
     <header class="tool-intro"><h1>{c["headline"]}</h1><p>{c["intro"]}</p></header>
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
+      <script>
+        {{
+          const estimator = document.currentScript.parentElement;
+          estimator.setAttribute('data-trip-loading', '');
+          document.addEventListener('DOMContentLoaded', () => estimator.removeAttribute('data-trip-loading'), {{once: true}});
+        }}
+      </script>
       <h2 id="trip-heading">{c["heading"]}</h2><p data-entry-note>{c["example"]}</p>
       <p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p><div class="te-result"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
         <div><dt data-balance-label>{balance_label}</dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl><p data-missing>{escape(detail)}</p>
         <a class="te-edit-jump" data-first-unresolved inert href="#trip-{len(rows)}-price">{c["reviewPrices"]}</a></div>
-      <noscript><p>{c["fallback"]}</p></noscript>
+      <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form inert autocomplete="off" novalidate>
         <div class="te-settings"><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>

@@ -6,6 +6,19 @@ const samples = [
 ];
 
 for (const sample of samples) {
+  test(`a failed estimator dependency leaves a compact printable example on ${sample.path}`, async ({ page }) => {
+    await page.route('**/shopping-drafts.mjs', route => route.abort());
+    await page.goto(sample.path);
+    const main = page.locator('#trip-estimator');
+    await expect(main.locator('[data-trip-fallback]')).toBeVisible();
+    await expect(main.locator('tbody tr')).toHaveCount(3);
+    await expect(main.locator('[data-first-unresolved]')).toBeHidden();
+    expect(await main.locator('form').boundingBox()).toBeNull();
+    await page.emulateMedia({ media: 'print' });
+    await expect(main.getByRole('table')).toBeVisible();
+    await expect(main.locator('[data-trip-fallback]')).toBeHidden();
+  });
+
   test(`missing prices and imported quantities link to the live fields on ${sample.path}`, async ({ page }) => {
     await page.goto(sample.path);
     const main = page.locator('#trip-estimator');

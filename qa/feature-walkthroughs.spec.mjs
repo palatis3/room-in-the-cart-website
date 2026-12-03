@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openGuideFragment } from './guide-fragment.mjs';
 
 const routes = {
   home: ['/', '/es/'],
@@ -111,7 +112,7 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 
     test('changing the Sunday yield protects packed lunches before dinner', async ({ page }) => {
-      await page.goto(routes.batch[i] + '#portion-calendar');
+      await openGuideFragment(page, routes.batch[i], 'portion-calendar');
       const example = page.locator('#portion-calendar');
       const radios = example.getByRole('radio');
       const count = (covered, needed) => mx ? `${covered} de ${needed}` : `${covered} of ${needed}`;
@@ -133,7 +134,7 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     });
 
     test('whole-pack basket quantities change the cheaper store and exclude unmatched yogurt', async ({ page }) => {
-      await page.goto(routes.price[i] + '#compare-basket');
+      await openGuideFragment(page, routes.price[i], 'compare-basket');
       const basket = page.locator('#compare-basket');
       const choices = basket.locator('details[name="pb-quantity"]');
       const totals = mx ? [['$52', '$58'], ['$106', '$100']] : [['$6.60', '$8.20'], ['$17.40', '$16.60']];
@@ -155,7 +156,7 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     });
 
     test('assigning the reserve replaces it once and cancellation restores room in the week', async ({ page }) => {
-      await page.goto(routes.budget[i] + '#budget-choices');
+      await openGuideFragment(page, routes.budget[i], 'budget-choices');
       const amounts = mx ? ['MXN 360', 'MXN 335', 'MXN 640'] : ['USD 30', 'USD 28', 'USD 50'];
       for (const [n, id] of ['as-planned', 'apply', 'release'].entries()) {
         const choice = page.locator('#' + id);

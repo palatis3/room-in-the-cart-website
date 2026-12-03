@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openGuideFragment } from './guide-fragment.mjs';
 
 const locales = [
   {
@@ -51,7 +52,7 @@ for (const locale of locales) {
     test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 
     test(`the last rice bag needs a separate confirmed pick in ${locale.shared}`, async ({ page }) => {
-      await page.goto(locale.shared + '#picking');
+      await openGuideFragment(page, locale.shared, 'picking');
       const result = page.locator('#sl-bag-result');
       await expect(result.locator('.sl-bag-outcome:visible strong')).toContainText(locale.first);
       await page.locator('#sl-last').press('Space');
@@ -64,10 +65,12 @@ for (const locale of locales) {
     });
 
     test(`the portion calendar links to the two chicken dishes in ${locale.batch}`, async ({ page }) => {
-      await page.goto(locale.batch + '#portion-calendar');
+      await openGuideFragment(page, locale.batch, 'portion-calendar');
       const recipe = page.locator('#portion-calendar a[href="#pollo-deshebrado"]');
       await recipe.focus();
-      await page.keyboard.press('Enter');
+      await expect(recipe).toBeFocused();
+      await recipe.press('Enter');
+      await expect(page).toHaveURL(url => url.hash === '#pollo-deshebrado');
       await expect(page.locator('#pollo-deshebrado')).toBeInViewport();
       await expect(page.locator('#sin-microondas')).toContainText(/tostadas/i);
       await expect(page.locator('#pollo-deshebrado')).toContainText(/1 kg/);
