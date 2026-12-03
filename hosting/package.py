@@ -36,12 +36,13 @@ guide_routes = json.loads((hosting.parent / "tests/guide-routes.json").read_text
 page_paths = ["/", "/es/", "/contact/", "/es/contacto/"]
 page_paths.extend(route["path"] for pair in guide_routes for route in pair.values())
 expected_pages = {path.lstrip("/") + "index.html" for path in page_paths}
-packaged_pages = {name for name in assets if name.endswith(".html") and name != "404.html"}
+error_documents = {"404.html", "es/404.html"}
+packaged_pages = {name for name in assets if name.endswith(".html") and name not in error_documents}
 if packaged_pages != expected_pages:
     raise ValueError(f"Unexpected page inventory: missing {sorted(expected_pages - packaged_pages)}, extra {sorted(packaged_pages - expected_pages)}")
-for needed in ("robots.txt", "sitemap.xml"):
+for needed in ("robots.txt", "sitemap.xml", *sorted(error_documents)):
     if needed not in assets:
-        raise ValueError(f"Missing discovery file: {needed}")
+        raise ValueError(f"Missing release file: {needed}")
 robots_text = (public / "robots.txt").read_text()
 announcement = "Sitemap: https://roominthecart.com/sitemap.xml"
 if robots_text.splitlines() != ["User-agent: *", "Allow: /"] + ([announcement] if public_indexing else []):
@@ -50,7 +51,6 @@ for special in ("_worker.js", "_headers"):
     if special in assets:
         raise ValueError(f"Conflicting deployment config in dist: {special}")
     assets[special] = hosting / special
-assets.setdefault("404.html", hosting / "404.html")
 manifest = {}
 with zipfile.ZipFile(archive_path.with_suffix(".partial"), "w", compression=zipfile.ZIP_DEFLATED) as archive:
     for relative, local in sorted(assets.items()):
@@ -65,7 +65,7 @@ with zipfile.ZipFile(archive_path.with_suffix(".partial"), "w", compression=zipf
         if relative.lower().endswith(".html"):
             parser = Robots()
             parser.feed(data.decode("utf-8"))
-            expected = "index" if public_indexing and relative != "404.html" else "noindex"
+            expected = "index" if public_indexing and relative not in error_documents else "noindex"
             if parser.values != [{expected, "follow"}]:
                 raise ValueError(f"Expected one robots meta with {expected}, follow: {relative}")
         # Fix archive metadata so packaging identical files reproduces the upload.

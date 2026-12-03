@@ -18,6 +18,13 @@ export const numericKeys = ['need', 'sizeA', 'priceA', 'sizeB', 'priceB'];
 export const example = { need: '6', sizeA: '6', priceA: '2.40', sizeB: '12', priceB: '3.60' };
 export const examples = { 'en-US': example, 'es-MX': { ...example, priceA: '32', priceB: '48' } };
 export const defaultCurrency = { 'en-US': 'USD', 'es-MX': 'MXN' };
+export function riceInputs(currency) {
+  return {
+    need: '0.4', unit: 'kg', sizeA: '250', unitA: 'g', sizeB: '400', unitB: 'g',
+    ...(currency === 'MXN' ? { priceA: '20', priceB: '28' } : { priceA: '1.50', priceB: '2.00' }),
+  };
+}
+
 export const copy = {
   'en-US': {
     heading: 'Your comparison',
@@ -187,11 +194,11 @@ export function compareOffers(values) {
     const sizeInBase = size * measures[packUnit][1];
     const rate = { top: price * scale * unitFactor, bottom: 100n * sizeInBase };
     const commonSize = { top: sizeInBase, bottom: scale * unitFactor };
-    if (mode === 'unit') return { rate, commonSize, price };
+    if (mode === 'unit') return { rate, commonSize, price, size, packUnit };
     const neededInBase = amounts.need * unitFactor;
     const packs = (neededInBase + sizeInBase - 1n) / sizeInBase;
     return {
-      rate, commonSize, price,
+      rate, commonSize, price, size, packUnit,
       packs,
       cents: packs * price,
       remaining: { top: packs * sizeInBase - neededInBase, bottom: scale * unitFactor },
@@ -233,7 +240,10 @@ export function comparisonView(result, locale, code) {
   const unitSummary = rateWinner ? c.unitWin(rateWinner, unitLabel) : c.unitTie(unitLabel);
   const out = { summary: unitSummary, winner: rateWinner, rateLabel: c.rate(unitLabel) };
   for (const [letter, item] of Object.entries({ A, B })) {
-    const cells = { rate: rateDigits(item.rate) };
+    const i = units.indexOf(item.packUnit);
+    const sizeUnit = i < 2 && item.size !== scale ? c.plurals[i] : c.short[i];
+    const label = decimal(item.size, 6, locale, true) + ' ' + sizeUnit + ' (' + c.pack + ' ' + letter + ')';
+    const cells = { label, rate: rateDigits(item.rate) };
     if (mode === 'whole') {
       const rounded = roundRatio(item.remaining, 6);
       const exact = rounded * item.remaining.bottom === item.remaining.top * scale;
@@ -247,6 +257,9 @@ export function comparisonView(result, locale, code) {
     }
     out[letter] = cells;
   }
+  if (mode === 'unit' && rateWinner) {
+    out.summary = out[rateWinner].label + ' · ' + out[rateWinner].rate + '/' + unitLabel;
+  }
   if (mode === 'whole') {
     const delta = A.cents - B.cents;
     out.winner = delta === 0n ? null : delta < 0n ? 'A' : 'B';
@@ -254,7 +267,8 @@ export function comparisonView(result, locale, code) {
       A.packs === 0n && B.packs === 0n
         ? c.zero
         : out.winner
-          ? c.cheaper(out.winner, money(delta < 0n ? -delta : delta, locale, code))
+          ? out[out.winner].label + ' · ' + money(delta < 0n ? -delta : delta, locale, code) +
+            (locale === 'es-MX' ? ' menos en caja.' : ' less at checkout.')
           : c.tie(money(A.cents, locale, code));
   }
   const rateDetail = rateWinner ? c.lowerRate(rateWinner, unitLabel, out[rateWinner].rate) : c.equalRate(unitLabel, out.A.rate);
@@ -415,18 +429,12 @@ export function enhanceCalculator(section) {
     division.hidden = !view.division;
     return true;
   }
-  function riceInputs() {
-    return {
-      need: '0.4', unit: 'kg', sizeA: '250', unitA: 'g', sizeB: '400', unitB: 'g',
-      ...(currency === 'MXN' ? { priceA: '20', priceB: '28' } : { priceA: '1.50', priceB: '2.00' }),
-    };
-  }
   function syncPresets() {
     for (const button of form.querySelectorAll('[data-need]')) {
       const selected = mode() === 'whole' && fields.unit.value === 'egg' && button.dataset.need === fields.need.value;
       button.setAttribute('aria-pressed', String(selected));
     }
-    const rice = Object.entries(riceInputs()).every(([key, value]) => fields[key].value === value);
+    const rice = Object.entries(riceInputs(currency)).every(([key, value]) => fields[key].value === value);
     form.querySelector('[data-sample="rice"]').setAttribute('aria-pressed', String(mode() === 'whole' && rice));
   }
   function preview() {
@@ -455,7 +463,10 @@ export function enhanceCalculator(section) {
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (render(true)) countFirstComparison?.();
+    if (render(true)) {
+      countFirstComparison?.();
+      status.focus();
+    }
   });
   function loadSample(button) {
     const isRice = button.dataset.sample === 'rice';
@@ -465,7 +476,7 @@ export function enhanceCalculator(section) {
     const wasExample = exampleNote.textContent !== c.changed;
     const loadPacks = isRice || fields.unit.value !== 'egg' || (!fields.priceA.value && !fields.priceB.value);
     if (loadPacks) {
-      const values = isRice ? riceInputs() : { ...examples[currency === 'MXN' ? 'es-MX' : 'en-US'], unit: 'egg', unitA: 'egg', unitB: 'egg' };
+      const values = isRice ? riceInputs(currency) : { ...examples[currency === 'MXN' ? 'es-MX' : 'en-US'], unit: 'egg', unitA: 'egg', unitB: 'egg' };
       fields.unit.value = values.unit;
       restrictOfferUnits();
       for (const [key, value] of Object.entries(values)) fields[key].value = value;

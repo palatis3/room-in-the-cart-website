@@ -21,7 +21,11 @@ const ASSETS = { async fetch(request) {
   let body;
   let status = 200;
   try { body = await readFile(new URL(path, publicDir)); }
-  catch { body = await readFile(new URL('404.html', publicDir)); status = 404; }
+  catch {
+    const missing = path.startsWith('es/') ? 'es/404.html' : '404.html';
+    body = await readFile(new URL(missing, publicDir));
+    status = 404;
+  }
   return new Response(request.method === 'HEAD' ? null : body, {
     status, headers: { 'ETag': '"artifact"', 'X-Robots-Tag': exclude },
   });
@@ -39,14 +43,23 @@ for (const host of [apex, preview]) {
     assert.ok((await result.text()).includes(`<meta name="robots" content="${previewed ? 'noindex' : 'index'},follow">`), url);
     assert.equal(result.headers.get('ETag'), previewed ? null : '"artifact"', url);
   }
-  for (const path of [current + 'favicon.png', '/sitemap.xml', '/robots.txt', '/not-a-real-page']) {
+  for (const path of [current + 'favicon.png', '/sitemap.xml', '/robots.txt']) {
     const response = await worker.fetch(new Request(host + path), { ASSETS });
-    const error = path === '/not-a-real-page';
-    assert.equal(response.status, error ? 404 : 200, path);
-    assert.equal(response.headers.get('X-Robots-Tag'), previewed || error ? exclude : index, path);
-    if (error) assert.match(await response.text(), /<meta name="robots" content="noindex,follow">/);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('X-Robots-Tag'), previewed ? exclude : index, path);
     if (path === '/robots.txt') assert.equal((await response.text()).includes('Sitemap: ' + apex + '/sitemap.xml'), !previewed);
     if (path.startsWith('/assets/')) assert.match(response.headers.get('Cache-Control'), /immutable/);
+  }
+  for (const [home, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
+    for (const [path, status] of [[home + 'missing/nested/', 404], [home + '404.html', 200]]) {
+      const response = await worker.fetch(new Request(host + path), { ASSETS });
+      assert.equal(response.status, status, path);
+      assert.equal(response.headers.get('X-Robots-Tag'), exclude, path);
+      const html = await response.text();
+      assert.ok(html.includes('<html lang="' + lang + '">'), path);
+      assert.match(html, /<meta name="robots" content="noindex,follow">/);
+      assert.ok(html.includes('href="' + home + '#guides"'), path);
+    }
   }
   const redirect = await worker.fetch(new Request(host + '/guides/pantry-inventory?x=1'), { ASSETS });
   assert.equal(redirect.status, 301);

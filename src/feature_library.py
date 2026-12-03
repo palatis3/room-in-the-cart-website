@@ -113,14 +113,13 @@ def render(locale):
         for section_id, label in topics
     )
     examples = (
-        ("household", "#saved-week", t("Take two dinners off the week", "Quitar dos cenas de la semana")),
-        ("library", "#share-a-step", t("Hand off one cooking step", "Encargarle a alguien un paso de la receta")),
-        ("pickup", "#backup-dinner", t("Choose a backup after pickup", "Elegir otra cena si algo faltó en el pedido")),
-        ("household", "#shared-week-costs", t("Check what a shared week cost", "Revisar cuánto costó el menú compartido")),
+        ("list", "#worksheet", t("Make a grocery list", "Haz tu lista del súper"), t("Free web tool", "Gratis en la web")),
+        ("receipt", "", t("Review a receipt photo", "Revisa la foto de un ticket"), t("iPhone guide", "Guía para iPhone")),
+        ("household", "#saved-week", t("Change a saved dinner week", "Cambia un menú guardado"), t("Household", "Plan Hogar")),
     )
     example_links = "".join(
-        f'<li><a href="{route(key, locale)}{fragment}">{label} <span aria-hidden="true">→</span></a></li>'
-        for key, fragment, label in examples
+        f'<li><a href="{route(key, locale)}{fragment}"><strong>{label}</strong><small>{access}</small></a></li>'
+        for key, fragment, label, access in examples
     )
     tools = "".join(
         f'<li><a href="{route(key, locale)}{fragment}">{escape(local(locale, *labels))} <span aria-hidden="true">→</span></a>'
@@ -130,14 +129,14 @@ def render(locale):
     return f'''<article class="fl-page wrap">
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> {t("iPhone features", "Funciones para iPhone")}</nav>
 <header class="fl-hero">
-<div class="fl-hero-intro"><p class="fl-kicker">{t("iPhone feature guide", "Guía de funciones para iPhone")}</p>
-<h1>{t("What can you do on iPhone?", "¿Qué puedes hacer en el iPhone?")}</h1>
-<p class="fl-lead">{t("Start with what’s in the fridge. Find the iPhone tools for cooking, shopping and planning together, or try a free worksheet in your browser.", "Empieza por lo que tienes en el refri. Encuentra las funciones del iPhone para cocinar, hacer el súper y planear en familia, o prueba una hoja de trabajo gratis en el navegador.")}</p>
-<a class="fl-example-jump" href="#fl-example-title">{t("Explore four examples", "Ver cuatro ejemplos")} <span aria-hidden="true">↓</span></a></div>
+<div class="fl-hero-intro"><p class="fl-kicker">{t("iPhone app preview", "Avance de la app para iPhone")}</p>
+<h1>{t("Find a Room in the Cart feature for dinner or the grocery store", "Encuentra lo que necesitas para cocinar y hacer el súper")}</h1>
+<p class="fl-lead">{t("Look up what’s in your fridge, save a recipe from a photo or review a receipt after shopping. Find the iPhone feature for your task or try a free tool in your browser.", "En Room in the Cart puedes consultar el refri, guardar una receta o revisar la foto de un ticket. Busca una tarea para ver cómo funciona en el iPhone o qué puedes probar gratis desde el navegador.")}</p>
+<a class="fl-example-jump" href="#topics">{t("Find my task", "Buscar una tarea")} <span aria-hidden="true">↓</span></a></div>
 <div class="fl-topics" id="topics"><h2 id="fl-menu-title">{t("Find a task", "¿Qué quieres hacer?")}</h2>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
 <label id="fl-search-label" for="fl-search-input">{t("Search iPhone features", "Buscar funciones para iPhone")}</label>
-<div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Try fridge, timers or coupons", "Prueba con refri, voz o cupones")}">
+<div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Scan receipt or fridge", "Escanear ticket o refri")}">
 <button type="button" data-clear disabled>{t("Clear", "Borrar")}</button></div>
 <p class="fl-count" role="status" aria-atomic="true"
  data-all="{t("Showing all {total} features.", "Se muestran las {total} funciones.")}"
@@ -145,9 +144,9 @@ def render(locale):
  data-some="{t("{n} of {total} features match.", "Coinciden {n} de las {total} funciones.")}"
  data-none="{t("No matching features. Try a food, a task or a shorter word.", "No se encontraron funciones. Prueba con un alimento, una tarea o una palabra más corta.")}"></p>
 <a class="fl-matches" data-matches hidden>{t("Go to matches", "Ir a los resultados")} <span aria-hidden="true">↓</span></a></form>
-<nav aria-labelledby="fl-menu-title"><ul>{topic_links}</ul></nav></div>
-<div class="fl-examples"><div class="fl-pantry-preview">{screen_preview("pantry", locale, featured=True)}</div>
-<nav aria-labelledby="fl-example-title"><h2 id="fl-example-title">{t("What would you do?", "¿Qué harías en estos casos?")}</h2><ul>{example_links}</ul></nav></div>
+<nav class="fl-quick" aria-labelledby="fl-example-title"><h3 id="fl-example-title">{t("Try a task", "Prueba una tarea")}</h3><ul>{example_links}</ul></nav>
+<nav class="fl-topic-nav" aria-labelledby="fl-menu-title"><ul>{topic_links}</ul></nav></div>
+<div class="fl-pantry-preview">{screen_preview("pantry", locale, featured=True)}</div>
 </header>
 {"".join(feature_group(group, locale) for group in GROUPS)}
 <section class="fl-web" id="web-tools" aria-labelledby="fl-web-title">

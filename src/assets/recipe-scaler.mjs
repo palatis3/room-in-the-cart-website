@@ -229,6 +229,25 @@ export function enhanceScaler(root) {
       dinner: formatQuantity(calc.dinner), lunch: formatQuantity(calc.lunch), total: formatQuantity(calc.total), servings: servings(calc.total),
     }) : c.yieldMissing;
     root.querySelector('[data-factor]').textContent = calc.factor ? fill(c.scaleLine, { factor: formatQuantity(calc.factor) }) : '';
+    root.querySelector('[data-total]').textContent = calc.factor
+      ? fill(c.totalHint, { total: formatQuantity(calc.total), servings: servings(calc.total) }) : c.yieldMissing;
+    const shortages = [];
+    for (const [i, row] of calc.rows.entries()) {
+      if (!row.gap?.n) continue;
+      const item = recipe.ingredients[i];
+      const quantity = amountWithUnit(row.gap, item.unit.trim());
+      shortages.push(item.unit.trim().toLowerCase() === item.name.trim().toLowerCase()
+        ? quantity : item.name.trim() + ' · ' + quantity);
+    }
+    const unknown = calc.rows.filter(row => !row.taste && !row.hasStock).length;
+    const summary = [];
+    if (calc.errors.size) summary.push(c.unfinished);
+    else {
+      if (shortages.length) summary.push(new Intl.ListFormat(root.dataset.locale).format(shortages));
+      else if (!unknown) summary.push(calc.rows.every(row => row.taste) ? c.tasteOnly : c.fullyStocked);
+      if (unknown) summary.push(unknown === 1 ? c.oneUnknown : fill(c.manyUnknown, { n: unknown }));
+    }
+    root.querySelector('[data-shortages]').textContent = summary.join(' ');
     const output = root.querySelector('[data-results]');
     output.replaceChildren(...recipe.ingredients.map((item, i) => outputRow(item, calc.rows[i], i)));
     if (!recipe.ingredients.length) output.append(element('li', c.empty));
@@ -263,6 +282,8 @@ export function enhanceScaler(root) {
     refresh();
   });
   form.addEventListener('focusout', event => {
+    // The submit handler validates every field. Moving the button during a pointer press can cancel its click.
+    if (event.relatedTarget?.matches('button[type="submit"]')) return;
     if (event.target.matches('input:not([type=checkbox])')) refresh({ changed: event.target, save: false });
   });
   form.addEventListener('submit', event => {

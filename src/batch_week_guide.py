@@ -1,4 +1,5 @@
 """A seven-day Household plan with two cooking sessions and a measured yield."""
+from responsive_media import screen_sources
 from routes import HOUSEHOLD_STOREFRONT_NOTE, local, route
 
 
@@ -70,22 +71,19 @@ def _worksheet(locale):
             "Salió 1 porción" if amount == 1 else f"Salieron {amount} porciones")
         sunday = table(0, (3, 3, 3), (0, 0, 2), amount,
                        t("Sunday’s lentil soup", "Sopa de lentejas del domingo"), subtotal)
-        sunday_tables.append(f'<div class="bw-sunday bw-case-{amount}">{sunday}<p class="bw-reading">{takeaway}</p></div>')
+        sunday_tables.append(f'<div class="bw-sunday bw-case-{amount}"><p class="bw-reading" aria-live="polite">{takeaway}</p>{sunday}</div>')
 
     wednesday = table(3, (2, 2, 2, 2), (0, 1, 1, 0), 10,
                       t("Wednesday’s chicken tinga", "Tinga de pollo del miércoles"),
                       t("10 portions planned", "10 porciones planeadas"))
     return f'''<section class="bw-week" id="portion-calendar" aria-labelledby="bw-week-title">
-<div class="bw-week-intro"><div><h2 id="bw-week-title">{t("Which meals does each pot cover?", "¿Para qué comidas alcanza cada olla?")}</h2>
-<p>{t("Three people eat dinner Sunday through Tuesday. From Wednesday on, there are two at the table. Two people take soup for lunch on Tuesday. One takes tinga on Thursday and again on Friday.",
-      "De domingo a martes cenan tres personas. A partir del miércoles cenan dos. El martes, dos personas se llevan sopa para el almuerzo. Una se lleva tinga el jueves y otra porción el viernes.")}</p></div>
-<fieldset class="bw-switch"><legend>{t("Try a different yield for Sunday’s pot", "¿Cuánto rindió la sopa del domingo?")}</legend>
-<div>{controls}</div></fieldset></div>
-<p class="bw-table-key">{t("Read each count as portions covered out of portions needed. Zero means nobody requested a packed lunch that day.",
-    "Cada casilla indica cuántas porciones se cubren de las que se necesitan. Un cero significa que ese día nadie pidió almuerzo para llevar.")}</p>
+<div class="bw-week-intro"><fieldset class="bw-switch"><legend id="bw-week-title">{t("How many portions did Sunday’s soup make?", "¿Cuántas porciones salieron de la olla del domingo?")}</legend>
+<div>{controls}</div></fieldset>
+<p class="bw-table-key">{t("Three people eat dinner Sunday through Tuesday. Set aside the two Tuesday lunches first. The table shows portions covered out of portions needed.", "Tres personas cenan de domingo a martes. Aparta primero los dos almuerzos del martes. La tabla muestra para cuántas de las porciones previstas alcanza.")}</p></div>
 <div class="bw-calendars"><div class="bw-first-pot">{"".join(sunday_tables)}</div>
 <div class="bw-second-pot">{wednesday}<p class="bw-reading">{t("Plan for ten portions of tinga. Serve two over rice on Wednesday and pack one for Thursday’s tostadas. Seven remain for the other six dinner portions and Friday’s lunch.",
-    "Calcula diez porciones de tinga. Sirve dos con arroz el miércoles y aparta una para las tostadas del jueves. Quedan siete para los otros seis platos de cena y el almuerzo del viernes.")}</p></div></div></section>'''
+    "Calcula diez porciones de tinga. Sirve dos con arroz el miércoles y aparta una para las tostadas del jueves. Quedan siete para los otros seis platos de cena y el almuerzo del viernes.")}</p><p class="bw-two-ways"><a href="#pollo-deshebrado">{t("Make the chicken tinga", "Prepara la tinga con pollo deshebrado")} ↓</a>
+<a href="#sin-microondas">{t("Pack the cold tostadas", "Lleva tostadas al trabajo sin calentarlas")} ↓</a></p></div></div></section>'''
 
 
 def render(locale):
@@ -95,21 +93,12 @@ def render(locale):
     def link(key, en, es, fragment=""):
         return f'<a class="text-link" href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
-    # The decorative bowls mirror the written counts in this fixed Tuesday example.
-    lunch_boxes = '<i class="bw-lunchbox"></i>' * 2
-    dinner_bowls = '<i class="bw-bowl"></i>' + '<i class="bw-bowl bw-empty"></i>' * 2
     return f'''<article class="bw-guide wrap">
 <nav class="bw-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("household", locale)}">{t("Household", "Plan Hogar")}</a> / {t("Batch cooking", "Cocina para varios días")}</nav>
 <header class="bw-hero"><div><p class="bw-kicker">{t("Batch cooking · Household for iPhone", "Cocina para varios días · Plan Hogar para iPhone")}</p>
-<h1>{t("Cook once, eat twice.", "Una tinga, dos comidas.")}</h1>
-<p class="bw-deck">{t("Make chicken tinga on Wednesday. Serve it over rice for two, then pack a portion for tostadas at work on Thursday. Add a pot of lentil soup on Sunday and two cooking days can cover the week.",
-    "Con pollo deshebrado prepara tinga el miércoles. Sirve dos porciones con arroz y aparta otra para llevar al trabajo el jueves. Empaca las tostadas por separado. Con una olla de lentejas el domingo, ya tienes dos guisos para repartir en la semana.")}</p>
-<a class="text-link" href="#portion-calendar">{t("Try the seven-day portion plan", "Revisa las porciones por día")} <span aria-hidden="true">↓</span></a></div>
-<figure class="bw-proof"><figcaption><span>{t("Household on iPhone", "Plan Hogar en el iPhone")}</span>
-<strong>{t("Whose lunch is already set aside?", "¿Qué porción ya está apartada?")}</strong></figcaption>
-<a data-zoom href="/assets/screens/{locale}/10-reserved-lunch.webp"><img src="/assets/screens/{locale}/batch-reserved-rice.webp" width="780" height="415" decoding="async" alt="{t('The iPhone lunch reservation shows one serving of Arroz held for Almuerzo.', 'En Reservas existentes aparece una porción de Arroz apartada para el almuerzo.')}">
-<span>{t("Enlarge the lunch reservation", "Ampliar la reserva del almuerzo")} <span aria-hidden="true">↗</span></span></a>
-<p>{t("In this three-dinner plan, one serving of rice is already promised for lunch. Count it before deciding how much more to cook.", "En este plan de tres cenas, una porción de arroz ya tiene destino. Tómala en cuenta al calcular cuánto más vas a cocinar.")}</p></figure></header>
+<h1>{t("Cook twice and see which dinners and lunches are covered", "Dos días de cocina para las cenas y los almuerzos de la semana")}</h1>
+<p class="bw-deck">{t("Sunday’s lentil soup needs to cover nine dinners and two packed lunches. What if you count only nine portions? Keep the lunches packed and see which night still needs dinner.", "El domingo haces sopa de lentejas y el miércoles, tinga para llevar en tostadas. Si la sopa rinde nueve porciones en vez de once, ¿para quién alcanza sin tocar los dos almuerzos del martes?")}</p>
+<a class="text-link" href="#portion-calendar">{t("Try a nine-portion pot", "Ver para qué alcanzan nueve porciones")} <span aria-hidden="true">↓</span></a></div></header>
 
 {_worksheet(locale)}
 
@@ -117,10 +106,11 @@ def render(locale):
 <p>{t("This walkthrough uses Household Annual. The adult doing the planning needs an active seat assigned to them and access to the private shop while it’s still a draft.",
       "Para seguir estos pasos con el plan Hogar anual, necesitas ser una persona adulta con un lugar activo a tu nombre y tener acceso al borrador de la compra privada.")}</p>
 <p>{t(*HOUSEHOLD_STOREFRONT_NOTE)}</p>
-{link("household", "See who can use a Household seat", "Consulta quién puede usar un lugar del plan Hogar")}<figure class="bw-tuesday"><figcaption>{t("Tuesday’s share of a nine-portion pot", "Para el martes, si salen nueve porciones")}</figcaption>
-<div class="bw-serving"><div class="bw-pictos" aria-hidden="true">{lunch_boxes}</div><p><strong>{t("2 of 2", "2 de 2")}</strong>{t("packed lunches", "almuerzos para llevar")}</p></div>
-<div class="bw-serving"><div class="bw-pictos" aria-hidden="true">{dinner_bowls}</div><p><strong>{t("1 of 3", "1 de 3")}</strong>{t("dinner bowls", "platos para la cena")}</p></div>
-<p class="bw-tuesday-note">{t("Three bowls on Sunday evening and three on Monday account for the other six portions.", "El domingo se sirven tres platos de sopa en la cena y el lunes otros tres. Ahí están las otras seis porciones.")}</p></figure></div>
+{link("household", "See who can use a Household seat", "Consulta quién puede usar un lugar del plan Hogar")}<figure class="bw-proof"><figcaption><span>{t("Household on iPhone", "Plan Hogar en el iPhone")}</span>
+<strong>{t("Whose lunch is already set aside?", "¿Qué porción ya está apartada?")}</strong></figcaption>
+<a data-zoom href="/assets/screens/{locale}/10-reserved-lunch.webp"><img {screen_sources(locale, "batch-reserved-rice", "(max-width: 720px) min(80vw, 380px), 380px")} loading="lazy" width="780" height="415" decoding="async" alt="{t('The iPhone lunch reservation shows one serving of Arroz held for Almuerzo.', 'En Reservas existentes aparece una porción de Arroz apartada para el almuerzo.')}">
+<span>{t("Enlarge the lunch reservation", "Ampliar la reserva del almuerzo")} <span aria-hidden="true">↗</span></span></a>
+<p>{t("In this three-dinner plan, one serving of rice is already promised for lunch. Count it before deciding how much more to cook.", "En este plan de tres cenas, una porción de arroz ya tiene destino. Tómala en cuenta al calcular cuánto más vas a cocinar.")}</p></figure></div>
 <ol class="bw-steps"><li><h3>{t("Choose Sunday and Wednesday.", "Elige domingo y miércoles.")}</h3>
 <p>{t("In Dinners, open Dinner rotations and choose Two cooking sessions. Set the week to start on Sunday. Pick the two cook dates and an accepted recipe for each. The example uses saved recipes with reviewed ingredient amounts and no existing serving groups.",
     "En Cenas, abre Rotaciones de cenas y elige Dos sesiones de cocina. Indica que la semana empieza el domingo. Elige las dos fechas y una receta aceptada para cada una. En este ejemplo, las recetas ya tienen las cantidades revisadas y todavía no tienen porciones apartadas por grupo.")}</p>
@@ -140,6 +130,14 @@ def render(locale):
 <p>{t("The weekly schedule compares the recorded yield and current reservations with the meals you planned. Confirming a plan adds groceries to the list. Recording the cooked leftovers puts actual food in My Pantry. Before serving, check the batch there for its current quantity and which portions are already spoken for.",
     "El menú semanal compara lo que rendió la receta y las porciones ya apartadas con las comidas que planeaste. Al confirmar el menú se agregan ingredientes a la lista del súper. Al registrar las sobras, Mi despensa guarda la cantidad de comida que sí preparaste. Antes de servir, consulta cuánto queda de ese lote y qué porciones tienen dueño.")}</p>
 {link("food", "Check cooked portions in My Pantry", "Consulta las porciones preparadas en Mi despensa")}</div></section>
+<section class="bw-tinga" id="pollo-deshebrado" aria-labelledby="bw-tinga-title"><div>
+<p class="bw-kicker">{t("Wednesday’s cooking session", "La cocina del miércoles")}</p>
+<h2 id="bw-tinga-title">{t("One batch of chicken tinga, two ways to serve it", "¿Qué hacer con pollo deshebrado?")}</h2>
+<p>{t("For the week’s ten planned portions, start with 1 kg of cooked shredded chicken, 800 g of tomatoes, 2 sliced onions, 1–2 chipotles in adobo and 2 tablespoons of oil. Have cooked rice ready for Wednesday and two corn tostadas for Thursday’s packed lunch.", "Haz tinga para servir con arroz y llevar en tostadas. Para las diez porciones previstas, usa 1 kg de pollo cocido y deshebrado, 800 g de jitomate, 2 cebollas en rebanadas, 1 o 2 chipotles en adobo y 2 cucharadas de aceite. Para servir, ten listo arroz cocido para el miércoles y dos tostadas de maíz para el almuerzo del jueves.")}</p></div>
+<div><ol><li><strong>{t("Make the filling.", "Prepara la tinga.")}</strong> {t("Blend the tomatoes and chipotle. Soften the onions in the oil, add the sauce and simmer for about ten minutes. Stir in the cooked chicken. If it was refrigerated, heat the filling to 165°F (74°C) throughout. Count the portions you actually made.", "Licúa los jitomates con el chipotle. Acitrona la cebolla en el aceite, vierte la salsa y cocina a fuego bajo unos diez minutos. Incorpora el pollo cocido. Si estaba refrigerado, calienta la tinga hasta que llegue a 74 °C en todo el guiso. Cuenta cuántas porciones salieron.")}</li>
+<li><strong>{t("Two rice bowls for dinner.", "Dos platos de arroz para cenar.")}</strong> {t("Serve two portions of tinga over cooked rice. If the batch made ten, eight remain. Set one aside now for Thursday’s lunch, leaving seven for the other dinners and Friday lunch.", "Sirve dos porciones de tinga sobre arroz. Si salieron diez, quedan ocho. Aparta una para el almuerzo del jueves y las otras siete para las demás cenas y el almuerzo del viernes.")}</li>
+<li id="sin-microondas"><strong>{t("Two cold tostadas for one lunch.", "Dos tostadas para una comida sin calentar.")}</strong> {t("Chill the reserved portion in a shallow container. The next morning, pack it cold in an insulated bag with two frozen cold packs and keep it at 40°F (4°C) or below. Carry the two tostadas dry. Spoon half the filling onto each just before lunch.", "Refrigera la porción apartada en un recipiente poco profundo. Por la mañana, guarda la tinga fría en una lonchera térmica con dos paquetes de gel congelados y mantenla a 4 °C o menos. Lleva las dos tostadas secas y reparte la tinga entre ellas justo antes de comer.")}</li></ol>
+<p class="bw-source"><a href="https://ask.fsis.usda.gov/article/How-do-I-reheat-leftovers-safely">{t("USDA guidance on reheating leftovers", "Cómo recalentar comida preparada, según el USDA (en inglés)")} ↗</a><a href="{t("https://ask.fsis.usda.gov/article/How-do-you-keep-a-bag-lunch-safe", "https://ask.fsis.usda.gov/article/Como-se-conserva-inocuo-el-almuerzo-en-una-lonchera-o-bolsa")}">{t("USDA guidance on packing a cold lunch", "Guía del USDA para llevar comida fría")} <span aria-hidden="true">↗</span></a></p></div></section>
 <footer class="bw-next"><div><h2>{t("Sketch your own dinner week.", "Arma tu propio menú semanal.")}</h2>
 <p>{t("Choose dinners by day in the free weekly planner in your browser.", "Elige la cena de cada día con el planificador semanal gratuito en tu navegador.")}</p></div>
-{link("meals", "Open the free weekly meal planner", "Abrir el planificador semanal gratuito", "#weekly-menu")}</footer></article>'''
+{link("meals", "Plan my own dinner week", "Arma tu propio menú semanal", "#weekly-menu")}</footer></article>'''

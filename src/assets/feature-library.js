@@ -69,7 +69,7 @@
     input.focus();
   });
   // A topic link always opens the full topic, even after a narrow search.
-  page.querySelector(".fl-topics nav").addEventListener("click", event => {
+  page.querySelector(".fl-topic-nav").addEventListener("click", event => {
     if (input.value && event.target.closest("a")) clearSearch();
   });
   filter();

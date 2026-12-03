@@ -1,6 +1,7 @@
 /* Shared treatments for the native food and membership guides. */
-.food-hero .food-phone { display: grid; justify-items: center; }
-.food-phone img { width: min(100%, 15rem); height: auto; aspect-ratio: auto; object-fit: contain; margin-inline: auto; }
+.food-hero .food-phone { max-width: 28rem; }
+.food-phone .food-screen img { width: 100%; height: auto; aspect-ratio: auto; }
+.food-guide .food-hero .button { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
 .food-receipt img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
 .food-details summary { min-height: 44px; padding-block: .7rem; color: var(--plum); font-weight: 650; }
 .food-details details { border-top: 1px solid var(--divider); }
@@ -15,3 +16,27 @@
   border-inline-start: .25rem solid var(--chapter-ink,var(--plum));
 }
 .food-supper strong { display: block; color: var(--chapter-ink); font-size: 1.2em; }
+
+.food-counts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem;
+  margin: 1rem 0; font-variant-numeric: tabular-nums;
+}
+.food-counts div { display: flex; flex-direction: column-reverse; justify-content: end; padding: .7rem; background: var(--canvas); border-top: 2px solid var(--edge); }
+.food-counts div:last-child { border-color: var(--chapter-ink); background: var(--pear); color: var(--selection-ink); }
+.food-counts dd { font: 600 clamp(2rem,4vw,3.4rem)/1.1 "Barlow Condensed",system-ui,sans-serif; margin: 0; }
+.food-counts dt { font-size: 1rem; line-height: 1.25; }
+.shop-native-detail { min-width: 0; margin: 0; padding: clamp(1rem, 3vw, 2rem); border-top: .22rem solid var(--chapter-ink, var(--plum)); background: var(--canvas); }
+.shop-native-detail figcaption { margin-bottom: .65rem; font-weight: 650; }
+.shop-native-detail a { display: block; font-weight: 650; }
+.shop-native-detail img { display: block; width: 100%; height: auto; border: 1px solid var(--divider); margin-bottom: .65rem; }
+.shop-pick { max-width: 48rem; padding-block: clamp(1.3rem, 3vw, 2.6rem); }
+.shop-pick h2 { margin-block: .35rem .65rem; }
+.shop-pick p { margin: 0; }
+@media (max-width: 42rem) {
+  .food-guide .food-hero, .fg-shopping .fg-hero { padding-block: 1rem 2rem; }
+  .food-guide h1, .fg-shopping .fg-hero h1 { font-size: clamp(2.2rem, 10vw, 3.7rem); }
+}
+@media (max-width: 21rem) {
+  .food-counts { grid-template-columns: 1fr; }
+  .food-counts div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: .5rem; }
+}

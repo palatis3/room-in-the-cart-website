@@ -21,10 +21,24 @@ for (const locale of locales) {
     test.use({ javaScriptEnabled: false });
 
     test('removing dinners preserves other rice and rounds up to whole bags', async ({ page }) => {
-      await page.goto(locale.household + '#saved-week');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(locale.household);
+      if (mx) {
+        await expect(page.locator('.hh-local-status')).toContainText('En México todavía no se puede contratar');
+        const price = page.locator('.hh-us-price');
+        await expect(price).not.toHaveAttribute('open');
+        await price.locator('summary').press('Enter');
+        await expect(price.locator('p')).toContainText('USD 49.99 al año en Estados Unidos');
+        await price.locator('summary').press('Enter');
+      }
+      const tryWeek = page.locator('a.button[href="#saved-week"]');
+      await expect(tryWeek).toBeInViewport();
+      await tryWeek.press('Enter');
+      await expect(page).toHaveURL(url => url.hash === '#saved-week');
       const week = page.locator('#saved-week');
       const tuesday = week.getByRole('checkbox', { name: mx ? /Cena del martes/ : /Tuesday dinner/ });
       const thursday = week.getByRole('checkbox', { name: mx ? /Cena del jueves/ : /Thursday dinner/ });
+      await expect(week.getByRole('status')).toHaveCount(1);
       const amount = week.getByRole('status').locator('strong:visible');
       const two = mx ? '2 bolsas' : '2 bags';
       await expect(tuesday).not.toBeChecked();

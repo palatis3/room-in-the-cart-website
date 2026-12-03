@@ -241,7 +241,7 @@
   font-size: 1.25rem;
 }
 .pack-calculator .pc-result-summary {
-  margin: 0 0 .85rem;
+  margin: .85rem 0;
   padding: 1rem 1.1rem;
   border-radius: 0.65rem;
   background: var(--pc-win);

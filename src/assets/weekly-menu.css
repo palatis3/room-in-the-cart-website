@@ -187,3 +187,12 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 @media print {
   #weekly-menu .wm-day time { display: inline; font-size: 8.5pt; margin: 0 0 0 .3rem; color: #222; }
 }
+
+.weekly-menu .wm-near-servings { margin: .5rem 0 1rem; }
+@media print {
+  .weekly-menu .wm-near-servings { display: none; }
+}
+@media screen and (min-width: 64.01rem) {
+  .fg-meals .fg-compact h1 { max-width: 100%; font-size: clamp(3rem, 4vw, 4.15rem); }
+  .wm-jumps { column-gap: 1rem; }
+}

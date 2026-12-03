@@ -26,6 +26,7 @@ if (worksheet) {
   let lastPick = null;
   let refreshStore = () => {};
   function displayTitle() {
+    worksheet.querySelector('[data-sheet-example]').hidden = !sampleOnly;
     if (kind !== 'list') return;
     const named = [...rows.rows].filter(row => fields(row)[0].value.trim());
     const only = named.length === 1 ? named[0].dataset.id : '';
@@ -83,7 +84,9 @@ if (worksheet) {
     return store;
   }
   restore();
-  status.textContent = t('Your draft stays in this browser.', 'Tu borrador se queda en este navegador.');
+  status.textContent = sampleOnly
+    ? t('You can edit the example here. Your changes stay in this browser.', 'Puedes editar el ejemplo aquí. Tus cambios se quedan en este navegador.')
+    : t('Your saved draft is open in this browser.', 'Estás viendo el borrador que guardaste en este navegador.');
   worksheet.dataset.printValues = '';
   rows.addEventListener('input', ({target}) => {
     const row = target.closest('tr');
@@ -202,13 +205,12 @@ if (worksheet) {
       const previous = lastPick && sheetRow(lastPick.id);
       undo.disabled = !previous || checkFor(previous).checked || (previous.dataset.picked === 'true') === lastPick.before;
     }
-    refreshStore = function () {
-      if (panel.hidden) return;
+    function groupRows(forEditing) {
       const aisles = new Map();
       const unassigned = [];
       for (const row of rows.rows) {
         const [name, quantity, aisle] = fields(row).map(input => input.value.trim());
-        if (!name || checkFor(row).checked) continue;
+        if (!forEditing && (!name || checkFor(row).checked)) continue;
         const item = {row, name, quantity};
         if (!aisle) { unassigned.push(item); continue; }
         const aisleKey = aisle.replace(/\s+/g, ' ').toLocaleLowerCase(document.documentElement.lang);
@@ -217,6 +219,24 @@ if (worksheet) {
       }
       const sections = [...aisles.values()];
       if (unassigned.length) sections.push({name:t('Other groceries', 'Otros productos'), items:unassigned});
+      return sections;
+    }
+    const groupButton = worksheet.querySelector('[data-group-aisles]');
+    groupButton.hidden = false;
+    groupButton.addEventListener('click', () => {
+      const ordered = groupRows(true).flatMap(section => section.items.map(item => item.row));
+      rows.replaceChildren(...ordered);
+      ordered.forEach((row, index) => {
+        for (const field of row.querySelectorAll('input')) {
+          field.setAttribute('aria-label', field.getAttribute('aria-label').replace(/\d+$/, String(index + 1)));
+        }
+      });
+      persist();
+      status.textContent = t('Rows grouped by aisle. ', 'Se agruparon los renglones por pasillo. ') + status.textContent;
+    });
+    refreshStore = function () {
+      if (panel.hidden) return;
+      const sections = groupRows(false);
       const content = document.createDocumentFragment();
       for (const [index, aisle] of sections.entries()) {
         const section = document.createElement('section');
@@ -318,7 +338,7 @@ if (worksheet) {
       updateProgress();
       box.focus();
     });
-    worksheet.querySelector('[data-sheet-estimate]').hidden = false;
+    worksheet.querySelector('[data-estimate-next]').hidden = false;
     const estimatePath = worksheet.dataset.estimateUrl;
     const links = document.querySelectorAll('main a[href="' + estimatePath + '"]');
     for (const link of links) {
@@ -337,17 +357,44 @@ if (worksheet) {
   }
 }
 
+const choices = document.querySelector('.fg-list-choices');
+if (choices) {
+  const trip = document.querySelector('[data-trip-worksheet]');
+  const monthly = document.getElementById('despensa-mensual');
+  function chooseWorksheet(hash) {
+    const showMonthly = hash === '#despensa-mensual';
+    trip.hidden = showMonthly;
+    monthly.hidden = !showMonthly;
+    for (const link of choices.querySelectorAll('a')) {
+      if ((link.hash === '#despensa-mensual') === showMonthly) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  choices.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) chooseWorksheet(link.hash);
+  });
+  window.addEventListener('hashchange', () => chooseWorksheet(location.hash));
+  chooseWorksheet(location.hash);
+}
+
 const copyButton = document.querySelector('[data-copy-recipe]');
-if (copyButton && navigator.clipboard && window.isSecureContext) {
+if (copyButton) {
   const spanish = document.documentElement.lang === 'es-MX';
   const status = document.querySelector('[data-copy-result]');
+  const address = document.querySelector('[data-recipe-address]');
   copyButton.hidden = false;
+  address.hidden = true;
   copyButton.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(copyButton.dataset.copyRecipe);
       status.textContent = spanish ? 'Enlace copiado.' : 'Link copied.';
+      address.hidden = true;
     } catch {
-      status.textContent = spanish ? 'Mantén presionado el enlace para copiarlo.' : 'Use the recipe link’s menu to copy its address.';
+      address.hidden = false;
+      address.textContent = copyButton.dataset.copyRecipe;
+      address.focus();
+      status.textContent = spanish ? 'Copia la dirección desde el menú del enlace.' : 'Copy the address from the link’s menu.';
     }
   });
 }
