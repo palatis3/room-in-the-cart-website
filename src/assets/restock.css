@@ -1,0 +1,58 @@
+.restock {
+  --restock-serif: "Instrument Serif","Instrument Serif Fallback",Georgia,serif;
+  padding-block: 1rem 3.5rem;
+  overflow-wrap: anywhere;
+}
+.restock [hidden] { display: none !important; }
+.restock-intro { max-width: 52rem; margin-block: 1.35rem 1.65rem; }
+.restock-intro h1, .restock-intro h2, .restock-work h2, .restock-work h3, .restock-native h2, .restock-native h3 {
+  margin: 0 0 .5rem; color: var(--plum); font: 400 clamp(1.9rem,3.5vw,3rem)/1.05 var(--restock-serif);
+}
+.restock-intro h1 { font-size: clamp(2.55rem,5.7vw,5.3rem); }
+.restock-intro p { max-width: 56ch; margin-bottom: .5rem; font-size: 1.18rem; }
+.restock-links { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.restock .text-link, .restock-next a { display: inline-flex; align-items: center; min-height: 44px; }
+.restock-work { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 1.5rem 4%; align-items: start; }
+.restock-work:not(:has([data-restock-editor]:not([hidden]))) { grid-template-columns: minmax(0,48rem); }
+.restock-work > section { border-top: 3px solid var(--plum); padding-top: .75rem; }
+.restock-work p { max-width: 65ch; margin: .35rem 0 .9rem; }
+.restock-rows { display: grid; gap: .8rem; }
+.restock-rows fieldset { min-inline-size: 0; margin: 0; border: 1px solid var(--edge); border-radius: .4rem; padding: .6rem .85rem; background: var(--paper); }
+.restock-rows legend, .restock-rows label { font-weight: 650; }
+.restock-rows legend { padding: 0 .38rem; }
+.restock-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem .75rem; }
+.restock-rows label { display: block; font-size: 1rem; }
+.restock-rows input { display: block; width: 100%; min-width: 0; min-height: 44px; padding: .32rem .55rem; margin: .1rem 0 .4rem; color: var(--ink); background: var(--paper); border: 1px solid var(--edge); border-radius: .25rem; font-variant-numeric: tabular-nums; }
+#restock-1-food { scroll-margin-block-start: 5rem; }
+.restock-rows input[aria-invalid=true] { border: 2px solid var(--plum); }
+.restock-work .restock-row-answer { background: var(--pear); color: var(--selection-ink); padding: .35rem .55rem; margin: .35rem 0 .15rem; font-weight: 700; }
+.restock-work .restock-error { color: var(--plum); font-weight: 650; margin: .15rem 0; }
+.restock-error:empty, .restock-hint:empty { display: none; }
+.restock-hint { color: var(--muted); }
+.restock-ledger { list-style: none; padding: 0; margin: 0; }
+.restock-ledger li { padding-block: .65rem; border-bottom: 1px solid var(--divider); break-inside: avoid; }
+.restock-line { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .2rem .8rem; }
+.restock-line > span { background: var(--pear); color: var(--selection-ink); padding: .1rem .45rem; }
+.restock-ledger dl { margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .14rem .8rem; font-size: 1rem; }
+.restock-ledger dl div { display: flex; gap: .3rem; }
+.restock-ledger dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.restock-native, .restock-next { border-top: 1px solid var(--edge); margin-top: 1.6rem; padding-top: 1.1rem; }
+.restock-native { max-width: 68ch; }
+.restock-kicker { margin: 0 0 .4rem; color: var(--muted); font-weight: 650; }
+.restock-native ol { padding-left: 1.45rem; margin: .7rem 0; }
+.restock-native li + li { margin-top: .35rem; }
+.restock-next { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; }
+@media (max-width: 720px) {
+  .restock-work { grid-template-columns: minmax(0,1fr); }
+  .restock-intro { margin-block: .8rem 1rem; }
+}
+@media print {
+  .restock { background: white; color: black; padding: 0; }
+  .restock .back-link, .restock .text-link, .restock-intro p, .restock [data-restock-editor],
+  .restock-native, .restock-next, .restock button, .restock noscript { display: none !important; }
+  .restock-work { display: block; }
+  .restock :is(h1,h2,h3), .restock-line > span { color: black; background: white; }
+  .restock-intro h1, .restock-intro h2 { font-size: 24pt; }
+  .restock-work h2, .restock-work h3 { font-size: 17pt; }
+  .restock-ledger li { border-bottom: 1px solid #777; padding-block: .4rem; }
+}

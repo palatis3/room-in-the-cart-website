@@ -8,8 +8,8 @@ from routes import local, route
 def metadata(locale):
     return (
         local(locale, "Missing groceries in a pickup order? Replan dinner", "¿Faltaron productos en tu pedido del súper? Ajusta la cena"),
-        local(locale, "Compare replacement offers against your grocery pickup budget on iPhone. When the bags arrive, count what you can use for dinner after setting lunch aside.",
-              "Compara los sustitutos con tu presupuesto antes de recoger el pedido. Anota en el iPhone cuánto llegó y cuánto queda para cenar después de apartar el almuerzo."),
+        local(locale, "Missing groceries from a pickup order? Count what you can use, set lunch aside and add what dinner still needs to your list. See the iPhone example.",
+              "¿Llegó incompleto tu pedido del súper? Cuenta lo que sí puedes usar, aparta el almuerzo y agrega a tu lista lo que falta para la cena. Ve el ejemplo en iPhone."),
     )
 
 
@@ -51,8 +51,8 @@ def competing_offers(locale):
       f"Los dos sustitutos están dentro del límite que fijaste para cada producto. Tu tope para todo el pedido es de {currency} {cap}. El resto del pedido suma {currency} {basket} con cargos, impuestos, depósitos y descuentos incluidos. La tienda indica que no cobrará los dos productos agotados y solo sumará los sustitutos que aceptes.")}</p>
 <div class="pickup-offer-cases">{choices}</div></div>
 <div class="pickup-offer-next"><h3>{t("Answer before the store’s cutoff", "Responde antes de que venza la oferta")}</h3>
-<p>{t("In the private pickup, save the reviewed forecast for each offer. Compare the ones still available for this order, selecting at most one replacement for each original grocery. If a price, pack, deadline or other charge changes, check the current offers and totals again. An unknown charge leaves the total open.",
-      "En tu pedido privado, revisa para qué comidas sirve cada sustituto, cuánto costaría y guarda ese cálculo. Compara las que sigan vigentes para ese pedido y elige como máximo un sustituto por producto original. Si cambia un precio, un paquete, la hora límite o algún cargo, vuelve a revisar las ofertas y los importes. Si falta un cargo, el total sigue pendiente.")}</p>
+<p>{t("In your private pickup order, save what each offer would cost and which meals it would cover. Compare the offers that are still open. Choose at most one replacement for each missing item. If the price, pack, deadline or fees change, check the offers and totals again. You need all the charges to know the final cost.",
+      "En tu pedido privado, guarda cuánto costaría cada sustituto y para qué comidas alcanza. Compara las ofertas que aún puedes aceptar. Elige un solo sustituto como máximo por cada producto que faltó. Si cambia el precio, el paquete, la hora límite o algún cargo, vuelve a revisar las ofertas y los totales. Para saber cuánto pagarías, necesitas conocer todos los cargos.")}</p>
 <p>{t("If you check again at 4:35 p.m. and the store has kept its original deadlines, only the bean offer is still open. Reply through the retailer, then record its response on your iPhone. When the bags arrive, count what you received and what you can actually use.",
       "Si vuelves a revisar a las 4:35 p. m. y la tienda mantiene sus plazos, solo sigue vigente la oferta de los frijoles. Responde directamente a la tienda y luego registra su respuesta en el iPhone. Al recibir las bolsas, cuenta cuánto llegó y cuánto puedes usar.")}</p></div></section>'''
 
@@ -126,7 +126,7 @@ def render(locale):
     return f'''<article class="pickup wrap"><nav class="pickup-crumb" aria-label="{t("Breadcrumb","Ruta de navegación")}"><a href="{route("home",locale)}">{t("Home","Inicio")}</a> / {t("Grocery pickup","Pedido del súper")}</nav>
 <header class="pickup-hero"><div><p class="pickup-kicker">{t("Inside the iPhone app","Dentro de la app para iPhone")}</p>
 <h1>{t("What to do when groceries are missing from your pickup", "Qué hacer si tu pedido del súper llega incompleto")}</h1>
-<p class="pickup-lead">{t("You ordered 12 wraps. Eight came home, six are usable and two are set aside for lunch. That leaves four for dinner. See which meals come up short and add the missing wraps to your list.", "Pediste 12 tortillas. Llegaron ocho, seis sirven y apartaste dos para el almuerzo. Quedan cuatro para la cena. Revisa para qué platillos alcanzan y anota lo que falta.")}</p>
+<p class="pickup-lead">{t("You ordered 12 wraps and got eight. Six are good to eat. Save two for lunch and you have four for dinner. In the pickup example below, see which dinners now need more wraps. You can add the six that are missing to your free web list.", "Pediste 12 tortillas y llegaron ocho. De las seis que sí sirven, aparta dos para el almuerzo. Quedan cuatro para la cena. Revisa cuántas les faltan a los tacos y a las quesadillas. Aquí puedes agregar las seis que faltan a tu lista del súper gratis.")}</p>
 <nav class="pickup-jumps" aria-label="{t("Pickup decisions", "Decisiones sobre el pedido")}">
 <a class="text-link" href="#meal-count">{t("See which dinners are short", "Ver cuántas tortillas faltan para cada comida")} <span aria-hidden="true">↓</span></a></nav></div>
 <div class="pickup-ticket"><p class="pickup-kicker">{t("Example pickup record","Ejemplo de pedido")}</p><h2>{t("Wraps","Tortillas")}</h2><dl>{counts}</dl><div class="pickup-answer"><strong>4</strong><span>{t("available for dinner","disponibles para la cena")}</span></div></div></header>

@@ -18,8 +18,8 @@ def metadata(locale):
     return (
         local(locale, "Is the cheaper grocery store worth the extra trip? Calculator",
               "¿Conviene repartir el súper entre dos tiendas? Calculadora"),
-        local(locale, "Compare one grocery stop with a split between two stores. Enter the extra round-trip miles, driving cost, fees and time to see what you save.",
-              "Compara hacer el súper en una tienda con repartir la compra entre dos. Anota los kilómetros extra de ida y vuelta, los gastos y el tiempo para calcular el ahorro."),
+        local(locale, "Would a second grocery store save you money? Compare the same list at one store and at two. Add extra miles, parking and fees. You can count your time too.",
+              "¿Conviene ir a otra tienda? Compara lo que pagarías por la misma lista en una tienda o en dos. Cuenta también el traslado, las casetas y el estacionamiento."),
     )
 
 
@@ -73,15 +73,15 @@ def render(locale):
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}#guides">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
 <header class="ss-hero"><h1>{t("Is the cheaper grocery store worth the extra trip?", "¿Conviene repartir el súper entre dos tiendas?")}</h1>
-<div><p>{t("Compare the same grocery list at one store and split between two. Enter the extra miles and parking. Then see whether the savings still hold when you count your time.", "Si toda la lista cuesta $780 en una tienda y $690 entre las dos, la diferencia es de $90 antes del traslado. Cambia los precios, los kilómetros y el estacionamiento para ver qué opción te sale mejor.")}</p>
+<div><p>{t("Price the same list at one store and across two stores. Add the extra miles and fees. You can count your time too.", "La misma lista cuesta 780 pesos en una tienda. Si compras una parte en cada tienda, entre las dos pagas 690. Te ahorras 90 pesos antes del traslado. Anota cuánto cuesta la vuelta para ver cuánto te queda de ese ahorro.")}</p>
 <a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
 
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
 <span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
 <form class="ss-layout" id="ss-inputs" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">
 <fieldset class="ss-baskets" data-ss-edit hidden><legend class="ss-sr">{t("Grocery totals", "Totales del súper")}</legend>
-<div class="ss-pair">{field("one", t("At one store (USD)", "En una tienda (MXN)"))}
-{field("split", t("Two stores (USD)", "Dos tiendas (MXN)"))}</div>
+<div class="ss-pair">{field("one", t("Whole list at one store (USD)", "Toda la lista en una tienda (MXN)"))}
+{field("split", t("Combined grocery total at both stores (USD)", "Total de la compra en las dos tiendas juntas (MXN)"))}</div>
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("I priced the same items and quantities in both totals.", "Coticé los mismos productos y cantidades en ambos totales.")}</span></label>
 </fieldset>
 <section class="ss-result" id="ss-result" aria-labelledby="ss-outcome" tabindex="-1"><p class="ss-label" data-ss-origin>{copy["example"]}</p>
@@ -106,8 +106,8 @@ def render(locale):
 {result("time", t("Value of extra time", "Valor del tiempo extra"))}
 {result("net", t("Difference including time", "Diferencia al contar el tiempo"))}</dl>
 <div class="ss-allowance"><p>{t("Most you can spend on extra driving", "Lo máximo que puedes gastar en el recorrido extra")}</p><strong data-ss-result="allowance">{amount("allowance")}</strong>
-<small>{t("Grocery savings minus extra fees gives your cash break-even point for driving.", "Resta los cargos extra del ahorro en el súper. Ese es tu margen para manejar sin gastar de más.")}</small></div>
-<p class="ss-help">{t("Use the same tax basis for both grocery totals. Enter decimals with a point or comma and omit thousands separators. Driving and time each round once to the nearest cent, with half a cent rounded up.", "Calcula los impuestos de la misma manera en ambos totales. Usa punto o coma decimal, sin separador de miles. El traslado y el tiempo se redondean por separado al centavo más cercano. Medio centavo se redondea hacia arriba.")}</p></section></form>
+<small>{t("Start with what you save on groceries and take off the extra fees. That’s how much you can spend on driving and still break even.", "Resta los cargos extra del ahorro en el súper. Ese es tu margen para manejar sin gastar de más.")}</small></div>
+<p class="ss-help">{t("Count tax the same way in both grocery totals. For a decimal, use a point or a comma. Enter one thousand as 1000. We round driving and time costs separately to the nearest cent. Half a cent rounds up.", "Cuenta los impuestos de la misma forma en ambos totales. Puedes usar punto o coma para los decimales. Escribe mil como 1000. El traslado y el tiempo se redondean por separado al centavo más cercano. Medio centavo se redondea hacia arriba.")}</p></section></form>
 
 
 <section class="ss-example" id="worked-example" aria-labelledby="ss-example-title"><h3 id="ss-example-title">{t("A six-mile detour for groceries", "Un desvío de ocho kilómetros para el súper")}</h3>

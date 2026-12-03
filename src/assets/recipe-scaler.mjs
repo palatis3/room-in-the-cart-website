@@ -331,8 +331,11 @@ export function enhanceScaler(root) {
       lines.push({ id: locale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
     }
     const parts = [];
+    if (!addRecipeShortages(lines, {locale, name: recipe.name, ingredients: recipe.ingredients})) {
+      transferStatus.textContent = c.transferFail;
+      return;
+    }
     if (lines.length) {
-      if (!addRecipeShortages(lines)) { transferStatus.textContent = c.transferFail; return; }
       parts.push(c.listReady, lines.length === 1 ? c.oneSelected : fill(c.manySelected, {n: lines.length}));
       openList.hidden = false;
     } else {

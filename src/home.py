@@ -39,7 +39,7 @@ COPY = {
         "app_label": "Room in the Cart for iPhone",
         "free_title": "Free",
         "free": "Plan dinner manually and keep one reusable dinner. Your local grocery list and pack comparisons work offline without an account.",
-        "house_plan": "Plan several dinners and reuse a rotation. The adult who buys Household manages the annual subscription and names up to two adults who can plan meals.",
+        "house_plan": "Save a week of dinners and choose which ones to make again. The adult who buys Household manages the annual plan and can give both planning seats to other adults.",
         "free_help": "How free access works",
         "try_week": "Try the free weekly planner",
         "availability": "The free iPhone app is planned for the United States and Mexico. A release date has yet to be announced.",
@@ -77,7 +77,7 @@ COPY = {
         "app_label": "Room in the Cart para iPhone",
         "free_title": "Plan gratuito",
         "free": "Planea la cena a mano y guarda una para volver a usarla. En tu iPhone, la lista del súper y el comparador de paquetes funcionan sin conexión y sin cuenta.",
-        "house_plan": "Planea varias cenas y vuelve a usar tus menús. La persona adulta que compre el plan Hogar administrará la suscripción anual y podrá asignar el acceso a un máximo de dos personas adultas, cada una por su nombre.",
+        "house_plan": "Guarda un menú semanal y elige qué cenas quieres repetir. Quien compra el plan Hogar administra la suscripción anual y puede dar los dos lugares a otras personas adultas.",
         "free_help": "Cómo funciona el acceso gratuito",
         "try_week": "Prueba el planificador semanal gratuito",
         "availability": "El lanzamiento de la app gratuita para iPhone está previsto para México y Estados Unidos. Aún no se ha anunciado la fecha.",
@@ -156,6 +156,7 @@ def render(locale, app_store=None):
     guides = "".join(f'<li>{arrow(key, label(key, locale))}</li>' for key in ("pantry", "list", "meals", "recipes", "receipt", "pickup"))
     kitchen_links = (
         menu_link("food", "Keep track of the food you use", "Lleva la cuenta de lo que usas")
+        + menu_link("restock", "Check which pantry staples to buy", "Ver qué básicos faltan en la despensa")
         + menu_link("library", "Cook from a family recipe", "Cocina con una receta familiar")
         + menu_link("batch", "Cook twice for a week of dinners", "Cocina dos días para toda la semana")
         + menu_link("library", "Hand off a cooking step to another adult", "Encarga un paso de cocina a otra persona adulta", "#share-a-step")
@@ -177,9 +178,9 @@ def render(locale, app_store=None):
         store_link = f'<a class="hp-store-link" href="{url}"><img src="{badge}" alt="{c["store_alt"]}"></a>'
 
     plans = t("Household", "Plan Hogar")
-    primary, secondary = t(("Can eight tortillas", "feed four tonight?"), ("¿Alcanzan ocho", "tortillas para cuatro?"))
-    lead = t(f'Set aside two tortillas from your <a href="{food}">pantry</a> for tomorrow’s lunch. That leaves six for tonight. Allow two tacos each.',
-             f'Aparta dos tortillas de tu <a href="{food}">despensa</a> para el almuerzo de mañana. Quedan seis para hoy. Calcula dos tacos por persona.')
+    primary, secondary = t(("Plan dinner.", "Buy what’s missing."), ("Planea la cena.", "Compra lo que falta."))
+    lead = t(f'Try taco night here for free. You have eight tortillas in your <a href="{food}">pantry</a>. Save two for lunch. How many more do you need for four or five people at two tacos each?',
+             f'Prueba aquí con una cena de tacos. Tienes ocho tortillas en la <a href="{food}">despensa</a>. Aparta dos para mañana. ¿Cuántas te faltan si cenan cuatro o cinco y cada quien come dos tacos?')
     pantry_caption = t("Black bean tacos", "Tacos de frijoles negros")
     offer = t("<strong>Planned U.S. price · USD 49.99 per year</strong> Up to two named adult planners. Apple shows the final price before purchase.",
               "<strong>En México todavía no se puede contratar el plan Hogar.</strong> El precio previsto en Estados Unidos es de USD 49.99 al año para un máximo de dos personas adultas con acceso a su nombre. Apple mostrará el precio antes de la compra.")
@@ -207,8 +208,8 @@ def render(locale, app_store=None):
       <div class="hp-demo-row"><fieldset class="hp-choices" disabled><legend id="hp-tour-title">{c["diners"]}</legend>{choices}</fieldset>
         <div class="hp-total" role="status" aria-atomic="true"><strong data-missing>2</strong> {c["need"]}</div></div>
       <p class="hp-arithmetic" data-arithmetic>{c["calculation"].format(demand=8)}</p>
-      <a class="hp-button" data-list-link data-label="{c["add_to_list"]}" href="{list_url}?tortillas=2#worksheet">{c["add_to_list"].format(count=2)}</a>
-      <noscript><p>{t("For five people, dinner needs ten tortillas. Buy four and keep two for lunch.", "Para cinco personas hacen falta diez tortillas. Compra cuatro y conserva las dos del almuerzo.")}</p></noscript>
+      <noscript><p>{t("On your paper list, write 2 tortillas for four people or 4 for five. The link opens a sample list you can print.", "En tu lista de papel, anota 2 tortillas si cenan cuatro o 4 si cenan cinco. El enlace abre una lista de ejemplo para imprimir.")}</p></noscript>
+      <a class="hp-button" data-list-link data-label="{c["add_to_list"]}" href="{list_url}#worksheet">{t("Open the printable grocery list", "Abrir la lista del súper para imprimir")}</a>
     </div></div>
   </section>
   <nav class="hp-shortcuts" aria-label="{t("Free web tools", "Herramientas web gratuitas")}"><div class="hp-wrap">
@@ -221,9 +222,10 @@ def render(locale, app_store=None):
   <section class="hp-house" id="household" aria-labelledby="hp-house-title"><div class="hp-wrap hp-house-grid">
     <div class="hp-house-story"><p class="hp-kicker">{t("Household · Shared meal planning", "Plan Hogar · Comidas en familia")}</p>
       <h2 id="hp-house-title">{t("Two dinners off the calendar. One fewer bag of rice.", "Dos cenas menos. Una bolsa de arroz en vez de dos.")}</h2>
-      <p>{t("Tuesday and Thursday change. Each dinner needed 300 g of rice. On a connected shared draft shop, only the assigned shopper with an active Household seat can review the new pack count and confirm the removals.", "Cambian los planes del martes y del jueves. Cada cena llevaba 300 g de arroz. En una compra compartida en borrador y con conexión, solo quien está a cargo de la compra y tiene un lugar activo en el plan Hogar puede revisar cuántas bolsas quedan por comprar y confirmar que se quiten las cenas.")}</p>
+      <p>{t("Take Tuesday and Thursday off a saved menu. Each dinner needed 300 g of rice. How many bags still belong on the list?", "Quita del menú guardado las cenas del martes y del jueves. Cada cena llevaba 300 g de arroz. ¿Cuántas bolsas quedan en la lista?")}</p>
       <dl class="hp-rice"><div><dt>{t("Original list", "Lista original")}</dt><dd>1,000 g</dd></div><div><dt>{t("After Tuesday", "Sin el martes")}</dt><dd>700 g</dd></div><div><dt>{t("After Thursday", "Sin el jueves")}</dt><dd>400 g</dd></div></dl>
       <p>{t("One 500 g bag now covers Wednesday’s 100 g, the 100 g you added yourself and the 200 g promised for lunch.", "Ahora una bolsa de 500 g alcanza para los 100 g del miércoles, los 100 g que agregaste a mano y los 200 g apartados para el almuerzo.")}</p>
+      <p>{t("In the iPhone app, open the shared shopping list while it’s still a draft and you’re online. Only the shopper in charge can see the new bag count and confirm which dinners to remove. That shopper needs an active Household seat.", "En la app para iPhone, abre la lista compartida mientras siga en borrador y tengas conexión. Solo quien está a cargo del súper puede ver cuántas bolsas comprar y confirmar qué cenas se quitan. Necesita un lugar activo en el plan Hogar.")}</p>
       <a class="hp-story-link" href="{household}#saved-week">{t("See how to change a saved week", "Mira cómo ajustar una semana guardada")} <span aria-hidden="true">→</span></a>
       <p class="hp-offer">{offer}</p>
     </div>

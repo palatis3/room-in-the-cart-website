@@ -58,7 +58,7 @@ export function packCalculator(locale) {
     <noscript><p>${c.fallback}</p></noscript>
     <form inert novalidate autocomplete="off">
       <fieldset class="pc-samples"><legend>${c.tryExamples}</legend>
-        <div class="pc-presets" data-presets>${[6, 12].map((n) => `<button type="button" data-need="${n}" aria-pressed="${!isRice && n === 6}">${c.preset(n)}</button>`).join('')}
+        <div class="pc-presets" data-presets>${[6, 12, 18].map((n) => `<button type="button" data-need="${n}" aria-pressed="${!isRice && n === 6}">${c.preset(n)}</button>`).join('')}
           <button type="button" data-sample="rice" aria-pressed="${isRice}">${c.riceButton}</button></div>
       </fieldset>
       <div class="pc-controls">
@@ -79,7 +79,7 @@ export function packCalculator(locale) {
     <div class="pc-result-summary"><p data-status role="status" tabindex="-1" aria-atomic="true">${result.summary}</p>
       <p data-result-detail>${result.detail}</p></div>
     <div data-pack-results><table role="table">
-      <caption>${c.caption}</caption>
+      <caption data-comparison-caption>${c.caption}</caption>
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${c.pack}</th>
         ${cols.map(([key, label]) => `<th scope="col" role="columnheader"${onlyWhole(key)}>${label}</th>`).join('')}
       </tr></thead>

@@ -7,6 +7,7 @@
     "links": [["food", "See how to update your iPhone inventory", "Cómo actualizar tu inventario en el iPhone"]],
     "items": [
       {
+        "keywords": ["grocery inventory food inventory freezer inventory list", "inventario de alimentos despensa lista del congelador"],
         "title": ["Find food by where you put it", "Busca los alimentos por lugar"],
         "copy": ["Keep fridge, freezer and cupboard food in their own places. Name a shelf or bin to tell batches apart. You can also look up a package by name or barcode.", "Registra lo que guardas en el refrigerador, el congelador y la alacena. Ponle nombre a una repisa o a un cajón para distinguir los lotes. También puedes buscar un paquete por nombre o por código de barras."]
       },
@@ -33,8 +34,11 @@
         "copy": ["Add your own quality-check date or consult the offline FoodKeeper storage guide. Use the date as a reminder to check that particular food.", "Anota una fecha para revisar el estado de un alimento o consulta la guía de conservación FoodKeeper sin conexión. Esa fecha te recuerda cuándo revisar el alimento que guardaste."]
       },
       {
+        "keywords": ["pantry restock checklist replenish staple foods", "qué falta en la despensa reponer básicos de la despensa"],
         "title": ["Keep staples above a minimum", "Fija un mínimo para los básicos"],
-        "copy": ["Set how much rice or milk you like to keep. Choose whether reserved food counts toward that minimum, then review the amount you might need on your next trip.", "Indica cuánto arroz o cuánta leche quieres tener en casa. Decide si lo que ya apartaste cuenta para ese mínimo y revisa cuánto conviene comprar la próxima vez."]
+        "copy": ["Set how much rice or milk you like to keep. Choose whether reserved food counts toward that minimum, then review the amount you might need on your next trip.", "Indica cuánto arroz o cuánta leche quieres tener en casa. Decide si lo que ya apartaste cuenta para ese mínimo y revisa cuánto conviene comprar la próxima vez."],
+        "guide": ["restock", "See how to set a pantry minimum on iPhone", "Ve cómo fijar un mínimo en la despensa del iPhone"],
+        "fragment": "#restock-iphone"
       }
     ]
   },
@@ -114,8 +118,11 @@
     "links": [["library", "Explore the iPhone recipe organizer", "Conoce el organizador de recetas para iPhone"]],
     "items": [
       {
-        "title": ["Save a handwritten or pasted recipe", "Guarda una receta de tu cuaderno o de un mensaje"],
-        "copy": ["Type a family recipe, paste the text or review words read from a photo. Mark an unclear pasted line as an ingredient, a step or a note. Check servings and amounts before planning dinner.", "Escribe una receta de la familia, pega el texto o revisa lo que la app leyó de una foto. Si un renglón del texto pegado queda dudoso, indica si es un ingrediente, un paso o una nota. Revisa las porciones y cantidades antes de planear la cena."]
+        "keywords": ["recipe scanner scan printed handwritten card photograph", "escanear escanea escáner de recetas receta escrita tarjeta recetario"],
+        "title": ["Save a recipe from a photo or a message", "Guarda una receta de una foto o un mensaje"],
+        "copy": ["Type a family recipe, paste the text or review words read from a photo. Mark an unclear pasted line as an ingredient, a step or a note. Check servings and amounts before planning dinner.", "Escribe una receta de la familia, pega el texto o revisa lo que la app leyó de una foto. Si un renglón del texto pegado queda dudoso, indica si es un ingrediente, un paso o una nota. Revisa las porciones y cantidades antes de planear la cena."],
+        "guide": ["recipes", "See how to scan a recipe card on iPhone", "Ve cómo escanear una receta en el iPhone"],
+        "fragment": "#recipe-imports"
       },
       {
         "title": ["Bring in a recipe from a website", "Guarda una receta de internet"],
@@ -215,6 +222,7 @@
         "copy": ["Pick items from a previous trip, or save a group of groceries you often buy together. Mark optional items and adjust quantities for the new trip.", "Elige productos de una compra anterior o guarda un grupo de cosas que sueles comprar juntas. Marca las opcionales y ajusta las cantidades en la lista nueva."]
       },
       {
+        "keywords": ["unit price per ounce pound kilogram", "precio por kilo kilogramo litro pieza"],
         "title": ["Compare two package sizes", "Compara dos tamaños de paquete"],
         "copy": ["Enter how much you need, each pack’s usable amount and its price. Compare how many whole packs you would buy, the checkout cost and how much would be left.", "Anota cuánto necesitas, cuánto sirve de cada paquete y su precio. Compara cuántos paquetes completos comprarías, cuánto pagarías en caja y cuánto te sobraría."]
       },
@@ -270,7 +278,7 @@
       {
         "id": "review-receipt-photo",
         "keywords": ["scan receipt scanner photograph till grocery receipt digitize upload take a picture of my receipt", "escanear escanea escáner digitalizar fotografiar subir tomar foto de mi ticket de compra recibo del súper nota de compra"],
-        "title": ["Correct receipt lines before putting food away", "Corrige el ticket antes de guardar la compra"],
+        "title": ["Scan a receipt and check what the app read", "Escanea tu ticket y revisa lo que leyó la app"],
         "copy": ["Open a receipt photo or screenshot and review the lines. Correct the food name, quantity and currency, and choose the groceries that belong in your pantry.", "Abre una foto o captura de tu ticket y revisa cada renglón. Corrige el nombre, la cantidad y la moneda, y elige qué productos vas a guardar en la despensa."],
         "guide": ["receipt", "Review a receipt photo before updating the pantry", "Revisa la foto de un ticket antes de actualizar la despensa"]
       },

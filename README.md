@@ -1,6 +1,6 @@
 # Room in the Cart website
 
-Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a searchable iPhone feature directory, an annual Household plan comparison, and guides to food storage, saved recipes and in-store shopping. Four bilingual walkthroughs cover batch cooking, dated prices, a weekly grocery budget and shared picking. The dinner walkthrough, worksheets and calculators are free to use in a browser. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
+Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a searchable iPhone feature directory, an annual Household plan comparison, and guides to food storage, saved recipes and in-store shopping. Four bilingual walkthroughs cover batch cooking, dated prices, a weekly grocery budget and shared picking. A pantry restock checklist shows how much to buy after counting reserved food and confirmed deliveries. The dinner walkthrough, worksheets and calculators are free to use in a browser. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
 
 ## Build and preview
 
@@ -33,7 +33,7 @@ npx playwright install --with-deps --only-shell chromium
 npm run verify
 ```
 
-The checks cover the 42 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
+The checks cover all 44 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
 
 ## Publish the marketing site
 
@@ -50,7 +50,7 @@ Upload the ZIP in the existing Cloudflare Pages direct-upload project `room-in-t
 
 ## URLs and indexing
 
-Prelaunch is the default for every normal build and package. Marketing pages and assets return `X-Robots-Tag: noindex, follow`. Each HTML document also includes a robots meta tag. The sitemap lists the 18 canonical pages for verification. Robots.txt permits fetching their directives and omits the sitemap announcement. [Google’s noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
+Prelaunch is the default for every normal build and package. Marketing pages and assets return `X-Robots-Tag: noindex, follow`. Each HTML document also includes a robots meta tag. The sitemap lists all canonical pages for verification. Robots.txt permits fetching their directives and omits the sitemap announcement. [Google’s noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
 
 English and Spanish each have direct task URLs. The earlier 12 guide URLs redirect permanently to the corresponding new page in one hop. The worker preserves the query string, and an existing fragment is inherited by the browser. Maintain the mappings in `hosting/_worker.js` and the test inventory in `tests/guide-routes.json` when URLs change. The help shortcuts keep their existing localized destinations on the Vercel help site.
 
@@ -68,7 +68,7 @@ After a separate decision to open production to search, build and audit with `--
 
 The worker combines host, scheme and page normalization in one response when the request reaches it. The live custom domains currently use DNS-only CNAMEs to Pages. Their upstream HTTP listener upgrades the scheme before Pages runs the worker, which leaves a second hop for some HTTP links. The zone also contains an enabled temporary apex-to-www parking rule. Proxying that record without first resolving the parking rule could introduce a loop. HTTPS canonical redirects and localized help shortcuts already run in the worker. [Cloudflare proxy behavior](https://developers.cloudflare.com/dns/proxy-status/)
 
-`python3 hosting/http_redirects.py > /tmp/ritc-http-redirects.csv` exports a candidate list of exact HTTP marketing URLs for both hosts. Its 322 entries preserve the query string and use permanent redirects to the final HTTPS apex paths. An offline test compares every row with the worker. The list is separate from the Pages ZIP. Applying a zone-level rule requires proxied traffic and a separately reviewed proxy migration. The live verifier records representative HTTP first hops and can enforce them with `--require-http-single-hop` after such a migration. [Cloudflare Bulk Redirect setup](https://developers.cloudflare.com/rules/url-forwarding/bulk-redirects/create-dashboard/)
+`python3 hosting/http_redirects.py > /tmp/ritc-http-redirects.csv` exports a candidate list of exact HTTP marketing URLs for both hosts. Its 334 entries preserve the query string and use permanent redirects to the final HTTPS apex paths. An offline test compares every row with the worker. The list is separate from the Pages ZIP. Applying a zone-level rule requires proxied traffic and a separately reviewed proxy migration. The live verifier records representative HTTP first hops and can enforce them with `--require-http-single-hop` after such a migration. [Cloudflare Bulk Redirect setup](https://developers.cloudflare.com/rules/url-forwarding/bulk-redirects/create-dashboard/)
 
 ## Review pack calculator use
 

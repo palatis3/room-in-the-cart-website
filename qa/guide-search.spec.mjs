@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 const sections = [
+  ['/tools/pantry-restock-checklist/', '/es/herramientas/que-falta-en-la-despensa/', 'restock'],
+  ['/grocery-list/', '/es/lista-del-super/', 'list'],
+  ['/pantry-inventory/', '/es/inventario-de-despensa/', 'pantry'],
+  ['/meal-planner/', '/es/plan-de-comidas/', 'meals'],
+  ['/contact/', '/es/contacto/', 'contact'],
   ["/tools/second-store-trip-calculator/", "/es/herramientas/conviene-ir-a-otra-tienda/", "secondstore"],
   ['/recipes/', '/es/recetas/', 'recipes'],
   ['/receipt-to-pantry/', '/es/del-ticket-a-la-despensa/', 'receipt'],
@@ -34,6 +39,16 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
     await expect(result).toHaveAttribute('open');
     await input.press('Enter');
     await expect(result.locator('summary')).toBeFocused();
+    for (const [words, path] of [
+      [localeIndex ? 'qué falta en la despensa' : 'pantry restock', localeIndex ? '/es/herramientas/que-falta-en-la-despensa/' : '/tools/pantry-restock-checklist/'],
+      [localeIndex ? 'escáner de recetas' : 'recipe scanner', localeIndex ? '/es/recetas/' : '/recipes/'],
+      [localeIndex ? 'escanear ticket' : 'receipt scanner', localeIndex ? '/es/del-ticket-a-la-despensa/' : '/receipt-to-pantry/'],
+    ]) {
+      await input.fill(words);
+      const match = page.locator('.fl-feature:visible');
+      await expect(match).toHaveCount(1);
+      await expect(match.locator('a').first()).toHaveAttribute('href', new RegExp('^' + path + '(#|$)'));
+    }
     await input.fill(localeIndex ? 'arroz' : 'rice');
     await expect(page.locator('.fl-feature:visible').first()).toBeVisible();
     if (!localeIndex) {

@@ -8,8 +8,8 @@ from routes import local, route
 def metadata(locale):
     return (
         local(locale, "Grocery shopping on iPhone, from list to receipt", "Del súper al ticket con tu lista de compras en iPhone"),
-        local(locale, "Follow a private iPhone grocery list through two store stops. Compare whole packs, keep track of missing groceries and check the shelf price against your receipt.",
-              "Lleva tu lista de mandado en el iPhone a dos tiendas. Compara paquetes, marca lo que quedó pendiente y comprueba en el ticket cuánto pagaste."),
+        local(locale, "Follow an iPhone grocery list example. Mark two of three cans as picked, compare tortilla packs, and check the shelf price against the receipt.",
+              "Ve cómo usar una lista del súper en el iPhone. Anota que llevas dos de tres latas, compara paquetes de tortillas y revisa en el ticket cuánto pagaste."),
     )
 
 
@@ -51,7 +51,7 @@ def render(locale):
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 <header class="fg-hero"><div class="fg-hero-copy">
 <h1>{t("Shop your grocery list on iPhone and keep track of what’s missing", "Lleva tu lista del súper en el iPhone y guarda lo que falta para la segunda tienda")}</h1>
-<p>{t("The shelf has only two of the three cans you need. Record both, keep one on the list for the next store, and compare the tortilla packs before you pay.", "Fuiste por tres latas de frijoles y solo encontraste dos. Deja una pendiente, escoge el paquete que cubre las 14 tortillas y comprueba cuánto pagaste en el ticket.")}</p>
+<p>{t("You need three cans of beans and find two. In this iPhone guide, a checkmark means you picked up all three. Open the item and enter two instead. One can stays on the list for the next store. Then compare tortilla packs and check the price on the receipt.", "Necesitas tres latas de frijoles y solo hay dos. En este ejemplo del iPhone, la palomita marca las tres. Abre el renglón de los frijoles y anota que llevas dos. Queda una para la siguiente tienda. Después compara los paquetes de tortillas y revisa cuánto pagaste en el ticket.")}</p>
 <a class="button" href="#aisle-title">{t("See how to mark two of three cans", "Ver cómo dejar una lata pendiente")} <span aria-hidden="true">↓</span></a></div>
 <figure class="shop-native-detail"><figcaption>{t("Black beans at the first store", "Frijoles negros en la primera tienda")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img src="{asset}-guide-detail.webp" width="1122" height="{partial_height}" fetchpriority="high" alt="{escape(partial_alt)}">
@@ -74,7 +74,7 @@ def render(locale):
 <p>{t("At the register, the discount goes through. Your receipt shows $3.60 for the 16-pack you saw on the shelf for $4.00.", "En caja sí te aplican el descuento. Tu ticket marca 32 pesos por el paquete de 16 que viste a 36 en el estante.")}</p>
 {link("receipt", "See how to review a receipt", "Cómo revisar un ticket")}</div>
 <div><h3>{t("Match the two amounts", "Compara los dos importes")}</h3>
-<p>{t("Enter the shelf price on the picked item. Once you’ve saved a dated receipt in Pantry, choose it from the in-store list and match the tortilla line yourself. The comparison shows the picked price beside the paid line total.", "Anota el precio del estante en el producto que llevas. Cuando hayas guardado un ticket con fecha en Despensa, selecciónalo desde la lista de compras en tienda y elige el renglón de las tortillas. Verás juntos el precio que anotaste y el total que pagaste por ese producto.")}</p>
+<p>{t("Enter the shelf price on the tortillas in your list. Save the dated receipt in Pantry. From your in-store list, choose that receipt and select the tortillas on it. You’ll see the $4.00 shelf price beside the $3.60 you paid.", "Anota en tu lista los 36 pesos que marca el estante para el paquete de tortillas. Guarda el ticket con fecha en Despensa. Desde tu lista en la tienda, abre ese ticket y elige el renglón de las tortillas. Verás los 36 pesos del estante junto a los 32 que pagaste.")}</p>
 <h3>{t("Look it up on your next trip", "Consulta el precio la próxima vez")}</h3>
 <p>{t("In your private price history, filter to paid prices to find the 16-pack, the store and the date. Next time you see an offer, open the pack comparison and choose “Compare with my last purchase.” Check the product, pack size and any promotion conditions to compare the price per tortilla.", "En tu historial privado, filtra por precios pagados para encontrar el paquete de 16, la tienda y la fecha. La próxima vez que veas una oferta, abre el comparador de paquetes y elige la opción para comparar con tu última compra. Revisa el producto, el tamaño del paquete y las condiciones de la promoción para comparar el precio por tortilla.")}</p>
 {link("pricebook", "Compare a shelf price with the receipt in your price book", "Compara el precio del estante con el del ticket en tu historial")}</div></section>
@@ -94,6 +94,10 @@ def render(locale):
 <details><summary>{t("What if I ordered pickup instead?", "¿Y si pedí la compra para recoger?")}</summary>
 <p>{t("If a store offers a substitute, save the pack, price and response deadline while you decide. Respond through the retailer. When you unpack, record how much came home and how much you can use for dinner.", "Si la tienda te ofrece un sustituto, guarda los datos del paquete, el precio y la hora límite mientras decides. Responde directamente a la tienda. Al guardar la compra, anota cuánto recibiste y cuánto puedes usar para la cena.")}</p>
 {link("pickup", "Compare competing replacements before pickup", "Compara dos sustituciones antes de recoger el pedido", "#competing-offers")}</details>
+<details id="pickup-weight"><summary>{t("How many pounds of apples fit my pickup budget?", "¿Cuánta manzana me alcanza para el pedido?")}</summary>
+<p>{t("On the free iPhone plan, save the checkout details for your private pickup order. Open <strong>Check price by weight</strong> and choose one item, such as apples.", "En el plan gratuito del iPhone, guarda el desglose de tu pedido privado para recoger. Abre <strong>Revisar el precio por peso</strong> y elige un producto, como las manzanas.")}</p>
+<p>{t("Your limit is $48. Everything else in the order, including fees and tax, stays at $38. The store sells apples for $4 per pound and bills in steps of 0.1 lb. You can buy up to 2.5 lb and stay at $48. At 2.6 lb, the order would cost $48.40.", "Tu límite es de 200 pesos. El resto del pedido, con cargos e impuestos, se mantiene en 150 pesos. El kilo de manzana cuesta 125 pesos y la tienda cobra de 50 en 50 g (0.05 kg). Con 400 g (0.4 kg) llegas justo a los 200 pesos. Con 450 g pagarías 206.25 pesos.")}</p>
+<p>{t("Check the actual weight and total with the store before deciding how much to order.", "Antes de decidir cuánto pedir, confirma con la tienda el peso y el total que te cobraría.")}</p></details>
 {link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}</div></section>
 <nav class="fg-related" aria-labelledby="tools-title"><h2 id="tools-title">{t("Free tools for your next trip", "Herramientas gratis para tu próxima compra")}</h2>
 {link("estimate", "Estimate the cost of a grocery trip", "Calcula cuánto costará la compra")}{link("list", "Make an aisle checklist", "Haz una lista por pasillos", "#worksheet")}</nav>

@@ -2,16 +2,18 @@ import { compareOffers, comparisonView, defaultCurrency, examples } from './asse
 
 const copy = {
   'en-US': {
-    heading: 'Which pack would you buy?', intro: 'Pick a price ticket on each of three shelves. The prices are examples in US dollars.',
+    heading: 'Which pack would you buy?', intro: 'Try three shelves with sample prices in US dollars. Pick a carton for breakfast, a bag for the pantry and a pack for dinner.',
     step: n => 'Shelf ' + n + ' of 3', pack: 'Pack', next: 'Next shelf', finish: 'Review my picks',
     again: 'Play again', receipt: 'Your three shelf picks', chosen: 'Your pick', newTab: 'Open calculator in a new tab',
-    worked: 'Work through the egg example', lesson: ['Checkout cost', 'Unit price', 'Leftovers'],
+    worked: 'Compare cartons for 6 or 18 eggs', lesson: ['Checkout cost', 'Unit price', 'Leftovers'],
+    mixedEggs: 'What if you need 18 eggs?',
   },
   'es-MX': {
-    heading: '¿Qué paquete comprarías?', intro: 'Elige una etiqueta de precio en cada compra. Los precios son ejemplos en pesos mexicanos.',
+    heading: '¿Qué paquete comprarías?', intro: 'Compara dos paquetes en cada compra. Usa los precios de ejemplo en pesos mexicanos para elegir huevos, arroz y tostadas.',
     step: n => 'Compra ' + n + ' de 3', pack: 'Paquete', next: 'Siguiente compra', finish: 'Revisar mis elecciones',
     again: 'Volver a jugar', receipt: 'Tus tres elecciones', chosen: 'Elegiste', newTab: 'Abrir calculadora en otra pestaña',
-    worked: 'Ver el ejemplo de los huevos', lesson: ['Total a pagar', 'Precio por unidad', 'Sobrante'],
+    worked: 'Comparar paquetes para 6 o 18 huevos', lesson: ['Total a pagar', 'Precio por unidad', 'Sobrante'],
+    mixedEggs: '¿Y si necesitas 18 huevos?',
   },
 };
 
@@ -39,13 +41,13 @@ export function shelfRounds(locale) {
         ? {need:'1', unit:'kg', unitA:'g', unitB:'kg', sizeA:'500', priceA:'19.00', sizeB:'1', priceB:'32.00', mode:'unit'}
         : {need:'16', unit:'oz', unitA:'oz', unitB:'oz', sizeA:'16', priceA:'1.60', sizeB:'40', priceB:'3.20', mode:'unit'},
       explain: v => t(
-        'USD 1.60 divided by 16 oz gives ' + v.A.rate + ' per ounce for A. Divide USD 3.20 by 40 oz and B comes to ' + v.B.rate + ' per ounce.',
+        'Divide each price by the ounces in the bag. The 16 oz bag costs ' + v.A.rate + ' per ounce. The 40 oz bag costs ' + v.B.rate + ' per ounce.',
         'Dos bolsas de 500 g hacen un kilo. El paquete A sale en ' + v.A.rate + ' por kilo y el B en ' + v.B.rate + ' por kilo.',
       ),
     },
     {
       id: 'dinner', goal: 'leftover', title: t('Tortillas for taco night', 'Tostadas para la cena'),
-      question: t('Dinner needs 12 tortillas. Which choice leaves fewer after dinner?', 'La cena lleva 18 tostadas. ¿Con cuál paquete te sobran menos?'),
+      question: t('You need 12 tortillas for dinner. Which size leaves fewer tortillas?', 'La cena lleva 18 tostadas. ¿Con cuál paquete te sobran menos?'),
       sizes: es ? ['18 tostadas', '12 tostadas'] : ['12 tortillas', '8 tortillas'],
       input: {need:es?'18':'12', unit:'piece', unitA:'piece', unitB:'piece', sizeA:es?'18':'12',
         priceA:es?'36.00':'3.60', sizeB:es?'12':'8', priceB:es?'18.00':'1.80', mode:'whole'},
@@ -96,9 +98,10 @@ export function shelfChallenge(locale, rounds) {
     </div>`;
   }).join('');
   const first = rounds[0];
+  const moreEggs = comparisonView(compareOffers({...first.input, need: '18'}), locale, first.currency);
   return `<link rel="stylesheet" href="/assets/shelf-challenge.css"><section id="pack-challenge" class="sc-challenge" aria-labelledby="sc-heading">
     <header><h2 id="sc-heading">${c.heading}</h2><p>${c.intro}</p></header>
-    <details data-worked><summary>${c.worked}</summary><h3>${first.question}</h3><p>${first.sizes[0]} · ${first.currency} ${first.prices[0]}<br>${first.sizes[1]} · ${first.currency} ${first.prices[1]}</p><p>${first.explanation}</p></details>
+    <details data-worked><summary>${c.worked}</summary><h3>${first.question}</h3><p>${first.sizes[0]} · ${first.currency} ${first.prices[0]}<br>${first.sizes[1]} · ${first.currency} ${first.prices[1]}</p><p>${first.explanation}</p><h3>${c.mixedEggs}</h3><p>${moreEggs.summary}</p></details>
     <div data-game hidden>${stages}<div class="sc-receipt" data-receipt hidden><h3 tabindex="-1">${c.receipt}</h3>
     <ul>${rounds.map((r,i)=>`<li><strong>${r.title}</strong><span>${c.chosen} · ${c.pack} <b data-receipt-pick></b></span><span>${c.lesson[i]} · ${c.pack} ${r.winner}</span></li>`).join('')}</ul>
     <button type="button" data-replay>${c.again} <span aria-hidden="true">↺</span></button></div></div>

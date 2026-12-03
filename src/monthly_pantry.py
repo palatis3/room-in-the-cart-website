@@ -25,7 +25,7 @@ def render():
 <td data-month-total>{number} {total_unit}</td></tr>''')
     return f'''<section class="fg-month" id="despensa-mensual" data-localized-only aria-labelledby="month-heading">
 <header><h2 id="month-heading">Lista de despensa básica para un mes</h2>
-<p>Este ejemplo parte de dos personas y 30 días. Usa el consumo de tu casa para calcular cuánto comprar de cada alimento.</p></header>
+<p>El ejemplo es para dos personas durante 30 días. Cambia el número de personas, los días y la cantidad que usa cada persona al día. La hoja te dice cuánto necesita tu casa en total.</p></header>
 <form><div class="fg-month-controls" data-month-edit hidden>
 <label for="mes-personas">Personas en casa <input id="mes-personas" type="number" min="1" max="30" step="1" value="2" inputmode="numeric" required></label>
 <label for="mes-dias">Días <input id="mes-dias" type="number" min="1" max="31" step="1" value="30" inputmode="numeric" required></label></div>
@@ -35,6 +35,6 @@ def render():
 <div class="fg-month-actions" data-month-edit hidden><button type="submit" class="button">Calcular cantidades</button>
 <button type="button" class="fg-month-print">Imprimir despensa mensual</button></div>
 <p data-month-status role="status" aria-atomic="true">Cantidades para 2 personas durante 30 días.</p></form>
-<p>Resta lo que ya tienes en casa. Si te faltan 3.5 piezas, compra 4. Reparte la compra de leche, huevo y tortillas entre tus visitas al súper según lo que puedas guardar.</p>
+<p>Antes de comprar, resta lo que ya tienes en casa. Si te faltan 3.5 huevos, compra 4. Puedes comprar la leche, los huevos y las tortillas en varias visitas al súper según el espacio que tengas.</p>
 <noscript><p>La tabla muestra el ejemplo completo. Multiplica el consumo diario por las personas y por los días para adaptarlo en papel.</p></noscript>
 </section><script src="/assets/monthly-pantry.js" defer></script>'''

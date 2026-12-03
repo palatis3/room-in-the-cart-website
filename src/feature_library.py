@@ -46,8 +46,8 @@ WEB_TOOLS = (
 def metadata(locale):
     return (
         local(locale, "iPhone features for pantry, recipes and grocery shopping", "Funciones para iPhone de despensa, recetas y compras del súper"),
-        local(locale, "Explore fridge inventory, Talk or type, recipe imports, cooking timers, spending limits and receipt review. Compare Free with the annual Household plan for two adults.",
-              "Explora el inventario del refri, el dictado, las recetas, los temporizadores, el presupuesto y los tickets. Compara la app gratuita con el plan Hogar anual para dos adultos."),
+        local(locale, "Find an iPhone guide for a task like reviewing a receipt photo or counting food in the fridge. You can also make a free grocery list in your browser.",
+              "Busca cómo escanear un ticket, revisar lo que hay en el refri o guardar una receta en el iPhone. Aquí también puedes hacer gratis tu lista del súper."),
     )
 
 
@@ -131,7 +131,7 @@ def render(locale):
 <header class="fl-hero">
 <div class="fl-hero-intro"><p class="fl-kicker">{t("iPhone app preview", "Avance de la app para iPhone")}</p>
 <h1>{t("Find a Room in the Cart feature for dinner or the grocery store", "Encuentra lo que necesitas para cocinar y hacer el súper")}</h1>
-<p class="fl-lead">{t("Look up what’s in your fridge, save a recipe from a photo or review a receipt after shopping. Find the iPhone feature for your task or try a free tool in your browser.", "En Room in the Cart puedes consultar el refri, guardar una receta o revisar la foto de un ticket. Busca una tarea para ver cómo funciona en el iPhone o qué puedes probar gratis desde el navegador.")}</p>
+<p class="fl-lead">{t("Choose a task to see how it works on iPhone, from checking a receipt photo to scanning a family recipe. To start a free list here, choose “Make a grocery list.”", "Elige qué quieres hacer en el iPhone. Puedes ver cómo revisar la foto de un ticket o escanear una receta. Para empezar una lista gratis aquí mismo, elige «Haz tu lista del súper».")}</p>
 <a class="fl-example-jump" href="#topics">{t("Find my task", "Buscar una tarea")} <span aria-hidden="true">↓</span></a></div>
 <div class="fl-topics" id="topics"><h2 id="fl-menu-title">{t("Find a task", "¿Qué quieres hacer?")}</h2>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>

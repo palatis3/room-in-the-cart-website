@@ -39,6 +39,17 @@ for (const [locale, amount, small, dozen] of [
     assert.equal(clean(value.B.rate), code + ' ' + dozen);
     assert.equal(value.A.packs, undefined);
   });
+  test(locale + ' mixes cartons for 18 eggs and keeps the two single-size totals visible', () => {
+    const result = compareOffers(eggs(locale, { need: '18' }));
+    const view = comparisonView(result, locale, code);
+    assert.deepEqual([result.mix.countA, result.mix.countB, result.mix.remaining.top], [1n, 1n, 0n]);
+    assert.equal(result.mix.cents, locale === 'en-US' ? 600n : 8000n);
+    assert.equal(result.mix.saving, locale === 'en-US' ? 120n : 1600n);
+    assert.equal(view.winner, 'mix');
+    assert.ok(clean(view.summary).includes(locale === 'en-US' ? 'USD 6.00' : 'MXN 80.00'));
+    assert.ok(clean(view.detail).includes(locale === 'en-US' ? 'USD 1.20' : 'MXN 16.00'));
+    assert.equal(view.A.cost, view.B.cost);
+  });
   test(locale + ' server HTML contains the complete worked example without JavaScript', () => {
     const html = packCalculator(locale);
     for (const bit of [
@@ -122,6 +133,43 @@ test('rate winner is exact even for prices equal to cent precision', () => {
   );
   assert.equal(v.winner, 'B');
   assert.notEqual(v.A.rate, v.B.rate);
+});
+test('mixing uses exact weights, breaks price ties by excess and handles very large counts', () => {
+  const tied = compareOffers({ unit: 'kg', need: '1', unitA: 'g', sizeA: '400', priceA: '5',
+    unitB: 'kg', sizeB: '0.6', priceB: '5' });
+  assert.deepEqual([tied.mix.countA, tied.mix.countB, tied.mix.cents, tied.mix.saving, tied.mix.remaining.top],
+    [1n, 1n, 1000n, 0n, 0n]);
+  assert.match(comparisonView(tied, 'en-US', 'USD').detail, /same.*less left over/);
+  const noImprovement = compareOffers(eggs('en-US', {need: '12', priceB: '4.80'}));
+  assert.equal(noImprovement.mix, null);
+  assert.equal(comparisonView(noImprovement, 'en-US', 'USD').winner, null);
+  const huge = compareOffers(eggs('en-US', {need:'180000000000000000000006'}));
+  assert.deepEqual([huge.mix.countA, huge.mix.countB, huge.mix.remaining.top], [1n, 15000000000000000000000n, 0n]);
+});
+
+test('the optimized two-size result agrees with an exhaustive small shopping basket', () => {
+  for (const [priceA, priceB] of [[0, 0], [0, 3], [3, 0], [2, 2], [2, 3], [7, 2]]) {
+    for (let sizeA = 1; sizeA <= 8; sizeA++) {
+      for (let sizeB = 1; sizeB <= 8; sizeB++) {
+        for (let need = 0; need <= 25; need++) {
+          const result = compareOffers({sizeA, sizeB, priceA, priceB, need});
+          let expectedCost = Infinity, expectedExcess = Infinity;
+          for (let a = 0; a <= Math.ceil(need / sizeA); a++) {
+            const b = Math.max(0, Math.ceil((need - a * sizeA) / sizeB));
+            const cost = a * priceA + b * priceB, excess = a * sizeA + b * sizeB - need;
+            if (cost < expectedCost || (cost === expectedCost && excess < expectedExcess)) {
+              expectedCost = cost;
+              expectedExcess = excess;
+            }
+          }
+          const options = result.mix ? [result.mix] : [result.A, result.B];
+          assert.ok(options.some(x => x.cents === BigInt(expectedCost) * 100n &&
+            x.remaining.top === BigInt(expectedExcess) * x.remaining.bottom),
+          JSON.stringify({sizeA, sizeB, priceA, priceB, need}));
+        }
+      }
+    }
+  }
 });
 test('a free pack and zero remaining need are valid', () => {
   const zero = comparisonView(compareOffers(eggs('en-US', { need: '0', priceA: '0' })), 'en-US', 'USD');

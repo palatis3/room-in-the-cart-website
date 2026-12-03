@@ -44,6 +44,10 @@ if (worksheet) {
     if (typeof record.recipeSource?.name === 'string' && typeof record.recipeSource?.quantity === 'string') {
       row.dataset.recipeName = record.recipeSource.name;
       row.dataset.recipeQuantity = record.recipeSource.quantity;
+      if (record.recipeSource.recipeKey && record.recipeSource.ingredientId) {
+        row.dataset.recipeKey = record.recipeSource.recipeKey;
+        row.dataset.ingredientId = record.recipeSource.ingredientId;
+      }
     }
     const checkbox = row.querySelector('input[type=checkbox]');
     if (checkbox) checkbox.checked = Boolean(record.checked);
@@ -73,7 +77,10 @@ if (worksheet) {
       checked: !!row.querySelector('input[type=checkbox]')?.checked, edited: !!row.dataset.edited,
       demoAmount: row.dataset.demoAmount,
       picked: row.dataset.picked === 'true' || undefined,
-      recipeSource: row.dataset.recipeName ? {name:row.dataset.recipeName, quantity:row.dataset.recipeQuantity} : undefined,
+      recipeSource: row.dataset.recipeName ? {
+        name:row.dataset.recipeName, quantity:row.dataset.recipeQuantity,
+        recipeKey:row.dataset.recipeKey, ingredientId:row.dataset.ingredientId,
+      } : undefined,
     }));
     const draft = {rows: records};
     if (kind === 'list') Object.assign(draft, {sampleOnly, lastPick});

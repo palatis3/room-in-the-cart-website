@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compareOffers, comparisonView } from '../src/assets/pack-calculator.mjs';
-import { shelfRounds } from '../src/shelf-challenge.mjs';
+import { shelfChallenge, shelfRounds } from '../src/shelf-challenge.mjs';
 
 for (const [locale,currency,eggTotal,riceRates,tiedCents,remainder] of [
   ['en-US','USD',240n, ['0.10','0.08'],360n,4n],
@@ -24,5 +24,8 @@ for (const [locale,currency,eggTotal,riceRates,tiedCents,remainder] of [
     assert.equal(dinner.A.remaining.top,0n);
     assert.equal(dinner.B.remaining.top,remainder * dinner.B.remaining.bottom);
     assert.equal(dinner.B.packs,2n);
+    const worked = shelfChallenge(locale, rounds).split('<div data-game')[0];
+    assert.match(worked, /18 (eggs|huevos)/);
+    assert.ok(worked.includes(currency + '\u00a0' + (locale === 'en-US' ? '6.00' : '80.00')));
   });
 }

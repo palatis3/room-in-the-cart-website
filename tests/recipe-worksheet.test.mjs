@@ -63,3 +63,45 @@ test('unreadable or unrecognized saved records and invalid transfers are left un
   assert.equal(addRecipeShortages([groceries[0],groceries[0]]),null);
   assert.equal(window.localStorage.getItem(key),null);
 });
+
+test('resending the same recipe reconciles shortages, including an entirely stocked recipe', () => {
+  const eggs = {id:'en-US:eggs', name:'Eggs', quantity:'2 eggs'};
+  const tomato = {id:'en-US:tomato', name:'Tomatoes', quantity:'1½ tomatoes'};
+  const dish = {locale:'en-US', name:'Tomato eggs', ingredients:[{id:'eggs', name:'Eggs'}, {id:'tomato', name:'Tomatoes'}]};
+  const otherDish = {...dish, name:'Egg salad'};
+  addRecipeShortages([eggs], otherDish);
+  addRecipeShortages([eggs,tomato], dish);
+  addRecipeShortages([{...tomato, quantity:'1 tomato'}], dish);
+  assert.deepEqual(saved().rows.map(row => row.values), [['Eggs','2 eggs',''], ['Tomatoes','1 tomato','']]);
+  addRecipeShortages([], dish);
+  addRecipeShortages([], dish);
+  assert.deepEqual(saved().rows.map(row => row.values), [['Eggs','2 eggs','']]);
+});
+
+test('reconciliation migrates recognizable legacy rows and preserves shopper changes and other items', () => {
+  const recipe = {locale:'en-US',name:'Dinner',ingredients:[{id:'eggs',name:'Eggs'}, {id:'oregano',name:'Oregano'}]};
+  addRecipeShortages(groceries);
+  const old = saved();
+  old.rows[0].values = ['Eggs for baking','6','Dairy'];
+  old.rows[0].edited = true;
+  old.rows[0].picked = true;
+  old.lastPick = {id:old.rows[0].id,before:false};
+  old.rows.push({id:'recipe:es-MX:eggs',values:['Huevos','2',''],recipeSource:{name:'Huevos',quantity:'2'}});
+  put(old);
+  addRecipeShortages([], recipe);
+  const current = saved();
+  assert.deepEqual(current.rows.map(row => row.values), [['Eggs for baking','6','Dairy'],['Huevos','2','']]);
+  assert.equal(current.rows[0].picked,true);
+  assert.equal(current.rows[0].id,old.rows[0].id);
+  assert.equal(current.lastPick.id,current.rows[0].id);
+});
+
+test('zero shortages keep a fresh or viewed example worksheet untouched', () => {
+  const recipe = {locale:'es-MX',name:'Huevos',ingredients:[{id:'eggs',name:'Huevos'}]};
+  assert.ok(addRecipeShortages([], recipe));
+  assert.equal(saved(),null);
+  const example = {sampleOnly:true,rows:[{id:'example-0',values:['Limones','3','Frutas']}]};
+  put(example);
+  assert.ok(addRecipeShortages([], recipe));
+  assert.deepEqual(saved(),example);
+});

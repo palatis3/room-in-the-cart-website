@@ -149,7 +149,7 @@
   .hp-hero h1 { font-size: clamp(3.15rem,12.5vw,5.85rem); line-height: .93; margin: .7rem 0 .85rem; }
   .hp-hero-copy .hp-kicker { font-size: .73rem; }
   .hp-lead { font-size: 1.12rem; max-width: 49ch; }
-  .hp-hero-actions { margin-top: .75rem; }
+  .hp-hero-actions { margin-top: .35rem; }
   .hp-hero-actions a { font-size: 1rem; }
   .hp-stage { min-height: 0; height: clamp(15.7rem,67vw,25rem); }
   .hp-phone { --phone-width: clamp(7.125rem,31vw,11.5rem); left: 4%; top: 51%; }
@@ -167,7 +167,7 @@
   .hp-total { align-self: stretch; justify-content: end; flex-direction: column-reverse; align-items: start; gap: .25rem; padding-inline-start: .7rem; border-inline-start: 1px solid var(--hp-rule); line-height: 1.1; }
   .hp-choices label { margin-inline-end: .25rem; }
   .hp-choices span { padding-inline: .5rem; }
-  .hp-demo { margin: 0; padding: .85rem var(--hp-gutter) 1.1rem; border-top: 0; }
+  .hp-demo { margin: 0; padding: .5rem var(--hp-gutter) 1.1rem; border-top: 0; }
   .hp-chapters { grid-template-columns: minmax(0,1fr); }
   .hp-chapter img { aspect-ratio: 3.75/1; }
   .hp-tools { gap: 1rem; }

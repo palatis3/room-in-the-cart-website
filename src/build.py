@@ -23,6 +23,7 @@ import trip_estimator
 import pickup_story
 import recipe_scaler
 import second_store
+import restock
 from routes import LOCALES, ROUTES, label, local, route
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +66,7 @@ def tool_links(locale):
         ("meals", "#weekly-menu", local(locale, "Weekly meal planner", "Plan de comidas semanal")),
         ("list", "#worksheet", local(locale, "Printable grocery list", "Lista del súper para imprimir")),
         ("pantry", "#worksheet", local(locale, "Printable pantry inventory", "Inventario de despensa para imprimir")),
+        ("restock", "", label("restock", locale)),
         ("calculator", "", label("calculator", locale)),
         ("estimate", "", label("estimate", locale)),
         ("secondstore", "", label("secondstore", locale)),
@@ -86,6 +88,7 @@ def navigation_groups(locale, current, compact=False):
         (t("Plan a meal", "Planear una comida"), "plan", links((
             ("meals", "#weekly-menu", t("Edit a free weekly menu", "Editar un menú semanal gratis")),
             ("pantry", "#worksheet", t("Print a pantry inventory", "Imprimir un inventario de despensa")),
+            ("restock", "", t("Check which staples to buy", "Revisar qué básicos faltan")),
             ("food", "", t("Track food on iPhone", "Llevar el inventario en iPhone")),
             ("library", "", t("Organize recipes on iPhone", "Organizar recetas en iPhone")),
             ("recipes", "", t("Try a recipe-to-list example", "Pasar una receta a la lista")),
@@ -160,6 +163,11 @@ def footer(locale):
 
 def social_card(key, locale):
     descriptions = {
+        "restock": ("Pantry restock checklist showing 4 cans needed, 3 at home, 1 set aside and 1 on the way. Buy 1 can.", "Lista para reponer la despensa. Necesitas 4 latas, tienes 3 en casa, apartaste 1 y viene 1 en camino. Compra 1 lata."),
+        "pantry": ("Printable pantry inventory with 8 tortillas on hand, 2 set aside for lunch and 6 available today.", "Inventario de despensa con 8 tortillas en la alacena, 2 apartadas para mañana y 6 disponibles hoy."),
+        "list": ("Grocery checklist by aisle with 2 limes, 2 tomatoes and 3 cans of black beans.", "Lista del súper por pasillo con 3 limones, 2 jitomates y 3 latas de frijoles negros."),
+        "meals": ("Weekly meal planner for two servings with sheet-pan chicken and broccoli on Monday and black bean quesadillas on Tuesday.", "Plan de comidas para dos porciones con enfrijoladas con queso fresco el lunes y tostadas de tinga de pollo el miércoles."),
+        "contact": ("Room in the Cart contact options for iPhone app support and guide corrections at hello@roominthecart.com.", "Opciones de contacto de Room in the Cart para recibir ayuda con la app o avisar de un error en una guía a hello@roominthecart.com."),
         "secondstore": ("A two-store grocery comparison showing what the extra trip costs in money and time.", "Una comparación de dos tiendas que toma en cuenta el dinero y el tiempo del traslado adicional."),
         "batch": ("A weekly plan for dinners and lunches from two cooking sessions.", "Plan semanal de cenas y almuerzos a partir de dos días de cocina."),
         "pricebook": ("A grocery price book comparing dated observations from two stores.", "Un historial con precios del súper anotados en dos tiendas."),
@@ -190,21 +198,23 @@ def metadata(key, locale):
         return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
         return (t("Grocery list and meal planner for iPhone", "Lista de compras y plan de comidas para iPhone"),
-                t("Try planning taco night without using tomorrow’s lunch. See what goes on the grocery list and how the iPhone Household plan handles a change of dinner.", "Prueba cómo planear la cena sin usar lo que apartaste para mañana. Ve qué falta en la lista del súper y cómo se ajusta una semana con el plan Hogar para iPhone."))
+                t("Plan dinner with the food you have and see what you still need to buy. Try taco night with a free grocery list and explore Room in the Cart for iPhone.", "Planea qué cocinar con lo que tienes. Prueba aquí la cena de tacos, agrega lo que falte a tu lista del súper gratis y conoce la app Room in the Cart para iPhone."))
     if key == "scaler":
         return recipe_scaler.metadata(locale)
     if key == "pickup":
         return pickup_story.metadata(locale)
+    if key == "restock":
+        return restock.metadata(locale)
     if key == "secondstore":
         return second_store.metadata(locale)
     if key == "estimate":
         return trip_estimator.metadata(locale)
     if key == "calculator":
         return (t("Grocery unit price and pack calculator", "Calculadora de precio por kilo, litro o pieza"),
-                t("Compare price per ounce, pound, kilo or item, then see the whole packs you need, the amount you’ll pay and what will be left.", "Compara el precio por kilo, litro o pieza. Calcula los paquetes que necesitas, cuánto pagarás y cuánto te sobrará."))
+                t("Compare grocery prices per ounce, pound, kilo or item. Enter two pack sizes and the amount you need to see what you’d pay and how much you’d have left.", "Compara el precio por kilo, litro o pieza de dos paquetes. Anota cuánto necesitas para saber cuántos comprar, cuánto pagarías y cuánto te sobraría."))
     if key == "contact":
         return (t("App support and guide corrections · Room in the Cart", "Ayuda con la app y correcciones · Room in the Cart"),
-                t("Find help with your iPhone lists, receipts or account. Send a guide correction to Venture House Group LLC or find instructions for a privacy request.", "Consulta la ayuda para listas, tickets y cuentas. Envía una corrección a Venture House Group LLC o lee cómo hacer una solicitud de privacidad."))
+                t("Get help with Room in the Cart lists, receipts, or your app account. Report an error in a guide or find out how to make a privacy request.", "Encuentra ayuda con tu lista del súper, tus tickets o tu cuenta. Avisa si una guía tiene un error o consulta cómo hacer una solicitud de privacidad."))
     return field_guides.metadata(key, locale)
 
 
@@ -261,7 +271,7 @@ def document(key, locale, body, indexing="prelaunch"):
         description = t("Find a grocery planning tool or return to the homepage.",
                         "Busca una herramienta para planear tus compras o vuelve al inicio.")
         discover = ""
-    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator","secondstore":"second-store", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
+    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "restock":"restock", "secondstore":"second-store", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
     if key in NATIVE_PAGES:
         native_styles = {
@@ -277,7 +287,7 @@ def document(key, locale, body, indexing="prelaunch"):
         }
         style = "".join(f'<link rel="stylesheet" href="/assets/{name}.css">' for name in native_styles[key])
     chapter = next((name for name, pages in (
-        ("kitchen", ("food", "pantry", "receipt")),
+        ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
         ("shopping", ("shopping", "list", "pricebook", "calculator", "secondstore", "estimate", "pickup", "period", "shared")),
     ) if key in pages), "brand")
@@ -295,10 +305,10 @@ def contact(locale):
     return f'''<div class="wrap info-page contact-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
 <h1>{t("Contact Room in the Cart", "Contacto de Room in the Cart")}</h1>
 <div class="info-grid"><section><h2>{t("Help with the iPhone app", "Ayuda con la app para iPhone")}</h2>
-<p>{t("Find help with your grocery lists, receipt drafts or account. You can also look up how Household access works.", "Consulta cómo usar tus listas, revisar un ticket guardado o acceder a tu cuenta. También puedes ver cómo funciona el plan Hogar.")}</p>
+<p>{t("Open app help for questions about grocery lists, receipts, your account, or the Household plan.", "Abre la ayuda de la app si tienes dudas sobre tu lista del súper, un ticket, tu cuenta o el plan Hogar.")}</p>
 <a class="button" href="{help_url("support",locale)}">{t("Get help with the app","Consultar la ayuda de la app")}</a></section>
 <section><h2>{t("Correct a guide","Corregir una guía")}</h2>
-<p>{t("Send Venture House Group LLC the page link and the wording or calculation that needs a correction.", "Si viste un error, manda el enlace de la página y el texto o cálculo que habría que corregir a Venture House Group LLC.")}</p>
+<p>{t("Email Venture House Group LLC. Include the page link and the words or numbers that need fixing.", "Escribe a Venture House Group LLC. Manda el enlace de la página y señala qué frase o qué cálculo está mal.")}</p>
 <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a></section></div>
 <p class="contact-policy"><a class="text-link" href="{help_url("privacy",locale)}">{t("Read the privacy policy","Leer el aviso de privacidad")}</a> · {t("Personal records and privacy requests", "Consulta sobre datos personales y solicitudes de privacidad")}</p></div>'''
 
@@ -308,7 +318,7 @@ def calculator(locale):
     tool = subprocess.run(["node",str(SRC/"pack-calculator.mjs"),locale], cwd=ROOT,check=True,capture_output=True,text=True).stdout
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
 <div class="tool-intro"><h1>{t("Compare grocery unit prices and the cost of buying enough", "Compara el precio por kilo, litro o pieza en el súper")}</h1>
-<p>{t("In this example, six eggs cost USD 2.40. A dozen costs less per egg but comes to USD 3.60 at checkout. Enter what you need to compare both totals.", "Una bolsa de arroz de 250 g cuesta 20 pesos y la de 400 g cuesta 28 en este ejemplo. Compara el precio por kilo y lo que pagarías por llevar suficiente arroz.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
+<p>{t("Six eggs cost $2.40. A dozen costs $3.60, or 30¢ per egg. Enter how many eggs you need to see which carton costs less at checkout and how many eggs you’d have left.", "Necesitas 400 g de arroz. La bolsa de 250 g cuesta 20 pesos y la de 400 g cuesta 28. ¿Cuánto pagarías si eliges las bolsas chicas? Compara lo que gastarías en caja y el precio por kilo.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
 <a class="text-link" href="{route("estimate",locale)}">{t("Enter your prices to estimate the whole trip","Anota tus precios y calcula el total de la compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
@@ -336,6 +346,8 @@ def build(indexing="prelaunch"):
                 body=home.render(locale)
             elif key=="calculator":
                 body=calculator(locale)
+            elif key=="restock":
+                body=restock.render(locale)
             elif key=="secondstore":
                 body=second_store.render(locale)
             elif key=="estimate":
