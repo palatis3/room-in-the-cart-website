@@ -192,7 +192,7 @@ def render(locale, app_store=None):
     <header class="hp-hero-copy">
       <p class="hp-kicker">{t("Free web tools", "Herramientas web gratis")} · {app_note}</p>
       <h1 id="hp-headline">{t("Dinner starts in<br>your <em>pantry.</em>", "De tu despensa<br>a la <em>mesa.</em>")}</h1>
-      <p class="hp-intro">{t("Choose what you have and find a dinner. Add what’s missing to your grocery list.", "Elige lo que tienes y encuentra qué cenar. Anota lo que te falta en tu lista del súper.")}</p>
+      <p class="hp-intro">{t("Pick what you have. Find a dinner from this week’s menu and list what you still need.", "Marca lo que tienes. Elige una cena del menú de la semana y anota lo que te falta.")}</p>
       <nav class="hp-actions" aria-label="{t("Free web tools", "Herramientas web gratis")}">
         <a href="{route("meals", locale)}#ingredient-dinners" class="hp-button">{t("Choose dinner ingredients", "Elige ingredientes para cenar")} <span aria-hidden="true">→</span></a>
         <div class="hp-shopping-actions">
