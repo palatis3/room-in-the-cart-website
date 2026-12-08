@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mergeWorksheet} from '../src/assets/trip-estimator.mjs';
+import {returnEstimate, syncPlanPricing} from '../src/assets/shopping-prices.mjs';
+
+function weeklyRow() {
+  const sheet = {id:'broccoli', values:['Broccoli','2 × 12 oz','Frozen']};
+  const line = {name:'Broccoli', quantity:'2 × 12 oz', pricing:{currency:'USD', count:'2', basisLabel:'12 oz', price:'3.50'}};
+  syncPlanPricing(sheet,line);
+  return {sheet,line};
+}
+
+test('updating a weekly shelf price preserves deliberate estimate overrides, including zero and unknowns', () => {
+  const {sheet,line} = weeklyRow();
+  const rows = mergeWorksheet([], [sheet]);
+  rows[0].prices.USD = '0.00';
+  rows[0].prices.MXN = '20.50';
+  line.pricing.price = '4.00';
+  syncPlanPricing(sheet,line);
+  const updated = mergeWorksheet(rows, [sheet]);
+  assert.deepEqual(updated[0].prices, {USD:'0.00', MXN:'20.50'});
+  updated[0].prices.USD = '';
+  assert.equal(mergeWorksheet(updated,[sheet])[0].prices.USD, '');
+});
+
+test('returning a stale estimate leaves an independent weekly price or list quantity intact', () => {
+  const {sheet,line} = weeklyRow();
+  const trip = {rows:mergeWorksheet([], [sheet]), currency:'USD'};
+  line.pricing.price = '4.50';
+  syncPlanPricing(sheet,line);
+  const first = returnEstimate({rows:[sheet]},trip,'unit');
+  assert.equal(first.included.length,0);
+  assert.equal(first.draft.rows[0].pricing.prices.USD,'4.50');
+  sheet.values[1] = '3 bags';
+  delete sheet.pricing;
+  const second = returnEstimate({rows:[sheet]},trip,'unit');
+  assert.equal(second.included.length,0);
+  assert.deepEqual(second.skipped,['Broccoli · 3 bags']);
+});
+
+test('returning only the selected currency preserves an earlier price in the other currency', () => {
+  const {sheet} = weeklyRow();
+  const trip = {rows:mergeWorksheet([], [sheet]), currency:'MXN'};
+  trip.rows[0].prices.MXN = '25.00';
+  const first = returnEstimate({rows:[sheet]},trip,'unit');
+  assert.deepEqual(first.draft.rows[0].pricing.prices,{USD:'3.50',MXN:'25.00'});
+  assert.deepEqual(returnEstimate(first.draft,trip,'unit').draft,first.draft);
+});

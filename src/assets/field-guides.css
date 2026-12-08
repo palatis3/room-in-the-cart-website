@@ -428,3 +428,19 @@
   .fg-worksheet[data-single-place] .fg-pantry-paper-rows { display: table-row-group !important; }
   .fg-pantry-location:has(.fg-blank-paper[open]) ~ table { display: none !important; }
 }
+
+.fg-store li label.fg-partly-picked { grid-template-columns: 1.35rem minmax(0, 1fr); }
+.fg-partly-picked .fg-store-amount { grid-column: 2; text-align: start; }
+.fg-store .fg-pick-amount, .fg-pick-editor button {
+  min-height: 2.75rem; max-width: 100%; padding: .35rem .65rem; border: 1px solid var(--edge);
+  border-radius: .25rem; background: var(--surface, white); color: var(--plum); font: inherit; cursor: pointer;
+}
+.fg-store .fg-pick-amount { margin: 0 0 .45rem 2.45rem; max-width: calc(100% - 2.45rem); }
+.fg-pick-editor { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; padding: .1rem .4rem .65rem; }
+.fg-store li .fg-pick-editor label { display: grid; grid-template-columns: 1fr; width: 100%; padding: 0; cursor: default; }
+.fg-store li .fg-pick-editor input { width: 8rem; max-width: 100%; height: 2.75rem; font: inherit; cursor: text; }
+
+/* Ask about preparation beside the original pantry entry. */
+.fg-worksheet [data-bean-choice] { display: grid; gap: .25rem; margin-top: .55rem; font-size: .875rem; }
+.fg-worksheet [data-bean-choice] select { max-width: 100%; min-width: 0; width: 100%; min-height: 44px; font: inherit; color: inherit; }
+@media print { .fg-worksheet [data-bean-choice] { display: none; } }

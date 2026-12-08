@@ -94,6 +94,8 @@
   padding-block: .8rem; cursor: pointer; font-weight: 650; color: #edf5b7;
 }
 .pickup-starts summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pickup-starts > a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.pickup-starts > a:focus-visible { outline-color: currentColor; }
 .pickup-starts dl { margin: 0; }
 .pickup-starts dl > div {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;

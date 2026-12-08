@@ -1,4 +1,5 @@
-import { addRecipeShortages, readDraft, saveDraft } from './shopping-drafts.mjs';
+import {reviewRecipeImport} from './list-import.mjs';
+import { readDraft, saveDraft } from './shopping-drafts.mjs';
 
 const counts = ['minimum', 'shelf', 'held', 'incoming'];
 const fields = ['food', ...counts];
@@ -86,7 +87,7 @@ function initRestock(root) {
   editor.hidden = false;
   print.hidden = false;
   add.hidden = false;
-  add.addEventListener('click', () => {
+  add.addEventListener('click', async () => {
     const lines = [];
     const rows = cards.map(readCard);
     for (const [index, row] of rows.entries()) {
@@ -100,13 +101,15 @@ function initRestock(root) {
       if (result.buy) lines.push({
         id:'restock:' + root.dataset.restockLocale + ':' + index,
         name, quantity:String(result.buy),
+        unitLabel:name === defaults[index].food ? cards[index].dataset.unitMany : copy.packs,
       });
     }
     // The worksheet's source-aware merge also handles changes to a shelf count.
     // Each shelf has its own ID even when two foods have the same label.
-    const saved = addRecipeShortages(lines, {
+    const saved = await reviewRecipeImport(lines, {
       recipeKey:'restock:' + root.dataset.restockLocale, locale:root.dataset.restockLocale, ingredients:[],
-    });
+    }, add);
+    if (saved === 'cancelled') return;
     if (saved === 'unchanged') setText(feedback, copy.noShortage);
     else if (!saved) setText(feedback, copy.transferError);
     else window.location.assign(add.dataset.listUrl);

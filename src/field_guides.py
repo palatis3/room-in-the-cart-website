@@ -115,7 +115,7 @@ GUIDES = {
     "meals": {
         "en-US": Guide(
             "Weekly meal plan for two with a grocery list",
-            "Plan seven dinners with one grocery list. Change meals or servings, subtract what’s in your pantry and see which groceries still need a price.",
+            "Find a dinner you can make with the ingredients you have. Build a weekly menu, adjust the servings and see what’s missing on one grocery list.",
             "Meal planner", ("Plan this", "week’s dinners"),
             "Choose a dinner and set the servings for each night. Your weekly grocery list updates as you go. Add your store’s prices to see what the week will cost.",
             "Review the weekly grocery list", "The Dinners screen shows manual dinner entry, a recipe match and a weekly meal plan.",
@@ -134,7 +134,7 @@ GUIDES = {
              ("What if dinner is already cooked?", "Count what is left and set aside the portions you want to keep. If four portions remain and two are for lunch, the next dinner can use two."))),
         "es-MX": Guide(
             "Menú semanal para dos con lista del súper",
-            "Arma un menú semanal con una sola lista del súper. Cambia las cenas y las porciones, anota lo que ya tienes y revisa qué falta comprar.",
+            "Busca una cena con lo que tienes en la despensa. Arma tu menú semanal, ajusta las porciones y reúne lo que te falta en una lista del súper.",
             "Plan de comidas", ("Planea las cenas", "de esta semana"),
             "Elige qué vas a cenar y para cuántas personas cada noche. Tu lista del súper cambia con el menú. Anota los precios de tu tienda para calcular el gasto de la semana.",
             "Ver mi lista semanal del súper", "La pantalla Cenas permite agregar una cena, comparar recetas con la despensa y abrir el plan semanal.",
@@ -421,10 +421,14 @@ def worksheet(key, locale):
         toolbar_end = ""
         group_button = f'<button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
-<p class="fg-store-instruction">{t("Items marked Have it stay off this view. Check groceries as they go into your cart. They still count toward the trip estimate.", "Aquí solo aparece lo que necesitas comprar. Marca cada producto al ponerlo en el carrito. Su costo sigue contando en el cálculo de la compra.")}</p>
+<p class="fg-store-instruction">{t("Items marked Have it stay off this view. Check a grocery when you have the full amount. If you find only part of it, enter how much is in your cart. The trip estimate includes the full list of groceries to buy.", "Aquí solo aparece lo que necesitas comprar. Marca cada producto cuando lo tengas completo. Si solo encuentras una parte, anota cuánto llevas. El cálculo del gasto incluye todo lo que tenías que comprar.")}</p>
 <div class="fg-store-summary"><p role="status" data-store-progress></p>
 <button type="button" data-store-undo disabled>{t("Undo last pick", "Deshacer último cambio")}</button></div>
-<div data-store-groups></div></section>'''
+<div data-store-groups></div>
+<template data-pick-template><form class="fg-pick-editor" data-pick-editor>
+<label><span data-pick-label></span><input type="number" min="0" required></label>
+<button type="submit">{t("Save amount", "Guardar cantidad")}</button>
+<button type="button" data-pick-cancel>{t("Cancel", "Cancelar")}</button></form></template></section>'''
     return f'''<section class="fg-worksheet" id="worksheet" data-kind="{key}" data-estimate-url="{route('estimate', locale)}" aria-labelledby="worksheet-title">
 <div class="fg-sheet-head"><h2 id="worksheet-title">{heading}</h2>
 <span data-sheet-example>{sample_note}</span></div>

@@ -315,3 +315,26 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   .header-identity .brand { overflow-wrap: anywhere; }
   .header-identity .brand img { padding: 6px; }
 }
+
+.list-import-review {
+  width: min(34rem, calc(100% - 2rem)); max-height: 82dvh; overflow: auto; box-sizing: border-box;
+  padding: clamp(1rem, 4vw, 2rem); border: 1px solid #a9ac99; border-radius: .65rem;
+  color: #23372d; background: #fffdf7; overscroll-behavior: contain;
+}
+.list-import-review::backdrop { background: rgb(21 35 29 / .52); }
+.list-import-review h2 { font-size: 1.55rem; margin: 0 0 .6rem; }
+.list-import-review fieldset { min-width: 0; padding: .6rem .8rem; border: 1px solid #bec2ad; }
+.list-import-review legend { font-weight: 700; }
+.list-import-review label { display: flex; gap: .55rem; align-items: center; min-height: 44px; }
+.list-import-review input { flex: none; width: 1.2rem; height: 1.2rem; }
+.list-import-review small { display: block; margin: 0 0 .65rem 1.75rem; }
+.list-import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .65rem 0 0; }
+.list-import-actions :is(a,button) { min-height: 44px; display: inline-flex; align-items: center; font: inherit; }
+.list-import-actions button { padding: .45em .85em; background: #fffdf7; color: #23372d; border: 1px solid #677765; border-radius: .35em; }
+.list-import-review [data-confirm-import] { background: #244c3b; color: white; }
+.fg-import-receipt:not([hidden]) { padding: .65rem .85rem; border-inline-start: 3px solid #688260; background: #f3f5eb; }
+.fg-import-receipt p { margin: 0; }
+@media print { .fg-import-receipt, .list-import-review { display: none !important; } }
+.list-import-review select { min-width: 0; max-width: 100%; min-height: 44px; font: inherit; }
+.list-import-review label:has(select) { display: grid; gap: .2rem; margin-bottom: .65rem; }
+[data-combined-origin] { display: block; font-size: .85rem; overflow-wrap: anywhere; }

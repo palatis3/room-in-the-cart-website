@@ -124,7 +124,7 @@
         "id": "send-list-copy",
         "title": ["Can I send the rest of my list to someone?", "¿Puedo mandar lo que falta de mi lista?"],
         "copy": ["Yes. Select the groceries still needed and send a dated copy through iPhone sharing. The recipient can read it without the app. To include later changes, send a fresh copy.", "Sí. Elige los productos pendientes y manda una copia con fecha desde el menú Compartir del iPhone. La otra persona puede leerla sin tener la app. Si algo cambia, envía otra copia."],
-        "guide": ["shared", "See a copy of the remaining list", "Ve cómo compartir la lista pendiente"],
+        "guide": ["shared", "How to send remaining items from iPhone", "Cómo mandar los pendientes desde el iPhone"],
         "fragment": "#copy"
       },
       {

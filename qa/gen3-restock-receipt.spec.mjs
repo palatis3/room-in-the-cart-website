@@ -18,10 +18,11 @@ for (const market of markets) {
     await worksheet.locator('[data-add-line]').click();
     const personal = worksheet.locator('tbody tr').last().locator('input[type=text]').first();
     await personal.fill('Nopales');
-    async function send(minimum) {
+    async function send(minimum, review = false) {
       await page.goto(market.restock);
       if (minimum) await page.locator('#restock-1-minimum').fill(minimum);
       await page.locator('[data-restock-add]').click();
+      if (review) await page.locator('[data-confirm-import]').click();
       await expect(page).toHaveURL(url => url.pathname === market.list && url.hash === '#worksheet');
     }
     await send('6');
@@ -34,11 +35,11 @@ for (const market of markets) {
     await expect(sourceRows).toHaveCount(2);
     await expect(beans.nth(1)).toHaveValue('4');
     await beans.nth(1).fill('7');
-    await send('8');
+    await send('8', true);
     await expect(beans.nth(0)).toHaveValue(incomingName);
     await expect(beans.nth(1)).toHaveValue('7');
-    await expect(sourceRows.first()).toHaveAttribute('data-recipe-quantity','5');
-    await send();
+    await expect(page.locator('[data-sheet-status]')).toContainText(incomingName + ' · 5');
+    await send(undefined, true);
     await expect(sourceRows).toHaveCount(2);
     expect(await worksheet.locator('tbody input[type=text]').evaluateAll(nodes => nodes.some(n => n.value === 'Nopales'))).toBe(true);
     await worksheet.locator('[data-list-view="store"]').click();

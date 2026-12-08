@@ -1,14 +1,10 @@
-import { clearDraft, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
+import {sheetPricing, validTrip, returnEstimate} from './shopping-prices.mjs';
+import {scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
+export {worksheetPriceBasis};
+import { clearDraft, existingDraft, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
 // Quantities have six decimal places. Round each purchased line to the nearest cent.
 const quantityScale = 1_000_000n;
-function scaled(input, places) {
-  const text = String(input ?? '').trim();
-  if (text.length > 24 || !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return null;
-  const [integer, fraction = ''] = text.split('.');
-  if (fraction.length > places) return null;
-  return BigInt(integer + fraction.padEnd(places, '0'));
-}
 
 export function estimateTrip(rows, limit) {
   const lines = rows.map(({ qty, price }) => {
@@ -39,50 +35,30 @@ function markError(input, message) {
   setText(error, message);
 }
 
-function validTrip(draft) {
-  return ['USD', 'MXN'].includes(draft?.currency) && draft.limits &&
-    Array.isArray(draft.rows) && new Set(draft.rows.map(r => r?.id)).size === draft.rows.length &&
-    draft.rows.every(r => typeof r?.id === 'string' && typeof r.name === 'string' &&
-      typeof r.qty === 'string' && r.prices && ['USD', 'MXN'].every(code =>
-        r.prices[code] === undefined || typeof r.prices[code] === 'string')) &&
-    ['USD', 'MXN'].every(code => draft.limits[code] === undefined || typeof draft.limits[code] === 'string');
-}
-
-// Match only an entire amount and an explicit unit. Pack counts and weights are never inferred.
-const priceUnits = {
-  can: ['can', 'cans', 'lata', 'latas'], bag: ['bag', 'bags', 'bolsa', 'bolsas'],
-  box: ['box', 'boxes', 'caja', 'cajas'], pack: ['pack', 'packs', 'paquete', 'paquetes'],
-  tub: ['tub', 'tubs', 'bote', 'botes'], piece: ['piece', 'pieces', 'pieza', 'piezas'],
-  kg: ['kg', 'kilo', 'kilos', 'kilogram', 'kilograms', 'kilogramo', 'kilogramos'],
-  l: ['l', 'liter', 'liters', 'litre', 'litres', 'litro', 'litros'],
-  g: ['g', 'gram', 'grams', 'gramo', 'gramos'],
-  ml: ['ml', 'milliliter', 'milliliters', 'mililitro', 'mililitros'],
-};
-const fractions = {'¼': '.25', '½': '.5', '¾': '.75', '1/4': '.25', '1/2': '.5', '3/4': '.75'};
-
-export function worksheetPriceBasis(source) {
-  if (typeof source !== 'string') return null;
-  const match = /^(.*?)\s+([a-z]+)$/i.exec(source.trim());
-  if (!match) return null;
-  const unit = Object.keys(priceUnits).find(key => priceUnits[key].includes(match[2].toLowerCase()));
-  if (!unit) return null;
-  let qty = match[1];
-  const fraction = /^(?:(\d+)\s*)?([¼½¾])$|^(?:(\d+)\s+)?(1\/4|1\/2|3\/4)$/.exec(qty);
-  if (fraction) qty = (fraction[1] || fraction[3] || '0') + fractions[fraction[2] || fraction[4]];
-  return scaled(qty, 6) > 0n ? {unit, qty} : null;
-}
-
 // Keep manual rows and reuse the shopper's confirmed quantity and prices on repeat imports.
 export function mergeWorksheet(previous, worksheetRows) {
   const prior = new Map(previous.map(row => [row.id, row]));
   const transferred = worksheetRows.filter(row => !row.checked && row.values[0].trim()).map(row => {
-    const id = 'sheet:' + row.id;
+    const id = row.id.startsWith('estimate:') ? row.id.slice(9) : 'sheet:' + row.id;
     const name = row.values[0].trim();
     const originalQty = row.values[1].trim();
     const parsed = scaled(originalQty, 6);
     const qty = parsed !== null && parsed > 0n ? originalQty : '';
     const old = prior.get(id);
-    if (old?.sourceName === name && old.sourceQty === originalQty) return old;
+    const pricing = sheetPricing(row);
+    if (pricing) {
+      const previousPricing = old?.sheetPricing;
+      const sameBasis = old?.basisLabel === pricing.basisLabel;
+      const prices = sameBasis ? {...old.prices} : {};
+      for (const [code, price] of Object.entries(pricing.prices)) {
+        if (!sameBasis || prices[code] === undefined || prices[code] === previousPricing?.prices[code]) prices[code] = price;
+      }
+      const editedQty = sameBasis && previousPricing && old.qty !== previousPricing.count;
+      return {...old, id, name:old && old.sourceName && old.name !== old.sourceName ? old.name : name,
+        qty:editedQty ? old.qty : pricing.count, prices, basisLabel:pricing.basisLabel, sheetPricing:pricing,
+        sourceName:name, sourceQty:originalQty, listReturn:undefined, reviewHold:false};
+    }
+    if (old?.sourceName === name && old.sourceQty === originalQty && !old.sheetPricing) return old;
     const sameUnit = old?.sourceName === name && qty && scaled(old.sourceQty, 6) !== null;
     const entry = {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
     if (old?.sourceName === name && old.priceBasis) {
@@ -96,7 +72,14 @@ export function mergeWorksheet(previous, worksheetRows) {
     if (old?.fieldNumber) entry.fieldNumber = old.fieldNumber;
     return entry;
   });
-  return [...transferred, ...previous.filter(row => !row.id.startsWith('sheet:') && !row.example)];
+  const imported = new Set(transferred.map(row => row.id));
+  const matched = new Set(worksheetRows.map(row => row.values[0].trim().toLocaleLowerCase()).filter(Boolean));
+  const manual = previous.filter(row => !row.id.startsWith('sheet:') && !row.example && !imported.has(row.id)).map(row => {
+    const key = row.name.trim().toLocaleLowerCase();
+    if (key && matched.has(key) && row.reviewDecision !== key) return {...row, reviewHold:true};
+    return row.reviewHold ? {...row, reviewHold:false} : row;
+  });
+  return [...transferred, ...manual];
 }
 
 function setText(element, text) {
@@ -111,6 +94,48 @@ export function enhanceEstimate(section) {
   const currency = section.querySelector('#trip-currency');
   const getRows = () => [...list.querySelectorAll('[data-trip-row]')];
   const note = section.querySelector('[data-entry-note]');
+  const returnReview = section.querySelector('[data-return-review]');
+  const returnPanel = section.querySelector('[data-return-panel]');
+  const returnSave = section.querySelector('[data-return-save]');
+  const listKey = worksheetKey('list');
+  let reviewedSheet;
+  function previewReturn(message = '') {
+    reviewedSheet = existingDraft(listKey, data => validSheet(data, 'list'));
+    const result = reviewedSheet === undefined ? null : returnEstimate(reviewedSheet, draft, c.each);
+    const lines = result?.included || [];
+    const items = lines.map(line => {
+      const li = document.createElement('li');
+      const price = line.price === '' ? c.unpriced : money(scaled(line.price, 2), line.currency, section.dataset.locale) + ' / ' + line.basisLabel;
+      li.textContent = [line.name, line.quantity, price].filter(Boolean).join(' · ');
+      return li;
+    });
+    returnPanel.querySelector('[data-return-lines]').replaceChildren(...items);
+    const skipped = result?.skipped || [];
+    setText(returnPanel.querySelector('[data-return-skipped]'), skipped.length ? c.returnSkip + ' · ' + skipped.join(', ') : '');
+    setText(returnPanel.querySelector('[data-return-message]'), message || (result ? lines.length ? '' : c.returnNone : c.returnError));
+    returnSave.disabled = !lines.length;
+    returnPanel.hidden = false;
+    returnPanel.querySelector('h3').focus();
+  }
+  returnReview.addEventListener('click', () => previewReturn());
+  returnPanel.querySelector('[data-return-cancel]').addEventListener('click', () => {
+    returnPanel.hidden = true;
+    returnReview.focus();
+  });
+  returnSave.addEventListener('click', () => {
+    const current = existingDraft(listKey, data => validSheet(data, 'list'));
+    if (current === undefined || JSON.stringify(current) !== JSON.stringify(reviewedSheet)) {
+      previewReturn(c.returnChanged);
+      return;
+    }
+    const result = returnEstimate(current, draft, c.each);
+    if (result.included.length && saveDraft(listKey, result.draft)) {
+      const byId = new Map(draft.rows.map(row => [row.id,row]));
+      for (const {id,baseline} of result.included) byId.get(id).listReturn = baseline;
+      persist();
+      location.assign(returnSave.dataset.listUrl);
+    } else setText(returnPanel.querySelector('[data-return-message]'), c.returnError);
+  });
   const printed = section.querySelector('[data-trip-static]');
   const add = form.querySelector('[data-add]');
   const format = (cents) => money(cents, currency.value, section.dataset.locale);
@@ -168,7 +193,16 @@ export function enhanceEstimate(section) {
     return row;
   }
   function showPriceBasis(row, entry) {
+    const review = row.querySelector('[data-row-review]');
+    review.hidden = !entry.reviewHold;
     const controls = row.querySelector('[data-source-controls]');
+    if (entry.basisLabel) {
+      controls.hidden = false;
+      setText(row.querySelector('[data-source-qty]'), (entry.sourceQty ? c.sourceQty + ' · ' + entry.sourceQty + '. ' : '') + c.unitPrice.replace('{unit}', entry.basisLabel));
+      setText(row.querySelector('[data-price-label]'), c.unitPrice.replace('{unit}', entry.basisLabel));
+      row.querySelector('[data-price-basis]').hidden = true;
+      return;
+    }
     controls.hidden = entry.sourceQty === undefined || scaled(entry.sourceQty, 6) > 0n;
     if (controls.hidden) return;
     const basis = worksheetPriceBasis(entry.sourceQty);
@@ -202,17 +236,25 @@ export function enhanceEstimate(section) {
     render();
   }
   function render() {
+    returnReview.hidden = !draft.rows.some(entry => !entry.example && entry.name.trim());
+    returnPanel.hidden = true;
     const rows = getRows();
     const values = rows.map(row => ({
       name: row.querySelector('[data-item]').value.trim(),
       qty: row.querySelector('[data-qty]').value,
       price: row.querySelector('[data-price]').value,
     }));
-    const result = estimateTrip(values, limit.value);
+    const result = estimateTrip(values.map((value,i) => draft.rows[i].reviewHold ? {...value, price:''} : value), limit.value);
     const missing = [], incomplete = [];
     const printRows = document.createDocumentFragment();
     for (const [i, row] of rows.entries()) {
       const { name, qty } = values[i];
+      if (draft.rows[i].reviewHold) {
+        row.querySelector('legend').textContent = c.item + ' ' + (i + 1);
+        row.querySelector('[data-line-total]').textContent = c.excluded;
+        row.querySelector('[data-remove]').setAttribute('aria-label', c.remove + ' ' + name);
+        continue;
+      }
       const { validQuantity, unitPrice, invalidPrice, cents } = result.lines[i];
       const id = c.item + ' ' + (i + 1);
       const label = name || id;
@@ -337,6 +379,18 @@ export function enhanceEstimate(section) {
     row.querySelector('[data-item]').focus();
   });
   list.addEventListener('click', ({ target }) => {
+    const keep = target.closest('[data-include-separate]');
+    if (keep) {
+      const row = keep.closest('[data-trip-row]');
+      const entry = draft.rows.find(item => item.id === row.dataset.rowId);
+      entry.reviewDecision = entry.name.trim().toLocaleLowerCase();
+      entry.reviewHold = false;
+      showPriceBasis(row, entry);
+      persist();
+      render();
+      row.querySelector('[data-item]').focus();
+      return;
+    }
     const basisButton = target.closest('[data-price-basis]');
     if (basisButton) {
       const row = basisButton.closest('[data-trip-row]');
@@ -348,6 +402,8 @@ export function enhanceEstimate(section) {
       entry.qty = confirmed ? '' : basis.qty;
       if (confirmed) delete entry.priceBasis;
       else entry.priceBasis = basis.unit;
+      entry.unitLabel = confirmed ? '' : c.units[basis.unit];
+      entry.sourceCount = confirmed ? '' : basis.qty;
       row.querySelector('[data-qty]').value = entry.qty;
       row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
       showPriceBasis(row, entry);
@@ -389,9 +445,13 @@ export function enhanceEstimate(section) {
     const sheet = readDraft(worksheetKey('list'));
     if (validSheet(sheet, 'list')) {
       draft.rows = mergeWorksheet(saved ? draft.rows : [], sheet.rows);
-      if (!saved) draft.limits = {};
+      if (!saved) {
+        draft.limits = {};
+        const codes = [...new Set(sheet.rows.flatMap(row => Object.keys(sheetPricing(row)?.prices || {})))];
+        if (codes.length === 1) draft.currency = codes[0];
+      }
       persist();
-      setText(note, c.imported);
+      setText(note, c.imported + (draft.rows.some(row => row.reviewHold) ? ' ' + c.reviewExtra : ''));
     }
     url.searchParams.delete('from');
     history.replaceState(history.state, '', url);

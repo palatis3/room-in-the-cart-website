@@ -1,0 +1,203 @@
+import {combinedQuantity, contribution} from './list-quantities.mjs';
+import {addRecipeShortages, planImport, readDraft, undoListImport, validSheet, worksheetKey} from './shopping-drafts.mjs';
+
+const listKey = worksheetKey('list');
+const normalize = value => value.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+// These labels suggest a possible overlap. A can size, preparation or language never authorizes merging amounts.
+const groceryNames = [
+  ['egg', 'eggs', 'huevo', 'huevos'],
+  ['lime', 'limes', 'limón', 'limones'],
+  ['tomato', 'tomatoes', 'jitomate', 'jitomates', 'fresh tomatoes'],
+  ['black beans', 'black beans (15 oz can)', 'black beans (15 oz cans)', 'frijoles negros', 'frijoles negros (latas)'],
+];
+const equivalents = new Map(groceryNames.flatMap(group => group.map(name => [name, group[0]])));
+const itemKey = name => equivalents.get(normalize(name)) || normalize(name);
+const t = (en, es) => document.documentElement.lang === 'es-MX' ? es : en;
+const listURL = () => t('/grocery-list/#worksheet','/es/lista-del-super/#worksheet');
+
+function sourceName(key = '') {
+  const kind = key.split(':')[0];
+  if (kind === 'weekly') return t('Weekly menu', 'Menú semanal');
+  if (kind === 'dinner') return t('One dinner', 'Una cena');
+  if (kind === 'monthly') return t('Monthly pantry plan', 'Despensa mensual');
+  if (kind === 'restock') return t('Pantry restock', 'Reposición de despensa');
+  return key ? t('Recipe', 'Receta') : t('Grocery list', 'Lista del súper');
+}
+function rowLocale(row) {
+  return (row.recipeSource?.ingredientId || row.recipeSource?.recipeKey || '').match(/(?:^|:)(en-US|es-MX)(?=:|$)/)?.[1];
+}
+function describePrice(data) {
+  if (!data?.price || !['MXN','USD'].includes(data.currency)) return '';
+  return ' · ' + data.currency + ' ' + data.price + (data.basisLabel ? ' / ' + data.basisLabel : '');
+}
+function describeExisting(row) {
+  const price = row.pricing;
+  const amounts = Object.entries(price?.prices || {}).map(([currency, value]) =>
+    describePrice({currency, price:value, basisLabel:price.basisLabel})).join('');
+  const state = row.partial ? t('partly picked', 'compra parcial') : row.picked ? t('in cart','en el carrito')
+    : row.checked ? t('at home','en casa') : '';
+  return [sourceName(row.recipeSource?.recipeKey), rowLocale(row), ...row.values.slice(0,2), state].filter(Boolean).join(' · ') + amounts;
+}
+
+function inspection(lines, recipe, sheet) {
+  const active = validSheet(sheet, 'list') && !sheet.sampleOnly ? sheet.rows.filter(row => row.values[0].trim()) : [];
+  const key = recipe.recipeKey || JSON.stringify([recipe.locale,recipe.name.trim().normalize('NFC')]);
+  const entries = lines.map(line => {
+    const own = active.find(row => row.recipeSource?.recipeKey === key && row.recipeSource.ingredientId === line.id);
+    const legacy = active.find(row => !row.recipeSource?.recipeKey && row.id === 'recipe:' + line.id &&
+      recipe.ingredients.some(ingredient => line.id === recipe.locale + ':' + ingredient.id && ingredient.name.trim() === row.recipeSource?.name));
+    const joined = active.find(row => contribution(row,key,line.id));
+    const prior = joined && contribution(joined,key,line.id);
+    const included = !!prior && prior.quantity === line.quantity && prior.name === line.name ||
+      !!own?.combined && own.recipeSource.quantity === line.quantity && own.recipeSource.name === line.name;
+    const same = own || legacy || joined;
+    const matches = same ? [] : active.filter(row => itemKey(row.values[0]) === itemKey(line.name));
+    if (same && (same.values[0] !== line.name.trim() || same.values[1] !== line.quantity.trim()) &&
+        (same.checked || same.picked || same.partial || same.values[0] !== same.recipeSource?.name ||
+         same.values[1] !== same.recipeSource?.quantity)) matches.push(same);
+    if (joined && !included && !matches.includes(joined)) matches.push(joined);
+    if (included) matches.length = 0;
+    const targets = matches.filter(row => row !== own && row !== legacy && combinedQuantity(row,line,key,recipe.locale));
+    return {line, matches, same, included, targets};
+  });
+  const foreign = active.some(row => rowLocale(row) && rowLocale(row) !== recipe.locale);
+  return {entries, active, key, review:entries.some(entry => entry.matches.length) || (foreign && entries.some(entry => !entry.same))};
+}
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  return node;
+}
+function chooseImports(plan, recipe, anchor, changed) {
+  return new Promise(resolve => {
+    const dialog = element('dialog');
+    dialog.className = 'list-import-review';
+    dialog.dataset.importReview = '';
+    dialog.setAttribute('aria-labelledby','list-import-title');
+    const heading = element('h2',t('Review your grocery list','Revisa tu lista del súper'));
+    heading.id = 'list-import-title';
+    const form = element('form');
+    form.method = 'dialog';
+    dialog.append(heading, element('p',t('Already on your grocery list','Productos que ya tienes en la lista') + ' · ' + plan.active.length));
+    const existing = element('details');
+    existing.append(element('summary',t('See existing groceries','Ver los productos guardados')));
+    const currentRows = element('ul');
+    for (const row of plan.active) currentRows.append(element('li',describeExisting(row)));
+    existing.append(currentRows);
+    dialog.append(existing);
+    dialog.append(element('p', t('Choose what to add or update. A similar item stays separate when selected.','Elige qué agregar o actualizar. Si seleccionas un producto parecido, se agrega en otro renglón.')));
+    if (changed) dialog.append(element('p',t('Your list changed. Review the latest quantities.','Cambió tu lista. Revisa las cantidades actualizadas.')));
+    const fields = element('fieldset');
+    fields.append(element('legend',(recipe.name || sourceName(plan.key)) + ' · ' + recipe.locale));
+    const inputs = [];
+    const selectors = [];
+    for (const entry of plan.entries) {
+      const {line,matches,same,included,targets} = entry;
+      const group = element('div');
+      const label = element('label');
+      const input = element('input');
+      input.type = 'checkbox';
+      input.checked = !matches.length;
+      const sameAmount = included || same && same.values[0] === line.name && same.values[1] === line.quantity;
+      const action = matches.length ? t('Add separately','Agregar por separado') : sameAmount ? t('Already on list','Ya está en la lista')
+        : same ? t('Update','Actualizar') : t('Add','Agregar');
+      label.append(input,document.createTextNode(action + ' · ' + line.name + ' · ' + line.quantity + describePrice(line.pricing)));
+      group.append(label);
+      if (matches.length) group.append(element('small',t('Keep on list','Se conserva en la lista') + ' · ' + matches.map(describeExisting).join(' / ')));
+      let select;
+      if (targets.length) {
+        const wrap = element('label');
+        wrap.append(document.createTextNode(t('Or combine quantities','O sumar cantidades')));
+        select = element('select');
+        select.dataset.combineWith = '';
+        select.append(new Option(t('Choose an existing row','Elige un renglón'),''));
+        for (const row of targets) {
+          const total = combinedQuantity(row,line,plan.key,recipe.locale).label;
+          select.append(new Option(describeExisting(row) + ' → ' + total,row.id));
+        }
+        select.addEventListener('change',() => { if (select.value) input.checked = false; });
+        input.addEventListener('change',() => { if (input.checked) select.value = ''; });
+        wrap.append(select);
+        group.append(wrap);
+      }
+      selectors.push(select);
+      inputs.push(input);
+      fields.append(group);
+    }
+    form.append(fields);
+    const actions = element('div');
+    actions.className = 'list-import-actions';
+    const apply = element('button',t('Confirm selection','Confirmar selección'));
+    apply.value = 'confirm';
+    apply.dataset.confirmImport = '';
+    const cancel = element('button',t('Cancel','Cancelar'));
+    cancel.value = 'cancel';
+    actions.append(apply,cancel);
+    form.append(actions);
+    dialog.append(form);
+    document.body.append(dialog);
+    dialog.addEventListener('close',() => {
+      const decisions = new Map(plan.entries.map(({line,matches,included},index) => {
+        const target = selectors[index]?.value;
+        const action = target ? {combine:target} : !inputs[index].checked ? 'skip'
+          : included ? 'included' : matches.length ? 'separate' : 'apply';
+        return [line.id,action];
+      }));
+      const ok = dialog.returnValue === 'confirm';
+      dialog.remove();
+      anchor?.focus({preventScroll:true});
+      resolve(ok ? decisions : null);
+    },{once:true});
+    dialog.showModal();
+  });
+}
+
+export async function reviewRecipeImport(lines, recipe, anchor) {
+  let changed = false;
+  for (;;) {
+    const before = readDraft(listKey);
+    const plan = inspection(lines, recipe, before);
+    const decisions = plan.review ? await chooseImports(plan,recipe,anchor,changed) :
+      new Map(plan.entries.map(({line,included}) => [line.id,included ? 'included' : 'apply']));
+    if (!decisions) return 'cancelled';
+    if (JSON.stringify(readDraft(listKey)) !== JSON.stringify(before)) { changed = true; continue; }
+    return addRecipeShortages(lines,recipe,decisions);
+  }
+}
+
+export function reviewPlanImport(lines, plan, locale, anchor) {
+  const data = planImport(lines,plan,locale);
+  return reviewRecipeImport(data.lines,data.recipe,anchor);
+}
+
+export function showImportReceipt(host, receipt, restored) {
+  host.replaceChildren();
+  host.hidden = !receipt || !Array.isArray(receipt.changes);
+  if (host.hidden) return;
+  const source = sourceName(receipt.source) + ' · ' + receipt.locale;
+  host.append(element('p',source + ' — ' + t('Added','Agregados') + ' ' + receipt.added +
+    ' · ' + t('Updated','Actualizados') + ' ' + receipt.updated + ' · ' + t('Removed','Quitados') + ' ' + receipt.removed));
+  if (receipt.kept?.length) host.append(element('p',t('Left off this import','Se omitieron al importar') + ' · ' + receipt.kept.join(' / ')));
+  const actions = element('div');
+  actions.className = 'list-import-actions';
+  const open = element('a',t('Open grocery list','Abrir lista del súper'));
+  open.href = listURL();
+  actions.append(open);
+  if (receipt.changes.length) {
+    const undo = element('button',receipt.previousUndo ? t('Undo the last list change','Deshacer el último cambio de la lista') : t('Undo this import','Deshacer esta importación'));
+    undo.type = 'button';
+    undo.dataset.undoImport = '';
+    undo.addEventListener('click',() => {
+      const result = undoListImport(receipt.id);
+      if (result) restored(result);
+    });
+    actions.append(undo);
+  }
+  host.append(actions);
+}
+
+export function combinationLabel(row) {
+  if (!row.combined?.parts?.length) return '';
+  return [sourceName(row.recipeSource?.recipeKey) + ' · ' + row.combined.base,
+    ...row.combined.parts.map(part => sourceName(part.key) + ' · ' + part.quantity + (part.unitLabel ? ' ' + part.unitLabel : ''))].join(' + ');
+}

@@ -94,7 +94,7 @@ for (const [locale, path] of Object.entries(routes)) {
       }
     }
     const chosen = await results.first().getByRole('heading').textContent();
-    await results.first().getByRole('button').click();
+    await results.first().locator('[data-use-match]').click();
     await expect(page.locator('[data-night="5"] summary')).toContainText(chosen);
     await expect(night.locator('[name=title]')).toHaveValue('Still editing Monday');
     await page.reload();

@@ -44,13 +44,14 @@ def cupboard_check(locale):
         for key, _, heading, body in replies
     )
     return f'''<section class="hh-cupboard" id="cupboard-check" aria-labelledby="hh-cupboard-title">
-<div class="hh-cupboard-intro"><p class="hh-eyebrow">{t("A cupboard check on iPhone", "Una consulta de despensa en el iPhone")}</p>
+<div class="hh-cupboard-intro"><p class="hh-eyebrow">{t("U.S. iPhone example · A cupboard check", "Ejemplo de Estados Unidos · Una consulta de despensa en el iPhone")}</p>
 <h2 id="hh-cupboard-title">{t("“Are we running low on rice?”", "«¿Nos queda arroz?»")}</h2>
 <p>{t("You’re in the rice aisle and Ana is at home. You need 1 kg for two meals. Your list has two 500 g bags, but Ana can check the cupboard before you buy.", "Estás en el pasillo del arroz y Ana está en casa. Necesitas 1 kg para dos comidas. Llevas dos bolsas de 500 g en la lista, pero Ana puede mirar en la alacena antes de que las compres.")}</p>
 <p>{t("In <strong>Dinner and cupboard questions</strong>, the assigned shopper selects “Check one ingredient” and chooses rice from the shared draft list. Only Ana receives the question about the rice. Both adults need active, named Household planning seats and access to this shop. The question expires in two hours.", "En <strong>Preguntas sobre la cena y la despensa</strong>, quien tiene la compra a su cargo elige «Revisar un ingrediente» y selecciona el arroz del borrador de la lista compartida. Solo Ana recibe la pregunta sobre el arroz. Las dos personas necesitan un lugar activo a su nombre en el plan Hogar y acceso a esa compra. La pregunta vence en dos horas.")}</p></div>
 <div class="hh-cupboard-choice"><fieldset><legend>{t("Try Ana’s reply", "Prueba una respuesta de Ana")}</legend>
 <div class="hh-reply-options">{controls}</div></fieldset>
-<div class="hh-reply-results" role="status" aria-atomic="true">{results}</div></div></section>'''
+<div class="hh-reply-results" role="status" aria-atomic="true">{results}</div>
+<a class="text-link" href="{route("restock", locale)}">{t("Check what to buy from my own cupboard count", "Calcular qué comprar con lo que conté en mi alacena")} →</a></div></section>'''
 
 
 def saved_week(locale):
@@ -158,7 +159,7 @@ def render(locale):
 <nav class="hh-plan-links" aria-label="{t("Explore the plans", "Explora los planes")}"><a href="{route("free", locale)}">{t("Explore Free on iPhone", "Conoce el plan gratuito para iPhone")}</a><a href="#hh-seats">{t("Who can use the two seats?", "¿Quién puede usar los dos lugares?")}</a></nav>
 <details class="hh-picking" id="hh-free-picking" data-language-detail><summary>{t("Can we share a list with Free?", "¿Podemos compartir la lista con el plan gratis?")}</summary>
 <p>{t("Send a dated copy for a separate errand. Where shared picking is enabled for a U.S. household, the assigned shopper can also give one other eligible adult items to pick until access expires. The shopper still controls checkout.", "Manda una copia con fecha a quien vaya a hacer una compra por su cuenta. En los hogares de Estados Unidos que tengan habilitada la compra compartida, quien hace el súper también puede asignar productos a otra persona adulta autorizada hasta que venza el permiso. Quien tiene la compra a su cargo sigue controlando el pago.")}</p>
-<a href="{route("shared", locale)}#picking">{t("Try the shared grocery list", "Prueba la lista del súper compartida")}</a></details>
+<a href="{route("shared", locale)}#picking">{t("Try the iPhone sharing example", "Prueba el ejemplo de la lista compartida en iPhone")}</a></details>
 <a class="hh-web-plan" href="{planner}">{t("Try your own menu in the free web planner", "Arma tu menú en el planificador web gratuito")}</a></section>
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">
 <div><p class="hh-eyebrow">{t("Inside the iPhone app", "Dentro de la app para iPhone")}</p>

@@ -100,8 +100,8 @@ def navigation_groups(locale, current, compact=False):
         (t("Shop and compare", "Comprar y comparar"), "shop", links((
             ("list", "#worksheet", t("Edit or print a grocery list", "Editar o imprimir la lista del súper")),
             ("shopping", "", t("Shop with a list on iPhone", "Hacer el súper con el iPhone")),
-            ("calculator", "", t("Compare grocery packs", "Comparar paquetes del súper")),
-            ("estimate", "", t("Estimate a grocery trip", "Estimar cuánto vas a gastar")),
+            ("calculator", "", t("Compare unit prices and pack totals", "Comparar precio por unidad y total en caja")),
+            ("estimate", "", t("Estimate one trip with your prices", "Calcular una compra con tus precios")),
             ("secondstore", "", t("Price a second stop", "Calcular si conviene otra parada")),
             ("pricebook", "", t("Compare prices you saved", "Comparar precios que guardaste")),
             ("receipt", "", t("Review a receipt on iPhone", "Revisar un ticket en iPhone")),
@@ -111,8 +111,8 @@ def navigation_groups(locale, current, compact=False):
             ("household", "#saved-week", t("Change a saved dinner plan", "Cambiar un plan de cenas guardado")),
             ("shared", "", t("Share a grocery list on iPhone", "Compartir la lista del súper en iPhone")),
             ("batch", "", t("Plan dinners and packed lunches", "Planear cenas y comida para llevar")),
-            ("period", "", t("Plan the week’s grocery budget", "Planear el presupuesto semanal del súper")),
-            ("pickup", "", t("Choose a backup dinner", "Elegir otra cena si falta algo")),
+            ("period", "", t("Budget several trips on iPhone", "Presupuestar varias compras en el iPhone")),
+            ("pickup", "#backup-dinner", t("Choose a backup dinner", "Elegir otra cena si falta algo")),
         ))),
     )
     if compact:
@@ -218,7 +218,7 @@ def metadata(key, locale):
         return trip_estimator.metadata(locale)
     if key == "calculator":
         return (t("Grocery unit price calculator for comparing packs", "Calculadora de precio por kilo, litro o pieza"),
-                t("Compare grocery prices per ounce, pound, kilo or item. Enter two pack sizes and the amount you need to see what you’d pay and how much you’d have left.", "Compara el precio por kilo, litro o pieza de dos paquetes. Anota cuánto necesitas para saber cuántos comprar, cuánto pagarías y cuánto te sobraría."))
+                t("Compare the price per ounce, pound or item, then see which whole packs cost less at checkout for the amount you need and how much you’ll have left.", "Compara el precio por kilo, litro o pieza de dos paquetes. Según cuánto necesites, ve qué combinación cuesta menos en caja y cuánto te sobra."))
     if key == "contact":
         return (t("App support and guide corrections · Room in the Cart", "Ayuda con la app y correcciones · Room in the Cart"),
                 t("Get help with Room in the Cart lists, receipts, or your app account. Report an error in a guide or find out how to make a privacy request.", "Encuentra ayuda con tu lista del súper, tus tickets o tu cuenta. Avisa si una guía tiene un error o consulta cómo hacer una solicitud de privacidad."))
