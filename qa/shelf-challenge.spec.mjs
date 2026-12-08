@@ -62,3 +62,39 @@ for (const [locale, path] of Object.entries(paths)) {
     await context.close();
   });
 }
+
+for (const [locale, path] of Object.entries(paths)) {
+  test('the shopping guide compares exactly 14 tortillas in ' + locale, async ({ page }) => {
+    const mx = locale === 'es-MX';
+    await page.goto(path + '#shopping-tortillas');
+    await expect(page.locator('#pack-need')).toHaveValue('14');
+    await expect(page.locator('#pack-unit')).toHaveValue('piece');
+    await expect(page.locator('#pack-sizeA')).toHaveValue('10');
+    await expect(page.locator('#pack-sizeB')).toHaveValue('16');
+    await expect(page.locator('#pack-priceA')).toHaveValue(mx ? '20.00' : '2.25');
+    await expect(page.locator('#pack-priceB')).toHaveValue(mx ? '36.00' : '4.00');
+    await expect(page.locator('[data-offer=B]')).toHaveAttribute('data-winner', 'true');
+    await expect(page.locator('[data-offer=B] [data-value=left]')).toContainText('2');
+  });
+}
+
+for (const [locale, path] of Object.entries(paths)) {
+  test('a phone shows the current checkout total before the pack fields in ' + locale, async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(path);
+    const metric = page.locator('[data-pack-metric]');
+    const value = metric.locator('[data-metric-value]');
+    const price = page.locator('#pack-priceA');
+    const mx = locale === 'es-MX';
+    await expect(metric).toBeInViewport({ratio:1});
+    expect((await metric.boundingBox()).y).toBeLessThan((await price.boundingBox()).y);
+    await expect(value).toHaveText(mx ? /MXN\s28\.00/ : /USD\s2\.40/);
+    await price.fill('0.80');
+    await expect(value).toHaveText(mx ? /MXN\s1\.60/ : /USD\s0\.80/);
+    await expect(page.locator('#pack-calculator [data-status]')).toContainText(mx ? 'paquete A' : 'Pack A', {ignoreCase:true});
+    await price.fill('');
+    await expect(metric).toBeHidden();
+    await expect(page.locator('[data-pack-results]')).toBeHidden();
+    await expect(page.locator('#pack-calculator [role=status]')).toHaveCount(1);
+  });
+}

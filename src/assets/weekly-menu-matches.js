@@ -7,13 +7,18 @@ export function starterFoods(locale) {
 }
 
 // Compare usable quantities for one dinner, before rounding shortages to store packs.
-export function matchDinners(locale, foods, servings = 2) {
+export function foodAmounts(foods) {
   const available = new Map();
   for (const [id, amount] of foods) {
-    if (Number.isFinite(Number(amount)) && Number(amount) > 0) {
+    if (amount !== '' && Number.isFinite(Number(amount)) && Number(amount) >= 0) {
       available.set(id, (available.get(id) || 0) + Number(amount));
     }
   }
+  return available;
+}
+
+export function matchDinners(locale, foods, servings = 2) {
+  const available = foodAmounts(foods);
   return weeks[locale].meals.map(([id, title, note, ingredients]) => {
     const missing = [];
     let coverage = 0;

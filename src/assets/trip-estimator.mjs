@@ -75,8 +75,8 @@ export function enhanceEstimate(section) {
   const c = JSON.parse(section.querySelector('[data-trip-copy]').textContent);
   const form = section.querySelector('form');
   const list = form.querySelector('[data-trip-rows]');
-  const limit = form.querySelector('#trip-limit');
-  const currency = form.querySelector('#trip-currency');
+  const limit = section.querySelector('#trip-limit');
+  const currency = section.querySelector('#trip-currency');
   const getRows = () => [...list.querySelectorAll('[data-trip-row]')];
   const note = section.querySelector('[data-entry-note]');
   const printed = section.querySelector('[data-trip-static]');
@@ -155,7 +155,7 @@ export function enhanceEstimate(section) {
       }
     }
     for (const entry of draft.rows) appendRow(entry);
-    for (const label of form.querySelectorAll('[data-code]')) label.textContent = draft.currency;
+    for (const label of section.querySelectorAll('[data-code]')) label.textContent = draft.currency;
     render();
   }
   function render() {
@@ -254,7 +254,7 @@ export function enhanceEstimate(section) {
     if (location.hash !== link.hash) history.pushState(history.state, '', link.hash);
     field.focus();
   });
-  form.addEventListener('input', ({ target }) => {
+  section.addEventListener('input', ({ target }) => {
     if (target === currency) return;
     if (target === limit) draft.limits[draft.currency] = target.value;
     else {
@@ -273,7 +273,7 @@ export function enhanceEstimate(section) {
     draft.currency = currency.value;
     limit.value = draft.limits[draft.currency] ?? '';
     getRows().forEach((row, i) => { row.querySelector('[data-price]').value = draft.rows[i].prices[draft.currency] ?? ''; });
-    form.querySelectorAll('[data-code]').forEach(el => { el.textContent = draft.currency; });
+    section.querySelectorAll('[data-code]').forEach(el => { el.textContent = draft.currency; });
     setText(note, c.enterCurrency.replace('{code}', draft.currency));
     persist();
     render();
@@ -330,6 +330,7 @@ export function enhanceEstimate(section) {
   }
   showDraft();
   form.inert = false;
+  section.querySelector('.te-settings').inert = false;
   firstUnresolved.inert = false;
   section.dataset.enhanced = 'true';
   const linkedField = document.getElementById(location.hash.slice(1));

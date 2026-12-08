@@ -1,0 +1,213 @@
+/* One workspace for shopping arithmetic, meal planning and printable lists. */
+@media screen {
+  :is(.calc-page, .trip-page, .restock, .ss-page, .rs, .weekly-menu, .fg-worksheet, .fg-month) {
+    --tool-sans: "Source Sans 3", system-ui, sans-serif;
+    --tool-surface: #fff;
+    --tool-wash: #f6f5f2;
+    --tool-line: #dbd8d5;
+    --tool-input: #938c92;
+    --tool-result: #edf1d7;
+    --tool-result-ink: #2f3622;
+    --tool-radius: .65rem;
+  }
+  :is(.calc-page, .trip-page, .restock, .ss-page, .rs) {
+    width: min(calc(100% - clamp(2rem, 8vw, 8rem)), 70rem);
+    margin-inline: auto;
+    padding-block: clamp(.75rem, 2vw, 1.75rem) clamp(2.5rem, 5vw, 5rem);
+    font-family: var(--tool-sans);
+  }
+  :is(.calc-page, .trip-page) .tool-intro, .ss-page .ss-hero, .restock .restock-intro, .rs .rs-hero {
+    display: block;
+    max-width: 54rem;
+    padding: 0;
+    margin: clamp(.65rem, 2.3vw, 1.75rem) 0 clamp(1.2rem, 2.2vw, 2rem);
+    border: 0;
+  }
+  body[data-chapter] main :is(.calc-page, .trip-page, .restock, .ss-page, .rs) h1 {
+    max-width: 24ch;
+    margin: 0 0 .55rem;
+    font: 660 clamp(2.1rem, 4.25vw, 4rem)/1.04 var(--tool-sans);
+    letter-spacing: -.04em;
+    color: var(--ink);
+  }
+  :is(.calc-page, .trip-page) .tool-intro > p, .restock .restock-intro > p, .ss-page .ss-hero p, .rs .rs-hero p {
+    max-width: 61ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(1.04rem, 1.45vw, 1.2rem);
+    line-height: 1.43;
+  }
+  :is(.calc-page, .restock, .ss-page, .rs) :is(.tool-intro, .restock-links, .ss-hero, .rs-hero) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+  .calc-page .pack-calculator, .calc-page .sc-challenge, .trip-page #trip-estimator, .fg .fg-tool-grid .fg-worksheet,
+  .fg .wm-plan, .fg .wm-list, .fg .fg-month {
+    max-width: none;
+    color: var(--ink);
+    background: var(--tool-surface);
+    border: 1px solid var(--tool-line);
+    border-radius: var(--tool-radius);
+    box-shadow: none;
+    padding: clamp(1rem, 2.6vw, 2rem);
+  }
+  .calc-page .sc-challenge, .fg .wm-finder { margin-top: clamp(1.75rem, 5vw, 3.75rem); }
+  .pack-calculator .pc-heading h2, .calc-page .sc-challenge h2, #trip-estimator #trip-heading,
+  .restock :is(.restock-work, .restock-native) h2, .ss-page :is(.ss-topline h2, .ss-example h3, .ss-breakdown h3),
+  .rs :is(.rs-editor, .rs-next, .rs-result) h2, .fg .fg-sheet-head h2, .fg .fg-month h2, .fg .wm-panel-head h2, .fg .wm-finder-head h2 {
+    max-width: none;
+    font: 660 clamp(1.45rem, 2.6vw, 2.25rem)/1.13 var(--tool-sans);
+    letter-spacing: -.028em;
+    color: var(--ink);
+    margin: 0 0 .45rem;
+  }
+  .pack-calculator .pc-field :is(input, select), .te-field :is(input, select), .restock-rows input, .ss-field input,
+  .rs input[type=text], .weekly-menu :is(input:not([type=checkbox]), select, textarea), .fg-worksheet input[type=text], .fg-month input {
+    border-radius: .4rem;
+    min-height: 2.75rem;
+    background: var(--tool-surface);
+    border-color: var(--tool-input);
+    font-family: var(--tool-sans);
+  }
+  .pack-calculator .pc-field [aria-invalid=true], .te-field [aria-invalid=true], .restock-rows [aria-invalid=true],
+  .ss-field [aria-invalid=true], .rs input[aria-invalid=true] { border-color: #aa392d; }
+
+  /* Prices are entered together and read against a single comparison table. */
+  .pack-calculator .pc-work { display: grid; gap: clamp(1.3rem, 3vw, 2.5rem); align-items: start; }
+  .pack-calculator .pc-heading p { margin-bottom: .85rem; }
+  .pack-calculator .pc-offers { margin: 0 0 1rem; gap: .7rem; }
+  .pack-calculator .pc-offer {
+    display: grid; align-content: start;
+    padding: .5rem .75rem .8rem;
+    border: 1px solid var(--tool-line);
+    border-radius: .45rem;
+    background: var(--tool-wash);
+  }
+  .pack-calculator .pc-offer-quantity { align-items: end; }
+  .pack-calculator .pc-offer legend { font-size: 1.1rem; }
+  .pack-calculator .pc-controls { margin-bottom: .75rem; }
+  .pack-calculator .pc-samples { border-top: 1px solid var(--tool-line); margin-top: 1.1rem; }
+  .pack-calculator .pc-samples legend { font-size: .96rem; padding-right: .5rem; }
+  .pack-calculator .pc-presets button { font-size: 1rem; }
+  .pc-outcome { min-width: 0; }
+  .pc-metric { display: grid; gap: .16rem; }
+  .pc-metric span { font-size: .95rem; font-weight: 620; }
+  .pc-metric strong { font: 680 clamp(1.75rem, 3.3vw, 2.6rem)/1.06 var(--tool-sans); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .pack-calculator [data-status] { margin-top: .45rem; font: 560 1.05rem/1.3 var(--tool-sans); }
+  .pack-calculator [data-result-detail] { margin: 0 0 .7rem; }
+  .pack-calculator .pc-result-summary[data-stale=true] [data-status] { margin: 0; }
+  .pack-calculator .pc-result-summary, .te-result, .ss-page .ss-result, .rs .rs-yield, .weekly-menu .wm-subtotal {
+    padding: clamp(.8rem, 2vw, 1.35rem); background: var(--tool-result); color: var(--tool-result-ink);
+    border: 0; border-radius: .5rem;
+  }
+  .pack-calculator .pc-result-summary { margin: 0; }
+  .pack-calculator .pc-result-summary[data-stale=true] { background: var(--tool-wash); color: var(--muted); }
+  .pack-calculator [data-value] { font: 640 1.05rem/1.25 var(--tool-sans); font-variant-numeric: tabular-nums; }
+  .pack-calculator [data-pack-results] { margin-top: .85rem; }
+  .pack-calculator caption { position: static; width: auto; height: auto; overflow: visible; clip-path: none; text-align: left; color: var(--muted); font-size: .96rem; padding-bottom: .4rem; }
+  .pack-calculator table { font-size: 1rem; }
+  .pack-calculator .pc-footer { border-block-start: 1px solid var(--tool-line); padding-top: .7rem; }
+  .sc-challenge .sc-ticket { border: 1px solid var(--tool-input); border-radius: .5rem; background: var(--tool-surface); }
+  .sc-challenge .sc-ticket[aria-pressed=true] { background: var(--tool-result); color: var(--tool-result-ink); }
+  .sc-challenge .sc-price { font: 680 clamp(1.75rem, 4vw, 2.85rem)/1.05 var(--tool-sans); letter-spacing: -.045em; }
+  .sc-challenge .sc-ticket-top { border-bottom: 1px solid var(--tool-line); }
+  .sc-challenge header { margin-bottom: 1rem; }
+  .sc-challenge .sc-reveal > p { background: var(--tool-result); color: var(--tool-result-ink); border: 0; border-radius: .4rem; padding: .8rem 1rem; }
+  .sc-challenge .sc-tickets { max-width: 42rem; }
+
+  /* The budget stays adjacent to the running total, before the shopping lines. */
+  .te-workspace { display: grid; align-items: start; gap: .9rem; }
+  .te-settings { margin: .25rem 0; width: 100%; }
+  .te-settings[inert] { display: none; }
+  [data-trip-loading] .te-settings[inert] { display: grid; visibility: hidden; }
+  .te-result { scroll-margin-top: 1rem; }
+  .te-result dl { align-items: start; }
+  .te-result dd { font: 680 clamp(1.35rem, 3vw, 2.2rem)/1.15 var(--tool-sans); font-variant-numeric: tabular-nums; }
+  .te-result dt { font-size: .95rem; line-height: 1.3; margin-bottom: .25rem; }
+  #trip-estimator fieldset { border: none; border-top: 1px solid var(--tool-line); border-radius: 0; padding: .35rem 0 .25rem; margin-bottom: .75rem; }
+  #trip-estimator legend { padding: 0 .4rem 0 0; }
+  .te-result-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+  .te-row-bottom { justify-content: start; gap: .5rem 1.3rem; }
+  .te-actions { justify-content: start; }
+  .restock .restock-work { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); }
+  .restock .restock-work > section, .ss-page #second-store-calculator, .rs .rs-editor, .rs .rs-result {
+    padding: clamp(1rem, 2.6vw, 2rem); border: 1px solid var(--tool-line); border-radius: var(--tool-radius);
+    background: var(--tool-surface); box-shadow: none;
+  }
+  .restock-work > section > p, .restock-hint { font-size: 1rem; line-height: 1.4; }
+  .restock-rows fieldset { border: none; border-top: 1px solid var(--tool-line); border-radius: 0; background: transparent; padding: .45rem 0 .7rem; }
+  .restock-rows legend { padding: 0 .5rem 0 0; color: var(--plum); }
+  .restock-work .restock-row-answer { background: transparent; padding: .15rem 0; color: var(--plum); }
+  .restock-ledger .restock-line > span { font-size: 1rem; border-radius: .25rem; }
+  .restock-ledger .restock-line b { margin-inline-start: .25em; font-size: 1.2em; }
+  .ss-page .ss-topline { border: none; padding: 0; margin: 0 0 .7rem; }
+  .ss-page .ss-topline > span, .ss-page .ss-label { font: 650 .98rem/1.3 var(--tool-sans); text-transform: none; letter-spacing: 0; }
+  .ss-topline > span { color: var(--muted); }
+  .ss-page .ss-layout { gap: 1.1rem clamp(1rem, 4vw, 3rem); }
+  .ss-layout .ss-result h3 { font: 650 clamp(1.45rem, 2.75vw, 2.35rem)/1.12 var(--tool-sans); letter-spacing: -.03em; }
+  .ss-layout .ss-verdict-note { margin-top: .45rem; }
+  .ss-ledger > div { border-color: var(--tool-line); }
+  .ss-allowance strong { font-family: var(--tool-sans); }
+  .ss-page .ss-crumb { font-size: .95rem; }
+  .rs .rs-layout { padding-top: 0; gap: clamp(1rem, 3vw, 2.5rem); }
+  .rs-sample-tip { display: flow-root; margin-block: .8rem; }
+  .rs-sample-tip figure { float: right; max-width: min(28%, 6rem); margin: 0 0 .4rem .75rem; }
+  .rs-sample-tip img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: .4rem; }
+  .rs-sample-tip figcaption { margin-top: .2rem; font-size: .83rem; line-height: 1.2; color: var(--muted); }
+  .rs-shopping-summary { padding: .7rem .8rem; border: 0; background: var(--tool-result); border-radius: .4rem; }
+  .rs .rs-result h2 { margin-block: .35rem; }
+  .rs-ledger dl { grid-template-columns: repeat(auto-fit, minmax(min(5rem,100%), 1fr)); }
+  .rs-ledger .rs-key dd { font-weight: 700; }
+
+
+  .fg .fg-month h2 { max-width: 26ch; }
+  .fg-month .fg-month-controls { padding: .65rem .8rem; background: var(--tool-wash); border-radius: .4rem; }
+  .fg-month table thead, .fg-worksheet table thead { background: var(--tool-wash); color: var(--ink); }
+  .fg .fg-worksheet table thead th { color: var(--ink); }
+  .fg-month table [data-month-total] { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fg .fg-month [data-month-status] { font-weight: 650; }
+  .fg .wm-finder { background: var(--tool-wash); border: 1px solid var(--tool-line); border-radius: var(--tool-radius); }
+  .fg .wm-match { border: 0; border-top: 1px solid var(--tool-line); background: transparent; padding: 1rem .5rem; }
+  .wm-night .wm-day { border: 0; padding: 0; }
+  .weekly-menu .wm-subtotal { padding: .65rem .85rem; }
+  .weekly-menu .wm-subtotal strong { font-variant-numeric: tabular-nums; }
+  .weekly-menu .wm-week-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: .65rem; }
+  .weekly-menu .wm-week-of { width: 100%; }
+  .weekly-menu .wm-week-controls .wm-household select { width: 100%; }
+  .weekly-menu .wm-week-controls :is(.wm-household, .wm-week-of) { align-self: stretch; grid-template-rows: 1fr auto; }
+  .fg .wm-action { border-radius: .45rem; }
+}
+@media screen and (min-width: 53rem) {
+  .pc-work { grid-template-columns: 1.18fr minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .pc-work > form { grid-column: 1; grid-row: 1 / 3; }
+  .pc-work > .pc-result-summary { grid-column: 2; grid-row: 1; }
+  .pc-work > .pc-outcome { grid-column: 2; grid-row: 2; }
+  .pack-calculator .pc-outcome { padding-inline-start: clamp(.85rem, 2.5vw, 1.8rem); border-inline-start: 1px solid var(--tool-line); }
+  .te-workspace { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(1.5rem, 4vw, 3rem); }
+  .te-workspace .te-settings, .te-workspace .te-editor { grid-column: 1; }
+  .te-workspace .te-result { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media screen and (max-width: 45rem) {
+  .restock .restock-work { grid-template-columns: minmax(0, 1fr); }
+  .ss-page .ss-topline h2 { margin-bottom: 0; }
+}
+@media screen and (max-width: 31rem) {
+  .calc-page .pack-calculator, .calc-page .sc-challenge, .trip-page #trip-estimator, .restock .restock-work > section,
+  .ss-page #second-store-calculator, .rs .rs-editor, .rs .rs-result { padding: .9rem; }
+  .pack-calculator .pc-work { gap: .9rem; }
+  .pack-calculator .pc-field label { font-size: .95rem; line-height: 1.23; }
+  .pack-calculator .pc-offer { padding-inline: .55rem; }
+}
+@media (prefers-color-scheme: dark) {
+  :is(.calc-page, .trip-page, .restock, .ss-page, .rs, .weekly-menu, .fg-worksheet, .fg-month) {
+    --tool-surface: #29252a; --tool-wash: #322e32; --tool-line: #514a50; --tool-input: #9e969d;
+    --tool-result: #373f2a; --tool-result-ink: #edf2d7;
+  }
+  .pack-calculator .pc-field [aria-invalid=true], .te-field [aria-invalid=true], .restock-rows [aria-invalid=true],
+  .ss-field [aria-invalid=true], .rs input[aria-invalid=true] { border-color: #ffb6a8; }
+}
+@media print {
+  .te-settings, .te-result-link { display: none; }
+}

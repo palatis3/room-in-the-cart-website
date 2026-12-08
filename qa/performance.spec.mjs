@@ -38,10 +38,9 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
       ...performance.getEntriesByType('resource'),
     ].reduce((total, entry) => total + entry.encodedBodySize, 0));
     expect(initialBytes).toBeLessThan(195_000);
-    const serifFonts = await page.evaluate(() => performance.getEntriesByType('resource')
-      .map(entry => new URL(entry.name).pathname.split('/').pop())
-      .filter(name => name.startsWith('instrument-serif-')).sort());
-    expect(serifFonts).toEqual(['instrument-serif-regular-latin.woff2', 'instrument-serif-title-italic.woff2']);
+    const fonts = await page.evaluate(() => performance.getEntriesByType('resource')
+      .map(entry => new URL(entry.name).pathname.split('/').pop()).filter(name => name.endsWith('.woff2')));
+    expect(fonts).toEqual(['source-sans-3.woff2']);
 
     const zoom = page.locator('.hp-phone');
     const original = await zoom.evaluate(link => link.href);

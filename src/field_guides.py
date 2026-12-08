@@ -34,8 +34,8 @@ GUIDES = {
         "en-US": Guide(
             "Grocery checklist by aisle to edit and print",
             "Make a free grocery list by aisle. Mark what you have at home, check off what you pick up and print your list or use it to estimate your grocery bill.",
-            "Grocery list", "Make a grocery list by aisle",
-            "Edit the grocery list in your browser. Mark what you have at home, then open Store mode to check off what you put in your cart. You can also print the list or send it to the cost estimator.",
+            "Grocery list", "Your printable grocery list by aisle",
+            "Start with what you already have. Add the groceries you need, then print your list or check off items in Store mode.",
             "Edit my grocery list",
             "The iPhone shopping list includes eggs and avocados, with a field to enter another grocery.",
             "Two stores. One can left to buy.",
@@ -54,8 +54,8 @@ GUIDES = {
         "es-MX": Guide(
             "Lista de compras por pasillo para editar e imprimir",
             "Haz tu lista del súper por pasillos y úsala en el celular o en papel. También puedes calcular cuánto comprar para la despensa del mes.",
-            "Lista de compras", "Haz tu lista del súper por pasillos",
-            "Para ir al súper, marca lo que ya tienes y usa la lista por pasillos en tu celular o en papel. Para la despensa del mes, anota cuántas personas comen en casa, cuántos días son y cuánto consume cada una al día.",
+            "Lista de compras", "Tu lista básica del súper por pasillos",
+            "Marca lo que ya tienes y agrega lo que falta. Lleva la lista en el celular o imprímela. Para una compra del mes, calcula primero las cantidades de tu despensa.",
             "Preparar mi lista del súper",
             "La lista de compras en iPhone muestra huevo y aguacates. Hay un espacio para agregar otro producto.",
             "Dos tiendas y una lata pendiente",
@@ -75,9 +75,9 @@ GUIDES = {
     "pantry": {
         "en-US": Guide(
             "Pantry inventory for your kitchen",
-            "Make a printable pantry inventory. Edit the example foods, note where they are and how much you’ve set aside, then print your sheet.",
-            "Pantry inventory", "Make a printable pantry inventory",
-            "Pick one shelf and replace the example foods with yours. If you count eight tortillas and want two for lunch, write “8” under Amount left and “2 for lunch” under Set aside. Then print the sheet.",
+            "Your pantry and freezer inventory sheet. Edit the example foods, note where they are and how much you’ve set aside, then print your sheet.",
+            "Pantry inventory", "Your pantry and freezer inventory sheet",
+            "Choose a shelf, drawer or freezer bin. Record what is left and what you’ve set aside so you can plan dinner before buying more.",
             "Edit my pantry inventory", "A paper bag of rolled oats sits near a scoop and breakfast fruit.",
             "What’s left after breakfast?",
             "Match the record to what you actually saw when you put the food away.",
@@ -95,8 +95,8 @@ GUIDES = {
         "es-MX": Guide(
             "Inventario de despensa para tu cocina",
             "Haz un inventario de despensa para imprimir. Cambia los alimentos de ejemplo, anota dónde los guardas y cuánto apartaste para otra comida.",
-            "Inventario de despensa", "Haz tu inventario de despensa",
-            "Cuenta lo que hay en una repisa y cambia los alimentos de ejemplo por los tuyos. Si tienes ocho tortillas, escribe «8» en Cuánto queda y «2 para mañana» en Apartado. Te quedan seis para hoy. Puedes imprimir la hoja.",
+            "Inventario de despensa", "Tu inventario de cocina para imprimir",
+            "Empieza con una repisa de la despensa o un cajón del congelador. Anota cuánto queda y qué apartaste para saber con qué puedes cocinar hoy.",
             "Empezar mi inventario", "Una bolsa de avena junto a una cuchara para servir y fruta.",
             "¿Qué quedó después del desayuno?",
             "Anota lo que pudiste comprobar al guardar cada alimento.",
@@ -116,8 +116,8 @@ GUIDES = {
         "en-US": Guide(
             "Weekly meal plan for two with a grocery list",
             "Plan seven dinners with one grocery list. Change meals or servings, subtract what’s in your pantry and see which groceries still need a price.",
-            "Meal planner", "Plan seven dinners and build one grocery list",
-            "Plan seven dinners for two, or change the servings to fit your table. In the example, the groceries with a price add up to $26.85. Frozen corn still needs a price.",
+            "Meal planner", "Seven dinners, one grocery list",
+            "Start with a week of dinners for two. Change a meal or its servings to update your grocery list. The priced items start at $26.85, with frozen corn still unpriced.",
             "Review the weekly grocery list", "The Dinners screen shows manual dinner entry, a recipe match and a weekly meal plan.",
             "Taco night for four",
             "Allow two tacos per person. Check the shelf and the lunch container before you write the shopping list.",
@@ -135,8 +135,8 @@ GUIDES = {
         "es-MX": Guide(
             "Menú semanal para dos con lista del súper",
             "Arma un menú semanal con una sola lista del súper. Cambia las cenas y las porciones, anota lo que ya tienes y revisa qué falta comprar.",
-            "Plan de comidas", "Planea las cenas de la semana y haz una sola lista del súper",
-            "Planea siete cenas para dos. Hay enfrijoladas, tostadas de tinga y cinco cenas más. En el ejemplo, lo que tiene precio suma 284.78 pesos. Aún falta el precio del chipotle. Cambia las porciones para ver cómo cambia tu lista.",
+            "Plan de comidas", "Siete cenas, una lista del súper",
+            "Planea siete cenas para dos, con enfrijoladas y tostadas de tinga entre las opciones. Cambia una cena o sus porciones para ajustar la lista. El subtotal inicial es de 284.78 pesos y falta el precio del chipotle.",
             "Ver mi lista semanal del súper", "La pantalla Cenas permite agregar una cena, comparar recetas con la despensa y abrir el plan semanal.",
             "Tacos para cuatro",
             "Calcula dos tacos por persona. Revisa qué tienes y cuánto apartaste antes de hacer tu lista del súper.",
@@ -154,10 +154,10 @@ GUIDES = {
     },
     "recipes": {
         "en-US": Guide(
-            "Save a recipe, scan a card and make a grocery list",
-            "Make tomato eggs for two with four eggs, one tomato and oregano. Copy the recipe link, change the servings or see how to shop for just what’s missing.",
-            "Recipes", "Save a recipe and buy just what you need",
-            "Four eggs and one tomato make dinner for two. Add oregano to taste. Already have eggs and oregano? You only need a tomato. Copy the recipe link here or open the serving calculator to cook for more.",
+            "Tomato eggs for two with a recipe and grocery list",
+            "Cook tomato eggs for two with four eggs, a tomato and oregano. Check what is already at home, scale the recipe and make a list of just the missing groceries.",
+            "Recipes", "Tomato eggs for two",
+            "Four eggs, one tomato and oregano make a quick dinner. Check what you have, then open the serving calculator to make your grocery list.",
             "Copy the recipe link", "Corn tortillas beside black beans, cilantro and a cut lime.",
             "A shopping list with just one tomato",
             "Your family’s tomato eggs serve two. Read the whole recipe, then choose what goes on today’s list.",
@@ -173,10 +173,10 @@ GUIDES = {
             (("Can I save a recipe without a photo or link?", "Yes. Type or paste the title, servings, ingredients and method in the recipe tools. Keep the recipe as a draft until you’ve checked each part."),
              ("Can I bring in my Paprika recipes?", "Select your exported .paprikarecipes file in the recipe import tools. Review the drafts before saving. Choose what to buy when you decide which recipe to cook."))),
         "es-MX": Guide(
-            "Guarda recetas desde un enlace o una foto",
-            "Prepara huevos con jitomate para dos. Copia el enlace de la receta, ajusta las porciones o revisa qué te falta comprar para la cena.",
-            "Recetas", "Guarda la receta de huevos con jitomate y compra solo lo que falta",
-            "Para dos personas necesitas cuatro huevos, un jitomate y orégano al gusto. Si ya tienes los huevos y el orégano, solo te falta el jitomate. Copia el enlace aquí o abre la calculadora para cambiar las porciones.",
+            "Huevos con jitomate para dos y su lista del súper",
+            "Prepara huevos con jitomate y orégano para dos. Revisa qué tienes en el refri, ajusta las porciones y arma la lista del súper con los ingredientes que faltan.",
+            "Recetas", "Huevos con jitomate para dos",
+            "Cuatro huevos, un jitomate y orégano al gusto alcanzan para dos. Revisa qué tienes y abre la calculadora de porciones para armar tu lista del súper.",
             "Copiar el enlace de la receta", "Tortillas de maíz junto a frijoles negros, cilantro y medio limón.",
             "Un solo jitomate en la lista",
             "Los huevos con jitomate de tu recetario rinden dos porciones. Revisa la receta y elige qué hace falta para hoy.",
@@ -196,7 +196,7 @@ GUIDES = {
         "en-US": Guide(
             "Update your pantry from a grocery receipt",
             "See how to review a grocery receipt on iPhone. Keep the receipt as printed, count what came home and add only the food you can put away.",
-            "Receipt to pantry", "How to add groceries from a receipt to your pantry",
+            "Receipt to pantry", "From receipt to pantry",
             "The receipt says two cans of black beans. You unpack one. Follow the iPhone example to see how to keep the receipt as printed and add one can to your cupboard.",
             "See which receipt lines to save", "A strip of receipt paper beside fresh tomatoes and a paper grocery bag.",
             "Three receipt lines, three decisions",
@@ -215,8 +215,8 @@ GUIDES = {
         "es-MX": Guide(
             "Actualiza tu despensa con el ticket del súper",
             "Ve cómo revisar un ticket del súper en el iPhone. Conserva lo que dice el ticket y anota en tu despensa solo los alimentos que puedes guardar.",
-            "Del ticket a la despensa", "Cómo pasar los alimentos del ticket a tu despensa",
-            "El ticket dice dos latas de frijoles y en la bolsa solo viene una. Sigue el ejemplo del iPhone para ver cómo conservar el ticket tal cual y anotar una lata en la alacena.",
+            "Del ticket a la despensa", "Del ticket a la despensa",
+            "Tu ticket de supermercado dice dos latas de frijoles y en la bolsa solo viene una. Sigue el ejemplo del iPhone para ver cómo conservar el ticket tal cual y anotar una lata en la alacena.",
             "Ver qué guardar de este ticket", "Una tira de papel de ticket junto a jitomates y una bolsa de papel.",
             "Tres renglones del ticket, tres decisiones",
             "Lee cada renglón mientras guardas la compra. Lo que pagaste, lo que llegó y lo que aún puedes usar pueden ser cantidades distintas.",
@@ -488,6 +488,7 @@ def render(key, locale):
     if key == "meals":
         from weekly_menu import render as render_weekly_menu
         sheet = render_weekly_menu(locale)
+        action = f'<a class="button" href="#weekly-menu">{t("Edit this week’s menu", "Editar el menú semanal")} <span aria-hidden="true">↓</span></a>'
     elif key in ("list", "pantry"):
         editable = worksheet(key, locale)
         if key == "pantry":
@@ -511,6 +512,7 @@ def render(key, locale):
             action = f'<nav class="fg-list-choices" aria-label="Elige tu lista">{action}<a class="text-link" href="#despensa-mensual">Calcular la despensa del mes <span aria-hidden="true">↓</span></a></nav>'
             sheet += monthly_pantry.render()
     elif key == "recipes":
+        action = f'<a class="button" href="#recipe-card">{t("Open the recipe", "Ver la receta")} <span aria-hidden="true">↓</span></a>'
         hero_visual = recipe_card(locale)
     elif key == "receipt":
         pantry = route("pantry", locale) + "#worksheet"
@@ -536,11 +538,21 @@ def render(key, locale):
             name = t("See what stays on the list when two dinners change", "Ve qué queda en la lista si cancelas dos cenas")
         return f'<a class="fg-related-link" href="{href}">{name}<span aria-hidden="true">→</span></a>'
 
+    next_heading = local(locale, *{
+        "list": ("Plan the cost of this trip", "Calcula cuánto vas a gastar"),
+        "pantry": ("Use what you have at home", "Cocina con lo que tienes"),
+        "meals": ("Adjust your week", "Ajusta tu menú"),
+        "recipes": ("Plan another dinner", "Planea otra cena"),
+        "receipt": ("Plan the next shop", "Prepara tu próxima compra"),
+    }[key])
     related = "".join(related_link(dest) for dest in RELATED[key] if not (key == "recipes" and dest == "scaler") and not (key == "receipt" and dest == "pantry"))
     help_link = ""
     if key == "receipt":
         lang = t("en", "es")
-        help_link = f'''<a class="text-link" href="https://help.roominthecart.com/support?lang={lang}#receipt-draft-{lang}">
+        help_link = f'''<details id="receipt-photo-help" data-language-detail><summary>{t("What if the receipt photo is unreadable?", "¿Qué hago si no se alcanza a leer la foto del ticket?")}</summary>
+<p>{t("Open Pantry, choose Add a receipt, then type or paste the lines you can verify. Check each amount against the bag before saving.", "Abre Despensa, elige Añadir un recibo y escribe o pega los renglones que sí puedas comprobar. Revisa cada cantidad con la compra enfrente antes de guardar.")}</p>
+<a class="text-link" href="https://help.roominthecart.com/support?lang={lang}#receipt-photo-{lang}">{t("Get help with a receipt photo", "Ayuda para leer la foto del ticket")}</a></details>
+<a class="text-link" href="https://help.roominthecart.com/support?lang={lang}#receipt-draft-{lang}">
 {t("Get help with a receipt draft", "Consultar la ayuda para borradores de tickets")}</a>'''
     return f'''<article class="fg fg-{key}"><div class="wrap">
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}#guides">{t("Field guides", "Guías")}</a>
@@ -553,5 +565,5 @@ def render(key, locale):
 {workflow_art}</section>{receipt_next_trip(locale) if key == "receipt" else ""}
 <section class="fg-faq" aria-labelledby="followup-title"><h2 id="followup-title">{t("Common questions", "Dudas frecuentes")}</h2>
 <div>{answers}{help_link}</div></section>
-<nav class="fg-related" aria-labelledby="more-guides"><h2 id="more-guides">{t("More kitchen guides", "Más guías para tu cocina")}</h2>{related}</nav>
+<nav class="fg-related" aria-labelledby="more-guides"><h2 id="more-guides">{next_heading}</h2>{related}</nav>
 </div></article>{'<script type="module" src="/assets/field-guide-tools.js"></script>' if key in ("list", "pantry", "recipes") else ""}'''

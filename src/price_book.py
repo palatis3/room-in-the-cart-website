@@ -7,7 +7,7 @@ from routes import HOUSEHOLD_STOREFRONT_NOTE, local, route
 
 def metadata(locale):
     return (
-        local(locale, "Grocery price book and store comparison on iPhone",
+        local(locale, "Grocery store price book and basket comparison on iPhone",
               "Historial de precios del súper y comparación de tiendas en iPhone"),
         local(locale, "Try a store price comparison here. Then see how the free iPhone plan keeps your own price history and how Household compares prices from two shared shops.",
               "Compara aquí el precio de las tortillas y los frijoles. Ve cómo consultar tu historial de precios en el iPhone y qué agrega el plan Hogar."),
@@ -79,7 +79,7 @@ def render(locale):
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery price book", "Historial de precios del súper")}</span></nav>
 
 <header class="pb-hero"><div><p class="pb-label">{t("Grocery price book · iPhone", "Historial de precios del súper · iPhone")}</p>
-<h1>{t("Which store is cheaper for the tortillas you actually need?", "¿Dónde conviene comprar las tortillas y los frijoles?")}</h1><p class="pb-lead">{t("In this example, Park sells 12 tortillas for $3.60. Elm sells 10 for $2.80. You also need two cans of beans. Try 12 tortillas, then 48. Below, see how the free iPhone plan keeps your own prices and how Household compares prices from two shared shops.", "En este ejemplo, medio kilo de tortillas cuesta 18 pesos en el Parque. En el Olmo, 400 g cuestan 14 pesos. Agrega dos latas de frijoles. ¿Dónde te conviene comprar medio kilo de tortillas? ¿Y dos kilos? Más abajo verás cómo consultar tus precios en el plan gratuito y cómo se comparan dos compras compartidas con el plan Hogar.")}</p>
+<h1>{t("Which store has the cheaper basket?", "¿En qué tienda sale más barata la compra?")}</h1><p class="pb-lead">{t("You need tortillas and two cans of beans. Compare the basket at two stores, then increase the number of tortillas. The pack sizes change which store costs less.", "Necesitas tortillas y dos latas de frijoles. Compara la compra en el Parque y en el Olmo, primero con medio kilo de tortillas y luego con dos. El tamaño del paquete cambia qué tienda conviene.")}</p>
 <a class="text-link" href="#compare-basket">{t("Compare 12 tortillas with 48", "Comparar medio kilo con dos kilos")} <span aria-hidden="true">↓</span></a></div></header>
 <section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-work-title">
 <div class="pb-work"><h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>

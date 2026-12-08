@@ -32,7 +32,7 @@ def render(locale):
         return local(locale, en, es)
 
     names = [t(row[0], row[1]) for row in SAMPLES]
-    title = t("What should you restock in your pantry?", "¿Qué te falta comprar para la despensa?")
+    title = t("Pantry restock checklist", "¿Qué falta en la despensa?")
     labels = [t(en, es) for _, en, es in FIELDS]
     cards, summaries = [], []
     for index, (row, name) in enumerate(zip(SAMPLES, names), start=1):
@@ -88,20 +88,21 @@ def render(locale):
 }}
 </script>
 {crumb}<header class="restock-intro"><h1 id="restock-title">{title}</h1>
-<p>{t("You want four cans of beans free for other meals. Three are on the shelf. You set one aside for dinner, and one more is on the way. Buy one can.", "Quieres tener cuatro latas de frijoles disponibles para otras comidas. Tienes tres, pero ya apartaste una para la cena. Viene otra en camino. Te falta comprar una lata.")}</p>
+<p>{t("Count what’s on the shelf, set aside for meals or on the way. See how many packs to buy.", "Anota lo que tienes, lo que apartaste para cocinar y lo que viene en camino. Verás cuántos paquetes te falta comprar.")}</p>
 <div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div></header>
 <div class="restock-work">
+<section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{t("Count your own staples", "Cuenta lo que tienes en casa")}</h2>
+<p>{t("Use the same pack size across each row. Count only confirmed packs still on their way. Enter 0 for none.", "Usa el mismo tamaño de paquete en cada renglón. Cuenta solo los paquetes confirmados que aún no llegan. Si no hay, escribe 0.")}</p>
+<div class="restock-rows">{"".join(cards)}</div><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
+<p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section>
 <section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{t("What to buy", "Lo que falta comprar")}</h2>
 <p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
 <ul class="restock-ledger">{"".join(summaries)}</ul>
 <p>{t("When a pack arrives, move it from “Still on the way” to “On the shelf now.” Count each pack once.", "Cuando llegue un paquete, pásalo de «Viene en camino» a «Hay en casa». Cuenta cada paquete una sola vez.")}</p>
 <button class="button" type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
 <noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript></section>
-<section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{t("Count your own staples", "Cuenta lo que tienes en casa")}</h2>
-<p>{t("Use the same pack size across each row. Count only confirmed packs still on their way. Enter 0 for none.", "Usa el mismo tamaño de paquete en cada renglón. Cuenta solo los paquetes confirmados que aún no llegan. Si no hay, escribe 0.")}</p>
-<p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
-<div class="restock-rows">{"".join(cards)}</div><p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section></div>
+</div>
 <section id="restock-iphone" class="restock-native" aria-labelledby="restock-native-title">
 <p class="restock-kicker">{t("Free iPhone app preview", "Avance de la app gratuita para iPhone")}</p>
 <h2 id="restock-native-title">{t("Keep a minimum for a food on iPhone", "Fija un mínimo para un alimento en el iPhone")}</h2>

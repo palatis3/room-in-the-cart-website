@@ -31,7 +31,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .text-link,.back-link{font-weight:650;text-underline-offset:.22em}
 .site-header{position:relative;z-index:10;color:#351c31;background:#faf7ef}
 .header-row{width:min(90%,90rem);min-height:5.3rem;display:flex;flex-wrap:wrap;gap:clamp(1rem,2.5vw,2.5rem);align-items:center;border-bottom:1px solid #e6ddce}
-.brand{display:inline-flex;align-items:center;gap:.65rem;color:inherit;font:400 2.1rem/1.03 "Instrument Serif","Instrument Serif Fallback",Georgia,serif;letter-spacing:-.038em;text-decoration:none;min-width:0;min-height:44px}
+.brand{display:inline-flex;align-items:center;gap:.65rem;color:inherit;font:680 1.75rem/1.08 "Source Sans 3",system-ui,sans-serif;letter-spacing:-.043em;text-decoration:none;min-width:0;min-height:44px}
 .brand img{width:2.55rem;height:2.55rem;border-radius:23%}
 .desktop-links,.header-actions{display:flex;align-items:center;gap:clamp(.85rem,2.4vw,2.4rem)}
 .desktop-links{margin-left:auto}
@@ -56,7 +56,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .site-footer{background:#351c31;color:#fff9ed;padding:clamp(2.5rem,6vw,5rem) 0 1.5rem}
 .site-footer a,.site-footer .brand{color:inherit}
 .footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr .85fr;gap:2rem clamp(1rem,3vw,3rem)}
-.footer-grid .brand{font-size:1.9rem}
+.footer-grid .brand{font-size:1.55rem}
 .footer-grid p{max-width:25ch;font-size:1.05rem;margin:1rem 0}
 .footer-grid nav{display:grid;align-content:start}
 .footer-grid nav strong{margin-bottom:.6rem;color:var(--pear)}
@@ -65,14 +65,23 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .info-page,.calc-page{padding-block:clamp(2rem,5vw,5rem)}
 .info-page{min-height:55vh}
 .info-page h1,.tool-intro h1{font-size:clamp(2.8rem,6.5vw,6.8rem);font-weight:670;line-height:.98;margin:1.3rem 0}
-.info-page h1,.tool-intro h1{font-family:"Instrument Serif","Instrument Serif Fallback",Georgia,serif;font-weight:400}
+.info-page h1,.tool-intro h1{font-weight:660;line-height:1.03;letter-spacing:-.043em}
 .calc-page{padding-block:clamp(1rem,3vw,3rem)}
 .tool-intro h1{font-size:clamp(2.2rem,4.5vw,4.3rem);margin:.45rem 0 .6rem}
 .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,6vw,6rem);padding-block:2rem}
 .info-grid section,.tool-next{border-top:1px solid var(--edge);padding-top:1.5rem}
 .info-grid h2,.tool-next h2{font-size:clamp(1.65rem,3vw,2.5rem)}
 .contact-page .info-grid{padding-block:.7rem 1.25rem;gap:clamp(1.2rem,4vw,3.5rem)}
-.contact-page .info-grid h2{margin:0 0 .4rem}
+.contact-page,.missing-page{max-width:64rem}
+.contact-page h1,.missing-page h1{max-width:19ch;font-size:clamp(2.45rem,5vw,4.25rem)}
+.contact-page .info-grid{gap:clamp(.8rem,2.5vw,2rem);padding-block:.8rem 1.4rem}
+.contact-page .info-grid section{padding:clamp(1.15rem,3vw,2.2rem);border:1px solid var(--divider);border-radius:1rem}
+.contact-page .info-grid section:first-child{background:var(--pear);color:var(--selection-ink)}
+.contact-page .info-grid h2{margin:0 0 .4rem;font-size:clamp(1.35rem,2.3vw,2rem);line-height:1.15}
+.contact-page .button,.missing-page .button{border-radius:2rem}
+.contact-page .text-link,.missing-page .text-link{display:inline-flex;align-items:center;min-height:44px}
+.missing-page .button{margin-inline-end:1rem}
+.contact-page .info-grid .text-link{word-break:break-word;display:inline-block;padding-block:.6rem;max-width:100%}
 .contact-page .info-grid p{margin:.4rem 0 .9rem}
 .contact-policy{border-top:1px solid var(--edge);padding-top:1rem}
 .info-grid p,.tool-next p,.tool-intro p{max-width:58ch}
@@ -97,7 +106,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
   .desktop-links{display:none}
   .header-row{width:calc(100% - 2.75rem);min-height:3.94rem;justify-content:space-between;gap:.3rem}
   .header-actions{gap:.75rem;border:0;padding:0}
-  .brand{font-size:1.6rem;flex-shrink:1;gap:.45rem}.brand img{width:1.95rem;height:1.95rem}
+  .brand{font-size:1.38rem;flex-shrink:1;gap:.45rem}.brand img{width:1.95rem;height:1.95rem}
   .site-menu{display:block}
   .site-menu summary{min-width:44px;min-height:44px;justify-content:center}
   .site-menu nav{display:grid;padding:.65rem max(1.25rem,4vw) 1.25rem}
@@ -201,4 +210,20 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   body[data-chapter=kitchen] { --chapter-ink: #cddec2; --chapter-wash: #22352e; }
   body[data-chapter=dinner] { --chapter-ink: #efc7cd; --chapter-wash: #3d2931; }
   body[data-chapter=shopping] { --chapter-ink: #f5d4ac; --chapter-wash: #382c25; }
+}
+
+/* Give the site navigation the same touch targets as the shopping tools. */
+.header-actions { max-width:100%; flex-wrap:wrap; }
+.header-actions > .switch-lang { min-height:44px; padding-inline:.25rem; }
+.site-menu > summary { border:1px solid var(--divider); border-radius:2rem; padding-inline:.8rem; }
+.footer-grid nav a { min-height:44px; display:inline-flex; align-items:center; line-height:1.25; }
+.footer-grid nav a:focus-visible { outline-color:#d6e6aa; }
+@media(max-width:54rem){
+  .site-menu nav { border-radius:0 0 1rem 1rem; padding-block:.8rem 1.25rem; }
+  .header-row { width:calc(100% - 2rem); }
+}
+@media(max-width:22rem){
+  .header-actions{gap:.35rem}
+  .brand{font-size:1.18rem}
+  .site-menu > summary{padding-inline:.55rem}
 }

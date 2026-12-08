@@ -62,7 +62,9 @@ for (const locale of locales) {
       const questions = page.locator('#free-questions details');
       await expect(questions).toHaveCount(3);
       await questions.first().locator('summary').press('Enter');
-      await expect(questions.first().getByRole('link')).toHaveAttribute('href', /#copy$/);
+      await expect(questions.first().locator('a[href$="#copy"]')).toBeVisible();
+      await expect(questions.first().getByRole('link', { name: mx ? /qué funciona sin conexión/ : /offline tools/ })).toHaveAttribute(
+        'href', `https://help.roominthecart.com/support?lang=${mx ? 'es#offline-es' : 'en#offline-en'}`);
       await page.goto(locale.household);
       await expect(page.locator('.hh-seat')).toContainText(mx ? 'dos lugares en total' : 'two named adult planners in total');
       const billing = page.locator('#hh-billing details').filter({hasText: mx ? 'actualizar su propio acceso' : 'refresh their own planning access'});

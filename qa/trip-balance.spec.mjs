@@ -46,6 +46,11 @@ for (const l of locales) {
     await balance(l.over, l.known);
     await limit.fill(l.known);
     await balance(l.available, '0.00');
+    const returnToTotal = page.locator('a[href="#trip-total"]');
+    await returnToTotal.focus();
+    await returnToTotal.press('Enter');
+    await expect(page.locator('#trip-total')).toBeFocused();
+    await expect(page.locator('[data-balance]')).toBeInViewport();
     await price.fill('');
     await balance(l.partial, '0.00');
   });

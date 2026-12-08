@@ -1,5 +1,5 @@
 import { weeks } from './weekly-menu-food.js';
-import {starterFoods, matchDinners} from './weekly-menu-matches.js';
+import {starterFoods, matchDinners, foodAmounts} from './weekly-menu-matches.js';
 
 const units = {
   each: ['each', 'pzas'], g: ['g', 'g'], kg: ['kg', 'kg'], oz: ['oz', 'oz'], lb: ['lb', 'lb'],
@@ -69,6 +69,30 @@ export function shoppingList(state) {
     const cost = item.price == null ? null : Math.round(count * item.price * 100) / 100;
     return { ...item, ...row, available, short, count, buy, cost };
   });
+}
+
+// The finder counts food available for one dinner. The list deducts it once
+// from the whole week's demand. A confirmed weekly count takes precedence.
+function carryFinderCounts(locale, state, mealId, foods, drafts) {
+  const week = weeks[locale];
+  const ingredients = week.meals.find(([id]) => id === mealId)[3];
+  const amounts = foodAmounts(foods);
+  const changes = [];
+  for (const [food] of ingredients) {
+    if (!amounts.has(food)) continue;
+    const [, name, unit, , , , sampleStock = 0, sampleReserved = 0] = week.groceries.find(([id]) => id === food);
+    const key = keyFor(name, unit);
+    const item = state.items[key];
+    if (!item || drafts[key] || item.stockSource === 'list') continue;
+    // Older saves have no source marker. Keep any customized pantry count.
+    if (!item.stockSource && (item.stock !== sampleStock || item.reserved !== sampleReserved)) continue;
+    const stock = round(item.reserved + amounts.get(food));
+    if (stock === item.stock) continue;
+    changes.push({key, stock: item.stock, source: item.stockSource, applied: stock});
+    item.stock = stock;
+    item.stockSource = 'finder';
+  }
+  return changes;
 }
 
 function unitOptions(locale, value) {
@@ -232,7 +256,7 @@ function ingredientFinder(locale, state) {
     <div class="wm-draw wm-interactive"><button type="button" class="wm-action" data-draw-dinner aria-controls="wm-match-results">${t('Pick a dinner for me', 'Elige una cena por mí')}</button>
     <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
     <div class="wm-results" id="wm-match-results" data-match-results>${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
-    <p class="wm-finder-foot">${t('Schedule a suggestion to replace dinner on the day you picked. The grocery list uses the amounts you entered in the list.', 'Cuando programes un platillo, ocupará el lugar de la cena de ese día. Para calcular qué comprar, la lista usa lo que anotaste en ella.')}</p>
+    <p class="wm-finder-foot">${t('Planning a dinner counts the ingredients you have toward the week’s groceries. Counts you’ve saved in the grocery list take priority.', 'Al programar una cena, lo que tienes se descuenta de las compras de la semana. Se respetan las cantidades que ya guardaste en la lista del súper.')}</p>
     </section>`;
 }
 
@@ -473,7 +497,7 @@ function mount(root) {
         continue;
       }
       next.querySelector('details').open = old.querySelector('details').open;
-      next.querySelector('form').replaceWith(old.querySelector('form'));
+      if (work.items[key]) next.querySelector('form').replaceWith(old.querySelector('form'));
     }
     groceries.replaceChildren(template.content);
     const currentSubtotal = subtotal(locale, rows);
@@ -512,8 +536,8 @@ function mount(root) {
   showUndo();
   printLabel();
 
-  function replaceNight(index, id) {
-    work.undo = {index, night: state.nights[index], draft: work.nights[index] || null};
+  function replaceNight(index, id, pantryChanges = []) {
+    work.undo = {index, night: state.nights[index], draft: work.nights[index] || null, pantryChanges};
     delete work.nights[index];
     state.nights[index] = recipe(locale, id, state.nights[index].servings);
     const card = updateNight(index, true);
@@ -573,12 +597,24 @@ function mount(root) {
     if (!btn) return;
     if (btn === drawButton) drawDinner();
     if (btn.matches('[data-use-match]')) {
-      const card = replaceNight(Number(finder.elements.matchDay.value), btn.dataset.useMatch);
+      const inputs = new FormData(finder);
+      const amounts = inputs.getAll('available');
+      const foods = inputs.getAll('food').map((food, index) => [food, amounts[index]]);
+      const changes = carryFinderCounts(locale, state, btn.dataset.useMatch, foods, work.items);
+      const card = replaceNight(Number(finder.elements.matchDay.value), btn.dataset.useMatch, changes);
       card.querySelector('summary').focus();
       card.scrollIntoView({block: 'center'});
     }
     if (btn.matches('[data-undo-night]') && work.undo) {
-      const {index, night, draft} = work.undo;
+      const {index, night, draft, pantryChanges} = work.undo;
+      for (const change of Array.isArray(pantryChanges) ? pantryChanges : []) {
+        const item = state.items[change?.key];
+        if (!item || !Number.isFinite(change.stock) || change.stock < item.reserved) continue;
+        if (item.stockSource === 'finder' && item.stock === change.applied && !work.items[change.key]) {
+          item.stock = change.stock;
+          item.stockSource = change.source;
+        }
+      }
       state.nights[index] = night;
       delete work.nights[index];
       if (draft) work.nights[index] = draft;
@@ -640,6 +676,7 @@ function mount(root) {
     for (const field of ['stock', 'reserved', 'extra', 'basis']) item[field] = Number(elements[field].value);
     item.price = elements.price.value === '' ? null : Number(elements.price.value);
     item.sale = elements.sale.value;
+    item.stockSource = 'list';
     delete work.items[key];
     return key;
   }

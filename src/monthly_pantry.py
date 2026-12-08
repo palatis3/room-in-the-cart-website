@@ -25,7 +25,7 @@ def render():
 <td data-month-total>{number} {total_unit}</td></tr>''')
     return f'''<section class="fg-month" id="despensa-mensual" data-localized-only aria-labelledby="month-heading">
 <header><h2 id="month-heading">Lista de despensa básica para un mes</h2>
-<p>El ejemplo es para dos personas durante 30 días. Cambia el número de personas, los días y la cantidad que usa cada persona al día. La hoja te dice cuánto necesita tu casa en total.</p></header>
+<p>Elige cuántas personas comen en casa y por cuántos días. Ajusta el consumo diario de cada alimento para calcular el total.</p></header>
 <form><div class="fg-month-controls" data-month-edit hidden>
 <label for="mes-personas">Personas en casa <input id="mes-personas" type="number" min="1" max="30" step="1" value="2" inputmode="numeric" required></label>
 <label for="mes-dias">Días <input id="mes-dias" type="number" min="1" max="31" step="1" value="30" inputmode="numeric" required></label></div>

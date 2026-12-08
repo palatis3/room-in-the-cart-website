@@ -128,7 +128,7 @@ def render(locale):
     availability_url = f"{home}#hp-app-title"
     us_price = ""
     if locale == "es-MX":
-        offer = '<p class="hh-local-status"><strong>En México todavía no se puede contratar el plan Hogar.</strong></p>'
+        offer = '<p class="hh-local-status"><strong>En México todavía no se puede contratar el plan Hogar.</strong> El lanzamiento de la app gratuita para iPhone está previsto, con fecha por anunciar.</p>'
         availability_link = f'<a href="{availability_url}">Consulta la disponibilidad para iPhone</a>'
         us_price = '<details class="hh-us-price"><summary>Precio del plan en Estados Unidos</summary><p>USD 49.99 al año en Estados Unidos. Apple mostrará el precio antes de la compra.</p></details>'
     else:
@@ -138,17 +138,19 @@ def render(locale):
     return f'''<article class="hh-guide wrap">
 <nav class="hh-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}">{t("Home", "Inicio")}</a> / {t("Household Annual", "Plan Hogar anual")}</nav>
 <div class="hh-hero">
-<header class="hh-offer"><p class="hh-eyebrow">{t("Household Annual for iPhone · U.S. preview", "Plan Hogar para iPhone · Sin nuevas suscripciones en México")}</p>
-<h1>{t("Plan a week of dinners together", "Planeen juntos las cenas de la semana")}</h1>
-<p class="hh-seat">{t("One Household subscription covers up to two named adult planners in total. Save a dinner rotation, choose the nights to repeat and review the groceries together. Try Mar’s week below to see when two bags of rice become one.", "Una suscripción cubre hasta dos lugares en total, cada uno a nombre de una persona adulta. En una compra autorizada en Estados Unidos pueden guardar un menú, elegir las cenas que van a repetir y revisar qué hace falta. Prueba el ejemplo de Mar con el arroz.")}</p>
+<header class="hh-offer"><p class="hh-eyebrow">{t("Household Annual for iPhone", "Plan Hogar anual para iPhone")}</p>
+<h1>{t("Plan the dinner week together", "Planeen juntos el menú semanal")}</h1>
+<p class="hh-seat">{t("One subscription covers up to two named adult planners in total. Save the dinners you repeat and let the assigned shopper confirm changes to the grocery list.", "Una suscripción cubre hasta dos lugares en total, cada uno a nombre de una persona adulta. Pueden repetir un menú guardado. Quien hace el súper confirma los cambios en la lista.")}</p>
 <a class="button" href="#saved-week">{t("Try removing two dinners", "Prueba a quitar dos cenas")} <span aria-hidden="true">↓</span></a>
-{us_price}</header>
+{offer}{us_price}</header>
 {saved_week(locale)}
-<div class="hh-market"><div>{offer}</div><div class="hh-offer-links">{availability_link}<a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratuito y el plan Hogar")}</a></div></div></div>
+<div class="hh-market"><div class="hh-offer-links">{availability_link}<a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a><a href="#hh-billing">{t("Seats and billing", "Lugares y cobros")}</a></div></div></div>
 <section class="hh-compare" id="hh-plans" aria-labelledby="hh-plans-title">
 <h2 id="hh-plans-title">{t("What does Household add?", "¿Qué te da el plan Hogar?")}</h2>
-<div class="hh-tier"><h3>{t("Free", "Plan gratuito")}</h3><p>{t("Keep a private grocery list and one reusable dinner. Plan meals by hand and compare two store quotes you enter. Where U.S. household requests are enabled, an invited adult with permission to contribute can ask the shopper for an item.", "Lleva tu lista privada y guarda una cena para repetir. Planea las comidas a mano y compara los precios que anotes de dos tiendas. En Estados Unidos, si el hogar tiene habilitadas las solicitudes, una persona adulta invitada con permiso para colaborar puede pedirle un producto a quien hace el súper.")}</p>
+<div class="hh-tier"><h3>{t("Free", "Plan gratuito")}</h3><p>{t("Keep a private grocery list and one reusable dinner. Plan meals by hand and compare two store quotes you enter. Send a dated copy to someone doing a separate errand.", "Lleva tu lista privada y guarda una cena para repetir. Planea las comidas a mano y compara los precios que anotes de dos tiendas. Manda una copia con fecha a quien vaya a hacer una compra por su cuenta.")}</p>
 <a class="text-link" href="{route("free", locale)}">{t("Explore Free on iPhone", "Conoce el plan gratuito para iPhone")}</a></div>
+<div class="hh-tier"><h3>{t("Pick up groceries together", "Hacer la compra entre dos")}</h3><p>{t("Where shared picking is enabled for a U.S. household, the assigned shopper can give one other eligible adult specific items to pick until access expires. This works on Free. The shopper still controls checkout.", "En los hogares de Estados Unidos que tengan habilitada esta opción, quien lleva la compra puede asignarle productos concretos a otra persona adulta hasta que venza el permiso. Esta función se puede usar gratis. Quien tiene la compra a su cargo sigue controlando el pago.")}</p>
+<a class="text-link" href="{route("shared", locale)}#picking">{t("Try the shared grocery list", "Prueba la lista del súper compartida")}</a></div>
 <div class="hh-tier"><h3>{t("Household Annual", "Plan Hogar anual")}</h3><p>{t("Reuse a week of dinners, review the groceries affected by a change, or ask the other planner to check one ingredient. The purchasing adult assigns up to two named seats and can give both to other adults.", "Repite un menú semanal, revisa qué cambia en la lista del súper o pídele a la otra persona que revise un ingrediente. Quien compra el plan asigna los dos lugares por nombre y puede dar ambos a otras personas adultas.")}</p>
 <a class="text-link" href="#hh-seats">{t("Who can use the seats?", "¿Quién puede usar los dos lugares?")} <span aria-hidden="true">↓</span></a></div>
 <a class="hh-web-plan" href="{planner}">{t("Try your own menu in the free web planner", "Arma tu menú en el planificador web gratuito")}</a></section>

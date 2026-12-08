@@ -148,3 +148,37 @@ test('legacy plans retain their quantities, and open grocery edits print once', 
   await expect(chicken.locator('[data-buy]')).toHaveAttribute('data-buy','0');
   await expect(page.locator('[data-grocery="each|lemons"] [data-buy]')).toHaveAttribute('data-buy','4');
 });
+
+test('planning from the finder counts pantry food once and keeps confirmed grocery amounts', async ({page}) => {
+  await page.goto(routes['en-US']);
+  const finder = page.locator('#ingredient-dinners');
+  const beans = page.locator('[data-grocery="can|black beans (15 oz can)"]');
+  const tortillas = page.locator('[data-grocery="each|flour tortillas"]');
+  await tortillas.locator('summary').click();
+  await tortillas.locator('[name=stock]').fill('3');
+  await tortillas.locator('button[type=submit]').click();
+  const useQuesadillas = finder.locator('[data-use-match="quesadillas"]');
+  await useQuesadillas.click();
+  await expect(beans.locator('[data-short]')).toHaveAttribute('data-short', '2');
+  await expect(beans.locator('[name=stock]')).toHaveValue('1');
+  await expect(tortillas.locator('[name=stock]')).toHaveValue('3');
+  await expect(tortillas.locator('[name=reserved]')).toHaveValue('2');
+  await page.locator('[data-undo-night]').click();
+  await expect(beans.locator('[name=stock]')).toHaveValue('0');
+  await useQuesadillas.click();
+  await finder.locator('[name=matchDay]').selectOption('1');
+  await useQuesadillas.click();
+  await page.reload();
+  await expect(beans.locator('[data-short]')).toHaveAttribute('data-short', '2');
+  await expect(beans.locator('[name=stock]')).toHaveValue('1');
+  await expect(tortillas.locator('[name=stock]')).toHaveValue('3');
+  // A revised finder count can lower its own entry, including to zero.
+  await finder.locator('[name=available]').first().fill('0.5');
+  await useQuesadillas.click();
+  await expect(beans.locator('[name=stock]')).toHaveValue('0.5');
+  await finder.locator('[name=available]').first().fill('0');
+  await useQuesadillas.click();
+  await expect(beans.locator('[name=stock]')).toHaveValue('0');
+  await expect(beans.locator('[data-short]')).toHaveAttribute('data-short', '3');
+  await expect(tortillas.locator('[name=stock]')).toHaveValue('3');
+});

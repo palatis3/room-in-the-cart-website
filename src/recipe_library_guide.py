@@ -96,8 +96,8 @@ def render(locale):
     return f'''<article class="wrap rg-article">
 <nav aria-label="{t("Breadcrumb", "Ruta de navegación")}" class="rg-crumb"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Recipe organizer", "Recetario")}</nav>
 <header class="rg-hero"><div class="rg-intro"><div class="rg-app-line"><p class="rg-eyebrow">{t("Recipe organizer for iPhone", "Organizador de recetas para iPhone")}</p><a href="{route("home", locale)}#hp-app-title">{t("iPhone availability", "Disponibilidad para iPhone")}</a></div>
-<h1>{t("Save a family recipe from a text message on iPhone", "Guarda en el iPhone las recetas que te mandan por mensaje")}</h1>
-<p class="rg-deck">{t("Elena texted her lentil soup recipe for four. In this iPhone walkthrough, keep the salt to taste and save her note about the little blue pot. The free plan lets you save one dinner to use again.", "Tu tía Elena te mandó por mensaje su receta de sopa de lentejas para cuatro. En el ejemplo del iPhone verás cómo guardar la receta con la sal al gusto y la nota de la ollita azul. El plan gratuito te deja guardar una cena para repetirla.")}</p>
+<h1>{t("Turn a family recipe into a dinner plan", "Cómo hacer un recetario con las recetas de tu familia")}</h1>
+<p class="rg-deck">{t("Elena’s text has the ingredients, directions and one detail worth keeping about her little blue pot. Review how each line becomes part of the recipe.", "Tu tía Elena te mandó su sopa de lentejas por mensaje. Guarda los ingredientes, la sal al gusto y hasta la nota de la ollita azul. Revisa dónde va cada renglón.")}</p>
 <a class="button" href="#recipe-review">{t("See how Elena’s message becomes a recipe", "Ver cómo se guarda la receta de Elena")} <span aria-hidden="true">↓</span></a></div>
 <figure class="rg-letter"><figcaption>{t("From Elena’s message to your recipe", "Del mensaje de Elena a tu receta")}</figcaption>
 <p class="rg-letter-title">{t("Sunday lentil soup", "Sopa de lentejas del domingo")}</p>
