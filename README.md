@@ -26,7 +26,7 @@ Open [the local preview](http://localhost:8050/). The generated site is in `dist
 
 ## Verify
 
-GitHub Actions checks pull requests to `main` and pushes to `main`. To run the complete suite before pushing, use the following commands from the repository root.
+GitHub Actions checks pull requests to `main` and pushes to `main` using the pinned Playwright container. Update the container tag and digest with the Playwright package so its bundled browsers match the tests. To run the complete suite before pushing, use the following commands from the repository root.
 
 ```sh
 npm ci
