@@ -92,7 +92,7 @@ def render(locale):
 
     home = route("home", locale)
     planner = route("meals", locale) + "#weekly-menu"
-    support = t("https://help.roominthecart.com/support#household-en",
+    support = t("https://help.roominthecart.com/support?lang=en#household-en",
                 "https://help.roominthecart.com/support?lang=es#household-es")
     stem = "09-three-dinners"
     capture = f"/assets/screens/{locale}/{stem}.webp"

@@ -22,13 +22,13 @@ def render():
         step = "1" if total_unit == "piezas" else "0.00001"
         shopping_rows.append(f'''<tr data-month-buy="{key}"><th scope="row">{name}</th>
 <td data-month-planned></td><td><label><span class="fg-reader">{name}, cantidad en casa en {total_unit}</span>
-<input type="number" aria-describedby="compra-{key}" min="0" max="9300000" step="{step}" value="0" required inputmode="decimal"> {total_unit}</label></td><td id="compra-{key}" data-month-needed></td></tr>''')
+<input type="number" aria-describedby="compra-{key}" min="0" max="9300000" step="{step}" value="0" required inputmode="decimal"> <span aria-hidden="true">{total_unit}</span></label></td><td id="compra-{key}" data-month-needed></td></tr>''')
         rows.append(f'''<tr data-month-food="{key}" data-divisor="{divisor}" data-rate-unit="{unit}" data-total-unit="{total_unit}">
 <th scope="row">{name}</th><td><span data-month-rate-text>{rate} {unit}</span>
 <label hidden data-month-edit for="mes-{key}"><span class="fg-reader">{name}, cantidad diaria por persona en {unit}</span>
-<input id="mes-{key}" name="{key}" type="number" min="0" max="10000" step="0.01" value="{rate}" inputmode="decimal" required> {unit}</label></td>
+<input id="mes-{key}" name="{key}" type="number" min="0" max="10000" step="0.01" value="{rate}" inputmode="decimal" required> <span aria-hidden="true">{unit}</span></label></td>
 <td data-month-total>{number} {total_unit}</td></tr>''')
-    return f'''<section class="fg-month" id="despensa-mensual" data-localized-only aria-labelledby="month-heading">
+    return f'''<section class="fg-month" id="despensa-mensual" data-language-anchor="#mexico-monthly-pantry" aria-labelledby="month-heading">
 <header><h2 id="month-heading">Lista de despensa básica para un mes</h2>
 <p>Elige cuántas personas comen en casa y por cuántos días. Ajusta el consumo diario de cada alimento para calcular el total.</p></header>
 <form><div class="fg-month-controls" data-month-edit hidden>
@@ -48,3 +48,12 @@ def render():
 <button type="submit" class="button" data-month-to-list>Agregar lo que falta a mi lista</button></form></template>
 <noscript><p>La tabla muestra el ejemplo completo. Multiplica el consumo diario por las personas y por los días para adaptarlo en papel.</p></noscript>
 </section><script type="module" src="/assets/monthly-pantry.js"></script>'''
+
+
+def english_handoff():
+    return '''<section class="fg-month fg-month-handoff" id="mexico-monthly-pantry" data-language-anchor="#despensa-mensual" aria-labelledby="monthly-mexico-heading">
+<h2 id="monthly-mexico-heading">Plan a month of pantry groceries in Mexico</h2>
+<p>The Mexican worksheet is in Spanish. Enter how many people you’re feeding, how many days to plan for and what you already have. It calculates how much to buy from the daily amounts you choose.</p>
+<p><a class="text-link" href="/es/lista-del-super/#despensa-mensual" hreflang="es-MX">Return to the Mexican pantry worksheet in Spanish</a></p>
+<p><a class="text-link" href="#worksheet">Use the grocery checklist in English</a></p>
+</section>'''

@@ -103,7 +103,7 @@ def run(indexing="prelaunch"):
             continue
         canon = ORIGIN + path
         assert p.lang == ('es-MX' if path.startswith('/es/') else 'en-US'), path
-        suffix = '?lang=es#es' if p.lang == 'es-MX' else ''
+        suffix = '?lang=es#es' if p.lang == 'es-MX' else '?lang=en#en'
         policy_links = {f'https://help.roominthecart.com/{route}{suffix}' for route in ('support', 'privacy')}
         assert {CONTACT[p.lang], *policy_links} <= set(p.footer_links), path
         assert PUBLISHER in ' '.join(p.footer_text), path

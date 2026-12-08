@@ -56,7 +56,7 @@ def page_link(key, locale, current=None):
 
 
 def help_url(topic, locale):
-    return "https://help.roominthecart.com/" + topic + local(locale, "", "?lang=es#es")
+    return "https://help.roominthecart.com/" + topic + local(locale, "?lang=en#en", "?lang=es#es")
 
 
 def brand(locale):

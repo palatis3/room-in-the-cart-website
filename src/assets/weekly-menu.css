@@ -141,15 +141,31 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 .wm-match-form { display: grid; align-items: end; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1.25rem; }
 .wm-match-form label { display: grid; gap: .3rem; min-width: 0; font-size: .98rem; font-weight: 650; }
 .wm-food { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(4.6rem, .8fr); align-items: end; gap: .5rem; }
-.wm-match-form > label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; grid-column: 1 / -1; }
-.wm-match-form select[name=matchDay] { width: auto; }
+.wm-food-picker { position: relative; min-width: 0; }
+.wm-food-value {
+  display: flex; align-items: center; min-height: 2.75rem; padding: .37rem 1.8rem .37rem .5rem;
+  border: 1px solid var(--edge); border-radius: .28rem; color: var(--ink); background: var(--paper);
+  font-size: 1rem; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere;
+}
+.wm-food-value::after {
+  content: ''; position: absolute; inset-inline-end: .65rem; top: 50%;
+  width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+}
+/* The native select receives taps, keyboard input and focus across the entire wrapped value. */
+.wm-food-picker select { position: absolute; inset: 0; height: 100%; opacity: 0; z-index: 1; }
+.wm-food-picker select:focus-visible + .wm-food-value { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (forced-colors: active) {
+  .wm-food-picker select:focus-visible + .wm-food-value { outline-color: Highlight; }
+}
+.wm-food [data-food-prompt] { grid-column: 1 / -1; }
+.wm-match-schedule { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem 1rem; grid-column: 1 / -1; }
 .wm-match-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem 1rem; margin: 1.35rem 0 .65rem; }
 .wm-draw { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: center; }
 .wm-draw span { color: var(--muted); font-size: .95rem; }
 .wm-draw button:disabled { opacity: .65; }
 .wm-match[data-drawn] { outline: 2px solid var(--plum); outline-offset: -2px; }
 .wm-draw-label:not([hidden]) { display: inline-block; margin-bottom: .45rem; padding: .1rem .55rem; background: var(--pear); color: var(--selection-ink); font-weight: 650; }
-.wm-match-count { margin: 0; font-weight: 650; color: var(--plum); }
 .wm-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 2rem); }
 .wm-match { display: flex; flex-direction: column; align-items: start; padding: 1.1rem; border: 1px solid var(--divider); border-top: .2rem solid var(--plum); background: var(--paper); }
 .wm-match h3 { font-size: clamp(1.25rem, 2.2vw, 1.65rem); line-height: 1.15; margin: 0; }
@@ -169,7 +185,7 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
   .wm-results { grid-template-columns: minmax(0, 1fr); }
   .wm-finder { container: food-finder / inline-size; }
 }
-@container food-finder (max-width: 13rem) {
+@container food-finder (max-width: 24rem) {
   .wm-food { grid-template-columns: minmax(0, 1fr); padding-bottom: .6rem; border-bottom: 1px solid var(--divider); }
 }
 @media print {

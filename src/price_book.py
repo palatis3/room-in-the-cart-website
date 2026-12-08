@@ -2,7 +2,7 @@
 from html import escape
 
 from responsive_media import screen_sources
-from routes import HOUSEHOLD_STOREFRONT_NOTE, local, route
+from routes import guide_offer, local, route
 
 
 def metadata(locale):
@@ -89,13 +89,13 @@ def render(locale):
 <h1>{t("Which store has the <em>cheaper basket?</em>", "¿En qué tienda sale <em>más barata</em> la compra?")}</h1><p class="pb-lead">{t("Compare the cost of two cans of beans and 12 tortillas at two stores. Then try 48 tortillas. A store with a lower price per tortilla can still cost more when you need to buy a whole bag.", "Necesitas dos latas de frijoles y medio kilo de tortillas. Compara las dos tiendas y luego prueba con dos kilos. Aunque el kilo salga más barato, fíjate cuántas bolsas completas tienes que pagar.")}</p>
 <a class="text-link" href="#compare-basket">{t("Compare these two baskets", "Comparar estas dos compras")} <span aria-hidden="true">↓</span></a></div></header>
 <section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-work-title">
-<div class="pb-work"><h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
+<div class="pb-work">{guide_offer(locale, "On iPhone, your own price history is free. Comparing prices from two shared shops uses Household.", "En iPhone, tu historial de precios es gratis. Comparar los precios de dos compras compartidas requiere el plan Hogar.")}<h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
 <fieldset class="pb-quantities" aria-labelledby="pb-work-title">{"".join(choices)}</fieldset>
 {"".join(answers)}
 <div class="pb-unmatched"><h3>{t("2 of 3 items matched", "2 de 3 productos comparables")}</h3>
 <p>{t("Yogurt is $3.50 at Park, but Elm’s $2.50 is members-only. Both subtotals leave it out until you have comparable prices.", "El yogur cuesta $32 en el Parque, pero el precio de $26 del Olmo es solo para socios. Los dos subtotales lo dejan fuera hasta que tengas precios comparables.")}</p></div>
 {link("calculator", "Compare my own package sizes", "Compara tus propios paquetes")}
-<p class="pb-source">{t("You can try the example here for free. On iPhone, shared price comparisons require a Household seat and price access to both shops.", "Puedes probar el ejemplo aquí gratis. En el iPhone, para comparar precios compartidos necesitas un lugar en el plan Hogar y permiso para consultar los precios de ambas compras.")}</p></div>
+</div>
 <section class="pb-notebook" aria-labelledby="pb-notes"><div class="pb-notebook-head">
 <h2 id="pb-notes">{t("Corn tortillas", "Tortillas de maíz")}</h2><span>{currency}</span></div>
 <dl><div><dt><span>{t("Nov 1 · Receipt", "1 nov · Ticket")}</span>{first_store}</dt><dd><strong>{money(first_price)}</strong><span>{first_pack}</span></dd></div>
@@ -120,7 +120,6 @@ def render(locale):
 <h2 id="pb-basket-title">{t("Compare dated shelf prices on iPhone", "Compara en el iPhone los precios que viste en el estante")}</h2>
 <p>{t("You also need two cans of black beans and a tub of plain yogurt. This time, use the household’s saved shelf prices. If you’re an adult with an active Household planning seat, check that you have permission to see the prices from both shops. Then open <strong>Compare the same basket</strong>.",
        "También necesitas dos latas de frijoles negros y un bote de yogur natural. Usa los precios del estante que guardaron en casa. Si eres mayor de edad y tienes un lugar activo para planear en el plan Hogar, revisa que tengas permiso para ver los precios de las dos compras. Después abre <strong>Comparar la misma canasta</strong>.")}</p>
-<p>{t(*HOUSEHOLD_STOREFRONT_NOTE)}</p>
 <ol><li>{t("Pick one currency and the two store locations. Here the family checked Park’s shelf on November 7 and Elm’s on November 8. Both visits were in store.",
             "Elige una moneda y las dos sucursales. La familia anotó los precios del estante del Parque el 7 de noviembre y los del Olmo el día 8. En ambos casos visitaron la sucursal.")}</li>
 <li>{t("Choose the pack count at Park. At Elm, match the same corn tortillas and the same 15 oz cans of black beans by hand. Check both dated prices and offer terms for the number of packs you’d buy.",

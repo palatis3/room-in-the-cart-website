@@ -65,6 +65,29 @@ if (pantry) {
       row.querySelector('[data-month-needed]').textContent = result ? number.format(result.buy) + ' ' + result.unit : '—';
     }
   }
+  // Keep this Mexican exercise in its own tab when a shopper reads the English explanation.
+  const draftKey = 'roominthecart:monthly-pantry:es-MX:v1';
+  const fields = new Map([...form.querySelectorAll('input')].map(input => [input.id, input]));
+  for (const row of shoppingRows) fields.set('home-' + row.dataset.monthBuy, row.querySelector('input'));
+  function rememberPlan() {
+    try {
+      const values = Object.fromEntries(Array.from(fields, ([key, input]) => [key, input.value]));
+      sessionStorage.setItem(draftKey, JSON.stringify({values, reviewing:!shopping.hidden}));
+    } catch { /* The worksheet remains usable with storage disabled. */ }
+  }
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(draftKey));
+    if (saved?.values) {
+      for (const [key, input] of fields) {
+        if (typeof saved.values[key] === 'string') input.value = saved.values[key];
+      }
+      if (update(true) && saved.reviewing === true) {
+        reviewShopping();
+        shopping.hidden = false;
+      }
+    }
+  } catch { /* Use the example quantities when no tab draft can be read. */ }
+  pantry.addEventListener('input', rememberPlan);
   shopping.addEventListener('input', reviewShopping);
   form.addEventListener('input', () => { shopping.hidden = true; update(false); });
   form.addEventListener('change', () => update(true));
@@ -73,6 +96,7 @@ if (pantry) {
     if (!form.reportValidity() || !update(false)) return;
     reviewShopping();
     shopping.hidden = false;
+    rememberPlan();
     shopping.querySelector('h3').focus();
   });
   shopping.addEventListener('submit', async event => {

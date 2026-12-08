@@ -1,7 +1,7 @@
 """Worked bilingual Household budget period, with one reservation transferred to a shop."""
 
 from responsive_media import screen_sources
-from routes import HOUSEHOLD_STOREFRONT_NOTE, local, route
+from routes import guide_offer, local, route
 
 
 def metadata(locale):
@@ -90,7 +90,7 @@ def render(locale):
 <a class="button" href="#budget-choices">{t("Change Saturday’s grocery plan", "Cambiar el plan del sábado")} ↓</a></div>
 </header>
 
-<section id="budget-choices" class="period-split" aria-labelledby="period-choices-title"><div class="period-sheet"><p class="period-label">{t("Sample week for two", "Semana de ejemplo para dos")}</p><h2>{t("The week at a glance", "La semana en números")}</h2>
+<section id="budget-choices" class="period-split" aria-labelledby="period-choices-title"><div class="period-sheet">{guide_offer(locale, "On iPhone, starting a shared budget for several trips uses Household.", "En iPhone, crear un presupuesto compartido para varias compras requiere el plan Hogar.")}<p class="period-label">{t("Sample week for two", "Semana de ejemplo para dos")}</p><h2>{t("The week at a glance", "La semana en números")}</h2>
 <p>{t("Grocery budget", "Presupuesto del súper")} <strong>{full}</strong></p>
 <dl>{lines}</dl>{"".join(ledger_outcomes)}</div>
 <div class="period-cases"><h2 id="period-choices-title">{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
@@ -109,7 +109,6 @@ def render(locale):
 <section class="period-next"><div><h2>{t("How to plan a week on iPhone", "Dónde encontrarlo en el iPhone")}</h2>
 <p>{t("On iPhone, open History while connected. To review several trips together, you must be an eligible adult with an active Household planning seat and permission to see the costs of those trips. Only the person who set up the week can change money set aside. They must still be in charge of each trip the change affects.",
       "En el iPhone, abre Historial con conexión. Para revisar varias compras juntas, debes ser mayor de edad, tener un lugar activo para planear en el plan Hogar y contar con permiso para ver los gastos de esas compras. Solo quien armó el presupuesto puede cambiar un apartado. Esa persona debe seguir a cargo de cada compra que vaya a cambiar.")}</p>
-<p>{t(*HOUSEHOLD_STOREFRONT_NOTE)}</p>
 <a class="text-link" href="{route('household', locale)}">{t("Check Household access and availability", "Consultar acceso y disponibilidad del plan Hogar")} →</a></div>
 <figure class="period-proof"><figcaption><span>{t("iPhone · History when you’re online", "iPhone · Historial con conexión")}</span>
 <strong>{t("Choose which days the plan covers.", "Elige qué días cubre el presupuesto.")}</strong></figcaption>

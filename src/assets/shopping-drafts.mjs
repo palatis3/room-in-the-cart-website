@@ -63,7 +63,7 @@ export function addRecipeShortages(lines, recipe, decisions) {
     if (!validSheet(previous, 'list')) return null;
     break;
   }
-  const before = previous && !previous.sampleOnly ? structuredClone(previous.rows) : [];
+  const before = decisions && previous ? {rows:structuredClone(previous.rows), sampleOnly:previous.sampleOnly, lastPick:previous.lastPick} : null;
   const draft = previous && previous.sampleOnly !== true ? previous : {...previous, rows: [], lastPick:null};
   delete draft.planReview;
   const review = [];
@@ -173,29 +173,46 @@ export function addRecipeShortages(lines, recipe, decisions) {
   }
   if (review.length) draft.planReview = review;
   draft.sampleOnly = false;
-  if (decisions) {
-    const oldRows = new Map(before.map((row, index) => [row.id, {row, index}]));
-    const changes = [];
-    for (const row of draft.rows) {
-      const old = oldRows.get(row.id);
-      if (!old || rowSignature(old.row) !== rowSignature(row)) {
-        changes.push({id:row.id, before:old?.row, index:old?.index, after:rowSignature(row)});
-      }
-      oldRows.delete(row.id);
-    }
-    for (const [id, old] of oldRows) changes.push({id, before:old.row, index:old.index});
-    const added = changes.filter(change => !change.before).length;
-    const updated = changes.filter(change => change.before && change.after).length;
-    const removed = changes.filter(change => !change.after).length;
-    const lastAction = !changes.length && draft.importReceipt?.changes?.length ? draft.importReceipt : null;
-    draft.importReceipt = {
-      id:crypto.randomUUID(), source:recipeKey, locale:recipe.locale, added, updated, removed, kept:review,
-      changes:lastAction?.changes || changes, previousUndo:!!lastAction,
-      wasExample:lastAction ? lastAction.wasExample : !previous || previous.sampleOnly === true,
-      exampleRows:lastAction?.exampleRows || (previous?.sampleOnly ? previous.rows : undefined),
-    };
-  }
+  if (decisions) draft.importReceipt = listTransferReceipt(before,draft,recipeKey,recipe.locale,review);
   return saveDraft(key, draft);
+}
+
+// Compare the actual destination rows so a price-only return and a new grocery each undo their own change.
+export function listTransferReceipt(previous, draft, source, locale, kept = []) {
+  const wasExample = !previous || previous.sampleOnly === true;
+  const before = previous?.rows || [];
+  // A transfer replaces an untouched sample unless the shopper returned its rows from the estimator.
+  const sampleIds = wasExample && source === 'estimate' ? new Set(before.map(row => row.id)) : null;
+  const compareExample = sampleIds && draft.rows.some(row => sampleIds.has(row.id));
+  const oldRows = new Map((wasExample && !compareExample ? [] : before).map((row,index) => [row.id,{row,index}]));
+  const changes = [];
+  for (const row of draft.rows) {
+    const old = oldRows.get(row.id);
+    const after = rowSignature(row);
+    if (!old || rowSignature(old.row) !== after) {
+      const change = {id:row.id, before:old?.row, index:old?.index, after};
+      if (source === 'estimate' && old) change.purchaseAfter = purchaseSignature(row);
+      changes.push(change);
+    }
+    oldRows.delete(row.id);
+  }
+  for (const [id,old] of oldRows) changes.push({id,before:old.row,index:old.index});
+  const lastAction = !changes.length && draft.importReceipt?.changes?.length ? draft.importReceipt : null;
+  return {
+    id:crypto.randomUUID(), source, locale, kept,
+    added:changes.filter(change => !change.before).length,
+    updated:changes.filter(change => change.before && change.after).length,
+    removed:changes.filter(change => !change.after).length,
+    changes:lastAction?.changes || changes, previousUndo:!!lastAction,
+    undoSource:lastAction ? lastAction.undoSource || (!lastAction.previousUndo && lastAction.source) : source,
+    previousPick:lastAction?.previousPick || (previous?.lastPick && !draft.lastPick ? previous.lastPick : undefined),
+    wasExample:lastAction ? lastAction.wasExample : wasExample,
+    exampleRows:lastAction?.exampleRows || (previous?.sampleOnly ? before : undefined),
+  };
+}
+
+function purchaseSignature(row) {
+  return JSON.stringify([row.values[0],row.values[1],row.pricing || null,row.estimateSource || null]);
 }
 
 // Plan imports share the worksheet's stable row IDs, source quantities and shopping state.
@@ -227,6 +244,15 @@ export function undoListImport(receiptId) {
   for (const change of receipt.changes) {
     const index = sheet.rows.findIndex(row => row.id === change.id);
     if (change.after && (index < 0 || rowSignature(sheet.rows[index]) !== change.after)) {
+      // An aisle edit or pick after a price return can coexist with restoring the earlier purchase.
+      const current = sheet.rows[index];
+      if (current && change.before && change.purchaseAfter === purchaseSignature(current) &&
+          (!(current.partial || current.picked) || change.before.values[1] === current.values[1])) {
+        current.values[0] = change.before.values[0];
+        current.values[1] = change.before.values[1];
+        current.pricing = change.before.pricing;
+        current.estimateSource = change.before.estimateSource;
+      }
       preserved++;
       continue;
     }
@@ -238,9 +264,14 @@ export function undoListImport(receiptId) {
   }
   delete sheet.importReceipt;
   delete sheet.planReview;
-  if (receipt.wasExample && !sheet.rows.length) {
+  const restoredExample = receipt.exampleRows && receipt.exampleRows.length === sheet.rows.length &&
+    receipt.exampleRows.every((row,index) => row.id === sheet.rows[index].id && rowSignature(row) === rowSignature(sheet.rows[index]));
+  if (receipt.wasExample && (!sheet.rows.length || restoredExample)) {
     sheet.sampleOnly = true;
     sheet.rows = receipt.exampleRows || [];
+  }
+  if (!preserved && !sheet.lastPick && receipt.previousPick && sheet.rows.some(row => row.id === receipt.previousPick.id)) {
+    sheet.lastPick = receipt.previousPick;
   }
   if (sheet.lastPick && !sheet.rows.some(row => row.id === sheet.lastPick.id)) sheet.lastPick = null;
   return saveDraft(key, sheet) ? {preserved} : null;

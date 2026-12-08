@@ -1,7 +1,7 @@
 import {sheetPricing, validTrip, returnEstimate} from './shopping-prices.mjs';
 import {scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 export {worksheetPriceBasis};
-import { clearDraft, existingDraft, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
+import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
 // Quantities have six decimal places. Round each purchased line to the nearest cent.
 const quantityScale = 1_000_000n;
@@ -43,6 +43,7 @@ export function mergeWorksheet(previous, worksheetRows) {
     const id = row.id.startsWith('estimate:') ? row.id.slice(9) : 'sheet:' + row.id;
     const name = row.values[0].trim();
     const originalQty = row.values[1].trim();
+    const dinnerNeed = row.recipeSource?.recipeKey?.startsWith('dinner:') === true;
     const parsed = scaled(originalQty, 6);
     const qty = parsed !== null && parsed > 0n ? originalQty : '';
     const old = prior.get(id);
@@ -66,11 +67,15 @@ export function mergeWorksheet(previous, worksheetRows) {
       const editedQty = sameBasis && previousPricing && old.qty !== previousPricing.count;
       return {...old, id, name:!replacedBasis && old && old.sourceName && old.name !== old.sourceName ? old.name : name,
         qty:editedQty ? old.qty : pricing.count, prices, basisLabel:pricing.basisLabel, sheetPricing:pricing,
-        sourceName:name, sourceQty:originalQty, listReturn:undefined, reviewHold:false};
+        sourceName:name, sourceQty:originalQty, listReturn:undefined, reviewHold:false,
+        ...(dinnerNeed ? {dinnerNeed:true, checkoutPack:pricing.checkoutPack === true} : {})};
     }
-    if (old?.sourceName === name && old.sourceQty === originalQty && !old.sheetPricing) return old;
+    if (old?.sourceName === name && old.sourceQty === originalQty && !old.sheetPricing) {
+      return dinnerNeed && !old.dinnerNeed ? {...old, dinnerNeed:true} : old;
+    }
     const sameUnit = old?.sourceName === name && qty && scaled(old.sourceQty, 6) !== null;
     const entry = {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
+    if (dinnerNeed) entry.dinnerNeed = true;
     if (old?.sourceName === name && old.priceBasis) {
       const basis = worksheetPriceBasis(originalQty);
       if (basis?.unit === old.priceBasis) {
@@ -97,8 +102,34 @@ function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
 }
 
+// Keep cents together. Very large totals can wrap between thousands groups.
+function setSummaryAmount(element, text) {
+  if (element.textContent === text) return;
+  const parts = text.split(/(?<=,)/);
+  element.replaceChildren();
+  for (const [index, part] of parts.entries()) {
+    if (index) element.append(document.createElement('wbr'));
+    element.append(part);
+  }
+}
+
+// Keep a no-op return from attaching new provenance to a previous purchase that can still be undone.
+function sameReturnedPurchase(before, after) {
+  if (!before || before.values[0] !== after.values[0] || before.values[1] !== after.values[1]) return false;
+  const prior = sheetPricing(before);
+  const next = sheetPricing(after);
+  if (!next) return !prior;
+  if (!prior) {
+    const implicitCount = next.count === '' || next.count === before.values[1].trim();
+    return implicitCount && !next.basisLabel && !next.checkoutPack && !Object.values(next.prices).some(Boolean);
+  }
+  return prior.count === next.count && prior.basisLabel === next.basisLabel && !!prior.checkoutPack === !!next.checkoutPack &&
+    ['USD','MXN'].every(code => (prior.prices[code] || '') === (next.prices[code] || ''));
+}
+
 export function enhanceEstimate(section) {
   const c = JSON.parse(section.querySelector('[data-trip-copy]').textContent);
+  const packSize = basis => basis && basis !== 'pack' ? c.packSize + ' · ' + basis : c.unknownSize;
   const form = section.querySelector('form');
   const list = form.querySelector('[data-trip-rows]');
   const limit = section.querySelector('#trip-limit');
@@ -116,8 +147,10 @@ export function enhanceEstimate(section) {
     const lines = result?.included || [];
     const items = lines.map(line => {
       const li = document.createElement('li');
-      const price = line.price === '' ? c.unpriced : money(scaled(line.price, 2), line.currency, section.dataset.locale) + ' / ' + line.basisLabel;
-      li.textContent = [line.name, line.quantity, price].filter(Boolean).join(' · ');
+      const unit = line.checkoutPack ? c.units.pack : line.basisLabel;
+      const price = line.price === '' ? c.unpriced : money(scaled(line.price, 2), line.currency, section.dataset.locale) + ' / ' + unit;
+      const amounts = line.dinnerNeed ? [c.dinnerNeed + ' · ' + line.quantity, c.checkoutQty + ' · ' + (line.count || '—')] : [line.quantity];
+      li.textContent = [line.name, ...amounts, price, line.checkoutPack ? packSize(line.basisLabel) : ''].filter(Boolean).join(' · ');
       return li;
     });
     returnPanel.querySelector('[data-return-lines]').replaceChildren(...items);
@@ -140,6 +173,12 @@ export function enhanceEstimate(section) {
       return;
     }
     const result = returnEstimate(current, draft, c.each);
+    if (result.included.length) {
+      const prior = new Map((current?.rows || []).map(row => [row.id,row]));
+      result.draft.rows = result.draft.rows.map(row => sameReturnedPurchase(prior.get(row.id),row) ? prior.get(row.id) : row);
+      delete result.draft.planReview;
+      result.draft.importReceipt = listTransferReceipt(current,result.draft,'estimate',section.dataset.locale,result.skipped);
+    }
     if (result.included.length && saveDraft(listKey, result.draft)) {
       const byId = new Map(draft.rows.map(row => [row.id,row]));
       for (const {id,baseline} of result.included) byId.get(id).listReturn = baseline;
@@ -197,6 +236,7 @@ export function enhanceEstimate(section) {
     }
     row.querySelector('[data-item]').value = entry.name;
     row.querySelector('[data-qty]').value = entry.qty;
+    row.querySelector('[data-known-pack-size]').value = entry.checkoutPack && entry.basisLabel !== 'pack' ? entry.basisLabel || '' : '';
     row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
     row.querySelector('[data-code]').textContent = draft.currency;
     showPriceBasis(row, entry);
@@ -208,19 +248,29 @@ export function enhanceEstimate(section) {
     review.hidden = !entry.reviewHold;
     setText(review.querySelector('p'), entry.replacedBasis ? c.changedBasis : c.extra);
     const controls = row.querySelector('[data-source-controls]');
-    if (entry.basisLabel) {
+    const pack = row.querySelector('[data-checkout-pack]');
+    const sourceLabel = entry.dinnerNeed ? c.dinnerNeed : c.sourceQty;
+    setText(row.querySelector('label[for$="-qty"]'), entry.dinnerNeed ? c.checkoutQty : c.qty);
+    pack.hidden = !entry.dinnerNeed;
+    row.querySelector('[data-pack-size-field]').hidden = !entry.checkoutPack;
+    if (!pack.hidden) {
+      pack.setAttribute('aria-pressed', String(!!entry.checkoutPack));
+      setText(pack, c.packChoice);
+    }
+    if (entry.basisLabel || entry.checkoutPack) {
       controls.hidden = false;
-      setText(row.querySelector('[data-source-qty]'), (entry.sourceQty ? c.sourceQty + ' · ' + entry.sourceQty + '. ' : '') + c.unitPrice.replace('{unit}', entry.basisLabel));
-      setText(row.querySelector('[data-price-label]'), c.unitPrice.replace('{unit}', entry.basisLabel));
+      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : entry.basisLabel);
+      setText(row.querySelector('[data-source-qty]'), (entry.sourceQty ? sourceLabel + ' · ' + entry.sourceQty + '. ' : '') + (entry.checkoutPack ? packSize(entry.basisLabel) : label));
+      setText(row.querySelector('[data-price-label]'), label);
       row.querySelector('[data-price-basis]').hidden = true;
       return;
     }
-    controls.hidden = entry.sourceQty === undefined || scaled(entry.sourceQty, 6) > 0n;
+    controls.hidden = entry.sourceQty === undefined || (!entry.dinnerNeed && scaled(entry.sourceQty, 6) > 0n);
     if (controls.hidden) return;
     const basis = worksheetPriceBasis(entry.sourceQty);
     const confirmed = basis && entry.priceBasis === basis.unit;
     const unit = basis ? c.units[basis.unit] : '';
-    const original = c.sourceQty + ' · ' + (entry.sourceQty || c.emptyQty);
+    const original = sourceLabel + ' · ' + (entry.sourceQty || c.emptyQty);
     const help = basis ? c.quantityReview : c.unknownUnit;
     setText(row.querySelector('[data-source-qty]'), confirmed ? original : original + '. ' + help);
     setText(row.querySelector('[data-price-label]'), confirmed ? c.unitPrice.replace('{unit}', unit) : c.price);
@@ -245,9 +295,9 @@ export function enhanceEstimate(section) {
     }
     for (const entry of draft.rows) appendRow(entry);
     for (const label of section.querySelectorAll('[data-code]')) label.textContent = draft.currency;
-    render();
+    render(true);
   }
-  function render() {
+  function render(announceNow = false) {
     returnReview.hidden = !draft.rows.some(entry => !entry.example && entry.name.trim());
     returnPanel.hidden = true;
     const rows = getRows();
@@ -283,7 +333,9 @@ export function enhanceEstimate(section) {
 
       const tr = document.createElement('tr');
       const original = row.querySelector('[data-source-controls]');
-      const printQty = original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
+      const entry = draft.rows[i];
+      const printQty = entry.dinnerNeed ? [c.dinnerNeed + ' · ' + (entry.sourceQty || c.emptyQty), c.checkoutQty + ' · ' + (qty || '—'),
+        entry.checkoutPack ? packSize(entry.basisLabel) : ''].filter(Boolean).join(' / ') : original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
       const unitLabel = row.querySelector('[data-price-label]').textContent;
       let printPrice = unitPrice === null ? c.unpriced : format(unitPrice);
       if (unitPrice !== null && unitLabel !== c.price) printPrice = unitLabel + ' · ' + printPrice;
@@ -305,11 +357,11 @@ export function enhanceEstimate(section) {
     }
     const balance = result.balance === null ? (invalidLimit ? '—' : c.noLimit) : format(under ? result.balance : -result.balance);
     const shownLimit = result.cap === null ? (invalidLimit ? '—' : c.noLimit) : format(result.cap);
-    setText(section.querySelector('[data-summary-limit]'), shownLimit);
-    setText(section.querySelector('[data-subtotal]'), format(result.subtotal));
-    setText(section.querySelector('[data-editor-subtotal]'), format(result.subtotal));
+    setSummaryAmount(section.querySelector('[data-summary-limit]'), shownLimit);
+    setSummaryAmount(section.querySelector('[data-subtotal]'), format(result.subtotal));
+    setSummaryAmount(section.querySelector('[data-editor-subtotal]'), format(result.subtotal));
     setText(section.querySelector('[data-balance-label]'), label);
-    setText(section.querySelector('[data-balance]'), balance);
+    setSummaryAmount(section.querySelector('[data-balance]'), balance);
     const messages = document.createDocumentFragment();
     function appendFields(message, fields) {
       messages.append(message + ' (');
@@ -342,7 +394,7 @@ export function enhanceEstimate(section) {
     const detail = missingNote.textContent;
     const summary = [c.known + ' ' + format(result.subtotal), label + ' ' + balance, detail].join('. ');
     clearTimeout(announcement);
-    if (!status.textContent) setText(status, summary);
+    if (announceNow || !status.textContent) setText(status, summary);
     else if (status.textContent !== summary) announcement = setTimeout(() => setText(status, summary), 350);
     printed.querySelector('tbody').replaceChildren(printRows);
     printed.querySelector('[data-print-limit]').textContent = shownLimit;
@@ -367,6 +419,15 @@ export function enhanceEstimate(section) {
       if (target.matches('[data-item]')) entry.name = target.value;
       if (target.matches('[data-qty]')) entry.qty = target.value;
       if (target.matches('[data-price]')) entry.prices[draft.currency] = target.value;
+      if (target.matches('[data-known-pack-size]')) {
+        const size = target.value.trim() || 'pack';
+        if (entry.basisLabel !== size) {
+          // Only the current currency’s shelf price is being described in this editor.
+          entry.prices = {[draft.currency]:entry.prices[draft.currency] ?? ''};
+          entry.basisLabel = size;
+          showPriceBasis(target.closest('[data-trip-row]'), entry);
+        }
+      }
     }
     setText(note, c.entered);
     persist();
@@ -401,6 +462,28 @@ export function enhanceEstimate(section) {
       persist();
       render();
       row.querySelector('[data-item]').focus();
+      return;
+    }
+    const pack = target.closest('[data-checkout-pack]');
+    if (pack) {
+      const row = pack.closest('[data-trip-row]');
+      const entry = draft.rows.find(item => item.id === row.dataset.rowId);
+      if (entry.priceBasis || entry.basisLabel || entry.checkoutPack) {
+        entry.prices = {};
+        entry.qty = '';
+      }
+      row.querySelector('[data-known-pack-size]').value = '';
+      entry.checkoutPack = !entry.checkoutPack;
+      entry.basisLabel = entry.checkoutPack ? 'pack' : '';
+      delete entry.priceBasis;
+      delete entry.unitLabel;
+      delete entry.sourceCount;
+      row.querySelector('[data-qty]').value = entry.qty;
+      row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
+      showPriceBasis(row, entry);
+      persist();
+      render();
+      row.querySelector('[data-qty]').focus();
       return;
     }
     const basisButton = target.closest('[data-price-basis]');

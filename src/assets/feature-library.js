@@ -28,6 +28,57 @@
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
   let beforeSearch;
   let firstResult;
+  const transferKey = "roominthecart:feature-search:switch";
+  const languageLink = document.querySelector(".switch-lang");
+
+  // History belongs to this visit; only an explicit language switch transfers the query.
+  function rememberQuery() {
+    if ((history.state?.featureSearch || "") === input.value) return;
+    try {
+      history.replaceState({...history.state, featureSearch: input.value}, "");
+    } catch { /* Filtering still works with unavailable history storage. */ }
+  }
+
+  function restoreQuery() {
+    let query = history.state?.featureSearch;
+    const address = new URL(location.href);
+    if (address.searchParams.get("continue") !== "search") {
+      if (typeof query === "string") input.value = query;
+      return;
+    }
+    try {
+      const transfer = JSON.parse(sessionStorage.getItem(transferKey));
+      if (transfer?.destination === location.pathname) {
+        sessionStorage.removeItem(transferKey);
+        query = transfer.query;
+      }
+    } catch { /* The directory can still restore this visit from browser history. */ }
+    if (typeof query === "string") input.value = query;
+    address.searchParams.delete("continue");
+    history.replaceState({...history.state, featureSearch:input.value}, "", address);
+  }
+
+  languageLink?.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+    rememberQuery();
+    const destination = new URL(languageLink.href);
+    if (!input.value) return;
+    if (!destination.hash ||
+        document.getElementById(destination.hash.slice(1))?.closest("[hidden]")) {
+      destination.hash = "topics";
+      languageLink.href = destination.href;
+    }
+    try {
+      sessionStorage.setItem(transferKey, JSON.stringify({
+        destination:destination.pathname, query:input.value,
+      }));
+      destination.searchParams.set("continue", "search");
+      languageLink.href = destination.href;
+    } catch { /* Follow the ordinary localized link when storage is unavailable. */ }
+  });
+  window.addEventListener("pagehide", rememberQuery);
+  input.addEventListener("input", rememberQuery);
 
   function filter() {
     const terms = tokens(input.value);
@@ -74,6 +125,7 @@
 
   function clearSearch() {
     input.value = "";
+    rememberQuery();
     filter();
   }
 
@@ -91,6 +143,11 @@
   page.querySelector(".fl-topic-nav").addEventListener("click", event => {
     if (input.value && event.target.closest("a")) clearSearch();
   });
+  restoreQuery();
   filter();
   form.hidden = false;
+  if (input.value && document.getElementById(location.hash.slice(1))?.closest("[hidden]")) {
+    history.replaceState(history.state, "", "#topics");
+    page.querySelector("#topics").scrollIntoView();
+  }
 })();

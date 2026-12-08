@@ -1,6 +1,6 @@
 import {combinationLabel, showImportReceipt} from './list-import.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
-import { clearDraft, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
+import { clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
 import { pickupBasis, pickupLabel } from './worksheet-quantity.mjs';
 import { refreshBeanChoice } from './bean-preparation.mjs';
@@ -45,6 +45,8 @@ if (worksheet) {
     if (only === 'pickup-wraps') heading = t('Wraps for the next two dinners', 'Tortillas para las próximas dos cenas');
     if (sheetTitle.textContent !== heading) sheetTitle.textContent = heading;
   }
+  const dinnerRow = row => row.dataset.recipeKey?.startsWith('dinner:');
+  const dinnerLabel = t('Needed for dinner', 'Cantidad para la cena');
   function displayRow(record, number) {
     const row = template.content.querySelector('tr').cloneNode(true);
     row.dataset.id = record.id;
@@ -85,21 +87,31 @@ if (worksheet) {
       field.nextElementSibling.textContent = field.value;
     });
     if (pantry) refreshBeanChoice(row, document.documentElement.lang, record.beanForm);
+    if (dinnerRow(row)) {
+      const required = document.createElement('small');
+      required.textContent = dinnerLabel;
+      fields(row)[1].before(required);
+    }
     if (record.estimateSource) row.dataset.estimateSource = JSON.stringify(record.estimateSource);
     if (kind === 'list' && sheetPricing(record)) {
       row.dataset.pricing = JSON.stringify(record.pricing);
       const price = document.createElement('small');
       price.dataset.savedPricing = '';
-      price.textContent = priceText(record.pricing);
+      price.textContent = priceText(record.pricing, dinnerRow(row));
       fields(row)[1].parentElement.append(price);
     }
     return row;
   }
-  function priceText(pricing) {
+  function priceText(pricing, dinner) {
     const prices = Object.entries(pricing.prices).filter(([,value]) => value !== '').map(([code,value]) =>
       code + ' ' + (value.split('.')[0] || '0') + '.' + (value.split('.')[1] || '').padEnd(2, '0'));
-    const unit = pricing.basisLabel || t('unit', 'unidad');
-    return prices.length ? prices.join(' · ') + ' / ' + unit : t('Price needed', 'Falta el precio') + ' / ' + unit;
+    const unit = pricing.checkoutPack ? t('pack', 'paquete') : pricing.basisLabel || t('unit', 'unidad');
+    const price = (prices.length ? prices.join(' · ') : t('Price needed', 'Falta el precio')) + ' / ' + unit;
+    if (!dinner) return price;
+    const count = t('Checkout quantity', 'Cantidad a comprar') + ' · ' + (pricing.count || '—');
+    const size = pricing.checkoutPack && (pricing.basisLabel !== 'pack' && pricing.basisLabel
+      ? t('Pack size', 'Tamaño del paquete') + ' · ' + pricing.basisLabel : t('Pack size unknown.', 'Tamaño del paquete sin especificar.'));
+    return [count, price, size].filter(Boolean).join(' · ');
   }
   let importReceipt;
   const receiptHost = document.createElement('div');
@@ -203,7 +215,10 @@ if (worksheet) {
     if (!row.dataset.partial) return;
     const quantity = fields(row)[1];
     const basis = pickupBasis(quantity.value);
-    if (basis) quantity.nextElementSibling.textContent = pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang);
+    if (basis) {
+      const left = pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang);
+      quantity.nextElementSibling.textContent = dinnerRow(row) ? quantity.value + ' · ' + t('Left to buy', 'Falta comprar') + ' · ' + left : left;
+    }
   }
   window.addEventListener('beforeprint', () => {
     for (const row of rows.rows) {
@@ -304,6 +319,7 @@ if (worksheet) {
         existing:t('The wraps for these dinners are already on your list.', 'Las tortillas para estas cenas ya están en tu lista.')};
     }
     if (handoff) {
+      const before = currentList();
       // A story creates only its shortage. Older saved drafts have no sampleOnly
       // flag and always retain their groceries.
       if (sampleOnly) {
@@ -311,25 +327,29 @@ if (worksheet) {
         lastPick = null;
         sampleOnly = false;
       }
-      let demo = [...rows.rows].find(row => row.dataset.id === handoff.id);
-      if (demo && demo.dataset.demoAmount !== handoff.amount &&
-          (demo.dataset.partial || fields(demo)[1].value !== demo.dataset.demoAmount)) {
-        // This amount was changed by the shopper. Keep it when a different
-        // dinner quantity arrives and give the new request its own row.
-        if (lastPick?.id === demo.dataset.id) lastPick = null;
-        demo.dataset.id = crypto.randomUUID();
-        delete demo.dataset.demoAmount;
-        demo = null;
+      // A later serving change gets a separate row when the original amount was edited.
+      // Stable IDs let both the estimator and Undo keep the shopper's original row.
+      let revision = 0;
+      let demo = null;
+      for (const row of rows.rows) {
+        const id = row.dataset.id;
+        const version = id === handoff.id ? 1 : id.startsWith(handoff.id + ':') ? Number(id.split(':')[1]) : 0;
+        if (row.dataset.demoAmount && Number.isSafeInteger(version) && version > revision) {
+          demo = row;
+          revision = version;
+        }
       }
-      if (!demo && handoff.id === 'taco-demo') {
+      if (demo && demo.dataset.demoAmount !== handoff.amount &&
+          (demo.dataset.partial || fields(demo)[1].value !== demo.dataset.demoAmount)) demo = null;
+      if (!demo && !revision && handoff.id === 'taco-demo') {
         demo = [...rows.rows].find(row => row.dataset.id.startsWith('example-') && !row.dataset.edited &&
           row.dataset.picked !== 'true' && !row.dataset.partial && !row.querySelector('input[type=checkbox]').checked && fields(row)[0].value === handoff.name);
       }
       if (!demo) {
-        demo = displayRow({id:handoff.id, values:[handoff.name, '', t('Bakery', 'Tortillería')]}, rows.rows.length + 1);
+        const id = revision ? handoff.id + ':' + (revision + 1) : handoff.id;
+        demo = displayRow({id, values:[handoff.name, '', t('Bakery', 'Tortillería')]}, rows.rows.length + 1);
         rows.append(demo);
-      }
-      demo.dataset.id = handoff.id;
+      } else if (!demo.dataset.demoAmount) demo.dataset.id = handoff.id;
       if (demo.dataset.demoAmount !== handoff.amount) {
         const quantity = fields(demo)[1];
         quantity.value = handoff.amount;
@@ -339,11 +359,15 @@ if (worksheet) {
         delete demo.dataset.picked;
         delete demo.dataset.partial;
         if (lastPick?.id === demo.dataset.id) lastPick = null;
-        const store = persist();
-        status.textContent = store === 'localStorage' ? handoff.added : handoff.added + ' ' + status.textContent;
-      } else {
-        status.textContent = handoff.existing;
       }
+      const source = handoff.id === 'pickup-wraps' ? 'pickup' : 'taco';
+      importReceipt = listTransferReceipt(before,currentList(),source,document.documentElement.lang);
+      const store = persist();
+      const changed = importReceipt.added || importReceipt.updated || importReceipt.removed;
+      const message = changed ? handoff.added : handoff.existing;
+      status.textContent = store === 'localStorage' ? message : message + ' ' + status.textContent;
+      if (store) refreshReceipt();
+      else { receiptHost.replaceChildren(); receiptHost.hidden = true; }
       url.searchParams.delete(handoff.key);
       history.replaceState(history.state, '', url);
     }
@@ -438,16 +462,21 @@ if (worksheet) {
             else source.textContent = row.dataset.recipeName ? t('From your recipe', 'De tu receta') : t('For taco night', 'Para la cena de tacos');
             product.append(source);
           }
+          if (dinnerRow(row)) {
+            const need = document.createElement('small');
+            need.textContent = dinnerLabel + ' · ' + quantity;
+            product.append(need);
+          }
           if (row.dataset.pricing) {
             const price = document.createElement('small');
-            price.textContent = priceText(JSON.parse(row.dataset.pricing));
+            price.textContent = priceText(JSON.parse(row.dataset.pricing), dinnerRow(row));
             product.append(price);
           }
           const amount = document.createElement('span');
           amount.className = 'fg-store-amount';
           const basis = pickupBasis(quantity);
           const picked = Number(row.dataset.partial || 0);
-          amount.textContent = quantity;
+          amount.textContent = dinnerRow(row) ? '' : quantity;
           if (basis && picked) {
             label.className = 'fg-partly-picked';
             const format = number => pickupLabel(number, basis.unit, document.documentElement.lang);
@@ -566,6 +595,23 @@ if (worksheet) {
       input.step = basis.whole ? '1' : '0.000001';
       input.inputMode = basis.whole ? 'numeric' : 'decimal';
       input.value = row.dataset.picked === 'true' ? String(basis.total) : row.dataset.partial || '';
+      const error = form.querySelector('#fg-pick-error');
+      input.addEventListener('invalid', event => {
+        event.preventDefault();
+        const guidance = basis.whole
+          ? t(`Enter a whole number from 0 to ${total}.`, `Anota una cantidad entera entre 0 y ${total}.`)
+          : t(`Enter an amount from 0 to ${total} using up to 6 decimal places.`,
+              `Anota una cantidad entre 0 y ${total}, con un máximo de 6 decimales.`);
+        input.setAttribute('aria-invalid', 'true');
+        error.textContent = guidance;
+        input.focus();
+      });
+      input.addEventListener('input', () => {
+        if (input.validity.valid && input.hasAttribute('aria-invalid')) {
+          input.removeAttribute('aria-invalid');
+          error.textContent = '';
+        }
+      });
       button.after(form);
       button.setAttribute('aria-expanded', 'true');
       input.focus();
@@ -621,7 +667,8 @@ if (choices) {
   const trip = document.querySelector('[data-trip-worksheet]');
   const monthly = document.getElementById('despensa-mensual');
   function chooseWorksheet(hash) {
-    const showMonthly = hash === '#despensa-mensual';
+    const target = document.getElementById(hash.slice(1));
+    const showMonthly = target !== null && monthly.contains(target);
     trip.hidden = showMonthly;
     monthly.hidden = !showMonthly;
     for (const link of choices.querySelectorAll('a')) {
