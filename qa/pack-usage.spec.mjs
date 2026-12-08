@@ -44,15 +44,15 @@ for (const [locale, path] of Object.entries(locales)) {
     await expect.poll(() => events).toEqual([ready]);
     await page.locator('[data-need="12"]').click();
     await page.locator('#pack-priceA').fill('');
-    await page.locator('.pc-submit').click();
+    await page.locator('button.pc-submit[type=submit]').click();
     await expect(page.locator('#pack-priceA')).toHaveAttribute('aria-invalid', 'true');
     expect(events).toEqual([ready]);
     await page.locator('#pack-priceA').fill('13.50');
     await expect(page.locator('[data-pack-results]')).toBeVisible();
     expect(events).toEqual([ready]);
-    await page.locator('.pc-submit').click();
+    await page.locator('button.pc-submit[type=submit]').click();
     await expect.poll(() => events).toEqual([ready, completed]);
-    await page.locator('.pc-submit').click();
+    await page.locator('button.pc-submit[type=submit]').click();
     expect(events).toEqual([ready, completed]);
   });
 }
@@ -65,7 +65,7 @@ for (const [name, options] of Object.entries({
     const events = await prepare(page, locales['en-US'], options);
     await expect(page.locator('form')).not.toHaveAttribute('inert');
     await expect(page.locator('[data-pack-counts-note]')).toBeHidden();
-    await page.locator('.pc-submit').click();
+    await page.locator('button.pc-submit[type=submit]').click();
     expect(events).toEqual([]);
   });
 }
@@ -73,7 +73,7 @@ for (const [name, options] of Object.entries({
 test('a failed ready write leaves the calculator working and suppresses its completion', async ({ page }) => {
   const events = await prepare(page, locales['en-US'], { rejectReady: true });
   await expect.poll(() => events.length).toBe(1);
-  await page.locator('.pc-submit').click();
+  await page.locator('button.pc-submit[type=submit]').click();
   await expect(page.locator('[data-pack-results]')).toBeVisible();
   expect(events).toEqual(['/_counts/pack/en-US/ready']);
 });

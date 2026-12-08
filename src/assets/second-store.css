@@ -77,3 +77,8 @@
 .ss-route-totals { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin: .6rem 0 1rem; }
 .ss-route-totals dt { font-weight: 550; }
 .ss-route-totals dd { margin: .15rem 0 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ss-window-result { margin: .65rem 0; padding-top: .55rem; border-top: 1px solid currentColor; font-weight: 650; }
+@media print {
+  .ss-page [data-ss-window-inline], .ss-page .ss-actions { display: none; }
+  .ss-page .ss-result { break-inside: avoid; }
+}

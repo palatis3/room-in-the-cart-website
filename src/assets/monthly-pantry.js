@@ -1,4 +1,4 @@
-import {addPlanGroceries} from './shopping-drafts.mjs';
+import {reviewPlanImport} from './list-import.mjs';
 
 const pantry = document.getElementById('despensa-mensual');
 
@@ -75,7 +75,7 @@ if (pantry) {
     shopping.hidden = false;
     shopping.querySelector('h3').focus();
   });
-  shopping.addEventListener('submit', event => {
+  shopping.addEventListener('submit', async event => {
     event.preventDefault();
     if (shopping.hidden || !shopping.reportValidity()) return;
     const lines = [];
@@ -83,7 +83,8 @@ if (pantry) {
       const {buy, unit} = purchase(row, foods[index]);
       if (buy > 0) lines.push({id:row.dataset.monthBuy, name:row.querySelector('th').textContent, quantity:buy + ' ' + unit});
     }
-    const saved = addPlanGroceries(lines, 'monthly', 'es-MX');
+    const saved = await reviewPlanImport(lines, 'monthly', 'es-MX', event.submitter);
+    if (saved === 'cancelled') return;
     if (saved === 'unchanged') {
       status.textContent = 'No hay cantidades pendientes para pasar a tu lista.';
       status.scrollIntoView({block:'center'});

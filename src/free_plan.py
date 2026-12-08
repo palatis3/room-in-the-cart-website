@@ -65,7 +65,7 @@ def render(locale):
            "Sí. Abre tu lista privada en Compras, acomoda los pasillos y marca cuánto llevas de cada producto. Si otra persona va al súper, puedes mandarle una copia con fecha de lo que falta cuando tengas cómo enviarla."),
          f'<nav class="guide-jumps" aria-label="{t("Offline list help", "Ayuda para usar la lista sin conexión")}">'
          f'<a href="{offline_help}">{t("See all offline tools and alternatives", "Consulta qué funciona sin conexión")}</a>'
-         f'{link("shared", t("See what the other person receives", "Ve qué recibe la otra persona"), "#copy")}</nav>'),
+         f'{link("shared", t("See what an iPhone list copy contains", "Ve qué incluye una copia enviada desde el iPhone"), "#copy")}</nav>'),
         ("free-confirm-putaway", t("Do picked groceries go straight into the pantry?", "¿Lo que marco en el carrito pasa a la despensa?"),
          t("When you unpack, enter what arrived and what you still have. If you brought home two cans and used one for lunch, record two received and one for the pantry.",
            "Al guardar la compra, anota lo que llegó y cuánto queda. Si trajiste dos latas y usaste una para la comida, registra dos recibidas y una para la despensa."),

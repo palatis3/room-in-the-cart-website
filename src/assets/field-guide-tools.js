@@ -1,5 +1,9 @@
+import {combinationLabel, showImportReceipt} from './list-import.mjs';
+import {sheetPricing} from './shopping-prices.mjs';
 import { clearDraft, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
+import { pickupBasis, pickupLabel } from './worksheet-quantity.mjs';
+import { refreshBeanChoice } from './bean-preparation.mjs';
 import { pantryLocations } from './pantry-locations.mjs';
 
 const worksheet = document.getElementById('worksheet');
@@ -47,13 +51,29 @@ if (worksheet) {
     if (record.demoAmount) row.dataset.demoAmount = record.demoAmount;
     if (record.edited) row.dataset.edited = 'true';
     if (record.picked === true) row.dataset.picked = 'true';
+    else if (!record.checked && record.partial?.quantity === record.values[1]) {
+      const basis = pickupBasis(record.values[1]);
+      const amount = record.partial.amount;
+      if (basis && Number.isFinite(amount) && amount > 0 && amount < basis.total &&
+          (!basis.whole || Number.isInteger(amount))) row.dataset.partial = String(amount);
+    }
     if (typeof record.recipeSource?.name === 'string' && typeof record.recipeSource?.quantity === 'string') {
       row.dataset.recipeName = record.recipeSource.name;
       row.dataset.recipeQuantity = record.recipeSource.quantity;
+      if (record.recipeSource.unitLabel) row.dataset.sourceUnit = record.recipeSource.unitLabel;
+      if (record.recipeSource.mealTitle) row.dataset.mealTitle = record.recipeSource.mealTitle;
+      if (record.recipeSource.aisle !== undefined) row.dataset.recipeAisle = record.recipeSource.aisle;
       if (record.recipeSource.recipeKey && record.recipeSource.ingredientId) {
         row.dataset.recipeKey = record.recipeSource.recipeKey;
         row.dataset.ingredientId = record.recipeSource.ingredientId;
       }
+    }
+    if (Array.isArray(record.combined?.parts) && record.combined.parts.length) {
+      row.dataset.combined = JSON.stringify(record.combined);
+      const origin = document.createElement('small');
+      origin.dataset.combinedOrigin = '';
+      origin.textContent = combinationLabel(record);
+      fields(row)[1].parentNode.append(origin);
     }
     const checkbox = row.querySelector('input[type=checkbox]');
     if (checkbox) checkbox.checked = Boolean(record.checked);
@@ -64,11 +84,46 @@ if (worksheet) {
       field.value = record.values[i];
       field.nextElementSibling.textContent = field.value;
     });
+    if (pantry) refreshBeanChoice(row, document.documentElement.lang, record.beanForm);
+    if (record.estimateSource) row.dataset.estimateSource = JSON.stringify(record.estimateSource);
+    if (kind === 'list' && sheetPricing(record)) {
+      row.dataset.pricing = JSON.stringify(record.pricing);
+      const price = document.createElement('small');
+      price.dataset.savedPricing = '';
+      price.textContent = priceText(record.pricing);
+      fields(row)[1].parentElement.append(price);
+    }
     return row;
+  }
+  function priceText(pricing) {
+    const prices = Object.entries(pricing.prices).filter(([,value]) => value !== '').map(([code,value]) =>
+      code + ' ' + (value.split('.')[0] || '0') + '.' + (value.split('.')[1] || '').padEnd(2, '0'));
+    const unit = pricing.basisLabel || t('unit', 'unidad');
+    return prices.length ? prices.join(' · ') + ' / ' + unit : t('Price needed', 'Falta el precio') + ' / ' + unit;
+  }
+  let importReceipt;
+  const receiptHost = document.createElement('div');
+  if (kind === 'list') {
+    receiptHost.dataset.importReceipt = '';
+    receiptHost.className = 'fg-import-receipt';
+    receiptHost.hidden = true;
+    status.after(receiptHost);
+  }
+  function refreshReceipt() {
+    showImportReceipt(receiptHost, importReceipt, result => {
+      memoryDraft = null;
+      restore();
+      status.textContent = result.preserved
+        ? t('Import undone. Groceries changed afterward were kept.', 'Se deshizo la importación. Se conservaron los productos que modificaste después.')
+        : t('Import undone.', 'Se deshizo la importación.');
+      status.tabIndex = -1;
+      status.focus();
+    });
   }
   function restore(saved = memoryDraft || readDraft(key)) {
     const valid = validSheet(saved, kind);
-    const data = valid ? saved.rows : initial;
+    const data = valid && (!saved.sampleOnly || saved.rows.length) ? saved.rows : initial;
+    if (kind === 'list') {importReceipt = valid ? saved.importReceipt : null; refreshReceipt();}
     previousLists = valid && Array.isArray(saved.previousLists) ? saved.previousLists.filter(list => validSheet(list, kind)) : [];
     sampleOnly = !valid || saved.sampleOnly === true;
     lastPick = valid && typeof saved.lastPick?.before === 'boolean' ? saved.lastPick : null;
@@ -81,15 +136,20 @@ if (worksheet) {
     const records = [...rows.rows].map(row => ({
       id: row.dataset.id, values: fields(row).map(field => field.value),
       checked: !!row.querySelector('input[type=checkbox]')?.checked, edited: !!row.dataset.edited,
+      beanForm: pantry ? row.querySelector('[data-bean-choice] select')?.value || undefined : undefined,
       demoAmount: row.dataset.demoAmount,
+      estimateSource: row.dataset.estimateSource ? JSON.parse(row.dataset.estimateSource) : undefined,
+      combined: row.dataset.combined ? JSON.parse(row.dataset.combined) : undefined,
+      pricing: row.dataset.pricing ? JSON.parse(row.dataset.pricing) : undefined,
       picked: row.dataset.picked === 'true' || undefined,
+      partial: row.dataset.partial ? {amount:Number(row.dataset.partial), quantity:fields(row)[1].value} : undefined,
       recipeSource: row.dataset.recipeName ? {
         name:row.dataset.recipeName, quantity:row.dataset.recipeQuantity,
-        recipeKey:row.dataset.recipeKey, ingredientId:row.dataset.ingredientId,
+        recipeKey:row.dataset.recipeKey, ingredientId:row.dataset.ingredientId, aisle:row.dataset.recipeAisle, mealTitle:row.dataset.mealTitle, unitLabel:row.dataset.sourceUnit,
       } : undefined,
     }));
     const draft = {rows: records};
-    if (kind === 'list') Object.assign(draft, {sampleOnly, lastPick});
+    if (kind === 'list') Object.assign(draft, {sampleOnly, lastPick, importReceipt});
     return draft;
   }
   function persist() {
@@ -117,6 +177,15 @@ if (worksheet) {
   rows.addEventListener('input', ({target}) => {
     const row = target.closest('tr');
     if (target.type === 'text') target.nextElementSibling.textContent = target.value;
+    if (row.dataset.pricing && fields(row).slice(0,2).includes(target)) {
+      delete row.dataset.pricing;
+      row.querySelector('[data-saved-pricing]')?.remove();
+    }
+    if (kind === 'list' && (target === fields(row)[0] || target === fields(row)[1] || (target.type === 'checkbox' && target.checked))) {
+      delete row.dataset.partial;
+      if (lastPick?.id === row.dataset.id) lastPick = null;
+    }
+    if (pantry && target === fields(row)[0]) refreshBeanChoice(row, document.documentElement.lang);
     if (row.dataset.demoAmount && target === fields(row)[0]) {
       row.dataset.id = crypto.randomUUID();
       delete row.dataset.demoAmount;
@@ -130,8 +199,17 @@ if (worksheet) {
     persist();
     refreshStore();
   });
+  function printRemainder(row) {
+    if (!row.dataset.partial) return;
+    const quantity = fields(row)[1];
+    const basis = pickupBasis(quantity.value);
+    if (basis) quantity.nextElementSibling.textContent = pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang);
+  }
   window.addEventListener('beforeprint', () => {
-    for (const field of fields(rows)) field.nextElementSibling.textContent = field.value;
+    for (const row of rows.rows) {
+      for (const field of fields(row)) field.nextElementSibling.textContent = field.value;
+      if (worksheet.hasAttribute('data-print-pending')) printRemainder(row);
+    }
   });
   window.addEventListener('storage', event => { if (event.key === key || event.key === null) restore(); });
   window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
@@ -193,7 +271,10 @@ if (worksheet) {
       for (const row of rows.rows) {
         const pending = fields(row)[0].value.trim() && !row.querySelector('[type=checkbox]').checked && row.dataset.picked !== 'true';
         row.toggleAttribute('data-skip-pending', !pending);
-        if (pending) count++;
+        if (pending) {
+          printRemainder(row);
+          count++;
+        }
       }
       if (!count) {
         status.textContent = t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
@@ -202,7 +283,10 @@ if (worksheet) {
       worksheet.dataset.printPending = '';
       window.print();
     });
-    const fullPrint = () => { delete worksheet.dataset.printPending; };
+    const fullPrint = () => {
+      delete worksheet.dataset.printPending;
+      for (const row of rows.rows) fields(row)[1].nextElementSibling.textContent = fields(row)[1].value;
+    };
     window.addEventListener('afterprint', fullPrint);
     worksheet.querySelector('[data-print-guide]').addEventListener('click', fullPrint, {capture:true});
     const url = new URL(location.href);
@@ -228,16 +312,18 @@ if (worksheet) {
         sampleOnly = false;
       }
       let demo = [...rows.rows].find(row => row.dataset.id === handoff.id);
-      if (demo && demo.dataset.demoAmount !== handoff.amount && fields(demo)[1].value !== demo.dataset.demoAmount) {
+      if (demo && demo.dataset.demoAmount !== handoff.amount &&
+          (demo.dataset.partial || fields(demo)[1].value !== demo.dataset.demoAmount)) {
         // This amount was changed by the shopper. Keep it when a different
         // dinner quantity arrives and give the new request its own row.
+        if (lastPick?.id === demo.dataset.id) lastPick = null;
         demo.dataset.id = crypto.randomUUID();
         delete demo.dataset.demoAmount;
         demo = null;
       }
       if (!demo && handoff.id === 'taco-demo') {
         demo = [...rows.rows].find(row => row.dataset.id.startsWith('example-') && !row.dataset.edited &&
-          row.dataset.picked !== 'true' && !row.querySelector('input[type=checkbox]').checked && fields(row)[0].value === handoff.name);
+          row.dataset.picked !== 'true' && !row.dataset.partial && !row.querySelector('input[type=checkbox]').checked && fields(row)[0].value === handoff.name);
       }
       if (!demo) {
         demo = displayRow({id:handoff.id, values:[handoff.name, '', t('Bakery', 'Tortillería')]}, rows.rows.length + 1);
@@ -251,6 +337,7 @@ if (worksheet) {
         demo.dataset.demoAmount = handoff.amount;
         demo.querySelector('input[type=checkbox]').checked = false;
         delete demo.dataset.picked;
+        delete demo.dataset.partial;
         if (lastPick?.id === demo.dataset.id) lastPick = null;
         const store = persist();
         status.textContent = store === 'localStorage' ? handoff.added : handoff.added + ' ' + status.textContent;
@@ -273,19 +360,23 @@ if (worksheet) {
     const checkFor = row => row?.querySelector('input[type=checkbox]');
 
     function updateProgress() {
-      const named = [...groups.querySelectorAll('input')];
+      const named = [...groups.querySelectorAll('[data-store-id]')];
       const checked = named.filter(box => box.checked).length;
       const left = named.length - checked;
       const count = spanish ? checked + ' de ' + named.length + ' en el carrito' : checked + ' of ' + named.length + ' in cart';
       const rest = spanish ? left + (left === 1 ? ' pendiente' : ' pendientes') : left + ' left';
-      if (named.length) progress.textContent = count + ' · ' + rest;
+      const partialCount = [...rows.rows].filter(row => row.dataset.partial).length;
+      const fullyPicked = t(checked + ' of ' + named.length + ' fully picked', checked + ' de ' + named.length + ' completos');
+      const partial = t('Partly picked: ', 'Con compra parcial: ') + partialCount;
+      if (named.length) progress.textContent = partialCount ? fullyPicked + ' · ' + partial + ' · ' + rest : count + ' · ' + rest;
       else if ([...rows.rows].some(row => fields(row)[0].value.trim())) {
         progress.textContent = t('You already have everything on this list at home.', 'Ya tienes en casa todos los productos de esta lista.');
       } else {
         progress.textContent = t('Add a grocery in Edit list to start shopping.', 'Agrega un producto en Editar lista para empezar tu compra.');
       }
       const previous = lastPick && sheetRow(lastPick.id);
-      undo.disabled = !previous || checkFor(previous).checked || (previous.dataset.picked === 'true') === lastPick.before;
+      undo.disabled = !previous || checkFor(previous).checked ||
+        ((previous.dataset.picked === 'true') === lastPick.before && Number(previous.dataset.partial || 0) === (lastPick.beforePartial || 0));
     }
     function groupRows(forEditing) {
       const aisles = new Map();
@@ -341,16 +432,40 @@ if (worksheet) {
             const source = document.createElement('small');
             if (row.dataset.id === 'pickup-wraps') source.textContent = t('For Tuesday and Wednesday', 'Para el martes y el miércoles');
             else if (row.dataset.recipeKey?.startsWith('monthly:')) source.textContent = t('From the monthly pantry plan', 'De tu despensa mensual');
+            else if (row.dataset.mealTitle) source.textContent = t('For ', 'Para ') + row.dataset.mealTitle;
             else if (row.dataset.recipeKey?.startsWith('weekly:')) source.textContent = t('From your weekly menu', 'De tu menú semanal');
             else if (row.dataset.recipeKey?.startsWith('restock:')) source.textContent = t('From your pantry count', 'De tu cuenta de la despensa');
             else source.textContent = row.dataset.recipeName ? t('From your recipe', 'De tu receta') : t('For taco night', 'Para la cena de tacos');
             product.append(source);
           }
+          if (row.dataset.pricing) {
+            const price = document.createElement('small');
+            price.textContent = priceText(JSON.parse(row.dataset.pricing));
+            product.append(price);
+          }
           const amount = document.createElement('span');
           amount.className = 'fg-store-amount';
+          const basis = pickupBasis(quantity);
+          const picked = Number(row.dataset.partial || 0);
           amount.textContent = quantity;
+          if (basis && picked) {
+            label.className = 'fg-partly-picked';
+            const format = number => pickupLabel(number, basis.unit, document.documentElement.lang);
+            amount.textContent = t('In cart: ', 'En el carrito: ') + format(picked) +
+              t(' · Left: ', ' · Falta: ') + format(basis.total - picked);
+          }
           label.append(box, product, amount);
           item.append(label);
+          if (basis) {
+            const edit = document.createElement('button');
+            edit.type = 'button';
+            edit.className = 'fg-pick-amount';
+            edit.dataset.partialFor = row.dataset.id;
+            edit.textContent = picked ? t('Change amount', 'Cambiar cantidad') : t('Enter amount picked', 'Anotar cuánto llevas');
+            edit.setAttribute('aria-label', edit.textContent + ' · ' + name);
+            edit.setAttribute('aria-expanded', 'false');
+            item.append(edit);
+          }
           list.append(item);
         }
         section.append(heading, list);
@@ -405,28 +520,82 @@ if (worksheet) {
     window.addEventListener('pageshow', event => {
       if (event.persisted) switchView(requestedView(), false);
     });
+    function writePick(row, full, partial) {
+      row.dataset.picked = String(full);
+      if (partial) row.dataset.partial = String(partial);
+      else delete row.dataset.partial;
+      sampleOnly = false;
+      persist();
+      refreshStore();
+      [...groups.querySelectorAll('[data-store-id]')].find(box => box.dataset.storeId === row.dataset.id)?.focus({preventScroll:true});
+    }
+
+    function rememberPick(row) {
+      lastPick = {id:row.dataset.id, before:row.dataset.picked === 'true', beforePartial:Number(row.dataset.partial || 0)};
+    }
+
     groups.addEventListener('change', event => {
       const box = event.target.closest('input[data-store-id]');
       if (!box) return;
       const row = sheetRow(box.dataset.storeId);
-      if (!row) return;
-      lastPick = {id: row.dataset.id, before: row.dataset.picked === 'true'};
-      row.dataset.picked = String(box.checked);
-      sampleOnly = false;
-      persist();
-      updateProgress();
+      rememberPick(row);
+      writePick(row, box.checked, 0);
+    });
+
+    const editorTemplate = panel.querySelector('[data-pick-template]');
+    groups.addEventListener('click', event => {
+      const button = event.target.closest('[data-partial-for]');
+      if (!button) return;
+      const open = groups.querySelector('[data-pick-editor]');
+      if (open) {
+        const trigger = open.previousElementSibling;
+        trigger.setAttribute('aria-expanded', 'false');
+        open.remove();
+        if (trigger === button) return;
+      }
+      const row = sheetRow(button.dataset.partialFor);
+      const [name, quantity] = fields(row).map(input => input.value);
+      const basis = pickupBasis(quantity);
+      if (!basis) return;
+      const form = editorTemplate.content.firstElementChild.cloneNode(true);
+      const input = form.querySelector('input');
+      const total = pickupLabel(basis.total, basis.unit, document.documentElement.lang);
+      form.querySelector('[data-pick-label]').textContent = t('Total in cart for ', 'Total en el carrito de ') +
+        name + t(' (of ', ' (de ') + total + ')';
+      input.max = String(basis.total);
+      input.step = basis.whole ? '1' : '0.000001';
+      input.inputMode = basis.whole ? 'numeric' : 'decimal';
+      input.value = row.dataset.picked === 'true' ? String(basis.total) : row.dataset.partial || '';
+      button.after(form);
+      button.setAttribute('aria-expanded', 'true');
+      input.focus();
+      const cancel = () => {
+        form.remove();
+        button.setAttribute('aria-expanded', 'false');
+        button.focus();
+      };
+      form.querySelector('[data-pick-cancel]').addEventListener('click', cancel);
+      form.addEventListener('keydown', key => { if (key.key === 'Escape') { key.preventDefault(); cancel(); } });
+      form.addEventListener('submit', submission => {
+        submission.preventDefault();
+        const amount = input.valueAsNumber;
+        const full = amount === basis.total;
+        const partial = full ? 0 : amount;
+        if (full === (row.dataset.picked === 'true') && partial === Number(row.dataset.partial || 0)) {
+          cancel();
+          return;
+        }
+        rememberPick(row);
+        writePick(row, full, partial);
+      });
     });
     undo.addEventListener('click', () => {
-      if (!lastPick) return;
+      if (!lastPick || undo.disabled) return;
       const row = sheetRow(lastPick.id);
-      const box = [...groups.querySelectorAll('input')].find(input => input.dataset.storeId === lastPick.id);
-      if (!row || !box || undo.disabled) return;
-      box.checked = lastPick.before;
-      row.dataset.picked = String(box.checked);
+      if (!row) return;
+      const {before, beforePartial} = lastPick;
       lastPick = null;
-      persist();
-      updateProgress();
-      box.focus();
+      writePick(row, before, beforePartial || 0);
     });
     worksheet.querySelector('[data-estimate-next]').hidden = false;
     const estimatePath = worksheet.dataset.estimateUrl;

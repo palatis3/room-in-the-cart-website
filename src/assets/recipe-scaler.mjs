@@ -1,4 +1,5 @@
-import { addRecipeShortages, readDraft, saveDraft } from './shopping-drafts.mjs';
+import {importSummary, reviewRecipeImport} from './list-import.mjs';
+import { readDraft, saveDraft, worksheetKey } from './shopping-drafts.mjs';
 
 const fractions = {
   '¼': [1n, 4n], '½': [1n, 2n], '¾': [3n, 4n], '⅐': [1n, 7n], '⅑': [1n, 9n],
@@ -432,7 +433,7 @@ export function enhanceScaler(root) {
     event.currentTarget.focus({preventScroll: true});
     status.textContent = c.resetDone;
   });
-  root.querySelector('[data-transfer]').addEventListener('click', event => {
+  root.querySelector('[data-transfer]').addEventListener('click', async event => {
     const result = validate();
     openList.hidden = true;
     if (!result) { transferStatus.textContent = c.transferInvalid; return; }
@@ -448,12 +449,17 @@ export function enhanceScaler(root) {
       lines.push({ id: ingredientLocale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
     }
     const parts = [];
-    if (!addRecipeShortages(lines, {...recipe, locale: ingredientLocale})) {
+    const saved = await reviewRecipeImport(lines, {...recipe, locale: ingredientLocale}, event.currentTarget);
+    if (saved === 'cancelled') return;
+    if (!saved) {
       transferStatus.textContent = c.transferFail;
       return;
     }
     if (lines.length) {
-      parts.push(c.listReady, lines.length === 1 ? c.oneSelected : fill(c.manySelected, {n: lines.length}));
+      parts.push(lines.length === 1 ? c.oneSelected : fill(c.manySelected,{n:lines.length}));
+      const receipt = readDraft(worksheetKey('list'))?.importReceipt;
+      if (receipt) parts.push(importSummary(receipt) + '.');
+      parts.push(c.listReady);
       openList.hidden = false;
     } else {
       parts.push(seasonings === calc.rows.length ? c.tasteOnly : unknown ? c.noKnown : c.fullyStocked);

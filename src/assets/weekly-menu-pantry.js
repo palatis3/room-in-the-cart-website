@@ -1,3 +1,4 @@
+import {needsBeanChoice} from './bean-preparation.mjs';
 import {weeks} from './weekly-menu-food.js';
 import {readDraft, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
@@ -50,7 +51,17 @@ export function matchPantryRows(locale, rows) {
     if (!row.edited && row.id.startsWith('example-')) continue;
     const [label, amount, , held] = row.values;
     if (!label.trim()) continue;
-    const food = foods.find(item => item.names.includes(normalize(label)));
+    let food;
+    if (needsBeanChoice(label)) {
+      const es = locale === 'es-MX';
+      if (row.beanForm !== (es ? 'cooked' : 'canned')) {
+        skipped.push({label, reason: row.beanForm ? 'preparation' : 'confirm'});
+        continue;
+      }
+      food = foods.find(item => item.id === (es ? 'frijol' : 'beans'));
+    } else {
+      food = foods.find(item => item.names.includes(normalize(label)));
+    }
     const left = food && measured(amount, food.unit, food.names, false);
     const reserved = !held.trim() ? 0 : food && measured(held, food.unit, food.names, true);
     if (!food || left == null || reserved == null || reserved > left) {
@@ -79,6 +90,8 @@ export function pantrySummary(locale, pantry) {
   if (lines.length) parts.push((es ? 'Disponible para la cena: ' : 'Available for dinner: ') + lines.join(', ') + '.');
   for (const [reason, message] of [
     ['food', es ? 'Aún no hay recetas aquí con' : 'This finder has no recipes for'],
+    ['confirm', es ? 'Antes de buscar una cena, elige la preparación de' : 'Before finding dinner, choose the preparation for'],
+    ['preparation', es ? 'Estas cenas usan el peso cocido y escurrido. Dejamos fuera' : 'These dinners count cooked beans in 15 oz cans. Left out'],
     ['amount', es ? 'Revisa la cantidad y la unidad, incluso lo apartado, para' : 'Check the amount and unit, including any set aside, for'],
   ]) {
     const labels = pantry.skipped.filter(row => row.reason === reason).map(row => row.label);
@@ -101,13 +114,14 @@ if (typeof document !== 'undefined') {
     const update = () => {
       const rows = [...worksheet.querySelectorAll('tbody tr')].map(row => ({
         id: row.dataset.id || 'example-', edited: row.dataset.edited === 'true',
+        beanForm: row.querySelector('[data-bean-choice] select')?.value,
         values: [...row.querySelectorAll('input[type=text]')].map(input => input.value),
       }));
       const pantry = matchPantryRows(locale, rows);
       output.textContent = pantrySummary(locale, pantry);
       const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
       const needsAmounts = pantry.skipped.some(row => row.reason === 'amount');
-      const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => row.reason === 'food');
+      const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'confirm', 'preparation'].includes(row.reason));
       link.href = unsupported ? link.dataset.weekMenu : pantryLink;
       if (unsupported) {
         label.textContent = es ? 'Ver las cenas de la semana' : 'Browse this week’s dinners';

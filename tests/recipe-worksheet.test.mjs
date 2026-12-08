@@ -72,10 +72,10 @@ test('resending the same recipe reconciles shortages, including an entirely stoc
   addRecipeShortages([eggs], otherDish);
   addRecipeShortages([eggs,tomato], dish);
   addRecipeShortages([{...tomato, quantity:'1 tomato'}], dish);
-  assert.deepEqual(saved().rows.map(row => row.values), [['Eggs','2 eggs',''], ['Tomatoes','1 tomato','']]);
+  assert.deepEqual(saved().rows.map(row => row.values), [['Eggs','2 eggs','Dairy & eggs'], ['Tomatoes','1 tomato','Produce']]);
   addRecipeShortages([], dish);
   addRecipeShortages([], dish);
-  assert.deepEqual(saved().rows.map(row => row.values), [['Eggs','2 eggs','']]);
+  assert.deepEqual(saved().rows.map(row => row.values), [['Eggs','2 eggs','Dairy & eggs']]);
 });
 
 test('reconciliation migrates recognizable legacy rows and preserves shopper changes and other items', () => {
@@ -104,4 +104,18 @@ test('zero shortages keep a fresh or viewed example worksheet untouched', () => 
   put(example);
   assert.ok(addRecipeShortages([], recipe));
   assert.deepEqual(saved(),example);
+});
+
+test('default aisles leave unfamiliar groceries unassigned and preserve a cleared aisle on resending', () => {
+  const recipe = {locale:'es-MX', name:'Mi cena', ingredients:[]};
+  const beans = {id:'frijoles', name:'Frijoles negros (latas)', quantity:'2'};
+  const custom = {id:'custom', name:'Producto de la abuela', quantity:'1'};
+  addRecipeShortages([beans, custom], recipe);
+  const draft = saved();
+  assert.deepEqual(draft.rows.map(row => row.values[2]), ['Abarrotes', '']);
+  draft.rows[0].values[2] = '';
+  draft.rows[0].edited = true;
+  put(draft);
+  addRecipeShortages([beans, custom], recipe);
+  assert.deepEqual(saved().rows.map(row => row.values[2]), ['', '']);
 });

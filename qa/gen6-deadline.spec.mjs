@@ -1,0 +1,82 @@
+import { expect, test } from '@playwright/test';
+
+for (const mx of [false, true]) {
+  const route = mx ? '/es/herramientas/conviene-ir-a-otra-tienda/' : '/tools/second-store-trip-calculator/';
+  const locale = mx ? 'es-MX' : 'en-US';
+  test.describe('second-store time limit ' + locale, () => {
+    test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
+    test('compares the available time independently of cash and hourly value', async ({ page }) => {
+      await page.goto(route);
+      const field = id => page.locator('#ss-' + id);
+      const verdict = page.locator('[data-ss-window-result]');
+      const inline = page.locator('[data-ss-window-inline]');
+      const over = mx ? 'Te faltan 5 min para hacer esta parada.' : 'You need 5 min more than you have for this stop.';
+      await expect(verdict).toBeHidden();
+      await field('check-window').check();
+      await expect(verdict).toContainText(mx ? 'Anota' : 'Enter');
+      await expect(field('available')).toBeEmpty();
+      await field('available').fill('10');
+      await expect(field('minutes')).toHaveValue('15');
+      await expect(inline).toHaveText(over);
+      await expect(verdict).toHaveText(over);
+      await expect(page.locator('[data-ss-origin]')).toHaveText(mx ? 'Gastos de ejemplo · Tu tiempo disponible' : 'Sample costs · Your time limit');
+      await field('available').press('ControlOrMeta+z');
+      await expect(field('available')).toBeEmpty();
+      await expect(inline).toContainText(mx ? 'Anota' : 'Enter');
+      await field('available').fill('10');
+      await expect(inline).toHaveText(over);
+      const cash = page.locator('[data-ss-result="cash"]');
+      await expect(cash).toHaveText(mx ? 'MXN 50.00' : 'USD 4.00');
+      await expect(page.locator('[data-ss-result="net"]')).toHaveText(mx ? 'MXN 20.00' : 'USD 1.00');
+      await field('hourly').fill('');
+      await expect(verdict).toHaveText(over);
+      await field('count-time').uncheck();
+      await expect(field('minutes')).toBeEnabled();
+      await expect(field('hourly')).toBeDisabled();
+      await expect(verdict).toHaveText(over);
+      await field('complete').uncheck();
+      await expect(cash).toHaveText('—');
+      await expect(verdict).toHaveText(over);
+      await field('available').fill('15');
+      await expect(inline).toHaveText(mx ? 'La parada ocupa todo el tiempo que tienes.' : 'The stop uses all your available time.');
+      await field('available').fill(mx ? '20,25' : '20.25');
+      await expect(inline).toContainText('5.25 min');
+      await field('minutes').fill('0');
+      await field('available').fill('0');
+      await expect(inline).toContainText(mx ? 'todo el tiempo' : 'all your available time');
+      await field('minutes').fill('-1');
+      await expect(field('minutes')).toHaveAttribute('aria-invalid', 'true');
+      await expect(inline).toContainText(mx ? 'Anota' : 'Enter');
+      await field('minutes').fill('');
+      await expect(inline).toContainText(mx ? 'Anota' : 'Enter');
+      await field('available').fill('1e3');
+      await expect(field('available')).toHaveAttribute('aria-invalid', 'true');
+      await field('check-window').uncheck();
+      await expect(verdict).toBeHidden();
+      await expect(field('minutes')).toBeDisabled();
+      await expect(field('available')).toBeDisabled();
+      await page.locator('[data-ss-reset]').tap();
+      await expect(field('minutes')).toHaveValue('15');
+      await expect(field('available')).toBeEmpty();
+      await expect(field('count-time')).toBeChecked();
+      await expect(field('check-window')).not.toBeChecked();
+      await expect(cash).toHaveText(mx ? 'MXN 50.00' : 'USD 4.00');
+    });
+
+    test('keeps the result readable on mobile and in print and links to dinner at six', async ({ page }) => {
+      await page.goto(route);
+      await page.locator('#ss-check-window').check();
+      await page.locator('#ss-available').fill('10');
+      await page.locator('.ss-actions a').tap();
+      await expect(page.locator('[data-ss-window-result]')).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('[data-ss-window-result]')).toBeVisible();
+      await expect(page.locator('[data-ss-window-inline]')).toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+      await page.locator('#worked-example a[href$="#backup-dinner"]').tap();
+      await expect(page).toHaveURL(new RegExp((mx ? '/es/compra-del-super-incompleta/' : '/grocery-pickup-shortages/') + '#backup-dinner$'));
+      await expect(page.locator('#backup-dinner')).toContainText('6:01');
+    });
+  });
+}

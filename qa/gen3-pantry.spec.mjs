@@ -56,7 +56,8 @@ test('uncertain reservations and mismatched units never become usable counts', a
   const beans = page.locator('#worksheet tbody tr').nth(1).locator('input');
   await beans.nth(1).fill('2 cups');
   await page.locator('.fg-pantry-dinner').click();
-  await expect(page.locator('[data-finder-source]')).toContainText('Black beans, Eggs');
+  await expect(page.locator('[data-finder-source]')).toContainText('Black beans');
+  await expect(page.locator('[data-finder-source]')).toContainText('Eggs');
   await expect(page.locator('[data-match-id]')).toHaveCount(0);
 });
 

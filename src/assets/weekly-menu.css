@@ -203,7 +203,14 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 .wm-cook h2[id] { scroll-margin-top: 1rem; }
 .wm-locale-note, .wm-pantry-source { max-width: 65ch; }
 .wm-match > a { margin-top: .8rem; }
-@media print { .wm-cook, .wm-locale-note { display: none; } }
+@media print {
+  .wm-cook, .wm-locale-note { display: none; }
+  .wm-cook:has(h2:target) { display: block; padding: 0; border: 0; background: white; }
+  .wm-cook a { display: none; }
+}
+.wm-count-review:not([hidden]) { margin-bottom: 1rem; padding-inline-start: .8rem; border-inline-start: .2rem solid var(--plum); }
+.wm-count-review ul { margin-block: .5rem; padding-inline-start: 1.2rem; }
+.wm-count-review button { margin-inline-end: .6rem; }
 .wm-entry { display: flex; gap: .3rem 1.15rem; flex-wrap: wrap; align-items: center; }
 .wm-entry .text-link { padding-block: .6rem; }
 

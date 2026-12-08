@@ -82,7 +82,8 @@ def backup_dinner(locale):
 <h2 id="backup-title">{t("Which last-minute dinner can you serve by six?", "¿Qué puedes preparar de último momento para las seis?")}</h2>
 <p>{t("In a different shared pickup, five wraps are usable and two belong to tomorrow’s lunch. That leaves three. You’ve already agreed on two recipes you could make instead. One quick dinner uses the three wraps already in your kitchen. The other needs three more and a round trip to the store.",
       "En otro pedido compartido puedes usar cinco tortillas. Ya apartaste dos para el almuerzo de mañana, así que te quedan tres. En casa ya eligieron dos recetas que podrían preparar si falta algo. Una cena rápida se prepara con las tres tortillas que tienes en casa. Para la otra necesitas tres más y tendrías que ir a la tienda y volver.")}</p></div>
-<div class="pickup-starts"><h3>{t("Choose your start time", "Elige a qué hora empiezas")}</h3>{outcomes}</div>
+<div class="pickup-starts"><h3>{t("Choose your start time", "Elige a qué hora empiezas")}</h3>{outcomes}
+<a class="text-link" href="{route("meals", locale)}#ingredient-dinners">{t("Find a dinner with the ingredients that arrived", "Buscar una cena con los ingredientes que sí llegaron")} →</a></div>
 <div class="pickup-backup-cost"><h3>{t("Is the extra trip worth it?", "¿Conviene volver a la tienda?")}</h3>
 <p>{t(f"You checked that each pack has two usable wraps. To cover three missing wraps you need two whole packs at {currency} {pack} each. With {currency} {extra} for fees and travel, that’s {currency} {total} against a {currency} {cap} limit. Allow eight minutes to cook and eight for the round trip.",
       f"Ya revisaste que cada paquete trae dos tortillas utilizables. Para completar las tres que faltan necesitas dos paquetes enteros. Cuestan {currency} {pack} cada uno. Con {currency} {extra} por cargos y traslado, gastarías {currency} {total} de tu límite de {currency} {cap}. Calcula ocho minutos para cocinar y ocho para ir y volver.")}</p>
@@ -99,7 +100,6 @@ def render(locale):
     def t(en, es):
         return local(locale, en, es)
     list_url = route("list", locale)
-    meal_url = route("meals", locale)
     receipt_url = route("receipt", locale)
     rows = (
         (t("Tuesday’s tacos", "Tacos del martes"), 6, 4, 2),
@@ -144,7 +144,7 @@ def render(locale):
 <a href="#backup-dinner">{t("Choose a backup dinner after pickup", "Elegir una cena para las seis después de recogerlo")} ↓</a></nav>
 {competing_offers(locale)}
 {backup_dinner(locale)}
-<section class="pickup-choice"><h2>{t("Plan your next dinner", "Planea tu próxima cena")}</h2>
+<section class="pickup-choice"><h2>{t("About the iPhone examples", "Acerca de los ejemplos en el iPhone")}</h2>
 <p class="pickup-region">{t("Household is planned for the United States first.", "Está previsto ofrecer el plan Hogar primero en Estados Unidos.")}</p>
 <p class="pickup-note"><a href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas en las dos primeras capturas se guardaron en inglés.")}</p>
-<a class="button" href="{meal_url}#weekly-menu">{t("Try the free web meal planner","Prueba el planificador web gratis")} →</a></section></article>'''
+</section></article>'''

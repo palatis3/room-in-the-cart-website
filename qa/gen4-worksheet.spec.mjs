@@ -89,6 +89,7 @@ for (const market of markets) {
     await fields(rowFor(page, market.loose)).nth(1).fill('Personal amount');
     await page.goto(market.week);
     await page.locator('[data-weekly-shop]').click();
+    await page.locator('[data-confirm-import]').click();
     await expect(rows).toHaveCount(count);
     await expect(fields(rowFor(page, market.loose)).nth(1)).toHaveValue('Personal amount');
     await expect(page.locator('[data-sheet-status]')).toContainText(market.loose);
@@ -125,6 +126,7 @@ test('reviews monthly use against stock, rounds only whole pieces and preserves 
   await expect(egg.locator('[data-month-needed]')).toHaveText('3 piezas');
   await page.locator('[data-month-buy=avena] input').fill('1');
   await page.locator('[data-month-to-list]').click();
+  await page.locator('[data-confirm-import]').click();
   await expect(fields(rowFor(page, 'Huevo')).nth(1)).toHaveValue('3 piezas');
   await expect(fields(rowFor(page, 'Frijol seco')).nth(1)).toHaveValue('0.245 kg');
   await expect(fields(rowFor(page, 'Tortillas')).nth(1)).toHaveValue('21 piezas');
@@ -134,6 +136,7 @@ test('reviews monthly use against stock, rounds only whole pieces and preserves 
   await monthly.click();
   await egg.locator('input').fill('4');
   await page.locator('[data-month-to-list]').click();
+  await page.locator('[data-confirm-import]').click();
   await expect(rowFor(page, 'Huevo')).toHaveCount(0);
   await expect(rowFor(page, 'Frijol seco')).toHaveCount(1);
 });

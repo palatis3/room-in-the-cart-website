@@ -95,7 +95,7 @@ for (const [locale, path] of Object.entries(paths)) {
     await price.fill('');
     await expect(metric).toBeHidden();
     await expect(page.locator('[data-pack-results]')).toBeHidden();
-    await expect(page.locator('#pack-calculator [role=status]')).toHaveCount(1);
+    await expect(page.locator('#pack-calculator [role=status]:visible')).toHaveCount(1);
   });
 }
 
@@ -103,7 +103,7 @@ test('the full Mexican checkout result fits a 320px phone before scrolling', asy
   await page.setViewportSize({width:320, height:568});
   await page.goto(paths['es-MX']);
   await page.evaluate(() => document.fonts.ready);
-  const result = page.locator('#pack-calculator [role=status]');
+  const result = page.locator('#pack-calculator .pc-result-summary[role=status]');
   await expect(result.locator('[data-metric-value]')).toHaveText(/MXN\s28\.00/);
   await expect(result).toBeInViewport({ratio:1});
   expect(await page.evaluate(() => window.scrollY)).toBe(0);

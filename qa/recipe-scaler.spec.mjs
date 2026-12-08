@@ -108,6 +108,8 @@ for (const market of markets) {
     const viewList = page.locator('[data-open-list]');
     const editStock = async (i, value) => ingredientRows.nth(i).locator('[name=have]').fill(value);
     await send.click();
+    for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check();
+    await page.locator('[data-confirm-import]').click();
     await expect(page.locator('[data-transfer-status]')).toContainText(es ? '2 faltantes' : '2 known shortages');
     await expect(page.locator('[data-transfer-status]')).toContainText(es ? 'al gusto' : 'to taste');
     await viewList.click();

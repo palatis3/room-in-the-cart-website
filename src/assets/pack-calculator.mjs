@@ -1,3 +1,4 @@
+import { packEstimateChoices, packEstimateLines } from './pack-estimate-transfer.mjs';
 import { startPackCounts } from './pack-usage.mjs';
 
 // The integer factors below use one scale within each measurement family.
@@ -93,6 +94,13 @@ export const copy = {
     mixTies: 'You pay the same as the cheapest single-size option and have less left over.',
     mixLeft: left => left ? 'You’d have ' + left + ' left.' : 'You’d have exactly what you need.',
     print: 'Print comparison',
+    productName: 'Item name (optional)',
+    restoreLast: 'Restore my last comparison',
+    addEstimate: 'Add packs to my trip estimate',
+    addTiedPack: id => 'Add pack ' + id + ' to my trip estimate',
+    estimateTooLarge: 'This pack count is too large for the trip estimate. You can print the comparison.',
+    estimateFailed: 'Your packs could not be saved to the estimate. You can still print this comparison.',
+    estimatePath: '/tools/grocery-cost-estimator/',
     preset: (n) => n + ' eggs',
     cheaper: (p, s) => 'Pack ' + p + ' costs ' + s + ' less.',
     tie: (c) => 'Both options cost ' + c + '.',
@@ -173,6 +181,13 @@ export const copy = {
     mixTies: 'Pagas lo mismo que con la mejor opción de un solo tamaño y te sobra menos.',
     mixLeft: left => left ? 'Te llevas ' + left + ' de más.' : 'Te llevas justo lo que necesitas.',
     print: 'Imprimir comparación',
+    productName: 'Producto (opcional)',
+    restoreLast: 'Retomar mi última comparación',
+    addEstimate: 'Agregar los paquetes al cálculo del gasto',
+    addTiedPack: id => 'Agregar el paquete ' + id + ' al cálculo del gasto',
+    estimateTooLarge: 'La cantidad de paquetes es demasiado grande para el cálculo del gasto. Puedes imprimir la comparación.',
+    estimateFailed: 'No se pudieron guardar los paquetes en el cálculo del gasto. Aún puedes imprimir esta comparación.',
+    estimatePath: '/es/herramientas/calcular-gasto-del-super/',
     preset: (n) => n + ' huevos',
     cheaper: (p, s) => 'El paquete ' + p + ' cuesta ' + s + ' menos.',
     tie: (c) => 'Ambas opciones cuestan ' + c + '.',
@@ -419,6 +434,17 @@ export function enhanceCalculator(section) {
     status = section.querySelector('[data-status]');
   const results = section.querySelector('[data-pack-results]'),
     print = section.querySelector('[data-pack-print]');
+  const transfer = section.querySelector('[data-pack-transfer]');
+  const product = transfer.querySelector('input');
+  const buttons = transfer.querySelector('[data-transfer-actions]');
+  const transferNote = transfer.querySelector('[data-transfer-note]');
+  const newComparisonId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    byte => byte.toString(16).padStart(2, '0')).join('');
+  let comparisonId = newComparisonId();
+  const lastComparisonKey = 'roominthecart:last-pack-comparison:v1';
+  const restoreButton = section.querySelector('[data-pack-restore]');
+  let checkout = null;
+  let saving = false;
   const fields = Object.fromEntries(
     [...numericKeys, 'unit', 'needUnit', 'unitA', 'unitB', 'currency'].map((k) => [k, form.elements.namedItem(k)]),
   );
@@ -433,6 +459,8 @@ export function enhanceCalculator(section) {
   }
   function markStale(next = 'pending') {
     state = next;
+    checkout = null;
+    transfer.hidden = true;
     section.querySelector('[data-result-detail]').hidden = true;
     section.querySelector('[data-division]').hidden = true;
     status.parentElement.dataset.stale = 'true';
@@ -476,14 +504,61 @@ export function enhanceCalculator(section) {
     section.querySelector('[data-comparison-caption]').textContent = unitOnly ? c.unitCaption : c.caption;
     section.querySelector('[data-mode-help]').textContent = c.modes[mode()];
   }
+  function comparisonInput() {
+    return { ...Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value])), mode: mode() };
+  }
+  function showTransfer(input, result, view) {
+    const choices = packEstimateChoices(result, view);
+    checkout = choices.length ? { choices, result, view, signature: JSON.stringify(input) } : null;
+    transfer.hidden = !checkout;
+    transferNote.textContent = '';
+    if (!checkout) return;
+    buttons.replaceChildren(...choices.map((choice, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pc-submit';
+      button.dataset.transferChoice = String(index);
+      button.textContent = choices.length > 1 ? c.addTiedPack(Object.keys(choice)[0]) : c.addEstimate;
+      return button;
+    }));
+  }
+  buttons.addEventListener('click', async event => {
+    const choice = event.target.closest('button')?.dataset.transferChoice;
+    if (choice === undefined || saving || !checkout) return;
+    const displayed = checkout;
+    if (JSON.stringify(comparisonInput()) !== displayed.signature) {
+      render(true);
+      return;
+    }
+    const lines = packEstimateLines(displayed.choices[Number(choice)], displayed.result, displayed.view,
+      comparisonId, product.value.trim(), currency);
+    if (lines.some(line => line.count.length > 24)) {
+      transferNote.textContent = c.estimateTooLarge;
+      return;
+    }
+    saving = true;
+    try {
+      const { addPacksToEstimate } = await import('./shopping-drafts.mjs');
+      if (checkout !== displayed || JSON.stringify(comparisonInput()) !== displayed.signature) return;
+      if (addPacksToEstimate(lines)) {
+        saveLastComparison();
+        remember();
+        location.assign(c.estimatePath + '#trip-estimator');
+      } else transferNote.textContent = c.estimateFailed;
+    } catch {
+      transferNote.textContent = c.estimateFailed;
+    } finally {
+      saving = false;
+    }
+  });
   function render(focusError, editing = false) {
     if (currency !== fields.currency.value) {
       setCurrency();
       if (focusError) fields.priceA.focus();
       return;
     }
-    const input = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value]));
-    const result = compareOffers({ ...input, mode: mode() });
+    const input = comparisonInput();
+    const result = compareOffers(input);
     if (editing && result.errors) {
       markStale();
       return;
@@ -503,6 +578,7 @@ export function enhanceCalculator(section) {
       return;
     }
     const view = comparisonView(result, locale, currency);
+    showTransfer(input, result, view);
     section.querySelectorAll('[data-rate-label]').forEach((el) => {
       el.textContent = view.rateLabel;
     });
@@ -584,6 +660,7 @@ export function enhanceCalculator(section) {
     event.preventDefault();
     if (render(true)) {
       countFirstComparison?.();
+      saveLastComparison();
       status.parentElement.focus();
     }
   });
@@ -613,16 +690,26 @@ export function enhanceCalculator(section) {
     button.addEventListener('click', () => loadSample(button));
   }
   print.addEventListener('click', () => window.print());
-  const numericDraft = (v) => (typeof v === 'string' && /^[0-9.]{0,24}$/.test(v) ? v : '');
+  const numericDraft = value => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return /^[0-9.]{0,24}$/.test(text) ? text : '';
+  };
   const transferKey = 'pack-calculator-language';
   const pairedPath = locale === 'en-US' ? '/es/herramientas/comparar-paquetes/' : '/tools/pack-calculator/';
   function currentDraft() {
     return {
+      comparisonId, product: product.value,
       values: Object.fromEntries(numericKeys.map(key => [key, numericDraft(fields[key].value)])),
       unit: fields.unit.value, needUnit: fields.needUnit.value,
       unitA: fields.unitA.value, unitB: fields.unitB.value,
       currency, mode: mode(), state, usingExample: section.querySelector('[data-example]').textContent !== c.changed,
     };
+  }
+  function saveLastComparison() {
+    try {
+      sessionStorage.setItem(lastComparisonKey, JSON.stringify(currentDraft()));
+      restoreButton.hidden = true;
+    } catch { /* A confirmed calculation still works without tab storage. */ }
   }
   // WebKit can discard history.state on Back. The navigation entry key survives that traversal
   // and changes for a new visit to the same URL, keeping the local market's default intact.
@@ -678,11 +765,12 @@ export function enhanceCalculator(section) {
   } catch {
     /* Use the locale example. */
   }
-  if (
-    draft?.values &&
-    units.includes(draft.unit) &&
-    Object.hasOwn(c.currencies, draft.currency ?? 'USD')
-  ) {
+  function validDraft(item) {
+    return item?.values && units.includes(item.unit) && Object.hasOwn(c.currencies, item.currency ?? 'USD');
+  }
+  function applyDraft(draft) {
+    if (typeof draft.comparisonId === 'string' && /^[a-f0-9]{32}$/i.test(draft.comparisonId)) comparisonId = draft.comparisonId;
+    product.value = typeof draft.product === 'string' ? draft.product.slice(0, 100) : '';
     currency = draft.currency ?? 'USD';
     fields.currency.value = currency;
     for (const key of numericKeys) fields[key].value = numericDraft(draft.values[key]);
@@ -696,6 +784,9 @@ export function enhanceCalculator(section) {
     });
     section.querySelector('[data-example]').textContent = draft.usingExample === true ? c.sample : c.changed;
     state = draft.state ?? (draft.enteringPrices ? 'currency' : draft.pending ? 'pending' : 'ready');
+  }
+  if (validDraft(draft)) {
+    applyDraft(draft);
   } else {
     // Each challenge link opens a fresh tab with a fixed, public shelf example.
     const shelf = document.getElementById(location.hash.slice(1));
@@ -714,6 +805,22 @@ export function enhanceCalculator(section) {
   if (['currency', 'measure', 'pending'].includes(state)) markStale(state);
   else render(false);
   if (draft) remember();
+  try {
+    const last = JSON.parse(sessionStorage.getItem(lastComparisonKey));
+    if (validDraft(last) && last.comparisonId !== comparisonId) {
+      restoreButton.textContent = c.restoreLast + ' · ' + [last.product, last.currency].filter(Boolean).join(' · ');
+      restoreButton.hidden = false;
+      restoreButton.addEventListener('click', () => {
+        applyDraft(last);
+        setMode();
+        syncPresets();
+        render(true);
+        remember();
+        restoreButton.hidden = true;
+        status.parentElement.focus();
+      });
+    }
+  } catch { /* A new visit always starts with its local example. */ }
   form.inert = false;
   countFirstComparison = startPackCounts(section);
 }

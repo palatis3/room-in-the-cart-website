@@ -10,7 +10,7 @@ COPY = {
     "en-US": {
         "title": "Grocery cost estimator",
         "headline": "Grocery <em>cost estimator</em>",
-        "description": "Estimate your grocery bill with the prices you know. See what those items cost and how much of your budget is left to cover anything still missing a price.",
+        "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
         "intro": "Enter your budget, quantities and prices. Leave a price blank if you don’t know it. The subtotal adds up the prices you entered and shows what’s left for the rest.",
         "heading": "Your trip estimate", "example": "Example prices for taco night. Replace them with yours.",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
@@ -25,6 +25,11 @@ COPY = {
         "print": "Print estimate", "items": "Shopping list", "entered": "Using your entries.",
         "enterCurrency": "Prices and spending limits are saved separately for USD and MXN. Enter your shelf prices in {code}.",
         "imported": "Your list is ready. Check what each shelf price covers.",
+        "returnReview": "Review prices for my grocery list", "returnSave":"Save these items and open my list", "returnCancel":"Cancel",
+        "returnTitle":"Review what goes on your list", "returnSkip":"Kept separate for review", "returnNone":"No personal items are ready to save.",
+        "returnChanged":"Your grocery list changed. Review the updated items before saving.", "returnError":"This browser could not save the list.",
+        "each":"unit", "excluded":"Excluded from total", "keepExtra":"Count this separate purchase", "changedBasis":"The list changed the item or pack size. Your earlier estimate is saved separately and excluded from the total.", "extra":"This saved estimate item also appears on your checklist. It is excluded until you choose to count it separately.",
+        "reviewExtra":"Matching items from your earlier estimate are excluded. Review them at the end of the list.",
         "sourceQty": "Checklist quantity", "quantityReview": "If the tag gives a price per pound, enter the number of pounds you’ll buy. For a price per can, enter the number of cans.",
         "confirmUnit": "Use price per {unit}", "unitPrice": "Price per {unit}", "otherUnit": "Use a different price unit",
         "unknownUnit": "Check the size on the price tag. Enter how many of that size you’ll buy.",
@@ -41,7 +46,7 @@ COPY = {
     "es-MX": {
         "title": "Calculadora de gastos del súper",
         "headline": "Calcula cuánto vas a gastar <em>en el súper</em>",
-        "description": "Calcula el gasto del súper con tus precios y cantidades. Ve cuánto suman los productos con precio y cuánto queda para los que faltan por anotar.",
+        "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
         "intro": "Anota tu presupuesto, las cantidades y los precios. Si te falta un precio, déjalo en blanco. Verás cuánto suma lo que ya tiene precio y cuánto te queda para lo demás.",
         "heading": "Tu cuenta del súper", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
@@ -56,6 +61,11 @@ COPY = {
         "print": "Imprimir cuenta", "items": "Lista de compras", "entered": "Cálculo con tus datos.",
         "enterCurrency": "Los precios y presupuestos se guardan por separado en USD y MXN. Ingresa los precios de tu tienda en {code}.",
         "imported": "Aquí está tu lista. Revisa qué incluye cada precio.",
+        "returnReview": "Revisar precios para mi lista del súper", "returnSave":"Guardar estos productos y abrir mi lista", "returnCancel":"Cancelar",
+        "returnTitle":"Revisa lo que se agrega a tu lista", "returnSkip":"Se conservan por separado para revisar", "returnNone":"Aún no hay productos propios para guardar.",
+        "returnChanged":"Tu lista cambió. Revisa los productos actualizados antes de guardar.", "returnError":"No se pudo guardar la lista en este navegador.",
+        "each":"unidad", "excluded":"Fuera del total", "keepExtra":"Contar esta compra por separado", "changedBasis":"Cambió el producto o el tamaño del paquete en tu lista. Tu cálculo anterior se conserva por separado y queda fuera del total.", "extra":"Este producto de tu cuenta anterior también está en tu lista. Queda fuera del total hasta que decidas contarlo por separado.",
+        "reviewExtra":"Se dejaron fuera los productos de tu cuenta anterior que coinciden con tu lista. Revísalos al final.",
         "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por kilo, anota los kilos que vas a llevar. Si es por pieza, anota cuántas piezas vas a comprar.",
         "confirmUnit": "Usar precio por {unit}", "unitPrice": "Precio por {unit}", "otherUnit": "Usar otra unidad de precio",
         "unknownUnit": "Revisa qué cantidad incluye el precio. Anota cuántas de esas unidades vas a comprar.",
@@ -97,6 +107,7 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
       {field("price", '<span data-price-label>' + c["price"] + '</span> (<span data-code>' + code + '</span>)', price, True)}</div>
       <div class="te-source" data-source-controls hidden><span id="trip-{index}-qty-source" data-source-qty></span>
       <button type="button" data-price-basis hidden></button></div>
+      <div data-row-review hidden><p>{c["extra"]}</p><button type="button" data-include-separate>{c["keepExtra"]}</button></div>
       <div class="te-row-bottom"><span>{c["line"]} <strong data-line-total>{amount or c["unpriced"]}</strong></span>
       <button data-remove type="button" aria-label="{c["remove"]} {escape(item or c["item"], quote=True)}">{c["remove"]}</button></div>
     </fieldset>'''
@@ -157,6 +168,11 @@ def render(locale):
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
         <a href="#trip-total" class="te-result-link">{c["known"]} <strong data-editor-subtotal>{money(subtotal)}</strong> · {local(locale, "Review my total", "Ver el total de mi compra")} ↑</a>
+        <button type="button" data-return-review hidden>{c["returnReview"]}</button>
+        <section data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
+        <p data-return-message role="status"></p><ul data-return-lines></ul><p data-return-skipped></p>
+        <button type="button" data-return-save data-list-url="{route("list", locale)}#worksheet">{c["returnSave"]}</button>
+        <button type="button" data-return-cancel>{c["returnCancel"]}</button></section>
         <p class="te-scope" data-storage-note>{c["storage"]}</p>
       </form>
       <template data-row-template>{edit_row(c, code, 'new')}</template>
