@@ -28,12 +28,14 @@ export function compareTrips(values) {
   // Distance and monetary rate are each scaled by 10^4; express their product in cents.
   const driving = distance !== null && rate !== null ? roundCents(distance * rate, 1_000_000n) : null;
   const travel = driving !== null && fees !== null ? driving + fees : null;
+  const oneStop = values.complete ? one : null;
+  const twoStops = values.complete && split !== null && travel !== null ? split + travel : null;
   const cash = grocery !== null && travel !== null ? grocery - travel : null;
   const time = !values.countTime ? 0n
     : minutes !== null && hourly !== null ? roundCents(minutes * hourly, 6000n) : null;
   const net = cash !== null && time !== null ? cash - time : null;
   const allowance = grocery !== null && fees !== null ? grocery - fees : null;
-  return {grocery, driving, travel, cash, time, net, allowance, errors};
+  return {oneStop, twoStops, grocery, driving, travel, cash, time, net, allowance, errors};
 }
 
 export function formatMoney(cents, currency, locale) {
@@ -83,7 +85,7 @@ export function enhanceSecondStore(section) {
         : error === 'invalid' ? copy.invalid.replace('{digits}', String(digits)) : '';
       section.querySelector('#ss-' + name + '-error').textContent = message;
     }
-    for (const key of ['grocery', 'travel', 'cash', 'time', 'net', 'allowance']) {
+    for (const key of ['oneStop', 'twoStops', 'grocery', 'travel', 'cash', 'time', 'net', 'allowance']) {
       let value = result[key] === null ? '—' : formatted(result[key]);
       if (key === 'allowance' && result.allowance !== null && result.allowance < 0n) value = copy.noAllowance.replace('{value}', formatted(-result.allowance));
       if (key === 'time' && !countTime) value = copy.timeOff;

@@ -20,6 +20,7 @@ export default defineConfig({
     baseURL,
     reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
   },
   projects: [
     { name: 'chromium', use: chromium },
@@ -33,7 +34,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-iphone',
-      testMatch: responsiveSmoke,
+      testMatch: [responsiveSmoke, 'gen3-*.spec.mjs'],
       use: { ...devices['iPhone 16'], browserName: 'webkit' },
     },
   ],

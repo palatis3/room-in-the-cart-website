@@ -311,12 +311,13 @@
 .fl-hero .fl-pantry-preview { grid-area: examples; width: min(100%,34rem); background: #e6e9b7; padding: .6rem; }
 .fl-pantry-preview .fl-screen { width: 100%; margin: 0; }
 .fl-pantry-preview .fl-screen-crop { aspect-ratio: 3.2; }
-.fl-topics .fl-quick { margin: 1rem 0; padding: .8rem 1rem; color: #fff9eb; background: var(--fl-garden); }
+.fl-topics .fl-quick { margin: .5rem 0 1.15rem; padding: .8rem 1rem; color: #fff9eb; background: var(--fl-garden); }
 .fl-quick h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
 .fl-quick ul { display: block; }
+.fl-topics .fl-quick a { align-items: center; }
 .fl-quick li { border-color: #769184; }
-.fl-quick a { gap: .2rem .8rem; align-items: center; flex-wrap: wrap; color: #eef1c2; }
-.fl-quick small { color: #fff8ed; font-weight: 450; font-size: .94rem; }
+.fl-quick a { gap: .75rem; align-items: center; color: #eef1c2; }
+
 .fl-quick a:focus-visible { outline: 3px solid #a3dbff; outline-offset: 1px; }
 .fl-example-jump { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 650; }
 .fl-filtered .fl-quick, .fl-filtered .fl-pantry-preview { display: none; }

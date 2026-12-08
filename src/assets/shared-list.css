@@ -126,3 +126,6 @@
   .sl-lead { margin-bottom: .6rem; }
   .sl-jumps { gap: .1rem .8rem; }
 }
+
+.sl-bag-outcome strong { display: inline-block; padding: .15rem .45rem; background: var(--pear); color: var(--selection-ink); }
+.sl-ticket .sl-choose label:has(:checked) { background: transparent; color: inherit; }

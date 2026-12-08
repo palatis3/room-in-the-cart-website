@@ -8,7 +8,9 @@
     "location": ["Pantry", "Despensa"],
     "items": [
       {
-        "keywords": ["grocery inventory food inventory freezer inventory list", "inventario de alimentos despensa lista del congelador"],
+        "id": "food-by-location",
+        "guide": ["food", "See how to count what’s on a shelf", "Ve cómo contar lo que guardas en una repisa"],
+        "keywords": ["pantry grocery inventory food inventory freezer inventory list", "inventario de alimentos despensa lista del congelador"],
         "title": ["Find food by where you put it", "Busca los alimentos por lugar"],
         "copy": ["Keep fridge, freezer and cupboard food in their own places. Name a shelf or bin to tell batches apart. You can also look up a package by name or barcode.", "Registra lo que guardas en el refrigerador, el congelador y la alacena. Ponle nombre a una repisa o a un cajón para distinguir los lotes. También puedes buscar un paquete por nombre o por código de barras."]
       },

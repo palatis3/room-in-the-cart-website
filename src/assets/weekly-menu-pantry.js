@@ -1,0 +1,107 @@
+import {weeks} from './weekly-menu-food.js';
+import {readDraft, validSheet, worksheetKey} from './shopping-drafts.mjs';
+
+const aliases = {
+  'en-US': {
+    eggs: ['egg', 'eggs'], freshTomato: ['tomato', 'tomatoes', 'fresh tomato', 'fresh tomatoes'],
+    tortilla: ['tortilla', 'tortillas', 'flour tortilla'], beans: ['black beans', 'canned black beans'],
+    cheddar: ['cheddar cheese'], corn: ['frozen corn kernels'], potato: ['russet potato'],
+  },
+  'es-MX': {
+    huevo: ['huevos'], nopales: ['nopal', 'nopales', 'nopales limpios'],
+    tortilla: ['tortillas', 'tortilla de maíz'], jitomate: ['jitomates'],
+    frijol: ['frijoles cocidos', 'frijoles negros cocidos'], calabacita: ['calabacitas'],
+    cebolla: ['cebollas'], zanahoria: ['zanahorias'],
+  },
+};
+const normalize = text => text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+const unitWords = {
+  each: ['each','pieces','piece','pzas','pza','pieza','piezas'],
+  can: ['can','cans','lata','latas'], oz: ['oz','ounce','ounces'],
+  g: ['g','gr','gramos','gramo','grams'], lb:['lb','lbs','pound','pounds'],
+};
+
+function measured(text, unit, names, isReservation) {
+  let value = normalize(text).replace(/^medio kilo(?=\s|$)/, '0.5 kilo')
+    .replace(/^(?:½|1\/2)(?=\s|$)/, '0.5')
+    .replace(/^(?:¼|1\/4)(?=\s|$)/, '0.25')
+    .replace(/^(?:¾|3\/4)(?=\s|$)/, '0.75');
+  if (isReservation) {
+    if (/^(none|nothing|ninguno|nada)$/.test(value)) return 0;
+    value = value.replace(/\s+(?:for (?:lunch|dinner|tomorrow)|para (?:el almuerzo|la comida|la cena|el lonche|manana))$/, '');
+  }
+  const match = /^(\d+(?:[.]\d+)?)\s*(.*)$/.exec(value);
+  if (!match) return null;
+  const n = Number(match[1]);
+  const suffix = match[2];
+  if (!Number.isFinite(n) || n > 1e6) return null;
+  if ((!suffix && (unit === 'each' || n === 0)) || unitWords[unit]?.includes(suffix) || (unit === 'each' && names.includes(suffix))) return n;
+  if (unit === 'g' && ['kg','kilo','kilos'].includes(suffix) && n <= 1000) return n * 1000;
+  return null;
+}
+
+export function matchPantryRows(locale, rows) {
+  const available = new Map();
+  const reservedCounts = new Map();
+  const skipped = [];
+  const foods = weeks[locale].groceries.map(([id, name, unit]) =>
+    ({id, unit, names:[name, ...(aliases[locale][id] || [])].map(normalize)}));
+  for (const row of rows) {
+    if (!row.edited && row.id.startsWith('example-')) continue;
+    const [label, amount, , held] = row.values;
+    if (!label.trim()) continue;
+    const food = foods.find(item => item.names.includes(normalize(label)));
+    const left = food && measured(amount, food.unit, food.names, false);
+    const reserved = !held.trim() ? 0 : food && measured(held, food.unit, food.names, true);
+    if (!food || left == null || reserved == null || reserved > left) {
+      skipped.push({label, reason: food ? 'amount' : 'food'});
+      continue;
+    }
+    available.set(food.id, (available.get(food.id) || 0) + left - reserved);
+    reservedCounts.set(food.id, (reservedCounts.get(food.id) || 0) + reserved);
+  }
+  return {reserved: Object.fromEntries(reservedCounts), foods:[...available].map(([id,n]) => [id, Math.round(n * 1e6) / 1e6]), skipped};
+}
+
+export function savedPantry(locale) {
+  const draft = readDraft(worksheetKey('pantry'));
+  return matchPantryRows(locale, validSheet(draft, 'pantry') ? draft.rows : []);
+}
+
+export function pantrySummary(locale, pantry) {
+  const es = locale === 'es-MX';
+  const lines = pantry.foods.map(([id, n]) => {
+    const [,name,unit] = weeks[locale].groceries.find(food => food[0] === id);
+    const displayUnit = unit === 'each' ? (es ? 'pzas' : '') : unit === 'can' && n !== 1 ? 'cans' : unit;
+    return name + ' · ' + [n.toLocaleString(locale), displayUnit].filter(Boolean).join(' ');
+  });
+  const parts = [];
+  if (lines.length) parts.push((es ? 'Disponible para la cena: ' : 'Available for dinner: ') + lines.join(', ') + '.');
+  for (const [reason, message] of [
+    ['food', es ? 'Aún no hay recetas aquí con' : 'This finder has no recipes for'],
+    ['amount', es ? 'Revisa la cantidad y la unidad, incluso lo apartado, para' : 'Check the amount and unit, including any set aside, for'],
+  ]) {
+    const labels = pantry.skipped.filter(row => row.reason === reason).map(row => row.label);
+    if (labels.length) parts.push(message + ' ' + labels.join(', ') + '.');
+  }
+  if (!parts.length) parts.push(es ? 'Anota lo que tienes en una fila. Solo usamos las filas que cambias.' : 'Count a food in one row. Only rows you change are used.');
+  return parts.join(' ');
+}
+
+if (typeof document !== 'undefined') {
+  const worksheet = document.querySelector('#worksheet[data-kind="pantry"]');
+  const output = document.querySelector('[data-pantry-for-dinner]');
+  if (worksheet && output) {
+    const locale = document.documentElement.lang;
+    const update = () => {
+      const rows = [...worksheet.querySelectorAll('tbody tr')].map(row => ({
+        id: row.dataset.id || 'example-', edited: row.dataset.edited === 'true',
+        values: [...row.querySelectorAll('input[type=text]')].map(input => input.value),
+      }));
+      output.textContent = pantrySummary(locale, matchPantryRows(locale, rows));
+    };
+    new MutationObserver(update).observe(worksheet.querySelector('tbody'), {childList:true});
+    worksheet.addEventListener('input', update);
+    update();
+  }
+}

@@ -11,7 +11,7 @@ SAMPLES = (
     ("Milk (half-gallon cartons)", "Leche (cajas de 1 L)", 2, 0, 0, 0),
 )
 FIELDS = (
-    ("minimum", "Want free for other meals", "Quiero para otras comidas"),
+    ("minimum", "Packs I want to keep free", "Paquetes que quiero tener libres"),
     ("shelf", "On the shelf now", "Hay en casa"),
     ("held", "Set aside", "Ya aparté"),
     ("incoming", "Still on the way", "Viene en camino"),
@@ -32,14 +32,21 @@ def render(locale):
         return local(locale, en, es)
 
     names = [t(row[0], row[1]) for row in SAMPLES]
-    title = t("Pantry restock checklist", "¿Qué falta en la despensa?")
+    title = t("What do I need to restock?", "¿Qué me falta comprar?")
     labels = [t(en, es) for _, en, es in FIELDS]
+    package_units = [
+        (t("can", "lata"), t("cans", "latas")),
+        (t("bag", "paquete"), t("bags", "paquetes")),
+        (t("carton", "caja"), t("cartons", "cajas")),
+    ]
     cards, summaries = [], []
     for index, (row, name) in enumerate(zip(SAMPLES, names), start=1):
         amounts = row[2:]
         minimum, shelf, held, incoming = amounts
         available = shelf - held
         buy = max(0, minimum - available - incoming)
+        singular, plural = package_units[index - 1]
+        unit = singular if buy == 1 else plural
         inputs = []
         for (field, _, _), label, value in zip(FIELDS, labels, amounts):
             field_id = f"restock-{index}-{field}"
@@ -47,18 +54,18 @@ def render(locale):
                           f'type="text" inputmode="numeric" maxlength="15" value="{value}" '
                           f'aria-describedby="restock-error-{index}"></label>')
         row_title = t(f"Food {index}", f"Alimento {index}")
-        cards.append(f'''<fieldset data-restock-row><legend>{row_title} · {escape(name)}</legend>
+        cards.append(f'''<fieldset data-restock-row data-unit-one="{singular}" data-unit-many="{plural}"><legend>{row_title} · {escape(name)}</legend>
 <label for="restock-{index}-food">{t("Food and pack size", "Alimento y tamaño del paquete")}
 <input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
 <div class="restock-fields">{"".join(inputs)}</div>
-<p class="restock-row-answer" data-row-answer>{t("To buy", "Por comprar")} · {buy}</p>
+<p class="restock-row-answer" data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</p>
 <p id="restock-error-{index}" class="restock-error" data-row-error></p></fieldset>''')
         sums = [*amounts, available]
         counts = "".join(f'<div><dt>{label}</dt><dd data-amount="{key}">{value}</dd></div>'
                          for label, key, value in zip([*labels, t("Free to use now", "Disponible hoy")],
                                                       [*(field[0] for field in FIELDS), "available"], sums))
         summaries.append(f'''<li data-restock-result><div class="restock-line"><strong data-result-name>{name}</strong>
-<span>{t("To buy", "Por comprar")} <b data-result-buy>{buy}</b></span></div><dl>{counts}</dl></li>''')
+<span>{t("To buy", "Por comprar")} <b data-result-buy>{buy}</b> <span data-result-unit>{unit}</span></span></div><dl>{counts}</dl></li>''')
 
     copy = {
         "whole": t("Use whole packs. Enter 0, 1, 2 or more.", "Cuenta paquetes enteros. Escribe 0, 1, 2 o más."),
@@ -67,6 +74,10 @@ def render(locale):
         "held": t("Set aside only packs that are on the shelf now.", "Solo puedes apartar paquetes que ya tengas en casa."),
         "pending": t("Check this row", "Revisa este renglón"),
         "buy": t("To buy", "Por comprar"),
+        "pack": t("pack", "paquete"), "packs": t("packs", "paquetes"),
+        "noShortage": t("You have enough of all three foods.", "Tienes suficiente de los tres alimentos."),
+        "fixRows": t("Check the marked amounts before adding food to your list.", "Revisa las cantidades marcadas antes de agregar alimentos a tu lista."),
+        "transferError": t("We couldn’t update your list. Open it to enter the amounts yourself.", "No pudimos actualizar tu lista. Ábrela para anotar las cantidades."),
         "unnamed": t("Food", "Alimento"),
         "saved": t("Your English and Spanish counts are saved separately in this browser.", "Tus cantidades en inglés y en español se guardan por separado en este navegador."),
         "session": t("Your edits last in this tab. Print a copy to keep them.", "Los cambios duran en esta pestaña. Imprime una copia para guardarlos."),
@@ -100,7 +111,9 @@ def render(locale):
 <p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
 <ul class="restock-ledger">{"".join(summaries)}</ul>
 <p>{t("When a pack arrives, move it from “Still on the way” to “On the shelf now.” Count each pack once.", "Cuando llegue un paquete, pásalo de «Viene en camino» a «Hay en casa». Cuenta cada paquete una sola vez.")}</p>
-<button class="button" type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
+<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{t("Add what I need to my list", "Agregar lo que falta a mi lista")} →</button>
+<p data-restock-feedback role="status"></p><a class="text-link" href="{route('list',locale)}#worksheet">{t("Enter an amount myself", "Anotar una cantidad a mano")}</a></div>
+<button type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
 <noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript></section>
 </div>
 <section id="restock-iphone" class="restock-native" aria-labelledby="restock-native-title">
@@ -112,6 +125,6 @@ def render(locale):
 <a class="text-link" href="{route("features",locale)}#feature-pantry-7">{t("See staple minimums in the iPhone guide", "Ver los mínimos de despensa en la guía para iPhone")}</a></section>
 <nav class="restock-next" aria-label="{t("For your next grocery trip", "Para tu próxima compra")}">
 <a href="{route("pantry",locale)}#worksheet">{t("Count a shelf on the pantry worksheet", "Anota lo que hay en una repisa")}</a>
-<a href="{route("list",locale)}#worksheet">{t("Open my grocery checklist to copy the amounts by hand", "Pasar las cantidades a mano a mi lista del súper")}</a></nav>
+</nav>
 <script type="application/json" data-restock-copy>{config}</script>
 <script type="module" src="/assets/restock.mjs"></script></section>'''

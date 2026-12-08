@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 const markets = [
-  {lang:'en-US', path:'/tools/pantry-restock-checklist/', target:'Want free for other meals', lead:'Count what’s on the shelf', food:'Pinto beans (cans)'},
-  {lang:'es-MX', path:'/es/herramientas/que-falta-en-la-despensa/', target:'Quiero para otras comidas', lead:'Anota lo que tienes', food:'Frijol bayo (latas)'},
+  {lang:'en-US', path:'/tools/pantry-restock-checklist/', target:'Packs I want to keep free', lead:'Count what’s on the shelf', food:'Pinto beans (cans)'},
+  {lang:'es-MX', path:'/es/herramientas/que-falta-en-la-despensa/', target:'Paquetes que quiero tener libres', lead:'Anota lo que tienes', food:'Frijol bayo (latas)'},
 ];
 
 test.use({viewport:{width:390, height:844}});

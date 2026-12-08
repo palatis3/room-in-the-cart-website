@@ -59,6 +59,13 @@ export function formatQuantity({ n, d }) {
 const zero = rational(0n);
 const add = (a, b) => rational(a.n * b.d + b.n * a.d, a.d * b.d);
 const multiply = (a, b) => rational(a.n * b.n, a.d * b.d);
+export function dinnerPreset(original, preset) {
+  const count = parseQuantity(original);
+  if (!count?.n || !['half', 'double'].includes(preset)) return null;
+  const result = formatQuantity(multiply(count, preset === 'half' ? rational(1n, 2n) : rational(2n)));
+  return result.length <= 32 ? result : null;
+}
+
 const shortage = (need, have) => {
   const difference = need.n * have.d - have.n * need.d;
   return difference > 0n ? rational(difference, need.d * have.d) : zero;
@@ -105,7 +112,11 @@ function fill(message, values) {
 function amountWithUnit(amount, unit) {
   if (!amount) return '—';
   const singular = { eggs: 'egg', tomatoes: 'tomato', huevos: 'huevo', jitomates: 'jitomate' };
-  const displayUnit = amount.n === amount.d && Object.hasOwn(singular, unit) ? singular[unit] : unit;
+  let displayUnit = unit;
+  if (amount.n > 0n && amount.n <= amount.d && Object.hasOwn(singular, unit)) {
+    displayUnit = singular[unit];
+    if (amount.n < amount.d && (unit === 'huevos' || unit === 'jitomates')) displayUnit = 'de ' + displayUnit;
+  }
   return [formatQuantity(amount), displayUnit].filter(Boolean).join(' ');
 }
 
@@ -117,7 +128,7 @@ function element(tag, text, className) {
 }
 
 export function enhanceScaler(root) {
-  const { copy: c, example } = JSON.parse(root.querySelector('[data-scaler-config]').textContent);
+  const { copy: c, example, pairedExample } = JSON.parse(root.querySelector('[data-scaler-config]').textContent);
   const locale = root.dataset.locale;
   const storageKey = 'roominthecart:recipe-scaler:v1:' + locale;
   const form = root.querySelector('[data-editor]');
@@ -132,8 +143,29 @@ export function enhanceScaler(root) {
   const resultHeading = root.querySelector('[data-result-name]');
   let lastRowId = 0;
   let recipeKey;
-  const stored = readDraft(storageKey);
-  const cached = validDraft(stored) ? stored : example;
+  let ingredientLocale = locale;
+  const query = new URL(location.href).searchParams;
+  const fromCard = query.get('recipe') === 'tomato-eggs';
+  const languageKey = 'roominthecart:recipe-card-language:v1';
+  // A recipe-card visit has its own history entry. Revisiting the printed card
+  // starts with two servings, while Back and reload restore the edited card.
+  const starter = fromCard ? {
+    ...example, lunch: '0', recipeKey: 'card:tomato-eggs:' + locale,
+    ingredients: example.ingredients.map(item => ({...item, id: 'card:' + item.id})),
+  } : example;
+  let stored = fromCard ? history.state?.servingsCard : readDraft(storageKey);
+  if (fromCard && query.get('continue') === '1' && !validDraft(stored)) {
+    try {
+      const transfer = JSON.parse(sessionStorage.getItem(languageKey));
+      if (transfer?.destination === location.pathname) {
+        stored = transfer.draft;
+        sessionStorage.removeItem(languageKey);
+      }
+    } catch { /* The original recipe remains usable if tab storage is restricted. */ }
+    root.querySelector('[data-card-note]').hidden = validDraft(stored);
+  }
+  const cached = validDraft(stored) ? stored : starter;
+  let showPresetAmount = false;
 
   function addRow(item) {
     const row = root.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
@@ -154,6 +186,7 @@ export function enhanceScaler(root) {
     // editable draft so subsequent title changes still update that worksheet.
     recipeKey = typeof recipe.recipeKey === 'string' && recipe.recipeKey
       ? recipe.recipeKey : JSON.stringify([locale, recipe.name.trim().normalize('NFC')]);
+    ingredientLocale = ['en-US', 'es-MX'].includes(recipe.ingredientLocale) ? recipe.ingredientLocale : locale;
     fields.recipeName.value = recipe.name;
     for (const f of ['original', 'dinner', 'lunch']) fields[f].value = recipe[f];
     list.replaceChildren();
@@ -171,7 +204,7 @@ export function enhanceScaler(root) {
       return { id: row.dataset.ingredientId, name: f.namedItem('name').value, amount: f.namedItem('amount').value, unit: f.namedItem('unit').value,
         have: f.namedItem('have').value, taste: f.namedItem('taste').checked };
     });
-    return { version: 1, recipeKey, name: fields.recipeName.value, original: fields.original.value,
+    return { version: 1, recipeKey, ingredientLocale, name: fields.recipeName.value, original: fields.original.value,
       dinner: fields.dinner.value, lunch: fields.lunch.value, ingredients };
   }
 
@@ -236,6 +269,17 @@ export function enhanceScaler(root) {
     root.querySelector('[data-factor]').textContent = calc.factor ? fill(c.scaleLine, { factor: formatQuantity(calc.factor) }) : '';
     root.querySelector('[data-total]').textContent = calc.factor
       ? fill(c.totalHint, { total: formatQuantity(calc.total), servings: servings(calc.total) }) : c.yieldMissing;
+    const preview = root.querySelector('[data-first-amount]');
+    const index = calc.rows.findIndex(row => row.scaled);
+    preview.hidden = !showPresetAmount || index < 0 || calc.errors.size > 0;
+    if (!preview.hidden) {
+      const item = recipe.ingredients[index];
+      const { amount, scaled } = calc.rows[index];
+      preview.textContent = fill(c.firstAmount, {
+        item: item.name.trim(), amount: amountWithUnit(scaled, item.unit.trim()),
+        original: amountWithUnit(amount, item.unit.trim()),
+      });
+    }
     const shortages = [];
     for (const [i, row] of calc.rows.entries()) {
       if (!row.gap?.n) continue;
@@ -256,7 +300,7 @@ export function enhanceScaler(root) {
     const output = root.querySelector('[data-results]');
     output.replaceChildren(...recipe.ingredients.map((item, i) => outputRow(item, calc.rows[i], i)));
     if (!recipe.ingredients.length) output.append(element('li', c.empty));
-    if (save) {
+    if (save && !fromCard) {
       const store = saveDraft(storageKey, recipe);
       saved.textContent = store === 'localStorage' ? c.save : store === 'sessionStorage' ? c.saveSession : c.saveIssue;
     }
@@ -273,11 +317,67 @@ export function enhanceScaler(root) {
     return false;
   }
 
+  function rememberCard() {
+    if (!fromCard) return;
+    try {
+      history.replaceState({...history.state, servingsCard: collect()}, '');
+      saved.textContent = c.cardSaved;
+    } catch {
+      saved.textContent = c.saveIssue;
+    }
+  }
+
+  function switchCardLanguage(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.currentTarget;
+    const destination = new URL(link.href);
+    destination.searchParams.set('recipe', 'tomato-eggs');
+    destination.searchParams.set('continue', '1');
+    link.href = destination.href;
+    const draft = collect();
+    if (draft.name === example.name) draft.name = pairedExample.name;
+    for (const item of draft.ingredients) {
+      const index = example.ingredients.findIndex(original => item.id === 'card:' + original.id);
+      if (index < 0) continue;
+      for (const key of ['name', 'unit']) {
+        if (item[key] === example.ingredients[index][key]) item[key] = pairedExample.ingredients[index][key];
+      }
+    }
+    try {
+      sessionStorage.setItem(languageKey, JSON.stringify({ destination: destination.pathname, draft }));
+    } catch { /* The translated page explains how to return to the edited recipe. */ }
+    rememberCard();
+  }
+
   setRecipe(cached);
+  if (fromCard) {
+    rememberCard();
+    const languageLink = document.querySelector('.switch-lang');
+    if (languageLink) languageLink.addEventListener('click', switchCardLanguage);
+    window.addEventListener('pagehide', rememberCard);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) rememberCard(); });
+    form.addEventListener('change', rememberCard);
+  }
   refresh({ save: false });
   function clearTransfer() {
     transferStatus.textContent = '';
     openList.hidden = true;
+  }
+  for (const button of form.querySelectorAll('[data-dinner-preset]')) {
+    button.addEventListener('click', () => {
+      const dinner = dinnerPreset(fields.original.value, button.dataset.dinnerPreset);
+      if (dinner === null) {
+        const message = parseQuantity(fields.original.value)?.n ? c.tooLarge : c.errorPositive;
+        showField(fields.original, message);
+        fields.original.focus();
+        return;
+      }
+      clearTransfer();
+      fields.dinner.value = dinner;
+      showPresetAmount = true;
+      refresh({ changed: fields.original });
+      rememberCard();
+    });
   }
   form.addEventListener('input', event => {
     clearTransfer();
@@ -286,9 +386,16 @@ export function enhanceScaler(root) {
     }
     refresh();
   });
+  const validatingAction = 'button[type="submit"], [data-transfer], [data-print]';
+  root.addEventListener('mousedown', event => {
+    // Validate on click. Blurring an input during the press can insert an error
+    // or dismiss the mobile keyboard and move the button before pointer release.
+    if (event.button === 0 && document.activeElement?.matches('.rs-field input') && event.target.closest(validatingAction)) {
+      event.preventDefault();
+    }
+  });
   form.addEventListener('focusout', event => {
-    // The submit handler validates every field. Moving the button during a pointer press can cancel its click.
-    if (event.relatedTarget?.matches('button[type="submit"]')) return;
+    if (event.relatedTarget?.matches(validatingAction)) return;
     if (event.target.matches('input:not([type=checkbox])')) refresh({ changed: event.target, save: false });
   });
   form.addEventListener('submit', event => {
@@ -313,19 +420,23 @@ export function enhanceScaler(root) {
     (next?.querySelector('[data-remove]') || addButton).focus();
     status.textContent = c.removed;
   });
-  form.querySelector('[data-reset]').addEventListener('click', () => {
+  form.querySelector('[data-reset]').addEventListener('click', event => {
     if (!window.confirm(c.confirm)) return;
     clearTransfer();
-    const resetKey = fields.recipeName.value.trim() === example.name ? recipeKey : crypto.randomUUID();
-    setRecipe({...example, recipeKey: resetKey});
+    showPresetAmount = false;
+    const resetKey = fromCard || fields.recipeName.value.trim() === starter.name ? recipeKey : crypto.randomUUID();
+    setRecipe({...starter, recipeKey: resetKey, ingredientLocale});
     refresh({ validate: true });
-    fields.recipeName.focus();
+    rememberCard();
+    // Keep the reset button in place without opening the mobile keyboard.
+    event.currentTarget.focus({preventScroll: true});
     status.textContent = c.resetDone;
   });
-  root.querySelector('[data-transfer]').addEventListener('click', () => {
+  root.querySelector('[data-transfer]').addEventListener('click', event => {
     const result = validate();
     openList.hidden = true;
     if (!result) { transferStatus.textContent = c.transferInvalid; return; }
+    event.currentTarget.focus({preventScroll: true});
     const { calc, recipe } = result;
     const lines = [];
     let unknown = 0, seasonings = 0;
@@ -334,10 +445,10 @@ export function enhanceScaler(root) {
       if (!row.hasStock) { unknown++; continue; }
       if (!row.gap?.n) continue;
       const ingredient = recipe.ingredients[i];
-      lines.push({ id: locale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
+      lines.push({ id: ingredientLocale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
     }
     const parts = [];
-    if (!addRecipeShortages(lines, {...recipe, locale})) {
+    if (!addRecipeShortages(lines, {...recipe, locale: ingredientLocale})) {
       transferStatus.textContent = c.transferFail;
       return;
     }
@@ -352,6 +463,7 @@ export function enhanceScaler(root) {
     transferStatus.textContent = parts.join(' ');
   });
   printButton.addEventListener('click', () => { if (validate()) window.print(); });
+  root.dataset.ready = '';
   form.inert = false;
   root.querySelector('[data-result-actions]').inert = false;
 }

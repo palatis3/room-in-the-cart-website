@@ -8,16 +8,26 @@
   const matchesLink = form.querySelector("[data-matches]");
   const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const tokens = value => normalize(value).match(/[\p{L}\p{N}]+/gu) || [];
+  const aliases = new Map();
+  if (document.documentElement.lang === "es-MX") {
+    for (const forms of [["ticket", "tickets", "recibo", "recibos"], ["alacena", "alacenas", "despensa", "despensas"]]) {
+      for (const form of forms) aliases.set(form, forms);
+    }
+  }
+  const indexWords = text => tokens(text).flatMap(word => aliases.get(word) || [word]);
   const groups = [...page.querySelectorAll(".fl-group")].map(section => {
     const topic = section.dataset.topic;
     const items = [...section.querySelectorAll(".fl-feature")].map(detail => ({
       detail,
-      words: tokens([topic, ...Array.from(detail.children, child => child.textContent), detail.dataset.keywords].join(" ")),
+      words: indexWords([topic, ...Array.from(detail.children, child => child.textContent), detail.dataset.keywords].join(" ")),
+      keywords: indexWords(detail.dataset.keywords || ""),
+      summary: detail.querySelector("summary"),
     }));
     return { section, items };
   });
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
   let beforeSearch;
+  let firstResult;
 
   function filter() {
     const terms = tokens(input.value);
@@ -26,14 +36,21 @@
       beforeSearch = new Set(page.querySelectorAll(".fl-feature[open]"));
     }
     let matches = 0;
+    firstResult = undefined;
+    let keywordResult;
+    const containsTerms = words => terms.every(term => words.some(word => word.startsWith(term)));
     for (const { section, items } of groups) {
       let groupCount = 0;
-      for (const { detail, words } of items) {
-        const matched = terms.every(term => words.some(word => word.startsWith(term)));
+      for (const { detail, words, keywords, summary } of items) {
+        const matched = containsTerms(words);
         detail.hidden = !matched;
         if (terms.length) detail.open = matched;
         else if (beforeSearch) detail.open = beforeSearch.has(detail);
-        if (matched) groupCount++;
+        if (matched) {
+          groupCount++;
+          firstResult ??= summary;
+          if (terms.length && containsTerms(keywords)) keywordResult ??= summary;
+        }
       }
       section.hidden = groupCount === 0;
       matches += groupCount;
@@ -42,7 +59,9 @@
     page.classList.toggle("fl-filtered", terms.length > 0);
     matchesLink.hidden = !terms.length || !matches;
     if (!matchesLink.hidden) {
-      matchesLink.href = "#" + page.querySelector(".fl-feature:not([hidden]) summary").id;
+      firstResult = keywordResult || firstResult;
+      matchesLink.href = "#" + firstResult.id;
+      matchesLink.querySelector("[data-result-title]").textContent = firstResult.textContent;
     }
     let message = count.dataset.all;
     if (terms.length) {
@@ -60,7 +79,7 @@
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (!beforeSearch) return;
-    page.querySelector(".fl-feature:not([hidden]) summary")?.focus();
+    firstResult?.focus();
   });
   input.addEventListener("input", filter);
   clearButton.addEventListener("click", () => {

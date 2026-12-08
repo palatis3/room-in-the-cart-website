@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseQuantity, formatQuantity, scaleRecipe } from '../src/assets/recipe-scaler.mjs';
+import { dinnerPreset, parseQuantity, formatQuantity, scaleRecipe } from '../src/assets/recipe-scaler.mjs';
 
 function dish(overrides = {}) {
   return { name: 'Eggs', original: '2', dinner: '2', lunch: '1', ingredients: [
@@ -66,4 +66,13 @@ test('invalid input stays local to the field; dinner can be zero when lunch is p
   assert.equal(data.errors.get('1.amount'), 'errorPositive');
   assert.equal(data.rows[1].scaled, null);
   assert.equal(scaleRecipe(dish({ ingredients: [] })).errors.get('rows'), 'errorRows');
+});
+
+test('half and double always use the original yield and keep exact fractional servings', () => {
+  for (const [input, half, double] of [['1 1/2', '¾', '3'], ['⅓', '⅙', '⅔'], ['3,5', '1¾', '7']]) {
+    assert.equal(dinnerPreset(input, 'half'), half);
+    assert.equal(dinnerPreset(input, 'double'), double);
+  }
+  for (const input of ['0', '', 'two', '1/0']) assert.equal(dinnerPreset(input, 'half'), null);
+  assert.equal(dinnerPreset('9'.repeat(32), 'double'), null);
 });

@@ -48,6 +48,30 @@ function validTrip(draft) {
     ['USD', 'MXN'].every(code => draft.limits[code] === undefined || typeof draft.limits[code] === 'string');
 }
 
+// Match only an entire amount and an explicit unit. Pack counts and weights are never inferred.
+const priceUnits = {
+  can: ['can', 'cans', 'lata', 'latas'], bag: ['bag', 'bags', 'bolsa', 'bolsas'],
+  box: ['box', 'boxes', 'caja', 'cajas'], pack: ['pack', 'packs', 'paquete', 'paquetes'],
+  tub: ['tub', 'tubs', 'bote', 'botes'], piece: ['piece', 'pieces', 'pieza', 'piezas'],
+  kg: ['kg', 'kilo', 'kilos', 'kilogram', 'kilograms', 'kilogramo', 'kilogramos'],
+  l: ['l', 'liter', 'liters', 'litre', 'litres', 'litro', 'litros'],
+  g: ['g', 'gram', 'grams', 'gramo', 'gramos'],
+  ml: ['ml', 'milliliter', 'milliliters', 'mililitro', 'mililitros'],
+};
+const fractions = {'¼': '.25', '½': '.5', '¾': '.75', '1/4': '.25', '1/2': '.5', '3/4': '.75'};
+
+export function worksheetPriceBasis(source) {
+  if (typeof source !== 'string') return null;
+  const match = /^(.*?)\s+([a-z]+)$/i.exec(source.trim());
+  if (!match) return null;
+  const unit = Object.keys(priceUnits).find(key => priceUnits[key].includes(match[2].toLowerCase()));
+  if (!unit) return null;
+  let qty = match[1];
+  const fraction = /^(?:(\d+)\s*)?([¼½¾])$|^(?:(\d+)\s+)?(1\/4|1\/2|3\/4)$/.exec(qty);
+  if (fraction) qty = (fraction[1] || fraction[3] || '0') + fractions[fraction[2] || fraction[4]];
+  return scaled(qty, 6) > 0n ? {unit, qty} : null;
+}
+
 // Keep manual rows and reuse the shopper's confirmed quantity and prices on repeat imports.
 export function mergeWorksheet(previous, worksheetRows) {
   const prior = new Map(previous.map(row => [row.id, row]));
@@ -61,6 +85,14 @@ export function mergeWorksheet(previous, worksheetRows) {
     if (old?.sourceName === name && old.sourceQty === originalQty) return old;
     const sameUnit = old?.sourceName === name && qty && scaled(old.sourceQty, 6) !== null;
     const entry = {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
+    if (old?.sourceName === name && old.priceBasis) {
+      const basis = worksheetPriceBasis(originalQty);
+      if (basis?.unit === old.priceBasis) {
+        entry.priceBasis = basis.unit;
+        entry.qty = basis.qty;
+        entry.prices = old.prices;
+      }
+    }
     if (old?.fieldNumber) entry.fieldNumber = old.fieldNumber;
     return entry;
   });
@@ -131,13 +163,24 @@ export function enhanceEstimate(section) {
     row.querySelector('[data-qty]').value = entry.qty;
     row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
     row.querySelector('[data-code]').textContent = draft.currency;
-    const source = row.querySelector('[data-source-qty]');
-    if (entry.sourceQty !== undefined && !(scaled(entry.sourceQty, 6) > 0n)) {
-      source.textContent = c.sourceQty + ' · ' + (entry.sourceQty || c.emptyQty) + '. ' + c.quantityReview;
-      source.hidden = false;
-    }
+    showPriceBasis(row, entry);
     list.append(row);
     return row;
+  }
+  function showPriceBasis(row, entry) {
+    const controls = row.querySelector('[data-source-controls]');
+    controls.hidden = entry.sourceQty === undefined || scaled(entry.sourceQty, 6) > 0n;
+    if (controls.hidden) return;
+    const basis = worksheetPriceBasis(entry.sourceQty);
+    const confirmed = basis && entry.priceBasis === basis.unit;
+    const unit = basis ? c.units[basis.unit] : '';
+    const original = c.sourceQty + ' · ' + (entry.sourceQty || c.emptyQty);
+    const help = basis ? c.quantityReview : c.unknownUnit;
+    setText(row.querySelector('[data-source-qty]'), confirmed ? original : original + '. ' + help);
+    setText(row.querySelector('[data-price-label]'), confirmed ? c.unitPrice.replace('{unit}', unit) : c.price);
+    const button = row.querySelector('[data-price-basis]');
+    button.hidden = !basis;
+    if (basis) setText(button, confirmed ? c.otherUnit : c.confirmUnit.replace('{unit}', unit));
   }
   function showDraft() {
     currency.value = draft.currency;
@@ -173,19 +216,24 @@ export function enhanceEstimate(section) {
       const { validQuantity, unitPrice, invalidPrice, cents } = result.lines[i];
       const id = c.item + ' ' + (i + 1);
       const label = name || id;
-      const lineTotal = cents !== null ? format(cents) : unitPrice === null ? c.unpriced : c.invalidQty;
+      const pendingSource = !qty && !row.querySelector('[data-source-controls]').hidden;
+      const quantityMessage = pendingSource ? c.pendingQty : c.invalidQty;
+      const lineTotal = cents !== null ? format(cents) : unitPrice === null ? c.unpriced : quantityMessage;
       if (unitPrice === null) missing.push({label, field: row.querySelector('[data-price]')});
       if (!validQuantity) incomplete.push({label, field: row.querySelector('[data-qty]')});
       markError(row.querySelector('[data-price]'), invalidPrice ? c.priceError : '');
-      markError(row.querySelector('[data-qty]'), validQuantity ? '' : c.qtyError);
+      markError(row.querySelector('[data-qty]'), validQuantity || pendingSource ? '' : c.qtyError);
       row.querySelector('legend').textContent = id;
       row.querySelector('[data-remove]').setAttribute('aria-label', c.remove + ' ' + label);
       row.querySelector('[data-line-total]').textContent = lineTotal;
 
       const tr = document.createElement('tr');
-      const original = row.querySelector('[data-source-qty]');
+      const original = row.querySelector('[data-source-controls]');
       const printQty = original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
-      for (const [col, value] of [label, printQty, unitPrice === null ? c.unpriced : format(unitPrice), lineTotal].entries()) {
+      const unitLabel = row.querySelector('[data-price-label]').textContent;
+      let printPrice = unitPrice === null ? c.unpriced : format(unitPrice);
+      if (unitPrice !== null && unitLabel !== c.price) printPrice = unitLabel + ' · ' + printPrice;
+      for (const [col, value] of [label, printQty, printPrice, lineTotal].entries()) {
         const cell = document.createElement(col === 0 ? 'th' : 'td');
         if (col === 0) cell.scope = 'row';
         cell.textContent = value;
@@ -288,6 +336,25 @@ export function enhanceEstimate(section) {
     row.querySelector('[data-item]').focus();
   });
   list.addEventListener('click', ({ target }) => {
+    const basisButton = target.closest('[data-price-basis]');
+    if (basisButton) {
+      const row = basisButton.closest('[data-trip-row]');
+      const entry = draft.rows.find(item => item.id === row.dataset.rowId);
+      const basis = worksheetPriceBasis(entry.sourceQty);
+      const confirmed = entry.priceBasis === basis.unit;
+      // A price entered for a different pack size cannot be reused for this unit.
+      if (confirmed || entry.qty) entry.prices = {};
+      entry.qty = confirmed ? '' : basis.qty;
+      if (confirmed) delete entry.priceBasis;
+      else entry.priceBasis = basis.unit;
+      row.querySelector('[data-qty]').value = entry.qty;
+      row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
+      showPriceBasis(row, entry);
+      persist();
+      render();
+      row.querySelector(confirmed ? '[data-qty]' : '[data-price]').focus();
+      return;
+    }
     const remove = target.closest('[data-remove]');
     if (!remove) return;
     const row = remove.closest('[data-trip-row]');

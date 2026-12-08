@@ -5,9 +5,9 @@ import {compareTrips, formatMoney} from '../src/assets/second-store.mjs';
 const us = {one:'62', split:'54', distance:'6', rate:'.50', fees:'1', minutes:'15', hourly:'12', complete:true, countTime:true};
 
 test('compares the same basket once, adds the already round-trip detour once, and separates time', () => {
-  assert.deepEqual(compareTrips(us), {grocery:800n, driving:300n, travel:400n, cash:400n, time:300n, net:100n, allowance:700n, errors:{}});
+  assert.deepEqual(compareTrips(us), {oneStop:6200n, twoStops:5800n, grocery:800n, driving:300n, travel:400n, cash:400n, time:300n, net:100n, allowance:700n, errors:{}});
   const mx = {...us, one:'780', split:'690', distance:'8', rate:'3,50', fees:'12', hourly:'120'};
-  assert.deepEqual(compareTrips(mx), {grocery:9000n, driving:2800n, travel:4000n, cash:5000n, time:3000n, net:2000n, allowance:7800n, errors:{}});
+  assert.deepEqual(compareTrips(mx), {oneStop:78000n, twoStops:73000n, grocery:9000n, driving:2800n, travel:4000n, cash:5000n, time:3000n, net:2000n, allowance:7800n, errors:{}});
 });
 
 test('distinguishes cash tie, time-adjusted loss, and a split that costs more before driving', () => {
@@ -28,6 +28,9 @@ test('unknowns suppress only dependent estimates and explicit zeros are valid', 
     assert.equal(result.allowance, null);
     assert.equal(result.travel, 400n);
   }
+  assert.equal(compareTrips({...us, complete:false}).twoStops, null);
+  assert.equal(compareTrips({...us, fees:''}).twoStops, null);
+  assert.equal(compareTrips({...us, fees:''}).oneStop, 6200n);
   assert.equal(compareTrips({...us, fees:''}).grocery, 800n);
   assert.equal(compareTrips({...us, distance:''}).travel, null);
   const missingTime = compareTrips({...us, minutes:''});

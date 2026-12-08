@@ -29,11 +29,12 @@
 .hp .hp-hero h1 { max-width: 17ch; font: 680 clamp(3.15rem,6.1vw,5.6rem)/.98 var(--hp-display); letter-spacing: -.043em; margin-block: .24em .27em; text-wrap: initial; }
 .hp-hero h1 em { color: var(--hp-herb); font-style: normal; }
 .hp-intro { max-width: 35ch; color: var(--hp-secondary); font-size: clamp(1.11rem,1.5vw,1.35rem); line-height: 1.43; }
-.hp-actions { display: flex; flex-wrap: wrap; gap: .4rem clamp(1rem,2vw,1.9rem); align-items: center; margin-top: clamp(1.2rem,2.5vw,2rem); }
+.hp-actions { display: grid; justify-items: start; gap: .15rem; margin-top: clamp(1.2rem,2.5vw,2rem); }
 .hp-button,.hp-story-link,.hp-text-link { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 650; line-height: 1.2; }
 .hp .hp-button { background: var(--hp-ink); color: var(--hp-paper); border: 1px solid transparent; padding: .85rem 1.15rem; border-radius: 2rem; text-decoration: none; }
 .hp .hp-button:hover { text-decoration: underline; text-underline-offset:.23em; }
-.hp-actions .hp-text-link { font-size: 1.04rem; }
+.hp-shopping-actions { display: flex; flex-wrap: wrap; gap: 0 clamp(.85rem, 2vw, 1.65rem); }
+.hp-actions .hp-text-link { font-size: 1rem; }
 .hp-hero-media { min-width:0; display: grid; grid-template-rows: 1fr auto; }
 .hp-hero-media figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.2rem .8rem; padding-top:.55rem; font-size:.9rem; color:var(--hp-secondary); }
 .hp-hero-media figcaption > span { font-weight:600; }
@@ -64,6 +65,7 @@
 .hp-step-copy { max-width: 43ch; }
 .hp-step-copy p { color: var(--hp-secondary); }
 .hp .hp-step-link { display: inline-flex; align-items:center; gap:.55rem; min-height:44px; padding:.55rem 1.2rem; border-radius:2rem; background:var(--hp-pear); color:#351c31; font-weight:650; margin-top:1rem; text-decoration:none; }
+.hp-shelf-question { display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 44px; margin-top: .4rem; font-weight: 600; }
 .hp-step-link:hover { text-decoration:underline; }
 .hp-counts > div { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: .55rem; padding: .43rem .1rem; border-bottom: 1px solid var(--hp-rule); }
 .hp-counts dt { font-size: 1.15rem; }

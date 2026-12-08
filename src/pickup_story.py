@@ -109,7 +109,7 @@ def render(locale):
     allocations = "".join(f'<tr><th scope="row">{name}</th><td>{need}</td><td>{allocated}</td><td><strong>{short}</strong></td></tr>' for name, need, allocated, short in rows)
     stock = (
         ("12", t("Ordered", "Pedidas")), ("8", t("Received", "Recibidas")),
-        ("6", t("Usable", "Utilizables")), ("2", t("Set aside for lunch", "Apartadas para el almuerzo")),
+        ("6", t("Can use", "Se pueden usar")), ("2", t("Set aside for lunch", "Apartadas para el almuerzo")),
     )
     counts = "".join(f'<div><dt>{name}</dt><dd>{n}</dd></div>' for n, name in stock)
     def capture(stem, action, alt, caption):
@@ -124,8 +124,8 @@ def render(locale):
         t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
     return f'''<article class="pickup wrap"><nav class="pickup-crumb" aria-label="{t("Breadcrumb","Ruta de navegación")}"><a href="{route("home",locale)}">{t("Home","Inicio")}</a> / {t("Grocery pickup","Pedido del súper")}</nav>
-<header class="pickup-hero"><div><p class="pickup-kicker">{t("Inside the iPhone app","Dentro de la app para iPhone")}</p>
-<h1>{t("When your grocery pickup comes up short", "Cuando tu pedido del súper llega incompleto")}</h1>
+<header class="pickup-hero"><div><p class="pickup-kicker">{t("Try the iPhone example here","Pruébalo aquí con un pedido de ejemplo")}</p>
+<h1>{t("What can I make if part of my order is missing?", "¿Qué preparo si mi pedido llegó incompleto?")}</h1>
 <p class="pickup-lead">{t("You ordered 12 wraps and received eight. Only six are usable. Set two aside for lunch, then see which dinners still need groceries.", "Pediste 12 tortillas y llegaron ocho. De las seis que sí sirven, aparta dos para el almuerzo. Revisa qué falta para los tacos y las quesadillas.")}</p>
 <nav class="pickup-jumps" aria-label="{t("Pickup decisions", "Decisiones sobre el pedido")}">
 <a class="text-link" href="#meal-count">{t("See which dinners are short", "Ver cuántas tortillas faltan para cada comida")} <span aria-hidden="true">↓</span></a></nav></div>
@@ -134,7 +134,8 @@ def render(locale):
 <p>{t("Two of the eight wraps in the bag could not be used. Keep both lunch wraps apart and give the remaining four to Tuesday’s tacos.", "Dos de las ocho tortillas que llegaron no se podían usar. Guarda las dos del almuerzo y usa las cuatro restantes para los tacos del martes.")}</p>
 <table><caption>{t("Wraps by meal","Tortillas por comida")}</caption><thead><tr><th scope="col">{t("Meal","Comida")}</th><th scope="col">{t("Needs","Necesita")}</th><th scope="col">{t("Has","Tiene")}</th><th scope="col">{t("Short","Faltan")}</th></tr></thead><tbody>{allocations}</tbody></table>
 <p>{t("Tuesday needs two more wraps. Wednesday still needs four. The cook can change one of those dinners or put the missing wraps on the shopping list.", "Al martes le faltan dos tortillas y al miércoles, cuatro. Puedes cambiar una de esas cenas o anotar en la lista las tortillas que faltan.")}</p>
-<a class="text-link" href="{list_url}#worksheet" data-pickup-handoff data-label="{t("Add the 6 missing wraps to my list","Agregar a mi lista las 6 tortillas que faltan")}">{t("Open a grocery list","Abrir una lista del súper")} →</a>
+<a class="button" href="{list_url}#worksheet" data-pickup-handoff data-label="{t("Add the 6 missing wraps to my list","Agregar a mi lista las 6 tortillas que faltan")}">{t("Open a grocery list","Abrir una lista del súper")} →</a>
+<p>{t("Sending these wraps again keeps one line for these dinners.", "Si vuelves a agregar estas tortillas, quedarán en un solo renglón para estas cenas.")}</p>
 <noscript><p>{t("For a paper list, write down six wraps for the two dinners.", "En una lista en papel, anota seis tortillas para las dos cenas.")}</p></noscript>
 <p><a class="text-link" href="{receipt_url}">{t("Correct the quantity on a receipt", "Corregir la cantidad de un ticket")} →</a></p></div>
 <div class="pickup-order-evidence">{arrival}

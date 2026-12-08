@@ -136,3 +136,16 @@
   .rg-article h1 { font-size: clamp(2.2rem, 10vw, 3.7rem); }
   .rg-letter { margin-inline: 0; transform: none; }
 }
+
+.rg-letter blockquote {
+  margin: .75rem 0;
+  max-width: 38ch;
+  font-size: 1.18rem;
+  line-height: 1.5;
+}
+.rg-sorted { border-block: 1px solid var(--divider); margin-bottom: 1rem; }
+.rg-sorted summary { padding: .8rem .1rem; font-weight: 650; color: var(--plum); }
+.rg-sorted ul { margin: 0; padding: 0; list-style: none; }
+.rg-sorted li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; padding: .35rem 0; border-top: 1px solid var(--divider); }
+.rg-sorted strong { color: var(--plum); }
+.rg-sorted p { width: fit-content; padding: .38rem .6rem; color: var(--selection-ink); background: var(--pear); }

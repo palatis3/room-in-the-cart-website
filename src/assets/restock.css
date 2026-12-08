@@ -70,3 +70,8 @@
     visibility: hidden;
   }
 }
+
+.restock-transfer { margin-block: 1rem; }
+.restock-transfer [role="status"]:empty { display: none; }
+.restock-transfer .text-link { display: flex; width: fit-content; }
+@media print { .restock-transfer { display: none; } }

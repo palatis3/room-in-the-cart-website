@@ -170,7 +170,12 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
         await expect(page.locator('details[name="budget-outcome"][open]')).toHaveCount(1);
         await expect(choice.locator('.period-result strong')).toBeVisible();
         await expect(choice.locator('.period-result strong')).toHaveText(amounts[n]);
+        await expect(page.locator('.period-state:visible .period-balance b')).toHaveText(amounts[n]);
       }
+      await page.locator('#over-budget summary').click();
+      const warning = page.locator('.period-state:visible .period-balance');
+      await expect(warning).toContainText(mx ? 'Por encima del presupuesto' : 'Over the weekly budget');
+      await expect(warning.locator('b')).toHaveText(mx ? 'MXN 60' : 'USD 5');
       await expect(page.locator('#partial-budget')).toContainText(mx ? /reembolso pendiente/i : /refund is pending/i);
     });
 

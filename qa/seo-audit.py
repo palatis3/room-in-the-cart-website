@@ -152,7 +152,10 @@ def run(indexing="prelaunch"):
             assert contact['mainEntity']['@id'] == contact['publisher']['@id'] == publisher['@id'] == ORIGIN + '/#publisher', path
             assert publisher['name'] == PUBLISHER and publisher['email'] == EMAIL, path
             assert all(s in ' '.join(p.main_text) for s in (PUBLISHER, EMAIL)), path
-            assert {'mailto:' + EMAIL, *policy_links} <= set(p.main_links), path
+            lang = 'es' if p.lang == 'es-MX' else 'en'
+            contact_actions = {'mailto:' + EMAIL, 'https://help.roominthecart.com/support' + suffix,
+                               f'https://help.roominthecart.com/privacy?lang={lang}#rights-{lang}'}
+            assert contact_actions <= set(p.main_links), path
             assert alts['en-US'] == ORIGIN + CONTACT['en-US'] and alts['es-MX'] == ORIGIN + CONTACT['es-MX'], path
         elif path in ('/', '/es/'):
             site = next(node for node in graph if node['@type'] == 'WebSite')

@@ -64,7 +64,8 @@ export function packCalculator(locale) {
     <noscript><p>${c.fallback}</p></noscript>
     <div class="pc-work">
     <div class="pc-result-summary" role="status" aria-atomic="true" tabindex="-1"><p class="pc-metric" data-pack-metric><span data-metric-label>${result.metricLabel}</span><strong data-metric-value>${result.metric}</strong></p>
-      <p data-status>${result.summary}</p></div>
+      <p data-status>${result.summary}</p>
+      <p class="pc-rate-summary" data-rate-summary><span>${c.bestRate}</span> <strong data-best-rate>${result.bestRate}</strong></p></div>
     <form inert novalidate autocomplete="off">
       <div class="pc-offers">${['A', 'B'].map((id) => `<fieldset class="pc-offer"><legend>${c.pack} ${id}</legend>
         ${number('price' + id, c.price + ' (' + currencyLabel + ')')}
@@ -81,7 +82,8 @@ export function packCalculator(locale) {
       <button type="submit" class="pc-submit">${c.compare}<span aria-hidden="true"> →</span></button>
       <fieldset class="pc-samples"><legend>${c.tryExamples}</legend>
         <div class="pc-presets" data-presets>${[6, 12, 18].map((n) => `<button type="button" data-need="${n}" aria-pressed="${!isRice && n === 6}">${c.preset(n)}</button>`).join('')}
-          <button type="button" data-sample="rice" aria-pressed="${isRice}">${c.riceButton}</button></div>
+          <button type="button" data-sample="rice" aria-pressed="${isRice}">${c.riceButton}</button>
+          <button type="button" data-sample="unit-price" aria-pressed="false">${c.unitPriceButton}</button></div>
       </fieldset>
       <p class="pc-division" data-division${result.division ? '' : ' hidden'}>${result.division ?? ''}</p>
     </form>
