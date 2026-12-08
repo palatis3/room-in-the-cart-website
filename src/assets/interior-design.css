@@ -248,6 +248,8 @@
 @media screen and (max-width: 40rem) {
   #main h1 { font-size: clamp(2.55rem,11.1vw,3.65rem); text-wrap: initial; }
   #main :is(.fl-page,.free-plan) { padding-block-start: .4rem; }
+  #main .pc-result-summary { container-type: inline-size; }
+  #main .pc-metric strong { font-size: clamp(1.1rem,17cqi,2.15rem); }
   #main .fg-cell-name { font-size: .95rem; line-height: 1.25; }
   #main .fg-worksheet tbody tr { padding-block: .85rem 1rem; border-color: var(--interior-rule); }
   #main .fg-worksheet tbody tr:nth-child(even) { background: var(--interior-linen); }

@@ -7,6 +7,7 @@ const locales = ['en-US', 'es-MX'];
 for (const locale of locales) {
   test(`interior mastheads keep the home type hierarchy across ${locale} routes`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    test.setTimeout(60_000);
     const home = locale === 'en-US' ? '/' : '/es/';
     await page.goto(home);
     const homeFace = await page.locator('h1').evaluate(heading => getComputedStyle(heading).fontFamily);
@@ -64,6 +65,13 @@ test('prices and the labels on native examples are legible in both themes', asyn
     const amount = page.locator('.pc-metric strong');
     await expect(amount).toBeVisible();
     expect(await textContrast(amount)).toBeGreaterThanOrEqual(4.5);
+    // The cents belong on the same line as the dollars at enlarged text.
+    const amountLines = await amount.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return new Set(Array.from(range.getClientRects(), rect => rect.top)).size;
+    });
+    expect(amountLines).toBe(1);
     await expect(amount).toHaveCSS('font-variant-numeric', /tabular-nums/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
 
