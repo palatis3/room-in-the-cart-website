@@ -508,3 +508,45 @@
 .calc-native-proof .fg-expand { position: absolute; right: .35rem; bottom: .35rem; padding: .2rem .5rem; border-radius: .45rem; color: white; background: #351c31; }
 .calc-native-proof figcaption { margin-top: .75rem; font-size: 1rem; }
 @media print { .calc-native-proof { display: none; } }
+
+/* Keep both packs in view while comparing each measure, even at phone sizes. */
+@media screen {
+  .pc-outcome { container: pack-outcome / inline-size; }
+}
+@container pack-outcome (max-width: 32rem) {
+  .pack-calculator table {
+    display: grid;
+    grid-template-columns: minmax(0,1.32fr) repeat(2,minmax(0,1fr));
+    align-items: stretch;
+  }
+  .pack-calculator caption { grid-column: 1 / -1; }
+  .pack-calculator table :is(thead, tbody) {
+    display: contents;
+    position: static; width: auto; height: auto; overflow: visible; clip-path: none;
+  }
+  .pack-calculator table tr {
+    display: grid; grid-row: 2 / span 5; grid-template-rows: subgrid;
+    padding: 0; border: none;
+  }
+  .pack-calculator thead tr { grid-column: 1; }
+  .pack-calculator tr[data-offer=A] { grid-column: 2; }
+  .pack-calculator tr[data-offer=B] { grid-column: 3; }
+  .pack-calculator table tr > :is(td, th) {
+    display: flex; justify-content: flex-end; align-items: center; min-width: 0;
+    padding: .55rem .25rem; border-bottom: 1px solid var(--pc-line); text-align: end;
+  }
+  .pack-calculator table thead th { justify-content: start; text-align: start; }
+  .pack-calculator .pc-cell-label { display: none; }
+}
+
+.pc-guide-example { display: none; }
+#shopping-tortillas:target + noscript .pc-guide-example { display: block; margin-bottom: 1rem; }
+
+
+.pc-need-quantity {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+  align-items:end;
+  gap:.5rem;
+}
+.pc-need-quantity[hidden] { display:none; }

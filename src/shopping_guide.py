@@ -50,9 +50,13 @@ def render(locale):
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 <header class="fg-hero"><div class="fg-hero-copy">
-<h1>{t("Shop your grocery list on iPhone and keep track of what’s missing", "Lleva tu lista del súper en el iPhone y guarda lo que falta para la segunda tienda")}</h1>
-<p>{t("You need three cans of beans and find two. In this iPhone guide, a checkmark means you picked up all three. Open the item and enter two instead. One can stays on the list for the next store. Then compare tortilla packs and check the price on the receipt.", "Necesitas tres latas de frijoles y solo hay dos. En este ejemplo del iPhone, la palomita marca las tres. Abre el renglón de los frijoles y anota que llevas dos. Queda una para la siguiente tienda. Después compara los paquetes de tortillas y revisa cuánto pagaste en el ticket.")}</p>
-<a class="button" href="#aisle-title">{t("See how to mark two of three cans", "Ver cómo dejar una lata pendiente")} <span aria-hidden="true">↓</span></a></div>
+<h1>{t("Keep the missing groceries on your list", "Deja en la lista lo que falta por comprar")}</h1>
+<p>{t("The shelf is short on black beans. Record a partial pick so you know what to look for at the next store.", "En el estante no hay suficientes frijoles negros. Marca solo las latas que llevas para saber qué buscar en la siguiente tienda.")}</p>
+<dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
+<div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd>1</dd></div></dl>
+<nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
+<a class="button" href="#aisle-title">{t("Record a partial pick", "Anotar una compra parcial")} <span aria-hidden="true">↓</span></a>
+<a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav></div>
 <figure class="shop-native-detail"><figcaption>{t("Black beans at the first store", "Frijoles negros en la primera tienda")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img src="{asset}-guide-detail.webp" width="1122" height="{partial_height}" fetchpriority="high" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
@@ -68,7 +72,7 @@ def render(locale):
 <div class="fg-example-ledger"><table aria-label="{t("Example shelf prices in US dollars", "Precios de ejemplo en pesos mexicanos")}"><thead><tr>
 <th scope="col">{t("Pack size", "Contenido")}</th><th scope="col">{t("Shelf price (USD)", "Precio (MXN)")}</th><th scope="col">{t("Enough for dinner", "Para completar la cena")}</th></tr></thead>
 <tbody>{table}</tbody></table><p class="fg-takeaway">{t("One 16-pack costs 50¢ less at checkout and leaves two tortillas for tomorrow. These are example prices.", "Un paquete de 16 te cuesta cuatro pesos menos en caja y te quedan dos tortillas para mañana. Los precios son de ejemplo.")}</p>
-{link("calculator", "Compare your own pack prices", "Compara tus paquetes")}</div></section>
+{link("calculator", "Try these two tortilla packs", "Prueba estos dos paquetes de tortillas", "#shopping-tortillas")}</div></section>
 
 <section class="fg-example" aria-labelledby="paid-title"><div class="fg-example-intro"><h2 id="paid-title">{t("What did you actually pay?", "¿Cuánto pagaste al final?")}</h2>
 <p>{t("At the register, the discount goes through. Your receipt shows $3.60 for the 16-pack you saw on the shelf for $4.00.", "En caja sí te aplican el descuento. Tu ticket marca 32 pesos por el paquete de 16 que viste a 36 en el estante.")}</p>

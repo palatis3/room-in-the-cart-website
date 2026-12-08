@@ -295,6 +295,10 @@ def document(key, locale, body, indexing="prelaunch"):
             "shared": ("shared-list",),
         }
         style = "".join(f'<link rel="stylesheet" href="/assets/{name}.css">' for name in native_styles[key])
+    if key in NATIVE_PAGES or key in field_guides.GUIDES or key == "pickup":
+        style += '<link rel="stylesheet" href="/assets/guide-editorial.css">'
+    if key in {"calculator", "estimate", "restock", "secondstore", "scaler", "meals", "list", "pantry", "recipes"}:
+        style += '<link rel="stylesheet" href="/assets/tool-workspace.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
@@ -333,8 +337,8 @@ def calculator(locale):
           "Para llevar 24 tortillas, el paquete grande ahorra 4 pesos en este ejemplo. Puedes guardar el resultado en Historial.")
     )
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<div class="tool-intro"><h1>{t("Compare grocery unit prices and the cost of buying enough", "Compara el precio por kilo, litro o pieza en el súper")}</h1>
-<p>{t("Six eggs cost $2.40. A dozen costs $3.60, or 30¢ per egg. Enter how many eggs you need to see which carton costs less at checkout and how many eggs you’d have left.", "Necesitas 400 g de arroz. La bolsa de 250 g cuesta 20 pesos y la de 400 g cuesta 28. ¿Cuánto pagarías si eliges las bolsas chicas? Compara lo que gastarías en caja y el precio por kilo.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
+<div class="tool-intro"><h1>{t("Compare grocery pack prices", "Compara precios de paquetes")}</h1>
+<p>{t("Enter each pack’s price and size. Compare the unit price and what you’ll spend to take home enough.", "Compara el precio por unidad y el total en caja.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <div class="calc-native-proof">{demo}</div>
 <p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
@@ -387,7 +391,7 @@ def build(indexing="prelaunch"):
     for locale in LOCALES:
         t = lambda en, es: local(locale, en, es)
         home_url = route("home", locale)
-        body = f'''<div class="wrap info-page">
+        body = f'''<div class="wrap info-page missing-page">
 <h1>{t("We couldn’t find that page", "No encontramos esta página")}</h1>
 <p>{t("You can browse the grocery tools or return to the homepage.", "Puedes buscar la herramienta que querías usar o volver al inicio.")}</p>
 <a class="button" href="{home_url}#guides">{t("Browse tools", "Ver herramientas")}</a>

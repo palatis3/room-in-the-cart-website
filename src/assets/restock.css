@@ -62,3 +62,11 @@
   .restock-work h2, .restock-work h3 { font-size: 17pt; }
   .restock-ledger li { border-bottom: 1px solid #777; padding-block: .4rem; }
 }
+
+/* Keep space for the saved editor while its counts are being restored. */
+@media screen {
+  .restock[data-restoring] [data-restock-editor][hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+}

@@ -34,6 +34,21 @@ try {
       assert.equal(await article.getAttribute('id'), lang);
       assert.equal(await article.locator('h1').textContent(), locale[topic]);
       assert.equal(await page.title(), locale[topic] + ' | Room in the Cart');
+      const sectionIds = await article.locator('.answers > section').evaluateAll(sections =>
+        sections.map(section => section.id || section.querySelector('h2').id));
+      const indexIds = await article.locator('.topics a').evaluateAll(links => links.map(link => link.hash.slice(1)));
+      assert.deepEqual([...sectionIds].sort(), [...indexIds].sort(), topic + ' ' + lang + ' topic index');
+      if (topic === 'support') {
+        await article.locator('.topics a[href="#receipt-photo-' + lang + '"]').click();
+        const fallback = article.locator('#receipt-photo-' + lang + ' + p + ol');
+        assert.equal(await fallback.locator('li').count(), 3);
+        const links = await article.locator('#receipt-photo-' + lang).locator('..').locator('a').evaluateAll(anchors => anchors.map(link => link.hash));
+        assert.deepEqual(links, ['#receipt-draft-' + lang, '#contact-' + lang]);
+        const nativeLabels = await fallback.locator('b').allTextContents();
+        assert.deepEqual(nativeLabels, lang === 'es'
+          ? ['Mi despensa → Añadir un recibo', 'Archivo o texto', 'Escribe o pega las líneas del recibo', 'Revisar líneas impresas']
+          : ['My Pantry → Add a receipt', 'File or text', 'Type or paste receipt lines', 'Review printed lines']);
+      }
       if (topic === 'privacy') {
         const date = article.locator('time');
         const isoDate = await date.getAttribute('datetime');
@@ -65,7 +80,7 @@ try {
       await page.locator('nav a[hreflang="' + alternate + '"]').click();
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
-    const relevant = topic === 'support' ? ['offline', 'receipt-draft', 'recovery', 'share-list', 'household'] :
+    const relevant = topic === 'support' ? ['offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household'] :
       ['private', 'household', 'rights', 'guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
     for (const lang of ['en', 'es']) {
       const other = lang === 'en' ? 'es' : 'en';
@@ -137,7 +152,7 @@ try {
   const noScript = await browser.newContext({ javaScriptEnabled: false, locale: 'en-US' });
   try {
     const reader = await noScript.newPage();
-    for (const [topic, fragment] of [['support', 'receipt-draft-es'], ['privacy', 'rights-es']]) {
+    for (const [topic, fragment] of [['support', 'receipt-photo-es'], ['support', 'receipt-draft-es'], ['privacy', 'rights-es']]) {
       const source = new URL('./public/' + topic + '/index.html', import.meta.url);
       await reader.goto(source.href + '?lang=es#' + fragment);
       assert.equal(await reader.locator('article:visible').getAttribute('lang'), 'es');

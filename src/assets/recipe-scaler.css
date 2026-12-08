@@ -5,14 +5,7 @@
   font-weight: 200 900;
   font-display: optional;
 }
-@font-face {
-  font-family: "Scaler Instrument Serif";
-  src: url("/assets/fonts/instrument-serif-regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: optional;
-}
-body:has(.rs) { font-family: "Scaler Source Sans", system-ui, sans-serif; }
-body:has(.rs) .brand { font-family: "Scaler Instrument Serif", "Instrument Serif Fallback", Georgia, serif; }
+.rs { font-family: "Scaler Source Sans", system-ui, sans-serif; }
 
 .rs {
   width: min(calc(100% - clamp(1.25rem, 7vw, 7rem)), 76rem);
@@ -31,7 +24,7 @@ body:has(.rs) .brand { font-family: "Scaler Instrument Serif", "Instrument Serif
   padding-block: 1.1rem clamp(1.25rem, 3vw, 2.25rem);
 }
 .rs h1, .rs-result h2, .rs-editor h2, .rs-next h2 {
-  font-family: "Scaler Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  font-family: "Scaler Source Sans", system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: -.025em;
   color: var(--plum);

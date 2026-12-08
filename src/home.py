@@ -187,11 +187,11 @@ def render(locale, app_store=None):
   <section class="hp-hero" id="tour" aria-labelledby="hp-headline">
     <header class="hp-hero-copy">
       <p class="hp-kicker">{t("Meal planning for iPhone", "Planeación de comidas para iPhone")}</p>
-      <h1 id="hp-headline">{t("Plan dinner.<br>Buy only what’s <em>missing.</em>", "Planea la cena.<br>Compra solo lo que <em>falta.</em>")}</h1>
-      <p class="hp-intro">{t("Start with what’s in your pantry, pick a dinner, and turn the ingredients you’re missing into a grocery list.", "Empieza con lo que tienes en la despensa, elige qué cenar y arma tu lista del súper con los ingredientes que te faltan.")}</p>
+      <h1 id="hp-headline">{t("Dinner starts in<br>your <em>pantry.</em>", "De tu despensa<br>a la <em>mesa.</em>")}</h1>
+      <p class="hp-intro">{t("Find a dinner with what you have. Put what’s missing on your grocery list and compare prices before you shop.", "Elige qué cenar con lo que ya tienes. Anota lo que falta en tu lista del súper y compara precios antes de comprar.")}</p>
       <div class="hp-actions">
-        <a href="#taco-night" class="hp-button">{t("Try taco night", "Prueba la cena")} <span aria-hidden="true">↓</span></a>
-        <a href="#app-highlights" class="hp-text-link">{t("Explore the app", "Conoce la app")} <span aria-hidden="true">→</span></a>
+        <a href="{route("meals", locale)}#ingredient-dinners" class="hp-button">{t("Choose ingredients", "Elige ingredientes")} <span aria-hidden="true">→</span></a>
+        <a href="{route("calculator", locale)}" class="hp-text-link">{t("Compare pack prices", "Compara precios")} <span aria-hidden="true">→</span></a>
       </div>
     </header>
     <figure class="hp-hero-media"><div class="hp-recipe">
@@ -206,7 +206,7 @@ def render(locale, app_store=None):
         <img src="{dinners}-360.webp" srcset="{image_set(dinners, (240, 360, 640), "webp")}" sizes="{phone_sizes}"
           width="360" height="782" alt="{c["dinners_alt"]}">
       </a>
-    </div><figcaption><span>{t("Dinner ideas on iPhone", "Ideas para cenar en el iPhone")}</span> {t("Taco night at home", "Noche de tacos en casa")}</figcaption></figure>
+    </div><figcaption><span>{t("Dinner ideas on iPhone", "Ideas para cenar en el iPhone")}</span> <a href="#taco-night">{t("Try taco night", "Prueba la cena de tacos")} <span aria-hidden="true">↓</span></a></figcaption></figure>
   </section>
 
   <section class="hp-demo" id="taco-night" data-dinner-demo aria-labelledby="hp-tour-title"><div class="hp-wrap">
@@ -269,9 +269,10 @@ def render(locale, app_store=None):
   </div></section>
 
   <nav class="hp-plan-row" aria-label="{t("Explore the iPhone plans", "Conoce los planes para iPhone")}">
-    <a href="{free}"><strong>{t("Free", "Plan gratis")}</strong><span>{t("At launch in the U.S. and Mexico. Keep a private grocery list.", "Desde el lanzamiento en México y EE. UU. Guarda tu lista privada del súper.")}</span><b aria-hidden="true">→</b></a>
-    <a href="{household}"><strong>{t("Household", "Plan Hogar")}</strong><span>{t("Two named adults · $49.99/year at U.S. launch", "Dos personas adultas · Solo en EE. UU. al lanzamiento")}</span><b aria-hidden="true">→</b></a>
+    <a href="{free}"><strong>{t("Free", "Plan gratis")}</strong><span>{t("Keep a private list or send someone a copy.", "Guarda tu lista privada o envíale una copia a alguien.")}</span><b aria-hidden="true">→</b></a>
+    <a href="{household}"><strong>{t("Household", "Plan Hogar")}</strong><span>{t("Plan meals together · Two adult planners · $49.99/year at U.S. launch", "Planeación compartida · Dos personas adultas · Solo en EE. UU. al lanzamiento")}</span><b aria-hidden="true">→</b></a>
   </nav>
+  <p class="hp-share-note"><a href="{route("shared", locale)}">{t("Which parts of a grocery list can I share for free?", "¿Qué puedo compartir de mi lista del súper gratis?")} <span aria-hidden="true">→</span></a></p>
   {feature_slider(locale)}
   <section class="hp-house" id="household" aria-labelledby="hp-house-title"><div class="hp-wrap hp-house-grid">
     <div class="hp-house-story"><p class="hp-kicker">{t("Household · Shared meal planning", "Plan Hogar · Comidas en familia")}</p>

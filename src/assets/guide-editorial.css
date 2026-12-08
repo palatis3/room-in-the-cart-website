@@ -1,0 +1,195 @@
+/* Guide pages share a reading measure and type scale. Each example keeps its
+   own controls, amounts, receipts and native screenshots. */
+@media screen {
+  body main {
+    --guide-display: "Source Sans 3", system-ui, sans-serif;
+    --guide-ink: #41253c;
+    --guide-card: #fffdf9;
+    --guide-tint: #f3eee9;
+    --guide-accent: #e4e9ab;
+  }
+  body[data-chapter]:not([data-chapter=brand]) main { background: var(--paper); }
+  main article.bw-guide { --bw-serif: var(--guide-display); }
+  main article.rg-article { --rg-serif: var(--guide-display); }
+  main article.sl-guide { --sl-serif: var(--guide-display); }
+  main article.pb-page { --pb-serif: var(--guide-display); }
+  main article :is(.hh-cupboard-choice legend,.hh-terms-screen figcaption strong) { font-family: var(--guide-display); font-weight: 620; }
+  body main article[class]:not([hidden]) :is(h1,h2,h3),
+  main article .rg-letter-title,
+  main article :is(.bw-proof,.period-proof) figcaption strong {
+    font-family: var(--guide-display);
+    font-style: normal;
+    letter-spacing: -.025em;
+  }
+  body main article :is(header,.hh-offer) h1,
+  body[data-chapter]:not([data-chapter=brand]) main article h1 {
+    color: var(--guide-ink);
+    max-width: 24ch;
+    font: 640 clamp(2.45rem,4.65vw,4.5rem)/1.02 var(--guide-display);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+    margin: .25rem 0 .85rem;
+  }
+  main article h2,
+  main article :is(.hh-week,.fl-group-intro,.fg-workflow-copy,.fg-example-intro,.fg-sheet-head,.fg-recipe-card,.hh-compare,.rg-letter,.fg-related) h2 {
+    font-family: var(--guide-display);
+    font-size: clamp(1.48rem,2.55vw,2.65rem);
+    font-weight: 640;
+    line-height: 1.1;
+  }
+  main article :is(.fg-hero-copy,.rg-intro,.hh-offer,.fl-hero-intro,.free-heading,.sl-intro,.bw-hero,.pb-hero,.period-hero,.pickup-hero) > :is(p,.free-lead,.hh-seat):not([class*="label"],[class*="kicker"],[class*="eyebrow"],[class*="status"],.free-release,.hh-preview-note,.sl-availability),
+  main article :is(.period-lead,.pb-lead,.bw-deck,.pickup-lead) {
+    max-width: 56ch;
+    font-size: clamp(1.06rem,1.4vw,1.3rem);
+    line-height: 1.48;
+  }
+  main article :is(.fg-breadcrumb,.free-breadcrumb,.hh-crumb,.fl-crumb,.pickup-crumb,.rg-crumb,.sl-crumb,.bw-crumb,.pb-crumb,.period-crumb) {
+    margin: .5rem 0;
+    color: var(--muted);
+    font-size: .95rem;
+    line-height: 1.45;
+  }
+  main article :is(.fl-kicker,.free-kicker,.hh-eyebrow,.sl-kicker,.bw-kicker,.pb-label,.period-label,.rg-eyebrow,.pickup-kicker),
+  main article .rg-letter figcaption {
+    font-family: var(--guide-display);
+    text-transform: none;
+    letter-spacing: .005em;
+    font-size: .94rem;
+    font-weight: 620;
+  }
+  main article :is(.fg-hero,.fl-hero,.pb-hero,.period-hero,.rg-hero,.bw-hero,.pickup-hero,.sl-hero) {
+    padding-block: clamp(.85rem,2.5vw,2rem) clamp(1.3rem,3.1vw,2.9rem);
+  }
+  main article :is(.guide-jumps,.hh-offer-links) {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 1.1rem;
+    row-gap: 0;
+  }
+  main article :is(.guide-jumps,.hh-offer-links) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1rem;
+    font-weight: 620;
+    line-height: 1.25;
+    text-underline-offset: .22em;
+  }
+  main article .free-heading .guide-jumps {
+    margin-top: .9rem;
+    border-top: 1px solid var(--divider);
+    gap: .25rem 1.25rem;
+  }
+  .free-heading .guide-jumps a { gap: .35rem; }
+  .guide-jumps a:focus-visible { outline-color: var(--focus); }
+  .shop-counts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,5rem),1fr));
+    gap: .3rem;
+    max-width: 28rem;
+    margin: 1rem 0;
+  }
+  .shop-counts div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: end;
+    border-top: 2px solid var(--divider);
+    background: var(--guide-card);
+    padding: .65rem;
+  }
+  .shop-counts div:last-child { color: #382a34; background: var(--guide-accent); border-color: #8a9254; }
+  .shop-counts dt { font-size: .97rem; line-height: 1.18; overflow-wrap: anywhere; }
+  .shop-counts dd { margin: 0 0 .25rem; font-size: clamp(1.8rem,3vw,2.6rem); font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+  main article .fl-topics {
+    background: var(--guide-card);
+    border: 1px solid var(--divider);
+    border-radius: .65rem;
+  }
+  main .fl-topics .fl-quick {
+    padding: .8rem 0 0;
+    margin: .8rem 0 0;
+    border-top: 1px solid var(--divider);
+    color: var(--guide-ink);
+    background: transparent;
+  }
+  .fl-quick li { border-top: 0; }
+  .fl-quick a { color: var(--plum); }
+  .fl-quick small { color: var(--muted); }
+  .fl-quick a:focus-visible { outline-color: var(--focus); }
+  .fl-topic-nav a { color: var(--guide-ink); }
+  .fl-hero .fl-pantry-preview { background: var(--guide-tint); border-radius: .55rem; max-width: 30rem; }
+  .fl-group .fl-location { color: var(--muted); font-size: .95rem; }
+  .fl-web { background: var(--guide-tint); }
+  main article .free-screen { background: var(--guide-tint); padding: clamp(.75rem,2vw,1.5rem); }
+  main article .free-screen :is(a,figcaption) { color: var(--guide-ink); }
+  main article .free-questions { margin-top: clamp(2rem,5vw,4rem); }
+  .free-questions details[open] { background: var(--guide-card); }
+  .free-questions details { padding-inline: .75rem; }
+  main article .hh-offer { background: var(--guide-card); color: var(--guide-ink); }
+  main article .hh-market { background: var(--guide-tint); color: var(--guide-ink); }
+  main article .hh-offer :is(.hh-local-status,.hh-preview-note) { margin: .65rem 0 0; font-size: 1rem; }
+  main article .hh-offer .hh-local-status strong { color: var(--guide-ink); }
+  main article .hh-week { background: var(--guide-tint); color: var(--guide-ink); }
+  main article .hh-week :is(h2,.hh-week-result strong,.hh-eyebrow,.hh-week-result p,.hh-recipe-count) { color: var(--guide-ink); }
+  main article .hh-week-result { background: var(--guide-accent); color: #382a34; border-radius: .3rem; padding: .7rem 1rem; }
+  main article .hh-week-result :is(strong,p) { color: #382a34; }
+  main article .hh-tier { padding: .9rem 0; }
+  main article .hh-compare { background: var(--guide-card); }
+  main .hh-compare { grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+  main .hh-compare .hh-web-plan { grid-column: 1 / -1; }
+  .fg .fg-hero.fg-compact { padding-block-start: .55rem; }
+  .fg-compact .fg-hero-copy > p { max-width: 58ch; }
+  .fg :is(.fg-worksheet,.fg-recipe-card),
+  main article :is(.rg-letter,.pickup-slip,.pb-notebook) {
+    border-radius: .45rem;
+    box-shadow: none;
+  }
+  .fg .fg-worksheet { background: var(--guide-card); }
+  .fg :is(.fg-worksheet,.fg-recipe-card) { border-top: 2px solid var(--plum); }
+  .fg-list .fg-tool-grid > .fg-device-stage { background: var(--guide-tint); }
+  .fg-list .fg-tool-grid > .fg-device-stage :is(a,figcaption) { color: var(--guide-ink); }
+  .fg .fg-sheet-head h2 { font-size: clamp(1.35rem,2.1vw,2rem); }
+  .fg .fg-related { border-top: 1px solid var(--divider); }
+  .fg .fg-recipe-card h2, main article .rg-letter-title { font-size: clamp(1.55rem,2.8vw,2.5rem); font-weight: 620; }
+  main article :is(.bw-kitchen,.period-next,.pb-private,.pickup-block,.fg-workflow,.hh-routines,.hh-proof,.hh-cooking) {
+    padding-block: clamp(1.8rem,4.2vw,4rem);
+  }
+  main article :is(.bw-proof,.period-proof,.shop-native-detail,.rg-letter) { border-radius: .4rem; box-shadow: none; }
+  main article :is(.guide-jumps,.free-questions details,.fl-feature,.fl-group,.fl-web)[id] { scroll-margin-top: 1rem; }
+}
+@media screen and (min-width:58rem) {
+  .fg .fg-compact .fg-hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0,1.12fr) minmax(0,.9fr);
+    gap: 0 clamp(2rem,5vw,5rem);
+    align-items: start;
+  }
+  .fg .fg-compact .fg-hero-copy h1 { grid-row: span 2; align-self: center; }
+  .fg .fg-compact .fg-hero-copy p { margin: 0; }
+  .fg .fg-compact .fg-hero-copy :is(a,nav) { justify-self: start; }
+  main .fl-hero { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .free-intro { grid-template-columns: minmax(0,1.35fr) minmax(17rem,.83fr); }
+}
+@media screen and (max-width:40rem) {
+  body main article :is(header,.hh-offer) h1,
+  body[data-chapter]:not([data-chapter=brand]) main article h1 {
+    font-size: clamp(2.15rem,8.9vw,3rem);
+    line-height: 1.045;
+    text-wrap: initial;
+  }
+  main article :is(.fl-hero,.rg-hero,.pickup-hero,.bw-hero,.sl-hero,.pb-hero,.period-hero,.fg-hero) { padding-block: .65rem 1.1rem; }
+  main .free-heading .guide-jumps { display: grid; gap: 0; }
+  main .free-heading .guide-jumps a { width: fit-content; }
+  .free-plan .free-intro { grid-template-areas: "heading" "example" "image"; }
+  main .fl-page .fl-example-jump { display: none; }
+  main .fl-topics { padding: 1rem; }
+  main .fl-topics .fl-quick a { padding-block: .4rem; }
+  .hh-offer-links, .hh-market .hh-offer-links { column-gap: .8rem; }
+}
+@media (prefers-color-scheme:dark) {
+  body main { --guide-ink: #f6e4ef; --guide-card: #302631; --guide-tint: #372e36; --guide-accent: #dce3a2; }
+}
+@media (forced-colors:active) {
+  main article :is(.fl-topics,.free-screen,.hh-week-result,.fg-worksheet) { border: 1px solid CanvasText; }
+}

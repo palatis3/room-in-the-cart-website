@@ -96,8 +96,8 @@ def render(locale):
     return f'''<article class="bw-guide wrap">
 <nav class="bw-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("household", locale)}">{t("Household", "Plan Hogar")}</a> / {t("Batch cooking", "Cocina para varios días")}</nav>
 <header class="bw-hero"><div><p class="bw-kicker">{t("Try the web example · Household on iPhone", "Ejemplo en esta página · Plan Hogar en el iPhone")}</p>
-<h1>{t("Cook twice and see which dinners and lunches are covered", "Dos días de cocina para las cenas y los almuerzos de la semana")}</h1>
-<p class="bw-deck">{t("Three people need dinner on Sunday, Monday, and Tuesday. They also need two packed lunches for Tuesday. Try the soup example below. If the pot makes nine portions, which meals can you cover after packing lunch?", "Van a cenar tres personas el domingo, el lunes y el martes. También necesitan dos porciones para llevar el martes. Prueba aquí con la sopa de lentejas. Si de la olla salen nueve porciones y apartas primero las dos para llevar, ¿para cuántos alcanza la cena del martes?")}</p>
+<h1>{t("Two cooking days for a week of meals", "Dos días de cocina para toda la semana")}</h1>
+<p class="bw-deck">{t("Sunday’s lentil soup makes nine portions. Set aside two lunches, then see how many of the three dinner plates you can fill each night.", "La sopa de lentejas del domingo rinde nueve porciones. Aparta dos para llevar el martes. ¿Para cuántas de las tres personas alcanza la cena cada noche?")}</p>
 <a class="text-link" href="#portion-calendar">{t("Try a nine-portion pot", "Ver para qué alcanzan nueve porciones")} <span aria-hidden="true">↓</span></a></div></header>
 
 {_worksheet(locale)}

@@ -69,8 +69,8 @@ def render(locale):
     return f'''<article class="period-guide wrap">
 <nav class="period-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route('home', locale)}">{t("Home", "Inicio")}</a> / <a href="{route('features', locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Grocery budget", "Presupuesto del súper")}</nav>
 <header class="period-hero"><div><p class="period-label">{t("Sample week · Household on iPhone", "Semana de ejemplo · Plan Hogar para iPhone")}</p>
-<h1>{t("How much of your weekly grocery budget is still free?", "¿Cuánto dinero te queda libre para el súper de la semana?")}</h1>
-<p class="period-lead">{t("Two people have $120 for groceries this week. They spent $46 on Monday and expect to spend $24 on Wednesday. Saving $20 for Saturday leaves $30 for other groceries. Try changing Saturday’s estimate or skipping that trip.", "Dos personas tienen 1,600 pesos para el súper de la semana. Ya gastaron 610 y calculan gastar 350 el miércoles. Si apartan 280 para el sábado, quedan 360 pesos libres. Si ahora calculan gastar 305 el sábado, quedan 335 libres.")}</p>
+<h1>{t("A weekly grocery budget for two", "El presupuesto semanal del súper para dos")}</h1>
+<p class="period-lead">{t("Start with $120. After Monday’s $46 shop and Wednesday’s $24 estimate, set aside $20 for Saturday. How much room is left if that trip changes?", "De los 1,600 pesos de la semana, dos personas gastaron 610 el lunes y calculan gastar 350 el miércoles. Aparta 280 para el sábado y prueba qué cambia si sube el precio o cancelan la vuelta.")}</p>
 <a class="button" href="#budget-choices">{t("Change Saturday’s grocery plan", "Comparar las tres opciones del sábado")} ↓</a></div>
 </header>
 

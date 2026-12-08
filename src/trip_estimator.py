@@ -9,9 +9,9 @@ from routes import local, route
 COPY = {
     "en-US": {
         "title": "Grocery cost estimator",
-        "headline": "Estimate your grocery total against your budget",
+        "headline": "Grocery cost estimator",
         "description": "Estimate your grocery bill with the prices you know. See what those items cost and how much of your budget is left to cover anything still missing a price.",
-        "intro": "Set a grocery budget and enter the prices you know. The calculator adds up those items. If the limes still need a price, it shows how much of your budget is left to cover them.",
+        "intro": "Set your budget, then enter your grocery prices. See your running total and what’s left for unpriced items.",
         "heading": "Your trip estimate", "example": "Example prices for taco night. Replace them with yours.",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
@@ -39,7 +39,7 @@ COPY = {
         "title": "Calculadora de gastos del súper",
         "headline": "Calcula cuánto vas a gastar en el súper",
         "description": "Calcula el gasto del súper con tus precios y cantidades. Ve cuánto suman los productos con precio y cuánto queda para los que faltan por anotar.",
-        "intro": "Anota tu presupuesto, las cantidades y los precios que conoces. La calculadora suma esos productos. Si todavía te falta el precio de los limones, verás cuánto te queda para comprarlos.",
+        "intro": "Anota tu presupuesto y los precios que conoces. Verás cuánto suman y cuánto te queda para lo que sigue sin precio.",
         "heading": "Tu cuenta del súper", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
@@ -133,26 +133,29 @@ def render(locale):
         }}
       </script>
       <h2 id="trip-heading">{c["heading"]}</h2><p data-entry-note>{c["example"]}</p>
-      <p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p><div class="te-result"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+      <div class="te-workspace">
+        <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
+        <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
+        <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
+      <p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p><div class="te-result" id="trip-total" role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
         <div><dt data-balance-label>{balance_label}</dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl><p data-missing>{escape(detail)}</p>
         <a class="te-edit-jump" data-first-unresolved inert href="#trip-{len(rows)}-price">{c["reviewPrices"]}</a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
-      <div class="te-editor"><form inert autocomplete="off" novalidate>
-        <div class="te-settings"><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
-        <input id="trip-limit" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
-        <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency">{options}</select></div></div>
+      <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
         <h3>{c["items"]}</h3><div data-trip-rows>{''.join(edits)}</div>
         <p class="te-scope">{c["scope"]}</p>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
+        <a href="#trip-total" class="te-result-link">{local(locale, "Review my total", "Ver el total de mi compra")} ↑</a>
         <p class="te-scope" data-storage-note>{c["storage"]}</p>
       </form>
       <template data-row-template>{edit_row(c, code, 'new')}</template>
       <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>
         <table><caption>{c["items"]}</caption><thead><tr>{''.join('<th scope="col">' + c[k] + '</th>' for k in ('item','qty','price','line'))}</tr></thead>
         <tbody>{''.join(static)}</tbody></table><p class="te-scope">{c["scope"]}</p></div></div>
+      </div>
       <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
     </section>
     <div class="te-links"><a class="text-link te-next" href="{route("list", locale)}#worksheet">{c["listLink"]} <span aria-hidden="true">→</span></a>

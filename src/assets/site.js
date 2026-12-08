@@ -64,9 +64,24 @@ for (const menu of document.querySelectorAll('.tool-menu, .site-menu')) {
 const languageLink = document.querySelector('.switch-lang');
 if (languageLink) {
   const translatedPage = new URL(languageLink.href);
+  let recentDetail;
+  function openLinkedDetail() {
+    const detail = document.getElementById(location.hash.slice(1));
+    if (detail?.matches('details[data-language-detail]')) detail.open = true;
+  }
+  openLinkedDetail();
+  window.addEventListener('hashchange', openLinkedDetail);
+  for (const detail of document.querySelectorAll('details[data-language-detail]')) {
+    detail.addEventListener('toggle', () => {
+      if (detail.open) recentDetail = detail;
+      else if (recentDetail === detail) recentDetail = undefined;
+      syncLanguageSection();
+    });
+  }
   function syncLanguageSection() {
     const section = document.getElementById(location.hash.slice(1));
-    translatedPage.hash = section?.closest('main') && !section.closest('[data-localized-only]') ? location.hash : '';
+    const sectionHash = section?.closest('main') && !section.closest('[data-localized-only]') ? location.hash : '';
+    translatedPage.hash = recentDetail?.open ? recentDetail.id : sectionHash;
     languageLink.href = translatedPage.href;
   }
   syncLanguageSection();

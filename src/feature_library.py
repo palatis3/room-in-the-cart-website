@@ -144,8 +144,8 @@ def render(locale):
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> {t("iPhone features", "Funciones para iPhone")}</nav>
 <header class="fl-hero">
 <div class="fl-hero-intro"><p class="fl-kicker">{t("iPhone app preview", "Avance de la app para iPhone")}</p>
-<h1>{t("Your guide to Pantry, Shop, Dinners and History", "Guía de Despensa, Compras, Cenas e Historial")}</h1>
-<p class="fl-lead">{t("What can you make with the food at home? What still belongs on your grocery list? Pick a task to see where to start on iPhone, or try a free tool in your browser.", "¿Qué puedes hacer de cenar con lo que ya tienes? ¿Qué falta en tu lista del súper? Elige una tarea para ver dónde empezar en el iPhone o prueba una herramienta gratis en tu navegador.")}</p>
+<h1>{t("Find your way around the iPhone app", "Encuentra lo que necesitas en el iPhone")}</h1>
+<p class="fl-lead">{t("Find a task in Pantry, Shop, Dinners or History. You can also check settings, compare plans or try a free web tool.", "Busca una tarea en Despensa, Compras, Cenas o Historial. También puedes consultar la configuración, comparar planes o usar una herramienta web gratis.")}</p>
 <a class="fl-example-jump" href="#topics">{t("Find my task", "Buscar una tarea")} <span aria-hidden="true">↓</span></a></div>
 <div class="fl-topics" id="topics"><h2 id="fl-menu-title">{t("Find a task", "¿Qué quieres hacer?")}</h2>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
@@ -158,8 +158,8 @@ def render(locale):
  data-some="{t("{n} of {total} features match.", "Coinciden {n} de las {total} funciones.")}"
  data-none="{t("No matching features. Try a food, a task or a shorter word.", "No se encontraron funciones. Prueba con un alimento, una tarea o una palabra más corta.")}"></p>
 <a class="fl-matches" data-matches hidden>{t("Go to matches", "Ir a los resultados")} <span aria-hidden="true">↓</span></a></form>
-<nav class="fl-quick" aria-labelledby="fl-example-title"><h3 id="fl-example-title">{t("Try a task", "Prueba una tarea")}</h3><ul>{example_links}</ul></nav>
-<nav class="fl-topic-nav" aria-labelledby="fl-menu-title"><ul>{topic_links}</ul></nav></div>
+<nav class="fl-topic-nav" aria-labelledby="fl-menu-title"><ul>{topic_links}</ul></nav>
+<nav class="fl-quick" aria-labelledby="fl-example-title"><h3 id="fl-example-title">{t("Try a task", "Para empezar")}</h3><ul>{example_links}</ul></nav></div>
 <div class="fl-pantry-preview">{screen_preview("pantry", locale, featured=True)}</div>
 </header>
 {"".join(feature_group(group, locale) for group in GROUPS)}

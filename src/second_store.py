@@ -16,8 +16,8 @@ EXAMPLES = {
 
 def metadata(locale):
     return (
-        local(locale, "Is the cheaper grocery store worth the extra trip? Calculator",
-              "¿Conviene repartir el súper entre dos tiendas? Calculadora"),
+        local(locale, "Is a second grocery stop worth it? Calculator",
+              "¿Conviene ir a otra tienda? Calculadora"),
         local(locale, "Would a second grocery store save you money? Compare the same list at one store and at two. Add extra miles, parking and fees. You can count your time too.",
               "¿Conviene ir a otra tienda? Compara lo que pagarías por la misma lista en una tienda o en dos. Cuenta también el traslado, las casetas y el estacionamiento."),
     )
@@ -72,8 +72,8 @@ def render(locale):
     initial_note = copy["adjustedSave"].format(value=amount("net"))
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}#guides">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
-<header class="ss-hero"><h1>{t("Is the cheaper grocery store worth the extra trip?", "¿Conviene repartir el súper entre dos tiendas?")}</h1>
-<div><p>{t("Price the same list at one store and across two stores. Add the extra miles and fees. You can count your time too.", "La misma lista cuesta 780 pesos en una tienda. Si compras una parte en cada tienda, entre las dos pagas 690. Te ahorras 90 pesos antes del traslado. Anota cuánto cuesta la vuelta para ver cuánto te queda de ese ahorro.")}</p>
+<header class="ss-hero"><h1>{t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?")}</h1>
+<div><p>{t("Price the same list at one store and across two stores. Add the extra miles and fees. You can count your time too.", "Compara la misma lista en una tienda y en dos. Suma el costo del traslado y, si quieres, el de tu tiempo.")}</p>
 <a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
 
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>

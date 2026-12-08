@@ -52,8 +52,8 @@ def render(locale):
 <header class="pickup-hero food-hero"><div>
 <p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
 <a href="{route('home', locale)}#hp-app-title">{t("iPhone preview", "Avance para iPhone")}</a></p>
-<h1>{t("Track what’s in your fridge, freezer and pantry on iPhone", "Lleva el inventario de tu alacena, refri y congelador en el iPhone")}</h1>
-<p class="pickup-lead">{t("Start with eight tortillas. Use two and you have six left. Set two aside for lunch and you can use four for dinner. Follow the count in this iPhone preview.", "Tenías ocho tortillas y usaste dos. Quedan seis en la alacena. Si apartas dos para mañana, puedes usar cuatro en los tacos de hoy. En la guía para iPhone verás cómo anotarlo con «Registrar lo que usé».")}</p>
+<h1>{t("Count what’s in your fridge and pantry", "Cuenta lo que tienes en el refri y la alacena")}</h1>
+<p class="pickup-lead">{t("Use two of your eight tortillas and reserve two for lunch. The pantry still holds six, but only four are available for tonight’s tacos.", "De ocho tortillas, usaste dos y apartaste otras dos para mañana. En la alacena quedan seis. Para los tacos de hoy puedes usar cuatro.")}</p>
 <a class="button" href="#talk-or-type">{t("See how the tortilla count changes", "Sigue la cuenta de las tortillas")} <span aria-hidden="true">↓</span></a></div>
 <figure class="pickup-capture food-phone"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
 <div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" fetchpriority="high" alt="{escape(stock_alt)}"></div>
