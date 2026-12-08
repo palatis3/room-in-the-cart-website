@@ -338,7 +338,7 @@ def calculator(locale):
     )
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
 <div class="tool-intro"><h1>{t("Compare grocery pack prices", "Compara precios de paquetes")}</h1>
-<p>{t("Enter each pack’s price and size. Compare the unit price and what you’ll spend to take home enough.", "Anota cuánto cuesta y cuánto trae cada paquete. Compara el precio por unidad y cuánto gastarías para llevar lo que necesitas.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
+<p>{t("Enter each pack’s price and size. Compare the unit price and what you’ll spend to take home enough.", "Compara el precio por unidad y el total en caja.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <div class="calc-native-proof">{demo}</div>
 <p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>

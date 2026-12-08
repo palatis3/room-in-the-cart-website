@@ -98,3 +98,13 @@ for (const [locale, path] of Object.entries(paths)) {
     await expect(page.locator('#pack-calculator [role=status]')).toHaveCount(1);
   });
 }
+
+test('the full Mexican checkout result fits a 320px phone before scrolling', async ({page}) => {
+  await page.setViewportSize({width:320, height:568});
+  await page.goto(paths['es-MX']);
+  await page.evaluate(() => document.fonts.ready);
+  const result = page.locator('#pack-calculator [role=status]');
+  await expect(result.locator('[data-metric-value]')).toHaveText(/MXN\s28\.00/);
+  await expect(result).toBeInViewport({ratio:1});
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

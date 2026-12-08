@@ -105,7 +105,7 @@ export const copy = {
     heading: 'Tu comparación',
     tryExamples: 'Prueba un ejemplo',
     riceButton: 'Arroz por kilo',
-    riceExample: 'Precios de ejemplo para bolsas de arroz de 250 g y 400 g. Necesitas 400 g.',
+    riceExample: 'Ejemplo con 400\u00a0g de arroz.',
     checkout: (n, cost) => 'Compra ' + n + (n === '1' ? ' paquete' : ' paquetes') + ' por ' + cost + '.',
     lowerRate: (p, u, rate) => 'Por ' + u + ' conviene el paquete ' + p + ' (' + rate + ').',
     equalRate: (u, rate) => 'Ambos paquetes cuestan ' + rate + ' por ' + u + '.',
