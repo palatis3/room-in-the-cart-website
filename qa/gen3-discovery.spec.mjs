@@ -22,21 +22,22 @@ for (const market of markets) {
       await page.goto(market.home);
       const hero = page.locator('.hp-hero');
       await expect(hero.locator('.hp-kicker')).toContainText(market.notice);
-      const entry = hero.getByRole('navigation', { name: market.web }).getByRole('link');
       const paths = [market.dinner, market.list, market.packs];
+      const entry = [page.locator('.hp-more a'), page.locator('header.site-header a[href="' + market.list + '"]'),
+        page.locator('.hp-tools a[href="' + market.packs + '"]')];
+      await expect(entry[1]).toBeInViewport({ratio:1});
+      await expect(hero.getByRole('checkbox')).toBeInViewport({ratio:1});
       for (const [index, path] of paths.entries()) {
-        await expect(entry.nth(index)).toHaveAttribute('href', path);
-        await expect(entry.nth(index)).toBeInViewport({ ratio: 1 });
-        await entry.nth(index).click();
+        await expect(entry[index]).toHaveAttribute('href', path);
+        await entry[index].click();
         await expect(page).toHaveURL(url => url.pathname + url.hash === path);
         await expect(page.locator(path.includes('#') ? '#' + path.split('#')[1] : '#pack-calculator')).toBeVisible();
+        if (path === market.packs) {
+          await page.locator('#pack-calculator a[href="#pack-challenge"]').first().click();
+          await expect(page.locator('#pack-challenge')).toBeInViewport();
+        }
         await page.goto(market.home);
       }
-
-      await page.locator('#taco-tab-shop').click();
-      await page.locator('#taco-shop .hp-shelf-question').click();
-      await expect(page).toHaveURL(url => url.pathname + url.hash === market.packs + '#pack-challenge');
-      await expect(page.locator('#pack-challenge')).toBeInViewport();
 
       await page.goto(market.features);
       const quick = page.locator('.fl-quick a');
@@ -51,7 +52,7 @@ for (const market of markets) {
       const documentOrder = await page.locator('#taco-night, #guides, #app-highlights, .hp-plan-row, #household').evaluateAll(
         elements => elements.map(element => element.id || element.className)
       );
-      expect(documentOrder).toEqual(['taco-night', 'guides', 'app-highlights', 'hp-plan-row', 'household']);
+      expect(documentOrder).toEqual(['taco-night', 'household', 'hp-plan-row', 'guides', 'app-highlights']);
       await page.locator(`.hp-share-note a[href="${market.free}#free-household"]`).click();
       await expect(page.locator('#free-household')).toBeInViewport();
     });

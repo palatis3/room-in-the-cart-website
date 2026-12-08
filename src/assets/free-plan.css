@@ -1,73 +1,103 @@
-.free-plan {
-  --free-display: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
-  padding-block: .8rem 4rem;
-  overflow-wrap: anywhere;
+/* Both iPhone plan pages use the same comparison and eligibility note. */
+.plan-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  padding-block: clamp(1.75rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--interior-rule);
+  scroll-margin-top: 1rem;
 }
-.free-plan h1, .free-plan h2 {
-  color: var(--plum);
-  font-family: var(--free-display);
-  font-weight: 400;
-  line-height: 1.02;
-  text-wrap: balance;
+.plan-comparison > :is(h2, details) { grid-column: 1 / -1; }
+#main .plan-comparison h2, #main .free-plan h2 {
+  font: 400 clamp(2.35rem, 4.2vw, 4.1rem)/1.05 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.018em;
+  color: var(--interior-ink);
+  margin: 0 0 .4rem;
 }
-.free-plan h1 { max-width: 14ch; margin: .45rem 0 .85rem; font-size: clamp(3rem, 5.8vw, 5.6rem); }
-.free-plan h2 { margin-bottom: .7rem; font-size: clamp(2rem, 3vw, 3.1rem); }
+#main .plan-comparison h2 em { color: var(--headline-accent); }
+.plan-choice-row {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(1.1rem, 2.5vw, 2.3rem);
+  border-radius: .85rem;
+  background: var(--interior-linen);
+  color: var(--interior-ink);
+}
+.plan-annual { background: #542041; color: #fffaf1; }
+#main .plan-choice-row h3 {
+  margin: .55rem 0 .65rem;
+  font: 400 clamp(2rem, 3.25vw, 3.2rem)/1.04 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.012em;
+  color: inherit;
+}
+#main .plan-choice-row p { margin: 0; line-height: 1.45; }
+#main .plan-choice-row .plan-choice-label, #main .free-plan .free-kicker {
+  font: 700 .83rem/1.35 "Source Sans 3", system-ui, sans-serif;
+  letter-spacing: .095em;
+  text-transform: uppercase;
+}
+#main .plan-choice-row .plan-limit {
+  padding-block: 1.1rem .9rem;
+  font-size: 1.03rem;
+  font-weight: 650;
+  background: transparent;
+}
+.plan-comparison a { display: inline-flex; align-items: center; min-height: 44px; gap: .45rem; font-weight: 650; }
+.plan-choice-row a { width: 100%; margin-top: auto; padding-top: .8rem; border-top: 1px solid #988b835e; color: var(--interior-herb); }
+.plan-annual a { border-color: #f9ead65e; }
+.plan-annual a, .plan-annual .plan-choice-label { color: #e4ef9e; }
+.plan-comparison details { border-top: 1px solid var(--interior-rule); }
+.plan-comparison details p { max-width: 66ch; margin: 0; }
+.plan-comparison summary, .free-questions summary { min-height: 44px; padding: .8rem 0; font-weight: 650; line-height: 1.35; }
+
+.free-plan { padding-block: .8rem 4rem; overflow-wrap: anywhere; }
 .free-plan p { max-width: 61ch; }
 .free-plan a { font-weight: 650; }
-.free-breadcrumb { color: var(--muted); font-size: .98rem; }
-.free-breadcrumb a, .free-example a, .free-tools a, .free-change a { display: inline-flex; align-items: center; min-height: 44px; }
-.free-intro {
+.free-breadcrumb a, .free-example a, .free-tools a { display: inline-flex; align-items: center; min-height: 44px; }
+.free-plan .free-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(17rem, .85fr);
-  grid-template-areas: "heading image" "example image";
-  gap: 1.8rem clamp(1.5rem, 5vw, 6rem);
-  align-items: start;
-  margin-block: 1.2rem clamp(2rem, 5vw, 4.8rem);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  grid-template-areas: "heading example";
+  gap: clamp(1.6rem, 5vw, 5rem);
+  align-items: center;
+  margin-block: 1rem clamp(2rem, 4vw, 4rem);
 }
 .free-heading { grid-area: heading; }
-.free-kicker { font-weight: 650; color: var(--muted); margin: 0; }
-.free-lead { font-size: clamp(1.14rem, 1.65vw, 1.45rem); line-height: 1.4; margin: 0 0 1.35rem; }
+.free-kicker { margin: 0; }
+.free-lead { margin-bottom: 1.3rem; }
 .free-now .button { max-width: 100%; }
-.free-now p, .free-release, .free-screen figcaption { font-size: 1rem; line-height: 1.45; color: var(--muted); }
-.free-now p { margin: .5rem 0; }
-.free-release { margin: .65rem 0 0; }
-.free-example { grid-area: example; border-top: 2px solid var(--plum); padding-top: 1rem; }
-.free-example p { margin: 0 0 .6rem; }
-.free-screen { grid-area: image; margin: 0; padding: clamp(1rem, 2.5vw, 2.2rem); background: var(--pear); border-radius: .55rem; text-align: center; }
-.free-screen > a { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; color: var(--selection-ink); }
-.free-screen img { width: min(100%, 18rem); height: auto; border-radius: 1.15rem; border: 1px solid var(--edge); }
+.free-now p, .free-release { margin: .55rem 0; font-size: 1rem; line-height: 1.4; color: var(--muted); }
+.free-example { grid-area: example; padding: clamp(1rem, 2.5vw, 2.4rem); background: var(--interior-linen); border-radius: .85rem; }
+#main .free-plan .free-example h2 { margin: .5rem 0 .85rem; font-size: clamp(2.05rem, 3.3vw, 3.6rem); }
+.free-example p { margin-bottom: .5rem; }
+#main .free-plan .free-screen { margin: 1rem 0 .7rem; padding: 0; border: 0; color: var(--interior-herb); background: transparent; }
+.free-screen > a { display: block; font-size: 1rem; }
+.free-screen img { width: 100%; border: 1px solid #d7cabb; border-radius: .65rem; }
 .free-screen a > span { display: inline-flex; align-items: center; min-height: 44px; gap: .3rem; }
-.free-screen figcaption { max-width: 34ch; margin: 0 auto; color: var(--selection-ink); }
-.free-tools, .free-change {
-  display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
-  column-gap: clamp(1.5rem, 4vw, 4rem); border-top: 2px solid var(--plum); padding-top: 1.2rem;
+.free-tools {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  border-top: 1px solid var(--interior-rule);
+  padding-top: 1.65rem;
 }
 .free-tools dl, .free-tools dd, .free-tools p { margin: 0; }
 .free-tools dl > div { padding-bottom: .8rem; }
 .free-tools dl > div + div { border-top: 1px solid var(--divider); padding-top: .85rem; }
 .free-tools dt { font-size: 1.32rem; font-weight: 650; margin-bottom: .15rem; }
-.free-change { margin-top: 1.5rem; }
-.free-change p { margin: 0 0 .6rem; }
-.free-market { color: var(--muted); }
-@media (max-width:48rem) {
-  .free-intro { grid-template-columns: minmax(0,1fr); grid-template-areas: "heading" "image" "example"; gap: 1.35rem; margin-top: .55rem; }
-  .free-tools, .free-change { grid-template-columns: minmax(0,1fr); }
-  .free-screen img { width: min(64vw,18rem); }
+.free-questions details { border-bottom: 1px solid var(--divider); }
+@media (max-width: 48rem) {
+  .plan-comparison, .free-plan .free-tools { grid-template-columns: minmax(0,1fr); }
+  #main .free-plan .free-intro { grid-template-columns: minmax(0,1fr); grid-template-areas: "heading" "example"; gap: 1.25rem; margin-top: .55rem; }
+}
+@media (forced-colors: active) {
+  .plan-choice-row, .free-example { border: 1px solid CanvasText; }
 }
 @media print {
-  .free-plan { color: black; padding: 0; }
-  .free-intro, .free-tools, .free-change { display: block; }
+  .free-plan { padding: 0; }
+  .free-plan .free-intro, .free-tools, .plan-comparison { display: block; }
   .free-screen, .free-now, .free-breadcrumb { display: none; }
+  .plan-choice-row { background: none; color: black; break-inside: avoid; }
+  .plan-choice-row :is(.plan-choice-label,a) { color: inherit; }
 }
-.free-questions { margin-top: 2rem; }
-.free-questions details { border-bottom: 1px solid var(--divider); padding: .25rem 0; }
-.free-questions summary { min-height: 44px; padding: .65rem 0; font-weight: 650; line-height: 1.35; }
-.free-questions details p { margin: .3rem 0; }
-.free-plan .free-change { margin-block: 0 2rem; scroll-margin-block-start: 1rem; }
-.free-comparison .plan-choice-row { padding-block: .7rem; border-top: 1px solid var(--divider); }
-.free-comparison .plan-choice-row h3 { margin: .16rem 0 .25rem; font-size: 1.25rem; line-height: 1.18; }
-.free-comparison .plan-choice-row p { margin: 0; }
-.free-comparison .plan-choice-label { color: var(--plum); font-size: .94rem; font-weight: 700; }
-.free-comparison .free-market { max-width: none; padding: .75rem 1rem; border-inline-start: .22rem solid var(--plum); background: var(--guide-tint,var(--canvas)); color: var(--ink); }
-.free-comparison details { margin-top: .45rem; border-block: 1px solid var(--divider); }
-.free-comparison summary { min-height: 44px; padding: .65rem 0; font-weight: 650; }

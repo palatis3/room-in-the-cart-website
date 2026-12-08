@@ -60,12 +60,12 @@ export function packCalculator(locale) {
   ];
   const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
   return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
-    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${shelfPresetAnchors(shelves)}<h2 id="pack-heading">${c.heading}</h2><p data-example>${isRice ? c.riceExample : c.example}</p><button type="button" data-pack-restore hidden>${c.restoreLast}</button></header>
+    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${shelfPresetAnchors(shelves)}<div class="pc-heading-line"><h2 id="pack-heading">${c.heading}</h2><a href="#pack-challenge">${isRice ? 'Probar el reto' : 'Try the challenge'} ↓</a></div><p data-example>${isRice ? c.riceExample : c.example}</p><button type="button" data-pack-restore hidden>${c.restoreLast}</button></header>
     <noscript><p>${c.fallback}</p></noscript>
     <div class="pc-work">
     <div class="pc-result-summary" role="status" aria-atomic="true" tabindex="-1"><p class="pc-metric" data-pack-metric><span data-metric-label>${result.metricLabel}</span><strong data-metric-value>${result.metric}</strong></p>
-      <p data-status>${result.summary}</p>
-      <p class="pc-rate-summary" data-rate-summary><span>${c.bestRate}</span> <strong data-best-rate>${result.bestRate}</strong></p></div>
+      <p class="pc-rate-summary" data-rate-summary><span>${c.bestRate}</span> <strong data-best-rate>${result.bestRate}</strong></p>
+      <p data-status>${result.summary}</p></div>
     <form inert novalidate autocomplete="off">
       <div class="pc-offers">${['A', 'B'].map((id) => `<fieldset class="pc-offer"><legend>${c.pack} ${id}</legend>
         ${number('price' + id, c.price + ' (' + currencyLabel + ')')}

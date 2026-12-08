@@ -149,3 +149,14 @@
 .rg-sorted li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; padding: .35rem 0; border-top: 1px solid var(--divider); }
 .rg-sorted strong { color: var(--plum); }
 .rg-sorted p { width: fit-content; padding: .38rem .6rem; color: var(--selection-ink); background: var(--pear); }
+
+.rg-entry-links { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; }
+.rg-entry-links .text-link, .rg-scale .text-link { display: inline-block; padding-block: .65rem; }
+.rg-article #recipe-review { align-items: start; gap: clamp(1.4rem,5vw,4.5rem); }
+.rg-revisit { background: var(--guide-tint); border-radius: 1.25rem; padding: clamp(1.1rem,3vw,2.2rem); }
+.rg-revisit h3 { margin: 0 0 1rem; }
+.rg-revisit .rg-capture { max-width: none; }
+.rg-revisit p:last-child { margin-bottom: 0; font-size: 1rem; }
+.rg-scale { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: .5rem 2rem; border-top: 1px solid var(--divider); padding-block: clamp(1.5rem,4vw,3rem); }
+.rg-scale :is(h2,p) { margin: 0; }
+.rg-article :is(.rg-intro,.rg-revisit,.rg-scale) { min-width: 0; overflow-wrap: anywhere; }

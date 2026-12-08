@@ -34,7 +34,21 @@ if (worksheet) {
   let previousLists = [];
   const previousButton = worksheet.querySelector('[data-previous-sheet]');
   let refreshStore = () => {};
+  function updatePantryActions() {
+    const counted = [...rows.rows].some(row => {
+      const [, amount, , reserved] = fields(row);
+      return !row.hidden && (amount.value.trim() || reserved.value.trim());
+    });
+    // A location sheet can also be printed blank and filled in by hand.
+    worksheet.querySelector('[data-count-actions]').hidden = !counted && !pantry.currentPlace();
+  }
+  if (pantry) {
+    worksheet.querySelector('#pantry-place').addEventListener('change', updatePantryActions);
+    rows.addEventListener('change', updatePantryActions);
+    window.addEventListener('hashchange', updatePantryActions);
+  }
   function displayTitle() {
+    if (pantry) updatePantryActions();
     worksheet.querySelector('[data-sheet-example]').hidden = !sampleOnly;
     if (kind !== 'list') return;
     previousButton.hidden = !previousLists.length;
@@ -87,7 +101,13 @@ if (worksheet) {
       field.value = record.values[i];
       field.nextElementSibling.textContent = field.value;
     });
-    if (pantry) refreshBeanChoice(row, document.documentElement.lang, record.beanForm);
+    if (pantry) {
+      refreshBeanChoice(row, document.documentElement.lang, record.beanForm);
+      if (record.id === 'example-0') {
+        fields(row)[1].placeholder = t('e.g. 8', 'Ej. 8');
+        fields(row)[3].placeholder = t('e.g. 2 for lunch', 'Ej. 2 para mañana');
+      }
+    }
     if (dinnerRow(row)) {
       const required = document.createElement('small');
       required.textContent = dinnerLabel;
@@ -208,7 +228,7 @@ if (worksheet) {
   }
   restore();
   status.textContent = sampleOnly
-    ? t('You can edit the example here. Your changes stay in this browser.', 'Puedes editar el ejemplo aquí. Tus cambios se quedan en este navegador.')
+    ? t('Edits stay in this browser when storage is available.', 'Si el navegador permite guardar datos, tus cambios se quedan aquí.')
     : t('Your saved draft is open in this browser.', 'Estás viendo el borrador que guardaste en este navegador.');
   function showPlanReview() {
     const review = readDraft(key)?.planReview;
@@ -281,6 +301,7 @@ if (worksheet) {
   if (kind === 'list') {
     worksheet.querySelector('[data-list-starters]').hidden = false;
     const blank = worksheet.querySelector('[data-blank-sheet]');
+    blank.hidden = false;
     const focusTitle = () => {
       sheetTitle.tabIndex = -1;
       sheetTitle.focus();
@@ -544,7 +565,8 @@ if (worksheet) {
       if (store) panel.after(printControls, printScope, status);
       else {
         toolbar.append(printControls);
-        toolbar.after(printScope, status);
+        toolbar.after(status);
+        worksheet.querySelector('.fg-list-starters').after(printScope);
       }
       for (const button of viewSwitch.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.listView === mode));
@@ -715,6 +737,24 @@ if (choices) {
   });
   window.addEventListener('hashchange', () => chooseWorksheet(location.hash));
   chooseWorksheet(location.hash);
+}
+
+const repeat = document.querySelector('[data-repeat-recipe]');
+if (repeat) {
+  const es = document.documentElement.lang === 'es-MX';
+  const toggle = repeat.querySelector('input');
+  function showRecipeList() {
+    const twice = toggle.checked;
+    document.querySelector('[data-recipe-total]').textContent = es
+      ? (twice ? '8 huevos y 2 jitomates' : '4 huevos y 1 jitomate')
+      : (twice ? '8 eggs and 2 tomatoes' : '4 eggs and 1 tomato');
+    document.querySelector('[data-recipe-buy]').textContent = es
+      ? (twice ? '4 huevos y 2 jitomates' : '1 jitomate')
+      : (twice ? '4 eggs and 2 tomatoes' : '1 tomato');
+  }
+  toggle.addEventListener('change', showRecipeList);
+  window.addEventListener('pageshow', showRecipeList);
+  repeat.hidden = false;
 }
 
 const copyButton = document.querySelector('[data-copy-recipe]');

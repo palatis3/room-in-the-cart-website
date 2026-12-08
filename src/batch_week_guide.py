@@ -25,8 +25,8 @@ def _worksheet(locale):
          t("Sunday’s pot feeds three people for dinner on Sunday, Monday and Tuesday. Two portions go into Tuesday’s lunch boxes.",
            "La sopa alcanza para que tres personas cenen el domingo, el lunes y el martes. También salen dos porciones para llevar el martes.")),
         (9, t("9 counted", "Salieron 9"),
-         t("Tuesday still needs two dinner portions. Both lunches are covered. Keep the lunch containers packed and plan something else for those two plates.",
-           "El martes faltan dos porciones para cenar. Los dos almuerzos ya están apartados. Deja listos los recipientes y completa esos dos platos con otra cosa.")),
+         t("Tuesday has one bowl for three diners. Keep the two lunches packed and plan another dish for the two empty plates.",
+           "El martes queda un solo plato de sopa para tres personas. Deja apartados los dos almuerzos y prepara otro platillo para las dos personas que faltan.")),
         (1, t("1 counted", "Salió 1"),
          t("The only portion goes to one Tuesday lunch. You still need one more lunch on Tuesday and three dinner portions on each of Sunday, Monday and Tuesday.",
            "La única porción alcanza para un almuerzo del martes. Todavía falta el otro almuerzo de ese día y tres porciones para cenar cada noche del domingo al martes.")),
@@ -81,10 +81,10 @@ def _worksheet(locale):
                       t("Wednesday’s chicken tinga", "Tinga de pollo del miércoles"),
                       t("10 portions planned", "10 porciones planeadas"))
     return f'''<section class="bw-week" id="portion-calendar" aria-labelledby="bw-week-title">
-{guide_offer(locale, "On iPhone, planning two cooking days together uses Household.", "En iPhone, planear en pareja dos días de cocina requiere el plan Hogar.")}
+{guide_offer(locale, "On iPhone, planning two cooking days together uses Household.", "En iPhone, planear dos días de cocina a la vez requiere el plan Hogar.")}
 <div class="bw-week-intro"><fieldset class="bw-switch"><legend id="bw-week-title">{t("How many portions did Sunday’s soup make?", "¿Cuántas porciones salieron de la olla del domingo?")}</legend>
 <div>{controls}</div></fieldset>
-<p class="bw-table-key">{t("Set aside two lunches for Tuesday. The remaining soup goes to three people at dinner, starting Sunday.", "Aparta dos porciones para llevar el martes. El resto de la sopa se reparte entre tres personas a la hora de cenar, empezando el domingo.")}</p></div>
+<p class="bw-table-key">{t("Fill the two lunch containers first. Then serve three people each night from Sunday through Tuesday.", "Llena primero los dos recipientes para el martes. Luego reparte la sopa entre tres personas cada noche, de domingo a martes.")}</p></div>
 <div class="bw-calendars"><div class="bw-first-pot">{"".join(sunday_tables)}</div>
 <div class="bw-second-pot">{wednesday}<p class="bw-reading">{t("Plan for ten portions of tinga. Serve two over rice on Wednesday and pack one for Thursday’s tostadas. Seven remain for the other six dinner portions and Friday’s lunch.",
     "Calcula diez porciones de tinga. Sirve dos con arroz el miércoles y aparta una para las tostadas del jueves. Quedan siete para los otros seis platos de cena y el almuerzo del viernes.")}</p><p class="bw-two-ways"><a href="#pollo-deshebrado">{t("Make the chicken tinga", "Prepara la tinga con pollo deshebrado")} ↓</a>
@@ -101,12 +101,17 @@ def render(locale):
     return f'''<article class="bw-guide wrap">
 <nav class="bw-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("household", locale)}">{t("Household", "Plan Hogar")}</a> / {t("Batch cooking", "Cocina para varios días")}</nav>
 <header class="bw-hero"><div><p class="bw-kicker">{t("Try the web example · Household on iPhone", "Ejemplo en esta página · Plan Hogar en el iPhone")}</p>
-<h1>{t("Two cooking days for a <em>week of meals</em>", "Dos días de cocina para <em>toda la semana</em>")}</h1>
-<p class="bw-deck">{t("Sunday’s soup needs to cover three people for three dinners, plus two packed lunches. Try a pot that makes nine portions, then one that makes eleven. Which meals does each pot cover?", "La sopa del domingo tiene que alcanzar para tres personas durante tres cenas, más dos porciones para llevar el martes. Prueba con nueve porciones y luego con once. ¿Para qué comidas alcanza cada olla?")}</p>
-<a class="text-link" href="#portion-calendar">{t("Change the number of portions", "Cambiar el número de porciones")} <span aria-hidden="true">↓</span></a></div></header>
+<h1>{t("Will Sunday’s soup cover <em>Tuesday’s lunch?</em>", "¿Alcanza la sopa del domingo <em>para el martes?</em>")}</h1>
+<p class="bw-deck">{t("You planned 11 bowls of lentil soup and counted nine. Pack two for Tuesday’s lunch first. That leaves seven bowls for nine dinner plates.", "Calculaste 11 porciones de sopa de lentejas y salieron nueve. Aparta dos para el almuerzo del martes. Te quedan siete para las nueve porciones de las tres cenas.")}</p>
+<a class="button" href="#portion-calendar">{t("Change the soup count", "Cambiar las porciones de sopa")} <span aria-hidden="true">↓</span></a></div></header>
 
 {_worksheet(locale)}
 
+<section class="bw-list" aria-labelledby="bw-list-title">
+<div><p class="bw-kicker">{t("Before you shop · Sunday’s soup", "Antes de ir al súper · Sopa del domingo")}</p>
+<h2 id="bw-list-title">{t("Buy enough lentils for 11 bowls", "Calcula las lentejas para 11 platos")}</h2></div>
+<div><p>{t("Your recipe uses 240 g of dry lentils for four bowls. Aiming for 11 takes 660 g. If you have 400 g in the cupboard, put the other <strong>260 g of dry lentils</strong> on your list.", "Tu receta lleva 240 g de lentejas secas para cuatro platos. Para 11 necesitas 660 g. Si tienes 400 g en la alacena, anota en la lista los <strong>260 g de lentejas secas</strong> que faltan.")}</p>
+{link("list", "Write my grocery list in this browser", "Hacer mi lista del súper en el navegador", "#worksheet")}</div></section>
 <section class="bw-kitchen" aria-labelledby="bw-kitchen-title"><div><h2 id="bw-kitchen-title">{t("Put the two cooking days on your iPhone.", "Planea los dos días de cocina en tu iPhone.")}</h2>
 <p>{t("To plan two cooking days on iPhone, you must be an adult listed as an active planner on Household Annual. Open a private grocery list you can access while it’s still a draft.",
       "Para planear dos días de cocina en el iPhone, necesitas un lugar activo a tu nombre en el plan Hogar anual. Abre una compra privada que tengas permiso de consultar y cuya lista siga en borrador. Esta función es para personas adultas.")}</p>
@@ -125,8 +130,8 @@ def render(locale):
 <p>{t("If you already had one cooked portion reserved for Friday dinner, Wednesday’s target would drop from ten to nine. That container covers one Friday diner. Friday’s lunch still needs its own portion.",
     "Si ya tuvieras una porción de comida preparada y apartada para la cena del viernes, solo necesitarías cocinar nueve porciones el miércoles. Ese recipiente cubre un plato de la cena del viernes. El almuerzo de ese día requiere su propia porción.")}</p></li>
 <li><h3>{t("Review the ingredients before adding groceries.", "Revisa las cantidades antes de agregarlas a la compra.")}</h3>
-<p>{t("Choose Review portions and groceries. If the saved soup uses 240 g of dry lentils for four servings, the eleven-portion batch calls for 660 g. Check any amounts written into the cooking steps against the new batch size. Confirm to add the two cooking sessions and their ingredient amounts to the draft shop.",
-    "Elige Revisar porciones y compras. Si la sopa lleva 240 g de lentejas secas para cuatro porciones, para once necesitas 660 g. Revisa también las cantidades escritas en los pasos de la receta. Al confirmar, agregas los dos días de cocina y sus ingredientes al borrador de la compra.")}</p></li></ol></section>
+<p>{t("Choose Review portions and groceries. Check that the soup calls for 660 g of lentils and adjust any amounts written into the cooking steps. Confirm to add both cooking sessions and their ingredients to the draft shop.",
+    "Elige Revisar porciones y compras. Verifica que la sopa lleve 660 g de lentejas y ajusta las cantidades escritas en los pasos de la receta. Al confirmar, agregas los dos días de cocina y sus ingredientes al borrador de la compra.")}</p></li></ol></section>
 
 <section class="bw-after" aria-labelledby="bw-after-title"><div><h2 id="bw-after-title">{t("When you lift the lid on Sunday", "Cuando destapes la olla el domingo")}</h2></div>
 <div><p>{t("Count everything the pot made, including tonight’s food. With My Pantry active, open the saved session and choose Review actual cooking and portions. Enter nine servings made. After three bowls at dinner, count and record the six portions left. Set aside two of the six for Tuesday lunch. That leaves four dinner portions for Monday and Tuesday.",

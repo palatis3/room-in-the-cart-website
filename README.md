@@ -2,6 +2,12 @@
 
 Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a searchable iPhone feature directory, a Free plan overview, an annual Household plan comparison, and guides to food storage, saved recipes and in-store shopping. Four bilingual walkthroughs cover batch cooking, dated prices, a weekly grocery budget and shared picking. A pantry restock checklist shows how much to buy after counting reserved food and confirmed deliveries. The dinner walkthrough, worksheets and calculators are free to use in a browser. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
 
+## Follow dinner from the pantry to the store
+
+Each language has 23 pages. The homepage starts with eight tortillas. Two per diner means a party of four needs eight. Set two aside for lunch and the list needs two more. Switch to five people and the shortfall grows to four. Only the shortfall transfers when the reader opens the grocery worksheet. With no shortage, the link opens the list without adding anything. The website and iPhone store separate lists.
+
+The feature directory groups common tasks and links to the full set of localized guides. Free and Household examples distinguish a dated copy from a shared list and explain regional availability. The browser tools remain available without signing in.
+
 ## Build and preview
 
 Use Python 3.12 and Node.js 24. All page source, optimized photographs, localized app screenshots and fonts needed for the build are checked in.

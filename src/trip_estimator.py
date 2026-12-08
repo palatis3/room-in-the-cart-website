@@ -11,8 +11,9 @@ COPY = {
         "title": "Grocery cost estimator",
         "headline": "Grocery <em>cost estimator</em>",
         "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
-        "intro": "Enter your budget, quantities and prices. Leave a price blank if you don’t know it. The subtotal adds up the prices you entered and shows what’s left for the rest.",
+        "intro": "See what’s left in your budget. Leave unknown prices blank. Enter 0 only for a free item.",
         "heading": "Your trip estimate", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
+        "included": "{count} of {total} items in the subtotal", "includedOne": "1 item in the subtotal", "noneIncluded": "No items in the subtotal yet",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
         "beforeIncomplete": "Left before incomplete items", "availablePartial": "Left for items that still need a price", "overPartial": "Over budget on priced items alone",
@@ -48,8 +49,9 @@ COPY = {
         "title": "Calculadora de gastos del súper",
         "headline": "Calcula cuánto vas a gastar <em>en el súper</em>",
         "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
-        "intro": "Anota tu presupuesto, las cantidades y los precios. Si te falta un precio, déjalo en blanco. Verás cuánto suma lo que ya tiene precio y cuánto te queda para lo demás.",
+        "intro": "Revisa cuánto te queda del presupuesto. Deja en blanco los precios que no sepas. Escribe 0 solo si el producto es gratis.",
         "heading": "Tu cuenta del súper", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
+        "included": "{count} de {total} productos en la suma", "includedOne": "1 producto en la suma", "noneIncluded": "Aún no hay productos en la suma",
         "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
         "beforeIncomplete": "Disponible antes de completar cantidades", "availablePartial": "Para los productos sin precio", "overPartial": "Exceso con los precios conocidos",
@@ -97,9 +99,10 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
     def field(key, label, value, numeric=False):
         field_id = f'trip-{index}-{key}'
         error_id = field_id + '-error'
+        placeholder = f' placeholder="{c["unpriced"]}"' if key == 'price' else ''
         description_ids = error_id + (f' {field_id}-source' if key == 'qty' else '')
         return (f'<div class="te-field"><label for="{field_id}">{label}</label>'
-                f'<input type="text" id="{field_id}" data-{key} value="{escape(value, quote=True)}" '
+                f'<input type="text" id="{field_id}" data-{key}{placeholder} value="{escape(value, quote=True)}" '
                 + (f'inputmode="decimal" maxlength="24" aria-describedby="{description_ids}">' if numeric else 'maxlength="160">')
                 + (f'<small id="{error_id}" data-error="{key}"></small>' if numeric else '')
                 + '</div>')
@@ -123,12 +126,13 @@ def render(locale):
     def money(amount):
         return f'{code}\u00a0{amount:,.2f}'
     subtotal = Decimal(0)
-    edits, static, missing = [], [], []
+    edits, static, missing, priced = [], [], [], []
     for i, (item, qty, price) in enumerate(rows, 1):
         if price:
             cost = Decimal(qty) * Decimal(price)
             subtotal += cost
             amount = money(cost)
+            priced.append(f'<li><span>{escape(item)}</span> <b>{qty} × {money(Decimal(price))} = {amount}</b></li>')
         else:
             amount = c["unpriced"]
             missing.append(item)
@@ -169,7 +173,10 @@ def render(locale):
       <div class="te-result" id="trip-total" role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
         <div><dt data-balance-label>{balance_label}</dt><dd data-balance>{money(abs(balance))}</dd></div>
-      </dl><p data-missing>{escape(detail)}</p>
+      </dl>
+        <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
+          <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
+        <p data-missing>{escape(detail)}</p>
         <a class="te-edit-jump" data-first-unresolved inert href="#trip-{len(rows)}-price">{c["reviewPrices"]}</a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>

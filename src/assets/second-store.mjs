@@ -65,6 +65,7 @@ export function enhanceSecondStore(section) {
   const heading = section.querySelector('[data-ss-heading]');
   const origin = section.querySelector('[data-ss-origin]');
   const note = section.querySelector('[data-ss-note]');
+  const timeMath = section.querySelector('[data-ss-time-math]');
   const status = section.querySelector('[data-ss-status]');
   const timeFields = form.querySelector('[data-ss-time-fields]');
   const windowInput = form.querySelector('#ss-window-input');
@@ -113,6 +114,14 @@ export function enhanceSecondStore(section) {
       section.querySelector('[data-ss-result="' + key + '"]').textContent = value;
     }
     heading.textContent = result.cash === null ? copy.pendingTitle : statement(result.cash, 'cash');
+    timeMath.hidden = !countTime || result.time === null;
+    if (!timeMath.hidden) {
+      const minutes = scaled(values.minutes, 2);
+      const hourly = scaled(values.hourly, 2);
+      const formula = copy.timeMath.replace('{minutes}', formatHundredths(minutes, locale, true))
+        .replace('{hourly}', formatted(hourly)).replace('{cost}', formatted(result.time));
+      timeMath.textContent = minutes * hourly % 6000n === 0n ? formula.replace('≈', '=') : formula;
+    }
     if (!complete) note.textContent = copy.incomplete;
     else if (result.cash === null) note.textContent = copy.pending;
     else if (!countTime) note.textContent = copy.cashOnly;
@@ -130,7 +139,7 @@ export function enhanceSecondStore(section) {
       element.hidden = !checkWindow;
       element.textContent = windowMessage;
     }
-    const signature = [heading.textContent, note.textContent, windowMessage].filter(Boolean).join(' ');
+    const signature = [heading.textContent, timeMath.hidden ? '' : timeMath.textContent, note.textContent, windowMessage].filter(Boolean).join(' ');
     if (announce) {
       clearTimeout(timer);
       timer = setTimeout(() => { status.textContent = signature; }, 300);

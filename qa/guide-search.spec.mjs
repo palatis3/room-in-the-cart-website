@@ -175,6 +175,10 @@ test('large-text Mexican pantry print heading and button wrap only at word bound
   await page.goto('/es/inventario-de-despensa/');
   await expect(page.locator('html')).toHaveCSS('font-size', '32px');
   await page.evaluate(() => document.fonts.ready);
+  const inventory = page.locator('#worksheet');
+  await expect(inventory.locator('[data-print-guide]')).toBeHidden();
+  await inventory.locator('tbody tr').first().getByRole('textbox').nth(1).fill('8');
+  await expect(inventory.locator('[data-print-guide]')).toBeVisible();
   for (const target of ['#worksheet-title', '#worksheet [data-print-guide]']) {
     const metrics = await page.locator(target).evaluate(el => {
       const text = el.firstChild;

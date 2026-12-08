@@ -166,7 +166,6 @@ export function enhanceScaler(root) {
     root.querySelector('[data-card-note]').hidden = validDraft(stored);
   }
   const cached = validDraft(stored) ? stored : starter;
-  let showPresetAmount = false;
 
   function addRow(item) {
     const row = root.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
@@ -264,15 +263,15 @@ export function enhanceScaler(root) {
     root.querySelector('[data-original]').textContent = calc.original?.n ? fill(c.originalLine, {
       original: formatQuantity(calc.original) + ' ' + servings(calc.original),
     }) : '';
-    root.querySelector('[data-yield]').textContent = calc.factor ? fill(c.servingLine, {
+    const servingsSummary = calc.factor ? fill(c.servingLine, {
       dinner: formatQuantity(calc.dinner), lunch: formatQuantity(calc.lunch), total: formatQuantity(calc.total), servings: servings(calc.total),
     }) : c.yieldMissing;
     root.querySelector('[data-factor]').textContent = calc.factor ? fill(c.scaleLine, { factor: formatQuantity(calc.factor) }) : '';
-    root.querySelector('[data-total]').textContent = calc.factor
-      ? fill(c.totalHint, { total: formatQuantity(calc.total), servings: servings(calc.total) }) : c.yieldMissing;
+    root.querySelector('[data-yield]').textContent = servingsSummary;
+    root.querySelector('[data-total]').textContent = servingsSummary;
     const preview = root.querySelector('[data-first-amount]');
     const index = calc.rows.findIndex(row => row.scaled);
-    preview.hidden = !showPresetAmount || index < 0 || calc.errors.size > 0;
+    preview.hidden = index < 0 || calc.errors.size > 0;
     if (!preview.hidden) {
       const item = recipe.ingredients[index];
       const { amount, scaled } = calc.rows[index];
@@ -375,7 +374,6 @@ export function enhanceScaler(root) {
       }
       clearTransfer();
       fields.dinner.value = dinner;
-      showPresetAmount = true;
       refresh({ changed: fields.original });
       rememberCard();
     });
@@ -424,7 +422,6 @@ export function enhanceScaler(root) {
   form.querySelector('[data-reset]').addEventListener('click', event => {
     if (!window.confirm(c.confirm)) return;
     clearTransfer();
-    showPresetAmount = false;
     const resetKey = fromCard || fields.recipeName.value.trim() === starter.name ? recipeKey : crypto.randomUUID();
     setRecipe({...starter, recipeKey: resetKey, ingredientLocale});
     refresh({ validate: true });

@@ -48,7 +48,7 @@ export const copy = {
     lowerRate: (p, u, rate) => 'Pack ' + p + ' has the lower price per ' + u + ' at ' + rate + '.',
     equalRate: (u, rate) => 'Both packs cost ' + rate + ' per ' + u + '.',
     example:
-      'Example prices for a half-dozen and a dozen. Dinner needs 6 eggs.',
+      'Example · You need 6 eggs for dinner.',
     sample: 'Example prices. Enter the prices from your shelf.',
     scope: 'Use the price you’d pay for each pack. A mixed total assumes both sizes are available at the same store. Add any extra tax or fees separately.',
     mode: 'What do you want to compare?',
@@ -134,7 +134,7 @@ export const copy = {
     lowerRate: (p, u, rate) => 'Por ' + u + ' conviene el paquete ' + p + ' (' + rate + ').',
     equalRate: (u, rate) => 'Ambos paquetes cuestan ' + rate + ' por ' + u + '.',
     example:
-      'Precios de ejemplo para media docena y una docena. Para la cena necesitas 6 huevos.',
+      'Ejemplo · Necesitas 6 huevos para la cena.',
     scope:
       'Anota el precio que pagarías por cada paquete. Para combinarlos, los dos tamaños deben estar disponibles en la misma tienda. Suma aparte los impuestos o cargos que falten.',
     sample: 'Precios de ejemplo. Puedes cambiarlos por los de tu tienda.',
@@ -368,6 +368,14 @@ export function comparisonView(result, locale, code) {
   out.bestRate = (rateWinner ? c.pack + ' ' + rateWinner : c.both) + ' · ' + out[rateWinner ?? 'A'].rate + '/' + unitLabel;
   const checkout = mode === 'whole' && out.winner ? c.checkout(out[out.winner].packs, out[out.winner].cost) : '';
   out.detail = [checkout, rateDetail].filter(Boolean).join(' ');
+  if (mode === 'whole' && !result.mix && out.winner && rateWinner && out.winner !== rateWinner) {
+    const extra = out[rateWinner].left;
+    out.detail = locale === 'es-MX'
+      ? 'El paquete ' + rateWinner + ' cuesta menos por ' + unitLabel + ' e incluye ' + extra + ' de más' +
+        '. Con el ' + out.winner + ' pagas menos en caja.'
+      : 'Pack ' + rateWinner + ' costs less per ' + unitLabel + ' but leaves ' + extra +
+        ' extra. Pack ' + out.winner + ' costs less at checkout.';
+  }
   if (result.mix) {
     const { countA, countB, cents, remaining, saving } = result.mix;
     const count = new Intl.NumberFormat(locale);
@@ -383,7 +391,7 @@ export function comparisonView(result, locale, code) {
   out.metricLabel = mode === 'whole'
     ? (locale === 'es-MX' ? 'Menor total en caja' : 'Lowest checkout total')
     : out.rateLabel;
-  if (['kg', 'g', 'oz', 'L'].includes(unit)) {
+  if (mode === 'unit' || ['kg', 'g', 'oz', 'L'].includes(unit)) {
     out.division = ['A', 'B'].map((id) => {
       const item = result[id];
       const size = roundRatio(item.commonSize, 9);

@@ -145,3 +145,12 @@
   background: var(--pear);
   color: var(--selection-ink);
 }
+
+.pb-page .pb-notebook dl > div { flex-wrap: wrap; gap: .45rem .9rem; }
+.pb-notebook dd { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.pb-notebook .pb-date-note { font-weight: 600; }
+.pb-page .pb-quantities { gap: .4rem .7rem; }
+.pb-quantities label { max-width: 100%; padding: .4rem .8rem; border: 1px solid var(--divider); border-radius: 1.5rem; line-height: 1.25; overflow-wrap: anywhere; }
+.pb-quantities label:has(:checked) { color: var(--selection-ink); background: var(--pear); border-color: var(--edge); }
+.pb-quantities label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pb-quantities input { margin: 0; }

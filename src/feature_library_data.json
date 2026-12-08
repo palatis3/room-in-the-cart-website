@@ -21,10 +21,14 @@
         "copy": ["Type “I used two eggs,” or dictate it if your iPhone supports on-device dictation and you allow microphone access. Check the matching batch and the amount left before saving.", "Escribe «Usé dos huevos». También puedes dictarlo si tu iPhone admite el dictado en el dispositivo y das permiso para usar el micrófono. Revisa el lote y la cantidad que queda antes de guardar."]
       },
       {
+        "guide": ["restock", "Calculate how much to buy in your browser", "Revisa en el navegador qué necesitas reponer"],
+        "fragment": "#restock-checklist",
         "title": ["Ask how much is left", "Pregunta cuánto queda"],
         "copy": ["Try “How much milk do I have left?” in Talk or type. It looks up the amounts you recorded. If you have more than one batch, you can check the location and usage history.", "Prueba con «¿Cuánta leche me queda?» en Dictar o escribir. La app consulta las cantidades que anotaste. Si hay más de un lote, puedes revisar dónde está cada uno y cuánto has usado."]
       },
       {
+        "guide": ["pantry", "Print a pantry sheet in your browser", "Imprime una hoja de inventario desde el navegador"],
+        "fragment": "#worksheet",
         "title": ["Count one shelf", "Cuenta lo que hay en una repisa"],
         "copy": ["Take the phone to your shelf, mark food that’s still there, recount a package or add something you found. You can leave a count in progress and return later.", "Lleva el teléfono a la alacena, marca lo que sigue ahí, corrige la cantidad de un paquete o agrega algo que encontraste. Puedes retomar el conteo después."]
       },
@@ -174,6 +178,8 @@
         "copy": ["Enter ingredients to avoid and the appliances you have available. Review incomplete ingredient or brand information yourself when a saved recipe needs a closer look.", "Anota los ingredientes que prefieres evitar y los aparatos de cocina que tienes. Si falta información sobre un ingrediente o una marca, revisa esos detalles antes de elegir la receta."]
       },
       {
+        "guide": ["meals", "Try the weekly menu in your browser", "Prueba el menú semanal en el navegador"],
+        "fragment": "#weekly-menu",
         "title": ["Change the night or number of servings", "Cambia el día o las porciones"],
         "copy": ["Move a planned dinner to another night or adjust it for an extra person. Review the ingredient changes for this meal. The saved recipe keeps its original serving count.", "Pasa una cena a otra noche o ajusta las porciones si llega alguien más. Revisa las cantidades para esa comida. La receta guardada conserva su rendimiento original."]
       },

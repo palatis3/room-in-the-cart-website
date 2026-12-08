@@ -181,3 +181,13 @@
   color: var(--selection-ink);
   font-variant-numeric: tabular-nums;
 }
+
+.bw-hero .button { justify-self: start; align-self: start; }
+.bw-week-intro { margin-bottom: 1.25rem; }
+.bw-switch label { border-radius: 1.6rem; padding-inline: .95rem; }
+.bw-first-pot, .bw-second-pot, .bw-after { border-radius: 1.1rem; border-top: 0; }
+.bw-first-pot .bw-reading strong { border-radius: .6rem; }
+.bw-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: .25rem clamp(1.2rem,5vw,4.5rem); padding-block: clamp(1.6rem,3.2vw,3rem); border-top: 1px solid var(--divider); }
+.bw-list p { margin-top: 0; }
+.bw-list strong { color: var(--plum); }
+.bw-list .text-link { display: inline-block; padding-block: .6rem; }

@@ -26,6 +26,13 @@
     return { section, items };
   });
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+  const directory = page.querySelector(".fl-directory");
+  const tasks = [...directory.querySelectorAll("li")].map(row => {
+    const link = row.querySelector("a");
+    const task = row.closest(".fl-task").querySelector("h2").textContent;
+    const kind = row.closest(".fl-kind").querySelector("h3").textContent;
+    return { row, link, words: indexWords([task, kind, row.dataset.keywords, link.textContent].join(" ")) };
+  });
   let beforeSearch;
   let firstResult;
   const transferKey = "roominthecart:feature-search:switch";
@@ -106,21 +113,33 @@
       section.hidden = groupCount === 0;
       matches += groupCount;
     }
+    let firstTask;
+    for (const { row, link, words } of tasks) {
+      row.hidden = !containsTerms(words);
+      if (!row.hidden) {
+        matches++;
+        firstTask ??= link;
+      }
+    }
+    for (const block of directory.querySelectorAll(".fl-kind, .fl-task")) {
+      block.hidden = !block.querySelector("li:not([hidden])");
+    }
+    directory.hidden = !firstTask;
     if (!terms.length) beforeSearch = undefined;
     page.classList.toggle("fl-filtered", terms.length > 0);
     page.classList.toggle("fl-show-results", terms.length > 0 && matches > 0);
     matchesLink.hidden = !terms.length || !matches;
     if (!matchesLink.hidden) {
-      firstResult = keywordResult || firstResult;
+      firstResult = keywordResult || firstTask || firstResult;
       matchesLink.href = "#" + firstResult.id;
-      matchesLink.querySelector("[data-result-title]").textContent = firstResult.textContent;
+      matchesLink.querySelector("[data-result-title]").textContent = firstResult.firstElementChild.textContent;
     }
     let message = count.dataset.all;
     if (terms.length) {
       if (!matches) message = count.dataset.none;
       else message = matches === 1 ? count.dataset.one : count.dataset.some;
     }
-    count.textContent = message.replace("{n}", matches).replace("{total}", total);
+    count.textContent = message.replace("{n}", matches).replace("{total}", total).replace("{tasks}", tasks.length);
   }
 
   function clearSearch() {

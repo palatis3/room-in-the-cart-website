@@ -16,7 +16,6 @@ const texts = row => row.locator('input[type=text]');
 async function transfer(page,m,source) {
   if (source === 'taco') {
     await page.goto(m.home);
-    await page.locator('#taco-tab-shop').click();
     await page.locator('[data-list-link]').click();
   } else if (source === 'pickup') {
     await page.goto(m.pickup);

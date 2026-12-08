@@ -34,6 +34,11 @@ def render(locale):
     first_pack, second_pack = t(("12 tortillas", "10 tortillas"), ("500 g", "400 g"))
     currency = t("USD", "MXN")
 
+    def unit_price(cents, size):
+        if locale == "es-MX":
+            return f"{money(cents * 1000 // size)} por kilo"
+        return f"{cents // size}¢ each"
+
     def basket_choice(first_packs):
         needed = first_size * first_packs
         second_packs = (needed + second_size - 1) // second_size
@@ -86,8 +91,9 @@ def render(locale):
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery price book", "Historial de precios del súper")}</span></nav>
 
 <header class="pb-hero"><div>
-<h1>{t("Which store has the <em>cheaper basket?</em>", "¿En qué tienda sale <em>más barata</em> la compra?")}</h1><p class="pb-lead">{t("Compare the cost of two cans of beans and 12 tortillas at two stores. Then try 48 tortillas. A store with a lower price per tortilla can still cost more when you need to buy a whole bag.", "Necesitas dos latas de frijoles y medio kilo de tortillas. Compara las dos tiendas y luego prueba con dos kilos. Aunque el kilo salga más barato, fíjate cuántas bolsas completas tienes que pagar.")}</p>
-<a class="text-link" href="#compare-basket">{t("Compare these two baskets", "Comparar estas dos compras")} <span aria-hidden="true">↓</span></a></div></header>
+<h1>{t("Are tortillas <em>cheaper this time?</em>", "¿Ahora salen <em>más baratas las tortillas?</em>")}</h1>
+<p class="pb-lead">{t("You paid 30¢ per tortilla at Park. Elm’s shelf tag says 28¢ each. Buying 12 tortillas and two cans of beans? Whole packs change which store costs less.", "Pagaste $36 por kilo en el Parque. En el Olmo viste el kilo a $35. Para llevar medio kilo de tortillas y dos latas de frijoles, ¿qué tienda conviene más?")}</p>
+<a class="text-link" href="#compare-basket">{t("Compare the two stores", "Comparar las dos tiendas")} <span aria-hidden="true">↓</span></a></div></header>
 <section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-work-title">
 <div class="pb-work">{guide_offer(locale, "On iPhone, your own price history is free. Comparing prices from two shared shops uses Household.", "En iPhone, tu historial de precios es gratis. Comparar los precios de dos compras compartidas requiere el plan Hogar.")}<h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
 <fieldset class="pb-quantities" aria-labelledby="pb-work-title">{"".join(choices)}</fieldset>
@@ -98,9 +104,9 @@ def render(locale):
 </div>
 <section class="pb-notebook" aria-labelledby="pb-notes"><div class="pb-notebook-head">
 <h2 id="pb-notes">{t("Corn tortillas", "Tortillas de maíz")}</h2><span>{currency}</span></div>
-<dl><div><dt><span>{t("Nov 1 · Receipt", "1 nov · Ticket")}</span>{first_store}</dt><dd><strong>{money(first_price)}</strong><span>{first_pack}</span></dd></div>
-<div><dt><span>{t("Nov 8 · Shelf tag", "8 nov · Estante")}</span>{second_store}</dt><dd><strong>{money(second_price)}</strong><span>{second_pack}</span></dd></div></dl>
-<p>{t("From a sample price book · November 2026", "Ejemplo de un historial de precios · Noviembre de 2026")}</p><p>{t("These are sample US prices. Check current prices at your store.", "Son precios de ejemplo en pesos mexicanos. Consulta los precios vigentes en tu tienda.")}</p>{public_prices}
+<dl><div><dt><span><time datetime="2026-11-01">{t("Nov 1", "1 nov")}</time> · {t("Receipt", "Ticket")}</span>{first_store}</dt><dd><strong>{money(first_price)}</strong><span>{first_pack} · {unit_price(first_price, first_size)}</span></dd></div>
+<div><dt><span><time datetime="2026-11-08">{t("Nov 8", "8 nov")}</time> · {t("Shelf tag", "Estante")}</span>{second_store}</dt><dd><strong>{money(second_price)}</strong><span>{second_pack} · {unit_price(second_price, second_size)}</span></dd></div></dl>
+<p class="pb-date-note">{t("These are saved examples from November 2026. Check today’s prices with the store.", "Estos precios de ejemplo se anotaron en noviembre de 2026. Confirma los precios de hoy en la tienda.")}</p>{public_prices}
 <p class="pb-method">{link("contact", "Report a correction to this calculation", "Avisar de un error en este cálculo")}</p></section></section>
 <section class="pb-private pb-section" aria-labelledby="pb-paid"><div class="pb-instructions">
 <p class="pb-label">{t("Free · On this iPhone", "Plan gratuito · En este iPhone")}</p><h2 id="pb-paid">{t("What did you actually pay?", "¿Cuánto pagaste de verdad?")}</h2>

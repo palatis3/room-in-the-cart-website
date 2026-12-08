@@ -1,8 +1,8 @@
-/* The homepage and interior pages share ink, paper and Source Sans 3.
+/* The homepage and interior pages share editorial headings and Source Sans 3 controls.
    Screen-only rules leave each worksheet's printable layout in its own CSS. */
 @media screen {
   #main {
-    --interior-type: var(--headline-face);
+    --interior-type: "Source Sans 3", system-ui, sans-serif;
     --interior-ink: #351c31;
     --interior-herb: #465c36;
     --interior-muted: #61535c;
@@ -25,7 +25,7 @@
     max-inline-size: 22ch;
     margin-block: .16em .29em;
     color: var(--interior-ink);
-    font: var(--headline-weight) clamp(2.5rem, 5.4vw, 5.15rem)/1.02 var(--interior-type);
+    font: var(--headline-weight) clamp(2.7rem, 5.75vw, 5.45rem)/1.02 var(--headline-face);
     letter-spacing: var(--headline-tracking);
     text-wrap: balance;
     overflow-wrap: anywhere;
@@ -33,6 +33,7 @@
   #main h1 em {
     color: var(--headline-accent);
     font: inherit;
+    font-style: italic;
   }
   #main :is(.fl-kicker,.free-kicker,.hh-offer .hh-eyebrow,.bw-hero .bw-kicker,.pb-hero .pb-label,.period-hero .period-label,.rg-app-line .rg-eyebrow,.sl-intro .sl-kicker,.pickup-hero > div:first-child > .pickup-kicker) {
     color: var(--interior-herb);
@@ -53,8 +54,8 @@
 
   /* Keep long chapter names separate from the short headings in forms. */
   #main :is(.fg-example-intro,.fg-workflow-copy,.fg-faq,.fl-group-intro,.fl-web,.free-change,.hh-compare,.food-dinner,.rg-sources,.bw-kitchen,.pb-private,.period-reading,.sl-handoff,.tool-next) h2 {
-    font: 670 clamp(1.95rem,3.45vw,3.55rem)/1.07 var(--interior-type);
-    letter-spacing: -.035em;
+    font: 400 clamp(2.25rem,3.8vw,3.9rem)/1.07 var(--headline-face);
+    letter-spacing: var(--headline-tracking);
   }
   #main :is(.pc-heading,.sc-challenge header,.fg-sheet-head,.wm-panel-head,.rs-editor,.rs-result,.restock-work,.ss-topline,.fl-topics,.pb-work,.bw-week-intro,.period-cases,.sl-ticket,.fg-recipe-card,.free-example,.contact-policy,.info-grid) h2,
   #main #trip-heading {
@@ -81,7 +82,7 @@
     padding: clamp(1.1rem,2.6vw,2.2rem) clamp(1rem,3vw,2.7rem);
     background: var(--interior-linen);
     border: 0;
-    border-radius: .3rem 1.1rem .3rem .3rem;
+    border-radius: 1.2rem;
   }
   #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) h1 {
     max-width: 22ch;
@@ -96,7 +97,7 @@
   #main :is(.pack-calculator,.sc-challenge,#trip-estimator,#second-store-calculator,.restock-work > section,.rs-editor,.rs-result,.fg-tool-grid .fg-worksheet,.wm-plan,.wm-list,.fg-month,.fl-topics) {
     border: 1px solid var(--interior-rule);
     border-block-start: 3px solid var(--interior-ink);
-    border-radius: .2rem .2rem .85rem .85rem;
+    border-radius: 1rem;
     background-color: var(--interior-sheet);
   }
   #main .pc-offer {
@@ -143,7 +144,7 @@
   #main .period-sheet {
     box-shadow: none;
     border-top: .25rem solid var(--interior-stitch);
-    border-radius: .2rem .2rem .85rem .85rem;
+    border-radius: 1rem;
     padding: clamp(1rem,2.8vw,2.55rem);
   }
   #main .period-sheet h2 {
@@ -166,8 +167,7 @@
     font-weight: 660;
     letter-spacing: -.028em;
   }
-  /* A few artifacts inside the guides carry the older printed typeface.
-     Reading instructions and all interactive titles keep the home sans. */
+  /* Display headings echo the homepage. Form legends and figures stay in the reading face. */
   #main :is(.free-example h2,.rg-letter-title,.pb-notebook-head h2,.fg-serving figcaption strong) {
     font: 400 clamp(1.95rem,3.35vw,3.25rem)/1.08 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
     letter-spacing: -.012em;
@@ -207,7 +207,7 @@
     background: var(--interior-sheet);
     border: 1px solid var(--interior-rule);
     border-top: 3px solid var(--interior-herb);
-    border-radius: .2rem .2rem .85rem .85rem;
+    border-radius: 1rem;
   }
   #main .contact-page .info-grid section:first-child { background: var(--interior-answer); }
   #main .utility-heading {
@@ -292,4 +292,14 @@
 }
 @media (forced-colors: active) {
   #main :is(.pc-result-summary,.te-result,.rs-yield,.ss-result,.wm-subtotal,.hh-week-result) { border: 1px solid CanvasText; }
+}
+
+@media screen {
+  .restore-help { margin-top: 1rem; border-top: 1px solid var(--interior-rule); }
+  .restore-help summary { font-weight: 670; padding-block: .85rem; min-height: 44px; }
+  .restore-help a { display: inline-flex; align-items:center; min-height:44px; }
+  #main .contact-page .info-grid h2, #main .contact-policy h2 {
+    font: 400 clamp(2.05rem, 3.4vw, 3.3rem)/1.08 var(--headline-face);
+    letter-spacing: var(--headline-tracking);
+  }
 }

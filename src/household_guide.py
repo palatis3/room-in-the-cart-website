@@ -2,7 +2,7 @@
 
 from html import escape
 
-from free_plan import free_list_sharing, plan_choices
+from free_plan import plan_choices
 from responsive_media import screen_sources
 from routes import local, route
 
@@ -67,21 +67,22 @@ def saved_week(locale):
         ("all", "1,000 g", t("2 bags", "2 bolsas"),
          t("All three dinners are still in the plan. Two 500 g bags cover the full kilo.", "Las tres cenas siguen en el menú. Dos bolsas de 500 g completan el kilo.")),
         ("single", "700 g", t("2 bags", "2 bolsas"),
-         t("One dinner drops out of the preview. A single 500 g bag would leave you 200 g short.", "Con una cena menos, todavía faltan 200 g si compras una sola bolsa de 500 g.")),
+         t("One 500 g bag would leave you 200 g short. Lunch still has its 200 g.", "Con una cena menos, todavía faltan 200 g si compras una sola bolsa de 500 g.")),
         ("both", "400 g", t("1 bag", "1 bolsa"),
-         t("Wednesday gets 100 g, the separate list item keeps 100 g, and lunch keeps its 200 g. One 500 g bag covers all three.", "Quedan 100 g para el miércoles, 100 g que anotaste por separado y 200 g para el almuerzo. Con una bolsa de 500 g alcanza.")),
+         t("One bag covers Wednesday, the extra 100 g and all 200 g for lunch. Mar can now confirm the change from two bags to one.", "Una bolsa alcanza para el miércoles, los 100 g extra y los 200 g del almuerzo. Mar ya puede confirmar el cambio de dos bolsas a una.")),
     )
     outcomes = "".join(
         f'<div class="hh-week-outcome hh-week-{state}"><strong>{amount} · {packs}</strong><p>{explanation}</p></div>'
         for state, amount, packs, explanation in results
     )
     return f'''<section class="hh-week" id="saved-week" aria-labelledby="hh-week-title">
-<h2 id="hh-week-title">{t("Rice to buy", "Arroz por comprar")}</h2>
-
-<p class="hh-recipe-count">{t("Mar needs 1,000 g of rice, sold in 500 g bags. Try skipping one dinner, then both. Each one takes 300 g off her list. When can she buy one fewer bag?", "En este ejemplo de Estados Unidos, Mar necesita un kilo de arroz y las bolsas son de medio kilo. Quita una cena y luego las dos. Cada cena lleva 300 g. ¿Cuándo le alcanza con una sola bolsa?")}</p>
+<div class="hh-week-setup"><p class="hh-eyebrow">{t("Try the original week · U.S. example", "Prueba el menú original · Ejemplo de EE. UU.")}</p>
+<h2 id="hh-week-title">{t("When can Mar buy <em>one fewer bag?</em>", "¿Cuándo puede Mar comprar <em>una bolsa menos?</em>")}</h2>
+<p class="hh-recipe-count">{t("Start with 1,000 g of rice, sold in 500 g bags. Skip Tuesday, then Thursday. Each dinner uses 300 g.", "Mar necesita un kilo de arroz y las bolsas son de medio kilo. Quita primero la cena del martes y luego la del jueves. Cada una lleva 300 g.")}</p>
+<p>{t("Keep 100 g for Wednesday, 100 g already on the list and 200 g for lunch.", "Conserva 100 g para el miércoles, 100 g que ya estaban en la lista y 200 g para el almuerzo.")}</p></div>
 <div class="hh-week-panel"><fieldset><legend>{t("Which dinners will you skip?", "¿Qué cenas vas a quitar?")}</legend>
 <div class="hh-week-choices">{controls}</div></fieldset>
-<div class="hh-week-result" id="saved-week-result" role="status" aria-atomic="true"><p class="hh-eyebrow">{t("Mar’s shopping list", "Lista del súper de Mar")}</p>{outcomes}</div></div>
+<div class="hh-week-result" id="saved-week-result" role="status" aria-atomic="true"><p class="hh-eyebrow">{t("Mar’s preview · Rice to buy", "Vista previa de Mar · Arroz por comprar")}</p>{outcomes}</div></div>
 <details class="hh-week-permissions"><summary>{t("Who can change the shared list?", "¿Quién puede cambiar la lista compartida?")}</summary><p class="hh-week-role">{t("Go online while the shared shopping list is still a draft. The shopper in charge can preview which dinners can come off the menu. The other adult can look, too, if they have permission to plan meals for this trip. Both adults need an active Household seat to preview changes. Protected dinners stay on the menu. Only the shopper sees the new pack count and can confirm the removals.", "Abre la lista compartida mientras siga en borrador y tengas conexión. Quien hace el súper puede ver qué cenas se pueden quitar. La otra persona también puede verlas si tiene permiso para planear las comidas de esa compra. Para ver los cambios, las dos personas necesitan un lugar activo en el plan Hogar. Las cenas protegidas se quedan en el menú. Solo quien tiene la compra a su cargo ve cuántas bolsas comprar y puede confirmar el cambio.")}</p></details></section>'''
 
 
@@ -106,17 +107,6 @@ def render(locale):
                   "Membresía del hogar en el iPhone. Quien paga puede asignar ambos lugares a otras personas adultas. El acceso a las compras y los presupuestos se administra por separado. La despensa sigue privada. Debajo se muestran las herramientas gratuitas.")
     rice_price = t("USD 2.00", "MXN 32.00")
     two_bags = t("USD 4.00", "MXN 64.00")
-    jobs = (
-        (t("Save the dinners on repeat", "Guarda las cenas que repiten"),
-         t("Keep Monday tacos and Wednesday soup as a rotation. Pick the nights you want this week. If Wednesday is busy, the saved rotation is ready to use again next week.",
-           "Guarda los tacos del lunes y la sopa del miércoles como un menú que puedes repetir. Elige qué noches usar esta semana. Si el miércoles tienes otros planes, el menú guardado seguirá listo para la siguiente.")),
-        (t("Find out who needs a plate", "Pregunta a quién le guardas un plato"),
-         t("On an eligible shared trip, the shopper can ask the other named planner about one dinner or one ingredient. A “Save me a plate” reply tells the shopper which portions to review.",
-           "Si ambos tienen acceso a la misma compra, quien hace el súper puede preguntarle a la otra persona por una cena o un ingrediente. Si responde «Guárdame un plato», pueden revisar cuántas porciones preparar.")),
-        (t("Recover dinner after pickup", "Resuelve la cena si el pedido llega incompleto"),
-         t("If a grocery is missing, the shopper can review a previously accepted backup dinner against what actually came home, the time left and any extra trip. The shopper confirms the change.",
-           "Si faltó un producto, quien hizo el pedido puede revisar una cena de respaldo que ya había aceptado. Comprueba qué llegó, cuánto tiempo queda y si hace falta otra vuelta al súper antes de confirmar.")),
-    )
     cooking = (
         (t("Cook twice for the week", "Cocina dos veces para toda la semana"),
          t("In your private draft shop, pick two cooking days, choose a saved recipe for each and enter the dinner and lunch portions needed each day. After cooking, record what you actually made to see which meals still need portions.",
@@ -125,42 +115,30 @@ def render(locale):
          t("With an active U.S. planning seat and access to the shared shop, compare the instructions you previously sent to that cook with today’s version. Review the changes before sending a correction.",
            "Con un lugar activo en el plan de Estados Unidos y acceso a esa compra, compara las instrucciones que le mandaste a quien cocina con la versión de hoy. Revisa los cambios antes de enviar una corrección.")),
     )
-    job_markup = "".join(f"<li><h3>{title}</h3><p>{description}</p></li>" for title, description in jobs)
     cooking_markup = "".join(f"<details><summary>{title}</summary><p>{detail}</p></details>" for title, detail in cooking)
-    availability_url = f"{home}#hp-app-title"
-    us_price = ""
-    web_entry = ""
-    demo_style = "button"
     if locale == "es-MX":
-        offer = '<p class="hh-local-status"><strong>En México todavía no se puede contratar el plan Hogar.</strong> El lanzamiento de la app gratuita para iPhone está previsto, con fecha por anunciar.</p>'
-        web_entry = f'<a class="button" href="{planner}">Probar el planificador web gratis</a>'
+        offer = '''<p class="hh-local-status"><strong>En México todavía no se puede contratar el plan Hogar.</strong></p>
+<details class="hh-us-price"><summary>Precio previsto en Estados Unidos</summary><p>USD 49.99 al año en Estados Unidos. Apple mostrará el precio antes de la compra.</p></details>'''
+        first_action = f'<a class="button" href="{planner}">Probar el planificador web gratis</a>'
         demo_style = "button hh-demo-link"
-        availability_link = f'<a href="{availability_url}">Consulta la disponibilidad para iPhone</a>'
-        us_price = '<details class="hh-us-price"><summary>Precio del plan en Estados Unidos</summary><p>USD 49.99 al año en Estados Unidos. Apple mostrará el precio antes de la compra.</p></details>'
     else:
-        offer = '<p class="hh-local-status"><strong>Planned U.S. price · USD 49.99 per year.</strong> Apple will show the final price before purchase.</p>'
-        availability_link = f'<a href="{availability_url}">Check iPhone availability</a>'
-        offer += '<p class="hh-preview-note">The free app is planned for both the U.S. and Mexico. New Household subscriptions are planned only for the U.S. App Store.</p>'
+        offer = '''<p class="hh-local-status"><strong>Planned U.S. price · USD 49.99 per year.</strong> Apple will show the final price before purchase. Unavailable in Mexico.</p>'''
+        first_action = ""
+        demo_style = "button"
     return f'''<article class="hh-guide wrap">
 <nav class="hh-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}">{t("Home", "Inicio")}</a> / {t("Household Annual", "Plan Hogar anual")}</nav>
-<div class="hh-hero">
-<header class="hh-offer"><p class="hh-eyebrow">{t("Household Annual for iPhone", "Plan Hogar anual para iPhone")}</p>
-<h1>{t("Save this week’s dinners <em>for next time</em>", "Guarden el menú de una semana <em>para repetirlo</em>")}</h1>
-<p class="hh-seat">{t("One subscription covers up to two named adult planners. If Tuesday’s dinner is off, check how much rice still belongs on the list. The person doing the shopping confirms the change.", "Una suscripción incluye hasta dos lugares, cada uno a nombre de una persona adulta. Si ya no van a cenar en casa el martes, revisen cuánto arroz les falta comprar. Quien haga el súper confirma el cambio.")}</p>
-<div class="hh-region">{offer}{us_price}</div>
-<div class="hh-entry-actions">{web_entry}<a class="{demo_style}" href="#saved-week">{t("See how many bags of rice to buy", "Ver cuántas bolsas de arroz comprar")} <span aria-hidden="true">↓</span></a>
-<a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a></div>
-</header>
+<header class="hh-offer">
+<div class="hh-story"><p class="hh-eyebrow">{t("Household Annual · iPhone preview", "Plan Hogar anual · Avance para iPhone")}</p>
+<h1>{t("Dinner’s off. <em>What stays on the list?</em>", "Se cancela la cena. <em>¿Qué queda en la lista?</em>")}</h1>
+<p>{t("Mar and Ana reuse last week’s menu. They’re eating out Tuesday and Thursday, so one bag of rice can come off the list. The 200 g for lunch stays set aside.", "Mar y Ana repiten el menú de la semana pasada. Como el martes y el jueves cenan fuera, pueden quitar una bolsa de arroz de la lista. Los 200 g del almuerzo siguen apartados.")}</p>
+<p>{t("<strong>Mar is shopping.</strong> She reviews the new amount and confirms the change.", "<strong>Mar hace el súper.</strong> Ella revisa la nueva cantidad y confirma el cambio.")}</p></div>
+<div class="hh-region">{offer}
+<p class="hh-seat">{t("One subscription covers up to two named adult planners. Both need active seats and access to the shared trip.", "Una suscripción incluye hasta dos lugares, cada uno a nombre de una persona adulta. Ambas necesitan un lugar activo y acceso a la compra compartida.")}</p>
+<nav class="hh-offer-links" aria-label="{t("Membership help", "Ayuda de la membresía")}"><a href="#hh-seats">{t("Who can plan?", "¿Quién puede planear?")}</a><a href="#hh-restore">{t("Restore a purchase", "Restaurar una compra")}</a></nav></div>
+<div class="hh-entry-actions">{first_action}<a class="{demo_style}" href="#saved-week">{t("Try skipping two dinners", "Quitar dos cenas del ejemplo")} <span aria-hidden="true">↓</span></a>
+<a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a></div></header>
 {saved_week(locale)}
-<div class="hh-market"><nav class="hh-offer-links" aria-label="{t("Plan details", "Detalles del plan")}">{availability_link}<a href="#hh-billing">{t("Seats and billing", "Lugares y cobros")}</a></nav></div></div>
-<section class="hh-compare" id="hh-plans" aria-labelledby="hh-plans-title">
-<h2 id="hh-plans-title">{t("One dinner or a saved week?", "¿Una cena o un menú para repetir?")}</h2>
-{plan_choices(locale)}
-<nav class="hh-plan-links" aria-label="{t("Explore the plans", "Explora los planes")}"><a href="{route("free", locale)}">{t("Explore Free on iPhone", "Conoce el plan gratuito para iPhone")}</a><a href="#hh-seats">{t("Who can use the two seats?", "¿Quién puede usar los dos lugares?")}</a></nav>
-<details class="hh-picking" id="hh-free-picking" data-language-detail><summary>{t("Can we share a list with Free?", "¿Podemos compartir la lista con el plan gratis?")}</summary>
-<p>{free_list_sharing(locale)}</p>
-<a href="{route("shared", locale)}#picking">{t("Try the iPhone sharing example", "Prueba el ejemplo de la lista compartida en iPhone")}</a></details>
-<a class="hh-web-plan" href="{planner}">{t("Try your own menu in the free web planner", "Arma tu menú en el planificador web gratuito")}</a></section>
+{plan_choices(locale, household=True)}
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">
 <div><p class="hh-eyebrow">{t("Inside the iPhone app", "Dentro de la app para iPhone")}</p>
 <h2 id="hh-proof-title">{t("Make one grocery list for three dinners", "Haz una sola lista del súper para tres cenas")}</h2>
@@ -184,21 +162,12 @@ def render(locale):
 <span>{t("Enlarge the iPhone screen", "Ampliar la pantalla del iPhone")} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("US example with sample grocery prices.", "Ejemplo en dólares de Estados Unidos. Las recetas conservan sus nombres guardados.")}</figcaption></figure>
 </section>
-<nav class="hh-choices" aria-label="{t("Explore Household examples", "Explora los ejemplos del plan Hogar")}">
-<a href="#shared-week-costs">{t("Check the week’s costs", "Revisar el costo de la semana")} <span aria-hidden="true">↓</span></a>
-<a href="#cupboard-check">{t("Ask what’s in the cupboard", "Preguntar qué hay en la alacena")} <span aria-hidden="true">↓</span></a>
-<a href="{route("pickup", locale)}#backup-dinner">{t("Compare two backup dinners after pickup", "Compara dos cenas si faltó algo en el pedido")} <span aria-hidden="true">→</span></a>
-<a href="#hh-kitchen-title">{t("Plan portions and leftovers", "Planear porciones y sobrantes")} <span aria-hidden="true">↓</span></a></nav>
-
 <details class="hh-costs"><summary>{t("What did the saved week cost?", "¿Cuánto costó el menú que guardamos?")}</summary>
 <div id="shared-week-costs"><h3>{t("The shopper’s cost history", "El historial de costos de quien hace la compra")}</h3>
 <p>{t("Say you repeat a saved week. Your original basket had one USD 3 bag of rice, two USD 2 cans of beans and coffee with no price. That’s USD 7 known across two of three grocery lines. In an accepted revision you added a second bag of rice. The same priced groceries now add up to USD 10, a USD 3 increase. The coffee price is still missing.", "Supón que repites un menú guardado. La lista original tenía una bolsa de arroz de MXN 30, dos latas de frijoles de MXN 20 cada una y café sin precio. Conoces el precio de dos de los tres productos y suman MXN 70. En un cambio que aceptaste se agregó otra bolsa de arroz. Esos mismos productos ahora suman MXN 100, un aumento de MXN 30. Todavía falta el precio del café.")}</p>
 <p>{t("Check the reported charges separately. A posted charge of USD 15 and a posted credit of USD 2 leave USD 13 charged. A USD 4 hold is pending and stays out of that amount.", "Revisa por separado los cargos registrados. Un cargo aplicado de MXN 150, menos un abono aplicado de MXN 20, deja MXN 130 cobrados. Una retención pendiente de MXN 40 queda fuera de ese importe.")}</p>
 <p>{t("In the shared week’s cost history, the assigned shopper needs an active Household seat. The second named planner also needs permission to see this shop’s budget. If the household adopted their store quote and the items and quantities match, they can see its subtotal. The shopper’s individual pack prices stay private.", "Para consultar los costos de esa semana compartida, quien hace la compra necesita un lugar activo en el plan Hogar. La otra persona que planea también necesita permiso para ver el presupuesto de esa compra. Si el hogar eligió su cotización y coinciden los productos y las cantidades, puede ver el subtotal. Los precios por paquete de quien hace la compra son privados.")}</p></div></details>
 {cupboard_check(locale)}
-<section class="hh-routines" aria-labelledby="hh-routines-title"><h2 id="hh-routines-title">{t("When you plan with another adult", "Cuando planeas con otra persona")}</h2><ul>{job_markup}</ul>
-<p class="hh-more"><a class="text-link" href="{route("shared", locale)}">{t("Follow a family’s grocery request from the list to the aisle", "Sigue la petición de una familia desde la lista hasta el pasillo")} <span aria-hidden="true">→</span></a>
-<a class="text-link" href="{route("pickup", locale)}">{t("Follow a pickup that came home short", "Ver qué hacer cuando el pedido llega incompleto")} <span aria-hidden="true">→</span></a></p></section>
 <section class="hh-cooking" aria-labelledby="hh-kitchen-title"><h2 id="hh-kitchen-title">{t("From the plan to the kitchen", "Del menú a la cocina")}</h2><div>
 <details><summary>{t("Which pair of dinners needs another pack?", "¿Para qué par de cenas hace falta otro paquete?")}</summary><div id="hh-dinner-pairings">
 <p>{t("Keep Monday’s quesadillas for two. On Tuesday, the plan calls for tacos for two. In Dinners, choose Tuesday as the night to compare and find an accepted recipe you haven’t picked for this shop, such as tortilla soup. Review the tortilla matches and the rest of the basket.", "Deja las quesadillas del lunes para dos. Para el martes tenías pensados tacos para dos. En Cenas, elige comparar la cena del martes y busca una receta que ya aceptaste pero que aún no hayas elegido para esta compra, como sopa de tortilla. Revisa que las recetas usen las mismas tortillas y comprueba el resto de la lista.")}</p>
@@ -206,6 +175,8 @@ def render(locale):
 <p>{t("Suppose the pack is USD 2 and the milk already on the list is USD 3. You have the other dinner ingredients. The priced items add up to USD 5 with tacos or USD 3 with soup. The coffee on the list still needs a price, so neither figure is a final checkout total.", "Supón que el paquete cuesta MXN 16 y la leche que ya estaba en la lista cuesta MXN 24. Tienes los demás ingredientes para las cenas. Lo que ya tiene precio suma MXN 40 con tacos o MXN 24 con sopa. Todavía falta el precio del café de la lista, así que ambos totales son parciales.")}</p>
 <p>{t("An adult with an active Household planning seat and budget access can compare the pairings for their shop. The comparison leaves the plan as it is. Changing Tuesday’s dinner takes a separate review and confirmation.", "Una persona adulta con un lugar activo en el plan Hogar y acceso al presupuesto de la compra puede comparar las combinaciones. Al comparar, el menú sigue como estaba. Si decides cambiar la cena del martes, revisa y confirma ese cambio por separado.")}</p></div></details>
 {cooking_markup}
+<details id="hh-routines-title" data-language-detail><summary>{t("Will Ana be home for dinner?", "¿Ana va a cenar en casa?")}</summary><p>{t("On an eligible shared trip, the shopper can ask the other named planner about one dinner. A “Save me a plate” reply tells the shopper which portions to review.", "Si ambas tienen acceso a la compra, Mar puede preguntarle a Ana por una cena. Si Ana responde «Guárdame un plato», Mar puede revisar cuántas porciones preparar.")} <a href="{route('shared', locale)}">{t("See how requests work", "Ver cómo funcionan las solicitudes")}</a></p></details>
+<details><summary>{t("What if something is missing from the order?", "¿Qué pasa si falta algo en el pedido?")}</summary><p>{t("The shopper can check a backup dinner they already approved against what arrived, the time left and any extra trip. The shopper confirms the switch.", "Quien hace el súper puede revisar una cena de respaldo que ya había aceptado. Antes de confirmar el cambio, revisa qué llegó, cuánto tiempo queda y si hace falta otra vuelta al súper.")} <a href="{route('pickup', locale)}#backup-dinner">{t("Compare two backup dinners", "Comparar dos cenas de respaldo")}</a></p></details>
 <details><summary>{t("Which two dinners could use the zucchini first?", "¿En qué dos cenas puedes usar primero las calabacitas?")}</summary><div id="hh-use-soon">
 <p>{t("The household fridge has 600 g of zucchini marked to use first tomorrow. With 100 g reserved for lunch, 500 g are available. In Household Tonight, a planner with an active seat and shared pantry access can select that batch under Use soon across two dinners.", "En el refri del hogar hay 600 g de calabacitas con fecha para usarlas primero mañana. Ya apartaron 100 g para el almuerzo, así que quedan 500 g disponibles. Con un lugar activo en el plan Hogar y acceso a la despensa compartida, elige esas calabacitas en la opción Usar pronto en dos cenas.")}</p>
 <p>{t("Say two reviewed recipes also have their other ingredients covered. Monday’s vegetable skillet uses 200 g of zucchini, leaving 300 g. Tuesday’s soup uses 250 g more. The preview shows 50 g still available after both dinners, with the lunch portion still set aside.", "Supón que ya revisaron dos recetas y tienen sus demás ingredientes. Las verduras salteadas del lunes llevan 200 g de calabacitas y quedan 300 g. La sopa del martes lleva otros 250 g. La vista previa muestra que después de ambas cenas quedarían 50 g disponibles, además de los 100 g apartados para el almuerzo.")}</p>
@@ -227,7 +198,7 @@ def render(locale):
 <p>{t("Where connected family requests are available, an authorized contributor can send a request on Free. Shop access, budget access and shopper approval are separate permissions. With access to the shared meal plan, the second planner can propose moving dinner to another night. The assigned shopper reviews and applies the change.", "Si las solicitudes del hogar están disponibles, quien tiene permiso para colaborar puede hacer una solicitud con el plan gratuito. El acceso a una compra, el permiso para ver su presupuesto y la autorización para aprobar cambios se asignan por separado. Con acceso al menú compartido, la otra persona puede proponer cambiar una cena de día. Quien está a cargo de la compra revisa y aplica el cambio.")}</p></details>
 <details><summary>{t("Can I look up a price another shopper recorded?", "¿Puedo consultar un precio que anotó otra persona?")}</summary>
 <p>{t("In an eligible U.S. shared shop, an adult with permission to view a saved price can open the record. For example, they can check whether the oats came in a 12 oz pack. Only the assigned shopper can record a new observed price. Comparing a basket across shops also requires a planning seat and budget access for each shop.", "En una compra compartida elegible de Estados Unidos, quien tenga permiso para consultar un precio guardado puede abrir el registro. Por ejemplo, puede comprobar si la avena venía en un paquete de 12 oz. Solo quien está a cargo de la compra puede anotar un precio nuevo. Comparar una canasta entre tiendas requiere un lugar de planificación y permiso para ver el presupuesto de cada compra.")} <a href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket of saved prices", "Compara una canasta con precios guardados")}</a></p></details>
-<details><summary>{t("How do renewal and restore work?", "¿Cómo renuevo o restauro la compra?")}</summary>
+<details id="hh-restore" data-language-detail><summary>{t("How do renewal and restore work?", "¿Cómo renuevo o restauro la compra?")}</summary>
 <p>{t("The plan renews yearly until the payer cancels in Apple Subscriptions. To restore a purchase, the payer opens the original household and chooses Restore Purchases with the Apple Account that paid. Another seated adult can refresh their own planning access. If paid access ends, private Free work and personal exports remain available.", "La suscripción se renueva cada año hasta que quien paga la cancele en Suscripciones de Apple. Para restaurar una compra válida, esa persona abre el hogar original y elige Restaurar compras con la cuenta de Apple que pagó. La otra persona con un lugar asignado puede actualizar su propio acceso. Si termina la suscripción, conservas tus datos privados del plan gratis y puedes exportarlos.")}</p></details></div>
 <details class="hh-membership-screen"><summary>{t("See the membership screen on iPhone", "Ver la pantalla de membresía en el iPhone")}</summary><figure class="hh-terms-screen"><a href="{terms_url}.webp" data-zoom data-zoom-alt="{escape(terms_alt)}">
 <img src="{terms_url}-detail.webp" width="850" height="{t(550,635)}" alt="{escape(terms_alt)}" loading="lazy" decoding="async">
@@ -235,5 +206,6 @@ def render(locale):
 <figcaption><strong>{t("Before you sign in", "Antes de iniciar sesión")}</strong>
 {t("Here’s the membership screen on iPhone. It explains who can use the two seats and which tools you can use for free. The App Store price was unavailable on this device.", "Así se ve la membresía en el iPhone. La pantalla explica quién puede usar los dos lugares y qué herramientas puedes usar gratis. El precio del App Store no estaba disponible en este dispositivo.")}</figcaption></figure></details>
 <p class="hh-more"><a class="text-link" href="{support}">{t("Get membership help", "Consultar la ayuda de la membresía")} <span aria-hidden="true">↗</span></a>
+<a class="text-link" href="{planner}">{t("Try the free web planner", "Probar el planificador web gratis")}</a>
 <a class="text-link" href="{home}#hp-app-title">{t("Check iPhone availability", "Consultar la disponibilidad para iPhone")} <span aria-hidden="true">→</span></a></p>
 </section></article><script src="/assets/household-guide.js" defer></script>'''

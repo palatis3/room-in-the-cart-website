@@ -269,33 +269,38 @@ function foodFields(locale, foods, offset = 0) {
 
 function ingredientFinder(locale, state, personal) {
   const t = (en, es) => tr(locale, en, es);
-  const {groceries, days} = weeks[locale];
+  const {days} = weeks[locale];
   const foods = personal ? [] : starterFoods(locale);
-  const labels = foods.map(([id, amount]) => {
-    const [,name,unit] = groceries.find(row => row[0] === id);
-    return h(name) + ' · ' + quantity(locale, amount, unit);
-  });
+  const [first] = matchDinners(locale, foods, state.nights[0].servings);
+  const shortage = first ? dinnerShortages(locale, first).map(line => line.name + ' · ' + line.quantity) : [];
+  const summary = shortage.length ? [t('Still needed', 'Te falta'), ...shortage].join(' · ')
+    : t('You have enough for this dinner.', 'Te alcanza para esta cena.');
   return `<section class="wm-finder" id="ingredient-dinners" aria-labelledby="wm-match-heading">
-    <div class="wm-finder-head"><h2 id="wm-match-heading">${t('What can I make with these ingredients?', '¿Qué puedo cocinar con lo que tengo?')}</h2>
-    <p>${t('Choose from the foods on this menu and enter what you can use for dinner.', 'Elige ingredientes de este menú y anota cuánto puedes usar.')} <span data-finder-example>${t('In the example, one can of black beans and four tortillas leave 3 oz of cheddar to buy for quesadillas for two.', 'En el ejemplo, con seis tortillas, 60 g de queso fresco y 40 g de cebolla, faltan 300 g de frijoles cocidos para preparar enfrijoladas para dos.')}</span></p></div>
-    <p class="wm-static">${labels.join(' · ')} · ${servingCount(locale, state.nights[0].servings)}</p>
+    <div class="wm-finder-inputs">
+    <div class="wm-quick-match" ${first ? '' : 'hidden'} data-quick-match><strong>${h(first?.title || '')}</strong><span>${first ? h(summary) : ''}</span></div>
+    <div class="wm-finder-head"><h2 id="wm-match-heading">${t('Food you can use', 'Lo que tienes a la mano')}</h2>
+    <p>${t('Leave out anything you’ve set aside.', 'Descuenta lo que ya apartaste.')} <span data-finder-example>${t('Example for two · 1 can of beans and 4 tortillas leave just the cheddar to buy.', 'Ejemplo para dos · Con tortillas, queso y cebolla solo faltan los frijoles para las enfrijoladas.')}</span></p></div>
     <p class="wm-pantry-source" data-finder-source hidden></p>
     <div class="wm-count-review wm-interactive" data-count-review hidden>
       <ul data-count-differences></ul>
       <button type="button" class="wm-action" data-use-counts>${t('Use the counts I just took', 'Usar las cantidades que acabo de contar')}</button>
       <button type="button" class="wm-text" data-keep-counts>${t('Keep my dinner amounts', 'Conservar mis cantidades para la cena')}</button>
     </div>
-    <a class="wm-interactive wm-results-jump" data-jump-matches tabindex="0" hidden>${t('See dinner suggestions', 'Ver las cenas sugeridas')} <span aria-hidden="true">↓</span></a>
-    <form class="wm-interactive wm-match-form">${foodFields(locale,foods)}
+    <a class="wm-results-jump" data-jump-matches tabindex="0" ${first ? 'href="#wm-result-' + h(first.id) + '"' : 'hidden'}>${t('See dinner suggestions', 'Ver las cenas sugeridas')} <span aria-hidden="true">↓</span></a>
+    <fieldset class="wm-static wm-finder-lock" disabled>
+    <form class="wm-match-form">${foodFields(locale,foods)}
       <button class="wm-text" type="button" data-add-food>+ ${t('Add a food', 'Agregar un alimento')}</button>
       <div class="wm-match-schedule"><label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
       <label>${t('Servings for this dinner', 'Porciones para esta cena')}<select id="wm-match-servings">${servingOptions(state.nights[0].servings)}</select></label></div>
-    </form>
+    </form></fieldset>
+    </div>
+    <fieldset class="wm-suggestions wm-finder-lock" disabled>
     <div class="wm-match-options">
     <div class="wm-draw wm-interactive"><button type="button" class="wm-action" data-draw-dinner aria-controls="wm-match-results">${t('Pick a dinner for me', 'Elige una cena por mí')}</button>
     <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
     <div class="wm-results" id="wm-match-results" data-match-results>${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
-    <p class="wm-finder-foot">${t('Planning a dinner counts the ingredients you have toward the week’s groceries. Counts you’ve saved in the grocery list take priority.', 'Al programar una cena, lo que tienes se descuenta de las compras de la semana. Se respetan las cantidades que ya guardaste en la lista del súper.')}</p>
+    </fieldset>
+    <p class="wm-finder-foot">${t('When you plan a dinner, the weekly list subtracts what you have. Counts you’ve already saved there take priority.', 'Al programar una cena, lo que tienes se descuenta de las compras de la semana. Se respetan las cantidades que ya guardaste en la lista del súper.')}</p>
     </section>`;
 }
 
@@ -331,11 +336,12 @@ function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy
     ...(hasLegacy ? [['legacy', t('Open my earlier week', 'Abrir mi semana anterior')]] : []),
   ].filter(([id]) => id !== mode);
   const pantryNote = t('The example assumes water, oil and salt are on hand. Add any you need below.', 'El ejemplo supone que tienes agua, aceite y sal. Si te falta algo, agrégalo a la lista.');
-  return `<div class="wm-layout"><section class="wm-plan" aria-labelledby="wm-plan-title">
+  return `${ingredientFinder(locale, state, personal)}
+    <div class="wm-layout"><section class="wm-plan" aria-labelledby="wm-plan-title">
     <div class="wm-panel-head"><div class="wm-week-heading"><h2 id="wm-plan-title" tabindex="-1">${title}</h2>
     <div class="wm-interactive wm-week-choices">${choices.map(([id, label]) => `<button type="button" class="wm-text" data-open-week="${id}">${label}</button>`).join('')}</div></div>
     <nav class="wm-jumps" aria-label="${t('Weekly menu shortcuts','Atajos del menú semanal')}"><a href="#weekly-groceries">${t('Review the weekly grocery list', 'Ver mi lista semanal del súper')} ↓</a>
-    <a href="#ingredient-dinners">${personal ? t('Find a dinner with food I have', 'Cocinar con lo que tengo') : t('Start with three ingredients I have', 'Ya tengo ingredientes')} ↓</a></nav></div>
+    <a href="#ingredient-dinners">${personal ? t('Find a dinner with food I have', 'Cocinar con lo que tengo') : t('Start with three ingredients I have', 'Ya tengo ingredientes')} ↑</a></nav></div>
     <div class="wm-interactive wm-week-controls"><label class="wm-week-of">${t('Week of', 'Semana del')}<input type="date" data-week-of></label>
     <div class="wm-household"><label for="wm-household">${t('Servings for every dinner', 'Porciones para todas las cenas')}</label><select id="wm-household">
     <option value="0" disabled${count === 0 ? ' selected' : ''}>${t('Varies', 'Varía')}</option>${servingOptions(count)}</select></div></div>
@@ -356,7 +362,6 @@ function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy
     <button type="submit" class="wm-action">${t('Add to list', 'Agregar a la lista')}</button></form></details>
     <div class="wm-actions wm-interactive"><button type="button" class="wm-action" data-weekly-shop>${t('Shop this week’s list', 'Llevar la lista al súper')}</button><button type="button" class="wm-action" data-weekly-print>${t('Print menu and list', 'Imprimir menú y lista')}</button><small data-storage></small></div>
     </section></div>
-    ${ingredientFinder(locale, state, personal)}
     ${featuredRecipe(locale)}
     <p class="wm-print-warning" data-print-warning></p>
     <datalist id="wm-food-names">${weeks[locale].groceries.map(([,name]) => '<option value="' + h(name) + '"></option>').join('')}</datalist>
@@ -447,6 +452,12 @@ function mount(root) {
 
 function mountWeek(root, locale, state, mode, write, open, signal, initialVisit) {
   const t = (en, es) => tr(locale, en, es);
+  // The server renders the real example at its final size. Until the draft is
+  // restored, the disabled fieldsets keep those amounts readable and uneditable.
+  for (const lock of root.querySelectorAll('.wm-finder-lock')) {
+    lock.classList.remove('wm-static');
+    lock.disabled = false;
+  }
   root.dataset.ready = 'true';
   const groceries = root.querySelector('[data-groceries]');
   const status = root.querySelector('[data-week-status]');
@@ -497,6 +508,13 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     }
     if (chosen && chosen !== cards[0]) matchResultsBox.prepend(chosen);
     const first = chosen || cards[0];
+    const preview = root.querySelector('[data-quick-match]');
+    preview.hidden = !first;
+    if (first) {
+      preview.querySelector('strong').textContent = first.querySelector('h3').textContent;
+      const missing = [...first.querySelectorAll('li')].map(line => line.textContent);
+      preview.querySelector('span').textContent = [first.querySelector('[data-match-shortage]').textContent, ...missing].join(' · ');
+    }
     resultsJump.hidden = !first;
     if (first) resultsJump.setAttribute('href', '#wm-result-' + first.dataset.matchId);
     else resultsJump.removeAttribute('href');
