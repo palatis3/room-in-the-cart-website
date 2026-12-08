@@ -561,3 +561,17 @@
   gap:.5rem;
 }
 .pc-need-quantity[hidden] { display:none; }
+
+@media screen {
+  .pack-calculator .pc-transfer {
+    display: grid;
+    gap: .65rem;
+    margin-block-start: 1rem;
+    max-width: 32rem;
+  }
+  .pc-transfer [data-transfer-actions] { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pc-transfer [data-transfer-note]:empty { display: none; }
+}
+@media print {
+  .pack-calculator .pc-transfer { display: none; }
+}

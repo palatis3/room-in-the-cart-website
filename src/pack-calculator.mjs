@@ -60,7 +60,7 @@ export function packCalculator(locale) {
   ];
   const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
   return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
-    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${shelfPresetAnchors(shelves)}<h2 id="pack-heading">${c.heading}</h2><p data-example>${isRice ? c.riceExample : c.example}</p></header>
+    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${shelfPresetAnchors(shelves)}<h2 id="pack-heading">${c.heading}</h2><p data-example>${isRice ? c.riceExample : c.example}</p><button type="button" data-pack-restore hidden>${c.restoreLast}</button></header>
     <noscript><p>${c.fallback}</p></noscript>
     <div class="pc-work">
     <div class="pc-result-summary" role="status" aria-atomic="true" tabindex="-1"><p class="pc-metric" data-pack-metric><span data-metric-label>${result.metricLabel}</span><strong data-metric-value>${result.metric}</strong></p>
@@ -101,7 +101,12 @@ export function packCalculator(locale) {
       </tr>`,
         )
         .join('')}</tbody>
-    </table></div></div>
+    </table>
+      <div class="pc-transfer" data-pack-transfer hidden>
+        <div class="pc-field"><label for="pack-item-name">${c.productName}</label><input id="pack-item-name" maxlength="100" type="text" autocomplete="off"></div>
+        <div data-transfer-actions></div><p role="status" data-transfer-note></p>
+      </div>
+    </div></div>
     <footer class="pc-footer"><p>${c.scope}</p><button type="button" data-pack-print hidden>${c.print}</button></footer>
     <p data-pack-counts-note class="pc-counts-note" hidden>${locale === 'es-MX'
       ? 'Contamos cuántas veces se abre la calculadora y se confirma una comparación en cada idioma. Tus precios y cantidades se quedan en este dispositivo.'
@@ -115,7 +120,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const output = packCalculator(process.argv[2]);
   const assets = new URL('../dist/assets/', import.meta.url);
   await mkdir(assets, { recursive: true });
-  for (const filename of ['pack-calculator.mjs', 'pack-usage.mjs', 'pack-calculator.css', 'shelf-challenge.mjs', 'shelf-challenge.css']) {
+  for (const filename of ['pack-calculator.mjs', 'pack-estimate-transfer.mjs', 'shopping-drafts.mjs', 'shopping-prices.mjs', 'grocery-aisles.mjs', 'pack-usage.mjs', 'pack-calculator.css', 'shelf-challenge.mjs', 'shelf-challenge.css']) {
     await copyFile(new URL('./assets/' + filename, import.meta.url), new URL(filename, assets));
   }
   process.stdout.write(output);
