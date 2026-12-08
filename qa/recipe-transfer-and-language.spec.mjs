@@ -46,6 +46,9 @@ for (const [index, locale] of ['en-US', 'es-MX'].entries()) {
     await page.goto(scaler);
     await page.locator('[data-ingredients] [name=have]').nth(1).fill('2');
     await send.click();
+    // The browser may still be waiting for the worksheet's write lock.
+    // Navigate only after the shopper sees the completed fully-stocked result.
+    await expect(page.locator('[data-transfer-status]')).toContainText(index ? 'Ya alcanza' : 'You have enough');
     await page.goto(worksheet);
     await expect(page.locator('#worksheet')).toHaveAttribute('data-print-values', '');
     await expect(items).toHaveCount(0);
