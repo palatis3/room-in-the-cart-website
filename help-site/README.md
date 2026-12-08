@@ -4,7 +4,7 @@ Edit the bilingual pages in `public/privacy/index.html` and `public/support/inde
 
 ## Local checks
 
-From the repository root, install the dependencies as described in the main README, then run the following command. Set `CHROMIUM_BINARY` if you use a locally installed Chromium.
+From the repository root, install the dependencies and Playwright Chromium and WebKit as described in the main README. The check exercises English and Spanish on both engines, including touch and keyboard navigation, larger text, narrow screens, and document links with JavaScript disabled. Set `CHROMIUM_BINARY` if you use a locally installed Chromium.
 
 ```sh
 node help-site/verify.mjs

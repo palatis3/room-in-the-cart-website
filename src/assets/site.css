@@ -227,3 +227,40 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   .brand{font-size:1.18rem}
   .site-menu > summary{padding-inline:.55rem}
 }
+
+.header-identity {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.masthead-top:not([hidden]) {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+  font: 600 1.35rem/1 system-ui,sans-serif;
+  text-decoration: none;
+}
+.masthead-top:not([hidden]) + .brand img { display: none; }
+.footer-base { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; }
+.footer-base a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; }
+@media screen {
+  html[data-sticky-header] { scroll-padding-top: calc(var(--site-header-height) + 8px); }
+  html[data-sticky-header] .site-header { position: sticky; top: 0; }
+  .site-menu[data-menu-ready] nav, .tool-menu[data-menu-ready] .tool-menu-links {
+    max-height: min(70dvh, calc(100dvh - var(--site-header-height, 0px) - 8px));
+  }
+}
+/* Reserve the same slot for the app icon and the return link as the user scrolls. */
+.header-identity .brand img { flex: none; width: 44px; height: 44px; padding: 2px; }
+@media (max-width:54rem) {
+  .header-identity { gap: .45rem; flex: 1 1 0; min-width: min(8rem,100%); }
+  .header-identity .brand { overflow-wrap: anywhere; }
+  .header-identity .brand img { padding: 6px; }
+}

@@ -11,7 +11,7 @@ SAMPLES = (
     ("Milk (half-gallon cartons)", "Leche (cajas de 1 L)", 2, 0, 0, 0),
 )
 FIELDS = (
-    ("minimum", "Packs I want to keep free", "Paquetes que quiero tener libres"),
+    ("minimum", "Packs I want available", "Cuántos quiero dejar sin apartar"),
     ("shelf", "On the shelf now", "Hay en casa"),
     ("held", "Set aside", "Ya aparté"),
     ("incoming", "Still on the way", "Viene en camino"),
@@ -20,10 +20,10 @@ FIELDS = (
 
 def metadata(locale):
     return (
-        local(locale, "Pantry restock checklist for your next grocery trip",
+        local(locale, "Pantry staples checklist to see what to restock",
               "Qué falta en la despensa para tu próxima compra"),
-        local(locale, "Count your cans, bags and cartons. Leave out food saved for a meal, count what’s on the way and print how much to buy.",
-              "Cuenta latas, bolsas y cajas. Aparta lo que ya tiene destino, anota lo que viene en camino e imprime cuánto te falta comprar."),
+        local(locale, "Count the packs on your shelf, then mark any saved for meals or still on order. Print a checklist showing how many more to buy.",
+              "Cuenta los paquetes que tienes, los que apartaste y los que ya pediste. Imprime una lista con las cantidades que te falta comprar."),
     )
 
 
@@ -99,7 +99,7 @@ def render(locale):
 }}
 </script>
 {crumb}<header class="restock-intro"><h1 id="restock-title">{title}</h1>
-<p>{t("Count what’s on the shelf, set aside for meals or on the way. See how many packs to buy.", "Anota lo que tienes, lo que apartaste para cocinar y lo que viene en camino. Verás cuántos paquetes te falta comprar.")}</p>
+<p>{t("Choose how many packs you want available. Count every pack on the shelf, including any saved for a meal. Enter the saved packs separately so the checklist can work out how many to buy.", "Elige cuántos paquetes quieres tener disponibles. Cuenta todos los que hay en la alacena, incluso los apartados. Luego anota cuántos apartaste para calcular lo que falta comprar.")}</p>
 <div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div></header>
 <div class="restock-work">

@@ -7,7 +7,7 @@ from routes import label, local, route
 
 def metadata(locale):
     return (
-        local(locale, "What’s included in the Free iPhone plan", "Qué incluye el plan gratis para iPhone"),
+        local(locale, "Free grocery list and meal planning on iPhone", "Lista del súper y plan de comidas gratis para iPhone"),
         local(locale, "Use a private grocery list offline, plan dinners from the pantry and compare whole-pack costs on iPhone. See what Free includes in the U.S. and Mexico.",
               "Haz tu lista del súper sin conexión, planea cenas con lo que tienes y compara paquetes en pesos. Consulta qué incluye el plan gratuito para iPhone en México."),
     )
@@ -67,8 +67,8 @@ def render(locale):
          f'<a href="{offline_help}">{t("See all offline tools and alternatives", "Consulta qué funciona sin conexión")}</a>'
          f'{link("shared", t("See what the other person receives", "Ve qué recibe la otra persona"), "#copy")}</nav>'),
         ("free-confirm-putaway", t("Do picked groceries go straight into the pantry?", "¿Lo que marco en el carrito pasa a la despensa?"),
-         t("Putaway is a separate step. If you picked two cans but used one before storing them, confirm the amount received and the amount you can still use. That gives your next dinner an accurate starting count.",
-           "Guardar lo que compraste es un paso aparte. Si compraste dos latas y abriste una al llegar, confirma cuántas recibiste y cuánto te queda para guardar. Así tendrás la cantidad correcta para planear la siguiente cena."),
+         t("When you unpack, enter what arrived and what you still have. If you brought home two cans and used one for lunch, record two received and one for the pantry.",
+           "Al guardar la compra, anota lo que llegó y cuánto queda. Si trajiste dos latas y usaste una para la comida, registra dos recibidas y una para la despensa."),
          link("receipt", t("Follow the receipt into the pantry", "Sigue el recorrido del ticket a la despensa"))),
         ("free-saved-prices", t("Can I check what I paid last time?", "¿Dónde consulto lo que pagué la vez pasada?"),
          t("In History, search for a saved pack comparison by item. You can reopen it, enter the prices you see today and save the new version. Enter the chosen price separately on your grocery list.",

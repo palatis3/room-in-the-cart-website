@@ -138,21 +138,22 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     test('whole-pack basket quantities change the cheaper store and exclude unmatched yogurt', async ({ page }) => {
       await openGuideFragment(page, routes.price[i], 'compare-basket');
       const basket = page.locator('#compare-basket');
-      const choices = basket.locator('details[name="pb-quantity"]');
+      const choices = basket.getByRole('radio');
       const totals = mx ? [['$52', '$58'], ['$106', '$100']] : [['$6.60', '$8.20'], ['$17.40', '$16.60']];
       for (const [n, amounts] of totals.entries()) {
         const choice = choices.nth(n);
         if (n) {
-          const summary = choice.locator('summary');
-          await summary.focus();
-          await page.keyboard.press('Enter');
-          await expect(summary).toBeFocused();
+          await choices.first().focus();
+          await page.keyboard.press('ArrowRight');
+          await expect(choice).toBeFocused();
         }
+        await expect(choice).toBeChecked();
+        const answer = basket.locator('#' + await choice.getAttribute('aria-controls'));
         await expect(basket.getByRole('table')).toHaveCount(1);
-        await expect(choice.locator('tfoot td')).toHaveText(amounts);
+        await expect(answer.locator('tfoot td')).toHaveText(amounts);
         const name = n === 0 ? (mx ? 'Mercado del Parque' : 'Park Market') : (mx ? 'Súper del Olmo' : 'Elm Market');
-        await expect(choice.locator('.pb-verdict strong')).toContainText(name);
-        await expect(choice.getByRole('table')).not.toContainText(/yogu[rh]t?/i);
+        await expect(answer.locator('.pb-verdict strong')).toContainText(name);
+        await expect(answer.getByRole('table')).not.toContainText(/yogu[rh]t?/i);
       }
       await expect(basket.locator('.pb-unmatched')).toContainText(mx ? /2 de 3/ : /2 of 3/);
     });

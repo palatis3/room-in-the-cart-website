@@ -1,3 +1,5 @@
+import {addPlanGroceries} from './shopping-drafts.mjs';
+
 const pantry = document.getElementById('despensa-mensual');
 
 if (pantry) {
@@ -19,6 +21,7 @@ if (pantry) {
       printRate.textContent = valid(rate) ? number.format(rate.valueAsNumber) + ' ' + food.dataset.rateUnit : '—';
       if (valid(rate) && valid(people) && valid(days)) {
         const amount = rate.valueAsNumber * people.valueAsNumber * days.valueAsNumber / Number(food.dataset.divisor);
+        food.dataset.amount = String(amount);
         const unit = amount === 1 && food.dataset.totalUnit === 'piezas' ? 'pieza' : food.dataset.totalUnit;
         total.textContent = number.format(amount) + ' ' + unit;
       } else {
@@ -43,10 +46,56 @@ if (pantry) {
 
   for (const control of pantry.querySelectorAll('[data-month-edit]')) control.hidden = false;
   pantry.dataset.monthEnhanced = '';
-  form.addEventListener('input', () => update(false));
+  const shopping = pantry.querySelector('[data-month-shopping-template]').content.firstElementChild.cloneNode(true);
+  shopping.hidden = true;
+  pantry.append(shopping);
+  const shoppingRows = [...shopping.querySelectorAll('[data-month-buy]')];
+  function purchase(row, food) {
+    const home = row.querySelector('input');
+    if (!valid(home)) return null;
+    const remainder = Math.max(0, Number((Number(food.dataset.amount) - home.valueAsNumber).toFixed(5)));
+    const buy = food.dataset.totalUnit === 'piezas' ? Math.ceil(remainder) : remainder;
+    const unit = food.dataset.totalUnit === 'piezas' && buy === 1 ? 'pieza' : food.dataset.totalUnit;
+    return {buy, unit};
+  }
+  function reviewShopping() {
+    for (const [index, row] of shoppingRows.entries()) {
+      const result = purchase(row, foods[index]);
+      row.querySelector('[data-month-planned]').textContent = foods[index].querySelector('[data-month-total]').textContent;
+      row.querySelector('[data-month-needed]').textContent = result ? number.format(result.buy) + ' ' + result.unit : '—';
+    }
+  }
+  shopping.addEventListener('input', reviewShopping);
+  form.addEventListener('input', () => { shopping.hidden = true; update(false); });
   form.addEventListener('change', () => update(true));
   form.addEventListener('submit', event => { event.preventDefault(); update(true); });
-  form.querySelector('.fg-month-print').addEventListener('click', () => {
+  form.querySelector('[data-month-review]').addEventListener('click', () => {
+    if (!form.reportValidity() || !update(false)) return;
+    reviewShopping();
+    shopping.hidden = false;
+    shopping.querySelector('h3').focus();
+  });
+  shopping.addEventListener('submit', event => {
+    event.preventDefault();
+    if (shopping.hidden || !shopping.reportValidity()) return;
+    const lines = [];
+    for (const [index, row] of shoppingRows.entries()) {
+      const {buy, unit} = purchase(row, foods[index]);
+      if (buy > 0) lines.push({id:row.dataset.monthBuy, name:row.querySelector('th').textContent, quantity:buy + ' ' + unit});
+    }
+    const saved = addPlanGroceries(lines, 'monthly', 'es-MX');
+    if (saved === 'unchanged') {
+      status.textContent = 'No hay cantidades pendientes para pasar a tu lista.';
+      status.scrollIntoView({block:'center'});
+    } else if (!saved) {
+      status.textContent = 'No se pudo guardar la lista. Puedes imprimir las cantidades.';
+      status.scrollIntoView({block:'center'});
+    } else {
+      document.querySelector('.fg-list-choices a[href="#worksheet"]').click();
+      document.getElementById('worksheet').dispatchEvent(new Event('plan-transfer'));
+    }
+  });
+  form.querySelector('[data-month-print]').addEventListener('click', () => {
     if (!form.reportValidity()) return;
     update(true);
     document.body.dataset.printMonthlyPantry = '';

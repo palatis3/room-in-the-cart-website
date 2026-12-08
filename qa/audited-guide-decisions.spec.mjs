@@ -32,7 +32,9 @@ for (const locale of locales) {
   test(`the dated price comparison leads the history walkthrough in ${locale.price}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(locale.price);
-    await expect(page.locator('#compare-basket summary').first()).toBeInViewport();
+    for (const choice of await page.locator('#compare-basket').getByRole('radio').all()) {
+      await expect(choice).toBeInViewport();
+    }
     const thumb = page.locator('.pb-screen img');
     await thumb.scrollIntoViewIfNeeded();
     await thumb.evaluate(image => image.decode());

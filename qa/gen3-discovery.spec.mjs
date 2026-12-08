@@ -48,10 +48,10 @@ for (const market of markets) {
       expect(quickBox.y + quickBox.height).toBeLessThanOrEqual(topicBox.y + 1);
 
       await page.goto(market.home);
-      const documentOrder = await page.locator('#taco-night, #app-highlights, .hp-plan-row, #household').evaluateAll(
+      const documentOrder = await page.locator('#taco-night, #guides, #app-highlights, .hp-plan-row, #household').evaluateAll(
         elements => elements.map(element => element.id || element.className)
       );
-      expect(documentOrder).toEqual(['taco-night', 'app-highlights', 'hp-plan-row', 'household']);
+      expect(documentOrder).toEqual(['taco-night', 'guides', 'app-highlights', 'hp-plan-row', 'household']);
       await page.locator(`.hp-share-note a[href="${market.free}#free-household"]`).click();
       await expect(page.locator('#free-household')).toBeInViewport();
     });

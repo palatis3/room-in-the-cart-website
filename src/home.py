@@ -20,18 +20,19 @@ COPY = {
         "hold_alt": "The planner setup shows one serving of Arroz reserved for lunch and three saved recipes selected.",
         "example_copy": "The known grocery subtotal is USD 7.20 before taxes, fees, and pantry deductions. Beans still need a price. Enter the prices you see when you plan your own trip.",
         "example_alt": "The real three-dinner result lists Arroz, Tacos, and Bean soup on December 2–4. The known subtotal is USD 7.20. One grocery still needs a price.",
-        "example_link": "Enlarge the three-dinner result",
+        "example_link": "Enlarge the grocery list for the three dinners",
         "compare_copy": "In the app’s separate sample for two, tortilla soup costs USD 0.50 less than tacos for the priced items. Beans still need a price in both baskets.",
         "compare_alt": "The two-dinner sample shows tacos at a known subtotal of USD 4.00, two four-packs of tortillas, and a missing price for beans.",
         "compare_link": "Enlarge the two-dinner comparison",
-        "tools_title": "For your next grocery trip.",
+        "tools_title": "Free tools for your next grocery trip",
         "tools": (
+            ("restock", "What should I restock?", "Check what’s on the shelf, set aside or already on its way before you buy more."),
             ("scaler", "Scale a recipe for dinner and lunch", "Adjust your ingredients for the people eating tonight and the portions you want to save."),
             ("secondstore", "Is a second store worth the trip?", "See how much the lower grocery prices save after the extra travel and time."),
             ("estimate", "Estimate a grocery trip", "Enter the items, quantities, and prices you expect to pay."),
             ("calculator", "Compare two packs", "Use the shelf prices to see the cost of buying enough."),
         ),
-        "read_more": "Explore the guides",
+        "read_more": "Lists and kitchen guides",
         "app_label": "Room in the Cart for iPhone",
         "free_title": "Free",
         "free": "Plan dinner manually and keep one reusable dinner. Your local grocery list and pack comparisons work offline without an account.",
@@ -54,18 +55,19 @@ COPY = {
         "hold_alt": "En la configuración del plan se ve una porción de Arroz apartada para el almuerzo y tres recetas seleccionadas.",
         "example_copy": "Este ejemplo de Estados Unidos usa dólares. El subtotal conocido es de USD 7.20 antes de impuestos, cargos y ajustes por lo que hay en la despensa. Falta el precio de los frijoles.",
         "example_alt": "El resultado muestra Arroz, Tacos y Bean soup (sopa de frijoles) del 2 al 4 de diciembre. El subtotal conocido es de USD 7.20 y falta el precio de un producto.",
-        "example_link": "Ampliar el resultado de las tres cenas",
+        "example_link": "Ampliar la lista del súper para las tres cenas",
         "compare_copy": "En el ejemplo para dos personas de la app, los productos con precio para la sopa de tortilla cuestan MXN 5.00 menos que los de los tacos. En ambas opciones falta el precio de los frijoles.",
         "compare_alt": "En el ejemplo de dos cenas, el subtotal conocido de los tacos es de MXN 30.00. Se necesitan dos paquetes de cuatro tortillas y falta el precio de los frijoles.",
         "compare_link": "Ampliar la comparación de dos cenas",
-        "tools_title": "Para tu próxima ida al súper.",
+        "tools_title": "Herramientas gratis para tu próxima ida al súper",
         "tools": (
+            ("restock", "¿Qué falta en la despensa?", "Revisa qué tienes, qué apartaste y qué viene en camino antes de comprar más."),
             ("scaler", "Ajusta las porciones de una receta", "Calcula los ingredientes para la cena de hoy y las porciones que quieres guardar para mañana."),
             ("secondstore", "¿Conviene ir a otra tienda?", "Compara lo que ahorras en la compra con lo que te cuesta dar otra vuelta."),
             ("estimate", "Calcula cuánto gastarás en el súper", "Prueba el ejemplo en pesos mexicanos (MXN) y cámbialo con los precios de tu tienda."),
             ("calculator", "Compara dos paquetes", "Compara dos precios en pesos mexicanos (MXN) y calcula cuánto cuesta llevar suficiente."),
         ),
-        "read_more": "Consulta las guías",
+        "read_more": "Listas y guías de cocina",
         "app_label": "Room in the Cart para iPhone",
         "free_title": "Plan gratuito",
         "free": "Planea la cena a mano y guarda una para volver a usarla. En tu iPhone, la lista del súper y el comparador de paquetes funcionan sin conexión y sin cuenta.",
@@ -119,7 +121,7 @@ def render(locale, app_store=None):
         {week_panel}<p>{c["example_copy"]}</p><a href="{screen}/09-three-dinners.webp" data-zoom data-zoom-alt="{c["example_alt"]}">{c["example_link"]} ↗</a></details>'''
     else:
         feature_stem = "09-three-dinners"
-        feature_title, feature_copy = "Three dinners in one basket", c["example_copy"]
+        feature_title, feature_copy = "One grocery list for three dinners", c["example_copy"]
         feature_alt, feature_link = c["example_alt"], c["example_link"]
         detail = f'''<details class="hp-proof-more"><summary>Open the menu and compare another dinner</summary>
         {week_panel}<p>{c["compare_copy"]}</p><a href="{screen}/07-two-dinner-example.webp" data-zoom data-zoom-alt="{c["compare_alt"]}">{c["compare_link"]} ↗</a></details>'''
@@ -142,7 +144,6 @@ def render(locale, app_store=None):
     guides = "".join(f'<li>{arrow(key, label(key, locale))}</li>' for key in ("pantry", "list", "meals", "recipes", "receipt", "pickup"))
     kitchen_links = (
         menu_link("food", "Keep track of the food you use", "Lleva la cuenta de lo que usas")
-        + menu_link("restock", "Check which pantry staples to buy", "Ver qué básicos faltan en la despensa")
         + menu_link("library", "Cook from a family recipe", "Cocina con una receta familiar")
         + menu_link("batch", "Cook twice for a week of dinners", "Cocina dos días para toda la semana")
         + menu_link("library", "Hand off a cooking step to another adult", "Encarga un paso de cocina a otra persona adulta", "#share-a-step")
@@ -191,7 +192,7 @@ def render(locale, app_store=None):
     <header class="hp-hero-copy">
       <p class="hp-kicker">{t("Free web tools", "Herramientas web gratis")} · {app_note}</p>
       <h1 id="hp-headline">{t("Dinner starts in<br>your <em>pantry.</em>", "De tu despensa<br>a la <em>mesa.</em>")}</h1>
-      <p class="hp-intro">{t("Choose what you have and find a dinner. Add what’s missing to your grocery list.", "Elige lo que tienes y encuentra qué cenar. Anota lo que te falta en tu lista del súper.")}</p>
+      <p class="hp-intro">{t("Pick what you have. Find a dinner from this week’s menu and list what you still need.", "Marca lo que tienes. Elige una cena del menú de la semana y anota lo que te falta.")}</p>
       <nav class="hp-actions" aria-label="{t("Free web tools", "Herramientas web gratis")}">
         <a href="{route("meals", locale)}#ingredient-dinners" class="hp-button">{t("Choose dinner ingredients", "Elige ingredientes para cenar")} <span aria-hidden="true">→</span></a>
         <div class="hp-shopping-actions">
@@ -275,6 +276,12 @@ def render(locale, app_store=None):
     </div>
   </div></section>
 
+  <section class="hp-wrap hp-guides" id="guides" aria-labelledby="hp-guides-title"><div class="hp-section-heading"><h2 id="hp-guides-title">{c["tools_title"]}</h2>
+    {arrow("calculator",t("Play the shelf-price challenge", "Prueba el reto de los precios"),"#pack-challenge")}</div>
+    <div class="hp-resources"><ul class="hp-tools">{tools}</ul>
+    <nav class="hp-guide-nav" aria-labelledby="hp-guide-nav-title"><h3 id="hp-guide-nav-title">{c["read_more"]}</h3><ul>{guides}</ul></nav></div>
+  </section>
+
   {feature_slider(locale)}
   <nav class="hp-plan-row" aria-label="{t("Explore the iPhone plans", "Conoce los planes para iPhone")}">
     <a href="{free}"><strong>{t("Free", "Plan gratis")}</strong><span>{t("Keep a private list or send someone a copy.", "Guarda tu lista privada o envíale una copia a alguien.")}</span><b aria-hidden="true">→</b></a>
@@ -287,7 +294,7 @@ def render(locale, app_store=None):
       <p>{t("Take Tuesday and Thursday off a saved menu. Each dinner needed 300 g of rice. How many bags still belong on the list?", "Quita del menú guardado las cenas del martes y del jueves. Cada cena llevaba 300 g de arroz. ¿Cuántas bolsas quedan en la lista?")}</p>
       <dl class="hp-rice"><div><dt>{t("Original list", "Lista original")}</dt><dd>1,000 g</dd></div><div><dt>{t("After Tuesday", "Sin el martes")}</dt><dd>700 g</dd></div><div><dt>{t("After Thursday", "Sin el jueves")}</dt><dd>400 g</dd></div></dl>
       <p>{t("One 500 g bag now covers Wednesday’s 100 g, the 100 g you added yourself and the 200 g promised for lunch.", "Ahora una bolsa de 500 g alcanza para los 100 g del miércoles, los 100 g que agregaste a mano y los 200 g apartados para el almuerzo.")}</p>
-      <p>{t("In the iPhone app, open the shared shopping list while it’s still a draft and you’re online. Only the shopper in charge can see the new bag count and confirm which dinners to remove. That shopper needs an active Household seat.", "En la app para iPhone, abre la lista compartida mientras siga en borrador y tengas conexión. Solo quien está a cargo del súper puede ver cuántas bolsas comprar y confirmar qué cenas se quitan. Necesita un lugar activo en el plan Hogar.")}</p>
+      <p>{t("Before shopping, the adult in charge can review the new bag count and confirm the change in the shared draft. This needs an active Household seat and an internet connection.", "Antes de ir al súper, quien se encarga de la compra puede revisar cuántas bolsas llevar y confirmar el cambio en el borrador. Necesita un lugar activo en el plan Hogar y conexión a internet.")}</p>
       <a class="hp-story-link" href="{household}#saved-week">{t("See how to change a saved week", "Mira cómo ajustar una semana guardada")} <span aria-hidden="true">→</span></a>
       <p class="hp-offer">{offer}</p>
     </div>
@@ -308,12 +315,6 @@ def render(locale, app_store=None):
       <article class="hp-chapter">{chapter_photo("chapter-grocery-packs", "")}
       <div><h3>{t("Decide what to buy", "Elige qué comprar")}</h3><ul>{shop_links}</ul></div></article></div>
   </div></section>
-
-  <section class="hp-wrap hp-guides" id="guides" aria-labelledby="hp-guides-title"><div class="hp-section-heading"><h2 id="hp-guides-title">{c["tools_title"]}</h2>
-    {arrow("calculator",t("Play the shelf-price challenge", "Prueba el reto de los precios"),"#pack-challenge")}</div>
-    <div class="hp-resources"><ul class="hp-tools">{tools}</ul>
-    <nav class="hp-guide-nav" aria-labelledby="hp-guide-nav-title"><h3 id="hp-guide-nav-title">{c["read_more"]}</h3><ul>{guides}</ul></nav></div>
-  </section>
 
   <section class="hp-availability" aria-labelledby="hp-app-title"><div class="hp-wrap"><p class="hp-kicker">{c["app_label"]}</p><h2 id="hp-app-title">{t("iPhone availability", "Disponibilidad para iPhone")}</h2>
     <div class="hp-app-grid"><div><h3>{c["free_title"]}</h3><p>{c["free"]}</p><p>{availability}</p>{store_link}

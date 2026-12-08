@@ -8,8 +8,8 @@ def metadata(locale):
     return (
         local(locale, "Fridge, freezer and pantry inventory on iPhone", "Inventario del refrigerador, congelador y despensa en iPhone"),
         local(locale,
-              "Preview the iPhone pantry inventory. See how to record the tortillas you used, save two for lunch and count what’s left for dinner.",
-              "Así funciona el inventario de despensa en el iPhone. Anota las tortillas que usaste y revisa cuántas te quedan para cenar después de apartar el almuerzo."),
+              "Track groceries in your pantry, fridge and freezer on iPhone. Record what you used and what you set aside so you know how much is left for dinner.",
+              "Lleva en el iPhone la cuenta de lo que hay en la alacena, el refri y el congelador. Anota lo que usaste y lo que apartaste para saber cuánto queda para cenar."),
     )
 
 
@@ -62,7 +62,7 @@ def render(locale):
 
 <section class="pickup-block food-voice" id="talk-or-type"><div>
 <h2>{t("Use two tortillas and keep lunch covered", "Usa dos tortillas y aparta las del almuerzo")}</h2>
-<p>{t("Try this example here. Your iPhone pantry stays separate.", "Prueba el ejemplo aquí. Tu despensa del iPhone se guarda aparte.")}</p>
+<p>{t("Start with eight tortillas. Use two in this example and check both counts below. The two tortillas saved for lunch stay on the shelf.", "Empieza con ocho tortillas. Usa dos en este ejemplo y revisa las cantidades de abajo. Las dos que apartaste para mañana siguen en la alacena.")}</p>
 <div data-food-demo><dl class="food-counts"><div><dt>{t("In the cupboard", "En la alacena")}</dt><dd data-food-total>6</dd></div>
 <div><dt>{t("Set aside for lunch", "Apartadas para mañana")}</dt><dd>2</dd></div>
 <div><dt>{t("Available for dinner", "Para cenar hoy")}</dt><dd data-food-free>4</dd></div></dl>

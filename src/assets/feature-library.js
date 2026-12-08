@@ -57,6 +57,7 @@
     }
     if (!terms.length) beforeSearch = undefined;
     page.classList.toggle("fl-filtered", terms.length > 0);
+    page.classList.toggle("fl-show-results", terms.length > 0 && matches > 0);
     matchesLink.hidden = !terms.length || !matches;
     if (!matchesLink.hidden) {
       firstResult = keywordResult || firstResult;

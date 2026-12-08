@@ -24,10 +24,10 @@ def feature_slider(locale):
     paid = t("U.S. Household Annual on iPhone", "Plan Hogar anual para iPhone · Solo en EE. UU.")
     free = t("Free on iPhone", "Gratis en el iPhone")
     slides = (
-        ("dinners", paid, t("Plan three dinners in one shop.", "Arma una sola lista para tres cenas."),
-         t("Pick three saved dinners. See how many packs cover all three, even when two recipes call for the same thing.",
-           "Elige tres cenas guardadas y revisa cuántos paquetes necesitas, aunque dos recetas lleven el mismo ingrediente."),
-         "household", "#hh-basket", t("See the three-dinner basket", "Ver la compra para tres cenas"),
+        ("dinners", paid, t("Make one grocery list for three dinners", "Haz una sola lista del súper para tres cenas"),
+         t("Pick three saved recipes. If two need peppers, the app adds the amounts and shows how many packs to buy. You review the list before adding anything.",
+           "Elige tres recetas guardadas. Si dos llevan pimientos, la app suma las cantidades y te dice cuántos paquetes comprar. Tú revisas la lista antes de agregar nada."),
+         "household", "#hh-basket", t("See how the app adds up the peppers", "Ver cómo suma los pimientos"),
          tally(t("Bell peppers on the list", "Pimientos en la lista"), (
              (t("Already on your list", "Ya estaban en la lista"), "8"),
              (t("For the three dinners", "Para las tres cenas"), "+12"),
@@ -67,6 +67,10 @@ def feature_slider(locale):
          screen("receipt-line-review-detail", t("Receipt review on iPhone shows two cans printed and one received.",
                                                  "En el iPhone, el ticket marca dos latas y la cantidad recibida es una."), 1110, 1140)),
     )
+    if locale == "es-MX":
+        # Lead with what a shopper in Mexico can use when the free app launches.
+        regional_order = ("shop", "pantry", "receipt", "dinners", "prices", "pickup")
+        slides = sorted(slides, key=lambda slide: regional_order.index(slide[0]))
     title = t("Inside the iPhone app.", "Así funciona la app para iPhone.")
     count = len(slides)
     articles = []

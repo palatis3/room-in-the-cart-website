@@ -80,8 +80,8 @@ def backup_dinner(locale):
     return f'''<section class="pickup-backup" id="backup-dinner" aria-labelledby="backup-title">
 <div class="pickup-backup-intro"><p class="pickup-kicker">{t("After pickup · Household", "Después de recoger · Plan Hogar")}</p>
 <h2 id="backup-title">{t("Which last-minute dinner can you serve by six?", "¿Qué puedes preparar de último momento para las seis?")}</h2>
-<p>{t("In a different shared pickup, five wraps are usable and two belong to tomorrow’s lunch. That leaves three. Your household has already accepted two backup recipes. One quick dinner uses the three wraps already in your kitchen. The other needs three more and a round trip to the store.",
-      "En otro pedido compartido puedes usar cinco tortillas. Ya apartaste dos para el almuerzo de mañana, así que te quedan tres. En casa ya aceptaron dos recetas de respaldo. Una cena rápida se prepara con las tres tortillas que tienes en casa. Para la otra necesitas tres más y tendrías que ir a la tienda y volver.")}</p></div>
+<p>{t("In a different shared pickup, five wraps are usable and two belong to tomorrow’s lunch. That leaves three. You’ve already agreed on two recipes you could make instead. One quick dinner uses the three wraps already in your kitchen. The other needs three more and a round trip to the store.",
+      "En otro pedido compartido puedes usar cinco tortillas. Ya apartaste dos para el almuerzo de mañana, así que te quedan tres. En casa ya eligieron dos recetas que podrían preparar si falta algo. Una cena rápida se prepara con las tres tortillas que tienes en casa. Para la otra necesitas tres más y tendrías que ir a la tienda y volver.")}</p></div>
 <div class="pickup-starts"><h3>{t("Choose your start time", "Elige a qué hora empiezas")}</h3>{outcomes}</div>
 <div class="pickup-backup-cost"><h3>{t("Is the extra trip worth it?", "¿Conviene volver a la tienda?")}</h3>
 <p>{t(f"You checked that each pack has two usable wraps. To cover three missing wraps you need two whole packs at {currency} {pack} each. With {currency} {extra} for fees and travel, that’s {currency} {total} against a {currency} {cap} limit. Allow eight minutes to cook and eight for the round trip.",
@@ -124,7 +124,7 @@ def render(locale):
         t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
     return f'''<article class="pickup wrap"><nav class="pickup-crumb" aria-label="{t("Breadcrumb","Ruta de navegación")}"><a href="{route("home",locale)}">{t("Home","Inicio")}</a> / {t("Grocery pickup","Pedido del súper")}</nav>
-<header class="pickup-hero"><div><p class="pickup-kicker">{t("Try the iPhone example here","Pruébalo aquí con un pedido de ejemplo")}</p>
+<header class="pickup-hero"><div>
 <h1>{t("What can I make if part of my order is missing?", "¿Qué preparo si mi pedido llegó incompleto?")}</h1>
 <p class="pickup-lead">{t("You ordered 12 wraps and received eight. Only six are usable. Set two aside for lunch, then see which dinners still need groceries.", "Pediste 12 tortillas y llegaron ocho. De las seis que sí sirven, aparta dos para el almuerzo. Revisa qué falta para los tacos y las quesadillas.")}</p>
 <nav class="pickup-jumps" aria-label="{t("Pickup decisions", "Decisiones sobre el pedido")}">
@@ -133,13 +133,13 @@ def render(locale):
 <section class="pickup-block pickup-allocation" id="meal-count"><div><p class="pickup-kicker">{t("When you unpack", "Al guardar la compra")}</p><h2>{t("Which dinners are short?", "¿Cuántas tortillas faltan para cada comida?")}</h2>
 <p>{t("Two of the eight wraps in the bag could not be used. Keep both lunch wraps apart and give the remaining four to Tuesday’s tacos.", "Dos de las ocho tortillas que llegaron no se podían usar. Guarda las dos del almuerzo y usa las cuatro restantes para los tacos del martes.")}</p>
 <table><caption>{t("Wraps by meal","Tortillas por comida")}</caption><thead><tr><th scope="col">{t("Meal","Comida")}</th><th scope="col">{t("Needs","Necesita")}</th><th scope="col">{t("Has","Tiene")}</th><th scope="col">{t("Short","Faltan")}</th></tr></thead><tbody>{allocations}</tbody></table>
-<p>{t("Tuesday needs two more wraps. Wednesday still needs four. The cook can change one of those dinners or put the missing wraps on the shopping list.", "Al martes le faltan dos tortillas y al miércoles, cuatro. Puedes cambiar una de esas cenas o anotar en la lista las tortillas que faltan.")}</p>
+<p>{t("Tuesday needs two more wraps. Wednesday still needs four. If you’re keeping both dinners, add six wraps to the list. If you switch a dinner, check how many wraps the other one still needs.", "Al martes le faltan dos tortillas y al miércoles, cuatro. Si vas a preparar las dos cenas, agrega seis tortillas a la lista. Si cambias una cena, revisa cuántas tortillas te faltan para la otra.")}</p>
 <a class="button" href="{list_url}#worksheet" data-pickup-handoff data-label="{t("Add the 6 missing wraps to my list","Agregar a mi lista las 6 tortillas que faltan")}">{t("Open a grocery list","Abrir una lista del súper")} →</a>
 <p>{t("Sending these wraps again keeps one line for these dinners.", "Si vuelves a agregar estas tortillas, quedarán en un solo renglón para estas cenas.")}</p>
 <noscript><p>{t("For a paper list, write down six wraps for the two dinners.", "En una lista en papel, anota seis tortillas para las dos cenas.")}</p></noscript>
-<p><a class="text-link" href="{receipt_url}">{t("Correct the quantity on a receipt", "Corregir la cantidad de un ticket")} →</a></p></div>
+<p><a class="text-link" href="{receipt_url}">{t("Check the receipt against what arrived", "Comparar el ticket con lo que llegó")} →</a></p></div>
 <div class="pickup-order-evidence">{arrival}
-<details><summary>{t("See the meal allocation on iPhone", "Ver las tortillas de cada comida en el iPhone")}</summary>{plans}</details></div></section>
+<details><summary>{t("See how many wraps each meal gets on iPhone", "Ver cuántas tortillas le tocan a cada comida en el iPhone")}</summary>{plans}</details></div></section>
 <nav class="pickup-branches" aria-label="{t("Other pickup decisions", "Otros casos del pedido")}"><a href="#competing-offers">{t("Compare substitutions before pickup", "Comparar sustitutos antes de recoger el pedido")} ↓</a>
 <a href="#backup-dinner">{t("Choose a backup dinner after pickup", "Elegir una cena para las seis después de recogerlo")} ↓</a></nav>
 {competing_offers(locale)}

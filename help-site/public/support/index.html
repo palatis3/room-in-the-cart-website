@@ -1,41 +1,64 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-1aB0cEU9gXLnmHmOMZe2UQrTqlqDjlMxOvPvPczW9iQ='; script-src 'sha256-WWXlWbdMCA3QQ2FoOBfdwm1k8GtSyJsfa26turl817c='; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-TiE7bQCGJGZz1Uhef4SAFRqPMaIpnQM+1tJwHcd/BdI='; script-src 'sha256-WWXlWbdMCA3QQ2FoOBfdwm1k8GtSyJsfa26turl817c='; img-src data:">
 <link rel="icon" href="data:,"><title>Support | Room in the Cart</title>
 <style>:root {
   color-scheme: light dark;
-  --paper: #faf7ef; --ink: #351c31; --muted: #655760; --line: #cfc5ba;
-  --pear: #c4d78d; --wash: #edeeda; --link: #503248; --focus: #6e2860;
+  --paper: #fbf7f0; --ink: #281b29; --muted: #665567; --line: #d9ced5;
+  --pear: #b9c475; --wash: #eff0d9; --link: #5e2a50; --focus: #225a83;
+  /* Size the fragment offset against the reader’s root text size. */
+  scroll-padding-top: calc(max(44px, 1.8em) + 1em + 13px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--paper); font: 1.05rem/1.6 system-ui, sans-serif; overflow-wrap: anywhere; }
-.wrap { width: min(100% - 2 * clamp(1.1rem, 5vw, 4.5rem), 72rem); margin-inline: auto; }
-.masthead { border-bottom: 1px solid var(--line); }
-.masthead .wrap, .brand, .languages, .page-intro, footer { display: flex; flex-wrap: wrap; align-items: center; }
-.masthead .wrap { justify-content: space-between; gap: .4rem 1.5rem; padding-block: .75rem; }
-.brand { flex-wrap: nowrap; gap: .5rem; font: 400 clamp(1.35rem, 2.6vw, 1.9rem)/1.1 Georgia, serif; letter-spacing: -.05em; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1.0625rem/1.55 system-ui, sans-serif; overflow-wrap: anywhere; }
+.wrap { width: min(calc(100% - clamp(32px, 8vw, 8rem)), 72rem); margin-inline: auto; }
+.masthead { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line); }
+.masthead .wrap { container-type: inline-size; }
+.bar { display: flex; align-items: center; gap: .6rem; padding-block: .5rem; }
+.to-top, .languages a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: max(44px, 1.8rem); text-decoration: none; }
+.to-top { width: max(44px, 1.8rem); flex: none; border: 1px solid var(--link); border-radius: 50%; color: var(--link); }
+.to-top span { font: 500 1.25rem/1 system-ui, sans-serif; }
+.to-top:hover { background: var(--wash); }
+.brand { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; font: 650 clamp(1.05rem, 2vw, 1.45rem)/1.1 system-ui, sans-serif; letter-spacing: -.04em; }
 .brand img { width: 1.65rem; height: 1.65rem; border-radius: 22%; flex: none; }
-.languages { gap: .18rem; }
-.languages a { min-height: 44px; display: flex; align-items: center; padding: .3rem .7rem; border-radius: 2rem; font-size: .9rem; font-weight: 600; text-decoration: none; }
-.languages a[aria-current=true] { background: var(--ink); color: var(--paper); }
+.languages { display: flex; align-items: center; gap: .15rem; margin-inline-start: auto; }
+.languages a { padding-inline: .6rem; border-radius: 2rem; font-size: .9375rem; line-height: 1.2; font-weight: 650; }
+.languages .short, .to-top[lang=es] { display: none; }
+body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .to-top[lang=en] { display: none; }
+body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .to-top[lang=es] { display: inline-flex; }
+.languages a[aria-current=true],
+body:not(:has(article[hidden])):has(#es:target, #es :target) .languages a[hreflang=es],
+body:not(:has(article[hidden], #es:target, #es :target)) .languages a[hreflang=en] { background: var(--ink); color: var(--paper); }
+@container (max-width: 32rem) {
+  .languages .full { display: none; }
+  .languages .short { display: inline; }
+  .languages a { padding-inline: .25rem; }
+}
+@container (max-width: 16rem) {
+  .brand span { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.page-intro, footer { display: flex; flex-wrap: wrap; align-items: center; }
 .languages a:hover, .topics a:hover { text-decoration: underline; }
 a { color: var(--link); text-underline-offset: .18em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-main:not(:has(article[hidden])):has(:target) article:not(:target):not(:has(:target)) { display: none; }
+main:not(:has(article[hidden])) article[lang=es]:not(:target):not(:has(:target)),
+main:not(:has(article[hidden])):has(#es:target, #es :target) article[lang=en] { display: none; }
 .page-intro { justify-content: space-between; align-items: flex-end; gap: .65rem 2rem; padding: clamp(1.6rem, 4.2vw, 3.5rem) 0 1.7rem; border-bottom: 2px solid var(--ink); }
 .page-intro > div { flex: 1 1 26rem; }
 h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-height: 1.1; text-wrap: balance; hyphens: auto; }
-h1 { font-size: clamp(2.6rem, 7vw, 5.25rem); letter-spacing: -.055em; margin: 0 0 .18em; }
-h2 { font-size: clamp(1.6rem, 3vw, 2.45rem); letter-spacing: -.035em; margin: 0 0 .5em; }
+h1 { font-size: clamp(2.125rem, 1.45rem + 3.5vw, 4.5rem); letter-spacing: -.042em; margin: 0 0 .18em; }
+h2 { font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem); letter-spacing: -.035em; margin: 0 0 .5em; }
 p { margin: 0 0 .8rem; }
 .page-intro p { margin: .35rem 0 0; }
 .page-intro small { font-size: .87rem; color: var(--muted); }
-.intro { max-width: 54ch; font-size: clamp(1.07rem, 1.8vw, 1.32rem); line-height: 1.45; }
+.intro { max-width: 54ch; font-size: clamp(1.0625rem, 1rem + .6vw, 1.25rem); line-height: 1.45; }
 .peer { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-weight: 650; }
 .reading { display: grid; grid-template-columns: minmax(12rem, .75fr) minmax(0, 1.8fr); gap: clamp(2rem, 6vw, 5.4rem); align-items: start; padding-block: clamp(1.4rem, 3.5vw, 3rem); }
-.index { background: var(--wash); border-top: .28rem solid var(--pear); padding: .95rem clamp(.85rem, 1.75vw, 1.6rem) 1rem; }
-.index h2 { font: 700 .88rem/1.35 system-ui, sans-serif; letter-spacing: .015em; margin: .1rem 0 .5rem; }
+.index { background: var(--wash); border: 1px solid var(--line); border-top: .25rem solid var(--pear); border-radius: .65rem; padding: .95rem clamp(.85rem, 1.75vw, 1.6rem) 1rem; }
+.index h2 { font: 700 1.0625rem/1.35 system-ui, sans-serif; letter-spacing: .015em; margin: .1rem 0 .5rem; }
 .topics a, .topics summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; border-top: 1px solid var(--line); padding: .55rem 0; color: var(--ink); font-size: .98rem; line-height: 1.32; text-decoration: none; }
 .topics summary { display:list-item; cursor:pointer; font-weight:650; }
 .topics a::after { content: "↓" / ""; color: var(--muted); flex: none; }
@@ -45,40 +68,39 @@ p { margin: 0 0 .8rem; }
 .answers ol, .answers ul { padding-inline-start: 1.55rem; }
 .answers li { margin-bottom: .48rem; }
 .answers ol li::marker { color: var(--link); font-weight: 700; }
-[id] { scroll-margin-block-start: 1rem; }
-article[id] { scroll-margin-block-start: 12rem; }
+article:focus { outline: none; }
 .answers :is(h2,section):target { text-decoration: underline; text-decoration-thickness: .09em; text-decoration-color: var(--pear); text-underline-offset: .19em; }
 .answers section:target { text-decoration:none; }
+.answers section:focus-visible { outline: none; }
+.answers section:focus-visible h2 { outline: 3px solid var(--focus); outline-offset: 3px; }
 .answers section:target h2 { border-inline-start: 3px solid var(--pear); padding-inline-start:.4em; }
 footer { gap: .3rem clamp(.8rem, 2vw, 1.8rem); border-top: 1px solid var(--line); padding: 1rem 0; font-size:.92rem; }
 footer span { color: var(--muted); margin-inline-end: auto; }
 footer a { display:inline-flex; min-height:44px; align-items:center; }
 @media (max-width: 48em) {
-  .masthead .wrap { column-gap: .45rem; }
-  .languages a { padding-inline: .5rem; }
   .reading { grid-template-columns: minmax(0,1fr); gap: 1.65rem; }
-  .topics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 1.1rem; }
+  .topics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(9rem,100%),1fr)); gap: 0 1.1rem; }
   .topics details { grid-column:1/-1; }
   .page-intro { padding-bottom: 1rem; }
 }
-@media (max-width: 22em) {
-  .topics { grid-template-columns:minmax(0,1fr); }
-  .brand img { width:1.35rem; height:1.35rem; }
+@media (max-height: 24rem) {
+  :root { scroll-padding-top: calc(max(44px, 1.8em) + .25em + 13px); }
+  .bar { padding-block: .125rem; }
 }
 @media (prefers-color-scheme: dark) {
   :root { --paper: #251f26; --ink: #fbf0e4; --muted: #d5c5cf; --line: #746674; --pear: #c4d78d; --wash: #343831; --link: #dfdea8; --focus: #f1d98a; }
 }
 @media (forced-colors: active) {
   .languages a[aria-current=true] { outline: 2px solid Highlight; }
-  .index { border:1px solid CanvasText; }
+  .index, .to-top { border:1px solid CanvasText; }
 }
 @media print {
   .masthead, .index, .peer, footer { display:none; }
   .wrap { width:100%; }
   .reading { display:block; }
 }</style></head><body>
-<header class="masthead"><div class="wrap"><span class="brand"><img src="data:image/png;base64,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" width="64" height="64" alt="">Room in the Cart</span><nav class="languages" aria-label="Language / Idioma"><a href="?lang=en#en" lang="en" hreflang="en">English</a><a href="?lang=es#es" lang="es" hreflang="es">Español</a></nav></div></header>
-<main class="wrap"><article lang="en" id="en"><header class="page-intro"><div><h1>Support</h1><p class="intro">What do you need help with on your iPhone?</p></div><a class="peer" href="../privacy/?lang=en#en">Privacy policy <span aria-hidden="true">→</span></a></header>
+<header class="masthead"><div class="wrap"><div class="bar"><a class="to-top" href="#en" lang="en" aria-label="Back to top"><span aria-hidden="true">↑</span></a><a class="to-top" href="#es" lang="es" aria-label="Volver arriba"><span aria-hidden="true">↑</span></a><span class="brand"><img src="data:image/png;base64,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" width="64" height="64" alt=""><span>Room in the Cart</span></span><nav class="languages" aria-label="Language / Idioma"><a href="?lang=en#en" lang="en" hreflang="en" aria-label="English"><span class="full">English</span><span class="short" aria-hidden="true">EN</span></a><a href="?lang=es#es" lang="es" hreflang="es" aria-label="Español"><span class="full">Español</span><span class="short" aria-hidden="true">ES</span></a></nav></div></div></header>
+<main class="wrap"><article lang="en" id="en" tabindex="-1"><header class="page-intro"><div><h1>Support</h1><p class="intro">What do you need help with on your iPhone?</p></div><a class="peer" href="../privacy/?lang=en#en">Privacy policy <span aria-hidden="true">→</span></a></header>
 <div class="reading"><div class="index"><h2>Choose your question</h2><nav class="topics" aria-label="Support topics"><a href="#receipt-photo-en">My receipt won’t scan</a>
 <a href="#receipt-draft-en">Finish a saved receipt</a>
 <a href="#household-en">Household access and purchases</a>
@@ -103,7 +125,8 @@ footer a { display:inline-flex; min-height:44px; align-items:center; }
 <footer><span>Venture House Group LLC</span><a href="../privacy/?lang=en#en">Privacy policy</a>
 <a href="https://roominthecart.com/">Room in the Cart website</a>
 <a href="https://roominthecart.com/contact/">Contact us</a>
-</footer></article><article lang="es" id="es"><header class="page-intro"><div><h1>Soporte</h1><p class="intro">¿Con qué necesitas ayuda en tu iPhone?</p></div><a class="peer" href="../privacy/?lang=es#es">Política de privacidad <span aria-hidden="true">→</span></a></header>
+<a href="#en">Back to top</a>
+</footer></article><article lang="es" id="es" tabindex="-1"><header class="page-intro"><div><h1>Soporte</h1><p class="intro">¿Con qué necesitas ayuda en tu iPhone?</p></div><a class="peer" href="../privacy/?lang=es#es">Política de privacidad <span aria-hidden="true">→</span></a></header>
 <div class="reading"><div class="index"><h2>Elige tu pregunta</h2><nav class="topics" aria-label="Temas de soporte"><a href="#receipt-photo-es">No se lee la foto de mi ticket</a>
 <a href="#receipt-draft-es">Terminar un ticket guardado</a>
 <a href="#household-es">Mi plan Hogar y mis compras</a>
@@ -128,6 +151,7 @@ footer a { display:inline-flex; min-height:44px; align-items:center; }
 <footer><span>Venture House Group LLC</span><a href="../privacy/?lang=es#es">Política de privacidad</a>
 <a href="https://roominthecart.com/es/">Sitio web de Room in the Cart</a>
 <a href="https://roominthecart.com/es/contacto/">Contacto</a>
+<a href="#es">Volver arriba</a>
 </footer></article></main>
 <script>const supported = ['en', 'es'];
 const queryLanguage = new URLSearchParams(location.search).get('lang')?.toLowerCase().split('-')[0];

@@ -58,7 +58,10 @@ export function addRecipeShortages(lines, recipe) {
     if (!validSheet(previous, 'list')) return null;
     break;
   }
-  const draft = previous && previous.sampleOnly !== true ? previous : {rows: []};
+  const draft = previous && previous.sampleOnly !== true ? previous : {...previous, rows: [], lastPick:null};
+  delete draft.planReview;
+  const review = [];
+  const normalize = value => value.trim().normalize('NFC').replace(/\s+/g, ' ').toLowerCase();
   const recipeKey = recipe && (recipe.recipeKey || JSON.stringify([recipe.locale, recipe.name.trim().normalize('NFC')]));
   const byIngredient = new Map();
   if (recipe) {
@@ -92,12 +95,21 @@ export function addRecipeShortages(lines, recipe) {
     const recipeSource = {...row?.recipeSource, name, quantity};
     if (recipe) Object.assign(recipeSource, {recipeKey, ingredientId:line.id});
     if (!row) {
+      if (recipe?.plan && draft.rows.some(existing => existing.recipeSource?.recipeKey !== recipeKey &&
+          normalize(existing.values[0]) === normalize(name))) {
+        review.push(name + ' · ' + quantity);
+        continue;
+      }
       const rowId = byId.has(id) ? 'recipe:' + crypto.randomUUID() : id;
       draft.rows.push({id:rowId, values: [name, quantity, line.aisle?.trim() || ''], checked:false, recipeSource});
       continue;
     }
     const source = row.recipeSource;
     if (!source) continue; // Preserve an unrelated saved row even if its ID happens to match.
+    if (recipe?.plan && (row.values[0] !== source.name || row.values[1] !== source.quantity)) {
+      review.push(name + ' · ' + quantity);
+      continue;
+    }
     const nextName = row.values[0] === source.name ? name : row.values[0];
     const nextQuantity = row.values[1] === source.quantity ? quantity : row.values[1];
     if (nextName !== row.values[0] || nextQuantity !== row.values[1]) {
@@ -109,6 +121,19 @@ export function addRecipeShortages(lines, recipe) {
     }
     row.recipeSource = recipeSource;
   }
+  if (recipe?.plan) {
+    // Keep printable blank slots after groceries when a plan arrives on a blank worksheet.
+    const written = row => row.checked || row.picked || row.values.some(value => value.trim());
+    draft.rows = draft.rows.filter(written).concat(draft.rows.filter(row => !written(row)));
+  }
+  if (review.length) draft.planReview = review;
   draft.sampleOnly = false;
   return saveDraft(key, draft);
+}
+
+// Plan imports share the worksheet's stable row IDs, source quantities and shopping state.
+export function addPlanGroceries(lines, plan, locale) {
+  const recipeKey = plan + ':' + locale;
+  const ingredients = lines.map(line => ({...line, id:recipeKey + ':' + line.id}));
+  return addRecipeShortages(ingredients, {recipeKey, locale, ingredients:[], plan:true});
 }

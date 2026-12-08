@@ -6,7 +6,7 @@ from routes import HOUSEHOLD_STOREFRONT_NOTE, local, route
 def metadata(locale):
     return (
         local(locale, "Batch cooking for the week on iPhone",
-              "Cocina para varios días con sopa de lentejas y tinga en iPhone"),
+              "Cómo cocinar para toda la semana en dos días"),
         local(locale, "Try a two-day meal prep plan for lentil soup and chicken tinga. Change how many portions you made and see which dinners and packed lunches still need food.",
               "Planea dos días de cocina con sopa de lentejas y tinga de pollo. Prueba con distintas porciones y descubre para qué cenas y comidas para llevar te alcanza."),
     )
@@ -101,19 +101,19 @@ def render(locale):
 <nav class="bw-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("household", locale)}">{t("Household", "Plan Hogar")}</a> / {t("Batch cooking", "Cocina para varios días")}</nav>
 <header class="bw-hero"><div><p class="bw-kicker">{t("Try the web example · Household on iPhone", "Ejemplo en esta página · Plan Hogar en el iPhone")}</p>
 <h1>{t("Two cooking days for a week of meals", "Dos días de cocina para toda la semana")}</h1>
-<p class="bw-deck">{t("Sunday’s lentil soup makes nine portions. Set aside two lunches, then see how many of the three dinner plates you can fill each night.", "La sopa de lentejas del domingo rinde nueve porciones. Aparta dos para llevar el martes. ¿Para cuántas de las tres personas alcanza la cena cada noche?")}</p>
+<p class="bw-deck">{t("Sunday’s soup needs to cover three people for three dinners, plus two packed lunches. Try a pot that makes nine portions, then one that makes eleven. Which meals does each pot cover?", "La sopa del domingo tiene que alcanzar para tres personas durante tres cenas, más dos porciones para llevar el martes. Prueba con nueve porciones y luego con once. ¿Para qué comidas alcanza cada olla?")}</p>
 <a class="text-link" href="#portion-calendar">{t("Change the number of portions", "Cambiar el número de porciones")} <span aria-hidden="true">↓</span></a></div></header>
 
 {_worksheet(locale)}
 
 <section class="bw-kitchen" aria-labelledby="bw-kitchen-title"><div><h2 id="bw-kitchen-title">{t("Put the two cooking days on your iPhone.", "Planea los dos días de cocina en tu iPhone.")}</h2>
-<p>{t("To make your own two-day cooking plan in the iPhone app, you need an active seat in Household Annual. The seat must be in your name. You must be an adult with access to the private shop while it’s still a draft.",
-      "Para planear tus dos días de cocina en el iPhone, necesitas un lugar activo a tu nombre en el plan Hogar anual. Debes ser mayor de edad y tener acceso a la compra privada mientras siga en borrador.")}</p>
+<p>{t("To plan two cooking days on iPhone, you must be an adult listed as an active planner on Household Annual. Open a private grocery list you can access while it’s still a draft.",
+      "Para planear dos días de cocina en el iPhone, necesitas un lugar activo a tu nombre en el plan Hogar anual. Abre una compra privada que tengas permiso de consultar y cuya lista siga en borrador. Esta función es para personas adultas.")}</p>
 <p>{t(*HOUSEHOLD_STOREFRONT_NOTE)}</p>
 {link("household", "See who can use a Household seat", "Consulta quién puede usar un lugar del plan Hogar")}<figure class="bw-proof"><figcaption><span>{t("Household on iPhone", "Plan Hogar en el iPhone")}</span>
 <strong>{t("Whose lunch is already set aside?", "¿Qué porción ya está apartada?")}</strong></figcaption>
 <a data-zoom href="/assets/screens/{locale}/10-reserved-lunch.webp"><img {screen_sources(locale, "batch-reserved-rice", "(max-width: 720px) min(80vw, 380px), 380px")} loading="lazy" width="780" height="415" decoding="async" alt="{t('The iPhone lunch reservation shows one serving of Arroz held for Almuerzo.', 'En Reservas existentes aparece una porción de Arroz apartada para el almuerzo.')}">
-<span>{t("Enlarge the lunch reservation", "Ampliar la reserva del almuerzo")} <span aria-hidden="true">↗</span></span></a>
+<span>{t("See the rice set aside for lunch", "Ver el arroz apartado para el almuerzo")} <span aria-hidden="true">↗</span></span></a>
 <p>{t("In this three-dinner plan, one serving of rice is already promised for lunch. Count it before deciding how much more to cook.", "En este plan de tres cenas, una porción de arroz ya tiene destino. Tómala en cuenta al calcular cuánto más vas a cocinar.")}</p></figure></div>
 <ol class="bw-steps"><li><h3>{t("Choose Sunday and Wednesday.", "Elige domingo y miércoles.")}</h3>
 <p>{t("In Dinners, open Dinner rotations and choose Two cooking sessions. Set the week to start on Sunday. Pick the two cook dates and an accepted recipe for each. The example uses saved recipes with reviewed ingredient amounts and no existing serving groups.",

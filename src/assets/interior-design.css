@@ -1,0 +1,291 @@
+/* The homepage and interior pages share ink, paper and Source Sans 3.
+   Screen-only rules leave each worksheet's printable layout in its own CSS. */
+@media screen {
+  #main {
+    --interior-type: "Source Sans 3", system-ui, sans-serif;
+    --interior-ink: #351c31;
+    --interior-herb: #465c36;
+    --interior-muted: #61535c;
+    --interior-paper: #faf7ef;
+    --interior-sheet: #fffdf8;
+    --interior-linen: #f1ecdf;
+    --interior-market: #f0e8ed;
+    --interior-rule: #c9c0b5;
+    --interior-stitch: #b8ca90;
+    --interior-answer: #e6ecd8;
+    --interior-answer-ink: #273b26;
+    --guide-card: var(--interior-sheet);
+    --guide-tint: var(--interior-linen);
+    --guide-ink: var(--interior-ink);
+    display: flow-root;
+    background: var(--interior-paper);
+  }
+
+  #main h1 {
+    max-inline-size: 22ch;
+    margin-block: .16em .29em;
+    color: var(--interior-ink);
+    font: 680 clamp(2.5rem, 5.4vw, 5.15rem)/1.005 var(--interior-type);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  #main :is(.fl-kicker,.free-kicker,.hh-offer .hh-eyebrow,.bw-hero .bw-kicker,.pb-hero .pb-label,.period-hero .period-label,.rg-app-line .rg-eyebrow,.sl-intro .sl-kicker,.pickup-hero > div:first-child > .pickup-kicker) {
+    color: var(--interior-herb);
+    font: 660 .98rem/1.28 var(--interior-type);
+    letter-spacing: .01em;
+    text-transform: none;
+  }
+  #main :is(.fg-hero-copy,.fl-hero-intro,.free-heading,.hh-offer,.rg-intro) > :is(.fl-lead,.free-lead,.hh-seat,p:not([class])),
+  #main :is(.period-lead,.pb-lead,.bw-deck,.pickup-lead) {
+    max-width: 54ch;
+    font-size: clamp(1.1rem,1.5vw,1.35rem);
+    line-height: 1.48;
+  }
+  #main :is(.fg-hero,.fl-hero,.pickup-hero,.rg-hero,.bw-hero,.pb-hero,.period-hero,.sl-hero) {
+    padding-block: clamp(.8rem,2.5vw,2.1rem) clamp(1.25rem,3.3vw,3.1rem);
+    border-color: var(--interior-rule);
+  }
+
+  /* Keep long chapter names separate from the short headings in forms. */
+  #main :is(.fg-example-intro,.fg-workflow-copy,.fg-faq,.fl-group-intro,.fl-web,.free-change,.hh-compare,.food-dinner,.rg-sources,.bw-kitchen,.pb-private,.period-reading,.sl-handoff,.tool-next) h2 {
+    font: 670 clamp(1.95rem,3.45vw,3.55rem)/1.07 var(--interior-type);
+    letter-spacing: -.035em;
+  }
+  #main :is(.pc-heading,.sc-challenge header,.fg-sheet-head,.wm-panel-head,.rs-editor,.rs-result,.restock-work,.ss-topline,.fl-topics,.pb-work,.bw-week-intro,.period-cases,.sl-ticket,.fg-recipe-card,.free-example,.contact-policy,.info-grid) h2,
+  #main #trip-heading {
+    font: 660 clamp(1.48rem,2.35vw,2.18rem)/1.12 var(--interior-type);
+    letter-spacing: -.026em;
+  }
+  #main :is(.button,.fg-hero .button,.hh-entry-actions .button):not(.hh-demo-link) {
+    border-radius: 1.7rem;
+    text-underline-offset: .18em;
+  }
+
+  /* Each tool opens onto a working sheet. Its large result and finer
+     comparison rows keep their tabular figures when the shopper edits. */
+  #main :is(.calc-page,.trip-page,.ss-page,.restock,.rs,.fg-worksheet,.weekly-menu,.fg-month) {
+    --tool-surface: var(--interior-sheet);
+    --tool-wash: var(--interior-linen);
+    --tool-line: var(--interior-rule);
+    --tool-result: var(--interior-answer);
+    --tool-result-ink: var(--interior-answer-ink);
+  }
+  #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) {
+    max-width: none;
+    margin-block: .75rem clamp(1rem,2.1vw,2rem);
+    padding: clamp(1.1rem,2.6vw,2.2rem) clamp(1rem,3vw,2.7rem);
+    background: var(--interior-linen);
+    border: 0;
+    border-radius: .3rem 1.1rem .3rem .3rem;
+  }
+  #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) h1 {
+    max-width: 22ch;
+    margin-top: 0;
+    font-size: clamp(2.25rem,4.65vw,4.3rem);
+  }
+  #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) p {
+    max-inline-size: 54ch;
+    color: var(--interior-muted);
+    line-height: 1.45;
+  }
+  #main :is(.pack-calculator,.sc-challenge,#trip-estimator,#second-store-calculator,.restock-work > section,.rs-editor,.rs-result,.fg-tool-grid .fg-worksheet,.wm-plan,.wm-list,.fg-month,.fl-topics) {
+    border: 1px solid var(--interior-rule);
+    border-block-start: 3px solid var(--interior-ink);
+    border-radius: .2rem .2rem .85rem .85rem;
+    background-color: var(--interior-sheet);
+  }
+  #main .pc-offer {
+    border: 0;
+    border-block-start: 1px solid var(--interior-rule);
+    border-radius: .15rem .15rem .4rem .4rem;
+  }
+  #main :is(.pc-field,.te-field,.ss-field,.rs-field,.restock-rows,.fg-month) input,
+  #main :is(.pc-result-summary,.pc-outcome,.te-result,.rs-yield,.ss-result,.restock-ledger,.fg-example table,.wm-subtotal,.hh-week-result,.period-balance,.pb-notebook,.sl-ticket) {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  #main :is(.pc-result-summary:not([data-stale=true]),.te-result,.rs-yield,.ss-result,.wm-subtotal,.hh-week-result) {
+    border-inline-start: .26rem solid var(--interior-herb);
+    border-radius: .1rem .6rem .6rem .1rem;
+    background: var(--interior-answer);
+    color: var(--interior-answer-ink);
+  }
+  #main .pc-metric strong { font-size: clamp(2.15rem,3.55vw,3.25rem); line-height: 1; }
+  #main .pc-rate-summary { border-color: var(--interior-stitch); padding-block-start: .6rem; }
+  #main .pc-heading p { max-inline-size: 59ch; }
+  #main .fg-sheet-head { align-items: start; }
+  #main :is(.fg-worksheet,.fg-month,.fg-example-ledger) th { line-height: 1.32; }
+  #main :is(.pc-offer,.te-row-fields,.restock-rows,.rs-ingredient) label { line-height: 1.3; }
+  #main :is(.pc-work,.rs-layout,.restock-work,.fg-tool-grid,.te-workspace) > * { min-inline-size: 0; }
+
+  /* The native examples retain their printed ledgers and phone captures.
+     One mat and a fine keyline frame the screen without recoloring it. */
+  #main :is(.fl-pantry-preview,.free-screen,.shop-native-detail,.bw-proof,.period-proof) {
+    color: var(--interior-ink);
+    background: var(--interior-linen);
+    border: 1px solid var(--interior-rule);
+    border-radius: .7rem;
+    box-shadow: none;
+  }
+  #main :is(.fl-pantry-preview,.free-screen,.shop-native-detail,.bw-proof,.period-proof) :is(figcaption,a) { color: inherit; }
+  #main :is(.pb-work,.sl-ticket,.rg-letter,.pickup-slip) {
+    border-color: var(--interior-rule);
+    border-block-start: 3px solid var(--interior-herb);
+    border-radius: .2rem .2rem .65rem .65rem;
+    box-shadow: none;
+  }
+  #main .pb-work { background: var(--interior-sheet); color: var(--interior-ink); }
+  #main .pb-work h2 { color: inherit; }
+  #main .period-sheet {
+    box-shadow: none;
+    border-top: .25rem solid var(--interior-stitch);
+    border-radius: .2rem .2rem .85rem .85rem;
+    padding: clamp(1rem,2.8vw,2.55rem);
+  }
+  #main .period-sheet h2 {
+    font: 660 clamp(1.7rem,2.7vw,2.65rem)/1.1 var(--interior-type);
+    letter-spacing: -.03em;
+  }
+  #main .period-sheet dl > div, #main .period-sheet .period-balance {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) fit-content(48%);
+    gap: .3rem .8rem;
+    align-items: baseline;
+  }
+  #main .period-sheet :is(dd,.period-balance b) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  #main .period-balance b {
+    font-family: var(--interior-type);
+    font-weight: 660;
+    letter-spacing: -.028em;
+  }
+  /* A few artifacts inside the guides carry the older printed typeface.
+     Reading instructions and all interactive titles keep the home sans. */
+  #main :is(.free-example h2,.rg-letter-title,.pb-notebook-head h2,.fg-serving figcaption strong) {
+    font: 400 clamp(1.95rem,3.35vw,3.25rem)/1.08 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+    letter-spacing: -.012em;
+  }
+  #main .pb-notebook-head { align-items: end; }
+  #main .shop-counts { gap: 0; }
+  #main .shop-counts > div {
+    border-top: 2px solid var(--interior-rule);
+    background: var(--interior-sheet);
+    padding: clamp(.65rem,1.5vw,1.05rem);
+  }
+  #main .shop-counts > div + div { border-inline-start: 1px solid var(--interior-rule); }
+  #main .shop-counts > div:last-child {
+    background: var(--interior-answer);
+    color: var(--interior-answer-ink);
+    border-top-color: var(--interior-herb);
+  }
+  #main .fl-topics { padding: clamp(1rem,2.5vw,2.25rem); }
+  #main .fl-topic-nav li { border-color: var(--interior-rule); }
+  #main .fl-topics .fl-quick { border-color: var(--interior-rule); }
+  #main .fl-group { border-color: var(--interior-rule); }
+  #main .fl-feature h3 { font-weight: 650; }
+  #main .fl-web { border-radius: .85rem; }
+
+  #main .hh-hero { border-color: var(--interior-rule); }
+  #main .hh-offer { background: var(--interior-sheet); }
+  #main .hh-week { background: var(--interior-linen); }
+  #main :is(.hh-region,.free-market) {
+    border-color: var(--plum);
+    background: var(--interior-market);
+  }
+  #main .free-heading .guide-jumps { border-color: var(--interior-rule); }
+  #main .free-example { border-color: var(--interior-herb); }
+  #main .contact-page .info-grid { gap: clamp(1rem,3vw,2.5rem); }
+  #main .contact-page .info-grid section {
+    color: var(--interior-ink);
+    background: var(--interior-sheet);
+    border: 1px solid var(--interior-rule);
+    border-top: 3px solid var(--interior-herb);
+    border-radius: .2rem .2rem .85rem .85rem;
+  }
+  #main .contact-page .info-grid section:first-child { background: var(--interior-answer); }
+  #main .utility-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(.8rem,3vw,3rem);
+    border-bottom: 1px solid var(--interior-rule);
+    padding-block: clamp(.7rem,2.5vw,2rem);
+    margin-block-end: 1rem;
+  }
+  #main .utility-heading h1 { max-inline-size: 17ch; }
+  #main .market-cart { width: clamp(4rem,17vw,12rem); height: auto; flex: none; }
+  #main .missing-page { padding-block-end: clamp(2.25rem,6vw,5rem); }
+  #main .missing-page > p { max-inline-size: 46ch; }
+}
+@media screen and (min-width: 58rem) {
+  /* Short, wide crops echo the home chapter photos. Mobile starts directly
+     with the amounts and never requests these decorative images. */
+  #main :is(.tool-intro,.restock-intro,.rs-hero,.ss-hero) {
+    position: relative;
+    isolation: isolate;
+    min-height: 10rem;
+    align-content: center;
+    padding-inline-end: 36%;
+  }
+  #main :is(.tool-intro,.restock-intro,.rs-hero,.ss-hero)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0 0 0 68%;
+    z-index: -1;
+    border-radius: 0 1.1rem .3rem 0;
+    background: center / cover url("/assets/chapter-grocery-packs-400.avif");
+  }
+  #main .rs-hero::after { background-image: url("/assets/chapter-tomato-eggs-400.avif"); }
+  #main .restock-intro::after { background-image: url("/assets/guide-pantry-square.webp"); }
+  #main .fl-hero { column-gap: clamp(2rem,4vw,4.3rem); }
+  #main .fl-hero-intro { align-self: center; }
+  #main .hh-week { border-inline-start: 1px solid var(--interior-rule); }
+}
+@media screen and (max-width: 40rem) {
+  #main h1 { font-size: clamp(2.55rem,11.1vw,3.65rem); text-wrap: initial; }
+  #main :is(.fl-page,.free-plan) { padding-block-start: .4rem; }
+  #main .pc-result-summary { container-type: inline-size; }
+  #main .pc-metric strong { font-size: clamp(1.1rem,17cqi,2.15rem); }
+  #main .fg-cell-name { font-size: .95rem; line-height: 1.25; }
+  #main .fg-worksheet tbody tr { padding-block: .85rem 1rem; border-color: var(--interior-rule); }
+  #main .fg-worksheet tbody tr:nth-child(even) { background: var(--interior-linen); }
+  #main .fg-worksheet tbody tr > td { padding-inline: .28rem; }
+  #main .fg-worksheet [data-sheet-example] { font-size: 1rem; }
+  #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) {
+    margin-block: .55rem 1.05rem;
+    padding: .8rem 0 .45rem;
+    border-radius: 0;
+    background: transparent;
+  }
+  #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) h1 { font-size: clamp(2.12rem,9.4vw,3rem); }
+  #main .fg > .wrap { width: calc(100% - clamp(1.8rem,8vw,2.5rem)); }
+  #main .fg-hero.fg-compact { padding-top: .75rem; }
+  #main .free-heading .guide-jumps { gap: 0; }
+  #main .hh-hero { border-inline: 0; }
+  #main .utility-heading { flex-wrap: wrap; justify-content: start; }
+  #main .utility-heading h1 { flex: 1 1 12rem; }
+  #main .market-cart { width: clamp(3.5rem,16vw,5.5rem); }
+}
+@media screen and (prefers-color-scheme: dark) {
+  #main {
+    --interior-ink: #f8eaf2;
+    --interior-herb: #b7ce9b;
+    --interior-muted: #d2c4ce;
+    --interior-paper: #231d25;
+    --interior-sheet: #302831;
+    --interior-linen: #392f37;
+    --interior-market: #41323e;
+    --interior-rule: #6a5e64;
+    --interior-stitch: #74846a;
+    --interior-answer: #344333;
+    --interior-answer-ink: #f0f5dc;
+  }
+  #main .hh-week-result :is(strong,p) { color: var(--interior-answer-ink); }
+}
+@media (forced-colors: active) {
+  #main :is(.pc-result-summary,.te-result,.rs-yield,.ss-result,.wm-subtotal,.hh-week-result) { border: 1px solid CanvasText; }
+}

@@ -3,13 +3,39 @@ const t = (en, es) => spanish ? es : en;
 
 const receipt = document.querySelector('[data-receipt-demo]');
 if (receipt) {
-  receipt.querySelector('[data-receipt-static]').hidden = true;
-  receipt.querySelector('[data-receipt-input]').hidden = false;
-  const select = receipt.querySelector('select');
-  select.addEventListener('change', () => {
-    const n = Number(select.value);
-    receipt.querySelector('[data-receipt-stored]').textContent =
-      n + ' ' + (n === 1 ? t('can', 'lata') : t('cans', 'latas'));
+  const cans = receipt.querySelector('#receipt-cans');
+  const eaten = receipt.querySelector('#receipt-eaten');
+  const fee = receipt.querySelector('#receipt-fee');
+  const beansResult = receipt.querySelector('[data-receipt-stored]');
+  const avocadoResult = receipt.querySelector('[data-avocados-stored]');
+  const feeResult = receipt.querySelector('[data-fee-result]');
+  const message = receipt.querySelector('[data-receipt-message]');
+
+  function updateAmounts() {
+    const beans = Number(cans.value);
+    const avocados = 4 - Number(eaten.value);
+    beansResult.textContent = beans + ' ' + (beans === 1 ? t('can', 'lata') : t('cans', 'latas'));
+    avocadoResult.textContent = avocados + ' ' + (avocados === 1 ? t('avocado', 'aguacate') : t('avocados', 'aguacates'));
+    feeResult.textContent = fee.value === 'pantry'
+      ? t('A fee is a charge. Keep it on the receipt.', 'Es un cobro. Déjalo en el ticket.')
+      : t('No food to add', 'No hay alimento que guardar');
+    message.textContent = '';
+  }
+
+  receipt.querySelectorAll('[data-receipt-static]').forEach(element => { element.hidden = true; });
+  receipt.querySelectorAll('[data-receipt-input]').forEach(element => { element.hidden = false; });
+  receipt.addEventListener('change', updateAmounts);
+  updateAmounts();
+  receipt.querySelector('[data-receipt-confirm]').addEventListener('click', () => {
+    if (fee.value !== 'receipt') {
+      message.textContent = t('Keep the bag fee on the receipt only, then check your amounts.', 'Deja el cargo por bolsa solo en el ticket y vuelve a revisar las cantidades.');
+      fee.focus();
+      return;
+    }
+    message.textContent = t(
+      `For this pantry: ${beansResult.textContent} of beans and ${avocadoResult.textContent}. The bag fee stays on the receipt.`,
+      `Para esta despensa: ${beansResult.textContent} de frijoles y ${avocadoResult.textContent}. El cargo por bolsa queda en el ticket.`
+    );
   });
 }
 
@@ -41,14 +67,24 @@ const shop = document.querySelector('[data-shopping-demo]');
 if (shop) {
   const select = shop.querySelector('select');
   shop.querySelector('[data-shop-input]').hidden = false;
-  select.addEventListener('change', () => {
+  const instruction = document.querySelector('[data-shop-instruction]');
+  const instructions = [
+    t('Leave the beans unchecked. All three cans stay on the list for your next stop.', 'Deja los frijoles sin marcar. Las tres latas quedan pendientes para la siguiente tienda.'),
+    t('Open the beans and enter the one can you picked. Two cans stay on the list for your next stop.', 'Abre los detalles de los frijoles y anota la lata que llevas. Quedan dos pendientes para la siguiente tienda.'),
+    instruction.textContent,
+    t('Check off the beans. You have all three cans and can move on to the next item.', 'Marca los frijoles con la palomita. Ya llevas las tres latas y puedes pasar al siguiente producto.'),
+  ];
+  function updateShop() {
     const picked = Number(select.value);
     const short = 3 - picked;
+    instruction.textContent = instructions[picked];
     shop.querySelector('[data-shop-picked]').textContent = String(picked);
     shop.querySelector('[data-shop-short]').textContent = String(short);
     shop.querySelector('[data-shop-next]').textContent = short
       ? t('For the next store: ', 'Para la siguiente tienda: ') + short + ' ' +
         (short === 1 ? t('can', 'lata') : t('cans', 'latas')) + '.'
       : t('You have all three cans.', 'Ya tienes las tres latas.');
-  });
+  }
+  select.addEventListener('change', updateShop);
+  updateShop();
 }

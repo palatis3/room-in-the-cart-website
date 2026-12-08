@@ -7,6 +7,9 @@ const plans = [
 for (const plan of plans) {
   const es = plan.locale === 'es-MX';
   test('carries usable pantry food into a dinner and protects reservations in ' + plan.locale, async ({page}) => {
+    await page.goto(plan.planner + '#ingredient-dinners');
+    const example = page.locator('[data-finder-example]');
+    await expect(example).toBeVisible();
     await page.goto(plan.inventory);
     const fields = page.locator('#worksheet tbody tr').nth(3).locator('input');
     await fields.nth(0).fill(plan.food);
@@ -21,6 +24,7 @@ for (const plan of plans) {
     await page.locator('.fg-pantry-dinner').click();
     const source = page.locator('[data-finder-source]');
     await expect(source).toContainText(es ? 'Nopales · 400 g' : 'Eggs · 2');
+    await expect(example).toBeHidden();
     const finder = page.locator('.wm-match-form');
     await expect(finder.locator('[name=food]')).toHaveCount(1);
     await expect(finder.locator('[name=available]')).toHaveValue(es ? '400' : '2');

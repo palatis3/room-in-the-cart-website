@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+import { verifyMobileHelp } from './verify-mobile.mjs';
 
 const live = process.argv.includes('--live');
 const helpHosts = ['help.roominthecart.com', 'room-in-the-cart-help.vercel.app'];
@@ -65,7 +66,8 @@ try {
       assert.deepEqual(footer, [
         [locale[otherTopic], '../' + otherTopic + '/?lang=' + lang + '#' + lang],
         [locale.website, website + locale.home],
-        [locale.contactLabel, website + locale.contact]
+        [locale.contactLabel, website + locale.contact],
+        [lang === 'es' ? 'Volver arriba' : 'Back to top', '#' + lang]
       ]);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
       await page.setViewportSize({ width: 320, height: 812 });
@@ -201,4 +203,5 @@ try {
 } finally {
   await browser.close();
 }
-console.log(live ? 'Help pages, both public hosts and website destinations verified.' : 'Bilingual help pages and navigation verified.');
+await verifyMobileHelp();
+console.log(live ? 'Help pages, both public hosts and website destinations verified.' : 'Bilingual help pages and mobile Chromium/WebKit navigation verified.');
