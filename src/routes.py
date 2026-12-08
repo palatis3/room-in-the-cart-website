@@ -54,6 +54,15 @@ HOUSEHOLD_STOREFRONT_NOTE = (
 )
 
 
+def guide_offer(locale, en_feature, es_feature):
+    invitation = local(locale, "Try it here for free.", "Prueba el ejemplo gratis.")
+    feature = local(locale, en_feature, es_feature)
+    offer = local(locale, "Household is planned at USD 49.99 a year in the U.S.",
+                  "En México aún no se puede contratar el plan Hogar.")
+    return (f'<p class="guide-offer"><strong>{invitation}</strong> {feature} '
+            f'<a href="{route("household", locale)}">{offer}</a></p>')
+
+
 def local(locale, en, es):
     return es if locale == "es-MX" else en
 

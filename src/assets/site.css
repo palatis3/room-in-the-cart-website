@@ -334,6 +334,7 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
 .list-import-review [data-confirm-import] { background: #244c3b; color: white; }
 .fg-import-receipt:not([hidden]) { padding: .65rem .85rem; border-inline-start: 3px solid #688260; background: #f3f5eb; }
 .fg-import-receipt p { margin: 0; }
+.fg-import-receipt [data-receipt-row] { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 @media print { .fg-import-receipt, .list-import-review { display: none !important; } }
 .list-import-review select { min-width: 0; max-width: 100%; min-height: 44px; font: inherit; }
 .list-import-review label:has(select) { display: grid; gap: .2rem; margin-bottom: .65rem; }

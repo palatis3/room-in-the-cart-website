@@ -98,12 +98,12 @@ for (const [index, locale] of locales.entries()) {
   });
 }
 
-test('Spanish-only pantry sections switch to the English grocery list', async ({ page }) => {
+test('Mexican pantry sections switch to the English worksheet', async ({ page }) => {
   for (const fragment of ['#despensa-mensual', '#month-heading']) {
     await page.goto(locales[1].list + fragment);
     await expect(page.locator(fragment)).toBeAttached();
     await page.locator('.switch-lang').click();
-    await expect(page).toHaveURL(url => url.pathname === locales[0].list && url.hash === '');
+    await expect(page).toHaveURL(url => url.pathname === locales[0].list && url.hash === '#mexico-monthly-pantry');
   }
 });
 

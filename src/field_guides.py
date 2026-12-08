@@ -426,7 +426,8 @@ def worksheet(key, locale):
 <button type="button" data-store-undo disabled>{t("Undo last pick", "Deshacer último cambio")}</button></div>
 <div data-store-groups></div>
 <template data-pick-template><form class="fg-pick-editor" data-pick-editor>
-<label><span data-pick-label></span><input type="number" min="0" required></label>
+<label><span data-pick-label></span><input type="number" min="0" required aria-describedby="fg-pick-error"></label>
+<p id="fg-pick-error" role="alert"></p>
 <button type="submit">{t("Save amount", "Guardar cantidad")}</button>
 <button type="button" data-pick-cancel>{t("Cancel", "Cancelar")}</button></form></template></section>'''
     return f'''<section class="fg-worksheet" id="worksheet" data-kind="{key}" data-estimate-url="{route('estimate', locale)}" aria-labelledby="worksheet-title">
@@ -576,9 +577,10 @@ def render(key, locale):
                                  t("iPhone app preview. Only two cans were on the shelf. The app keeps the third can on the list for the next stop.",
                                    "Vista previa para iPhone. Solo había dos latas en el estante. La tercera queda en la lista para la siguiente tienda."))
         sheet = f'<div class="fg-tool-grid" data-trip-worksheet>{editable}{side}</div>'
-        if key == "list" and locale == "es-MX":
-            action = f'<nav class="fg-list-choices" data-monthly-choices aria-label="Elige tu lista">{action}<a class="text-link" href="#despensa-mensual">Calcular la despensa del mes <span aria-hidden="true">↓</span></a></nav>'
-            sheet += monthly_pantry.render()
+        if key == "list":
+            month_id = t("mexico-monthly-pantry", "despensa-mensual")
+            action = f'<nav class="fg-list-choices" data-monthly-choices aria-label="{t("Choose your list", "Elige tu lista")}">{action}<a class="text-link" data-month-link href="#{month_id}">{t("Plan a month of pantry groceries in Mexico", "Calcular la despensa del mes")} <span aria-hidden="true">↓</span></a></nav>'
+            sheet += monthly_pantry.render(locale)
     elif key == "recipes":
         action = f'<a class="button" href="#recipe-card">{t("Open the recipe", "Ver la receta")} <span aria-hidden="true">↓</span></a>'
         hero_visual = recipe_card(locale)

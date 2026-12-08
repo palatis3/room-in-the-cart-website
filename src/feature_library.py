@@ -71,7 +71,7 @@ def feature_links(group, locale):
     ]
     if group["id"] == "household":
         links.append((
-            local(locale, "https://help.roominthecart.com/support#household-en", "https://help.roominthecart.com/support?lang=es#household-es"),
+            local(locale, "https://help.roominthecart.com/support?lang=en#household-en", "https://help.roominthecart.com/support?lang=es#household-es"),
             local(locale, "Membership and billing support", "Ayuda con la membresía y los cobros"),
         ))
     return "".join(

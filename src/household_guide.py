@@ -2,7 +2,7 @@
 
 from html import escape
 
-from free_plan import plan_choices
+from free_plan import free_list_sharing, plan_choices
 from responsive_media import screen_sources
 from routes import local, route
 
@@ -92,7 +92,7 @@ def render(locale):
 
     home = route("home", locale)
     planner = route("meals", locale) + "#weekly-menu"
-    support = t("https://help.roominthecart.com/support#household-en",
+    support = t("https://help.roominthecart.com/support?lang=en#household-en",
                 "https://help.roominthecart.com/support?lang=es#household-es")
     stem = "09-three-dinners"
     capture = f"/assets/screens/{locale}/{stem}.webp"
@@ -158,7 +158,7 @@ def render(locale):
 {plan_choices(locale)}
 <nav class="hh-plan-links" aria-label="{t("Explore the plans", "Explora los planes")}"><a href="{route("free", locale)}">{t("Explore Free on iPhone", "Conoce el plan gratuito para iPhone")}</a><a href="#hh-seats">{t("Who can use the two seats?", "¿Quién puede usar los dos lugares?")}</a></nav>
 <details class="hh-picking" id="hh-free-picking" data-language-detail><summary>{t("Can we share a list with Free?", "¿Podemos compartir la lista con el plan gratis?")}</summary>
-<p>{t("Send a dated copy for a separate errand. Where shared picking is enabled for a U.S. household, the assigned shopper can also give one other eligible adult items to pick until access expires. The shopper still controls checkout.", "Manda una copia con fecha a quien vaya a hacer una compra por su cuenta. En los hogares de Estados Unidos que tengan habilitada la compra compartida, quien hace el súper también puede asignar productos a otra persona adulta autorizada hasta que venza el permiso. Quien tiene la compra a su cargo sigue controlando el pago.")}</p>
+<p>{free_list_sharing(locale)}</p>
 <a href="{route("shared", locale)}#picking">{t("Try the iPhone sharing example", "Prueba el ejemplo de la lista compartida en iPhone")}</a></details>
 <a class="hh-web-plan" href="{planner}">{t("Try your own menu in the free web planner", "Arma tu menú en el planificador web gratuito")}</a></section>
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">

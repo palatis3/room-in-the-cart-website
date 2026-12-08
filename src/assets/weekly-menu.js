@@ -246,7 +246,7 @@ function matchResults(locale, foods, day, servings, priorImports = new Set()) {
     const listAction = missing ? t('Shop for this dinner only', 'Comprar solo para esta cena')
       : t('Update this dinner’s list', 'Actualizar la lista de esta cena');
     const hasList = priorImports.has('dinner:' + meal.id + ':' + locale);
-    return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
+    return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 id="wm-result-${h(meal.id)}" tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
       <strong data-match-shortage>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
       ${missing ? '<ul>' + missing + '</ul>' : ''}
       <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button>
@@ -259,10 +259,11 @@ function foodFields(locale, foods, offset = 0) {
   const t = (en, es) => tr(locale, en, es);
   const {groceries} = weeks[locale];
   return foods.map(([id, amount, source = 'example'], i) => {
-    const unit = groceries.find(row => row[0] === id)[2];
+    const [, selectedName, unit] = groceries.find(row => row[0] === id);
     const options = groceries.map(([food, name]) => `<option value="${food}"${food === id ? ' selected' : ''}>${h(name)}</option>`).join('');
-    return `<div class="wm-food" data-food-source="${source}"><label>${t('Ingredient', 'Ingrediente')} ${offset + i + 1}<select name="food">${options}</select></label>
-      <label><span>${t('Available', 'Disponible')} (<span data-food-unit>${units[unit][locale === 'es-MX' ? 1 : 0]}</span>)</span><input name="available" type="number" min="0" max="1000000" step=".001" required value="${h(amount)}"></label></div>`;
+    return `<div class="wm-food" data-food-id="${h(id)}" data-food-source="${source}"><label>${t('Ingredient', 'Ingrediente')} ${offset + i + 1}<span class="wm-food-picker"><select name="food">${options}</select><span class="wm-food-value" aria-hidden="true">${h(selectedName)}</span></span></label>
+      <label><span>${t('Available', 'Disponible')} (<span data-food-unit>${units[unit][locale === 'es-MX' ? 1 : 0]}</span>)</span><input name="available" type="number" min="0" max="1000000" step=".001" required value="${h(amount)}"></label>
+      <small id="wm-count-${offset + i + 1}" data-food-prompt hidden>${t('Enter how much you have. Enter 0 if you have none.', 'Anota cuánto tienes. Si no tienes, escribe 0.')}</small></div>`;
   }).join('');
 }
 
@@ -277,18 +278,20 @@ function ingredientFinder(locale, state, personal) {
   return `<section class="wm-finder" id="ingredient-dinners" aria-labelledby="wm-match-heading">
     <div class="wm-finder-head"><h2 id="wm-match-heading">${t('What can I make with these ingredients?', '¿Qué puedo cocinar con lo que tengo?')}</h2>
     <p>${t('Choose from the foods on this menu and enter what you can use for dinner.', 'Elige ingredientes de este menú y anota cuánto puedes usar.')} <span data-finder-example>${t('In the example, one can of black beans and four tortillas leave 3 oz of cheddar to buy for quesadillas for two.', 'En el ejemplo, con seis tortillas, 60 g de queso fresco y 40 g de cebolla, faltan 300 g de frijoles cocidos para preparar enfrijoladas para dos.')}</span></p></div>
-    <p class="wm-static">${labels.join(' · ')}</p>
+    <p class="wm-static">${labels.join(' · ')} · ${servingCount(locale, state.nights[0].servings)}</p>
     <p class="wm-pantry-source" data-finder-source hidden></p>
     <div class="wm-count-review wm-interactive" data-count-review hidden>
       <ul data-count-differences></ul>
       <button type="button" class="wm-action" data-use-counts>${t('Use the counts I just took', 'Usar las cantidades que acabo de contar')}</button>
       <button type="button" class="wm-text" data-keep-counts>${t('Keep my dinner amounts', 'Conservar mis cantidades para la cena')}</button>
     </div>
+    <a class="wm-interactive wm-results-jump" data-jump-matches tabindex="0" hidden>${t('See dinner suggestions', 'Ver las cenas sugeridas')} <span aria-hidden="true">↓</span></a>
     <form class="wm-interactive wm-match-form">${foodFields(locale,foods)}
       <button class="wm-text" type="button" data-add-food>+ ${t('Add a food', 'Agregar un alimento')}</button>
-      <label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
+      <div class="wm-match-schedule"><label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
+      <label>${t('Servings for this dinner', 'Porciones para esta cena')}<select id="wm-match-servings">${servingOptions(state.nights[0].servings)}</select></label></div>
     </form>
-    <div class="wm-match-options"><p class="wm-match-count" data-match-count>${servingCount(locale,state.nights[0].servings)}</p>
+    <div class="wm-match-options">
     <div class="wm-draw wm-interactive"><button type="button" class="wm-action" data-draw-dinner aria-controls="wm-match-results">${t('Pick a dinner for me', 'Elige una cena por mí')}</button>
     <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
     <div class="wm-results" id="wm-match-results" data-match-results>${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
@@ -455,8 +458,10 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
   const weekOf = root.querySelector('[data-week-of]');
   weekOf.value = work.monday;
   const finder = root.querySelector('.wm-match-form');
+  const matchServings = finder.querySelector('#wm-match-servings');
   const matchResultsBox = root.querySelector('[data-match-results]');
   const drawButton = root.querySelector('[data-draw-dinner]');
+  const resultsJump = root.querySelector('[data-jump-matches]');
   let drawnId = null;
   const extraForm = root.querySelector('[data-extra-form]');
   const printButton = root.querySelector('[data-weekly-print]');
@@ -491,6 +496,10 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       card.toggleAttribute('data-drawn', card === chosen);
     }
     if (chosen && chosen !== cards[0]) matchResultsBox.prepend(chosen);
+    const first = chosen || cards[0];
+    resultsJump.hidden = !first;
+    if (first) resultsJump.setAttribute('href', '#wm-result-' + first.dataset.matchId);
+    else resultsJump.removeAttribute('href');
     drawButton.disabled = !cards.length;
     let label = t('Pick a dinner for me', 'Elige una cena por mí');
     if (chosen && cards.length > 1) label = t('Pick another dinner', 'Elegir otra cena');
@@ -534,8 +543,13 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       const amount = row.querySelector('input');
       const food = weeks[locale].groceries.find(item => item[0] === id);
       const unit = food ? units[food[2]][locale === 'es-MX' ? 1 : 0] : '';
+      row.querySelector('.wm-food-value').textContent = food?.[1] || '';
       row.querySelector('[data-food-unit]').textContent = unit;
       if (food) amount.setAttribute('aria-label', t('Available', 'Disponible') + ' · ' + food[1] + ' (' + unit + ')');
+      const prompt = row.querySelector('[data-food-prompt]');
+      prompt.hidden = amount.value !== '';
+      if (prompt.hidden) amount.removeAttribute('aria-describedby');
+      else amount.setAttribute('aria-describedby', prompt.id);
       valid &&= !!food && amount.validity.valid;
       return [id, amount.value];
     });
@@ -544,7 +558,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const servings = state.nights[day].servings;
     root.querySelector('[data-finder-example]').hidden = mode === 'personal' || pantryEntry || servings !== 2 ||
       !!finder.querySelector('.wm-food:not([data-food-source="example"])');
-    root.querySelector('[data-match-count]').textContent = servingCount(locale, servings);
+    matchServings.value = String(servings);
     const sheet = readDraft(worksheetKey('list'));
     const priorImports = new Set(Array.isArray(sheet?.rows) ? sheet.rows.map(row => row?.recipeSource?.recipeKey) : []);
     matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings, priorImports)
@@ -718,10 +732,28 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     if (input.name === 'ingredient') removalLabels(input.form);
     if (input.form === finder) {
       const row = input.closest('.wm-food');
-      if (row) row.dataset.foodSource = 'manual';
+      if (row) {
+        row.dataset.foodSource = 'manual';
+        if (input.name === 'food' && input.value !== row.dataset.foodId) {
+          row.dataset.foodId = input.value;
+          row.querySelector('[name=available]').value = '';
+        }
+      }
       updateFinder();
     }
     remember(input.form);
+  }
+
+  function setNightServings(index, servings) {
+    const night = state.nights[index];
+    night.servings = servings;
+    const card = dishAt(index);
+    const form = card.querySelector('.wm-night-form');
+    if (form) {
+      form.elements.servings.value = String(servings);
+      if (work.nights[index]) work.nights[index] = formValues(form);
+      card.querySelector('summary small').textContent = servingCount(locale, servings);
+    }
   }
 
   root.addEventListener('change', event => {
@@ -732,16 +764,16 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       showDates();
       store();
     }
+    if (input === matchServings) {
+      const day = Number(finder.elements.matchDay.value);
+      const servings = Number(matchServings.value);
+      setNightServings(day, servings);
+      refreshList();
+      announceServings(weeks[locale].days[day] + ' · ' + servingCount(locale, servings));
+      return;
+    }
     if (input === house) {
-      state.nights.forEach((night, index) => {
-        night.servings = Number(house.value);
-        const card = dishAt(index);
-        if (night.id !== 'off') {
-          card.querySelector('[name="servings"]').value = house.value;
-          if (work.nights[index]) work.nights[index] = formValues(card.querySelector('form'));
-          card.querySelector('summary small').textContent = servingCount(locale, night.servings);
-        }
-      });
+      state.nights.forEach((_, index) => setNightServings(index, Number(house.value)));
       refreshList();
       announceServings(servingCount(locale, Number(house.value)));
     }
@@ -750,7 +782,10 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       replaceNight(index, input.value).querySelector('[data-switch-night]').focus();
     }
     if (input.tagName === 'SELECT' && input.form) markInput(input);
-    if (input.form === finder) announce(t('Dinner suggestions updated.', 'Se actualizaron las cenas sugeridas.'));
+    if (input.form === finder) {
+      const prompt = finder.querySelector('[data-food-prompt]:not([hidden])');
+      announce(prompt ? prompt.textContent : t('Dinner suggestions updated.', 'Se actualizaron las cenas sugeridas.'));
+    }
     if (input.matches('[data-picked]')) {
       const key = input.closest('[data-grocery]').dataset.grocery;
       const row = shoppingList(state).find(item => item.key === key);
@@ -806,7 +841,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       const current = new FormData(finder).getAll('food');
       const next = weeks[locale].groceries.find(([id]) => !current.includes(id));
       if (next) {
-        btn.insertAdjacentHTML('beforebegin', foodFields(locale, [[next[0],0,'manual']],current.length));
+        btn.insertAdjacentHTML('beforebegin', foodFields(locale, [[next[0],'','manual']],current.length));
         btn.previousElementSibling.querySelector('select').focus();
         updateFinder();
         remember(finder);

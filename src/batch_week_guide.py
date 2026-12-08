@@ -1,6 +1,6 @@
 """A seven-day Household plan with two cooking sessions and a measured yield."""
 from responsive_media import screen_sources
-from routes import HOUSEHOLD_STOREFRONT_NOTE, local, route
+from routes import guide_offer, local, route
 
 
 def metadata(locale):
@@ -81,6 +81,7 @@ def _worksheet(locale):
                       t("Wednesday’s chicken tinga", "Tinga de pollo del miércoles"),
                       t("10 portions planned", "10 porciones planeadas"))
     return f'''<section class="bw-week" id="portion-calendar" aria-labelledby="bw-week-title">
+{guide_offer(locale, "On iPhone, planning two cooking days together uses Household.", "En iPhone, planear en pareja dos días de cocina requiere el plan Hogar.")}
 <div class="bw-week-intro"><fieldset class="bw-switch"><legend id="bw-week-title">{t("How many portions did Sunday’s soup make?", "¿Cuántas porciones salieron de la olla del domingo?")}</legend>
 <div>{controls}</div></fieldset>
 <p class="bw-table-key">{t("Set aside two lunches for Tuesday. The remaining soup goes to three people at dinner, starting Sunday.", "Aparta dos porciones para llevar el martes. El resto de la sopa se reparte entre tres personas a la hora de cenar, empezando el domingo.")}</p></div>
@@ -109,7 +110,6 @@ def render(locale):
 <section class="bw-kitchen" aria-labelledby="bw-kitchen-title"><div><h2 id="bw-kitchen-title">{t("Put the two cooking days on your iPhone.", "Planea los dos días de cocina en tu iPhone.")}</h2>
 <p>{t("To plan two cooking days on iPhone, you must be an adult listed as an active planner on Household Annual. Open a private grocery list you can access while it’s still a draft.",
       "Para planear dos días de cocina en el iPhone, necesitas un lugar activo a tu nombre en el plan Hogar anual. Abre una compra privada que tengas permiso de consultar y cuya lista siga en borrador. Esta función es para personas adultas.")}</p>
-<p>{t(*HOUSEHOLD_STOREFRONT_NOTE)}</p>
 {link("household", "See who can use a Household seat", "Consulta quién puede usar un lugar del plan Hogar")}<figure class="bw-proof"><figcaption><span>{t("Household on iPhone", "Plan Hogar en el iPhone")}</span>
 <strong>{t("Whose lunch is already set aside?", "¿Qué porción ya está apartada?")}</strong></figcaption>
 <a data-zoom href="/assets/screens/{locale}/10-reserved-lunch.webp"><img {screen_sources(locale, "batch-reserved-rice", "(max-width: 720px) min(80vw, 380px), 380px")} loading="lazy" width="780" height="415" decoding="async" alt="{t('The iPhone lunch reservation shows one serving of Arroz held for Almuerzo.', 'En Reservas existentes aparece una porción de Arroz apartada para el almuerzo.')}">

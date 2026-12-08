@@ -128,7 +128,8 @@
   .te-result dt { font-size: .95rem; line-height: 1.3; margin-bottom: .25rem; }
   #trip-estimator fieldset { border: none; border-top: 1px solid var(--tool-line); border-radius: 0; padding: .35rem 0 .25rem; margin-bottom: .75rem; }
   #trip-estimator legend { padding: 0 .4rem 0 0; }
-  .te-result-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+  .te-result-link { display: block; width: fit-content; max-width: 100%; align-content: center; min-height: 44px; font-weight: 650; }
+  .te-result-link strong { display: inline-block; max-width: 100%; overflow-wrap: normal; }
   .te-row-bottom { justify-content: start; gap: .5rem 1.3rem; }
   .te-actions { justify-content: start; }
   .restock .restock-work { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); }

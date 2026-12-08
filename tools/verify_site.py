@@ -146,7 +146,7 @@ def main():
         required_help = ['https://help.roominthecart.com/' + document for document in ('support', 'privacy')]
         for help_url in required_help:
             check(any(link.split('?')[0].rstrip('/') == help_url and
-                      (not spanish or 'lang=es' in urlsplit(link).query.split('&'))
+                      ('lang=es' if spanish else 'lang=en') in urlsplit(link).query.split('&')
                       for link in hrefs), url+' localized official link '+help_url)
         check(lang == ('es-MX' if route(url).startswith('/es/') else 'en-US'),url+' html language')
         check(metas.get('og:locale') == lang.replace('-', '_') and

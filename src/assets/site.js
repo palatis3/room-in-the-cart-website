@@ -1,41 +1,87 @@
 // Use normal image links when a browser doesn't support modal dialogs.
 const dialog = document.querySelector('#screen-dialog');
-let trigger;
 if (dialog && typeof dialog.showModal === 'function') {
+  const links = [...document.querySelectorAll('a[data-zoom]')];
   const image = dialog.querySelector('img');
   const viewport = dialog.querySelector('#screen-viewport');
   const fullSize = dialog.querySelector('[data-toggle-zoom]');
+  let activeEntry;
+  let opener;
+  let closing = false;
+
   function setFullSize(enabled) {
     dialog.toggleAttribute('data-full-size', enabled);
     fullSize.setAttribute('aria-pressed', String(enabled));
     if (enabled) {
       viewport.tabIndex = 0;
-      viewport.focus();
+      viewport.focus({preventScroll:true});
     } else {
       viewport.removeAttribute('tabindex');
     }
     viewport.scrollTo(0, 0);
   }
-  fullSize.addEventListener('click', () => setFullSize(!dialog.hasAttribute('data-full-size')));
-  document.querySelectorAll('a[data-zoom]').forEach(link => {
-    link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      image.src = link.href;
+
+  function syncViewer() {
+    closing = false;
+    const entry = history.state?.screenViewer;
+    const link = entry && (links[entry.index]?.href === entry.href ? links[entry.index] : links.find(item => item.href === entry.href));
+    if (link) {
+      activeEntry = entry;
+      opener = link;
+      if (image.src !== link.href) image.src = link.href;
       const thumbnail = link.querySelector('img') || Array.from(document.images).find(item => item.src === link.href);
       image.alt = link.dataset.zoomAlt || thumbnail?.alt || link.getAttribute('aria-label') || link.textContent.trim();
-      trigger = link;
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
+      setFullSize(entry.full === true);
+    } else if (activeEntry) {
+      if (dialog.open) dialog.close();
+      setFullSize(false);
+      const previousOpener = opener;
+      const {x, y} = activeEntry;
+      activeEntry = opener = null;
+      // Fragment traversal can restore its own focus and scroll after popstate.
+      requestAnimationFrame(() => {
+        if (dialog.open || !previousOpener.isConnected) return;
+        previousOpener.focus({preventScroll:true});
+        window.scrollTo({left:x, top:y, behavior:'instant'});
+      });
+    }
+  }
+
+  for (const [index, link] of links.entries()) {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const entry = {index, href:link.href, x:window.scrollX, y:window.scrollY, full:false};
+      try {
+        history.pushState({...history.state, screenViewer:entry}, '');
+      } catch {
+        return; // The image link still works when history updates are unavailable.
+      }
+      event.preventDefault();
+      syncViewer();
     });
+  }
+  fullSize.addEventListener('click', () => {
+    const enabled = !dialog.hasAttribute('data-full-size');
+    history.replaceState({...history.state, screenViewer:{...activeEntry, full:enabled}}, '');
+    setFullSize(enabled);
   });
-  dialog.querySelector('[data-close-zoom]').addEventListener('click', () => dialog.close());
+  function closeViewer() {
+    if (closing || !activeEntry) return;
+    closing = true;
+    history.back();
+  }
+  dialog.querySelector('[data-close-zoom]').addEventListener('click', closeViewer);
   dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) closeViewer();
   });
-  dialog.addEventListener('close', () => {
-    setFullSize(false);
-    trigger?.focus();
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeViewer();
   });
+  window.addEventListener('popstate', syncViewer);
+  window.addEventListener('pageshow', syncViewer);
+  if (history.state?.screenViewer) syncViewer();
 }
 
 for (const menu of document.querySelectorAll('.tool-menu, .site-menu')) {
@@ -80,7 +126,8 @@ if (languageLink) {
   }
   function syncLanguageSection() {
     const section = document.getElementById(location.hash.slice(1));
-    const sectionHash = section?.closest('main') && !section.closest('[data-localized-only]') ? location.hash : '';
+    const sectionHash = section?.closest('main')
+      ? section.closest('[data-language-anchor]')?.dataset.languageAnchor || location.hash : '';
     translatedPage.hash = recentDetail?.open ? recentDetail.id : sectionHash;
     languageLink.href = translatedPage.href;
   }

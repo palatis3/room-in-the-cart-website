@@ -105,7 +105,8 @@ export function returnEstimate(existing, trip, eachLabel) {
     const qty = entry.qty.trim();
     const unchangedCount = entry.sheetPricing ? qty === entry.sheetPricing.count :
       fromSheet && (qty === entry.sourceQty || qty === '' || entry.sourceCount === qty);
-    const quantity = fromSheet && unchangedCount ? entry.sourceQty : basisLabel && qty ? qty + ' × ' + basisLabel : qty;
+    const dinnerNeed = row?.recipeSource?.recipeKey?.startsWith('dinner:') === true;
+    const quantity = dinnerNeed ? row.values[1].trim() : fromSheet && unchangedCount ? entry.sourceQty : basisLabel && qty ? qty + ' × ' + basisLabel : qty;
     if (!row && draft.rows.some(item => item.values[0].trim().toLowerCase() === name.toLowerCase())) {
       skipped.push(name);
       continue;
@@ -120,9 +121,10 @@ export function returnEstimate(existing, trip, eachLabel) {
     next.values[1] = quantity;
     const sameBasis = old?.basisLabel === basisLabel;
     next.pricing = {name, quantity, count:qty, basisLabel, prices:{...(sameBasis ? old.prices : {}), [currency]:price}};
+    if (entry.checkoutPack && dinnerNeed) next.pricing.checkoutPack = true;
     if (sameBasis && old.planSource) next.pricing.planSource = old.planSource;
     next.estimateSource = {name, quantity};
-    included.push({id:entry.id, name, quantity, basisLabel:basisLabel || eachLabel, price, currency, baseline:{...next.pricing}});
+    included.push({id:entry.id, name, quantity, count:qty, dinnerNeed, checkoutPack:entry.checkoutPack, basisLabel:basisLabel || eachLabel, price, currency, baseline:{...next.pricing}});
   }
   if (included.length) draft.sampleOnly = false;
   return {draft, included, skipped};

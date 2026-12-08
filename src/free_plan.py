@@ -5,6 +5,12 @@ from responsive_media import screen_sources
 from routes import label, local, route
 
 
+def free_list_sharing(locale):
+    return local(locale,
+        "With Free, you can send a dated copy. Checking off an item later won’t change the other person’s copy. In a U.S. household, look for “Choose adult and rows” on a shared trip. If you see it, the assigned shopper can share selected items with one other eligible adult. Both can mark those items live. Only the assigned shopper checks out.",
+        "Con el plan gratis puedes mandar una copia con fecha. Si después marcas un producto, la copia de la otra persona sigue igual. En una compra compartida de un hogar de Estados Unidos, busca «Elegir la persona y los artículos». Si aparece, quien tiene la compra a su cargo puede compartir productos con otra persona adulta autorizada. Ambas pueden marcarlos en tiempo real. Solo paga quien tiene la compra a su cargo.")
+
+
 def metadata(locale):
     return (
         local(locale, "Free grocery list and meal planning on iPhone", "Lista del súper y plan de comidas gratis para iPhone"),
@@ -102,7 +108,7 @@ def render(locale):
 <p class="free-market">{t("Household Annual covers up to two named adult planners in total. The planned U.S. App Store price is USD 49.99 per year. Apple shows the final price before purchase.", "En México todavía no se puede contratar el plan Hogar. El plan de Estados Unidos incluye hasta dos lugares a nombre de personas adultas. Su precio previsto es de USD 49.99 al año.")}</p>
 {link("household", t("See what changes when you skip two dinners", "Ver qué cambia al quitar dos cenas del menú de ejemplo de EE. UU."), "#saved-week")}
 <details data-language-detail id="free-share-list"><summary>{t("Can I share a list with Free?", "¿Puedo compartir mi lista con el plan gratis?")}</summary>
-<p>{t("You can send a dated copy. Where shared picking is enabled for a U.S. household, the assigned shopper can give one other eligible adult selected items to pick for that trip. The shopper keeps control of checkout.", "Puedes mandar una copia con fecha. En los hogares de Estados Unidos que tengan habilitada la compra compartida, quien hace el súper puede asignar productos de esa compra a otra persona adulta autorizada. Quien tiene la compra a su cargo sigue controlando el pago.")}</p>
+<p>{free_list_sharing(locale)}</p>
 {link("shared", t("See how shared picking works", "Ver cómo funciona la compra compartida"), "#picking")}</details></div></section>
 <section class="free-tools" id="free-tools" aria-labelledby="free-tools-title"><h2 id="free-tools-title">{t("What you can do with Free", "Qué puedes hacer con el plan gratis")}</h2><dl>{job_rows}</dl></section>
 <section class="free-tools free-questions" id="free-questions" aria-labelledby="free-faq-title"><h2 id="free-faq-title">{t("Using Free on iPhone", "Cómo usar el plan gratis en el iPhone")}</h2><div>{faq_rows}</div></section>

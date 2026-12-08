@@ -12,7 +12,7 @@ COPY = {
         "headline": "Grocery <em>cost estimator</em>",
         "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
         "intro": "Enter your budget, quantities and prices. Leave a price blank if you don’t know it. The subtotal adds up the prices you entered and shows what’s left for the rest.",
-        "heading": "Your trip estimate", "example": "Example prices for taco night. Replace them with yours.",
+        "heading": "Your trip estimate", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
         "beforeIncomplete": "Left before incomplete items", "availablePartial": "Left for items that still need a price", "overPartial": "Over budget on priced items alone",
@@ -30,6 +30,7 @@ COPY = {
         "returnChanged":"Your grocery list changed. Review the updated items before saving.", "returnError":"This browser could not save the list.",
         "each":"unit", "excluded":"Excluded from total", "keepExtra":"Count this separate purchase", "changedBasis":"The list changed the item or pack size. Your earlier estimate is saved separately and excluded from the total.", "extra":"This saved estimate item also appears on your checklist. It is excluded until you choose to count it separately.",
         "reviewExtra":"Matching items from your earlier estimate are excluded. Review them at the end of the list.",
+        "dinnerNeed":"Needed for dinner", "checkoutQty":"Checkout quantity", "packChoice":"Price per shelf pack", "packSize":"Pack size", "optionalSize":"Amount in one pack (if known)", "sizeExample":"e.g., 8 oz", "unknownSize":"Pack size unknown.",
         "sourceQty": "Checklist quantity", "quantityReview": "If the tag gives a price per pound, enter the number of pounds you’ll buy. For a price per can, enter the number of cans.",
         "confirmUnit": "Use price per {unit}", "unitPrice": "Price per {unit}", "otherUnit": "Use a different price unit",
         "unknownUnit": "Check the size on the price tag. Enter how many of that size you’ll buy.",
@@ -48,7 +49,7 @@ COPY = {
         "headline": "Calcula cuánto vas a gastar <em>en el súper</em>",
         "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
         "intro": "Anota tu presupuesto, las cantidades y los precios. Si te falta un precio, déjalo en blanco. Verás cuánto suma lo que ya tiene precio y cuánto te queda para lo demás.",
-        "heading": "Tu cuenta del súper", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
+        "heading": "Tu cuenta del súper", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
         "beforeIncomplete": "Disponible antes de completar cantidades", "availablePartial": "Para los productos sin precio", "overPartial": "Exceso con los precios conocidos",
@@ -66,6 +67,7 @@ COPY = {
         "returnChanged":"Tu lista cambió. Revisa los productos actualizados antes de guardar.", "returnError":"No se pudo guardar la lista en este navegador.",
         "each":"unidad", "excluded":"Fuera del total", "keepExtra":"Contar esta compra por separado", "changedBasis":"Cambió el producto o el tamaño del paquete en tu lista. Tu cálculo anterior se conserva por separado y queda fuera del total.", "extra":"Este producto de tu cuenta anterior también está en tu lista. Queda fuera del total hasta que decidas contarlo por separado.",
         "reviewExtra":"Se dejaron fuera los productos de tu cuenta anterior que coinciden con tu lista. Revísalos al final.",
+        "dinnerNeed":"Cantidad para la cena", "checkoutQty":"Cantidad a comprar", "packChoice":"Precio por paquete", "packSize":"Tamaño del paquete", "optionalSize":"Contenido de un paquete (si lo sabes)", "sizeExample":"p. ej., 250 g", "unknownSize":"Tamaño del paquete sin especificar.",
         "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por kilo, anota los kilos que vas a llevar. Si es por pieza, anota cuántas piezas vas a comprar.",
         "confirmUnit": "Usar precio por {unit}", "unitPrice": "Precio por {unit}", "otherUnit": "Usar otra unidad de precio",
         "unknownUnit": "Revisa qué cantidad incluye el precio. Anota cuántas de esas unidades vas a comprar.",
@@ -106,7 +108,9 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
       <div class="te-row-fields">{field("item", c["item"], item)}{field("qty", c["qty"], qty, True)}
       {field("price", '<span data-price-label>' + c["price"] + '</span> (<span data-code>' + code + '</span>)', price, True)}</div>
       <div class="te-source" data-source-controls hidden><span id="trip-{index}-qty-source" data-source-qty></span>
-      <button type="button" data-price-basis hidden></button></div>
+      <button type="button" data-price-basis hidden></button><button type="button" data-checkout-pack hidden></button>
+      <div class="te-field" data-pack-size-field hidden><label for="trip-{index}-pack-size">{c["optionalSize"]}</label>
+      <input type="text" id="trip-{index}-pack-size" data-known-pack-size maxlength="60" placeholder="{c["sizeExample"]}"></div></div>
       <div data-row-review hidden><p>{c["extra"]}</p><button type="button" data-include-separate>{c["keepExtra"]}</button></div>
       <div class="te-row-bottom"><span>{c["line"]} <strong data-line-total>{amount or c["unpriced"]}</strong></span>
       <button data-remove type="button" aria-label="{c["remove"]} {escape(item or c["item"], quote=True)}">{c["remove"]}</button></div>
@@ -144,19 +148,25 @@ def render(locale):
     return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
     <header class="tool-intro"><h1>{c["headline"]}</h1><p>{c["intro"]}</p></header>
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
-      <script>
-        {{
-          const estimator = document.currentScript.parentElement;
-          estimator.setAttribute('data-trip-loading', '');
-          document.addEventListener('DOMContentLoaded', () => estimator.removeAttribute('data-trip-loading'), {{once: true}});
-        }}
-      </script>
-      <h2 id="trip-heading">{c["heading"]}</h2><p data-entry-note>{c["example"]}</p>
+      <h2 id="trip-heading">{c["heading"]}</h2>
+      <div class="te-entry-notes"><p data-trip-pending>{c["opening"]}</p><p data-entry-note>{c["example"]}</p></div>
       <div class="te-workspace">
+        <p class="te-sr" id="trip-announcement" aria-atomic="true"></p>
+        <script>
+          {{
+            const live = document.currentScript.previousElementSibling;
+            const estimator = live.closest('section');
+            estimator.setAttribute('data-trip-loading', '');
+            live.setAttribute('data-trip-status', '');
+            live.setAttribute('role', 'status');
+            document.addEventListener('DOMContentLoaded', () => estimator.removeAttribute('data-trip-loading'), {{once: true}});
+          }}
+        </script>
+        <noscript><p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p></noscript>
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
-      <p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p><div class="te-result" id="trip-total" role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+      <div class="te-result" id="trip-total" role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
         <div><dt data-balance-label>{balance_label}</dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl><p data-missing>{escape(detail)}</p>

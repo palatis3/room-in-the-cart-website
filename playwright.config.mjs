@@ -15,7 +15,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   forbidOnly: Boolean(process.env.CI),
-  globalTimeout: process.env.CI ? 10 * 60_000 : undefined,
+  globalTimeout: process.env.CI ? 12 * 60_000 : undefined,
   use: {
     baseURL,
     reducedMotion: 'reduce',
@@ -34,7 +34,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-iphone',
-      testMatch: [responsiveSmoke, 'gen3-*.spec.mjs', 'gen4-*.spec.mjs', 'gen5-*.spec.mjs', 'gen6-*.spec.mjs'],
+      testMatch: [responsiveSmoke, 'gen3-*.spec.mjs', 'gen4-*.spec.mjs', 'gen5-*.spec.mjs', 'gen6-*.spec.mjs', 'strict-*.spec.mjs'],
       use: { ...devices['iPhone 16'], browserName: 'webkit' },
     },
   ],
