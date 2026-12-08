@@ -80,12 +80,36 @@ for (const market of [
     await page.goBack();
     page.once('dialog', dialog => dialog.accept());
     await page.locator('[data-reset]').click();
+    await expect(page.locator('[data-reset]')).toBeFocused();
     await page.locator('[data-transfer]').click();
     await page.locator('[data-open-list]').click();
     await expect(imported).toHaveCount(1);
     await expect(imported.locator('input[type=text]').nth(1)).toHaveValue(es ? '1 tomato' : '1 jitomate');
     await page.goto(pairedScaler);
     await expect(page.locator('#rs-recipeName')).toHaveValue('My saved recipe');
+  });
+
+  test('a shopper can send a recipe directly from an edited field in ' + market.locale, async ({ page, hasTouch }) => {
+    await page.goto(market.recipe);
+    await page.locator('#recipe-card a[href*="?recipe="]').click();
+    const dinner = page.locator('#rs-dinner');
+    const send = page.locator('[data-transfer]');
+    const pressSend = () => hasTouch ? send.tap() : send.click();
+    await dinner.fill('4');
+    await pressSend();
+    await expect(page.locator('[data-open-list]')).toBeVisible();
+    await expect(page.locator('[data-shortages]')).toContainText('4 ' + market.eggs);
+    await dinner.fill('x');
+    await pressSend();
+    await expect(dinner).toHaveAttribute('aria-invalid', 'true');
+    await expect(dinner).toBeFocused();
+    await expect(page.locator('[data-transfer-status]')).toHaveText(
+      market.locale === 'es-MX' ? 'Revisa los campos marcados antes de agregar los productos.' : 'Check the marked fields before adding groceries.'
+    );
+    await dinner.fill('2');
+    await pressSend();
+    await expect(page.locator('[data-open-list]')).toBeVisible();
+    await expect(page.locator('[data-shortages]')).toHaveText('1 ' + market.tomato);
   });
 
   test.describe('when JavaScript is disabled', () => {

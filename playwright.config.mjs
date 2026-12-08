@@ -20,6 +20,7 @@ export default defineConfig({
     baseURL,
     reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
   },
   projects: [
     { name: 'chromium', use: chromium },

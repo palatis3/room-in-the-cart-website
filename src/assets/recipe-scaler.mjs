@@ -386,9 +386,16 @@ export function enhanceScaler(root) {
     }
     refresh();
   });
+  const validatingAction = 'button[type="submit"], [data-transfer], [data-print]';
+  root.addEventListener('mousedown', event => {
+    // Validate on click. Blurring an input during the press can insert an error
+    // or dismiss the mobile keyboard and move the button before pointer release.
+    if (event.button === 0 && document.activeElement?.matches('.rs-field input') && event.target.closest(validatingAction)) {
+      event.preventDefault();
+    }
+  });
   form.addEventListener('focusout', event => {
-    // The submit handler validates every field. Moving the button during a pointer press can cancel its click.
-    if (event.relatedTarget?.matches('button[type="submit"]')) return;
+    if (event.relatedTarget?.matches(validatingAction)) return;
     if (event.target.matches('input:not([type=checkbox])')) refresh({ changed: event.target, save: false });
   });
   form.addEventListener('submit', event => {
@@ -413,7 +420,7 @@ export function enhanceScaler(root) {
     (next?.querySelector('[data-remove]') || addButton).focus();
     status.textContent = c.removed;
   });
-  form.querySelector('[data-reset]').addEventListener('click', () => {
+  form.querySelector('[data-reset]').addEventListener('click', event => {
     if (!window.confirm(c.confirm)) return;
     clearTransfer();
     showPresetAmount = false;
@@ -421,13 +428,15 @@ export function enhanceScaler(root) {
     setRecipe({...starter, recipeKey: resetKey, ingredientLocale});
     refresh({ validate: true });
     rememberCard();
-    fields.recipeName.focus();
+    // Keep the reset button in place without opening the mobile keyboard.
+    event.currentTarget.focus({preventScroll: true});
     status.textContent = c.resetDone;
   });
-  root.querySelector('[data-transfer]').addEventListener('click', () => {
+  root.querySelector('[data-transfer]').addEventListener('click', event => {
     const result = validate();
     openList.hidden = true;
     if (!result) { transferStatus.textContent = c.transferInvalid; return; }
+    event.currentTarget.focus({preventScroll: true});
     const { calc, recipe } = result;
     const lines = [];
     let unknown = 0, seasonings = 0;
