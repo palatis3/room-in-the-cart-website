@@ -11,13 +11,15 @@ function roundCents(numerator, denominator) {
   return (numerator + denominator / 2n) / denominator;
 }
 
-const places = {one: 2, split: 2, distance: 4, rate: 4, fees: 2, minutes: 2, hourly: 2};
+const places = {one: 2, split: 2, distance: 4, rate: 4, fees: 2, minutes: 2, hourly: 2, available: 2};
 
 export function compareTrips(values) {
   const numbers = {};
   const errors = {};
   for (const [name, digits] of Object.entries(places)) {
-    if (!values.countTime && (name === 'minutes' || name === 'hourly')) continue;
+    if (name === 'available' && !values.checkWindow) continue;
+    if (name === 'hourly' && !values.countTime) continue;
+    if (name === 'minutes' && !values.countTime && !values.checkWindow) continue;
     numbers[name] = scaled(values[name], digits);
     if (numbers[name] === null) {
       errors[name] = String(values[name] ?? '').trim() ? 'invalid' : 'missing';
@@ -35,15 +37,24 @@ export function compareTrips(values) {
     : minutes !== null && hourly !== null ? roundCents(minutes * hourly, 6000n) : null;
   const net = cash !== null && time !== null ? cash - time : null;
   const allowance = grocery !== null && fees !== null ? grocery - fees : null;
-  return {oneStop, twoStops, grocery, driving, travel, cash, time, net, allowance, errors};
+  const result = {oneStop, twoStops, grocery, driving, travel, cash, time, net, allowance, errors};
+  if (values.checkWindow) {
+    result.remainingMinutes = numbers.available !== null && minutes !== null ? numbers.available - minutes : null;
+  }
+  return result;
+}
+
+function formatHundredths(value, locale, trimFraction = false) {
+  const amount = value < 0n ? -value : value;
+  let fraction = String(amount % 100n).padStart(2, '0');
+  if (trimFraction) fraction = fraction.replace(/0+$/, '');
+  const parts = new Intl.NumberFormat(locale, {minimumFractionDigits: fraction.length, maximumFractionDigits: fraction.length})
+    .formatToParts(amount / 100n);
+  return parts.map(part => part.type === 'fraction' ? fraction : part.value).join('');
 }
 
 export function formatMoney(cents, currency, locale) {
-  const amount = cents < 0n ? -cents : cents;
-  const parts = new Intl.NumberFormat(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2})
-    .formatToParts(amount / 100n);
-  const formatted = parts.map(part => part.type === 'fraction' ? String(amount % 100n).padStart(2, '0') : part.value).join('');
-  return (cents < 0n ? '−' : '') + currency + '\u00a0' + formatted;
+  return (cents < 0n ? '−' : '') + currency + '\u00a0' + formatHundredths(cents, locale);
 }
 
 export function enhanceSecondStore(section) {
@@ -56,6 +67,9 @@ export function enhanceSecondStore(section) {
   const note = section.querySelector('[data-ss-note]');
   const status = section.querySelector('[data-ss-status]');
   const timeFields = form.querySelector('[data-ss-time-fields]');
+  const windowInput = form.querySelector('#ss-window-input');
+  const extraMinutes = form.querySelector('[data-ss-extra-minutes]');
+  const windowResults = form.querySelectorAll('[data-ss-window-result], [data-ss-window-inline]');
   const reset = form.querySelector('[data-ss-reset]');
   const adjustedRow = section.querySelector('[data-ss-result="net"]').closest('div');
   const formatted = value => formatMoney(value, currency, locale);
@@ -69,14 +83,21 @@ export function enhanceSecondStore(section) {
   function update(announce) {
     const complete = fields.complete.checked;
     const countTime = fields.countTime.checked;
-    const values = {complete, countTime};
+    const checkWindow = fields.checkWindow.checked;
+    const values = {complete, countTime, checkWindow};
     for (const name of Object.keys(places)) values[name] = fields[name].value;
     const result = compareTrips(values);
     timeFields.hidden = !countTime;
-    timeFields.disabled = !countTime;
+    fields.hourly.disabled = !countTime;
+    windowInput.hidden = !checkWindow;
+    fields.available.disabled = !checkWindow;
+    extraMinutes.hidden = !countTime && !checkWindow;
+    fields.minutes.disabled = extraMinutes.hidden;
     adjustedRow.hidden = !countTime;
-    const example = complete && countTime && Object.keys(places).every(name => fields[name].value === fields[name].defaultValue);
-    origin.textContent = example ? copy.example : copy.myResult;
+    const isDefault = name => fields[name].value === fields[name].defaultValue;
+    const sampleCosts = complete && ['one', 'split', 'distance', 'rate', 'fees'].every(isDefault);
+    const example = sampleCosts && countTime && !checkWindow && isDefault('minutes') && isDefault('hourly');
+    origin.textContent = example ? copy.example : sampleCosts && checkWindow ? copy.sampleWithWindow : copy.myResult;
     for (const [name, digits] of Object.entries(places)) {
       const error = result.errors[name];
       const input = fields[name];
@@ -97,7 +118,19 @@ export function enhanceSecondStore(section) {
     else if (!countTime) note.textContent = copy.cashOnly;
     else if (result.time === null) note.textContent = copy.timePending;
     else note.textContent = statement(result.net, 'adjusted');
-    const signature = heading.textContent + ' ' + note.textContent;
+    let windowMessage = '';
+    if (checkWindow) {
+      const gap = result.remainingMinutes;
+      if (gap === null) windowMessage = copy.windowPending;
+      else if (gap === 0n) windowMessage = copy.windowExact;
+      else windowMessage = (gap < 0n ? copy.windowShort : copy.windowSpare)
+        .replace('{gap}', formatHundredths(gap, locale, true));
+    }
+    for (const element of windowResults) {
+      element.hidden = !checkWindow;
+      element.textContent = windowMessage;
+    }
+    const signature = [heading.textContent, note.textContent, windowMessage].filter(Boolean).join(' ');
     if (announce) {
       clearTimeout(timer);
       timer = setTimeout(() => { status.textContent = signature; }, 300);

@@ -7,10 +7,10 @@ from routes import local, route
 EXAMPLES = {
     "en-US": dict(currency="USD", one="62.00", split="54.00", distance="6", rate="0.50",
                   fees="1.00", minutes="15", hourly="12.00",
-                  oneStop="62.00", twoStops="58.00", grocery="8.00", travel="4.00", cash="4.00", time="3.00", net="1.00", allowance="7.00"),
+                  oneStop="62.00", twoStops="58.00", grocery="8.00", travel="4.00", cash="4.00", time="3.00", available="", net="1.00", allowance="7.00"),
     "es-MX": dict(currency="MXN", one="780.00", split="690.00", distance="8", rate="3.50",
                   fees="12.00", minutes="15", hourly="120.00",
-                  oneStop="780.00", twoStops="730.00", grocery="90.00", travel="40.00", cash="50.00", time="30.00", net="20.00", allowance="78.00"),
+                  oneStop="780.00", twoStops="730.00", grocery="90.00", travel="40.00", cash="50.00", time="30.00", available="", net="20.00", allowance="78.00"),
 }
 
 
@@ -37,14 +37,19 @@ def render(locale):
         "adjustedLoss": t("Counting your extra time, one stop comes out {value} ahead.", "Al contar tu tiempo extra, ahorras {value} si haces una sola parada."),
         "adjustedTie": t("Counting your extra time, the two options break even.", "Al contar tu tiempo extra, las dos opciones quedan a la par."),
         "start": t("Compare my totals", "Comparar mis totales"),
+        "sampleWithWindow": t("Sample costs · Your time limit", "Gastos de ejemplo · Tu tiempo disponible"),
         "myResult": t("Your comparison", "Tu comparación"),
         "example": t("Worked example · Sample prices", "Ejemplo con precios de muestra"),
         "pendingTitle": t("The cash difference is still unknown.", "Todavía falta calcular la diferencia de gastos."),
         "incomplete": t("Finish pricing the same quantities in both plans. A partial basket cannot tell you whether the extra stop pays off.",
                         "Completa los precios de las mismas cantidades en ambos planes. Con una compra incompleta todavía no se sabe si conviene la segunda parada."),
         "pending": t("Check the grocery totals and the detour costs. Enter 0 for a known zero.", "Revisa los totales del súper y los datos del desvío. Escribe 0 cuando sepas que el costo o la distancia es cero."),
-        "cashOnly": t("This comparison counts your spending. Turn on the time estimate to include the extra minutes.", "Esta comparación toma en cuenta tus gastos. Activa el cálculo del tiempo si quieres incluir los minutos extra."),
+        "cashOnly": t("Turn on the hourly value to see what the extra minutes are worth.", "Activa el valor por hora si quieres calcular cuánto vale ese tiempo."),
         "timePending": t("Your cash comparison is ready. Enter the extra minutes and an hourly value to include time.", "Ya puedes comparar los gastos. Para incluir el tiempo, anota los minutos extra y un valor por hora."),
+        "windowPending": t("Enter your available minutes and the extra minutes for the stop to check whether it fits.", "Anota cuántos minutos tienes y cuántos te tomará la parada para ver si te da tiempo."),
+        "windowShort": t("You need {gap} min more than you have for this stop.", "Te faltan {gap} min para hacer esta parada."),
+        "windowSpare": t("The stop fits with {gap} min to spare.", "Sí te da tiempo para la parada. Te sobran {gap} min."),
+        "windowExact": t("The stop uses all your available time.", "La parada ocupa todo el tiempo que tienes."),
         "noAllowance": t("Already {value} over before driving", "Ya te pasas por {value} antes de manejar"),
         "timeOff": t("Excluded", "Sin contar"),
         "required": t("Enter a value, or 0 for none.", "Escribe un valor, o 0 si no hay."),
@@ -73,7 +78,7 @@ def render(locale):
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}#guides">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
 <header class="ss-hero"><h1>{t("Is a <em>second grocery stop</em> worth it?", "¿Conviene ir a <em>otra tienda?</em>")}</h1>
-<div><p>{t("Enter the cost of your whole list at one store. For the two-store option, add together what you’d pay at each one. Then enter the extra miles, parking and fees.", "Anota cuánto pagarías por toda la lista en una tienda. Si repartes la compra, suma lo que pagarías en las dos. Después agrega los kilómetros extra, las casetas y el estacionamiento.")}</p>
+<div><p>{t("Compare the same list at one store and at two. Add the cost of the detour and check whether the extra stop fits the time you have.", "Compara cuánto pagarías por la misma lista en una tienda o en dos. Suma el costo del desvío y revisa si te da tiempo de hacer otra parada.")}</p>
 <a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
 
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
@@ -85,18 +90,22 @@ def render(locale):
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("I priced the same items and quantities in both totals.", "Coticé los mismos productos y cantidades en ambos totales.")}</span></label>
 </fieldset>
 <section class="ss-result" id="ss-result" aria-labelledby="ss-outcome" tabindex="-1"><p class="ss-label" data-ss-origin>{copy["example"]}</p>
-<h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3><p class="ss-verdict-note" data-ss-note>{initial_note}</p></section>
+<h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3><p class="ss-verdict-note" data-ss-note>{initial_note}</p><p class="ss-window-result" data-ss-window-result hidden></p></section>
 <div class="ss-entry" data-ss-edit hidden>
 <fieldset><legend>{t("Add the detour", "Agrega el desvío")}</legend>
 {field("distance", t("Extra round-trip distance (miles)", "Distancia extra de ida y vuelta (km)"), t("Count only the miles added to your usual route, including the return.", "Cuenta solo los kilómetros que se agregan a tu recorrido habitual, incluido el regreso."))}
 <div class="ss-pair">{field("rate",t("Your driving cost per mile (USD)", "Tu costo por kilómetro (MXN)"),t("Use the fuel or charging cost for one mile. For example, $3 per gallon at 30 miles per gallon is $0.10 per mile.", "Anota cuánto gastas de gasolina o electricidad por kilómetro. Por ejemplo, a 24 pesos el litro y 12 km por litro, son 2 pesos por kilómetro."))}
 {field("fees",t("Extra tolls, parking or fees (USD)", "Casetas, estacionamiento o cargos extra (MXN)"))}</div>
 </fieldset>
-<fieldset><legend>{t("Value your time", "Dale un valor a tu tiempo")}</legend>
+<fieldset><legend>{t("Time for the extra stop", "Tiempo para la segunda parada")}</legend>
+<label class="ss-check"><input type="checkbox" id="ss-check-window" name="checkWindow" aria-controls="ss-window-input"><span>{t("Check whether the stop fits my time limit", "Ver si me da tiempo de hacer la parada")}</span></label>
+<div class="ss-pair">
+<div id="ss-window-input" hidden>{field("available",t("Minutes I can spare", "Minutos que tengo disponibles"))}</div>
+<div data-ss-extra-minutes>{field("minutes",t("Extra minutes for the stop", "Minutos extra por la parada"),t("Include the detour, shopping and checkout.", "Cuenta el desvío, la compra y la fila en caja."))}</div>
+</div>
+<p class="ss-window-result" data-ss-window-inline hidden></p>
 <label class="ss-check"><input type="checkbox" id="ss-count-time" name="countTime" checked><span>{t("Count the value of my extra time", "Contar el valor de mi tiempo extra")}</span></label>
-<p class="ss-help">{t("Choose what an hour of your time is worth to you. This amount is separate from the money you spend.", "Tú eliges cuánto vale una hora de tu tiempo. Esta cantidad se calcula aparte de lo que pagas.")}</p>
-<fieldset class="ss-time" data-ss-time-fields><legend class="ss-sr">{t("Extra time estimate", "Cálculo del tiempo extra")}</legend>
-<div class="ss-pair">{field("minutes",t("Extra minutes for the stop", "Minutos extra por la parada"))}{field("hourly",t("Value per hour (USD)", "Valor por hora (MXN)"))}</div></fieldset></fieldset>
+<div data-ss-time-fields>{field("hourly",t("Value per hour (USD)", "Valor por hora (MXN)"),t("Choose what an hour of your time is worth to you.", "Tú eliges cuánto vale una hora de tu tiempo."))}</div></fieldset>
 <div class="ss-actions"><a class="button" href="#ss-result">{t("View comparison", "Ver comparación")}</a><button data-ss-reset type="button">{t("Reset to the example", "Restablecer el ejemplo")}</button></div></div>
 <section class="ss-breakdown" aria-labelledby="ss-breakdown-heading"><h3 id="ss-breakdown-heading">{t("How the totals add up", "Cómo se calcula la diferencia")}</h3>
 <dl class="ss-route-totals">
@@ -116,6 +125,7 @@ def render(locale):
 <section class="ss-example" id="worked-example" aria-labelledby="ss-example-title"><h3 id="ss-example-title">{t("A six-mile detour for groceries", "Un desvío de ocho kilómetros para el súper")}</h3>
 <p>{t("The whole list costs $62 at your usual store. If you buy $34 there and spend $20 at the second store, the same groceries come to $54. That frees up $8 for the detour.", "Toda la lista cuesta $780 en tu tienda habitual. Si compras $430 ahí y gastas $260 en la otra tienda, los mismos productos suman $690. Te quedan $90 de margen para el desvío.")}</p>
 <p>{t("Six extra miles at $0.50 per mile cost $3. Parking adds $1. You spend $58 altogether and keep $4 in cash. If the stop adds 15 minutes and you value an hour at $12, that time is worth $3. The split comes out $1 ahead.", "Ocho kilómetros extra a $3.50 por kilómetro cuestan $28. El estacionamiento cuesta $12 más. En total gastas $730 y ahorras $50. Si la parada te toma 15 minutos y valoras tu hora en $120, ese tiempo vale $30. Al contarlo, repartir la compra te ahorra $20.")}</p>
+<p>{t("If you have 10 minutes to spare, a 15-minute stop would run 5 minutes over.", "Si tienes 10 minutos disponibles y la parada te toma 15, te faltan 5 minutos.")} <a href="{route("pickup", locale)}#backup-dinner">{t("See the dinner-by-six example", "Ver el ejemplo de la cena a las seis")}</a></p>
 <p data-ss-fallback>{t("Use these steps with your own prices. Enable JavaScript to edit the comparison here.", "Puedes seguir los pasos con tus precios. Activa JavaScript para editar aquí la comparación.")}</p></section>
 
 <p class="ss-sr" role="status" data-ss-status aria-atomic="true"></p>
