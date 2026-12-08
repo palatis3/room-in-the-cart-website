@@ -14,17 +14,21 @@ async function expectClearOfHeader(page, target) {
 }
 
 for (const market of markets) {
-  test(`masthead return, keyboard focus and demo navigation on ${market.missing}`, async ({ page, browserName }) => {
+  test(`floating return, keyboard focus and demo navigation on ${market.missing}`, async ({ page, browserName }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const response = await page.goto(market.missing);
     expect(response.status()).toBe(404);
     const header = page.getByRole('banner');
-    const top = header.getByRole('link', { name: market.top, exact: true });
+    const top = page.locator('.floating-top');
+    await expect(top).toHaveAttribute('aria-label', market.top);
     await expect(top).toBeHidden();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(top).toBeInViewport({ ratio: 1 });
     const box = await top.boundingBox();
     expect(box.x).toBeLessThan(32);
+    expect(box.y).toBeGreaterThan(568 / 2);
+    await expect(top).toHaveCSS('position', 'fixed');
+    await expect(header.locator('.brand img')).toBeVisible();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
     await header.locator('.brand').focus();
@@ -79,7 +83,7 @@ test.describe('Touch navigation', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/es/#guides');
     const header = page.getByRole('banner');
-    const returnLink = header.getByRole('link', { name: markets[1].top });
+    const returnLink = page.locator('.floating-top');
     await expect(returnLink).toBeInViewport({ ratio: 1 });
     const menu = header.locator('.site-menu');
     await menu.locator(':scope > summary').tap();

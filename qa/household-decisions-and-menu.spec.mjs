@@ -66,7 +66,7 @@ for (const locale of locales) {
       await expect(questions.first().getByRole('link', { name: mx ? /qué funciona sin conexión/ : /offline tools/ })).toHaveAttribute(
         'href', `https://help.roominthecart.com/support?lang=${mx ? 'es#offline-es' : 'en#offline-en'}`);
       await page.goto(locale.household);
-      await expect(page.locator('.hh-seat')).toContainText(mx ? 'dos lugares en total' : 'two named adult planners in total');
+      await expect(page.locator('.hh-seat')).toContainText(mx ? 'hasta dos lugares, cada uno a nombre de una persona adulta' : 'up to two named adult planners');
       const billing = page.locator('#hh-billing details').filter({hasText: mx ? 'actualizar su propio acceso' : 'refresh their own planning access'});
       await billing.locator('summary').press('Enter');
       await expect(billing.locator('p')).toContainText(mx ? 'cuenta de Apple que pagó' : 'Apple Account that paid');

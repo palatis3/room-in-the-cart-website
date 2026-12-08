@@ -72,7 +72,7 @@ def render(locale):
     initial_note = copy["adjustedSave"].format(value=amount("net"))
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}#guides">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
-<header class="ss-hero"><h1>{t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?")}</h1>
+<header class="ss-hero"><h1>{t("Is a <em>second grocery stop</em> worth it?", "¿Conviene ir a <em>otra tienda?</em>")}</h1>
 <div><p>{t("Enter the cost of your whole list at one store. For the two-store option, add together what you’d pay at each one. Then enter the extra miles, parking and fees.", "Anota cuánto pagarías por toda la lista en una tienda. Si repartes la compra, suma lo que pagarías en las dos. Después agrega los kilómetros extra, las casetas y el estacionamiento.")}</p>
 <a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
 

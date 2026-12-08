@@ -138,9 +138,8 @@ def header(key, locale, alternate):
     switch = t("Español", "English")
     menu = t("Menu", "Menú")
     return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
-<header class="site-header"><div class="wrap header-row"><div class="header-identity">
-<a class="masthead-top" href="#page-top" hidden aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
-{brand(locale)}</div>
+<a class="floating-top" href="#page-top" hidden aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
+<header class="site-header"><div class="wrap header-row"><div class="header-identity">{brand(locale)}</div>
 <nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{features}{free}{household}{tour}
 <details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{navigation_groups(locale, key)}<div class="nav-overview">{overview}</div></div></details></nav>
 <div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
@@ -343,7 +342,7 @@ def calculator(locale):
           "Para llevar 24 tortillas, el paquete grande ahorra 4 pesos en este ejemplo. Puedes guardar el resultado en Historial.")
     )
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<div class="tool-intro"><h1>{t("Which grocery pack should I buy?", "¿Qué paquete me conviene?")}</h1>
+<div class="tool-intro"><h1>{t("Which <em>grocery pack</em> should I buy?", "¿Qué <em>paquete</em> me conviene?")}</h1>
 <a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis dos paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <div class="calc-native-proof">{demo}</div>

@@ -261,6 +261,7 @@ for (const [index, locale] of locales.entries()) {
     await dinner.locator('#taco-dinner .hp-step-link').click();
     await expect(dinner.locator('#taco-missing [data-shortfall]')).toHaveText('0');
     await dinner.locator('#taco-missing .hp-step-link').click();
+    await expect(dinner.locator('#taco-shop')).toBeFocused();
     await expect(dinner.getByRole('status')).toContainText('0 tortillas');
     await expect(dinner.locator('[data-list-link]')).toBeInViewport();
     expect(await dinner.locator('[data-list-link]').evaluate(link => {

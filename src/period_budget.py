@@ -85,7 +85,7 @@ def render(locale):
     return f'''<article class="period-guide wrap">
 <nav class="period-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route('home', locale)}">{t("Home", "Inicio")}</a> / <a href="{route('features', locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Grocery budget", "Presupuesto del súper")}</nav>
 <header class="period-hero"><div><p class="period-label">{t("Sample week · Household on iPhone", "Semana de ejemplo · Plan Hogar para iPhone")}</p>
-<h1>{t("A weekly grocery budget for two", "El presupuesto semanal del súper para dos")}</h1>
+<h1>{t("A weekly <em>grocery budget</em> for two", "El <em>presupuesto semanal</em> del súper para dos")}</h1>
 <p class="period-lead">{t("Start with $120 for two people. You spent $46 on Monday and expect to spend $24 on Wednesday. Set aside $20 for Saturday and you have $30 left. What if Saturday costs more?", "Tienes 1,600 pesos para dos personas. El lunes gastaste 610 y para el miércoles calculas 350. Si apartas 280 para el sábado, te quedan 360 pesos. ¿Y si el sábado gastas más?")}</p>
 <a class="button" href="#budget-choices">{t("Change Saturday’s grocery plan", "Cambiar el plan del sábado")} ↓</a></div>
 </header>

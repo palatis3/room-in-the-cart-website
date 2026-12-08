@@ -2,7 +2,7 @@
    Screen-only rules leave each worksheet's printable layout in its own CSS. */
 @media screen {
   #main {
-    --interior-type: "Source Sans 3", system-ui, sans-serif;
+    --interior-type: var(--headline-face);
     --interior-ink: #351c31;
     --interior-herb: #465c36;
     --interior-muted: #61535c;
@@ -25,10 +25,14 @@
     max-inline-size: 22ch;
     margin-block: .16em .29em;
     color: var(--interior-ink);
-    font: 680 clamp(2.5rem, 5.4vw, 5.15rem)/1.005 var(--interior-type);
-    letter-spacing: -.045em;
+    font: var(--headline-weight) clamp(2.5rem, 5.4vw, 5.15rem)/1.02 var(--interior-type);
+    letter-spacing: var(--headline-tracking);
     text-wrap: balance;
     overflow-wrap: anywhere;
+  }
+  #main h1 em {
+    color: var(--headline-accent);
+    font: inherit;
   }
   #main :is(.fl-kicker,.free-kicker,.hh-offer .hh-eyebrow,.bw-hero .bw-kicker,.pb-hero .pb-label,.period-hero .period-label,.rg-app-line .rg-eyebrow,.sl-intro .sl-kicker,.pickup-hero > div:first-child > .pickup-kicker) {
     color: var(--interior-herb);

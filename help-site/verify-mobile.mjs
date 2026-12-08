@@ -19,8 +19,8 @@ function measure(locator) {
     const bounds = target.getBoundingClientRect();
     return {
       headerTop: bar.top, headerBottom: bar.bottom, top: bounds.top,
-      left: up.left, width: up.width, height: up.height,
-      brand: document.querySelector('.brand').getBoundingClientRect().left,
+      left: up.left, topEdge: up.top, width: up.width, height: up.height,
+      articleLeft: target.closest('article').getBoundingClientRect().left,
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth, screenHeight: innerHeight,
     };
@@ -60,7 +60,12 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         assert.equal(m.content, m.viewport, label + ' horizontal fit');
         assert.ok(Math.abs(m.headerTop) <= 1 && m.headerBottom <= m.screenHeight / 4, label + ' sticky masthead ' + JSON.stringify(m));
         assert.ok(m.top >= m.headerBottom && m.top < m.headerBottom + 32, label + ' uncovered anchor ' + JSON.stringify(m));
-        assert.ok(m.left >= 0 && m.left + m.width <= m.brand && m.width >= 44 && m.height >= 44, label + ' reachable left control');
+        if (scripted) {
+          assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
+          if (magnified) assert.ok(m.articleLeft < 32, label + ' wide reading column');
+          else assert.ok(m.left + m.width < m.articleLeft, label + ' clear left gutter');
+          assert.ok(m.topEdge > m.screenHeight / 2, label + ' floating control in lower half');
+        }
         const up = page.getByRole('link', { name: lang === 'es' ? 'Volver arriba' : 'Back to top', exact: true }).first();
         assert.equal(await up.getAttribute('href'), '#' + lang);
         await up.focus();

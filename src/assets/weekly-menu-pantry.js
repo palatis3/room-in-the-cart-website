@@ -93,12 +93,31 @@ if (typeof document !== 'undefined') {
   const output = document.querySelector('[data-pantry-for-dinner]');
   if (worksheet && output) {
     const locale = document.documentElement.lang;
+    const link = document.querySelector('.fg-pantry-dinner');
+    const label = link.querySelector('[data-pantry-dinner-label]');
+    const pantryLink = link.getAttribute('href');
+    const originalLabel = label.textContent;
+    const es = locale === 'es-MX';
     const update = () => {
       const rows = [...worksheet.querySelectorAll('tbody tr')].map(row => ({
         id: row.dataset.id || 'example-', edited: row.dataset.edited === 'true',
         values: [...row.querySelectorAll('input[type=text]')].map(input => input.value),
       }));
-      output.textContent = pantrySummary(locale, matchPantryRows(locale, rows));
+      const pantry = matchPantryRows(locale, rows);
+      output.textContent = pantrySummary(locale, pantry);
+      const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
+      const needsAmounts = pantry.skipped.some(row => row.reason === 'amount');
+      const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => row.reason === 'food');
+      link.href = unsupported ? link.dataset.weekMenu : pantryLink;
+      if (unsupported) {
+        label.textContent = es ? 'Ver las cenas de la semana' : 'Browse this week’s dinners';
+      } else if (!foodAvailable && (needsAmounts || pantry.foods.length)) {
+        label.textContent = es ? 'Revisar las cantidades para la cena' : 'Review dinner quantities';
+      } else if (foodAvailable) {
+        label.textContent = es ? 'Buscar una cena con los alimentos que conté' : 'Find dinner with the foods I counted';
+      } else {
+        label.textContent = originalLabel;
+      }
     };
     new MutationObserver(update).observe(worksheet.querySelector('tbody'), {childList:true});
     worksheet.addEventListener('input', update);

@@ -108,11 +108,14 @@ if (pickupList) {
 }
 
 const siteHeader = document.querySelector('.site-header');
-const backToTop = siteHeader.querySelector('.masthead-top');
 const root = document.documentElement;
-
+const backToTop = document.querySelector('.floating-top');
+const homeHero = document.querySelector('.hp-hero');
 function updateTopLink() {
-  backToTop.hidden = !root.hasAttribute('data-sticky-header') || window.scrollY <= siteHeader.offsetHeight;
+  // The opening hero keeps its full width. Show the control once that artwork
+  // has cleared the lower-left corner and the reader has moved down the page.
+  backToTop.hidden = window.scrollY < Math.min(240, root.clientHeight / 2) ||
+    (homeHero && homeHero.getBoundingClientRect().bottom > root.clientHeight - 64);
 }
 
 function measureHeader() {
@@ -120,6 +123,8 @@ function measureHeader() {
   const viewportHeight = window.visualViewport?.height ?? root.clientHeight;
   // Give short screens, enlarged text and the onscreen keyboard room for the page.
   root.toggleAttribute('data-sticky-header', height <= viewportHeight / 4);
+  // On a narrow screen with enlarged text, keep the full column for reading.
+  root.toggleAttribute('data-return-strip', root.clientWidth < 16 * parseFloat(getComputedStyle(root).fontSize));
   root.style.setProperty('--site-header-height', height + 'px');
   updateTopLink();
 }
@@ -133,8 +138,15 @@ window.addEventListener('pageshow', measureHeader);
 
 // Some browsers consider a Tab destination visible while it is behind a sticky header.
 document.addEventListener('focusin', ({ target }) => {
-  if (!root.hasAttribute('data-sticky-header') || !target.matches(':focus-visible') ||
-      !target.closest('main, footer')) return;
+  if (!target.matches(':focus-visible') || !target.closest('main, footer')) return;
   const box = target.getBoundingClientRect();
-  if (box.top < siteHeader.offsetHeight && box.bottom > 0) target.scrollIntoView({ block: 'start' });
+  if (root.hasAttribute('data-sticky-header') && box.top < siteHeader.offsetHeight && box.bottom > 0) {
+    target.scrollIntoView({ block: 'start' });
+  } else if (root.hasAttribute('data-return-strip') && !backToTop.hidden) {
+    const availableBottom = root.clientHeight - parseFloat(getComputedStyle(root).scrollPaddingBottom);
+    const availableTop = Math.max(0, siteHeader.getBoundingClientRect().bottom);
+    if (box.height <= availableBottom - availableTop && box.top < root.clientHeight && box.bottom > availableBottom) {
+      target.scrollIntoView({ block: 'end' });
+    }
+  }
 });

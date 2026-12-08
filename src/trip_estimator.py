@@ -9,7 +9,7 @@ from routes import local, route
 COPY = {
     "en-US": {
         "title": "Grocery cost estimator",
-        "headline": "Grocery cost estimator",
+        "headline": "Grocery <em>cost estimator</em>",
         "description": "Estimate your grocery bill with the prices you know. See what those items cost and how much of your budget is left to cover anything still missing a price.",
         "intro": "Enter your budget, quantities and prices. Leave a price blank if you don’t know it. The subtotal adds up the prices you entered and shows what’s left for the rest.",
         "heading": "Your trip estimate", "example": "Example prices for taco night. Replace them with yours.",
@@ -40,7 +40,7 @@ COPY = {
     },
     "es-MX": {
         "title": "Calculadora de gastos del súper",
-        "headline": "Calcula cuánto vas a gastar en el súper",
+        "headline": "Calcula cuánto vas a gastar <em>en el súper</em>",
         "description": "Calcula el gasto del súper con tus precios y cantidades. Ve cuánto suman los productos con precio y cuánto queda para los que faltan por anotar.",
         "intro": "Anota tu presupuesto, las cantidades y los precios. Si te falta un precio, déjalo en blanco. Verás cuánto suma lo que ya tiene precio y cuánto te queda para lo demás.",
         "heading": "Tu cuenta del súper", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",

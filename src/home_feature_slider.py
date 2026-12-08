@@ -72,6 +72,15 @@ def feature_slider(locale):
         regional_order = ("shop", "pantry", "receipt", "dinners", "prices", "pickup")
         slides = sorted(slides, key=lambda slide: regional_order.index(slide[0]))
     title = t("Inside the iPhone app.", "Así funciona la app para iPhone.")
+    topics = {
+        "dinners": t("Plan three dinners", "Planear tres cenas"),
+        "pantry": t("Update the pantry", "Actualizar la despensa"),
+        "prices": t("Compare stores", "Comparar tiendas"),
+        "shop": t("Shop a list", "Usar la lista en el súper"),
+        "pickup": t("Handle a missing item", "Resolver un faltante"),
+        "receipt": t("Use a receipt", "Usar un ticket"),
+    }
+    options = "".join(f'<option value="{key}">{topics[key]}</option>' for key, *_ in slides)
     count = len(slides)
     articles = []
     for key, plan, heading, description, page, fragment, action, proof in slides:
@@ -80,9 +89,11 @@ def feature_slider(locale):
 <a class="hf-link" href="{route(page, locale)}{fragment}">{action} <span aria-hidden="true">→</span></a></div><div class="hf-proof">{proof}</div></article>''')
     return f'''<section id="app-highlights" class="hf-section hp-wrap" data-feature-slider aria-labelledby="hf-title">
 <div class="hf-heading"><h2 id="hf-title">{title}</h2><div class="hf-controls" hidden>
+<label class="hf-picker">{t("Choose an example", "Elige un ejemplo")}<select data-example aria-controls="hf-track">{options}</select></label>
+<div class="hf-paging">
 <button type="button" data-step="-1" aria-controls="hf-track" aria-disabled="true"><span aria-hidden="true">←</span><span class="hf-sr">{t("Previous", "Anterior")}</span></button>
 <span data-position aria-hidden="true">1 / {count}</span>
-<button type="button" data-step="1" aria-controls="hf-track"><span aria-hidden="true">→</span><span class="hf-sr">{t("Next", "Siguiente")}</span></button></div></div>
+<button type="button" data-step="1" aria-controls="hf-track"><span aria-hidden="true">→</span><span class="hf-sr">{t("Next", "Siguiente")}</span></button></div></div></div>
 <div id="hf-track" class="hf-track">{''.join(articles)}</div>
 <p data-hf-status class="hf-sr" role="status" aria-atomic="true" data-of="{t("of", "de")}"></p>
 <a class="hf-directory" href="{route("features", locale)}">{t("Browse all iPhone features", "Ver todas las funciones del iPhone")}</a>

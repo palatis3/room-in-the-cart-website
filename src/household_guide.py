@@ -144,10 +144,10 @@ def render(locale):
 <nav class="hh-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}">{t("Home", "Inicio")}</a> / {t("Household Annual", "Plan Hogar anual")}</nav>
 <div class="hh-hero">
 <header class="hh-offer"><p class="hh-eyebrow">{t("Household Annual for iPhone", "Plan Hogar anual para iPhone")}</p>
-<h1>{t("Plan the dinner week together", "Planeen juntos el menú semanal")}</h1>
-<p class="hh-seat">{t("One subscription covers up to two named adult planners in total. Save the dinners you repeat and let the assigned shopper confirm changes to the grocery list.", "Una suscripción cubre hasta dos lugares en total, cada uno a nombre de una persona adulta. Pueden repetir un menú guardado. Quien hace el súper confirma los cambios en la lista.")}</p>
+<h1>{t("Save this week’s dinners <em>for next time</em>", "Guarden el menú de una semana <em>para repetirlo</em>")}</h1>
+<p class="hh-seat">{t("One subscription covers up to two named adult planners. If Tuesday’s dinner is off, check how much rice still belongs on the list. The person doing the shopping confirms the change.", "Una suscripción incluye hasta dos lugares, cada uno a nombre de una persona adulta. Si ya no van a cenar en casa el martes, revisen cuánto arroz les falta comprar. Quien haga el súper confirma el cambio.")}</p>
 <div class="hh-region">{offer}{us_price}</div>
-<div class="hh-entry-actions">{web_entry}<a class="{demo_style}" href="#saved-week">{t("Try removing two dinners", "Prueba a quitar dos cenas")} <span aria-hidden="true">↓</span></a>
+<div class="hh-entry-actions">{web_entry}<a class="{demo_style}" href="#saved-week">{t("See how many bags of rice to buy", "Ver cuántas bolsas de arroz comprar")} <span aria-hidden="true">↓</span></a>
 <a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a></div>
 </header>
 {saved_week(locale)}

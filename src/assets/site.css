@@ -7,12 +7,31 @@
   src: local("Georgia"), local("Times New Roman"), local("Liberation Serif");
   size-adjust: 74%;
 }
+/* The pantry headline is the display reference in both languages. */
 :root{
+  --headline-face:"Source Sans 3",system-ui,sans-serif;
+  --headline-weight:680;
+  --headline-tracking:-.043em;
+  --headline-accent:#465c36;
   color-scheme:light;
   --paper:#fbf7f0;--canvas:#f2ebe3;--ink:#281b29;--plum:#5e2a50;--pear:#e6e9b7;
   --muted:#665567;--selection-ink:#3c3520;--focus:#225a83;--edge:#7b6b79;--divider:#d9ced5;
   font-family:"Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--paper);
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+/* Measure against the reader's actual text size. This condition only
+   engages when a very narrow column is paired with enlarged type. */
+@media screen {
+  #main { container: reading-page / inline-size; }
+}
+@container reading-page (max-width: 12.5em) {
+  #main :is(h1, #hp-guides-title) {
+    font-size: 1.85rem;
+    line-height: 1.06;
+    text-wrap: pretty;
+    hyphens: auto;
+    hyphenate-limit-chars: 9 3 3;
+  }
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-size:1.125rem;line-height:1.5}
@@ -132,7 +151,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .info-page,.tool-intro,.tool-next,.footer-grid{overflow-wrap:anywhere}
 .tool-next .text-link{display:inline-block;margin:0 1.2rem .6rem 0}
 @media (prefers-color-scheme:dark){
-  :root{color-scheme:dark;--paper:#231d25;--canvas:#1b161d;--ink:#f6edf3;--plum:#e8b8d7;--pear:#363a27;--muted:#c7b8c5;--selection-ink:#e6e9b7;--focus:#9bd7ff;--edge:#9e8d9c;--divider:#473c47}
+  :root{--headline-accent:#d8e4a3;color-scheme:dark;--paper:#231d25;--canvas:#1b161d;--ink:#f6edf3;--plum:#e8b8d7;--pear:#363a27;--muted:#c7b8c5;--selection-ink:#e6e9b7;--focus:#9bd7ff;--edge:#9e8d9c;--divider:#473c47}
   .button,#screen-dialog button{color:#271320}
   .button:hover{color:#271320}
   .site-header{background:#2e202d;color:#fff9ed}.header-row{border-color:#705469}.site-header :focus-visible{outline-color:#dbe6a6}
@@ -235,19 +254,52 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   min-width: 0;
   max-width: 100%;
 }
-.masthead-top:not([hidden]) {
+.floating-top:not([hidden]) {
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 8;
   display: grid;
   place-items: center;
-  flex: 0 0 44px;
   width: 44px;
   height: 44px;
   border: 1px solid currentColor;
   border-radius: 50%;
-  color: inherit;
-  font: 600 1.35rem/1 system-ui,sans-serif;
+  color: var(--plum);
+  background: var(--paper);
+  box-shadow: 0 2px 6px #25152029;
+  font: 600 clamp(20px,1.3rem,30px)/1 system-ui,sans-serif;
   text-decoration: none;
 }
-.masthead-top:not([hidden]) + .brand img { display: none; }
+.floating-top:hover { color: var(--paper); background: var(--plum); }
+@media print { .floating-top { display: none !important; } }
+/* Keep the return target outside the reading and form columns even on narrow screens.
+   The original centered layout already has this space on wide monitors. */
+@media screen and (scripting: enabled) and (max-width: 90rem) {
+  :root { --return-gutter: calc(max(8px, env(safe-area-inset-left)) + 52px); }
+  html:not([data-return-strip]) #main [class]:is(.wrap, .hp-wrap), html:not([data-return-strip]) body .site-footer > .wrap {
+    width: auto;
+    margin-left: max(var(--return-gutter), 4vw, calc((100% - 80rem) / 2));
+    margin-right: max(4vw, calc((100% - 80rem) / 2));
+  }
+}
+@media screen {
+  html[data-return-strip] {
+    --return-strip: calc(56px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--return-strip) + 4px);
+  }
+  html[data-return-strip] #main [class]:is(.wrap, .hp-wrap, .hp-hero),
+  html[data-return-strip] .site-footer > .wrap {
+    width: auto;
+    margin-inline: clamp(12px,4vw,24px);
+  }
+  html[data-return-strip] body { padding-bottom: var(--return-strip); }
+  html[data-return-strip] body:has(.floating-top:not([hidden]))::after {
+    content: ""; position: fixed; inset: auto 0 0; height: var(--return-strip);
+    z-index: 7; background: var(--paper); border-top: 1px solid var(--divider);
+  }
+  html[data-return-strip] .floating-top { bottom: calc(6px + env(safe-area-inset-bottom)); }
+}
 .footer-base { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; }
 .footer-base a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; }
 @media screen {
@@ -257,7 +309,6 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
     max-height: min(70dvh, calc(100dvh - var(--site-header-height, 0px) - 8px));
   }
 }
-/* Reserve the same slot for the app icon and the return link as the user scrolls. */
 .header-identity .brand img { flex: none; width: 44px; height: 44px; padding: 2px; }
 @media (max-width:54rem) {
   .header-identity { gap: .45rem; flex: 1 1 0; min-width: min(8rem,100%); }

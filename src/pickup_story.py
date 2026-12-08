@@ -125,7 +125,7 @@ def render(locale):
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
     return f'''<article class="pickup wrap"><nav class="pickup-crumb" aria-label="{t("Breadcrumb","Ruta de navegación")}"><a href="{route("home",locale)}">{t("Home","Inicio")}</a> / {t("Grocery pickup","Pedido del súper")}</nav>
 <header class="pickup-hero"><div>
-<h1>{t("What can I make if part of my order is missing?", "¿Qué preparo si mi pedido llegó incompleto?")}</h1>
+<h1>{t("What can I make if part of my <em>order is missing?</em>", "¿Qué preparo si mi <em>pedido llegó incompleto?</em>")}</h1>
 <p class="pickup-lead">{t("You ordered 12 wraps and received eight. Only six are usable. Set two aside for lunch, then see which dinners still need groceries.", "Pediste 12 tortillas y llegaron ocho. De las seis que sí sirven, aparta dos para el almuerzo. Revisa qué falta para los tacos y las quesadillas.")}</p>
 <nav class="pickup-jumps" aria-label="{t("Pickup decisions", "Decisiones sobre el pedido")}">
 <a class="text-link" href="#meal-count">{t("See which dinners are short", "Ver cuántas tortillas faltan para cada comida")} <span aria-hidden="true">↓</span></a></nav></div>
