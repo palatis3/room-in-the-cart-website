@@ -20,6 +20,7 @@ Open [the local preview](http://localhost:8050/). The generated site is in `dist
 - Edit the calculator renderer in `src/pack-calculator.mjs` and its browser logic in `src/assets/pack-calculator.mjs`. Unit prices compare compatible quantities. Whole packs use the amount needed and the number of packs required. USD and MXN are independent user-entered prices.
 - The free second-store calculator lives in `src/second_store.py`. Its browser logic and styles are in `src/assets/second-store.mjs` and `src/assets/second-store.css`.
 - The weekly meal planner lives in `src/weekly_menu.py`; the single-trip budget tool lives in `src/trip_estimator.py`. Their browser assets are under `src/assets/`.
+- The two homepage link-preview images can be regenerated from the localized app captures with `node tools/render-home-cards.mjs http://127.0.0.1:8050` while the local preview is running. The current screenshots and their source hashes are recorded in `qa/website-build14-screens.json`.
 - Shared type and colors live in `src/assets/site.css`. Instrument Serif, Source Sans 3 and Barlow Condensed are self-hosted under `src/media/fonts/` with their OFL licenses.
 - When Apple confirms availability, check the actual US and MX listings for app ID 6837367554. Add the official localized badges to `src/media/` and pass the verified URL, badge path and localized availability sentence to `home.render(locale, app_store=...)` in `src/build.py`. Check the appropriate storefront link on a phone. Publishing a download link and opening the site to search are separate decisions.
 

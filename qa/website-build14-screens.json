@@ -12,7 +12,7 @@
     {
       "locale": "en-US",
       "screen": "pantry",
-      "png_sha256": "869e3e29de0903a1a3dba51de31bfe283f6f45d23f9d2770ad17690de9db4aa0",
+      "png_sha256": "820a7d55bd3962dd377b79c3818ac4eff1c4a2d7c4e82c80b8292d7f5573874d",
       "webp_widths": [
         360,
         640,
@@ -22,7 +22,7 @@
     {
       "locale": "en-US",
       "screen": "dinners",
-      "png_sha256": "83afc0d1a6ae2e75856a0338cc3325e2905290a7e56c0d00dde3cc2664ff969b",
+      "png_sha256": "ef32335eb4a742b95ff0a8032e12987c9b4f43fe95c0ce4482942e6eb1afb786",
       "webp_widths": [
         240,
         360,
@@ -33,7 +33,7 @@
     {
       "locale": "en-US",
       "screen": "shop",
-      "png_sha256": "1b3c4e5a05f0dcc63eb6766ae13c9d79290b41280a4107e19fce7146b243ba3f",
+      "png_sha256": "c5d42424883a260f05b583d513dd0736d3cfbb1c0e2a7f637184200281d34242",
       "webp_widths": [
         360,
         640,
@@ -43,7 +43,7 @@
     {
       "locale": "en-US",
       "screen": "history",
-      "png_sha256": "932c0f63c295a0e3bcd6ceee1d755274e15aef9af92daf3e0213ec8a35a75007",
+      "png_sha256": "cee7e2bf2d19060797f7d1399cb16e9840a8ca3c08b11e8ccbb096f797dc002a",
       "webp_widths": [
         360,
         640,
@@ -53,7 +53,7 @@
     {
       "locale": "en-US",
       "screen": "packs",
-      "png_sha256": "c494f6b26180c6ca5f8904b83c66454179486cc1746094c1090ab42db7b659fb",
+      "png_sha256": "9f3693f2d284d12c3fd06a5500b282bb593bde346025f99c3ddd324924d13397",
       "webp_widths": [
         360,
         640,

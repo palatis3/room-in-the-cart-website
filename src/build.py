@@ -194,8 +194,8 @@ def social_card(key, locale):
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
     return f"{ORIGIN}/assets/share-{locale}.jpg", local(locale,
-        "Room in the Cart on iPhone, showing the pantry for taco night",
-        "Room in the Cart en iPhone, con la despensa para preparar tacos")
+        "Dinner ideas from Room in the Cart on an iPhone beside a plate of tacos",
+        "Ideas para cenar en el iPhone junto a un plato de tacos")
 
 
 def metadata(key, locale):
