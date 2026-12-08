@@ -38,9 +38,29 @@ const contact = ['/contact/', '/es/contacto/'];
 
 test.use({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
 
-async function enlargeText(page) {
-  // Works on WebKit as well as Chromium, unlike a DevTools font override.
-  await page.locator('html').evaluate(root => { root.style.fontSize = '150%'; });
+// Start each navigation with the reader's preferred text size. Resizing a long
+// page after load can leave a native fragment jump aimed at its old layout.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (document.documentElement) {
+      document.documentElement.style.fontSize = '150%';
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (document.documentElement) {
+        document.documentElement.style.fontSize = '150%';
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true });
+  });
+});
+
+async function checkReaderSettings(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  });
   await expect(page.locator('html')).toHaveCSS('font-size', '24px');
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
 }
@@ -55,7 +75,7 @@ async function checkLanding(page, pair, index) {
       .toHaveAttribute('href', website + pair[i]);
   }
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /\bnoindex\b/i);
-  await enlargeText(page);
+  await checkReaderSettings(page);
 }
 
 async function checkDestination(page, target) {
@@ -81,6 +101,10 @@ for (const pair of pairs) {
         await expect(link).toHaveAccessibleName(/\S/);
         await link.click();
         await checkDestination(page, page.locator('#' + id));
+        if (pair[0] === '/features/') {
+          await expect(page).toHaveURL(url => url.pathname === path && url.hash === '#shopping');
+          await expect(page.locator('#heading-shopping')).toBeInViewport();
+        }
       });
     }
   });
@@ -94,7 +118,7 @@ for (const [index, locale] of locales.entries()) {
     expect(response.status()).toBe(404);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /\bnoindex\b/i);
-    await enlargeText(page);
+    await checkReaderSettings(page);
     await page.getByRole('main').locator(`a[href="${home}#guides"]`).click();
     await expect(page).toHaveURL(url => url.pathname === home && url.hash === '#guides');
     await checkDestination(page, page.locator('#guides'));
@@ -122,7 +146,7 @@ for (const [index, locale] of locales.entries()) {
       await expect(page).toHaveURL(url => url.origin === help && url.pathname.replace(/\/$/, '') === '/' + topic);
       const article = page.locator('article:visible');
       await expect(article).toHaveAttribute('lang', lang);
-      await enlargeText(page);
+      await checkReaderSettings(page);
       const id = section + '-' + lang;
       await article.locator(`.topics a[href="#${id}"]`).click();
       await checkDestination(page, article.locator('#' + id));
