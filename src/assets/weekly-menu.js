@@ -1,3 +1,4 @@
+import {addPlanGroceries} from './shopping-drafts.mjs';
 import {savedPantry, pantrySummary} from './weekly-menu-pantry.js';
 import { weeks } from './weekly-menu-food.js';
 import {starterFoods, matchDinners, foodAmounts} from './weekly-menu-matches.js';
@@ -259,7 +260,7 @@ function ingredientFinder(locale, state) {
   });
   return `<section class="wm-finder" id="ingredient-dinners" aria-labelledby="wm-match-heading">
     <div class="wm-finder-head"><h2 id="wm-match-heading">${t('What can I make with these ingredients?', '¿Qué puedo cocinar con lo que tengo?')}</h2>
-    <p>${t('Choose from the foods on this menu and enter what you can use for dinner. With one can of black beans and four tortillas, you need 3 oz of cheddar for quesadillas for two.', 'Elige ingredientes de este menú y anota cuánto puedes usar. Con seis tortillas, 60 g de queso fresco y 40 g de cebolla, te faltan 300 g de frijoles cocidos para preparar enfrijoladas para dos.')}</p></div>
+    <p>${t('Choose from the foods on this menu and enter what you can use for dinner.', 'Elige ingredientes de este menú y anota cuánto puedes usar.')} <span data-finder-example>${t('In the example, one can of black beans and four tortillas leave 3 oz of cheddar to buy for quesadillas for two.', 'En el ejemplo, con seis tortillas, 60 g de queso fresco y 40 g de cebolla, faltan 300 g de frijoles cocidos para preparar enfrijoladas para dos.')}</span></p></div>
     <p class="wm-static">${labels.join(' · ')}</p>
     <p class="wm-pantry-source" data-finder-source hidden></p>
     <form class="wm-interactive wm-match-form">${foodFields(locale,foods)}
@@ -321,7 +322,7 @@ function planner(locale, state) {
     <details class="wm-interactive wm-extra"><summary>+ ${t('Add a grocery', 'Agregar un producto')}</summary>
     <form data-extra-form>${ingredientRow(locale, undefined, false)}
     <button type="submit" class="wm-action">${t('Add to list', 'Agregar a la lista')}</button></form></details>
-    <div class="wm-actions wm-interactive"><button type="button" class="wm-action" data-weekly-print>${t('Print menu and list', 'Imprimir menú y lista')}</button><small data-storage></small></div>
+    <div class="wm-actions wm-interactive"><button type="button" class="wm-action" data-weekly-shop>${t('Shop this week’s list', 'Llevar la lista al súper')}</button><button type="button" class="wm-action" data-weekly-print>${t('Print menu and list', 'Imprimir menú y lista')}</button><small data-storage></small></div>
     </section></div>
     ${ingredientFinder(locale, state)}
     ${featuredRecipe(locale)}
@@ -474,6 +475,8 @@ function mount(root) {
     finder.querySelector('[data-add-food]').disabled = new Set(foods.map(([id]) => id)).size >= weeks[locale].groceries.length;
     const day = Number(finder.elements.matchDay.value) || 0;
     const servings = state.nights[day].servings;
+    root.querySelector('[data-finder-example]').hidden = pantryEntry || servings !== 2 ||
+      !!finder.querySelector('.wm-food:not([data-food-source="example"])');
     root.querySelector('[data-match-count]').textContent = servingCount(locale, servings);
     matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings)
       : '<p>' + t('Enter a quantity of zero or more for each ingredient.', 'Anota una cantidad de cero o más para cada ingrediente.') + '</p>';
@@ -727,7 +730,24 @@ function mount(root) {
       remember(form);
       target.focus();
     }
-    if (btn.matches('[data-weekly-print]') && preparePrint(true)) window.print();
+    if (btn.matches('[data-weekly-print]') && applyOpenEdits(true)) window.print();
+    if (btn.matches('[data-weekly-shop]') && applyOpenEdits(true)) {
+      const lines = shoppingList(state).filter(row => row.buy > 0 && row.checkedQuantity !== row.buy).map(row => {
+        const amount = row.sale === 'pack' && row.basis !== 1
+          ? row.count + ' × ' + quantity(locale, row.basis, row.unit)
+          : quantity(locale, row.buy, row.unit);
+        return {id:row.key, name:row.name, quantity:amount};
+      });
+      const saved = addPlanGroceries(lines, 'weekly', locale);
+      if (saved && saved !== 'unchanged') {
+        location.assign(t('/grocery-list/#worksheet', '/es/lista-del-super/#worksheet'));
+      } else {
+        const message = saved ? t('Nothing left to add to your list.', 'No falta nada por agregar a tu lista.')
+          : t('Could not save this list. You can print it here.', 'No se pudo guardar la lista. Puedes imprimirla aquí.');
+        storageHint.textContent = message;
+        announce(message);
+      }
+    }
   });
 
   function validForm(form, showError) {
@@ -777,7 +797,7 @@ function mount(root) {
     extraForm.reset();
     return item;
   }
-  function preparePrint(interactive) {
+  function applyOpenEdits(interactive) {
     const nightForms = Object.keys(work.nights).map(index => dishAt(index)?.querySelector('form')).filter(Boolean);
     const itemForms = Object.keys(work.items).map(key => findRow(key)?.querySelector('form')).filter(Boolean);
     const forms = [...nightForms, ...itemForms, ...(work.extra ? [extraForm] : [])];
@@ -812,7 +832,7 @@ function mount(root) {
     refreshList();
     return true;
   }
-  window.addEventListener('beforeprint', () => preparePrint(false));
+  window.addEventListener('beforeprint', () => applyOpenEdits(false));
   window.addEventListener('afterprint', () => { root.querySelector('[data-print-warning]').textContent = ''; });
 
   root.addEventListener('submit', event => {

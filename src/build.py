@@ -128,7 +128,7 @@ def header(key, locale, alternate):
     t = lambda en, es: local(locale, en, es)
     home_url = route("home", locale)
     destination = route(key, alternate) if key else route("home", alternate)
-    tour = f'<a href="{home_url}#tour">{t("How it works", "Cómo funciona")}</a>'
+    tour = f'<a href="{home_url}#taco-night">{t("How it works", "Cómo funciona")}</a>'
     features = page_link("features", locale, key)
     free = page_link("free", locale, key)
     household = page_link("household", locale, key)
@@ -137,8 +137,10 @@ def header(key, locale, alternate):
     contact = f'<a href="{route("contact", locale)}">{label("contact", locale)}</a>'
     switch = t("Español", "English")
     menu = t("Menu", "Menú")
-    return f'''<a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
-<header class="site-header"><div class="wrap header-row">{brand(locale)}
+    return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
+<header class="site-header"><div class="wrap header-row"><div class="header-identity">
+<a class="masthead-top" href="#page-top" hidden aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
+{brand(locale)}</div>
 <nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{features}{free}{household}{tour}
 <details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{navigation_groups(locale, key)}<div class="nav-overview">{overview}</div></div></details></nav>
 <div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
@@ -158,7 +160,7 @@ def footer(locale):
 <nav aria-label="{t("Support and privacy","Soporte y privacidad")}"><strong>{t("Room in the Cart","Room in the Cart")}</strong>
 <a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a><a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>
 <a href="{help_url("privacy",locale)}">{t("Privacy policy","Política de privacidad")}</a></nav></div>
-<div class="footer-base">© 2026 {OPERATOR}</div></div></footer>
+<div class="footer-base"><span>© 2026 {OPERATOR}</span><a href="#page-top">{t("Back to top", "Volver arriba")} <span aria-hidden="true">↑</span></a></div></div></footer>
 <dialog id="screen-dialog" aria-label="{t("App screenshot", "Captura de la app")}">
 <div class="screen-toolbar"><button type="button" data-close-zoom>{t("Close", "Cerrar")} <span aria-hidden="true">×</span></button>
 <button type="button" data-toggle-zoom aria-controls="screen-viewport" aria-pressed="false">{t("Full size", "Tamaño original")}</button></div>
@@ -299,6 +301,8 @@ def document(key, locale, body, indexing="prelaunch"):
         style += '<link rel="stylesheet" href="/assets/guide-editorial.css">'
     if key in {"calculator", "estimate", "restock", "secondstore", "scaler", "meals", "list", "pantry", "recipes"}:
         style += '<link rel="stylesheet" href="/assets/tool-workspace.css">'
+    if key != "home":
+        style += '<link rel="stylesheet" href="/assets/interior-design.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
@@ -316,12 +320,13 @@ def document(key, locale, body, indexing="prelaunch"):
 def contact(locale):
     t = lambda en, es: local(locale, en, es)
     return f'''<div class="wrap info-page contact-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<h1>{t("Contact Room in the Cart", "Contacto de Room in the Cart")}</h1>
+<div class="utility-heading"><h1>{t("Contact Room in the Cart", "Contacto de Room in the Cart")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
 <div class="info-grid"><section><h2>{t("Help with the iPhone app", "Ayuda con la app para iPhone")}</h2>
-<p>{t("Get help with a list, a receipt, your account or a Household purchase.", "Busca ayuda con tu lista, un ticket, tu cuenta o una compra del plan Hogar.")}</p>
+<p>{t("Find answers about grocery lists, receipts, account access and Household purchases.", "Resuelve dudas sobre tu lista del súper, un ticket, tu cuenta o una compra del plan Hogar.")}</p>
 <a class="button" href="{help_url("support",locale)}">{t("Get help with the app","Consultar la ayuda de la app")}</a></section>
 <section><h2>{t("Correct a guide","Corregir una guía")}</h2>
-<p>{t("Email Venture House Group LLC with the page link and the words or numbers to fix. The link opens your email app.", "Escribe a Venture House Group LLC con el enlace y la frase o el cálculo que debemos corregir. El enlace abre tu correo.")}</p>
+<p>{t("Send us the page link and the words or numbers to correct. The address below opens your email app.", "Envíanos el enlace de la guía y la frase o el cálculo que debemos corregir. La dirección de abajo abre tu correo.")}</p>
+<p>{t("This site is published by", "El sitio lo publica")} {OPERATOR}.</p>
 <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a></section></div>
 <section class="contact-policy"><h2>{t("Ask about your data", "Pregunta por tus datos")}</h2>
 <a class="text-link" href="https://help.roominthecart.com/privacy?lang={t('en','es')}#rights-{t('en','es')}">{t("Find the steps for a privacy request", "Ver cómo hacer una solicitud de privacidad")} →</a></section></div>'''
@@ -339,7 +344,7 @@ def calculator(locale):
     )
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
 <div class="tool-intro"><h1>{t("Which grocery pack should I buy?", "¿Qué paquete me conviene?")}</h1>
-<a class="text-link" href="#pack-priceA">{t("Enter my pack sizes and prices", "Anotar tamaños y precios")} ↓</a></div>
+<a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis dos paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <div class="calc-native-proof">{demo}</div>
 <p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
@@ -393,8 +398,8 @@ def build(indexing="prelaunch"):
         t = lambda en, es: local(locale, en, es)
         home_url = route("home", locale)
         body = f'''<div class="wrap info-page missing-page">
-<h1>{t("We couldn’t find that page", "No encontramos esta página")}</h1>
-<p>{t("You can browse the grocery tools or return to the homepage.", "Puedes buscar la herramienta que querías usar o volver al inicio.")}</p>
+<div class="utility-heading"><h1>{t("We couldn’t find that page", "No encontramos esta página")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
+<p>{t("Looking for your grocery list, a dinner idea or a price calculator? You can find all three in the free tools.", "¿Buscas tu lista del súper, una idea para cenar o una calculadora de precios? Las tres están en las herramientas gratis.")}</p>
 <a class="button" href="{home_url}#guides">{t("Browse tools", "Ver herramientas")}</a>
 <a class="text-link" href="{home_url}">{t("Go home", "Volver al inicio")}</a>
 <p><a href="{help_url("support", locale)}">{t("Get help with the iPhone app", "Consultar la ayuda de la app para iPhone")}</a></p>

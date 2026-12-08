@@ -24,10 +24,13 @@ if (worksheet) {
   let memoryDraft = null;
   let sampleOnly = true;
   let lastPick = null;
+  let previousLists = [];
+  const previousButton = worksheet.querySelector('[data-previous-sheet]');
   let refreshStore = () => {};
   function displayTitle() {
     worksheet.querySelector('[data-sheet-example]').hidden = !sampleOnly;
     if (kind !== 'list') return;
+    previousButton.hidden = !previousLists.length;
     const named = [...rows.rows].filter(row => fields(row)[0].value.trim());
     const only = named.length === 1 ? named[0].dataset.id : '';
     let heading = sampleOnly ? exampleTitle : t('Your grocery list', 'Tu lista del súper');
@@ -60,18 +63,17 @@ if (worksheet) {
     });
     return row;
   }
-  function restore() {
-    const saved = memoryDraft || readDraft(key);
+  function restore(saved = memoryDraft || readDraft(key)) {
     const valid = validSheet(saved, kind);
     const data = valid ? saved.rows : initial;
+    previousLists = valid && Array.isArray(saved.previousLists) ? saved.previousLists.filter(list => validSheet(list, kind)) : [];
     sampleOnly = !valid || saved.sampleOnly === true;
     lastPick = valid && typeof saved.lastPick?.before === 'boolean' ? saved.lastPick : null;
     rows.replaceChildren(...data.map((record, i) => displayRow(record, i + 1)));
     displayTitle();
     refreshStore();
   }
-  function persist() {
-    displayTitle();
+  function currentList() {
     const records = [...rows.rows].map(row => ({
       id: row.dataset.id, values: fields(row).map(field => field.value),
       checked: !!row.querySelector('input[type=checkbox]')?.checked, edited: !!row.dataset.edited,
@@ -84,6 +86,12 @@ if (worksheet) {
     }));
     const draft = {rows: records};
     if (kind === 'list') Object.assign(draft, {sampleOnly, lastPick});
+    return draft;
+  }
+  function persist() {
+    displayTitle();
+    const draft = currentList();
+    if (previousLists.length) draft.previousLists = previousLists;
     const store = saveDraft(key, draft);
     memoryDraft = store ? null : draft;
     const hint = store === 'localStorage' ? localHint : store === 'sessionStorage' ? sessionHint : noStorageHint;
@@ -94,6 +102,13 @@ if (worksheet) {
   status.textContent = sampleOnly
     ? t('You can edit the example here. Your changes stay in this browser.', 'Puedes editar el ejemplo aquí. Tus cambios se quedan en este navegador.')
     : t('Your saved draft is open in this browser.', 'Estás viendo el borrador que guardaste en este navegador.');
+  function showPlanReview() {
+    const review = readDraft(key)?.planReview;
+    if (Array.isArray(review) && review.length) {
+      status.textContent = t('Kept your existing entries. Compare them with the plan’s amounts below.', 'Se conservaron tus productos. Compara sus cantidades con las del plan.') + ' ' + review.join(' / ');
+    }
+  }
+  showPlanReview();
   worksheet.dataset.printValues = '';
   rows.addEventListener('input', ({target}) => {
     const row = target.closest('tr');
@@ -126,6 +141,7 @@ if (worksheet) {
     persist();
   });
   reset.addEventListener('click', () => {
+    if (kind === 'list') return;
     if (!window.confirm(t('Replace this worksheet with its original example?', '¿Restablecer esta hoja con los datos del ejemplo?'))) return;
     clearDraft(key);
     memoryDraft = null;
@@ -133,6 +149,57 @@ if (worksheet) {
     status.textContent = t('Worksheet reset.', 'Se restableció la hoja.');
   });
   if (kind === 'list') {
+    worksheet.querySelector('[data-list-starters]').hidden = false;
+    const blank = worksheet.querySelector('[data-blank-sheet]');
+    const focusTitle = () => {
+      sheetTitle.tabIndex = -1;
+      sheetTitle.focus();
+    };
+    function changeList(next, restoring = false) {
+      const current = currentList();
+      const savedLists = [...previousLists];
+      if (restoring) savedLists.shift();
+      if (!current.sampleOnly && current.rows.some(row => row.checked || row.picked || row.values.some(value => value.trim()))) {
+        if (restoring) savedLists.push(current);
+        else savedLists.unshift(current);
+      }
+      restore({...next, previousLists:savedLists});
+      persist();
+      if (next.sampleOnly || restoring) focusTitle();
+      else fields(rows.rows[0])[0].focus();
+    }
+    blank.addEventListener('click', () => changeList({sampleOnly:false, rows:initial.map(() => ({
+      id:crypto.randomUUID(), values:['', '', ''], checked:false,
+    }))}));
+    reset.addEventListener('click', () => changeList({sampleOnly:true, rows:initial}));
+    previousButton.addEventListener('click', () => changeList(previousLists[0], true));
+    worksheet.addEventListener('plan-transfer', () => {
+      memoryDraft = null;
+      restore();
+      switchView('edit', true);
+      status.textContent = t('Your plan is on the checklist.', 'Tu lista ya incluye las cantidades del plan.');
+      showPlanReview();
+      focusTitle();
+    });
+    const printPending = worksheet.querySelector('[data-print-pending]');
+    printPending.hidden = false;
+    printPending.addEventListener('click', () => {
+      let count = 0;
+      for (const row of rows.rows) {
+        const pending = fields(row)[0].value.trim() && !row.querySelector('[type=checkbox]').checked && row.dataset.picked !== 'true';
+        row.toggleAttribute('data-skip-pending', !pending);
+        if (pending) count++;
+      }
+      if (!count) {
+        status.textContent = t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
+        return;
+      }
+      worksheet.dataset.printPending = '';
+      window.print();
+    });
+    const fullPrint = () => { delete worksheet.dataset.printPending; };
+    window.addEventListener('afterprint', fullPrint);
+    worksheet.querySelector('[data-print-guide]').addEventListener('click', fullPrint, {capture:true});
     const url = new URL(location.href);
     let handoff;
     const quantities = url.searchParams.getAll('tortillas');
@@ -193,6 +260,9 @@ if (worksheet) {
     const progress = panel.querySelector('[data-store-progress]');
     const undo = panel.querySelector('[data-store-undo]');
     const groups = panel.querySelector('[data-store-groups]');
+    const toolbar = viewSwitch.parentElement;
+    const printControls = toolbar.querySelector('.fg-list-print-controls');
+    const printScope = worksheet.querySelector('.fg-print-scope');
     const viewKey = key + ':view';
     const sheetRow = id => [...rows.rows].find(row => row.dataset.id === id);
     const checkFor = row => row?.querySelector('input[type=checkbox]');
@@ -265,6 +335,8 @@ if (worksheet) {
           if (row.dataset.demoAmount || row.dataset.recipeName) {
             const source = document.createElement('small');
             if (row.dataset.id === 'pickup-wraps') source.textContent = t('For Tuesday and Wednesday', 'Para el martes y el miércoles');
+            else if (row.dataset.recipeKey?.startsWith('monthly:')) source.textContent = t('From the monthly pantry plan', 'De tu despensa mensual');
+            else if (row.dataset.recipeKey?.startsWith('weekly:')) source.textContent = t('From your weekly menu', 'De tu menú semanal');
             else if (row.dataset.recipeKey?.startsWith('restock:')) source.textContent = t('From your pantry count', 'De tu cuenta de la despensa');
             else source.textContent = row.dataset.recipeName ? t('From your recipe', 'De tu receta') : t('For taco night', 'Para la cena de tacos');
             product.append(source);
@@ -287,6 +359,11 @@ if (worksheet) {
       const store = mode === 'store';
       worksheet.dataset.view = mode;
       panel.hidden = !store;
+      if (store) panel.after(printControls, printScope, status);
+      else {
+        toolbar.append(printControls);
+        toolbar.after(printScope, status);
+      }
       for (const button of viewSwitch.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.listView === mode));
       }

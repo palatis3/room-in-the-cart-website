@@ -11,7 +11,7 @@ COPY = {
         "title": "Grocery cost estimator",
         "headline": "Grocery cost estimator",
         "description": "Estimate your grocery bill with the prices you know. See what those items cost and how much of your budget is left to cover anything still missing a price.",
-        "intro": "Set your budget, then enter your grocery prices. See your running total and what’s left for unpriced items.",
+        "intro": "Enter your budget, quantities and prices. Leave a price blank if you don’t know it. The subtotal adds up the prices you entered and shows what’s left for the rest.",
         "heading": "Your trip estimate", "example": "Example prices for taco night. Replace them with yours.",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
@@ -25,7 +25,7 @@ COPY = {
         "print": "Print estimate", "items": "Shopping list", "entered": "Using your entries.",
         "enterCurrency": "Prices and spending limits are saved separately for USD and MXN. Enter your shelf prices in {code}.",
         "imported": "Your list is ready. Check what each shelf price covers.",
-        "sourceQty": "Checklist quantity", "quantityReview": "If the tag uses another unit, enter how many of that unit you’ll buy.",
+        "sourceQty": "Checklist quantity", "quantityReview": "If the tag gives a price per pound, enter the number of pounds you’ll buy. For a price per can, enter the number of cans.",
         "confirmUnit": "Use price per {unit}", "unitPrice": "Price per {unit}", "otherUnit": "Use a different price unit",
         "unknownUnit": "Check the size on the price tag. Enter how many of that size you’ll buy.",
         "pendingQty": "Check the price unit", "units": {"can":"can", "bag":"bag", "box":"box", "pack":"pack", "tub":"tub", "piece":"piece", "kg":"kilo", "l":"liter", "g":"gram", "ml":"milliliter"},
@@ -42,7 +42,7 @@ COPY = {
         "title": "Calculadora de gastos del súper",
         "headline": "Calcula cuánto vas a gastar en el súper",
         "description": "Calcula el gasto del súper con tus precios y cantidades. Ve cuánto suman los productos con precio y cuánto queda para los que faltan por anotar.",
-        "intro": "Anota tu presupuesto y los precios que conoces. Verás cuánto suman y cuánto te queda para lo que sigue sin precio.",
+        "intro": "Anota tu presupuesto, las cantidades y los precios. Si te falta un precio, déjalo en blanco. Verás cuánto suma lo que ya tiene precio y cuánto te queda para lo demás.",
         "heading": "Tu cuenta del súper", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
@@ -56,7 +56,7 @@ COPY = {
         "print": "Imprimir cuenta", "items": "Lista de compras", "entered": "Cálculo con tus datos.",
         "enterCurrency": "Los precios y presupuestos se guardan por separado en USD y MXN. Ingresa los precios de tu tienda en {code}.",
         "imported": "Aquí está tu lista. Revisa qué incluye cada precio.",
-        "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por otra unidad, anota cuántas de esa unidad vas a comprar.",
+        "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por kilo, anota los kilos que vas a llevar. Si es por pieza, anota cuántas piezas vas a comprar.",
         "confirmUnit": "Usar precio por {unit}", "unitPrice": "Precio por {unit}", "otherUnit": "Usar otra unidad de precio",
         "unknownUnit": "Revisa qué cantidad incluye el precio. Anota cuántas de esas unidades vas a comprar.",
         "pendingQty": "Revisa la unidad del precio", "units": {"can":"lata", "bag":"bolsa", "box":"caja", "pack":"paquete", "tub":"bote", "piece":"pieza", "kg":"kilo", "l":"litro", "g":"gramo", "ml":"mililitro"},
@@ -156,7 +156,7 @@ def render(locale):
         <p class="te-scope">{c["scope"]}</p>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
-        <a href="#trip-total" class="te-result-link">{local(locale, "Review my total", "Ver el total de mi compra")} ↑</a>
+        <a href="#trip-total" class="te-result-link">{c["known"]} <strong data-editor-subtotal>{money(subtotal)}</strong> · {local(locale, "Review my total", "Ver el total de mi compra")} ↑</a>
         <p class="te-scope" data-storage-note>{c["storage"]}</p>
       </form>
       <template data-row-template>{edit_row(c, code, 'new')}</template>

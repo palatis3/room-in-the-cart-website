@@ -106,3 +106,35 @@ if (pickupList) {
   pickupList.href = destination.href;
   pickupList.textContent = pickupList.dataset.label + ' →';
 }
+
+const siteHeader = document.querySelector('.site-header');
+const backToTop = siteHeader.querySelector('.masthead-top');
+const root = document.documentElement;
+
+function updateTopLink() {
+  backToTop.hidden = !root.hasAttribute('data-sticky-header') || window.scrollY <= siteHeader.offsetHeight;
+}
+
+function measureHeader() {
+  const height = siteHeader.offsetHeight;
+  const viewportHeight = window.visualViewport?.height ?? root.clientHeight;
+  // Give short screens, enlarged text and the onscreen keyboard room for the page.
+  root.toggleAttribute('data-sticky-header', height <= viewportHeight / 4);
+  root.style.setProperty('--site-header-height', height + 'px');
+  updateTopLink();
+}
+
+measureHeader();
+new ResizeObserver(measureHeader).observe(siteHeader);
+window.addEventListener('resize', measureHeader);
+window.visualViewport?.addEventListener('resize', measureHeader);
+window.addEventListener('scroll', updateTopLink, { passive: true });
+window.addEventListener('pageshow', measureHeader);
+
+// Some browsers consider a Tab destination visible while it is behind a sticky header.
+document.addEventListener('focusin', ({ target }) => {
+  if (!root.hasAttribute('data-sticky-header') || !target.matches(':focus-visible') ||
+      !target.closest('main, footer')) return;
+  const box = target.getBoundingClientRect();
+  if (box.top < siteHeader.offsetHeight && box.bottom > 0) target.scrollIntoView({ block: 'start' });
+});

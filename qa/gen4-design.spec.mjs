@@ -1,0 +1,91 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const families = JSON.parse(readFileSync(new URL('../tests/guide-routes.json', import.meta.url)));
+const locales = ['en-US', 'es-MX'];
+
+for (const locale of locales) {
+  test(`interior mastheads keep the home type hierarchy across ${locale} routes`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const home = locale === 'en-US' ? '/' : '/es/';
+    await page.goto(home);
+    const homeFace = await page.locator('h1').evaluate(heading => getComputedStyle(heading).fontFamily);
+    const routes = families.map(pair => pair[locale].path);
+    routes.push(locale === 'en-US' ? '/contact/' : '/es/contacto/', home + 'unavailable-gen4/');
+    for (const url of routes) {
+      await test.step(url, async () => {
+        await page.goto(url);
+        const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+        const type = await heading.evaluate(async element => {
+          await document.fonts.ready;
+          const title = getComputedStyle(element);
+          const bounds = element.getBoundingClientRect();
+          const root = document.documentElement;
+          return {
+            face: title.fontFamily,
+            ratio: parseFloat(title.fontSize) / parseFloat(getComputedStyle(root).fontSize),
+            left: bounds.left, right: bounds.right, width: root.clientWidth,
+          };
+        });
+        expect(type.face).toBe(homeFace);
+        expect(type.ratio).toBeGreaterThanOrEqual(2);
+        expect(type.left).toBeGreaterThanOrEqual(0);
+        expect(type.right).toBeLessThanOrEqual(type.width + 1);
+      });
+    }
+  });
+}
+
+async function textContrast(locator) {
+  return locator.evaluate(element => {
+    function luminance(rgb) {
+      const channels = rgb.match(/[\d.]+/g).slice(0, 3).map(value => {
+        const s = Number(value) / 255;
+        return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+      });
+      return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+    }
+    let surface = element;
+    while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') {
+      surface = surface.parentElement;
+    }
+    const foreground = luminance(getComputedStyle(element).color);
+    const background = luminance(getComputedStyle(surface).backgroundColor);
+    return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+  });
+}
+
+test('prices and the labels on native examples are legible in both themes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/tools/pack-calculator/');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; });
+    const amount = page.locator('.pc-metric strong');
+    await expect(amount).toBeVisible();
+    expect(await textContrast(amount)).toBeGreaterThanOrEqual(4.5);
+    await expect(amount).toHaveCSS('font-variant-numeric', /tabular-nums/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+
+    for (const [route, label] of [
+      ['/iphone/recipe-organizer/', '.rg-handoff-context .rg-eyebrow'],
+      ['/iphone/shared-grocery-list/', '.sl-ticket .sl-kicker'],
+      ['/grocery-pickup-shortages/', '.pickup-backup-intro .pickup-kicker'],
+    ]) {
+      await page.goto(route);
+      expect(await textContrast(page.locator(label)), route).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
+test('tool photography leaves narrow viewports to the working controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/tools/pack-calculator/', { waitUntil: 'networkidle' });
+  await expect(page.locator('.pc-metric')).toBeInViewport();
+  const photos = () => page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.includes('chapter-grocery-packs')).length);
+  expect(await photos()).toBe(0);
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await expect.poll(photos).toBeGreaterThan(0);
+  await expect(page.locator('.pc-metric')).toBeInViewport();
+});

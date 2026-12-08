@@ -320,7 +320,7 @@
 
 .fl-quick a:focus-visible { outline: 3px solid #a3dbff; outline-offset: 1px; }
 .fl-example-jump { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 650; }
-.fl-filtered .fl-quick, .fl-filtered .fl-pantry-preview { display: none; }
+.fl-show-results .fl-topic-nav, .fl-filtered .fl-quick, .fl-filtered .fl-pantry-preview { display: none; }
 .fl-group { padding-block: clamp(1.75rem,3.6vw,3.6rem); }
 @media (max-width: 60rem) {
   .fl-hero { grid-template-columns: minmax(0,1fr); grid-template-areas: "intro" "search" "examples"; gap: 1rem; }

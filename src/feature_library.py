@@ -11,7 +11,7 @@ from routes import local, route
 ACCESS_LABELS = {
     "payer": ("U.S. Household purchaser", "Quien paga el plan Hogar en EE. UU."),
     "household": ("U.S. Household seat", "Plan Hogar de EE. UU. · lugar asignado"),
-    "connected": ("Eligible connected U.S. shop", "Compra conectada elegible en EE. UU."),
+    "connected": ("Enabled for this U.S. household shop", "Compra con la función habilitada en EE. UU."),
 }
 
 GROUPS = json.loads(Path(__file__).with_name("feature_library_data.json").read_text(encoding="utf-8"))
@@ -39,6 +39,8 @@ SCREENS = {
 WEB_TOOLS = (
     ("pantry", "#worksheet", ("Count your pantry", "Haz un inventario de tu despensa"),
      ("Write down the food, quantity and storage location on a printable sheet.", "Anota el alimento, la cantidad y el lugar donde lo guardaste en una hoja para imprimir.")),
+    ("restock", "#restock-checklist", ("Check what needs restocking", "Revisa qué falta en la despensa"),
+     ("Count what is on the shelf, set aside or already on order before adding food to your list.", "Cuenta lo que tienes en casa, lo que apartaste y lo que ya pediste antes de agregar productos a tu lista.")),
     ("list", "#worksheet", ("Make a grocery list", "Haz la lista del súper"),
      ("Build a printable list for your next trip.", "Prepara una lista para imprimir y llevar a la tienda.")),
     ("meals", "#weekly-menu", ("Plan a week of meals", "Planea el menú semanal"),
@@ -145,7 +147,7 @@ def render(locale):
 <header class="fl-hero">
 <div class="fl-hero-intro"><p class="fl-kicker">{t("iPhone app preview", "Avance de la app para iPhone")}</p>
 <h1>{t("Find your way around the iPhone app", "Encuentra lo que necesitas en el iPhone")}</h1>
-<p class="fl-lead">{t("Find a task in Pantry, Shop, Dinners or History. You can also check settings, compare plans or try a free web tool.", "Busca una tarea en Despensa, Compras, Cenas o Historial. También puedes consultar la configuración, comparar planes o usar una herramienta web gratis.")}</p>
+<p class="fl-lead">{t("Search for what you want to do, like scanning a receipt or organizing a list by aisle. Open a matching task to see the steps and which plan covers it.", "Busca lo que quieres hacer, por ejemplo, escanear un ticket u ordenar tu lista por pasillo. Abre una función para ver cómo se usa y qué plan necesitas.")}</p>
 <a class="fl-example-jump" href="#topics">{t("Find my task", "Buscar una tarea")} <span aria-hidden="true">↓</span></a></div>
 <div class="fl-topics" id="topics"><h2 id="fl-menu-title">{t("Find a task", "¿Qué quieres hacer?")}</h2>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>

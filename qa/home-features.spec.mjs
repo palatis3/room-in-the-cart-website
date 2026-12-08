@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-for (const [url, locale, linkPath] of [
-  ['/', 'en-US', '/household/'],
-  ['/es/', 'es-MX', '/es/plan-hogar/'],
+for (const [url, locale, firstLink] of [
+  ['/', 'en-US', '/household/#hh-basket'],
+  ['/es/', 'es-MX', '/es/plan-gratis/'],
 ]) {
   test('feature slider works with buttons, keys and native scrolling in ' + locale, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -15,7 +15,7 @@ for (const [url, locale, linkPath] of [
     const next = slider.locator('[data-step="1"]');
     await expect(cards).toHaveCount(6);
     await expect(back).toHaveAttribute('aria-disabled', 'true');
-    await expect(cards.first().getByRole('link')).toHaveAttribute('href', linkPath + '#hh-basket');
+    await expect(cards.first().getByRole('link')).toHaveAttribute('href', firstLink);
 
     for (let index = 1; index < 6; index++) {
       await next.click();
@@ -56,7 +56,7 @@ for (const [url, locale, linkPath] of [
       await page.goto(baseURL + url + '#app-highlights');
       const track = page.locator('.hf-track');
       await expect(track).toBeInViewport();
-      await expect(track.locator('img')).toHaveCount(0);
+      await expect(track.locator('#feature-pantry img')).toHaveCount(0);
       const rect = await track.boundingBox();
       const y = Math.round(rect.y + Math.min(rect.height / 2, 130));
       const start = Math.round(rect.x + rect.width * .86);
@@ -94,7 +94,7 @@ for (const [url, locale, linkPath] of [
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport();
     await last.click();
-    await expect(page).toHaveURL(/receipt-to-pantry|del-ticket-a-la-despensa/);
+    await expect(page).toHaveURL(locale === 'es-MX' ? /compra-del-super-incompleta/ : /receipt-to-pantry/);
     await context.close();
   });
 }

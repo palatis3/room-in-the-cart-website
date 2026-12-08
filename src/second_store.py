@@ -73,7 +73,7 @@ def render(locale):
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}#guides">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
 <header class="ss-hero"><h1>{t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?")}</h1>
-<div><p>{t("Price the same list at one store and across two. Include the extra mileage and fees. You can value your time separately.", "Cotiza la misma lista en una tienda y en dos. Incluye el traslado y los cargos. Puedes ponerle un valor a tu tiempo.")}</p>
+<div><p>{t("Enter the cost of your whole list at one store. For the two-store option, add together what you’d pay at each one. Then enter the extra miles, parking and fees.", "Anota cuánto pagarías por toda la lista en una tienda. Si repartes la compra, suma lo que pagarías en las dos. Después agrega los kilómetros extra, las casetas y el estacionamiento.")}</p>
 <a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
 
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
@@ -89,7 +89,7 @@ def render(locale):
 <div class="ss-entry" data-ss-edit hidden>
 <fieldset><legend>{t("Add the detour", "Agrega el desvío")}</legend>
 {field("distance", t("Extra round-trip distance (miles)", "Distancia extra de ida y vuelta (km)"), t("Count only the miles added to your usual route, including the return.", "Cuenta solo los kilómetros que se agregan a tu recorrido habitual, incluido el regreso."))}
-<div class="ss-pair">{field("rate",t("Your driving cost per mile (USD)", "Tu costo por kilómetro (MXN)"),t("Use your fuel or charging cost.", "Usa tu gasto en gasolina o recarga eléctrica."))}
+<div class="ss-pair">{field("rate",t("Your driving cost per mile (USD)", "Tu costo por kilómetro (MXN)"),t("Use the fuel or charging cost for one mile. For example, $3 per gallon at 30 miles per gallon is $0.10 per mile.", "Anota cuánto gastas de gasolina o electricidad por kilómetro. Por ejemplo, a 24 pesos el litro y 12 km por litro, son 2 pesos por kilómetro."))}
 {field("fees",t("Extra tolls, parking or fees (USD)", "Casetas, estacionamiento o cargos extra (MXN)"))}</div>
 </fieldset>
 <fieldset><legend>{t("Value your time", "Dale un valor a tu tiempo")}</legend>

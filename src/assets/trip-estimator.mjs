@@ -253,6 +253,7 @@ export function enhanceEstimate(section) {
     const shownLimit = result.cap === null ? (invalidLimit ? '—' : c.noLimit) : format(result.cap);
     setText(section.querySelector('[data-summary-limit]'), shownLimit);
     setText(section.querySelector('[data-subtotal]'), format(result.subtotal));
+    setText(section.querySelector('[data-editor-subtotal]'), format(result.subtotal));
     setText(section.querySelector('[data-balance-label]'), label);
     setText(section.querySelector('[data-balance]'), balance);
     const messages = document.createDocumentFragment();

@@ -84,6 +84,8 @@
       },
       {
         "title": ["Check the spending cap", "Revisa el límite de gasto"],
+        "keywords": ["grocery spending trip budget", "gastos del súper presupuesto de la compra"],
+        "guide": ["estimate", "Estimate a grocery trip in your browser", "Calcula cuánto gastarás en el súper desde aquí"],
         "copy": ["Set a maximum for the shop. As prices, taxes, fees and discounts come in, check the expected total alongside items still missing a price.", "Fija un máximo para la compra. Conforme anotes precios, impuestos, cargos y descuentos, revisa el total estimado y los productos que aún no tienen precio."]
       },
       {
@@ -98,7 +100,7 @@
       {
         "id": "weekly-budget",
         "title": ["Reserve part of the weekly grocery budget", "Aparta dinero del presupuesto semanal del súper"],
-        "keywords": ["period budget monthly budget reservation", "presupuesto por periodo apartado varias compras"],
+        "keywords": ["period budget monthly budget reservation grocery spending", "presupuesto por periodo apartado varias compras gastos del súper gasto semanal"],
         "copy": ["With an active Household seat and access to the included shops’ finances, review what’s paid, planned and reserved. When the person who created the budget applies Saturday’s reservation to the shop, the updated basket amount counts once, even if it’s still an estimate.", "Con un lugar activo en el plan Hogar y acceso a los importes de las compras incluidas, revisa lo pagado, lo previsto y lo apartado. Cuando quien creó el presupuesto aplica el apartado a la compra del sábado, el importe actualizado cuenta una sola vez, aunque todavía sea una estimación."],
         "guide": ["period", "Follow Saturday’s reservation through the week", "Ve qué pasa con el dinero apartado para el sábado"],
         "access": "household"
@@ -486,10 +488,10 @@
       },
       {
         "id": "three-dinners-one-basket",
-        "title": ["Compare three dinners in one basket", "Compara tres cenas en una sola compra"],
-        "copy": ["In a private draft shop with budget access, choose three open nights and three different saved recipes with ingredients. Review which groceries can share a pack and which prices are still missing before confirming any additions.", "En el borrador de una compra privada con acceso al presupuesto, elige tres noches libres y tres recetas distintas guardadas con sus ingredientes. Antes de confirmar, revisa qué alimentos pueden salir del mismo paquete y cuáles siguen sin precio."],
+        "title": ["Make one grocery list for three dinners", "Haz una sola lista del súper para tres cenas"],
+        "copy": ["Pick a saved recipe for each of three open nights. The app adds up the ingredients they share and shows how many packs to buy. In your private list, check the amounts and missing prices before you add anything. You need access to its budget.", "Elige una receta guardada para cada una de tres noches libres. La app suma los ingredientes que se repiten y muestra cuántos paquetes comprar. En tu lista privada, revisa las cantidades y los precios que falten antes de agregar nada. Necesitas permiso para ver el presupuesto."],
         "access": "household",
-        "guide": ["household", "See the three-dinner basket on iPhone", "Ve la compra de tres cenas en el iPhone"],
+        "guide": ["household", "See how the iPhone combines ingredients", "Ve cómo el iPhone suma los ingredientes"],
         "fragment": "#hh-basket"
       }
     ]

@@ -1,0 +1,107 @@
+import { expect, test } from '@playwright/test';
+
+const markets = [
+  { home: '/', pack: '/tools/pack-calculator/', missing: '/missing-navigation-page/', top: 'Back to top', tour: 'How it works' },
+  { home: '/es/', pack: '/es/herramientas/comparar-paquetes/', missing: '/es/pagina-ausente/', top: 'Volver arriba', tour: 'Cómo funciona' },
+];
+
+async function expectClearOfHeader(page, target) {
+  await expect.poll(() => target.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    return rect.top >= header.bottom - 1 && rect.top < document.documentElement.clientHeight;
+  })).toBe(true);
+}
+
+for (const market of markets) {
+  test(`masthead return, keyboard focus and demo navigation on ${market.missing}`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    const response = await page.goto(market.missing);
+    expect(response.status()).toBe(404);
+    const header = page.getByRole('banner');
+    const top = header.getByRole('link', { name: market.top, exact: true });
+    await expect(top).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(top).toBeInViewport({ ratio: 1 });
+    const box = await top.boundingBox();
+    expect(box.x).toBeLessThan(32);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    await header.locator('.brand').focus();
+    // Option-Tab visits links when Safari's full keyboard access is off.
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press('Shift+' + tab);
+    await expect(top).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await page.keyboard.press(tab);
+    await expect(page.locator('.skip')).toBeFocused();
+
+    await header.locator('.site-menu > summary').click();
+    const tour = header.getByRole('link', { name: market.tour, exact: true });
+    await expect(tour).toHaveAttribute('href', market.home + '#taco-night');
+    await tour.click();
+    await expectClearOfHeader(page, page.locator('#taco-night'));
+    await expect(page.locator('#tour')).toBeAttached();
+  });
+
+  test(`field deep link and enlarged navigation on ${market.pack}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 720 });
+    await page.goto(market.pack + '#pack-priceA');
+    const field = page.locator('#pack-priceA');
+    await expectClearOfHeader(page, field);
+    await page.getByRole('banner').locator('.brand').focus();
+    // Put the field partly underneath the masthead before focus returns to it.
+    await field.evaluate(input => {
+      const clearance = document.querySelector('.site-header').offsetHeight - 12;
+      window.scrollBy(0, input.getBoundingClientRect().top - clearance);
+    });
+    await field.focus();
+    await expect(field).toBeFocused();
+    await expectClearOfHeader(page, field);
+    await page.setViewportSize({ width: 320, height: 256 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await expect(page.getByRole('banner')).toHaveCSS('position', 'relative');
+    await field.scrollIntoViewIfNeeded();
+    await expectClearOfHeader(page, field);
+    const footerLink = page.getByRole('contentinfo').getByRole('link', { name: market.top });
+    await footerLink.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('banner').locator('.switch-lang')).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test.describe('Touch navigation', () => {
+  test.use({ hasTouch: true });
+  test('the return link and menu can be tapped after scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/es/#guides');
+    const header = page.getByRole('banner');
+    const returnLink = header.getByRole('link', { name: markets[1].top });
+    await expect(returnLink).toBeInViewport({ ratio: 1 });
+    const menu = header.locator('.site-menu');
+    await menu.locator(':scope > summary').tap();
+    const contact = menu.locator('a[href="/es/contacto/"]');
+    await contact.tap();
+    await expect(page).toHaveURL(/\/es\/contacto\/$/);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await returnLink.tap();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+});
+
+test.describe('Script-free navigation', () => {
+  test.use({ javaScriptEnabled: false });
+  test('footer links return to the top in both languages', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    for (const market of markets) {
+      await page.goto(market.home + '#taco-night');
+      await expectClearOfHeader(page, page.locator('#taco-night'));
+      const top = page.getByRole('contentinfo').getByRole('link', { name: market.top });
+      await top.focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(url => url.hash === '#page-top');
+      await expect(page.getByRole('banner').locator('.brand')).toBeInViewport({ ratio: 1 });
+    }
+  });
+});

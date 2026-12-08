@@ -81,7 +81,17 @@ for (const market of markets) {
     await expect(page.locator('[data-food-free]')).toHaveText('4');
     await expect(page.locator('[data-food-total]')).toHaveText('6');
     await page.goto(market.shopping);
-    await page.locator('#shopping-cans').selectOption('1');
-    await expect(page.locator('[data-shop-next]')).toContainText('2 ' + market.cans);
+    const cans = page.locator('#shopping-cans');
+    const instruction = page.locator('[data-shop-instruction]');
+    const answers = market.locale === 'es-MX'
+      ? ['Las tres latas quedan pendientes', 'Quedan dos pendientes', 'Queda una pendiente', 'Ya llevas las tres latas']
+      : ['All three cans stay on the list', 'Two cans stay on the list', 'One can stays on the list', 'You have all three cans'];
+    for (const count of [1, 0, 3, 2]) {
+      await cans.selectOption(String(count));
+      await expect(page.locator('[data-shop-short]')).toHaveText(String(3 - count));
+      await page.locator('a[href="#aisle-title"]').click();
+      await expect(instruction).toContainText(answers[count]);
+      await expect(instruction).toBeInViewport();
+    }
   });
 }

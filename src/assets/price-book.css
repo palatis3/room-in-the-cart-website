@@ -58,14 +58,16 @@
 .pb-instructions li { padding-left: .25rem; margin: .6rem 0; }
 .pb-instructions li::marker { color: var(--plum); font-weight: 650; }
 .pb-filter { border-block: 1px solid var(--divider); margin: 1.2rem 0 0; }
-.pb-filter summary, .pb-choice summary { font-weight: 650; color: var(--plum); min-height: 44px; padding-block: .75rem; }
+.pb-filter summary { font-weight: 650; color: var(--plum); min-height: 44px; padding-block: .75rem; }
 .pb-filter p { padding-bottom: .8rem; }
 .pb-work { background: var(--canvas); border-top: .28rem solid var(--plum); padding: clamp(1rem,2.9vw,2.3rem); }
 .pb-work > h3 { color: var(--plum); font: 400 clamp(2rem,3.2vw,3.3rem)/1.03 var(--pb-serif); }
 .pb-experiment { line-height: 1.43; margin: .6rem 0 1.1rem; }
-.pb-choice { border-top: 1px solid var(--pb-rule); }
-.pb-choice summary { font-size: 1.22rem; }
-.pb-choice[open] summary { padding-bottom: .2rem; }
+.pb-quantities { display: flex; flex-wrap: wrap; gap: .25rem 1rem; min-inline-size: 0; padding: .2rem 0; margin: 0; border: 0; }
+.pb-quantities label { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-weight: 650; cursor: pointer; }
+.pb-quantities input { flex: none; accent-color: var(--plum); }
+.pb-quantities:has([value="1"]:checked) ~ #pb-result-4,
+.pb-quantities:has([value="4"]:checked) ~ #pb-result-1 { display: none; }
 .pb-answer { padding-bottom: 1rem; container-type: inline-size; }
 .pb-store-name { display: none; }
 .pb-answer table { border-collapse: collapse; table-layout: fixed; width: 100%; text-align: left; line-height: 1.25; font-size: 1.05rem; }

@@ -11,7 +11,7 @@ def metadata(locale):
     return (
         local(locale, "Household Annual for family meal planning on iPhone", "Plan Hogar anual para planear las comidas en familia"),
         local(locale,
-              "Compare Free with Household Annual for iPhone. See the U.S. annual price, who can use the two named seats and how a shopper reviews changes to a saved week.",
+              "Compare Free with Household Annual for iPhone. See the U.S. annual price, what two adults can plan together and who confirms changes to the grocery list.",
               "Con el plan Hogar para iPhone, dos personas adultas pueden volver a usar un menú semanal. Quita dos cenas del ejemplo. En México aún no se puede contratar."),
     )
 
@@ -77,7 +77,7 @@ def saved_week(locale):
     return f'''<section class="hh-week" id="saved-week" aria-labelledby="hh-week-title">
 <h2 id="hh-week-title">{t("Rice to buy", "Arroz por comprar")}</h2>
 
-<p class="hh-recipe-count">{t("Start with 1,000 g on Mar’s list. Skipping Tuesday or Thursday removes 300 g each time.", "En este ejemplo de Estados Unidos, la lista de Mar lleva 1,000 g. Al quitar la cena del martes o del jueves se descuentan 300 g cada vez.")}</p>
+<p class="hh-recipe-count">{t("Mar needs 1,000 g of rice, sold in 500 g bags. Try skipping one dinner, then both. Each one takes 300 g off her list. When can she buy one fewer bag?", "En este ejemplo de Estados Unidos, Mar necesita un kilo de arroz y las bolsas son de medio kilo. Quita una cena y luego las dos. Cada cena lleva 300 g. ¿Cuándo le alcanza con una sola bolsa?")}</p>
 <div class="hh-week-panel"><fieldset><legend>{t("Which dinners will you skip?", "¿Qué cenas vas a quitar?")}</legend>
 <div class="hh-week-choices">{controls}</div></fieldset>
 <div class="hh-week-result" id="saved-week-result" role="status" aria-atomic="true"><p class="hh-eyebrow">{t("Mar’s shopping list", "Lista del súper de Mar")}</p>{outcomes}</div></div>
@@ -96,8 +96,8 @@ def render(locale):
     stem = "09-three-dinners"
     capture = f"/assets/screens/{locale}/{stem}.webp"
     lunch_capture = f"/assets/screens/{locale}/10-reserved-lunch.webp"
-    alt = t("Three dinners, one basket. Arroz, Tacos and Bean soup on December 2–4. Known grocery subtotal USD 7.20. One grocery has no price.",
-            "Tres cenas, una cesta. Arroz, Tacos y Bean soup (sopa de frijoles) del 2 al 4 de diciembre. Subtotal conocido de USD 7.20. Falta un precio.")
+    alt = t("Shopping list for three dinners. Arroz, Tacos and Bean soup on December 2–4. Known grocery subtotal USD 7.20. One grocery has no price.",
+            "Lista del súper para tres cenas. Arroz, Tacos y Bean soup (sopa de frijoles) del 2 al 4 de diciembre. Subtotal conocido de USD 7.20. Falta un precio.")
     lunch_alt = t("The planner shows three saved recipes selected and one serving of Arroz reserved for lunch.",
                   "El planificador muestra tres recetas seleccionadas y una porción de arroz apartada para el almuerzo.")
     terms_url = f"/assets/screens/{locale}/household-membership"
@@ -162,8 +162,8 @@ def render(locale):
 <a class="hh-web-plan" href="{planner}">{t("Try your own menu in the free web planner", "Arma tu menú en el planificador web gratuito")}</a></section>
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">
 <div><p class="hh-eyebrow">{t("Inside the iPhone app", "Dentro de la app para iPhone")}</p>
-<h2 id="hh-proof-title">{t("Put three saved dinners in one basket.", "Junta tres cenas en una sola compra.")}</h2>
-<p>{t("With an active U.S. Household seat and budget access, open a private draft shop. Choose three open nights and three different saved recipes with ingredients. Enter the time available and extra lunch portions, then check which ingredients can use the same pack.", "Con un lugar activo en el plan de Estados Unidos y permiso para ver el presupuesto, abre el borrador de una compra privada. Elige tres noches libres y tres recetas distintas que hayas guardado con sus ingredientes. Indica cuánto tiempo tienes y las porciones extra para el almuerzo. Revisa qué ingredientes pueden salir del mismo paquete.")}</p>
+<h2 id="hh-proof-title">{t("Make one grocery list for three dinners", "Haz una sola lista del súper para tres cenas")}</h2>
+<p>{t("Pick a saved recipe for each of three open nights. The app adds up each ingredient across the recipes, including extra lunch portions. Review the amounts before adding anything to your list. This feature works in a private grocery list you’re still planning, with an active U.S. Household seat and permission to see the budget.", "Elige una receta guardada para cada una de tres noches libres. La app suma las cantidades de cada ingrediente, incluidas las porciones extra para el almuerzo. Revisa cuánto necesitas antes de agregarlo a tu lista. Esta función requiere una lista privada que sigas preparando, un lugar activo en el plan Hogar de Estados Unidos y permiso para ver el presupuesto.")}</p>
 <p>{t("In the US example, the list already needs 8 peppers. The dinners add 12. That means three packs of eight in all. The planner shows a known grocery subtotal of USD 7.20 and flags the missing price for beans.", "En este ejemplo de Estados Unidos, la lista ya pide 8 pimientos. Las cenas llevan otros 12. En total se necesitan tres paquetes de ocho. El subtotal conocido de la compra es de USD 7.20 y el planificador indica que falta el precio de los frijoles.")}</p>
 <p>{t("Swap one dinner to try a different combination, or review the proposed additions before you confirm. The grocery estimate comes before tax, fees and pantry deductions.", "Cambia una cena para probar otra combinación o revisa qué se agregará antes de confirmar. La estimación todavía no incluye impuestos ni cargos y se calcula antes de descontar lo que hay en la despensa.")}</p>
 <a class="text-link" data-zoom data-zoom-alt="{escape(lunch_alt)}" href="{lunch_capture}">{t("See the serving saved for lunch", "Ver la porción apartada para el almuerzo")} <span aria-hidden="true">↗</span></a>

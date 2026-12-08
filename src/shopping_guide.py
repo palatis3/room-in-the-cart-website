@@ -7,7 +7,7 @@ from routes import local, route
 
 def metadata(locale):
     return (
-        local(locale, "Grocery shopping on iPhone, from list to receipt", "Del súper al ticket con tu lista de compras en iPhone"),
+        local(locale, "Grocery shopping on iPhone, from list to receipt", "Cómo usar tu lista del súper en el iPhone"),
         local(locale, "Follow an iPhone grocery list example. Mark two of three cans as picked, compare tortilla packs, and check the shelf price against the receipt.",
               "Ve cómo usar una lista del súper en el iPhone. Anota que llevas dos de tres latas, compara paquetes de tortillas y revisa en el ticket cuánto pagaste."),
     )
@@ -31,9 +31,9 @@ def render(locale):
         (t("Walk the aisles in your order", "Recorre los pasillos a tu manera"),
          t("Set an aisle in each item’s details and arrange the aisles for your store. If you turn on aisle learning, the app can suggest an order after you follow the same sequence on two lists at that store.",
            "Asigna un pasillo a cada producto y acomódalos en el orden de tu recorrido. Si activas la opción para recordar el recorrido, la app puede sugerirte un orden cuando sigas la misma secuencia con dos listas en esa tienda.")),
-        (t("Leave the third can on the list", "Deja pendiente la tercera lata"),
-         t("Open the beans and record two cans picked. A checkmark marks the entire quantity. If someone else is making the second stop, select the missing can and preview a dated message they can read without the app.",
-           "Abre los frijoles y anota que llevas dos latas. Usa la palomita cuando tengas la cantidad completa. Si otra persona va a la segunda tienda, selecciona la lata que falta y revisa el mensaje con la fecha. Podrá leerlo aunque no tenga la app.")),
+        (t("Pass along any cans still missing", "Comparte lo que falta comprar"),
+         t("If someone else is making the second stop, select what’s still missing and preview a dated message they can read without the app.",
+           "Si otra persona va a la segunda tienda, selecciona lo que te falta y revisa el mensaje con la fecha. Podrá leerlo aunque no tenga la app.")),
     )
     walk = "".join(f"<li><h3>{escape(title)}</h3><p>{escape(body)}</p></li>" for title, body in steps)
     aisle = device_figure("04-in-store", locale,
@@ -51,21 +51,21 @@ def render(locale):
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 <header class="fg-hero"><div class="fg-hero-copy">
 <h1>{t("Keep track of what’s still missing", "Anota lo que falta comprar")}</h1>
-<p>{t("You need three cans of black beans. Try the example: mark how many you found and see how many to look for at the next store.", "Necesitas tres latas de frijoles negros. Prueba el ejemplo. Marca cuántas encontraste y revisa cuántas faltan para la siguiente tienda.")}</p>
+<p>{t("Your list calls for three cans of black beans. Choose how many you found at the first store to see what stays on the list for the next stop.", "Tu lista pide tres latas de frijoles negros. Elige cuántas encontraste en la primera tienda y verás cuántas quedan pendientes para la siguiente.")}</p>
 <div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
 <div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
 <output data-shop-next></output></div><script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
-<a class="button" href="#aisle-title">{t("How to mark a partial pick on iPhone", "Cómo anotar en el iPhone lo que encontré")} <span aria-hidden="true">↓</span></a>
+<a class="button" href="#aisle-title">{t("Record how many cans I found on iPhone", "Cómo anotar en el iPhone lo que encontré")} <span aria-hidden="true">↓</span></a>
 <a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav></div>
-<figure class="shop-native-detail"><figcaption>{t("Black beans at the first store", "Frijoles negros en la primera tienda")}</figcaption>
+<figure class="shop-native-detail"><figcaption>{t("iPhone example · Two cans in the cart", "Ejemplo en el iPhone · Dos latas en el carrito")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img src="{asset}-guide-detail.webp" width="1122" height="{partial_height}" fetchpriority="high" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
 </figure></header>
 
-<section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Leave one can on the list", "Deja pendiente una lata")}</h2>
-<p>{t("In the item’s details, enter two cans picked. The list carries one can to your next stop. The regular checkmark is for the full three cans.", "Abre los detalles del producto y marca dos latas en el carrito. Así queda una pendiente para la siguiente tienda. La palomita marca las tres latas completas.")}</p></section>
+<section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
+<p data-shop-instruction>{t("Open the beans and enter the two cans you picked. One can stays on the list for your next stop.", "Abre los detalles de los frijoles y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p></section>
 
 <section class="fg-example" aria-labelledby="pack-title"><div class="fg-example-intro">
 <h2 id="pack-title">{t("Which pack covers 14 tortillas?", "¿Qué paquete alcanza para 14 tortillas?")}</h2>
