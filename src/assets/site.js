@@ -152,3 +152,36 @@ document.addEventListener('focusin', ({ target }) => {
     }
   }
 });
+
+// Opening a disclosure, loading fonts or rendering the home panels can move
+// a fragment after the browser has scrolled. Respect history and user input.
+const landingHash = location.hash;
+const landingTarget = document.getElementById(landingHash.slice(1));
+const disclosure = landingTarget?.closest('.hh-guide details');
+const homeIntro = {
+  '#taco-night': '.hp-demo-intro',
+  '#guides': '#hp-guides-title',
+  '#app-highlights': '#hf-title',
+}[landingHash];
+const landingIntro = homeIntro ? landingTarget?.querySelector(homeIntro) : disclosure && landingTarget;
+if (landingIntro && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  if (disclosure) disclosure.open = true;
+  const pendingJump = new AbortController();
+  for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart', 'hashchange', 'pagehide']) {
+    window.addEventListener(event, () => pendingJump.abort(), { passive: true, signal: pendingJump.signal });
+  }
+  window.addEventListener('pageshow', async event => {
+    if (!event.persisted) {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (!pendingJump.signal.aborted && location.hash === landingHash) {
+        const intro = landingIntro.getBoundingClientRect();
+        const headerBottom = Math.max(0, siteHeader.getBoundingClientRect().bottom);
+        if (intro.top < headerBottom || intro.top >= document.documentElement.clientHeight) {
+          landingTarget.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      }
+    }
+    pendingJump.abort();
+  }, { once: true, signal: pendingJump.signal });
+}
