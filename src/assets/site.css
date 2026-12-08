@@ -275,7 +275,7 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
 @media print { .floating-top { display: none !important; } }
 /* Keep the return target outside the reading and form columns even on narrow screens.
    The original centered layout already has this space on wide monitors. */
-@media screen and (scripting: enabled) and (max-width: 90rem) {
+@media screen and (scripting: enabled) and (min-width: 421px) and (min-width: 16em) and (max-width: 90rem) {
   :root { --return-gutter: calc(max(8px, env(safe-area-inset-left)) + 52px); }
   html:not([data-return-strip]) #main [class]:is(.wrap, .hp-wrap), html:not([data-return-strip]) body .site-footer > .wrap {
     width: auto;
@@ -288,8 +288,8 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
     --return-strip: calc(56px + env(safe-area-inset-bottom));
     scroll-padding-bottom: calc(var(--return-strip) + 4px);
   }
-  html[data-return-strip] #main [class]:is(.wrap, .hp-wrap, .hp-hero),
-  html[data-return-strip] .site-footer > .wrap {
+  html[data-return-strip="large-text"] #main [class]:is(.wrap, .hp-wrap, .hp-hero),
+  html[data-return-strip="large-text"] .site-footer > .wrap {
     width: auto;
     margin-inline: clamp(12px,4vw,24px);
   }

@@ -123,8 +123,10 @@ function measureHeader() {
   const viewportHeight = window.visualViewport?.height ?? root.clientHeight;
   // Give short screens, enlarged text and the onscreen keyboard room for the page.
   root.toggleAttribute('data-sticky-header', height <= viewportHeight / 4);
-  // On a narrow screen with enlarged text, keep the full column for reading.
-  root.toggleAttribute('data-return-strip', root.clientWidth < 16 * parseFloat(getComputedStyle(root).fontSize));
+  // Preserve a phone's reading column, including when the reader enlarges text.
+  const largeText = root.clientWidth < 16 * parseFloat(getComputedStyle(root).fontSize);
+  if (largeText || root.clientWidth <= 420) root.setAttribute('data-return-strip', largeText ? 'large-text' : 'phone');
+  else root.removeAttribute('data-return-strip');
   root.style.setProperty('--site-header-height', height + 'px');
   updateTopLink();
 }

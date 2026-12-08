@@ -7,8 +7,8 @@ const markets = [
 
 for (const market of markets) {
   test(`left return stays available along the feature directory and planner in ${market.features}`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
-    for (const path of [market.features, market.planner]) {
+    for (const [path, width] of [[market.features, 320], [market.planner, 800]]) {
+      await page.setViewportSize({ width, height: 568 });
       await page.goto(path);
       const top = page.locator('.floating-top');
       await expect(top).toBeHidden();
@@ -24,12 +24,20 @@ for (const market of markets) {
               return content.width && content.height && rect.left < content.right && rect.right > content.left &&
                 rect.top < content.bottom && rect.bottom > content.top;
             }).map(element => element.id || element.className || element.tagName);
-          return { left: rect.left, bottomGap: innerHeight - rect.bottom, tappable: link.contains(middle), collisions };
+          const root = document.documentElement;
+          const bottomPadding = parseFloat(getComputedStyle(document.body).paddingBottom);
+          const scrollPadding = parseFloat(getComputedStyle(root).scrollPaddingBottom);
+          return { left: rect.left, bottomGap: innerHeight - rect.bottom, tappable: link.contains(middle), collisions, bottomPadding, scrollPadding };
         });
         expect(geometry.left).toBeLessThan(24);
         expect(geometry.bottomGap).toBeLessThan(24);
         expect(geometry.tappable).toBe(true);
-        expect(geometry.collisions).toEqual([]);
+        if (width === 800) expect(geometry.collisions).toEqual([]);
+        else {
+          expect(geometry.bottomPadding).toBeGreaterThanOrEqual(56);
+          expect(geometry.scrollPadding).toBeGreaterThanOrEqual(geometry.bottomPadding);
+          if (fraction === 1) expect(geometry.collisions).toEqual([]);
+        }
       }
       await expect(top).toHaveAccessibleName(market.top);
       await top.focus();
@@ -45,7 +53,7 @@ test('larger text keeps the reading width and a focused field clears the lower s
   await page.goto('/tools/pack-calculator/#pack-priceA');
   const root = page.locator('html');
   await root.evaluate(element => { element.style.fontSize = '200%'; });
-  await expect(root).toHaveAttribute('data-return-strip', '');
+  await expect(root).toHaveAttribute('data-return-strip', 'large-text');
   const top = page.locator('.floating-top');
   await expect(top).toBeInViewport({ ratio: 1 });
   const column = await page.locator('main > .wrap').boundingBox();

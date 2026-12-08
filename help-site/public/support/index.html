@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-GARHRKoN6P30/YbtYIB9JzjinDBwd2rcUl3WzhsotlM='; script-src 'sha256-sZsSxeTIbgUlz3YQJLRxwTshoW5RmOI3uCU9lwmaYsM='; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-6h4gJ9V/4ve5juOUWa1hr74SJJFujAnumOr24qf7tTs='; script-src 'sha256-rFIqabFA4VvGhBip7+N0owG4CUu2zWdBf1bzCrSKKMU='; img-src data:">
 <link rel="icon" href="data:,"><title>Support | Room in the Cart</title>
 <style>:root {
   color-scheme: light dark;
@@ -25,7 +25,7 @@ body { margin: 0; color: var(--ink); background: var(--paper); font: 1.0625rem/1
   color: var(--link); background: var(--paper); box-shadow: 0 2px 6px #25152029;
 }
 body:not(.show-return) .to-top { visibility: hidden; }
-@media screen and (scripting: enabled) {
+@media screen and (scripting: enabled) and (min-width: 421px) and (min-width: 16em) {
   html:not([data-return-strip]) main.wrap {
     width: auto;
     --gutter: max(clamp(16px,4vw,4rem), calc((100% - 72rem) / 2));
@@ -205,7 +205,7 @@ function showReturn() {
 }
 function sizeReturn() {
   const root = document.documentElement;
-  root.toggleAttribute('data-return-strip', root.clientWidth < 16 * parseFloat(getComputedStyle(root).fontSize));
+  root.toggleAttribute('data-return-strip', root.clientWidth <= 420 || root.clientWidth < 16 * parseFloat(getComputedStyle(root).fontSize));
   showReturn();
 }
 sizeReturn();

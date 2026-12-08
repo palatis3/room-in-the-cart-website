@@ -62,8 +62,7 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         assert.ok(m.top >= m.headerBottom && m.top < m.headerBottom + 32, label + ' uncovered anchor ' + JSON.stringify(m));
         if (scripted) {
           assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
-          if (magnified) assert.ok(m.articleLeft < 32, label + ' wide reading column');
-          else assert.ok(m.left + m.width < m.articleLeft, label + ' clear left gutter');
+          assert.ok(m.articleLeft < 32, label + ' full-width reading column');
           assert.ok(m.topEdge > m.screenHeight / 2, label + ' floating control in lower half');
         }
         const up = page.getByRole('link', { name: lang === 'es' ? 'Volver arriba' : 'Back to top', exact: true }).first();
