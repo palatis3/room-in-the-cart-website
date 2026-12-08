@@ -65,7 +65,7 @@ for (const [index, locale] of locales.entries()) {
   test(`compact header stays on one line and keeps the list visible in ${locale.name}`, async ({ page }) => {
     await page.goto(locale.recipe);
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [320, 340, 360, 375, 390, 449, 480, 768, 865]) {
+    for (const width of [320, 340, 360, 368, 369, 374, 375, 376, 390, 400, 401, 449, 480, 496, 497, 768, 864, 865]) {
       await page.setViewportSize({ width, height: 740 });
       const bar = page.getByRole('banner');
       const direct = bar.locator('.list-shortcut');
@@ -75,6 +75,18 @@ for (const [index, locale] of locales.entries()) {
       const tops = await bar.locator('.brand, .list-shortcut, .switch-lang, summary:visible').evaluateAll(
         links => links.map(link => Math.round(link.getBoundingClientRect().top)));
       expect(new Set(tops).size, `header wrap at ${width}px`).toBe(1);
+      if (width >= 369 && width <= 400) {
+        const brand = bar.locator('.brand span');
+        const shape = await brand.evaluate(el => {
+          const font = getComputedStyle(el);
+          return { lines: Math.round(el.getBoundingClientRect().height / parseFloat(font.lineHeight)), width: el.clientWidth };
+        });
+        expect(shape.lines).toBe(2);
+        expect(shape.width).toBeGreaterThan(44);
+        const tapWidths = await bar.locator('.list-shortcut, .switch-lang, summary:visible').evaluateAll(
+          controls => controls.map(el => Math.min(el.clientHeight, el.clientWidth)));
+        expect(Math.min(...tapWidths)).toBeGreaterThanOrEqual(44);
+      }
     }
   });
 

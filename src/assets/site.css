@@ -145,6 +145,12 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
   .site-header :is(.switch-lang,.list-shortcut){font-size:.95rem}
   .site-header a.list-shortcut{padding-inline:.65rem}
 }
+/* Leave room for wider glyph metrics in “Lista del súper” before switching to the cart icon alone. */
+@container masthead (max-width:25rem){
+  .header-row{column-gap:.35rem}
+  .header-identity .brand span{max-width:3.8em}
+  .site-header a.list-shortcut{padding-inline:.4rem}
+}
 @container masthead (max-width:23rem){
   .header-identity .brand{min-width:44px;justify-content:center}
   .header-identity .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
