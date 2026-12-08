@@ -30,7 +30,7 @@ def render(locale):
     return f'''<article class="sl-guide wrap">
 <nav class="sl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a><span aria-hidden="true"> / </span><span aria-current="page">{t("Shared grocery list", "Lista del súper compartida")}</span></nav>
 <header class="sl-hero">
-<div class="sl-intro"><h1>{t("Who’s picking up what?", "¿Quién va a traer cada cosa?")}</h1>
+<div class="sl-intro"><h1>{t("Who’s <em>picking up</em> what?", "¿Quién va a traer <em>cada cosa?</em>")}</h1>
 <p class="sl-lead">{t("Luis has two of the three bags of rice in his cart. Mar finds the last bag. Try handing that item to Mar on the shared list so both can see who picked it up.", "Luis ya puso dos de las tres bolsas de arroz en el carrito. Mar encuentra la última. Encárgale esa bolsa a Mar en la lista compartida para que los dos vean quién la recogió.")}</p>
 <p class="sl-availability">{t("For U.S. households with live list sharing enabled, the person doing the shopping can ask another adult to pick up specific items. With Free, you can send a dated copy of what’s left to buy.", "En México aún no se pueden contratar nuevas suscripciones anuales al plan Hogar. Prueba aquí el ejemplo de una compra compartida en Estados Unidos o haz tu lista gratis en el navegador.")}</p>
 <nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#picking">{t("Try sharing one item", "Probar con un producto")}</a><a href="#request">{t("Review the cereal", "Revisar el cereal")}</a><a href="#copy">{t("Send a text copy", "Mandar una copia")}</a></nav></div><section class="sl-ticket" id="picking" aria-labelledby="sl-ticket-title">

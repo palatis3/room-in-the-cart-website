@@ -24,20 +24,20 @@ COPY = {
         "compare_copy": "In the app’s separate sample for two, tortilla soup costs USD 0.50 less than tacos for the priced items. Beans still need a price in both baskets.",
         "compare_alt": "The two-dinner sample shows tacos at a known subtotal of USD 4.00, two four-packs of tortillas, and a missing price for beans.",
         "compare_link": "Enlarge the two-dinner comparison",
-        "tools_title": "Free tools for your next grocery trip",
+        "tools_title": "Free tools for your next <em>grocery trip</em>",
         "tools": (
             ("restock", "What should I restock?", "Check what’s on the shelf, set aside or already on its way before you buy more."),
             ("scaler", "Scale a recipe for dinner and lunch", "Adjust your ingredients for the people eating tonight and the portions you want to save."),
             ("secondstore", "Is a second store worth the trip?", "See how much the lower grocery prices save after the extra travel and time."),
-            ("estimate", "Estimate a grocery trip", "Enter the items, quantities, and prices you expect to pay."),
-            ("calculator", "Compare two packs", "Use the shelf prices to see the cost of buying enough."),
+            ("estimate", "Will my list fit my budget?", "Enter your budget and the prices you know. See how much is left for the items without prices."),
+            ("calculator", "Which pack costs less at checkout?", "Enter two shelf prices and how much you need. Compare what you’ll pay and what you’ll have left over."),
         ),
         "read_more": "Lists and kitchen guides",
         "app_label": "Room in the Cart for iPhone",
         "free_title": "Free",
         "free": "Plan dinner manually and keep one reusable dinner. Your local grocery list and pack comparisons work offline without an account.",
         "house_plan": "Save a week of dinners and choose which ones to make again. The adult who buys Household manages the annual plan and can give both planning seats to other adults.",
-        "free_help": "How free access works",
+        "free_help": "See what’s included on iPhone",
         "try_week": "Try the free weekly planner",
         "availability": "The app will be free to download in the United States and Mexico at launch. The release date hasn’t been announced.",
         "store_alt": "Download on the App Store",
@@ -59,20 +59,20 @@ COPY = {
         "compare_copy": "En el ejemplo para dos personas de la app, los productos con precio para la sopa de tortilla cuestan MXN 5.00 menos que los de los tacos. En ambas opciones falta el precio de los frijoles.",
         "compare_alt": "En el ejemplo de dos cenas, el subtotal conocido de los tacos es de MXN 30.00. Se necesitan dos paquetes de cuatro tortillas y falta el precio de los frijoles.",
         "compare_link": "Ampliar la comparación de dos cenas",
-        "tools_title": "Herramientas gratis para tu próxima ida al súper",
+        "tools_title": "Herramientas gratis para tu próxima <em>ida al súper</em>",
         "tools": (
             ("restock", "¿Qué falta en la despensa?", "Revisa qué tienes, qué apartaste y qué viene en camino antes de comprar más."),
             ("scaler", "Ajusta las porciones de una receta", "Calcula los ingredientes para la cena de hoy y las porciones que quieres guardar para mañana."),
             ("secondstore", "¿Conviene ir a otra tienda?", "Compara lo que ahorras en la compra con lo que te cuesta dar otra vuelta."),
-            ("estimate", "Calcula cuánto gastarás en el súper", "Prueba el ejemplo en pesos mexicanos (MXN) y cámbialo con los precios de tu tienda."),
-            ("calculator", "Compara dos paquetes", "Compara dos precios en pesos mexicanos (MXN) y calcula cuánto cuesta llevar suficiente."),
+            ("estimate", "¿Me alcanza para todo lo de la lista?", "Anota tu presupuesto en pesos y los precios que sabes. Ve cuánto te queda para lo que aún no tiene precio."),
+            ("calculator", "¿Qué paquete me sale más barato en caja?", "Anota los dos precios y cuánto necesitas. Compara cuánto pagarías y cuánto te sobraría."),
         ),
         "read_more": "Listas y guías de cocina",
         "app_label": "Room in the Cart para iPhone",
         "free_title": "Plan gratuito",
         "free": "Planea la cena a mano y guarda una para volver a usarla. En tu iPhone, la lista del súper y el comparador de paquetes funcionan sin conexión y sin cuenta.",
         "house_plan": "Guarda un menú semanal y elige qué cenas quieres repetir. Quien compra el plan Hogar administra la suscripción anual y puede dar los dos lugares a otras personas adultas.",
-        "free_help": "Cómo funciona el acceso gratuito",
+        "free_help": "Ver qué incluye el plan gratis para iPhone",
         "try_week": "Prueba el planificador semanal gratuito",
         "availability": "La descarga será gratis en México y Estados Unidos desde el lanzamiento. La fecha aún está por anunciarse.",
         "store_alt": "Descárgala en el App Store",
@@ -192,9 +192,9 @@ def render(locale, app_store=None):
     <header class="hp-hero-copy">
       <p class="hp-kicker">{t("Free web tools", "Herramientas web gratis")} · {app_note}</p>
       <h1 id="hp-headline">{t("Dinner starts in<br>your <em>pantry.</em>", "De tu despensa<br>a la <em>mesa.</em>")}</h1>
-      <p class="hp-intro">{t("Pick what you have. Find a dinner from this week’s menu and list what you still need.", "Marca lo que tienes. Elige una cena del menú de la semana y anota lo que te falta.")}</p>
+      <p class="hp-intro">{t("Have beans and tortillas? Find a dinner on this week’s menu and see what’s left to buy.", "¿Tienes tortillas y queso? Busca una cena en el menú de la semana y ve qué te falta comprar.")}</p>
       <nav class="hp-actions" aria-label="{t("Free web tools", "Herramientas web gratis")}">
-        <a href="{route("meals", locale)}#ingredient-dinners" class="hp-button">{t("Choose dinner ingredients", "Elige ingredientes para cenar")} <span aria-hidden="true">→</span></a>
+        <a href="{route("meals", locale)}#ingredient-dinners" class="hp-button">{t("Find dinner with what I have", "Buscar una cena con lo que tengo")} <span aria-hidden="true">→</span></a>
         <div class="hp-shopping-actions">
           <a href="{list_url}#worksheet" class="hp-text-link">{t("Make a grocery list", "Haz tu lista del súper")}</a>
           <a href="{route("calculator", locale)}" class="hp-text-link">{t("Compare two packs", "Compara paquetes")}</a>
@@ -220,7 +220,7 @@ def render(locale, app_store=None):
     <header class="hp-demo-intro">
       <p class="hp-kicker">{t("Interactive dinner demo", "Ejemplo interactivo")}</p>
       <h2 id="hp-tour-title">{t("Taco night, step by step.", "Noche de tacos, paso a paso.")}</h2>
-      <p>{t("Try making tacos for four, then see what changes when a fifth person joins.", "Prueba una cena de tacos para cuatro y ve qué pasa cuando llega una persona más.")}</p>
+      <p>{t("Eight tortillas, two saved for lunch. Will the rest feed four people? Try adding one more guest and check your shopping list.", "Hay ocho tortillas y apartaste dos para mañana. ¿Alcanzan las demás para cuatro? Agrega a una persona y revisa qué cambia en tu lista.")}</p>
     </header>
     <nav class="hp-steps" data-steps aria-label="{t("Taco night steps", "Pasos para la cena de tacos")}">{step_links}</nav>
     <div class="hp-step-panel" id="taco-pantry" data-step-panel aria-labelledby="taco-tab-pantry">
@@ -230,7 +230,7 @@ def render(locale, app_store=None):
         {metric(t("Free for dinner", "Disponibles para cenar"), "6", "data-available")}
       </dl></div>
       <div class="hp-step-copy"><h3>{t("What’s at home?", "¿Qué tienes en casa?")}</h3>
-        <p>{t("Check how many tortillas are on hand and how many you can use. You can change the lunch reservation in the next step.", "Revisa cuántas tortillas hay y cuántas puedes usar. En el siguiente paso puedes ajustar lo que apartas para el almuerzo.")}</p>
+        <p>{t("Check how many tortillas are on hand and how many you can use. In the next step, you can keep two for tomorrow or use them tonight.", "Revisa cuántas tortillas hay y cuántas puedes usar. En el siguiente paso puedes ajustar lo que apartas para el almuerzo.")}</p>
         {step_next("dinner", t("Choose servings", "Elige las porciones"))}
       </div>
     </div>
@@ -245,7 +245,7 @@ def render(locale, app_store=None):
           <span>{t("Save two for lunch", "Aparta dos para el almuerzo")}</span></label>
       </div>
       <div class="hp-step-copy"><h3>{t("Who’s coming?", "¿Cuántos van a cenar?")}</h3>
-        <p>{t("Allow two tacos per person. Change the guest count or use the lunch tortillas for dinner.", "Calcula dos tacos por persona. Ajusta el número de comensales o usa las tortillas del almuerzo para la cena.")}</p>
+        <p>{t("Allow two tacos per person. Change the guest count or use the lunch tortillas for dinner.", "Calcula dos tacos por persona. Cambia el número de personas o usa las tortillas del almuerzo para la cena.")}</p>
         {step_next("missing", t("Check what’s missing", "Revisa qué falta"))}
       </div>
     </div>
@@ -284,18 +284,18 @@ def render(locale, app_store=None):
 
   {feature_slider(locale)}
   <nav class="hp-plan-row" aria-label="{t("Explore the iPhone plans", "Conoce los planes para iPhone")}">
-    <a href="{free}"><strong>{t("Free", "Plan gratis")}</strong><span>{t("Keep a private list or send someone a copy.", "Guarda tu lista privada o envíale una copia a alguien.")}</span><b aria-hidden="true">→</b></a>
-    <a href="{household}"><strong>{t("Household", "Plan Hogar")}</strong><span>{t("Plan meals together · Two adult planners · $49.99/year at U.S. launch", "Planeación compartida · Dos personas adultas · Solo en EE. UU. al lanzamiento")}</span><b aria-hidden="true">→</b></a>
+    <a href="{free}"><strong>{t("Free on iPhone", "Plan gratis para iPhone")}</strong><span>{t("Check off groceries offline. Send someone the items you still need.", "Marca lo que llevas aunque no haya señal. Manda por mensaje lo que te falta.")}</span><b aria-hidden="true">→</b></a>
+    <a href="{household}"><strong>{t("Household Annual", "Plan Hogar anual")}</strong><span>{t("Reuse a week of dinners with up to two adult planners. Planned U.S. price $49.99/year.", "Guarden un menú para repetirlo entre dos personas adultas. Al lanzamiento, solo en Estados Unidos.")}</span><b aria-hidden="true">→</b></a>
   </nav>
   <p class="hp-share-note"><a href="{free}#free-household">{t("One dinner or a saved week? Compare plans", "¿Una cena o un menú para repetir? Compara los planes")} <span aria-hidden="true">→</span></a></p>
   <section class="hp-house" id="household" aria-labelledby="hp-house-title"><div class="hp-wrap hp-house-grid">
     <div class="hp-house-story"><p class="hp-kicker">{t("Household · Shared meal planning", "Plan Hogar · Comidas en familia")}</p>
       <h2 id="hp-house-title">{t("Two dinners off the calendar. One fewer bag of rice.", "Dos cenas menos. Una bolsa de arroz en vez de dos.")}</h2>
       <p>{t("Take Tuesday and Thursday off a saved menu. Each dinner needed 300 g of rice. How many bags still belong on the list?", "Quita del menú guardado las cenas del martes y del jueves. Cada cena llevaba 300 g de arroz. ¿Cuántas bolsas quedan en la lista?")}</p>
-      <dl class="hp-rice"><div><dt>{t("Original list", "Lista original")}</dt><dd>1,000 g</dd></div><div><dt>{t("After Tuesday", "Sin el martes")}</dt><dd>700 g</dd></div><div><dt>{t("After Thursday", "Sin el jueves")}</dt><dd>400 g</dd></div></dl>
+      <dl class="hp-rice"><div><dt>{t("Original list", "Lista original")}</dt><dd>1,000 g</dd></div><div><dt>{t("Without Tuesday dinner", "Sin el martes")}</dt><dd>700 g</dd></div><div><dt>{t("Without Tuesday or Thursday dinner", "Sin el martes ni el jueves")}</dt><dd>400 g</dd></div></dl>
       <p>{t("One 500 g bag now covers Wednesday’s 100 g, the 100 g you added yourself and the 200 g promised for lunch.", "Ahora una bolsa de 500 g alcanza para los 100 g del miércoles, los 100 g que agregaste a mano y los 200 g apartados para el almuerzo.")}</p>
       <p>{t("Before shopping, the adult in charge can review the new bag count and confirm the change in the shared draft. This needs an active Household seat and an internet connection.", "Antes de ir al súper, quien se encarga de la compra puede revisar cuántas bolsas llevar y confirmar el cambio en el borrador. Necesita un lugar activo en el plan Hogar y conexión a internet.")}</p>
-      <a class="hp-story-link" href="{household}#saved-week">{t("See how to change a saved week", "Mira cómo ajustar una semana guardada")} <span aria-hidden="true">→</span></a>
+      <a class="hp-story-link" href="{household}#saved-week">{t("Try skipping two dinners", "Prueba qué pasa si quitas dos cenas")} <span aria-hidden="true">→</span></a>
       <p class="hp-offer">{offer}</p>
     </div>
     <section class="hp-house-example"><p class="hp-kicker">{t("U.S. Household example on iPhone", "Ejemplo gratuito en pesos mexicanos")}</p><h3>{feature_title}</h3>

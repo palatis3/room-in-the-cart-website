@@ -22,8 +22,8 @@ def plan_choices(locale):
                "Planea cenas, guarda una para repetir y lleva tu lista privada al súper sin conexión.")),
         (local(locale, "Household Annual", "Plan Hogar anual"),
          local(locale, "A week you can reuse", "Un menú para repetir"),
-         local(locale, "Save a dinner rotation and review what changes on the grocery list. The assigned shopper confirms the change.",
-               "Guarda un menú semanal y revisa qué cambia en la lista del súper. Quien tiene la compra a su cargo confirma el cambio.")),
+         local(locale, "Save a week you like. If you skip a dinner next time, review which groceries can come off the list. The person doing the shopping confirms the change.",
+               "Guarda un menú que les haya gustado. Si la próxima vez quitan una cena, revisen qué ingredientes sobran en la lista. Quien haga el súper confirma el cambio.")),
     )
     return "".join(f'<div class="plan-choice-row"><p class="plan-choice-label">{plan}</p><h3>{job}</h3><p>{description}</p></div>'
                    for plan, job, description in choices)
@@ -81,10 +81,10 @@ def render(locale):
 <nav class="free-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}">{link("home", label("home", locale))}<span aria-hidden="true"> / </span><span aria-current="page">{label("free", locale)}</span></nav>
 <div class="free-intro">
 <header class="free-heading"><p class="free-kicker">{t("Free plan · iPhone preview", "Plan gratis · Avance para iPhone")}</p>
-<h1>{t("A private grocery list, free on iPhone", "Tu lista privada del súper, gratis en el iPhone")}</h1>
-<p class="free-lead">{t("Check your pantry, plan dinner and shop offline. Your private list stays on your iPhone. You can start without an account.", "Revisa la despensa, planea las cenas y lleva la lista al súper sin conexión. Se guarda en tu iPhone y puedes empezar sin crear una cuenta.")}</p>
-<div class="free-now">{list_button}<p>{t("This free list stays in your browser. The iPhone app has its own list.", "Esta lista gratis se guarda en el navegador. La app del iPhone lleva su propia lista.")}</p></div>
-<p class="free-release">{t("Free is planned for the U.S. and Mexico at launch.", "En México llegará primero el plan gratis para iPhone. Aún no se ha anunciado la fecha. Puedes usar la lista web desde ahora.")} {availability}</p><nav class="guide-jumps" aria-label="{t("In this guide", "En esta guía")}">
+<h1>{t("A <em>private grocery list,</em> free on iPhone", "Tu <em>lista privada</em> del súper, gratis en el iPhone")}</h1>
+<p class="free-lead">{t("Only two cans left on the shelf? On iPhone, mark the two you found and keep the third on your list, even in an aisle with no signal.", "¿Buscabas tres latas y solo encontraste dos? En el iPhone puedes marcar las dos que llevas y dejar la tercera pendiente, aunque no haya señal en el súper.")}</p>
+<div class="free-now">{list_button}<p>{t("Start a free list here today. You don’t need an account. This list stays in your browser, and the iPhone app has its own list.", "Puedes empezar aquí sin costo y sin cuenta. La lista se guarda en este navegador. La app para iPhone tiene su propia lista.")}</p></div>
+<p class="free-release">{t("The free iPhone app is planned for the U.S. and Mexico. Its release date hasn’t been announced.", "En México llegará primero el plan gratis para iPhone. Aún no se ha anunciado la fecha. Puedes usar la lista web desde ahora.")} {availability}</p><nav class="guide-jumps" aria-label="{t("In this guide", "En esta guía")}">
 {link("free", t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar"), "#free-household")}
 {link("free", t("What Free includes", "Qué incluye el plan gratis"), "#free-tools")}
 {link("free", t("Using the list offline", "Usar la lista sin conexión"), "#free-offline-list")}</nav></header>

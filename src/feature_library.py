@@ -146,9 +146,9 @@ def render(locale):
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> {t("iPhone features", "Funciones para iPhone")}</nav>
 <header class="fl-hero">
 <div class="fl-hero-intro"><p class="fl-kicker">{t("iPhone app preview", "Avance de la app para iPhone")}</p>
-<h1>{t("Find your way around the iPhone app", "Encuentra lo que necesitas en el iPhone")}</h1>
-<p class="fl-lead">{t("Search for what you want to do, like scanning a receipt or organizing a list by aisle. Open a matching task to see the steps and which plan covers it.", "Busca lo que quieres hacer, por ejemplo, escanear un ticket u ordenar tu lista por pasillo. Abre una función para ver cómo se usa y qué plan necesitas.")}</p>
-<a class="fl-example-jump" href="#topics">{t("Find my task", "Buscar una tarea")} <span aria-hidden="true">↓</span></a></div>
+<h1>{t("What can I do with the <em>iPhone app?</em>", "¿Qué puedo hacer con la <em>app para iPhone?</em>")}</h1>
+<p class="fl-lead">{t("Pick a task, like putting groceries away from a receipt. The guide shows the iPhone steps and which plan you need. You can also make a free grocery list here in your browser.", "Elige qué quieres hacer, como registrar con el ticket lo que guardaste en la despensa. Consulta los pasos para iPhone y qué plan necesitas. También puedes hacer tu lista del súper gratis en esta página.")}</p>
+<a class="fl-example-jump" href="#topics">{t("Browse iPhone features", "Ver las funciones para iPhone")} <span aria-hidden="true">↓</span></a></div>
 <div class="fl-topics" id="topics"><h2 id="fl-menu-title">{t("Find a task", "¿Qué quieres hacer?")}</h2>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
 <label id="fl-search-label" for="fl-search-input">{t("Search iPhone features", "Buscar funciones para iPhone")}</label>

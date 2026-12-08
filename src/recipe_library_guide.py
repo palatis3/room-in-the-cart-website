@@ -96,7 +96,7 @@ def render(locale):
     return f'''<article class="wrap rg-article">
 <nav aria-label="{t("Breadcrumb", "Ruta de navegación")}" class="rg-crumb"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Recipe organizer", "Recetario")}</nav>
 <header class="rg-hero"><div class="rg-intro"><div class="rg-app-line"><p class="rg-eyebrow">{t("Recipe organizer for iPhone", "Organizador de recetas para iPhone")}</p><a href="{route("home", locale)}#hp-app-title">{t("iPhone availability", "Disponibilidad para iPhone")}</a></div>
-<h1>{t("Turn a family recipe into a dinner plan", "Cómo guardar las recetas de tu familia en el iPhone")}</h1>
+<h1>{t("Turn a <em>family recipe</em> into a dinner plan", "Cómo guardar las <em>recetas de tu familia</em> en el iPhone")}</h1>
 <p class="rg-deck">{t("Elena texted you her lentil soup recipe. Save the lentils in the ingredients, the simmer time in the steps and her reminder about the little blue pot in a note.", "Tu tía Elena te mandó por mensaje su receta de sopa. Guarda las lentejas en los ingredientes, el tiempo de cocción en los pasos y lo de la ollita azul en una nota.")}</p>
 <a class="button" href="#recipe-review">{t("Sort Elena’s recipe", "Ordenar la receta de Elena")} <span aria-hidden="true">↓</span></a></div>
 <figure class="rg-letter"><figcaption>{t("Sample source · A message from Elena", "Mensaje de ejemplo · De tu tía Elena")}</figcaption>

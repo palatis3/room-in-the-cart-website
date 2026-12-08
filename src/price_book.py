@@ -86,7 +86,7 @@ def render(locale):
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery price book", "Historial de precios del súper")}</span></nav>
 
 <header class="pb-hero"><div>
-<h1>{t("Which store has the cheaper basket?", "¿En qué tienda sale más barata la compra?")}</h1><p class="pb-lead">{t("Compare the cost of two cans of beans and 12 tortillas at two stores. Then try 48 tortillas. A store with a lower price per tortilla can still cost more when you need to buy a whole bag.", "Necesitas dos latas de frijoles y medio kilo de tortillas. Compara las dos tiendas y luego prueba con dos kilos. Aunque el kilo salga más barato, fíjate cuántas bolsas completas tienes que pagar.")}</p>
+<h1>{t("Which store has the <em>cheaper basket?</em>", "¿En qué tienda sale <em>más barata</em> la compra?")}</h1><p class="pb-lead">{t("Compare the cost of two cans of beans and 12 tortillas at two stores. Then try 48 tortillas. A store with a lower price per tortilla can still cost more when you need to buy a whole bag.", "Necesitas dos latas de frijoles y medio kilo de tortillas. Compara las dos tiendas y luego prueba con dos kilos. Aunque el kilo salga más barato, fíjate cuántas bolsas completas tienes que pagar.")}</p>
 <a class="text-link" href="#compare-basket">{t("Compare these two baskets", "Comparar estas dos compras")} <span aria-hidden="true">↓</span></a></div></header>
 <section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-work-title">
 <div class="pb-work"><h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>

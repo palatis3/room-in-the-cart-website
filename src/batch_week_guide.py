@@ -100,7 +100,7 @@ def render(locale):
     return f'''<article class="bw-guide wrap">
 <nav class="bw-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("household", locale)}">{t("Household", "Plan Hogar")}</a> / {t("Batch cooking", "Cocina para varios días")}</nav>
 <header class="bw-hero"><div><p class="bw-kicker">{t("Try the web example · Household on iPhone", "Ejemplo en esta página · Plan Hogar en el iPhone")}</p>
-<h1>{t("Two cooking days for a week of meals", "Dos días de cocina para toda la semana")}</h1>
+<h1>{t("Two cooking days for a <em>week of meals</em>", "Dos días de cocina para <em>toda la semana</em>")}</h1>
 <p class="bw-deck">{t("Sunday’s soup needs to cover three people for three dinners, plus two packed lunches. Try a pot that makes nine portions, then one that makes eleven. Which meals does each pot cover?", "La sopa del domingo tiene que alcanzar para tres personas durante tres cenas, más dos porciones para llevar el martes. Prueba con nueve porciones y luego con once. ¿Para qué comidas alcanza cada olla?")}</p>
 <a class="text-link" href="#portion-calendar">{t("Change the number of portions", "Cambiar el número de porciones")} <span aria-hidden="true">↓</span></a></div></header>
 

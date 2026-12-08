@@ -52,7 +52,7 @@ def render(locale):
 <header class="pickup-hero food-hero"><div>
 <p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
 <a href="{route('home', locale)}#hp-app-title">{t("iPhone preview", "Avance para iPhone")}</a></p>
-<h1>{t("How much food is left?", "¿Cuánta comida me queda?")}</h1>
+<h1>{t("How much <em>food</em> is left?", "¿Cuánta <em>comida</em> me queda?")}</h1>
 <p class="pickup-lead">{t("Use two of your eight tortillas and reserve two for lunch. The pantry still holds six, but only four are available for tonight’s tacos.", "De ocho tortillas, usaste dos y apartaste otras dos para mañana. En la alacena quedan seis. Para los tacos de hoy puedes usar cuatro.")}</p>
 <a class="button" href="#talk-or-type">{t("Try the tortilla count", "Probar la cuenta de las tortillas")} <span aria-hidden="true">↓</span></a></div>
 <figure class="pickup-capture food-phone"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
@@ -91,7 +91,7 @@ def render(locale):
         "Al registrar lo que sobró, anota los ingredientes que usaste. Cuenta las porciones que guardaste y elige Congelador. En Ubicaciones con nombre puedes ponerle nombre al congelador y al cajón para encontrarlos después.")}</p>
 <ul><li><strong>{t("Lentil soup, top drawer.", "Sopa de lentejas, cajón de arriba.")}</strong> {t("Three tubs hold one serving each. Set one aside for Monday lunch. That leaves two portions for dinner.", "Guardaste tres recipientes con una porción cada uno. Aparta uno para la comida del lunes. Te quedan dos porciones para cenar.")}</li>
 <li><strong>{t("Peas, bottom drawer.", "Chícharos, cajón de abajo.")}</strong> {t("The bag looks half full. Write down “about half a bag.” If a recipe needs one cup, measure the peas first.", "La bolsa se ve a la mitad. Anota «media bolsa, más o menos». Si tu receta pide una taza, mide los chícharos antes de contar con ellos.")}</li></ul>
-{link("pantry", "Print a sheet for the freezer", "Imprime una hoja para el congelador", "#worksheet")}</section></section>
+{link("pantry", "Count and print just the freezer", "Cuenta e imprime solo lo del congelador", "#freezer-sheet")}</section></section>
 
 <section class="pickup-block food-putaway"><div><h2>{t("Put groceries away as you unpack.", "Registra la compra al guardarla.")}</h2>
 <p>{t("For a new food, tap <strong>Add food</strong>, give it a name and pick cupboard, fridge or freezer. Enter a count if you know it. You can also scan a package barcode and check its name and usable amount.",

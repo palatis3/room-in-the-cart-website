@@ -170,7 +170,7 @@ main .hh-guide .hh-compare { display: grid; scroll-margin-block-start: 1rem; gri
 @media (max-width: 45rem) {
   .hh-guide .hh-hero, main .hh-guide .hh-compare { grid-template-columns: minmax(0,1fr); }
   .hh-crumb { margin-block: .85rem; }
-  .hh-guide .hh-hero { margin: .5rem calc((100% - 100vw) / 2) 0; border-inline: 0; }
+  .hh-guide .hh-hero { margin: .5rem 0 0; }
   .hh-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .hh-choices a { border-bottom: 1px solid var(--divider); }
   .hh-choices a:nth-child(odd) { border-inline-start: 0; }

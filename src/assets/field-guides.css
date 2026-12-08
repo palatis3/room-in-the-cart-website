@@ -417,3 +417,14 @@
   [data-month-shopping] td label::before { content: "En casa "; }
   [data-month-needed]::before { content: "Por comprar · "; }
 }
+
+.fg-pantry-location label { display: block; margin-bottom: .35rem; font-weight: 700; }
+.fg-pantry-location select { max-width: 100%; min-height: 2.75rem; padding: .35rem .65rem; font: inherit; }
+.fg-pantry-location p { margin: .4rem 0 .75rem; }
+.fg-worksheet tr[hidden], .fg-pantry-paper-rows, .fg-pantry-print-heading { display: none !important; }
+@media print {
+  .fg-pantry-location [data-pantry-location-controls] { display: none !important; }
+  .fg-worksheet[data-single-place] .fg-pantry-print-heading { display: block !important; font-weight: 700; }
+  .fg-worksheet[data-single-place] .fg-pantry-paper-rows { display: table-row-group !important; }
+  .fg-pantry-location:has(.fg-blank-paper[open]) ~ table { display: none !important; }
+}

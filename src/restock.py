@@ -32,7 +32,7 @@ def render(locale):
         return local(locale, en, es)
 
     names = [t(row[0], row[1]) for row in SAMPLES]
-    title = t("What do I need to restock?", "¿Qué me falta comprar?")
+    title = t("What do I need to <em>restock?</em>", "¿Qué me <em>falta comprar?</em>")
     labels = [t(en, es) for _, en, es in FIELDS]
     package_units = [
         (t("can", "lata"), t("cans", "latas")),

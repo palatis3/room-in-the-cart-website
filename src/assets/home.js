@@ -51,16 +51,18 @@ if (dinnerDemo) {
   const tabs = [...navigation.querySelectorAll("a")];
   const panels = [...dinnerDemo.querySelectorAll("[data-step-panel]")];
 
-  function activate(index, navigate = false) {
+  function activate(index, focusTarget = null) {
     for (const [number, tab] of tabs.entries()) {
       const selected = number === index;
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
       panels[number].hidden = !selected;
     }
-    if (navigate) {
+    if (focusTarget) {
       history.replaceState(history.state, "", tabs[index].hash);
-      tabs[index].focus();
+      focusTarget.focus();
+      // Following a step inside the example should land on its answer.
+      if (focusTarget === panels[index]) focusTarget.scrollIntoView({block: "start", behavior: "instant"});
       pairLanguage();
     }
   }
@@ -83,7 +85,7 @@ if (dinnerDemo) {
     const index = tabs.findIndex(tab => link.href === tab.href);
     if (index < 0) return;
     event.preventDefault();
-    activate(index, true);
+    activate(index, link.closest("[data-step-panel]") ? panels[index] : tabs[index]);
   });
   navigation.addEventListener("keydown", event => {
     const index = tabs.indexOf(event.target);
@@ -96,7 +98,8 @@ if (dinnerDemo) {
     };
     if (!Object.hasOwn(destinations, event.key)) return;
     event.preventDefault();
-    activate(destinations[event.key], true);
+    const destination = destinations[event.key];
+    activate(destination, tabs[destination]);
   });
   activate(0);
   followFragment();
@@ -122,7 +125,8 @@ if (dinnerDemo) {
 // browser's initial fragment jump. Leave scroll restoration and user input alone.
 const landingHash = location.hash;
 const landingIntro = landingHash === '#taco-night' ? dinnerDemo.querySelector('.hp-demo-intro') :
-  landingHash === '#guides' ? document.getElementById('hp-guides-title') : null;
+  landingHash === '#guides' ? document.getElementById('hp-guides-title') :
+  landingHash === '#app-highlights' ? document.getElementById('hf-title') : null;
 if (landingIntro && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
   const pendingJump = new AbortController();
   for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart', 'hashchange', 'pagehide']) {

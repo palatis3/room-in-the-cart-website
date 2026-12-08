@@ -1,4 +1,4 @@
-import {addPlanGroceries} from './shopping-drafts.mjs';
+import {addPlanGroceries, readDraft, saveDraft} from './shopping-drafts.mjs';
 import {savedPantry, pantrySummary} from './weekly-menu-pantry.js';
 import { weeks } from './weekly-menu-food.js';
 import {starterFoods, matchDinners, foodAmounts} from './weekly-menu-matches.js';
@@ -35,13 +35,18 @@ function recipe(locale, id, servings) {
   }) };
 }
 
-export function initialState(locale) {
+export function initialState(locale, personal = false) {
   const week = weeks[locale];
   const items = {};
   for (const [, name, unit, basis, price, sale = 'pack', stock = 0, reserved = 0] of week.groceries) {
-    items[keyFor(name, unit)] = { name, unit, basis, price, sale, stock, reserved, extra: 0 };
+    items[keyFor(name, unit)] = personal ? {...newItem(name, unit), stockSource:'blank'}
+      : { name, unit, basis, price, sale, stock, reserved, extra: 0 };
   }
-  return { nights: week.meals.slice(0, 7).map(([id]) => recipe(locale, id, 2)), items };
+  const nights = week.meals.slice(0, 7).map(([id]) => {
+    if (!personal) return recipe(locale, id, 2);
+    return {...recipe(locale, 'off', 2), title:tr(locale, 'No dinner planned', 'Sin cena planeada')};
+  });
+  return {nights, items};
 }
 
 function newItem(name, unit) {
@@ -149,7 +154,7 @@ function nightCard(locale, night, index, monday) {
     <span class="wm-day">${days[index]}${datedWeek(locale, monday, index)}</span><span class="wm-dish"><strong>${h(night.title)}</strong>${active ? `<small>${servingCount(locale, night.servings)}</small>` : ''}</span><span class="wm-chevron" aria-hidden="true"></span>
     </summary><div class="wm-night-body">
     <div class="wm-static">${active ? '<p>' + h(night.note) + '</p><ul>' + ingredients + '</ul>' : ''}</div>
-    <label class="wm-interactive wm-replace">${t('Switch dinner', 'Cambiar cena')}<select data-switch-night>${options}</select></label>
+    <label class="wm-interactive wm-replace">${active ? t('Switch dinner', 'Cambiar cena') : t('Choose a dinner', 'Elige una cena')}<select data-switch-night>${options}</select></label>
     ${active ? `<form class="wm-interactive wm-night-form">
       <div class="wm-pair"><label>${t('Dinner name', 'Nombre de la cena')}<input name="title" maxlength="120" required value="${h(night.title)}"></label>
       <label>${t('Servings', 'Porciones')}<select name="servings">${servingOptions(night.servings)}</select></label></div>
@@ -215,7 +220,8 @@ function groceryListHTML(locale, rows) {
 }
 
 function houseValue(nights) {
-  const counts = new Set(nights.filter(n => n.id !== 'off').map(n => n.servings));
+  const active = nights.filter(night => night.id !== 'off');
+  const counts = new Set((active.length ? active : nights).map(night => night.servings));
   return counts.size === 1 ? [...counts][0] : 0;
 }
 
@@ -250,10 +256,10 @@ function foodFields(locale, foods, offset = 0) {
   }).join('');
 }
 
-function ingredientFinder(locale, state) {
+function ingredientFinder(locale, state, personal) {
   const t = (en, es) => tr(locale, en, es);
   const {groceries, days} = weeks[locale];
-  const foods = starterFoods(locale);
+  const foods = personal ? [] : starterFoods(locale);
   const labels = foods.map(([id, amount]) => {
     const [,name,unit] = groceries.find(row => row[0] === id);
     return h(name) + ' · ' + quantity(locale, amount, unit);
@@ -295,28 +301,36 @@ function featuredRecipe(locale) {
     <a href="#ingredient-dinners">${es ? 'Ver qué me falta para cenar' : 'Check what I still need for dinner'} ↑</a></section>`;
 }
 
-function planner(locale, state) {
+function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy = false) {
   const t = (en, es) => tr(locale, en, es);
   const rows = shoppingList(state);
   const count = houseValue(state.nights);
+  const personal = mode === 'personal';
+  const title = personal ? t('My weekly menu', 'Mi menú semanal') : mode === 'legacy' ? t('My saved week', 'Mi semana guardada') : t('Example week', 'Semana de ejemplo');
+  const choices = [
+    ['personal', hasPersonal ? t('Return to my week', 'Volver a mi semana') : t('Start a blank week', 'Empezar una semana en blanco')],
+    ['example', t('Open example week', 'Abrir la semana de ejemplo')],
+    ...(hasLegacy ? [['legacy', t('Open my earlier week', 'Abrir mi semana anterior')]] : []),
+  ].filter(([id]) => id !== mode);
   const pantryNote = t('The example assumes water, oil and salt are on hand. Add any you need below.', 'El ejemplo supone que tienes agua, aceite y sal. Si te falta algo, agrégalo a la lista.');
   return `<div class="wm-layout"><section class="wm-plan" aria-labelledby="wm-plan-title">
-    <div class="wm-panel-head"><h2 id="wm-plan-title">${t('This week’s dinners', 'Cenas de la semana')}</h2>
+    <div class="wm-panel-head"><div class="wm-week-heading"><h2 id="wm-plan-title" tabindex="-1">${title}</h2>
+    <div class="wm-interactive wm-week-choices">${choices.map(([id, label]) => `<button type="button" class="wm-text" data-open-week="${id}">${label}</button>`).join('')}</div></div>
     <nav class="wm-jumps" aria-label="${t('Weekly menu shortcuts','Atajos del menú semanal')}"><a href="#weekly-groceries">${t('Review the weekly grocery list', 'Ver mi lista semanal del súper')} ↓</a>
-    <a href="#ingredient-dinners">${t('Start with three ingredients I have', 'Ya tengo ingredientes')} ↓</a></nav></div>
+    <a href="#ingredient-dinners">${personal ? t('Find a dinner with food I have', 'Cocinar con lo que tengo') : t('Start with three ingredients I have', 'Ya tengo ingredientes')} ↓</a></nav></div>
     <div class="wm-interactive wm-week-controls"><label class="wm-week-of">${t('Week of', 'Semana del')}<input type="date" data-week-of></label>
     <div class="wm-household"><label for="wm-household">${t('Servings for every dinner', 'Porciones para todas las cenas')}</label><select id="wm-household">
     <option value="0" disabled${count === 0 ? ' selected' : ''}>${t('Varies', 'Varía')}</option>${servingOptions(count)}</select></div></div>
     <div class="wm-subtotal wm-near-servings" data-plan-subtotal>${subtotal(locale, rows)}</div>
     <div class="wm-interactive wm-undo" data-undo-box hidden><span data-undo-description></span><button class="wm-text" type="button" data-undo-night>${t('Undo change', 'Deshacer el cambio')}</button></div><div class="wm-nights">${state.nights.map((n, i) => nightCard(locale, n, i)).join('')}</div>
-    <p class="wm-pantry-note">${t('Try a swap in the sample week for two. Open Monday and switch the chicken and broccoli to black bean quesadillas. The groceries with prices drop from $26.85 to $22.73. The corn still needs a price.', 'Para gastar menos en el menú de ejemplo para dos, abre el miércoles. Cambia las tostadas de tinga por las lentejas con zanahoria. Con los precios del ejemplo, la cuenta baja de 284.78 a 251.28 pesos. Todavía falta el precio del chipotle.')}</p>
-    <p class="wm-pantry-note">${pantryNote}</p>
+    ${personal ? '' : `<p class="wm-pantry-note">${t('Try a swap in the sample week for two. Open Monday and switch the chicken and broccoli to black bean quesadillas. The groceries with prices drop from $26.85 to $22.73. The corn still needs a price.', 'Para gastar menos en el menú de ejemplo para dos, abre el miércoles. Cambia las tostadas de tinga por las lentejas con zanahoria. Con los precios del ejemplo, la cuenta baja de 284.78 a 251.28 pesos. Todavía falta el precio del chipotle.')}</p>
+    <p class="wm-pantry-note">${pantryNote}</p>`}
     <p class="wm-locale-note">${t('Your English and Spanish weeks are saved separately in this browser.', 'Tu semana en español y tu semana en inglés se guardan por separado en este navegador.')}</p>
     </section><section class="wm-list" id="weekly-groceries" aria-labelledby="wm-list-title">
     <div class="wm-panel-head"><h2 id="wm-list-title">${t('Weekly shopping list', 'Lista de compras semanal')}</h2>
     <p>${t('Adjust pantry amounts and prices below.', 'Ajusta abajo las cantidades de despensa y los precios.')}</p></div>
     <div class="wm-subtotal" data-subtotal>${subtotal(locale, rows)}</div>
-    <p class="wm-pricing">${t('These are sample US prices for December 2026. Enter your store’s prices. If you need 20 oz of broccoli and the bags hold 12 oz each, the list counts two bags.', 'Son precios de ejemplo en México, de diciembre de 2026. Puedes poner los de tu tienda. Si te faltan 20 tortillas y el paquete trae 12, la lista cuenta dos paquetes.')}</p>
+    <p class="wm-pricing">${personal ? t('Open a grocery to enter what you have, a pack size or a shelf price.', 'Abre un producto para anotar cuánto tienes, el tamaño del paquete o su precio.') : t('These are sample US prices for December 2026. Enter your store’s prices. If you need 20 oz of broccoli and the bags hold 12 oz each, the list counts two bags.', 'Son precios de ejemplo en México, de diciembre de 2026. Puedes poner los de tu tienda. Si te faltan 20 tortillas y el paquete trae 12, la lista cuenta dos paquetes.')}</p>
     <div class="wm-column-labels"><span>${t('Grocery', 'Producto')}</span><span>${t('To buy', 'Por comprar')}</span></div>
     <div class="wm-items" data-groceries>${groceryListHTML(locale, rows)}</div>
     <details class="wm-interactive wm-extra"><summary>+ ${t('Add a grocery', 'Agregar un producto')}</summary>
@@ -324,7 +338,7 @@ function planner(locale, state) {
     <button type="submit" class="wm-action">${t('Add to list', 'Agregar a la lista')}</button></form></details>
     <div class="wm-actions wm-interactive"><button type="button" class="wm-action" data-weekly-shop>${t('Shop this week’s list', 'Llevar la lista al súper')}</button><button type="button" class="wm-action" data-weekly-print>${t('Print menu and list', 'Imprimir menú y lista')}</button><small data-storage></small></div>
     </section></div>
-    ${ingredientFinder(locale, state)}
+    ${ingredientFinder(locale, state, personal)}
     ${featuredRecipe(locale)}
     <p class="wm-print-warning" data-print-warning></p>
     <datalist id="wm-food-names">${weeks[locale].groceries.map(([,name]) => '<option value="' + h(name) + '"></option>').join('')}</datalist>
@@ -380,21 +394,40 @@ function restoreWork(locale, state) {
 
 function mount(root) {
   const locale = root.dataset.locale;
-  const t = (en, es) => tr(locale, en, es);
-  const storageKey = 'roominthecart:weekly-menu:v1:' + locale;
-  let state = initialState(locale);
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (canRestore(locale, parsed)) {
-        parsed.items = {...state.items, ...parsed.items};
-        const html = planner(locale, parsed);
-        root.innerHTML = html;
-        state = parsed;
-      }
+  const base = 'roominthecart:weekly-menu:v1:' + locale;
+  const key = mode => mode === 'legacy' ? base : base + ':' + mode;
+  const memory = new Map();
+  const load = mode => memory.get(mode) || readDraft(key(mode));
+  const hasLegacy = canRestore(locale, load('legacy'));
+  let listeners;
+  function open(mode, focus = false) {
+    const saved = load(mode);
+    const personal = mode === 'personal';
+    const defaults = initialState(locale, personal);
+    const state = canRestore(locale, saved) ? {...saved, items:{...defaults.items, ...saved.items}} : defaults;
+    const hasPersonal = personal || canRestore(locale, load('personal'));
+    if (listeners) listeners.abort();
+    listeners = new AbortController();
+    if (focus || saved || hasPersonal || hasLegacy) root.innerHTML = planner(locale, state, mode, hasPersonal, hasLegacy);
+    const write = () => {
+      const store = saveDraft(key(mode), state);
+      if (store) memory.delete(mode);
+      else memory.set(mode, state);
+      return store;
+    };
+    mountWeek(root, locale, state, mode, write, open, listeners.signal, !focus);
+    if (focus) {
+      if (!saved) write();
+      saveDraft(base + ':active', mode);
+      root.querySelector('#wm-plan-title').focus();
     }
-  } catch { /* The server-rendered week also works when storage is unavailable. */ }
+  }
+  const selected = readDraft(base + ':active');
+  open(['example', 'personal'].includes(selected) ? selected : hasLegacy ? 'legacy' : 'example');
+}
+
+function mountWeek(root, locale, state, mode, write, open, signal, initialVisit) {
+  const t = (en, es) => tr(locale, en, es);
   root.dataset.ready = 'true';
   const groceries = root.querySelector('[data-groceries]');
   const status = root.querySelector('[data-week-status]');
@@ -475,7 +508,7 @@ function mount(root) {
     finder.querySelector('[data-add-food]').disabled = new Set(foods.map(([id]) => id)).size >= weeks[locale].groceries.length;
     const day = Number(finder.elements.matchDay.value) || 0;
     const servings = state.nights[day].servings;
-    root.querySelector('[data-finder-example]').hidden = pantryEntry || servings !== 2 ||
+    root.querySelector('[data-finder-example]').hidden = mode === 'personal' || pantryEntry || servings !== 2 ||
       !!finder.querySelector('.wm-food:not([data-food-source="example"])');
     root.querySelector('[data-match-count]').textContent = servingCount(locale, servings);
     matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings)
@@ -508,12 +541,10 @@ function mount(root) {
   }
   function store() {
     printLabel();
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      storageHint.textContent = t('Saved in this browser.', 'Guardado en este navegador.');
-    } catch {
-      storageHint.textContent = t('Changes last for this visit. Print a copy to keep them.', 'Los cambios duran esta visita. Imprime una copia para conservarlos.');
-    }
+    const store = write();
+    storageHint.textContent = store === 'localStorage' ? t('Saved in this browser.', 'Guardado en este navegador.')
+      : store === 'sessionStorage' ? t('Saved in this tab.', 'Guardado en esta pestaña.')
+      : t('Changes last for this visit. Print a copy to keep them.', 'Los cambios duran esta visita. Imprime una copia para conservarlos.');
   }
   storageHint.textContent = t('Your edits stay in this browser.', 'Tus cambios se quedan en este navegador.');
   function updateNight(index, keepOpen) {
@@ -576,7 +607,7 @@ function mount(root) {
     if (row) { fill(row.querySelector('form'), values); row.querySelector('details').open = true; }
   }
   if (work.extra) { fill(extraForm, work.extra); extraForm.closest('details').open = true; }
-  const pantryEntry = new URL(location.href).searchParams.get('from') === 'pantry';
+  const pantryEntry = initialVisit && new URL(location.href).searchParams.get('from') === 'pantry';
   const source = root.querySelector('[data-finder-source]');
   const savedFoods = (work.finder || []).filter(([key]) => key === 'food').map(([,id]) => id);
   const savedAmounts = (work.finder || []).filter(([key]) => key === 'available').map(([,val]) => val);
@@ -663,15 +694,22 @@ function mount(root) {
       getItem(row.name, row.unit).checkedQuantity = input.checked ? row.buy : null;
       store();
     }
-  });
+  }, {signal});
 
   root.addEventListener('input', event => {
     if (event.target.form && event.target.tagName !== 'SELECT') markInput(event.target);
-  });
+  }, {signal});
 
   root.addEventListener('click', event => {
     const btn = event.target.closest('button');
     if (!btn) return;
+    if (btn.dataset.openWeek) {
+      // Inputs already save as they change. Leaving an untouched tab must
+      // not write an older copy over a newer edit in another tab.
+      if (pantryEntry && !work.finder) remember(finder);
+      open(btn.dataset.openWeek, true);
+      return;
+    }
     if (btn.matches('[data-add-food]')) {
       const current = new FormData(finder).getAll('food');
       const next = weeks[locale].groceries.find(([id]) => !current.includes(id));
@@ -738,7 +776,7 @@ function mount(root) {
           : quantity(locale, row.buy, row.unit);
         return {id:row.key, name:row.name, quantity:amount};
       });
-      const saved = addPlanGroceries(lines, 'weekly', locale);
+      const saved = addPlanGroceries(lines, mode === 'legacy' ? 'weekly' : 'weekly:' + mode, locale);
       if (saved && saved !== 'unchanged') {
         location.assign(t('/grocery-list/#worksheet', '/es/lista-del-super/#worksheet'));
       } else {
@@ -748,7 +786,7 @@ function mount(root) {
         announce(message);
       }
     }
-  });
+  }, {signal});
 
   function validForm(form, showError) {
     for (const name of form.querySelectorAll('input[name="title"], input[name="ingredient"]')) {
@@ -832,8 +870,8 @@ function mount(root) {
     refreshList();
     return true;
   }
-  window.addEventListener('beforeprint', () => applyOpenEdits(false));
-  window.addEventListener('afterprint', () => { root.querySelector('[data-print-warning]').textContent = ''; });
+  window.addEventListener('beforeprint', () => applyOpenEdits(false), {signal});
+  window.addEventListener('afterprint', () => { root.querySelector('[data-print-warning]').textContent = ''; }, {signal});
 
   root.addEventListener('submit', event => {
     event.preventDefault();
@@ -872,7 +910,7 @@ function mount(root) {
       form.closest('details').querySelector('summary').focus();
       announce(item.name + ' · ' + t('added to shopping list.', 'se agregó a la lista.'));
     }
-  });
+  }, {signal});
 
 }
 

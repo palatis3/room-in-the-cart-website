@@ -91,7 +91,7 @@ if (pantry) {
       status.textContent = 'No se pudo guardar la lista. Puedes imprimir las cantidades.';
       status.scrollIntoView({block:'center'});
     } else {
-      document.querySelector('.fg-list-choices a[href="#worksheet"]').click();
+      document.querySelector('[data-monthly-choices] a[href="#worksheet"]').click();
       document.getElementById('worksheet').dispatchEvent(new Event('plan-transfer'));
     }
   });

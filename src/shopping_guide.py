@@ -50,7 +50,7 @@ def render(locale):
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 <header class="fg-hero"><div class="fg-hero-copy">
-<h1>{t("Keep track of what’s still missing", "Anota lo que falta comprar")}</h1>
+<h1>{t("Keep track of what’s <em>still missing</em>", "Anota lo que <em>falta comprar</em>")}</h1>
 <p>{t("Your list calls for three cans of black beans. Choose how many you found at the first store to see what stays on the list for the next stop.", "Tu lista pide tres latas de frijoles negros. Elige cuántas encontraste en la primera tienda y verás cuántas quedan pendientes para la siguiente.")}</p>
 <div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
@@ -65,7 +65,8 @@ def render(locale):
 </figure></header>
 
 <section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
-<p data-shop-instruction>{t("Open the beans and enter the two cans you picked. One can stays on the list for your next stop.", "Abre los detalles de los frijoles y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p></section>
+<p data-shop-instruction>{t("Open the beans and enter the two cans you picked. One can stays on the list for your next stop.", "Abre los detalles de los frijoles y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
+{link("list", "Make my own free grocery list in this browser", "Hacer mi propia lista del súper gratis en el navegador", "#worksheet")}</section>
 
 <section class="fg-example" aria-labelledby="pack-title"><div class="fg-example-intro">
 <h2 id="pack-title">{t("Which pack covers 14 tortillas?", "¿Qué paquete alcanza para 14 tortillas?")}</h2>
@@ -105,6 +106,6 @@ def render(locale):
 <p>{t("Your limit is $48. Everything else in the order, including fees and tax, stays at $38. The store sells apples for $4 per pound and bills in steps of 0.1 lb. You can buy up to 2.5 lb and stay at $48. At 2.6 lb, the order would cost $48.40.", "Tu límite es de 200 pesos. El resto del pedido, con cargos e impuestos, se mantiene en 150 pesos. El kilo de manzana cuesta 125 pesos y la tienda cobra de 50 en 50 g (0.05 kg). Con 400 g (0.4 kg) llegas justo a los 200 pesos. Con 450 g pagarías 206.25 pesos.")}</p>
 <p>{t("Check the actual weight and total with the store before deciding how much to order.", "Antes de decidir cuánto pedir, confirma con la tienda el peso y el total que te cobraría.")}</p></details>
 {link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}</div></section>
-<nav class="fg-related" aria-labelledby="tools-title"><h2 id="tools-title">{t("Free tools for your next trip", "Herramientas gratis para tu próxima compra")}</h2>
-{link("estimate", "Estimate the cost of a grocery trip", "Calcula cuánto costará la compra")}{link("list", "Make an aisle checklist", "Haz una lista por pasillos", "#worksheet")}</nav>
+<nav class="fg-related" aria-labelledby="tools-title"><h2 id="tools-title">{t("What will the whole trip cost?", "¿Cuánto costará toda la compra?")}</h2>
+{link("estimate", "Estimate the cost of a grocery trip", "Calcula cuánto costará la compra")}</nav>
 </div></article>'''

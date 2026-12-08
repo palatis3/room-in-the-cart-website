@@ -7,6 +7,7 @@
   const controls = section.querySelector('.hf-controls');
   const buttons = [...controls.querySelectorAll('button')];
   const position = section.querySelector('[data-position]');
+  const example = controls.querySelector('[data-example]');
   const status = section.querySelector('[data-hf-status]');
   let current = 0;
   let scheduled = 0;
@@ -23,6 +24,7 @@
     }
     slides.forEach((slide, number) => { slide.inert = number !== index; });
     current = index;
+    example.selectedIndex = index;
     position.textContent = (index + 1) + ' / ' + slides.length;
     buttons[0].setAttribute('aria-disabled', String(index === 0));
     buttons[1].setAttribute('aria-disabled', String(index === slides.length - 1));
@@ -32,13 +34,13 @@
     }
   }
 
-  function scrollToSlide(index, animate) {
+  function scrollToSlide(index, animate, announce = animate) {
     if (index < 0 || index >= slides.length) return;
     loadCapture(slides[index]);
     const left = slides[index].offsetLeft - slides[0].offsetLeft;
     const smooth = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     track.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
-    showPosition(index, animate);
+    showPosition(index, announce);
   }
 
   function readScroll() {
@@ -68,6 +70,14 @@
   track.tabIndex = 0;
   track.setAttribute('role', 'group');
   track.setAttribute('aria-labelledby', 'hf-title');
+  example.addEventListener('change', () => {
+    interacted = true;
+    scrollToSlide(example.selectedIndex, false, true);
+    const heading = slides[current].querySelector('h3');
+    if (heading.getBoundingClientRect().bottom > document.documentElement.clientHeight) {
+      heading.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  });
   buttons.forEach(button => button.addEventListener('click', () => {
     interacted = true;
     scrollToSlide(current + Number(button.dataset.step), true);

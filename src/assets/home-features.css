@@ -3,6 +3,10 @@
 .hf-heading { justify-content: space-between; margin-bottom: 1.25rem; }
 .hp .hf-heading h2 { font: 660 clamp(2.5rem, 4.6vw, 4.6rem)/1.03 var(--hp-display); letter-spacing: -.03em; }
 .hf-controls[hidden] { display: none; }
+.hf-controls { min-width: 0; max-width: 100%; align-items: end; }
+.hf-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; min-width: 0; max-width: 100%; font-size: .95rem; font-weight: 650; }
+.hf-picker select { box-sizing: border-box; min-width: 0; min-height: 44px; width: 100%; max-width: 100%; padding: .35rem .55rem; color: var(--hp-ink); background: var(--hp-paper); border: 1px solid var(--hp-rule); border-radius: .5rem; font: inherit; }
+.hf-paging { display: flex; flex-wrap: wrap; align-items: center; max-width: 100%; gap: .4rem; }
 .hf-controls button { width: 2.85rem; height: 2.85rem; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid currentColor; border-radius: 2rem; font-weight: 650; color: inherit; background: transparent; }
 .hf-controls button:hover:not([aria-disabled="true"]) { background: var(--hp-ink); color: var(--hp-paper); }
 .hf-controls button[aria-disabled="true"] { border-style: dashed; cursor: default; }

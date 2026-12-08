@@ -1,5 +1,7 @@
 import { clearDraft, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
+import { pantryLocations } from './pantry-locations.mjs';
+
 const worksheet = document.getElementById('worksheet');
 if (worksheet) {
   const kind = worksheet.dataset.kind;
@@ -12,6 +14,7 @@ if (worksheet) {
   const reset = worksheet.querySelector('[data-reset-sheet]');
   const status = worksheet.querySelector('[data-sheet-status]');
   const fields = row => [...row.querySelectorAll('input[type=text]')];
+  const pantry = kind === 'pantry' ? pantryLocations(worksheet, rows, fields, t) : null;
   const initial = [...rows.rows].map((row, i) => ({
     id: 'example-' + i, values: fields(row).map(f => f.value), checked: false,
   }));
@@ -70,6 +73,7 @@ if (worksheet) {
     sampleOnly = !valid || saved.sampleOnly === true;
     lastPick = valid && typeof saved.lastPick?.before === 'boolean' ? saved.lastPick : null;
     rows.replaceChildren(...data.map((record, i) => displayRow(record, i + 1)));
+    pantry?.refresh();
     displayTitle();
     refreshStore();
   }
@@ -134,6 +138,7 @@ if (worksheet) {
   add.hidden = reset.hidden = false;
   add.addEventListener('click', () => {
     const data = {id: crypto.randomUUID(), values: initial[0].values.map(() => '')};
+    if (pantry) data.values[2] = pantry.currentPlace();
     const row = displayRow(data, rows.rows.length + 1);
     rows.append(row);
     fields(row)[0].focus();
@@ -442,7 +447,7 @@ if (worksheet) {
   }
 }
 
-const choices = document.querySelector('.fg-list-choices');
+const choices = document.querySelector('[data-monthly-choices]');
 if (choices) {
   const trip = document.querySelector('[data-trip-worksheet]');
   const monthly = document.getElementById('despensa-mensual');
