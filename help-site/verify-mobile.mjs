@@ -65,8 +65,13 @@ async function exerciseMobile(browser, base, scripted, magnified) {
           assert.ok(m.articleLeft < 32, label + ' full-width reading column');
           assert.ok(m.topEdge > m.screenHeight / 2, label + ' floating control in lower half');
         }
-        const up = page.getByRole('link', { name: lang === 'es' ? 'Volver arriba' : 'Back to top', exact: true }).first();
+        // The scroll event can follow the fragment change. Keep the intended
+        // control even when the footer link is the first visible match.
+        const up = scripted ? page.locator('.to-top[lang="' + lang + '"]') :
+          article.locator('footer a[href="#' + lang + '"]');
+        await up.waitFor({ state: 'visible' });
         assert.equal(await up.getAttribute('href'), '#' + lang);
+        if (scripted) assert.equal(await up.getAttribute('aria-label'), lang === 'es' ? 'Volver arriba' : 'Back to top');
         await up.focus();
         assert.equal(await up.evaluate(link => link === document.activeElement), true, label + ' keyboard focus');
         await page.keyboard.press('Enter');
