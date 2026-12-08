@@ -41,7 +41,9 @@ for (const market of markets) {
     const tour = header.getByRole('link', { name: market.tour, exact: true });
     await expect(tour).toHaveAttribute('href', market.home + '#taco-night');
     await tour.click();
-    await expectClearOfHeader(page, page.locator('#taco-night'));
+    await expect(page).toHaveURL(url => url.pathname === market.home && url.hash === '#taco-night');
+    await expectClearOfHeader(page, page.locator('#taco-night .hp-demo-intro'));
+    await expectClearOfHeader(page, page.locator('#hp-tour-title'));
     await expect(page.locator('#tour')).toBeAttached();
   });
 

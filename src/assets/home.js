@@ -118,9 +118,12 @@ if (dinnerDemo) {
   showDinner();
 }
 
-// The dinner panels and feature slides above the tools change height during
-// startup. A shared tools link can otherwise land on the footer in WebKit.
-if (location.hash === '#guides' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+// Font loading and the scripted panels can move a landing section after the
+// browser's initial fragment jump. Leave scroll restoration and user input alone.
+const landingHash = location.hash;
+const landingIntro = landingHash === '#taco-night' ? dinnerDemo.querySelector('.hp-demo-intro') :
+  landingHash === '#guides' ? document.getElementById('hp-guides-title') : null;
+if (landingIntro && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
   const pendingJump = new AbortController();
   for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart', 'hashchange', 'pagehide']) {
     window.addEventListener(event, () => pendingJump.abort(), { passive: true, signal: pendingJump.signal });
@@ -129,10 +132,11 @@ if (location.hash === '#guides' && performance.getEntriesByType('navigation')[0]
     if (!event.persisted) {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      if (!pendingJump.signal.aborted && location.hash === '#guides') {
-        const heading = document.getElementById('hp-guides-title').getBoundingClientRect();
-        if (heading.top < 0 || heading.top >= document.documentElement.clientHeight) {
-          document.getElementById('guides').scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (!pendingJump.signal.aborted && location.hash === landingHash) {
+        const intro = landingIntro.getBoundingClientRect();
+        const headerBottom = Math.max(0, document.querySelector('.site-header').getBoundingClientRect().bottom);
+        if (intro.top < headerBottom || intro.top >= document.documentElement.clientHeight) {
+          document.getElementById(landingHash.slice(1)).scrollIntoView({ block: 'start', behavior: 'instant' });
         }
       }
     }
