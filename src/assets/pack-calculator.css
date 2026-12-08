@@ -499,3 +499,12 @@
   margin: 1rem 0;
   font-size: .9375rem;
 }
+
+.calc-native-proof { width: min(100%, 25rem); margin-block: 1.5rem; }
+.calc-native-proof .fg-device { margin: 0; }
+.calc-native-proof .fg-device-stage { display: grid; place-items: center; padding: 1.2rem; border-radius: 1rem; background: var(--canvas); }
+.calc-native-proof .fg-screen-link { display: block; width: min(100%, 13rem); position: relative; }
+.calc-native-proof img { border-radius: 1.2rem; }
+.calc-native-proof .fg-expand { position: absolute; right: .35rem; bottom: .35rem; padding: .2rem .5rem; border-radius: .45rem; color: white; background: #351c31; }
+.calc-native-proof figcaption { margin-top: .75rem; font-size: 1rem; }
+@media print { .calc-native-proof { display: none; } }

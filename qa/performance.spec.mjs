@@ -22,7 +22,7 @@ async function waitForStyledLayout(page) {
 for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
   test(`mobile hero delivers a compact photo and a separate localized zoom in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'mx' ? '/es/' : '/', { waitUntil: 'networkidle' });
-    const photo = page.locator('.hp-recipe img');
+    const photo = page.locator('.hp-recipe picture img');
     const screen = page.locator('.hp-phone img');
     await expect(photo).toHaveAttribute('fetchpriority', 'high');
     await expect(photo).toBeInViewport();
@@ -38,23 +38,23 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
       ...performance.getEntriesByType('resource'),
     ].reduce((total, entry) => total + entry.encodedBodySize, 0));
     expect(initialBytes).toBeLessThan(195_000);
-    const italicFonts = await page.evaluate(() => performance.getEntriesByType('resource')
+    const serifFonts = await page.evaluate(() => performance.getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname.split('/').pop())
-      .filter(name => name.startsWith('instrument-serif-italic')));
-    expect(italicFonts).toHaveLength(0);
+      .filter(name => name.startsWith('instrument-serif-')).sort());
+    expect(serifFonts).toEqual(['instrument-serif-italic-latin.woff2', 'instrument-serif-regular-latin.woff2']);
 
     const zoom = page.locator('.hp-phone');
     const original = await zoom.evaluate(link => link.href);
-    expect(original.endsWith(`/screens/${locale === 'mx' ? 'es-MX' : 'en-US'}/01-pantry.webp`)).toBe(true);
+    expect(original.endsWith(`/screens/${locale === 'mx' ? 'es-MX' : 'en-US'}/build14-dinners-1000.webp`)).toBe(true);
     expect(await screen.evaluate(image => image.currentSrc)).not.toBe(original);
     expect(await page.evaluate(url => performance.getEntriesByName(url).length, original)).toBe(0);
     await zoom.click();
     const full = page.locator('#screen-dialog img');
     await expect(full).toHaveAttribute('src', original);
-    expect(await full.evaluate(async image => { await image.decode(); return image.naturalWidth; })).toBe(1206);
+    expect(await full.evaluate(async image => { await image.decode(); return image.naturalWidth; })).toBe(1000);
   });
 
-  test(`mobile pantry preview stays sharp with larger default text in ${locale}`, async ({ page }) => {
+  test(`mobile dinner preview stays sharp with larger default text in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32 } });

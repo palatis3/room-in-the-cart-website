@@ -9,8 +9,7 @@
   const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const tokens = value => normalize(value).match(/[\p{L}\p{N}]+/gu) || [];
   const groups = [...page.querySelectorAll(".fl-group")].map(section => {
-    const intro = section.querySelector(".fl-group-intro");
-    const topic = [section.dataset.topic, intro.querySelector("h2").textContent, intro.querySelector("p").textContent].join(" ");
+    const topic = section.dataset.topic;
     const items = [...section.querySelectorAll(".fl-feature")].map(detail => ({
       detail,
       words: tokens([topic, ...Array.from(detail.children, child => child.textContent), detail.dataset.keywords].join(" ")),

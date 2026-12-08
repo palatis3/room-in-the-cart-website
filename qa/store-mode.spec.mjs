@@ -9,9 +9,11 @@ const values = rows => rows.evaluateAll(nodes => nodes.map(row => [...row.queryS
 
 async function tacoHandoff(page, locale) {
   await page.goto(locale.home);
+  await page.locator('#taco-tab-dinner').click();
   await page.locator('.hp-diners summary').click();
   await page.getByRole('radio', { name: /5/ }).check();
   await expect(page.locator('[data-missing]')).toHaveText('4');
+  await page.locator('#taco-tab-shop').click();
   await page.locator('[data-list-link]').click();
   await expect(page.locator('#worksheet')).toHaveAttribute('data-print-values','');
 }

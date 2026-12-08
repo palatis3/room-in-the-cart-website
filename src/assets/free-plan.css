@@ -59,3 +59,7 @@
   .free-intro, .free-tools, .free-change { display: block; }
   .free-screen, .free-now, .free-breadcrumb { display: none; }
 }
+.free-questions { margin-top: 2rem; }
+.free-questions details { border-bottom: 1px solid var(--divider); padding: .25rem 0; }
+.free-questions summary { min-height: 44px; padding: .65rem 0; font-weight: 650; line-height: 1.35; }
+.free-questions details p { margin: .3rem 0; }

@@ -88,6 +88,7 @@ def navigation_groups(locale, current, compact=False):
 
     groups = (
         (t("Plan a meal", "Planear una comida"), "plan", links((
+            ("meals", "#ingredient-dinners", t("What can I cook with what I have?", "¿Qué puedo cocinar con lo que tengo?")),
             ("meals", "#weekly-menu", t("Edit a free weekly menu", "Editar un menú semanal gratis")),
             ("pantry", "#worksheet", t("Print a pantry inventory", "Imprimir un inventario de despensa")),
             ("restock", "", t("Check which staples to buy", "Revisar qué básicos faltan")),
@@ -104,6 +105,7 @@ def navigation_groups(locale, current, compact=False):
             ("secondstore", "", t("Price a second stop", "Calcular si conviene otra parada")),
             ("pricebook", "", t("Compare prices you saved", "Comparar precios que guardaste")),
             ("receipt", "", t("Review a receipt on iPhone", "Revisar un ticket en iPhone")),
+            ("features", "#records", t("Find a receipt or a saved price", "Buscar un ticket o un precio guardado")),
         ))),
         (t("Plan together", "Planear en familia"), "share", links((
             ("household", "#saved-week", t("Change a saved dinner plan", "Cambiar un plan de cenas guardado")),
@@ -201,7 +203,7 @@ def metadata(key, locale):
     if key in NATIVE_PAGES:
         return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
-        return (t("Grocery list and meal planner for iPhone", "Lista de compras y plan de comidas para iPhone"),
+        return (t("Grocery list app and meal planner for iPhone", "Lista de compras y menú semanal en iPhone"),
                 t("Plan dinner with the food you have and see what you still need to buy. Try taco night with a free grocery list and explore Room in the Cart for iPhone.", "Planea qué cocinar con lo que tienes. Prueba aquí la cena de tacos, agrega lo que falte a tu lista del súper gratis y conoce la app Room in the Cart para iPhone."))
     if key == "scaler":
         return recipe_scaler.metadata(locale)
@@ -214,7 +216,7 @@ def metadata(key, locale):
     if key == "estimate":
         return trip_estimator.metadata(locale)
     if key == "calculator":
-        return (t("Grocery unit price and pack calculator", "Calculadora de precio por kilo, litro o pieza"),
+        return (t("Grocery unit price calculator for comparing packs", "Calculadora de precio por kilo, litro o pieza"),
                 t("Compare grocery prices per ounce, pound, kilo or item. Enter two pack sizes and the amount you need to see what you’d pay and how much you’d have left.", "Compara el precio por kilo, litro o pieza de dos paquetes. Anota cuánto necesitas para saber cuántos comprar, cuánto pagarías y cuánto te sobraría."))
     if key == "contact":
         return (t("App support and guide corrections · Room in the Cart", "Ayuda con la app y correcciones · Room in the Cart"),
@@ -323,10 +325,18 @@ def contact(locale):
 def calculator(locale):
     t = lambda en, es: local(locale, en, es)
     tool = subprocess.run(["node",str(SRC/"pack-calculator.mjs"),locale], cwd=ROOT,check=True,capture_output=True,text=True).stdout
+    demo = field_guides.device_figure(
+        "build14-packs", locale,
+        t("The egg comparison on iPhone shows two six-packs cost $4.50 and a dozen costs $3.50.",
+          "En el iPhone, dos paquetes chicos de tortillas cuestan 36 pesos y el paquete grande cuesta 32."),
+        t("In this saved example, the dozen costs a dollar less. Reopen the comparison in History when the shelf price changes.",
+          "Para llevar 24 tortillas, el paquete grande ahorra 4 pesos en este ejemplo. Puedes guardar el resultado en Historial.")
+    )
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
 <div class="tool-intro"><h1>{t("Compare grocery unit prices and the cost of buying enough", "Compara el precio por kilo, litro o pieza en el súper")}</h1>
 <p>{t("Six eggs cost $2.40. A dozen costs $3.60, or 30¢ per egg. Enter how many eggs you need to see which carton costs less at checkout and how many eggs you’d have left.", "Necesitas 400 g de arroz. La bolsa de 250 g cuesta 20 pesos y la de 400 g cuesta 28. ¿Cuánto pagarías si eliges las bolsas chicas? Compara lo que gastarías en caja y el precio por kilo.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
+<div class="calc-native-proof">{demo}</div>
 <p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
 <a class="text-link" href="{route("estimate",locale)}">{t("Enter your prices to estimate the whole trip","Anota tus precios y calcula el total de la compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
 

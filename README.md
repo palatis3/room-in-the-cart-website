@@ -29,11 +29,11 @@ GitHub Actions checks pull requests to `main` and pushes to `main`. To run the c
 
 ```sh
 npm ci
-npx playwright install --with-deps --only-shell chromium
+npx playwright install --with-deps --only-shell chromium webkit
 npm run verify
 ```
 
-The checks cover all 46 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
+The checks cover all 46 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The full Chromium suite is supplemented by a tablet layout check and an iPhone-sized WebKit touch check. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
 
 ## Publish the marketing site
 

@@ -149,6 +149,8 @@ for (const [key, pair] of Object.entries(pages)) {
 }
 
 test('every public internal link and fragment has a destination', async ({ page }) => {
+  // This test navigates every localized page and fetches each linked asset.
+  test.setTimeout(90_000);
   const anchorsByPath = new Map();
   const links = [];
   for (const route of Object.values(pages).flat()) {
@@ -235,7 +237,7 @@ for (const [index, locale] of locales.entries()) {
     await expect(page).toHaveURL(url => url.pathname === pages.estimate[index]);
   });
 
-  test(`opening view shows the app, the tortilla reservation and both plan links in ${locale}`, async ({ page }) => {
+  test(`opening view shows the app and leads to the tortilla reservation and both plans in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, pages.home[index]);
     const hero = page.locator('.hp-hero');
@@ -244,19 +246,28 @@ for (const [index, locale] of locales.entries()) {
     await expect(phone).toHaveAttribute('alt', /\S/);
     await expect(phone).toHaveAttribute('src', new RegExp('/screens/' + locale + '/'));
     await expect(phone).toBeInViewport({ ratio: 0.5 });
-    const dinner = hero.locator('[data-dinner-demo]');
+    const tryDinner = hero.locator('a[href="#taco-night"]');
+    await expect(tryDinner).toBeInViewport();
+    await tryDinner.click();
+    const dinner = page.locator('[data-dinner-demo]');
+    const pantryTab = dinner.locator('#taco-tab-pantry');
+    await expect(pantryTab).toHaveAttribute('aria-selected', 'true');
+    await expect(dinner.locator('#taco-pantry [data-available]')).toHaveText('6');
+    await pantryTab.focus();
+    await pantryTab.press('ArrowRight');
     const reserve = dinner.getByRole('checkbox');
     await expect(reserve).toBeChecked();
-    await expect(reserve).toBeInViewport();
-    await expect(dinner.getByRole('status')).toBeInViewport();
-    await expect(dinner.locator('[data-list-link]')).toBeInViewport();
     await reserve.uncheck();
+    await dinner.locator('#taco-dinner .hp-step-link').click();
+    await expect(dinner.locator('#taco-missing [data-shortfall]')).toHaveText('0');
+    await dinner.locator('#taco-missing .hp-step-link').click();
     await expect(dinner.getByRole('status')).toContainText('0 tortillas');
+    await expect(dinner.locator('[data-list-link]')).toBeInViewport();
     expect(await dinner.locator('[data-list-link]').evaluate(link => {
       const destination = new URL(link.href);
       return destination.pathname + destination.search + destination.hash;
     })).toBe(`${pages.shop[index]}#worksheet`);
-    const plans = page.locator('.hp-hero + .hp-plan-row');
+    const plans = page.locator('.hp-plan-row');
     for (const path of [pages.free[index], pages.household[index]]) {
       const link = plans.locator(`a[href="${path}"]`);
       await expect(link).toBeVisible();
@@ -451,11 +462,12 @@ for (const [index, locale] of locales.entries()) {
   test(`app evidence and recipe imports are available alongside their tasks in ${locale}`, async ({ page, context }) => {
     for (const [route, screen, before] of [
       [pages.shop[index], '08-beans-partial', '#worksheet'],
-      [pages.inventory[index], '01-pantry', '#worksheet'],
+      [pages.inventory[index], 'build14-pantry', '#worksheet'],
       [pages.receipts[index], 'receipt-line-review', 'h1'],
     ]) {
       await openPage(page, route);
-      const source = `main figure a[data-zoom][href$="/screens/${locale}/${screen}.webp"] img`;
+      const zoomStem = screen === 'build14-pantry' ? 'build14-pantry-1000' : screen;
+      const source = `main figure a[data-zoom][href$="/screens/${locale}/${zoomStem}.webp"] img`;
       const img = page.locator(source).first();
       await expect(img).toHaveAttribute('src', new RegExp('/screens/' + locale + '/' + screen));
       await expect(img).toBeVisible();
@@ -569,6 +581,7 @@ test.describe('touch and display preferences', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openPage(page, pages.home[index]);
       const demo = page.locator('[data-dinner-demo]');
+      await demo.locator('#taco-tab-dinner').tap();
       await demo.locator('.hp-diners summary').tap();
       const four = demo.locator('input[name="diners"][value="4"]');
       const five = demo.locator('input[name="diners"][value="5"]');
@@ -591,7 +604,8 @@ test.describe('touch and display preferences', () => {
       await demo.getByRole('checkbox').check();
       await four.tap();
       await expect(missing).toContainText(/\b2\b/);
-      await expect(demo.locator('[aria-live=polite], [role=status]').first()).toBeVisible();
+      await demo.locator('#taco-tab-shop').tap();
+      await expect(demo.getByRole('status')).toBeVisible();
       await expectReflow(page);
       await openPage(page, pages.packs[index]);
       await page.addStyleTag({ content: `

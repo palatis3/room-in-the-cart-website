@@ -179,7 +179,7 @@
   object-position: 50% 64%;
 }
 
-.fl-screen-shopping img { object-position: 50% 38%; }
+.fl-screen-shopping img { object-position: 50% 68%; }
 
 .fl-screen-label {
   display: flex;
@@ -329,3 +329,14 @@
 }
 @media (prefers-color-scheme:dark) { .fl-page { --fl-radish: #dda0af; } }
 @media print { .fl-quick, .fl-pantry-preview, .fl-example-jump { display: none; } }
+.fl-location, .fl-access {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 650;
+}
+.fl-location { margin: 0 0 .4rem; }
+.fl-access { margin: .3rem 0; }
+.fl-pantry-preview .fl-screen-crop { aspect-ratio: 2; }
+.fl-screen-pantry img { object-position: center 25%; }
+.fl-screen-recipes img { object-position: center 27%; }

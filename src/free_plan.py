@@ -8,8 +8,8 @@ from routes import label, local, route
 def metadata(locale):
     return (
         local(locale, "What’s included in the Free iPhone plan", "Qué incluye el plan gratis para iPhone"),
-        local(locale, "Make a private grocery list, track food at home and save one dinner to repeat. See how a partial pick works on iPhone or try the free browser list.",
-              "Haz una lista privada, lleva la cuenta de tu despensa y guarda una cena para repetir. Ve cómo anotar una compra parcial en el iPhone o prueba la lista gratis en la web."),
+        local(locale, "Use a private grocery list offline, plan dinners from the pantry and compare whole-pack costs on iPhone. See what Free includes in the U.S. and Mexico.",
+              "Haz tu lista del súper sin conexión, planea cenas con lo que tienes y compara paquetes en pesos. Consulta qué incluye el plan gratuito para iPhone en México."),
     )
 
 
@@ -37,19 +37,34 @@ def render(locale):
            "Anota lo que hay en la alacena, el refri o el congelador. Si tienes seis tortillas y apartas dos para mañana, te quedan cuatro para la cena."),
          link("food", t("See how to set food aside on iPhone", "Ver cómo apartar alimentos en el iPhone"), "#pantry-dinner")),
         (t("Plan meals and save one dinner", "Planea tus comidas y guarda una cena"),
-         t("Choose dinners by hand. If you make bean tostadas often, keep them as your one dinner to use again. You can choose a different dinner for that spot later.",
-           "Tú eliges qué preparar. Si haces tostadas de frijol seguido, guárdalas como tu cena para repetir. Después puedes elegir otra cena para ese lugar."),
+         t("Plan as many individual dinners as you need. Pick the date, adjust servings and add the missing ingredients to the same list one dinner at a time. Bookmark ideas on this phone and choose one dinner as a shortcut to repeat.",
+           "Elige las cenas que necesites. Asigna un día y las porciones a cada una y agrega los ingredientes que te faltan a una misma lista, una cena a la vez. Puedes marcar varias ideas como favoritas y elegir una cena para repetirla fácilmente."),
          link("library", t("See how to keep a recipe on iPhone", "Ver cómo guardar una receta en el iPhone"), "#recipe-review")),
     )
+    faqs = (
+        (t("Can I use my list in a store with no signal?", "¿Puedo usar mi lista si no hay señal en el súper?"),
+         t("Yes. Open your private list in Shop, arrange the aisles and mark the quantities you picked. If someone else is shopping, you can send a dated copy of the remaining items when you have a way to send it.",
+           "Sí. Abre tu lista privada en Compras, acomoda los pasillos y marca cuánto llevas de cada producto. Si otra persona va al súper, puedes mandarle una copia con fecha de lo que falta cuando tengas cómo enviarla."),
+         link("shared", t("See what the other person receives", "Ve qué recibe la otra persona"), "#copy")),
+        (t("Do picked groceries go straight into the pantry?", "¿Lo que marco en el carrito pasa a la despensa?"),
+         t("Putaway is a separate step. If you picked two cans but used one before storing them, confirm the amount received and the amount you can still use. That gives your next dinner an accurate starting count.",
+           "Guardar lo que compraste es un paso aparte. Si compraste dos latas y abriste una al llegar, confirma cuántas recibiste y cuánto te queda para guardar. Así tendrás la cantidad correcta para planear la siguiente cena."),
+         link("receipt", t("Follow the receipt into the pantry", "Sigue el recorrido del ticket a la despensa"))),
+        (t("Can I check what I paid last time?", "¿Dónde consulto lo que pagué la vez pasada?"),
+         t("In History, search for a saved pack comparison by item. You can reopen it, enter the prices you see today and save the new version. Enter the chosen price separately on your grocery list.",
+           "En Historial, busca el producto en tus comparaciones guardadas. Abre la anterior, anota los precios de hoy y guarda la nueva versión. El precio elegido se anota por separado en tu lista del súper."),
+         link("features", t("Find a saved comparison", "Busca una comparación guardada"), "#saved-comparisons")),
+    )
+    faq_rows = "".join(f'<details><summary>{question}</summary><p>{answer}</p>{action}</details>' for question, answer, action in faqs)
     job_rows = "".join(f'<div><dt>{name}</dt><dd><p>{description}</p>{action}</dd></div>' for name, description, action in jobs)
     return f'''<article class="free-plan wrap">
 <nav class="free-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}">{link("home", label("home", locale))}<span aria-hidden="true"> / </span><span aria-current="page">{label("free", locale)}</span></nav>
 <div class="free-intro">
 <header class="free-heading"><p class="free-kicker">{t("Free plan · iPhone preview", "Plan gratis · Avance para iPhone")}</p>
-<h1>{t("Make your first grocery list with Free", "Haz tu primera lista del súper con el plan gratis")}</h1>
-<p class="free-lead">{t("Keep a private grocery list, track the food at home and save one dinner to make again. Your first iPhone list works without an account.", "Lleva una lista privada, anota qué tienes en casa y guarda una cena para repetir. Puedes hacer tu primera lista en el iPhone sin crear una cuenta.")}</p>
+<h1>{t("Your private grocery list and meal plan", "Tu lista del súper y tus cenas en el plan gratis")}</h1>
+<p class="free-lead">{t("Keep your list on your iPhone and use it offline. Check what is already in your pantry, plan dinners and compare the packs on the shelf. You can start without an account.", "Lleva tu lista en el iPhone, incluso sin conexión. Revisa qué hay en la despensa, planea las cenas y compara los paquetes que ves en el súper. Puedes empezar sin crear una cuenta.")}</p>
 <div class="free-now">{list_button}<p>{t("This free list stays in your browser. The iPhone app has its own list.", "Esta lista gratis se guarda en el navegador. La app del iPhone lleva su propia lista.")}</p></div>
-<p class="free-release">{t("The free iPhone app is planned for the U.S. and Mexico. A release date has yet to be announced.", "La app gratuita para iPhone está prevista para México y Estados Unidos. Aún no se anuncia la fecha de lanzamiento.")} {availability}</p></header>
+<p class="free-release">{t("Free is planned for the U.S. and Mexico at launch.", "En México, el lanzamiento para iPhone incluye el plan gratis. Las compras se pueden anotar en pesos.")} {availability}</p></header>
 <figure class="free-screen"><a data-zoom href="/assets/screens/{locale}/{stem}.webp" data-zoom-alt="{escape(alt)}" aria-label="{t("Enlarge the iPhone list", "Ampliar la lista del iPhone")}">
 <img {screen} width="1206" height="2622" alt="{escape(alt)}">
 <span>{t("Enlarge the iPhone list", "Ampliar la lista del iPhone")} <span aria-hidden="true">↗</span></span></a>
@@ -62,7 +77,8 @@ def render(locale):
 <section class="free-tools" id="free-tools" aria-labelledby="free-tools-title"><h2 id="free-tools-title">{t("What you can do with Free", "Qué puedes hacer con el plan gratis")}</h2><dl>{job_rows}</dl></section>
 <section class="free-change" id="free-household" aria-labelledby="free-household-title"><h2 id="free-household-title">{t("When would Household help?", "¿Cuándo te conviene el plan Hogar?")}</h2>
 <div><p>{t("Free covers your private list and one dinner you want to repeat. Household helps when you want to reuse a week of dinners and see what a change takes off the grocery list.", "El plan gratis te sirve para llevar tu lista privada y repetir una cena. El plan Hogar te ayuda a volver a usar un menú semanal y a ver qué puedes quitar de la lista cuando cambia una cena.")}</p>
-<p>{t("Two adults can have named planning seats. On a shared draft, the other planner can suggest a change with permission for that shop. The shopper in charge checks the new pack count and confirms.", "Dos personas adultas pueden tener un lugar a su nombre. Si la compra sigue en borrador, la otra persona puede proponer un cambio con permiso para planear esa compra. Quien hace el súper revisa cuántos paquetes llevar y confirma.")}</p>
-<p class="free-market">{t("Household Annual is planned for the U.S. first. Apple will show the price before purchase.", "El plan Hogar anual se ofrecerá primero en Estados Unidos. Por ahora no se pueden contratar nuevas suscripciones en México.")}</p>
+<p>{t("One annual subscription covers up to two named adult planners in total. On a shared draft, the other planner can suggest a change with permission for that shop. The shopper in charge checks the new pack count and confirms.", "Una suscripción anual cubre hasta dos lugares en total, cada uno a nombre de una persona adulta. Si la compra sigue en borrador, la otra persona puede proponer un cambio con permiso para planear esa compra. Quien hace el súper revisa cuántos paquetes llevar y confirma.")}</p>
+<p class="free-market">{t("Household Annual is planned for eligible adults in the U.S. App Store at $49.99 a year. Apple shows the price before purchase. Mexico’s launch offer is Free.", "En la App Store de México no se pueden contratar nuevas suscripciones al plan Hogar. El precio previsto en la App Store de Estados Unidos es de USD 49.99 al año.")}</p>
 {link("household", t("Try removing two dinners from a saved week", "Ver qué pasa si quitas dos cenas del menú"), "#saved-week")}</div></section>
+<section class="free-tools free-questions" id="free-questions" aria-labelledby="free-faq-title"><h2 id="free-faq-title">{t("Using Free on iPhone", "Cómo usar el plan gratis en el iPhone")}</h2><div>{faq_rows}</div></section>
 </article>'''

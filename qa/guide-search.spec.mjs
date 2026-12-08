@@ -66,6 +66,40 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
     expect(await page.locator('.fl-feature[open] summary').evaluateAll(items => items.map(item => item.id))).toEqual(initial);
   });
 
+  test(`the directory locates tab tasks, help and scoped planning in ${locale}`, async ({ page }) => {
+    const es = Boolean(localeIndex);
+    await page.goto(es ? '/es/funciones/' : '/features/');
+    const menu = page.locator('.fl-topic-nav');
+    for (const [id, name] of [
+      ['pantry', es ? 'Despensa' : 'Pantry'], ['shopping', es ? 'Compras' : 'Shop'],
+      ['recipes', es ? 'Cenas' : 'Dinners'], ['records', es ? 'Historial' : 'History'],
+      ['settings', es ? 'Configuración' : 'Settings'],
+    ]) {
+      await expect(menu.locator(`a[href="#${id}"]`)).toHaveAccessibleName(new RegExp(name));
+    }
+    for (const stem of ['pantry', 'dinners', 'shop']) {
+      const imageLink = page.locator(`.fl-screen[href$="/${locale}/build14-${stem}-1000.webp"]`);
+      await expect(imageLink).toHaveCount(1);
+      const screenshot = imageLink.locator('img');
+      await screenshot.scrollIntoViewIfNeeded();
+      await expect.poll(() => screenshot.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
+    const search = page.getByRole('searchbox');
+    for (const [query, id] of [
+      [es ? 'lista de mandado por pasillo' : 'grocery list by aisle', 'list-by-aisle'],
+      [es ? 'corrección de ortografía' : 'spelling correction', 'spelling'],
+      [es ? 'comparación de paquetes' : 'pack comparison', 'saved-comparisons'],
+      [es ? 'tres cenas' : 'three dinners', 'plan-three-dinners'],
+    ]) {
+      await search.fill(query);
+      await expect(page.locator('#' + id)).toBeVisible();
+      await expect(page.locator('#' + id)).toHaveAttribute('open');
+    }
+    await search.fill('');
+    await page.locator('#shared-grocery-list > summary').click();
+    await expect(page.locator('#shared-grocery-list .fl-access')).toContainText(es ? 'EE. UU.' : 'U.S.');
+  });
+
   test(`pantry inventory leads directly to dinner ingredient selection in ${locale}`, async ({ page }) => {
     const inventory = localeIndex ? '/es/inventario-de-despensa/' : '/pantry-inventory/';
     const planner = localeIndex ? '/es/plan-de-comidas/' : '/meal-planner/';

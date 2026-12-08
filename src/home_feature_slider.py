@@ -67,18 +67,18 @@ def feature_slider(locale):
          screen("receipt-line-review-detail", t("Receipt review on iPhone shows two cans printed and one received.",
                                                  "En el iPhone, el ticket marca dos latas y la cantidad recibida es una."), 1110, 1140)),
     )
-    title = t("What can you do on iPhone?", "¿Qué puedes hacer en el iPhone?")
+    title = t("Inside the iPhone app.", "Así funciona la app para iPhone.")
     count = len(slides)
     articles = []
     for key, plan, heading, description, page, fragment, action, proof in slides:
         articles.append(f'''<article id="feature-{key}" class="hf-slide hf-{key}" aria-labelledby="hf-{key}">
 <div class="hf-copy"><p class="hf-plan">{plan}</p><h3 id="hf-{key}">{heading}</h3><p>{description}</p>
-<a class="hf-link" href="{route(page, locale)}{fragment}">{action}</a></div><div class="hf-proof">{proof}</div></article>''')
+<a class="hf-link" href="{route(page, locale)}{fragment}">{action} <span aria-hidden="true">→</span></a></div><div class="hf-proof">{proof}</div></article>''')
     return f'''<section id="app-highlights" class="hf-section hp-wrap" data-feature-slider aria-labelledby="hf-title">
 <div class="hf-heading"><h2 id="hf-title">{title}</h2><div class="hf-controls" hidden>
-<button type="button" data-step="-1" aria-controls="hf-track" aria-disabled="true">{t("Previous", "Anterior")}</button>
+<button type="button" data-step="-1" aria-controls="hf-track" aria-disabled="true"><span aria-hidden="true">←</span><span class="hf-sr">{t("Previous", "Anterior")}</span></button>
 <span data-position aria-hidden="true">1 / {count}</span>
-<button type="button" data-step="1" aria-controls="hf-track">{t("Next", "Siguiente")}</button></div></div>
+<button type="button" data-step="1" aria-controls="hf-track"><span aria-hidden="true">→</span><span class="hf-sr">{t("Next", "Siguiente")}</span></button></div></div>
 <div id="hf-track" class="hf-track">{''.join(articles)}</div>
 <p data-hf-status class="hf-sr" role="status" aria-atomic="true" data-of="{t("of", "de")}"></p>
 <a class="hf-directory" href="{route("features", locale)}">{t("Browse all iPhone features", "Ver todas las funciones del iPhone")}</a>

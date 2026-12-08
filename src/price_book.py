@@ -65,9 +65,9 @@ def render(locale):
 <tfoot><tr><th scope="row">Subtotal</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span>{money(first_total)}</td><td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span>{money(second_total)}</td></tr></tfoot></table>
 </div></details>'''
 
-    alt = t("History on iPhone, with Private price history under On this iPhone.",
-            "El Historial del iPhone muestra la opción Historial privado de precios en la sección En este iPhone.")
-    screen = f"/assets/screens/{locale}/06-history.webp"
+    alt = t("History on iPhone shows Item prices, Saved comparisons and the latest saved egg comparison.",
+            "En Historial aparecen Precios por producto, Comparaciones guardadas y una comparación de tortillas de maíz.")
+    screen = f"/assets/screens/{locale}/build14-history-1000.webp"
     enlarge_history = t("Enlarge the iPhone History screen", "Ampliar la pantalla Historial del iPhone")
     public_prices = (
         '<p class="pb-method"><a href="https://qqp.profeco.gob.mx/">Consultar precios de referencia en Profeco</a>. '
@@ -97,14 +97,14 @@ def render(locale):
 <p class="pb-method">{link("contact", "Report a correction to this calculation", "Avisar de un error en este cálculo")}</p></section></section>
 <section class="pb-private pb-section" aria-labelledby="pb-paid"><div class="pb-instructions">
 <p class="pb-label">{t("Free · On this iPhone", "Plan gratuito · En este iPhone")}</p><h2 id="pb-paid">{t("What did you actually pay?", "¿Cuánto pagaste de verdad?")}</h2>
-<p>{t("In History, open <strong>Private price history</strong>. Record the store, date and pack size. Choose the source so you can tell a shelf tag or checkout quote apart from the amount you paid.",
-       "En Historial, abre <strong>Historial privado de precios</strong>. Anota la tienda, la fecha y el tamaño del paquete. Elige la fuente para distinguir entre el precio del estante, una cotización en caja y lo que pagaste.")}</p>
+<p>{t("In History, open <strong>Item prices</strong>. Record the store, date and pack size. Choose the source so you can tell a shelf tag or checkout quote apart from the amount you paid.",
+       "En Historial, abre <strong>Precios por producto</strong>. Anota la tienda, la fecha y el tamaño del paquete. Elige la fuente para distinguir entre el precio del estante, una cotización en caja y lo que pagaste.")}</p>
 <p>{t("On October 30, Park’s shelf tag read $3.75 for 12 corn tortillas. Your November 1 receipt shows $3.60 for that same pack. Turn on <strong>Show paid prices only</strong> to find the $3.60 purchase.",
        "El 30 de octubre, el estante del Mercado del Parque marcaba $19 por 500 g de tortillas de maíz. El ticket del 1 de noviembre dice $18 por esa misma bolsa. Filtra por precios pagados para encontrar la compra de $18.")}</p>
 <div class="pb-unit"><h3>{t("Check the smaller bag", "Revisa la bolsa chica")}</h3>
 <p>{t("In the pack comparison, choose <strong>Compare with my last purchase</strong>. Check that both bags are the same brand and kind of tortilla, with the same tax and offer terms. Elm’s $2.80 bag has 10 tortillas. That’s 28¢ each, down from the 30¢ each you paid at Park.",
        "En el comparador de paquetes, elige <strong>Comparar con mi última compra</strong>. Revisa que las tortillas sean del mismo tipo y marca, con los mismos impuestos y condiciones de oferta. La bolsa de 400 g del Olmo cuesta $14. El kilo sale en $35, un peso menos de lo que pagaste en el Parque.")}</p></div></div>
-<figure class="pb-screen"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img {screen_sources(locale, "06-history", "(max-width: 760px) min(84vw, 288px), 288px")} width="1206" height="2622" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
+<figure class="pb-screen"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img {screen_sources(locale, "build14-history", "(max-width: 760px) min(84vw, 288px), 288px", (360, 640, 1000))} width="1320" height="2868" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{enlarge_history} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("History has a separate entry for the prices you keep on this iPhone.", "Desde Historial puedes abrir los precios que guardas en este iPhone.")}</figcaption></figure></section>
 
