@@ -489,6 +489,11 @@ function mount(root) {
   function announce(message) {
     status.textContent = message;
   }
+  function announceServings(subject) {
+    const summary = root.querySelector('[data-plan-subtotal]');
+    const values = Array.from(summary.children, part => part.textContent);
+    announce([subject, ...values].join('. ') + '.');
+  }
 
   function showDates() {
     root.querySelectorAll('.wm-day').forEach((label, index) => {
@@ -543,7 +548,7 @@ function mount(root) {
         }
       });
       refreshList();
-      announce(t('All servings and the shopping list updated.', 'Se actualizaron las porciones y la lista de compras.'));
+      announceServings(servingCount(locale, Number(house.value)));
     }
     if (input.matches('[data-switch-night]')) {
       const index = Number(input.closest('[data-night]').dataset.night);
@@ -710,7 +715,7 @@ function mount(root) {
       const card = updateNight(destination, false);
       refreshList();
       card.querySelector('summary').focus();
-      announce(t('Dinner and shopping list updated.', 'Se actualizaron la cena y la lista de compras.'));
+      announceServings(night.title + ' · ' + servingCount(locale, night.servings));
     } else if (form.matches('.wm-item-form')) {
       const key = saveItem(form);
       refreshList(key);

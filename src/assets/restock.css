@@ -12,8 +12,14 @@
 .restock-intro p { max-width: 56ch; margin-bottom: .5rem; font-size: 1.18rem; }
 .restock-links { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .restock .text-link, .restock-next a { display: inline-flex; align-items: center; min-height: 44px; }
-.restock-work { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 1.5rem 4%; align-items: start; }
-.restock-work:not(:has([data-restock-editor]:not([hidden]))) { grid-template-columns: minmax(0,48rem); }
+.restock-work { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 1.5rem 4%; align-items: start; }
+@media (scripting: none) {
+  .restock-work { grid-template-columns: minmax(0,48rem); }
+}
+.restock-loading { display: none; }
+.restock-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.restock[data-restoring] .restock-loading { display: block; position: absolute; }
+.restock[data-restoring] .restock-ledger { visibility: hidden; }
 .restock-work > section { border-top: 3px solid var(--plum); padding-top: .75rem; }
 .restock-work p { max-width: 65ch; margin: .35rem 0 .9rem; }
 .restock-rows { display: grid; gap: .8rem; }

@@ -29,20 +29,21 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;border:1px solid transparent;border-radius:.3rem;background:var(--plum);color:white;min-height:3rem;padding:.6rem 1.35rem;text-decoration:none;font-weight:650;line-height:1.22;text-align:center}
 .button:hover{background:var(--ink)}
 .text-link,.back-link{font-weight:650;text-underline-offset:.22em}
-.site-header{position:relative;z-index:10;color:#fff9ed;background:#43263d}
-.header-row{width:min(90%,90rem);min-height:5.3rem;display:flex;flex-wrap:wrap;gap:clamp(1rem,2.5vw,2.5rem);align-items:center;border-bottom:1px solid #795c71}
+.site-header{position:relative;z-index:10;color:#351c31;background:#faf7ef}
+.header-row{width:min(90%,90rem);min-height:5.3rem;display:flex;flex-wrap:wrap;gap:clamp(1rem,2.5vw,2.5rem);align-items:center;border-bottom:1px solid #e6ddce}
 .brand{display:inline-flex;align-items:center;gap:.65rem;color:inherit;font:400 2.1rem/1.03 "Instrument Serif","Instrument Serif Fallback",Georgia,serif;letter-spacing:-.038em;text-decoration:none;min-width:0;min-height:44px}
 .brand img{width:2.55rem;height:2.55rem;border-radius:23%}
 .desktop-links,.header-actions{display:flex;align-items:center;gap:clamp(.85rem,2.4vw,2.4rem)}
 .desktop-links{margin-left:auto}
 .desktop-links a,.switch-lang,.site-header summary{display:inline-flex;align-items:center;min-height:2.75rem;color:inherit;font-size:1rem;font-weight:640;text-decoration:none}
-.header-actions{border-left:1px solid #92748b;padding-left:clamp(.8rem,2vw,2rem)}
+.header-actions{border-left:1px solid #d6c9c8;padding-left:clamp(.8rem,2vw,2rem)}
 :is(.desktop-links a,.switch-lang,.footer-grid a,.site-header summary):hover{text-decoration:underline;text-underline-offset:.25em}
 .site-header summary{list-style:none;gap:.5rem}
 .site-header summary::-webkit-details-marker{display:none}
 .site-header summary::after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:.4em;height:.4em;transform:translateY(-.12em) rotate(45deg)}
 .site-header details[open]>summary::after{transform:translateY(.12em) rotate(225deg)}
-.site-header :focus-visible{outline:3px solid #dbe6a6;outline-offset:3px;box-shadow:none}
+.site-header :focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:none}
+.site-header :is(.tool-menu-links,.site-menu nav) :focus-visible{outline-color:#dbe6a6}
 .tool-menu{position:relative}
 .tool-menu-links,.site-menu nav{background:#43263d;border:1px solid #8c7386;color:#fff9ed;box-shadow:0 10px 24px #210f2029}
 .tool-menu-links{width:max-content;max-width:min(24rem,80vw);padding:.4rem .9rem;border-radius:.4rem}
@@ -52,7 +53,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .skip{position:fixed;z-index:90;top:0;left:1rem;padding:.65rem 1rem;background:var(--paper);transform:translateY(-160%)}
 .skip:focus{transform:translateY(.5rem)}
 [data-print-guide]:not([hidden]) + [data-print-fallback]{display:none}
-.site-footer{background:#43263d;color:#fff9ed;padding:clamp(2.5rem,6vw,5rem) 0 1.5rem}
+.site-footer{background:#351c31;color:#fff9ed;padding:clamp(2.5rem,6vw,5rem) 0 1.5rem}
 .site-footer a,.site-footer .brand{color:inherit}
 .footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr .85fr;gap:2rem clamp(1rem,3vw,3rem)}
 .footer-grid .brand{font-size:1.9rem}
@@ -125,6 +126,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
   :root{color-scheme:dark;--paper:#231d25;--canvas:#1b161d;--ink:#f6edf3;--plum:#e8b8d7;--pear:#363a27;--muted:#c7b8c5;--selection-ink:#e6e9b7;--focus:#9bd7ff;--edge:#9e8d9c;--divider:#473c47}
   .button,#screen-dialog button{color:#271320}
   .button:hover{color:#271320}
+  .site-header{background:#2e202d;color:#fff9ed}.header-row{border-color:#705469}.site-header :focus-visible{outline-color:#dbe6a6}
   .site-footer{background:#301e2b;color:var(--ink)}
   .site-footer a,.site-footer .brand{color:var(--ink)}
   .footer-grid nav strong{color:#e6e9b7}

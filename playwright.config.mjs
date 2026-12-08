@@ -1,7 +1,12 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PLAYWRIGHT_PORT || 8051);
 const baseURL = `http://127.0.0.1:${port}`;
+const chromium = {
+  browserName: 'chromium',
+  launchOptions: { executablePath: process.env.CHROMIUM_BINARY },
+};
+const responsiveSmoke = 'responsive-release.spec.mjs';
 
 export default defineConfig({
   testDir: './qa',
@@ -9,12 +14,29 @@ export default defineConfig({
   reporter: 'list',
   fullyParallel: true,
   workers: 3,
+  forbidOnly: Boolean(process.env.CI),
+  globalTimeout: process.env.CI ? 10 * 60_000 : undefined,
   use: {
     baseURL,
-    browserName: 'chromium',
     reducedMotion: 'reduce',
-    launchOptions: { executablePath: process.env.CHROMIUM_BINARY }
+    screenshot: 'only-on-failure',
   },
+  projects: [
+    { name: 'chromium', use: chromium },
+    {
+      name: 'chromium-tablet',
+      testMatch: responsiveSmoke,
+      use: {
+        ...chromium, viewport: { width: 820, height: 1180 },
+        isMobile: true, hasTouch: true, deviceScaleFactor: 2,
+      },
+    },
+    {
+      name: 'webkit-iphone',
+      testMatch: responsiveSmoke,
+      use: { ...devices['iPhone 16'], browserName: 'webkit' },
+    },
+  ],
   webServer: {
     command: `python3 qa/preview_server.py ${port}`,
     stderr: 'ignore',

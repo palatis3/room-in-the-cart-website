@@ -1,0 +1,115 @@
+{
+  "app": "Room in the Cart",
+  "release_source": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+  "captured": "2026-12-08",
+  "device": "iPhone 18 Pro Max simulator",
+  "source_pixels": [
+    1320,
+    2868
+  ],
+  "method": "Native simulator screenshots using fictional groceries and prices in US English or Mexican Spanish. Each WebP preserves the screen contents and aspect ratio. The simulator binaries use the reviewed release source.",
+  "screens": [
+    {
+      "locale": "en-US",
+      "screen": "pantry",
+      "png_sha256": "820a7d55bd3962dd377b79c3818ac4eff1c4a2d7c4e82c80b8292d7f5573874d",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "en-US",
+      "screen": "dinners",
+      "png_sha256": "ef32335eb4a742b95ff0a8032e12987c9b4f43fe95c0ce4482942e6eb1afb786",
+      "webp_widths": [
+        240,
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "en-US",
+      "screen": "shop",
+      "png_sha256": "c5d42424883a260f05b583d513dd0736d3cfbb1c0e2a7f637184200281d34242",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "en-US",
+      "screen": "history",
+      "png_sha256": "cee7e2bf2d19060797f7d1399cb16e9840a8ca3c08b11e8ccbb096f797dc002a",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "en-US",
+      "screen": "packs",
+      "png_sha256": "9f3693f2d284d12c3fd06a5500b282bb593bde346025f99c3ddd324924d13397",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "pantry",
+      "png_sha256": "d0204ac6610dfa64c9742ac1931d90a76dd3e4a133ae2ac2f9f9c42193a227f5",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "dinners",
+      "png_sha256": "e4754ce4338093fc27953097fe73b4986492f807b8010852222ebd0b92ef823b",
+      "webp_widths": [
+        240,
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "shop",
+      "png_sha256": "59204b9898cb9532d4b8f05f4641b64cb6558b68d683e6e9dbffce2a0d4af25f",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "history",
+      "png_sha256": "17ceaf97d120721968bca1e586a360c967b28759e7ca0cd788cc8da304393c18",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "packs",
+      "png_sha256": "0319d46e395141c0cc94af0637eb7168ab9ab164c989b0bab81bb28432415b9e",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    }
+  ]
+}

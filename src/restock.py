@@ -47,11 +47,11 @@ def render(locale):
                           f'type="text" inputmode="numeric" maxlength="15" value="{value}" '
                           f'aria-describedby="restock-error-{index}"></label>')
         row_title = t(f"Food {index}", f"Alimento {index}")
-        cards.append(f'''<fieldset data-restock-row><legend>{row_title}</legend>
+        cards.append(f'''<fieldset data-restock-row><legend>{row_title} · {escape(name)}</legend>
 <label for="restock-{index}-food">{t("Food and pack size", "Alimento y tamaño del paquete")}
 <input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
 <div class="restock-fields">{"".join(inputs)}</div>
-<p class="restock-row-answer" role="status" aria-atomic="true" data-row-answer>{t("To buy", "Por comprar")} · {buy}</p>
+<p class="restock-row-answer" data-row-answer>{t("To buy", "Por comprar")} · {buy}</p>
 <p id="restock-error-{index}" class="restock-error" data-row-error></p></fieldset>''')
         sums = [*amounts, available]
         counts = "".join(f'<div><dt>{label}</dt><dd data-amount="{key}">{value}</dd></div>'
@@ -68,26 +68,40 @@ def render(locale):
         "pending": t("Check this row", "Revisa este renglón"),
         "buy": t("To buy", "Por comprar"),
         "unnamed": t("Food", "Alimento"),
-        "saved": t("Your edits are saved in this browser.", "Los cambios se guardan en este navegador."),
+        "saved": t("Your English and Spanish counts are saved separately in this browser.", "Tus cantidades en inglés y en español se guardan por separado en este navegador."),
         "session": t("Your edits last in this tab. Print a copy to keep them.", "Los cambios duran en esta pestaña. Imprime una copia para guardarlos."),
         "unsaved": t("This browser can’t save these edits. Print a copy to keep them.", "Este navegador no puede guardar los cambios. Imprime una copia para conservarlos."),
     }
     config = json.dumps(copy, ensure_ascii=False).replace("<", "\\u003c")
     crumb = f'<a class="back-link" href="{route("home", locale)}#guides">{t("← Tools and guides", "← Herramientas y guías")}</a>'
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
+<script>
+{{
+  const checklist = document.currentScript.parentElement;
+  const key = 'roominthecart:restock:v1:' + checklist.dataset.restockLocale;
+  for (const store of ['sessionStorage', 'localStorage']) {{
+    try {{
+      if (window[store].getItem(key) !== null) {{ checklist.dataset.restoring = ''; break; }}
+    }} catch {{ /* The other browser store may still be available. */ }}
+  }}
+  document.addEventListener('DOMContentLoaded', () => delete checklist.dataset.restoring, {{once:true}});
+}}
+</script>
 {crumb}<header class="restock-intro"><h1 id="restock-title">{title}</h1>
 <p>{t("You want four cans of beans free for other meals. Three are on the shelf. You set one aside for dinner, and one more is on the way. Buy one can.", "Quieres tener cuatro latas de frijoles disponibles para otras comidas. Tienes tres, pero ya apartaste una para la cena. Viene otra en camino. Te falta comprar una lata.")}</p>
 <div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div></header>
 <div class="restock-work">
-<section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{t("Count your own staples", "Cuenta lo que tienes en casa")}</h2>
-<p>{t("Use the same pack size across each row. Count only confirmed packs still on their way. Enter 0 for none.", "Usa el mismo tamaño de paquete en cada renglón. Cuenta solo los paquetes confirmados que aún no llegan. Si no hay, escribe 0.")}</p>
-<div class="restock-rows">{"".join(cards)}</div><p class="restock-hint" data-restock-storage></p></section>
 <section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{t("What to buy", "Lo que falta comprar")}</h2>
+<p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
 <ul class="restock-ledger">{"".join(summaries)}</ul>
 <p>{t("When a pack arrives, move it from “Still on the way” to “On the shelf now.” Count each pack once.", "Cuando llegue un paquete, pásalo de «Viene en camino» a «Hay en casa». Cuenta cada paquete una sola vez.")}</p>
 <button class="button" type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
-<noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript></section></div>
+<noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript></section>
+<section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{t("Count your own staples", "Cuenta lo que tienes en casa")}</h2>
+<p>{t("Use the same pack size across each row. Count only confirmed packs still on their way. Enter 0 for none.", "Usa el mismo tamaño de paquete en cada renglón. Cuenta solo los paquetes confirmados que aún no llegan. Si no hay, escribe 0.")}</p>
+<p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
+<div class="restock-rows">{"".join(cards)}</div><p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section></div>
 <section id="restock-iphone" class="restock-native" aria-labelledby="restock-native-title">
 <p class="restock-kicker">{t("Free iPhone app preview", "Avance de la app gratuita para iPhone")}</p>
 <h2 id="restock-native-title">{t("Keep a minimum for a food on iPhone", "Fija un mínimo para un alimento en el iPhone")}</h2>

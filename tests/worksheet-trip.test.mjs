@@ -27,3 +27,14 @@ test('worksheet quantities requiring a unit or clarified wording remain open for
   assert.deepEqual(rows.map(row => row.qty), ['1.50','','','','','']);
   assert.deepEqual(rows.map(row => row.sourceQty), amounts);
 });
+
+test('imports drop untouched examples and retain edited samples, personal items and existing field anchors', () => {
+  const untouched = {id:'sample-0',example:true,name:'Beans',qty:'2',prices:{USD:'1.25'}};
+  const edited = {id:'sample-1',example:false,name:'My tortillas',qty:'1',prices:{USD:'3.50'}};
+  const manual = {id:'manual',name:'Tea',qty:'1',prices:{USD:'2.10'}};
+  const [milk] = mergeWorksheet([], [sheetRow('milk','Milk','1')]);
+  milk.fieldNumber = 7;
+  milk.prices = {USD:'2',MXN:'30'};
+  assert.deepEqual(mergeWorksheet([untouched,edited,manual,milk],[sheetRow('milk','Milk','2')]),
+    [{...milk,qty:'2',sourceQty:'2'},edited,manual]);
+});

@@ -277,11 +277,15 @@ def metadata(key, locale):
 
 
 def screen_link(stem, locale, alt, eager=False):
-    src = f"/assets/screens/{locale}/{stem}.webp"
+    current = stem.startswith("build14-")
+    src = f"/assets/screens/{locale}/{stem}{'-1000' if current else ''}.webp"
+    sizes = "(max-width: 750px) 14rem, 15rem"
+    sources = screen_sources(locale, stem, sizes, (360, 640)) if current else screen_sources(locale, stem, sizes)
+    width, height = (1320, 2868) if current else (1206, 2622)
     loading = 'fetchpriority="high"' if eager else 'loading="lazy"'
     zoom = "Ampliar la captura" if locale == "es-MX" else "Enlarge screenshot"
     return f'''<a class="fg-screen-link" data-zoom href="{src}" aria-label="{zoom}. {escape(alt)}">
-<img {screen_sources(locale, stem, "(max-width: 750px) 14rem, 15rem")} width="1206" height="2622" {loading} decoding="async" alt="{escape(alt)}">
+<img {sources} width="{width}" height="{height}" {loading} decoding="async" alt="{escape(alt)}">
 <span class="fg-expand" aria-hidden="true">⤢</span></a>'''
 
 
@@ -487,9 +491,11 @@ def render(key, locale):
     elif key in ("list", "pantry"):
         editable = worksheet(key, locale)
         if key == "pantry":
-            proof = device_figure("01-pantry", locale, page.screen_alt,
-                                  t("iPhone app preview. This pantry contains black beans, limes and eight tortillas.",
-                                    "Vista previa para iPhone. En esta despensa hay frijoles negros, limones y ocho tortillas."))
+            proof = device_figure("build14-pantry", locale,
+                                  t("The iPhone pantry suggests rice bowls with corn above the food on hand.",
+                                    "La despensa del iPhone propone quesadillas de huevo revuelto y muestra cuatro huevos y cuatro tortillas."),
+                                  t("Open the suggested rice bowls to see which ingredients and amounts to check before dinner.",
+                                    "Toca las quesadillas para revisar qué ingredientes tienes y cuánto necesitas antes de cocinar."))
             dinner_link = route("meals", locale) + "#ingredient-dinners"
             dinner_label = t("Find dinner ideas with three ingredients", "Buscar qué cenar con tres ingredientes")
             side = f'<div class="fg-inventory-notes">{example}{proof}<a class="text-link fg-pantry-dinner" href="{dinner_link}">{dinner_label} <span aria-hidden="true">→</span></a></div>'

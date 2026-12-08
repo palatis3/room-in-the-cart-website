@@ -19,8 +19,11 @@ for (const market of markets) {
     await entry.nth(1).fill('3');
 
     await page.goto(market.home);
-    await page.locator('[data-dinner-demo] label').last().click();
+    await page.locator('#taco-tab-dinner').click();
+    await page.locator('.hp-diners summary').click();
+    await page.getByRole('radio', { name: /5/ }).check();
     await expect(page.locator('[data-missing]')).toHaveText('4');
+    await page.locator('#taco-tab-shop').click();
     await page.locator('[data-list-link]').click();
 
     const sheetRows = page.locator('#worksheet tbody tr');

@@ -41,8 +41,8 @@ for (const locale of locales) {
       zoom: image.closest('a').href,
       candidates: image.srcset,
     }));
-    expect(data.preview).toMatch(/06-history-(320|560|720)\.webp$/);
-    expect(data.zoom).toMatch(/06-history\.webp$/);
+    expect(data.preview).toMatch(/build14-history-(360|640)\.webp$/);
+    expect(data.zoom).toMatch(/build14-history-1000\.webp$/);
     expect(data.candidates.split(',')).toHaveLength(3);
     await expect(page.locator('.pb-method a[href*="contact"]')).toHaveCount(1);
     await expect(page.locator('a[href="https://qqp.profeco.gob.mx/"]')).toHaveCount(locale.price.startsWith('/es/') ? 1 : 0);

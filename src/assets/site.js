@@ -40,7 +40,8 @@ if (dialog && typeof dialog.showModal === 'function') {
 
 for (const menu of document.querySelectorAll('.tool-menu, .site-menu')) {
   menu.addEventListener('focusout', event => {
-    if (!menu.contains(event.relatedTarget)) menu.open = false;
+    // WebKit blurs the summary without focusing a tapped link. Let its click finish.
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
   });
   document.addEventListener('click', event => {
     if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;

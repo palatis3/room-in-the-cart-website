@@ -55,6 +55,21 @@ for (const locale of locales) {
       await expect(amount).toHaveText('1,000 g · ' + two);
     });
 
+    test('Free and Household distinguish meal planning, billing and shop permissions', async ({ page }) => {
+      await page.goto(mx ? '/es/plan-gratis/' : '/free/');
+      await expect(page.locator('#free-tools')).toContainText(mx ? 'una cena a la vez' : 'one dinner at a time');
+      await expect(page.locator('#free-household')).toContainText('49.99');
+      const questions = page.locator('#free-questions details');
+      await expect(questions).toHaveCount(3);
+      await questions.first().locator('summary').press('Enter');
+      await expect(questions.first().getByRole('link')).toHaveAttribute('href', /#copy$/);
+      await page.goto(locale.household);
+      await expect(page.locator('.hh-seat')).toContainText(mx ? 'dos lugares en total' : 'two named adult planners in total');
+      const billing = page.locator('#hh-billing details').filter({hasText: mx ? 'actualizar su propio acceso' : 'refresh their own planning access'});
+      await billing.locator('summary').press('Enter');
+      await expect(billing.locator('p')).toContainText(mx ? 'cuenta de Apple que pagó' : 'Apple Account that paid');
+    });
+
     test('a five-minute delay makes only the extra store stop miss dinner', async ({ page }) => {
       await page.goto(locale.pickup + '#backup-dinner');
       const backup = page.locator('#backup-dinner');

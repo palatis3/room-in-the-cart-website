@@ -87,7 +87,9 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     for (const start of ['home', 'directory']) {
       for (const key of Object.keys(sections)) {
         await page.goto(routes[start][i]);
-        const link = page.getByRole('main').locator(`a[href="${routes[key][i]}"], a[href^="${routes[key][i]}#"]`).first();
+        const link = page.getByRole('main')
+          .locator(`a[href="${routes[key][i]}"], a[href^="${routes[key][i]}#"]`)
+          .and(page.locator('a:not([inert] *)')).first();
         if (!await link.isVisible()) {
           const card = link.locator('xpath=ancestor::details[1]');
           const summary = card.locator('summary').first();

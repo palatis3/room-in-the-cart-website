@@ -3,7 +3,7 @@
 SCREEN_WIDTHS = (320, 560, 720)
 
 
-def screen_sources(locale, stem, sizes):
+def screen_sources(locale, stem, sizes, widths=SCREEN_WIDTHS):
     base = f"/assets/screens/{locale}/{stem}"
-    candidates = ", ".join(f"{base}-{width}.webp {width}w" for width in SCREEN_WIDTHS)
-    return f'src="{base}-{SCREEN_WIDTHS[0]}.webp" srcset="{candidates}" sizes="{sizes}"'
+    candidates = ", ".join(f"{base}-{width}.webp {width}w" for width in widths)
+    return f'src="{base}-{widths[0]}.webp" srcset="{candidates}" sizes="{sizes}"'
