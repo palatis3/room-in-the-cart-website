@@ -22,10 +22,16 @@ for (const market of markets) {
       await page.goto(market.restock);
       if (minimum) await page.locator('#restock-1-minimum').fill(minimum);
       await page.locator('[data-restock-add]').click();
-      if (review) await page.locator('[data-confirm-import]').click();
+      if (review) {
+        if (review === 'separate') {
+          const boxes = page.getByRole('dialog').getByRole('checkbox');
+          for (const box of await boxes.all()) await box.check();
+        }
+        await page.locator('[data-confirm-import]').click();
+      }
       await expect(page).toHaveURL(url => url.pathname === market.list && url.hash === '#worksheet');
     }
-    await send('6');
+    await send('6','separate');
     const sourceRows = worksheet.locator('tbody tr[data-recipe-key^="restock:"]');
     const beans = sourceRows.first().locator('input[type=text]');
     const incomingName = await beans.nth(0).inputValue();

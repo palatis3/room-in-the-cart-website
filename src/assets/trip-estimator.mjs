@@ -38,6 +38,7 @@ function markError(input, message) {
 // Keep manual rows and reuse the shopper's confirmed quantity and prices on repeat imports.
 export function mergeWorksheet(previous, worksheetRows) {
   const prior = new Map(previous.map(row => [row.id, row]));
+  const retained = [];
   const transferred = worksheetRows.filter(row => !row.checked && row.values[0].trim()).map(row => {
     const id = row.id.startsWith('estimate:') ? row.id.slice(9) : 'sheet:' + row.id;
     const name = row.values[0].trim();
@@ -46,15 +47,24 @@ export function mergeWorksheet(previous, worksheetRows) {
     const qty = parsed !== null && parsed > 0n ? originalQty : '';
     const old = prior.get(id);
     const pricing = sheetPricing(row);
+    const baseline = old?.sheetPricing;
+    const replacedBasis = baseline && (name !== old.sourceName || baseline.basisLabel !== pricing?.basisLabel);
+    if (replacedBasis && (old.name !== old.sourceName || old.qty !== baseline.count ||
+        Object.entries(old.prices).some(([code,value]) => value !== baseline.prices[code]))) {
+      const separateId = 'prior:' + JSON.stringify([id, old.sourceName, baseline.basisLabel]);
+      if (!prior.has(separateId)) retained.push({...old, id:separateId, fieldNumber:undefined,
+        sourceName:undefined, sourceQty:undefined, sheetPricing:undefined, listReturn:undefined,
+        reviewHold:true, replacedBasis:true});
+    }
     if (pricing) {
       const previousPricing = old?.sheetPricing;
-      const sameBasis = old?.basisLabel === pricing.basisLabel;
+      const sameBasis = !replacedBasis && old?.basisLabel === pricing.basisLabel;
       const prices = sameBasis ? {...old.prices} : {};
       for (const [code, price] of Object.entries(pricing.prices)) {
         if (!sameBasis || prices[code] === undefined || prices[code] === previousPricing?.prices[code]) prices[code] = price;
       }
       const editedQty = sameBasis && previousPricing && old.qty !== previousPricing.count;
-      return {...old, id, name:old && old.sourceName && old.name !== old.sourceName ? old.name : name,
+      return {...old, id, name:!replacedBasis && old && old.sourceName && old.name !== old.sourceName ? old.name : name,
         qty:editedQty ? old.qty : pricing.count, prices, basisLabel:pricing.basisLabel, sheetPricing:pricing,
         sourceName:name, sourceQty:originalQty, listReturn:undefined, reviewHold:false};
     }
@@ -76,10 +86,11 @@ export function mergeWorksheet(previous, worksheetRows) {
   const matched = new Set(worksheetRows.map(row => row.values[0].trim().toLocaleLowerCase()).filter(Boolean));
   const manual = previous.filter(row => !row.id.startsWith('sheet:') && !row.example && !imported.has(row.id)).map(row => {
     const key = row.name.trim().toLocaleLowerCase();
+    if (row.replacedBasis) return row;
     if (key && matched.has(key) && row.reviewDecision !== key) return {...row, reviewHold:true};
     return row.reviewHold ? {...row, reviewHold:false} : row;
   });
-  return [...transferred, ...manual];
+  return [...transferred, ...manual, ...retained];
 }
 
 function setText(element, text) {
@@ -195,6 +206,7 @@ export function enhanceEstimate(section) {
   function showPriceBasis(row, entry) {
     const review = row.querySelector('[data-row-review]');
     review.hidden = !entry.reviewHold;
+    setText(review.querySelector('p'), entry.replacedBasis ? c.changedBasis : c.extra);
     const controls = row.querySelector('[data-source-controls]');
     if (entry.basisLabel) {
       controls.hidden = false;

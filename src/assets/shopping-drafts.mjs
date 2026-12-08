@@ -1,4 +1,4 @@
-import {applyCombination, contribution} from './list-quantities.mjs';
+import {applyCombination, contribution, obsoleteParts, removeContribution} from './list-quantities.mjs';
 import {mergePackEstimate, validTrip, syncPlanPricing} from './shopping-prices.mjs';
 export {syncPlanPricing} from './shopping-prices.mjs';
 import {defaultGroceryAisle} from './grocery-aisles.mjs';
@@ -89,7 +89,11 @@ export function addRecipeShortages(lines, recipe, decisions) {
       return row.edited || row.checked || row.picked || row.partial || row.combined || row.values[2] !== (source.aisle || '') ||
         row.values[0] !== source.name || row.values[1] !== source.quantity;
     });
-    if (!lines.length && !byIngredient.size) return 'unchanged';
+    const withdrawals = decisions ? obsoleteParts(draft.rows,recipeKey,lines) : [];
+    for (const {row,part} of withdrawals) {
+      if (!removeContribution(row,part)) review.push(row.values[0] + ' · ' + row.values[1]);
+    }
+    if (!lines.length && !byIngredient.size && !withdrawals.length) return 'unchanged';
     if (draft.lastPick && !draft.rows.some(row => row.id === draft.lastPick.id)) draft.lastPick = null;
   }
   const byId = new Map(draft.rows.map(row => [row.id, row]));
@@ -210,7 +214,8 @@ export function addPlanGroceries(lines, plan, locale) {
 function rowSignature(row) {
   const source = row.recipeSource || {};
   return JSON.stringify([row.values, !!row.edited, !!row.checked, !!row.picked, row.partial || null,
-    row.pricing || null, row.combined || null, source.name, source.quantity, source.aisle || '', source.recipeKey, source.ingredientId]);
+    row.pricing || null, row.combined || null, row.estimateSource || null, row.demoAmount, source.name,
+    source.quantity, source.aisle || '', source.recipeKey, source.ingredientId, source.mealTitle, source.unitLabel]);
 }
 
 export function undoListImport(receiptId) {

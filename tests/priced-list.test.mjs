@@ -46,3 +46,20 @@ test('returning only the selected currency preserves an earlier price in the oth
   assert.deepEqual(first.draft.rows[0].pricing.prices,{USD:'3.50',MXN:'25.00'});
   assert.deepEqual(returnEstimate(first.draft,trip,'unit').draft,first.draft);
 });
+
+test('changing the price basis retains an independently priced pack outside the new subtotal exactly once', () => {
+  const {sheet,line} = weeklyRow();
+  const previous = mergeWorksheet([], [sheet]);
+  previous[0].prices.USD = '8.00';
+  sheet.values[1] = line.quantity = '2 × 16 oz';
+  Object.assign(line.pricing, {basisLabel:'16 oz', price:'4.25'});
+  syncPlanPricing(sheet,line);
+  const rows = mergeWorksheet(previous, [sheet]);
+  assert.equal(rows.length,2);
+  assert.equal(rows[0].basisLabel,'16 oz');
+  assert.equal(rows[0].prices.USD,'4.25');
+  assert.equal(rows[1].basisLabel,'12 oz');
+  assert.equal(rows[1].prices.USD,'8.00');
+  assert.equal(rows[1].reviewHold,true);
+  assert.deepEqual(mergeWorksheet(rows,[sheet]),rows);
+});

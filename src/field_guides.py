@@ -435,6 +435,7 @@ def worksheet(key, locale):
 {starters}
 {toolbar_start}
 {store_panel}
+<p class="fg-sheet-loading" role="status">{t("Opening your worksheet…", "Abriendo tu hoja…")}</p>
 <table aria-labelledby="worksheet-title"><thead><tr>{columns}</tr></thead><tbody>{rows}</tbody>{paper_rows}</table>
 <template data-sheet-template><table><tbody>{empty}</tbody></table></template><div class="fg-print-actions">
 <button hidden class="fg-add-row" type="button" data-add-line>+ {add_label}</button>

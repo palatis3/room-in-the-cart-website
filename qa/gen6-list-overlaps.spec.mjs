@@ -162,3 +162,85 @@ for (const [index, market] of markets.entries()) {
     }
   });
 }
+
+for (const [index, market] of markets.entries()) {
+  test('withdraw only the restock contribution when the shortage disappears on ' + market.restock, async ({page}) => {
+    const qty = index ? '2 latas' : '2 cans';
+    const combined = index ? '4 latas' : '4 cans';
+    await personalRow(page, market, market.fromShelf, qty);
+    await page.goto(market.restock);
+    await page.locator('#restock-1-minimum').fill('5');
+    await page.locator('[data-restock-add]').click();
+    await page.locator('[data-combine-with]').selectOption({index:1});
+    await page.locator('[data-confirm-import]').click();
+    const amount = namedRows(page).first().locator('input[type=text]').nth(1);
+    await expect(amount).toHaveValue(combined);
+    await page.goto(market.restock);
+    await page.locator('#restock-1-minimum').fill('0');
+    await page.locator('[data-restock-add]').click();
+    await expect(amount).toHaveValue(qty);
+    await page.locator('[data-undo-import]').click();
+    await expect(amount).toHaveValue(combined);
+    await amount.fill('My revised amount');
+    await page.goto(market.restock);
+    await page.locator('[data-restock-add]').click();
+    const review = page.getByRole('dialog');
+    await expect(review).toContainText('My revised amount');
+    await review.locator('[data-confirm-import]').click();
+    await expect(amount).toHaveValue('My revised amount');
+  });
+}
+
+for (const [index, market] of markets.entries()) {
+  test('either source can revise its contribution to a shared purchase on ' + market.scaler, async ({page}) => {
+    await page.goto(market.restock);
+    await page.locator('#restock-1-minimum').fill('5');
+    await page.locator('[data-restock-add]').click();
+    await expect(page).toHaveURL(new RegExp(market.list + '#worksheet$'));
+    const id = (await persisted(page)).rows[0].id;
+    await page.goto(market.scaler);
+    const ingredient = page.locator('[data-editor] fieldset').first();
+    await ingredient.locator('[name=name]').fill(market.fromShelf);
+    await ingredient.locator('[name=unit]').fill(index ? 'latas' : 'cans');
+    await page.locator('[data-transfer]').click();
+    await page.locator('[data-combine-with]').selectOption({index:1});
+    await page.locator('[data-confirm-import]').click();
+    await page.locator('[data-open-list]').click();
+    const row = page.locator('#worksheet tbody tr').first();
+    const amount = row.locator('input[type=text]').nth(1);
+    await expect(amount).toHaveValue(index ? '4 latas' : '4 cans');
+    await page.goto(market.restock);
+    await page.locator('#restock-1-minimum').fill('6');
+    await page.locator('[data-restock-add]').click();
+    await page.locator('[data-combine-with]').selectOption({index:1});
+    await page.locator('[data-confirm-import]').click();
+    await expect(amount).toHaveValue(index ? '5 latas' : '5 cans');
+    await page.goto(market.restock);
+    await page.locator('#restock-1-minimum').fill('0');
+    await page.locator('[data-restock-add]').click();
+    await expect(amount).toHaveValue(index ? '2 latas' : '2 cans');
+    await expect(row).toHaveAttribute('data-id', id);
+    await page.goto(market.scaler);
+    await page.locator('[data-transfer]').click();
+    await page.locator('[data-open-list]').click();
+    await expect(amount).toHaveValue(index ? '2 latas' : '2 cans');
+  });
+}
+
+test('an open review rechecks edits made to the same list in a second tab', async ({page,context}) => {
+  const market = markets[0];
+  await personalRow(page,market,market.fromShelf,'2 cans');
+  await page.goto(market.restock);
+  await page.locator('[data-restock-add]').click();
+  const review = page.getByRole('dialog');
+  await review.locator('[data-combine-with]').selectOption({index:1});
+  const other = await context.newPage();
+  await other.goto(market.list);
+  await namedRows(other).first().locator('input[type=text]').nth(1).fill('For the picnic');
+  await review.locator('[data-confirm-import]').click();
+  await expect(review).toContainText('Your list changed');
+  await expect(review).toContainText('For the picnic');
+  await expect(review.locator('[data-combine-with]')).toHaveCount(0);
+  await review.locator('[data-confirm-import]').click();
+  await expect(namedRows(page).first().locator('input[type=text]').nth(1)).toHaveValue('For the picnic');
+});

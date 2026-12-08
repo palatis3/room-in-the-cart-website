@@ -82,10 +82,13 @@ for (const [code, trip, list] of [
     await page.goto(trip);
     const tea = page.locator('[data-trip-row]').first();
     await tea.locator('[data-item]').fill('Tea');
+    await tea.locator('[data-qty]').fill('2');
     await tea.locator('[data-price]').fill('3.17');
     await page.locator('[data-return-review]').click();
     await page.locator('[data-return-save]').click();
-    const fields = page.locator('#worksheet tbody tr').first().locator('input[type=text]');
+    const fields = page.locator('#worksheet > table tbody tr').first().locator('input[type=text]');
+    await expect(fields.nth(0)).toHaveValue('Tea');
+    await expect(fields.nth(1)).toHaveValue('2');
     await fields.nth(1).fill('7 boxes');
     await fields.nth(0).fill('Green tea');
     await page.reload();

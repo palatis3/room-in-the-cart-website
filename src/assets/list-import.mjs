@@ -1,17 +1,7 @@
-import {combinedQuantity, contribution} from './list-quantities.mjs';
+import {combinedQuantity, contribution, itemKey, obsoleteParts, remainingQuantity} from './list-quantities.mjs';
 import {addRecipeShortages, planImport, readDraft, undoListImport, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
 const listKey = worksheetKey('list');
-const normalize = value => value.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
-// These labels suggest a possible overlap. A can size, preparation or language never authorizes merging amounts.
-const groceryNames = [
-  ['egg', 'eggs', 'huevo', 'huevos'],
-  ['lime', 'limes', 'limón', 'limones'],
-  ['tomato', 'tomatoes', 'jitomate', 'jitomates', 'fresh tomatoes'],
-  ['black beans', 'black beans (15 oz can)', 'black beans (15 oz cans)', 'frijoles negros', 'frijoles negros (latas)'],
-];
-const equivalents = new Map(groceryNames.flatMap(group => group.map(name => [name, group[0]])));
-const itemKey = name => equivalents.get(normalize(name)) || normalize(name);
 const t = (en, es) => document.documentElement.lang === 'es-MX' ? es : en;
 const listURL = () => t('/grocery-list/#worksheet','/es/lista-del-super/#worksheet');
 
@@ -48,8 +38,7 @@ function inspection(lines, recipe, sheet) {
       recipe.ingredients.some(ingredient => line.id === recipe.locale + ':' + ingredient.id && ingredient.name.trim() === row.recipeSource?.name));
     const joined = active.find(row => contribution(row,key,line.id));
     const prior = joined && contribution(joined,key,line.id);
-    const included = !!prior && prior.quantity === line.quantity && prior.name === line.name ||
-      !!own?.combined && own.recipeSource.quantity === line.quantity && own.recipeSource.name === line.name;
+    const included = !!prior && prior.quantity === line.quantity && prior.name === line.name;
     const same = own || legacy || joined;
     const matches = same ? [] : active.filter(row => itemKey(row.values[0]) === itemKey(line.name));
     if (same && (same.values[0] !== line.name.trim() || same.values[1] !== line.quantity.trim()) &&
@@ -57,11 +46,12 @@ function inspection(lines, recipe, sheet) {
          same.values[1] !== same.recipeSource?.quantity)) matches.push(same);
     if (joined && !included && !matches.includes(joined)) matches.push(joined);
     if (included) matches.length = 0;
-    const targets = matches.filter(row => row !== own && row !== legacy && combinedQuantity(row,line,key,recipe.locale));
+    const targets = matches.filter(row => (row !== own || prior?.base) && row !== legacy && combinedQuantity(row,line,key,recipe.locale));
     return {line, matches, same, included, targets};
   });
   const foreign = active.some(row => rowLocale(row) && rowLocale(row) !== recipe.locale);
-  return {entries, active, key, review:entries.some(entry => entry.matches.length) || (foreign && entries.some(entry => !entry.same))};
+  const withdrawals = obsoleteParts(active,key,lines);
+  return {entries, active, key, withdrawals, review:withdrawals.some(({row,part}) => !remainingQuantity(row,part)) || entries.some(entry => entry.matches.length) || (foreign && entries.some(entry => !entry.same))};
 }
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -124,6 +114,12 @@ function chooseImports(plan, recipe, anchor, changed) {
       inputs.push(input);
       fields.append(group);
     }
+    for (const {row,part} of plan.withdrawals) {
+      const next = remainingQuantity(row,part);
+      fields.append(element('p',part.name + ' · ' + t('No longer needed from this source.','Ya no se necesita para este uso.') +
+        ' ' + (next ? t('New list quantity: ','Cantidad nueva en la lista: ') + next.label :
+          t('Keep your changed or picked quantity: ','Conservar tu cantidad modificada o surtida: ') + row.values[1])));
+    }
     form.append(fields);
     const actions = element('div');
     actions.className = 'list-import-actions';
@@ -160,8 +156,11 @@ export async function reviewRecipeImport(lines, recipe, anchor) {
     const decisions = plan.review ? await chooseImports(plan,recipe,anchor,changed) :
       new Map(plan.entries.map(({line,included}) => [line.id,included ? 'included' : 'apply']));
     if (!decisions) return 'cancelled';
-    if (JSON.stringify(readDraft(listKey)) !== JSON.stringify(before)) { changed = true; continue; }
-    return addRecipeShortages(lines,recipe,decisions);
+    const apply = () => JSON.stringify(readDraft(listKey)) === JSON.stringify(before)
+      ? addRecipeShortages(lines,recipe,decisions) : 'review-again';
+    const saved = navigator.locks ? await navigator.locks.request(listKey,apply) : apply();
+    if (saved !== 'review-again') return saved;
+    changed = true;
   }
 }
 
@@ -170,13 +169,16 @@ export function reviewPlanImport(lines, plan, locale, anchor) {
   return reviewRecipeImport(data.lines,data.recipe,anchor);
 }
 
+export function importSummary(receipt) {
+  return t('Added','Agregados') + ' ' + receipt.added + ' · ' + t('Updated','Actualizados') + ' ' + receipt.updated +
+    ' · ' + t('Removed','Quitados') + ' ' + receipt.removed;
+}
 export function showImportReceipt(host, receipt, restored) {
   host.replaceChildren();
   host.hidden = !receipt || !Array.isArray(receipt.changes);
   if (host.hidden) return;
   const source = sourceName(receipt.source) + ' · ' + receipt.locale;
-  host.append(element('p',source + ' — ' + t('Added','Agregados') + ' ' + receipt.added +
-    ' · ' + t('Updated','Actualizados') + ' ' + receipt.updated + ' · ' + t('Removed','Quitados') + ' ' + receipt.removed));
+  host.append(element('p',source + ' — ' + importSummary(receipt)));
   if (receipt.kept?.length) host.append(element('p',t('Left off this import','Se omitieron al importar') + ' · ' + receipt.kept.join(' / ')));
   const actions = element('div');
   actions.className = 'list-import-actions';
