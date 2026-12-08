@@ -77,3 +77,12 @@
 .period-state .period-balance { align-items: center; }
 .state-over-budget .period-balance { color: #ffdacb; }
 .period-sheet > p strong { white-space: normal; }
+
+.period-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; }
+.period-actions .text-link { display: inline-block; padding-block: .6rem; }
+.period-lead strong { color: var(--interior-herb,var(--plum)); }
+.period-guide .period-split { row-gap: 1.1rem; }
+.period-split > .guide-offer { grid-column: 1 / -1; max-width: 70ch; margin: 0; }
+.period-sheet > dl > div:nth-child(2) { color: #f0f4bc; font-weight: 650; }
+.period-result > div { border-radius: .7rem; }
+@media print { .period-sheet > dl > div:nth-child(2) { color: inherit; } }

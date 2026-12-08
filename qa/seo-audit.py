@@ -173,7 +173,13 @@ def run(indexing="prelaunch"):
     assert len({p.meta['description'] for path,p in pages.items() if path not in error_pages}) == len(urls)
     for lang, home in [('en-US', '/'), ('es-MX', '/es/')]:
         guides = {guide[lang]['path'] for guide in GUIDES}
-        assert guides <= {urlsplit(link).path for link in pages[home].main_links}, (lang, 'homepage guide discovery')
+        # The homepage offers the main jobs. The localized index must expose
+        # every remaining task in one more hop, even without JavaScript.
+        directory = '/features/' if lang == 'en-US' else '/es/funciones/'
+        direct = {urlsplit(link).path for link in pages[home].main_links}
+        assert directory in direct, (lang, 'missing task index')
+        indexed = {urlsplit(link).path for link in pages[directory].main_links}
+        assert guides - {directory} <= indexed, (lang, 'missing index routes', guides - {directory} - indexed)
         for path in guides:
             related = guides.intersection(urlsplit(link).path for link in pages[path].main_links) - {path}
             assert len(related) >= 2, (path, 'related guides in the same language')

@@ -46,7 +46,7 @@ function initRestock(root) {
   const readCard = card => Object.fromEntries(fields.map(field => [field, card.elements.namedItem(field).value]));
   const defaults = cards.map(readCard);
 
-  function display(rows, editedIndex) {
+  function display(rows, editedIndex, received = false) {
     rows.forEach((row, i) => {
       const card = cards[i];
       const summary = summaries[i];
@@ -66,10 +66,20 @@ function initRestock(root) {
         : (result.buy === 1 ? copy.pack : copy.packs);
       const answer = result.error ? copy.pending : copy.buy + ' · ' + result.buy + ' ' + unit;
       setText(card.querySelector('[data-row-answer]'), answer);
+      const math = card.querySelector('[data-restock-math]');
+      const incoming = wholePacks(row.incoming);
+      const shelf = wholePacks(row.shelf);
+      setText(math, result.error ? '' : copy.equation.replace('{shelf}', shelf).replace('{held}', wholePacks(row.held))
+        .replace('{incoming}', incoming).replace('{covered}', result.available + incoming)
+        .replace('{minimum}', wholePacks(row.minimum)));
+      const receive = card.querySelector('[data-restock-receive]');
+      receive.hidden = Boolean(result.error) || !incoming || String(shelf + 1).length > 15;
+      if (i === editedIndex && received && receive.hidden) card.elements.namedItem('incoming').focus();
       setText(summary.querySelector('[data-result-name]'), name || rowLabel);
       if (i === editedIndex) {
         clearTimeout(announcement);
-        announcement = setTimeout(() => setText(status, (name || rowLabel) + '. ' +
+        const moved = received ? copy.received.replace('{shelf}', shelf).replace('{incoming}', incoming) + ' ' : '';
+        announcement = setTimeout(() => setText(status, (name || rowLabel) + '. ' + moved +
           (result.error ? copy[result.error] : answer)), 300);
       }
       setText(summary.querySelector('[data-result-buy]'), result.error ? copy.pending : String(result.buy));
@@ -118,18 +128,38 @@ function initRestock(root) {
   start.href = '#restock-1-food';
   setText(start, copy.edit);
 
+  function saveCounts(rows, cardIndex, received = false) {
+    setText(feedback, '');
+    const store = saveDraft(key, rows);
+    display(rows, cardIndex, received);
+    const sessionMessage = copy.session + ' ' + copy.saved;
+    setText(storageHint, store === 'localStorage' ? copy.saved : store === 'sessionStorage' ? sessionMessage : copy.unsaved);
+  }
+
+  editor.addEventListener('click', event => {
+    const button = event.target.closest('[data-restock-receive]');
+    if (!button) return;
+    const index = cards.indexOf(button.closest('[data-restock-row]'));
+    const latest = readDraft(key);
+    const rows = validDraft(latest) ? latest : cards.map(readCard);
+    const row = rows[index];
+    const incoming = wholePacks(row.incoming);
+    const shelf = wholePacks(row.shelf);
+    if (calculateRestock(row).error || !incoming || String(shelf + 1).length > 15) return display(rows);
+    // One save keeps a delivery from counting toward both shelf and incoming stock.
+    row.shelf = String(shelf + 1);
+    row.incoming = String(incoming - 1);
+    saveCounts(rows, index, true);
+  });
+
   editor.addEventListener('input', event => {
     const cardIndex = cards.indexOf(event.target.closest('[data-restock-row]'));
     const field = event.target.name;
     if (cardIndex < 0 || !fields.includes(field)) return;
-    setText(feedback, '');
     const latest = readDraft(key);
     const rows = validDraft(latest) ? latest : cards.map(readCard);
     rows[cardIndex][field] = event.target.value;
-    const store = saveDraft(key, rows);
-    display(rows, cardIndex);
-    const sessionMessage = copy.session + ' ' + copy.saved;
-    setText(storageHint, store === 'localStorage' ? copy.saved : store === 'sessionStorage' ? sessionMessage : copy.unsaved);
+    saveCounts(rows, cardIndex);
   });
 
   function reload() {

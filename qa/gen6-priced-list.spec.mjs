@@ -46,6 +46,9 @@ for (const [code,week,list,trip] of [
     await expect(page).toHaveURL(url => url.pathname === list);
     await expect(page.locator('[data-saved-pricing]').filter({hasText:code})).toContainText('4.10 / 12 oz');
     await page.locator('[data-sheet-estimate]').click();
+    await expect(page).toHaveURL(url => url.pathname === trip);
+    await expect(page.locator('[data-trip-row]')).toHaveCount(2);
+    await expect(page.locator('[data-subtotal]')).toContainText('8.20');
     await page.reload();
     await expect(page.locator('[data-trip-row]')).toHaveCount(2);
     await expect(page.locator('[data-subtotal]')).toContainText('8.20');

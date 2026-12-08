@@ -7,23 +7,32 @@ const locales = [
 
 for (const [index, locale] of locales.entries()) {
   const other = locales[1 - index];
+  const contact = index ? '/es/contacto/' : '/contact/';
+  const paths = [locale.features, locale.home + '#household', contact];
   for (const width of [320, 1280]) {
-    test(`menu exposes the planner and worksheets and closes on Tab at ${width}px in ${locale.name}`, async ({ page }) => {
+    test(`list shortcut and keyboard access to tools, plans and help at ${width}px in ${locale.name}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 660 });
       await page.goto(locale.recipe);
-      const menu = page.locator('.site-menu:visible, .tool-menu:visible');
-      const trigger = menu.locator(':scope > summary');
-      await trigger.focus();
-      await page.keyboard.press('Enter');
-      for (const [group, hrefs] of [
-        ['plan', [locale.meal + '#weekly-menu', locale.pantry + '#worksheet']],
-        ['shop', [locale.list + '#worksheet']],
-      ]) {
-        if (width === 320) await menu.locator(`[data-group=${group}] summary`).click();
-        for (const href of hrefs) await expect(menu.locator(`a[href="${href}"]`)).toBeVisible();
+      const header = page.getByRole('banner');
+      const list = header.getByRole('link', { name: index ? 'Lista del súper' : 'Grocery list', exact: true });
+      await expect(list).toHaveAttribute('href', locale.list + '#worksheet');
+      await expect(list).toBeInViewport({ ratio: 1 });
+      const menu = header.locator('.site-menu');
+      const trigger = menu.locator('summary');
+      await list.focus();
+      if (width === 320) {
+        await page.keyboard.press('Tab');
+        await expect(header.locator('.switch-lang')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(trigger).toBeFocused();
+        await page.keyboard.press('Enter');
       }
-
-      await menu.locator('a').last().focus();
+      const nav = header.getByRole('navigation');
+      await expect(nav.getByRole('link')).toHaveText(index ? ['Herramientas', 'Planes', 'Ayuda'] : ['Tools', 'Plans', 'Help']);
+      for (const path of paths) {
+        await page.keyboard.press('Tab');
+        await expect(nav.locator(`a[href="${path}"]`)).toBeFocused();
+      }
       await page.keyboard.press('Tab');
       await expect(menu).not.toHaveAttribute('open');
       const next = page.locator(':focus');
@@ -33,12 +42,53 @@ for (const [index, locale] of locales.entries()) {
         return control.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
       })).toBe(true);
       await page.keyboard.press('Shift+Tab');
-      await expect(trigger).toBeFocused();
-      await page.keyboard.press('Enter');
-      await page.keyboard.press('Shift+Tab');
-      await expect(menu).not.toHaveAttribute('open');
+      if (width === 320) {
+        await expect(trigger).toBeFocused();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Shift+Tab');
+        await expect(menu).not.toHaveAttribute('open');
+      } else {
+        await expect(nav.locator(`a[href="${contact}"]`)).toBeFocused();
+      }
+      await list.press('Enter');
+      await expect(page).toHaveURL(url => url.pathname === locale.list && url.hash === '#worksheet');
+      await expect(page.locator('#worksheet')).toBeInViewport();
+      if (width === 320) await trigger.press('Enter');
+      await nav.locator(`a[href="${locale.features}"]`).press('Enter');
+      const directory = page.locator('.fl-directory');
+      for (const path of [locale.meal, locale.pantry, locale.list]) {
+        await expect(directory.locator(`a[href="${path}"]`)).toBeVisible();
+      }
     });
   }
+
+  test(`compact header stays on one line and keeps the list visible in ${locale.name}`, async ({ page }) => {
+    await page.goto(locale.recipe);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 340, 360, 368, 369, 374, 375, 376, 390, 400, 401, 449, 480, 496, 497, 768, 864, 865]) {
+      await page.setViewportSize({ width, height: 740 });
+      const bar = page.getByRole('banner');
+      const direct = bar.locator('.list-shortcut');
+      await expect(direct).toBeInViewport({ ratio: 1 });
+      await expect(bar.locator('.brand')).toHaveAccessibleName('Room in the Cart');
+      await expect(bar).toHaveCSS('position', 'sticky');
+      const tops = await bar.locator('.brand, .list-shortcut, .switch-lang, summary:visible').evaluateAll(
+        links => links.map(link => Math.round(link.getBoundingClientRect().top)));
+      expect(new Set(tops).size, `header wrap at ${width}px`).toBe(1);
+      if (width >= 369 && width <= 400) {
+        const brand = bar.locator('.brand span');
+        const shape = await brand.evaluate(el => {
+          const font = getComputedStyle(el);
+          return { lines: Math.round(el.getBoundingClientRect().height / parseFloat(font.lineHeight)), width: el.clientWidth };
+        });
+        expect(shape.lines).toBe(2);
+        expect(shape.width).toBeGreaterThan(44);
+        const tapWidths = await bar.locator('.list-shortcut, .switch-lang, summary:visible').evaluateAll(
+          controls => controls.map(el => Math.min(el.clientHeight, el.clientWidth)));
+        expect(Math.min(...tapWidths)).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
 
   test(`language links preserve the current section in ${locale.name}`, async ({ page }) => {
     const sections = [
@@ -117,10 +167,13 @@ for (const mode of ['enabled', 'disabled', 'shared script failed']) {
         for (const [width, path] of [[320, locale.list], [390, locale.pantry], [1280, locale.list]]) {
           await page.setViewportSize({ width, height: 740 });
           await page.goto(path);
-          const menu = page.locator('.site-menu:visible, .tool-menu:visible');
-          await menu.locator(':scope > summary').focus();
-          await page.keyboard.press('Enter');
-          await menu.locator('a:visible').last().focus();
+          const header = page.getByRole('banner');
+          const menu = header.locator('.site-menu');
+          if (await menu.isVisible()) {
+            await menu.locator('summary').press('Enter');
+            await expect(menu.locator('nav')).toBeVisible();
+          }
+          await header.getByRole('navigation').getByRole('link').last().focus();
           await page.keyboard.press('Tab');
           const target = page.locator(':focus');
           await expect(target).toBeInViewport();
@@ -132,6 +185,12 @@ for (const mode of ['enabled', 'disabled', 'shared script failed']) {
           await expect(page.locator(':focus')).toBeInViewport();
           const print = page.locator('#worksheet [data-print-guide]');
           const hint = page.locator('#worksheet [data-print-fallback]');
+          if (path === locale.pantry && mode !== 'disabled') {
+            await expect(print).toBeHidden();
+            const quantity = page.locator('#worksheet > table tbody tr').first().getByRole('textbox').nth(1);
+            await quantity.fill('8');
+            await quantity.press('Tab');
+          }
           if (mode === 'enabled') {
             await expect(print).toBeVisible();
             await expect(hint).toBeHidden();

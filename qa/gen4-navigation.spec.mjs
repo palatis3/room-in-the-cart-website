@@ -41,14 +41,20 @@ for (const market of markets) {
     await page.keyboard.press(tab);
     await expect(page.locator('.skip')).toBeFocused();
 
-    await header.locator('.site-menu > summary').click();
-    const tour = header.getByRole('link', { name: market.tour, exact: true });
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('navigation')).toHaveCount(2);
+    const tour = footer.getByRole('link', { name: market.tour, exact: true });
     await expect(tour).toHaveAttribute('href', market.home + '#taco-night');
     await tour.click();
     await expect(page).toHaveURL(url => url.pathname === market.home && url.hash === '#taco-night');
     await expectClearOfHeader(page, page.locator('#taco-night .hp-demo-intro'));
     await expectClearOfHeader(page, page.locator('#hp-tour-title'));
     await expect(page.locator('#tour')).toBeAttached();
+    await header.locator('.site-menu > summary').click();
+    await header.getByRole('link', { name: market.home === '/' ? 'Plans' : 'Planes', exact: true }).click();
+    await expect(page).toHaveURL(url => url.hash === '#household');
+    await expect(header.locator('.site-menu')).not.toHaveAttribute('open');
+    await expectClearOfHeader(page, page.locator('#hp-house-title'));
   });
 
   test(`field deep link and enlarged navigation on ${market.pack}`, async ({ page }) => {

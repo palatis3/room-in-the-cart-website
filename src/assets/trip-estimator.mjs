@@ -311,6 +311,7 @@ export function enhanceEstimate(section) {
     const result = estimateTrip(values.map((value,i) => draft.rows[i].reviewHold ? {...value, price:''} : value), limit.value);
     const missing = [], incomplete = [];
     const printRows = document.createDocumentFragment();
+    const priced = document.createDocumentFragment();
     for (const [i, row] of rows.entries()) {
       const { name, qty } = values[i];
       if (draft.rows[i].reviewHold) {
@@ -332,6 +333,16 @@ export function enhanceEstimate(section) {
       row.querySelector('legend').textContent = id;
       row.querySelector('[data-remove]').setAttribute('aria-label', c.remove + ' ' + label);
       row.querySelector('[data-line-total]').textContent = lineTotal;
+      if (cents !== null) {
+        const item = document.createElement('li');
+        const title = document.createElement('span');
+        const calculation = document.createElement('b');
+        title.textContent = label;
+        const exact = scaled(qty, 6) * unitPrice % quantityScale === 0n;
+        calculation.textContent = qty.trim() + ' × ' + format(unitPrice) + (exact ? ' = ' : ' ≈ ') + lineTotal;
+        item.append(title, ' ', calculation);
+        priced.append(item);
+      }
 
       const tr = document.createElement('tr');
       const original = row.querySelector('[data-source-controls]');
@@ -349,6 +360,15 @@ export function enhanceEstimate(section) {
       }
       printRows.append(tr);
     }
+    const count = priced.childElementCount;
+    const total = printRows.childElementCount;
+    const included = !count ? c.noneIncluded : total === 1 ? c.includedOne
+      : c.included.replace('{count}', count).replace('{total}', total);
+    const details = section.querySelector('[data-priced-details]');
+    details.hidden = !count;
+    section.querySelector('[data-none-included]').hidden = Boolean(count);
+    setText(details.querySelector('[data-included]'), included);
+    details.querySelector('[data-priced-lines]').replaceChildren(priced);
     const invalidLimit = result.cap === null && limit.value.trim() !== '';
     markError(limit, invalidLimit ? c.priceError : '');
     const under = result.balance === null || result.balance >= 0n;
@@ -385,7 +405,7 @@ export function enhanceEstimate(section) {
       if (missing.length) messages.append(' ');
       appendFields(c.incomplete, incomplete);
     }
-    if (!messages.hasChildNodes()) messages.append(rows.length ? c.complete : c.noItems);
+    if (!messages.hasChildNodes()) messages.append(total ? c.complete : c.noItems);
     missingNote.replaceChildren(messages);
     const next = missing[0] || incomplete[0];
     firstUnresolved.hidden = !next;
@@ -394,7 +414,7 @@ export function enhanceEstimate(section) {
       setText(firstUnresolved, missing.length ? c.reviewPrices : c.reviewQuantity);
     }
     const detail = missingNote.textContent;
-    const summary = [c.known + ' ' + format(result.subtotal), label + ' ' + balance, detail].join('. ');
+    const summary = [c.known + ' ' + format(result.subtotal), label + ' ' + balance, included, detail].join('. ');
     clearTimeout(announcement);
     if (announceNow || !status.textContent) setText(status, summary);
     else if (status.textContent !== summary) announcement = setTimeout(() => setText(status, summary), 350);

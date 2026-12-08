@@ -453,3 +453,67 @@
 .fg-worksheet [data-bean-choice] { display: grid; gap: .25rem; margin-top: .55rem; font-size: .875rem; }
 .fg-worksheet [data-bean-choice] select { max-width: 100%; min-width: 0; width: 100%; min-height: 44px; font: inherit; color: inherit; }
 @media print { .fg-worksheet [data-bean-choice] { display: none; } }
+
+/* Keep the first edit and the trip’s print choices together. */
+@media screen {
+  #main .fg-list .fg-compact, #main .fg-pantry .fg-compact, #main .fg-meals .fg-compact {
+    padding-block: .25rem 1rem;
+  }
+  .fg-list .fg-breadcrumb, .fg-pantry .fg-breadcrumb, .fg-meals .fg-breadcrumb { margin-block: .9rem; }
+  .fg-list .fg-sheet-toolbar { justify-content: start; gap: .5rem; }
+  .fg-list [data-view=store] [data-blank-sheet] { display: none; }
+  .fg-list .fg-list-print-controls { gap: .5rem; }
+  .fg-list .fg-sheet-toolbar .fg-print-button { border-color: transparent; text-decoration: underline; text-underline-offset: .2em; padding-inline: .3rem; }
+  .fg-list .fg-list-starters { margin-bottom: 0; }
+  .fg-list .fg-worksheet .fg-draft-note { margin: .4rem 0 .55rem; }
+  .fg-worksheet .fg-draft-note:empty, .fg-pantry-location [data-pantry-location-count]:empty { display: none; }
+  .fg-pantry-result, .fg-recipe-example, .fg-receipt-outcome {
+    padding: clamp(1rem,2vw,1.6rem);
+    border-radius: 1rem;
+    background: var(--interior-answer, var(--pear));
+    color: var(--interior-answer-ink, var(--selection-ink));
+  }
+  .fg-pantry-result { margin-bottom: 1.75rem; }
+  .fg-pantry-result h3, .fg-pantry-result p { margin: 0 0 .5rem; }
+  .fg-pantry-result a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; margin: .3rem 0 0; }
+  .fg-pantry-location [data-pantry-location-controls] { display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; margin-bottom: .9rem; }
+  .fg-pantry-location :is(label,p) { margin: 0; }
+  .fg-pantry-location p { font-size: .95rem; color: var(--muted); }
+  .fg-pantry [data-count-actions] { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
+  .fg-pantry .fg-worksheet:not([data-single-place]) tr[data-id="example-0"] {
+    background: var(--interior-answer, var(--pear));
+  }
+  .fg-pantry .fg-worksheet:not([data-single-place]) tr[data-id="example-0"] td { padding-block: 1rem; }
+  .fg-pantry .fg-worksheet:not([data-single-place]) tr[data-id="example-0"] + tr td { border-top: .9rem solid var(--tool-surface,var(--paper)); }
+  .fg-recipe-example { margin-top: 1.5rem; }
+  .fg-recipe-example h2 { margin: 0 0 .6rem; font-size: clamp(1.7rem,3.1vw,2.7rem); }
+  .fg-recipe-example p:not(.fg-proof-label) { font-size: 1.04rem; line-height: 1.42; margin: .45rem 0; color: inherit; }
+  .fg-recipe-example label { display: flex; align-items: center; min-height: 2.75rem; gap: .65rem; font-weight: 650; cursor: pointer; }
+  .fg-recipe-example input { flex-shrink: 0; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--plum); }
+  .fg-recipe-example dl { margin: .6rem 0; }
+  .fg-recipe-example dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding-block: .65rem; border-top: 1px solid var(--interior-stitch,var(--edge)); }
+  .fg-recipe-example dd { margin: 0; font-weight: 700; }
+  .fg-recipe-example dl div:last-child { font-size: 1.2rem; }
+  .fg-recipe-example p.fg-sample-note { font-size: .93rem; }
+  .fg-receipt-outcome { font-weight: 600; }
+  .fg-receipt .fg-example-intro h2 { max-width: 22ch; }
+  .fg-receipt [data-prepared-lunch] td { line-height: 1.4; }
+}
+@media screen and (max-width:48rem) {
+  .fg-list .fg-list-print-controls { display: flex; flex-wrap: wrap; justify-content: start; }
+  .fg-list .fg-sheet-toolbar .fg-print-button { width: auto; text-align: start; }
+  .fg-pantry .fg-worksheet:not([data-single-place]) tr[data-id="example-0"] td { padding-block: 0; }
+  .fg-pantry .fg-worksheet:not([data-single-place]) tr[data-id="example-0"] + tr td { border: 0; }
+  .fg-pantry .fg-worksheet:not([data-single-place]) tr[data-id="example-0"] { margin-bottom: 1rem; }
+}
+@media print {
+  .fg-recipe-example { display: none; }
+}
+@media screen {
+  .fg-pantry .fg-pantry-print { margin: 0 0 .6rem; gap: 0 1rem; }
+  .fg-pantry .fg-pantry-print [data-sheet-status] { margin: .3rem 0; }
+  .fg-list .fg-sheet-toolbar :is(.fg-view-switch button, [data-blank-sheet]) { padding-inline: .6rem; }
+  .fg-list .fg-sheet-head { display: flex; }
+  .fg-list .fg-sheet-head [data-sheet-example] { font-size: .93rem; }
+  .fg-list .fg-list-choices, .fg-pantry .fg-list-choices { margin-block-start: .25rem; }
+}

@@ -84,7 +84,8 @@ if (dialog && typeof dialog.showModal === 'function') {
   if (history.state?.screenViewer) syncViewer();
 }
 
-for (const menu of document.querySelectorAll('.tool-menu, .site-menu')) {
+const menu = document.querySelector('.site-menu');
+if (menu) {
   menu.addEventListener('focusout', event => {
     // WebKit blurs the summary without focusing a tapped link. Let its click finish.
     if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
@@ -94,16 +95,11 @@ for (const menu of document.querySelectorAll('.tool-menu, .site-menu')) {
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && menu.open && menu.contains(document.activeElement)) {
-      const group = document.activeElement.closest('.nav-group[open]');
-      if (group) {
-        group.open = false;
-        group.querySelector('summary').focus();
-        return;
-      }
       menu.open = false;
       menu.querySelector('summary').focus();
     }
   });
+  matchMedia('(max-width: 54rem)').addEventListener('change', () => { menu.open = false; });
   menu.dataset.menuReady = '';
 }
 

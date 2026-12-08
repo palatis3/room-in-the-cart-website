@@ -153,10 +153,6 @@
   .ss-allowance strong { font-family: var(--tool-sans); }
   .ss-page .ss-crumb { font-size: .95rem; }
   .rs .rs-layout { padding-top: 0; gap: clamp(1rem, 3vw, 2.5rem); }
-  .rs-sample-tip { display: flow-root; margin-block: .8rem; }
-  .rs-sample-tip figure { float: right; max-width: min(28%, 6rem); margin: 0 0 .4rem .75rem; }
-  .rs-sample-tip img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: .4rem; }
-  .rs-sample-tip figcaption { margin-top: .2rem; font-size: .83rem; line-height: 1.2; color: var(--muted); }
   .rs-shopping-summary { padding: .7rem .8rem; border: 0; background: var(--tool-result); border-radius: .4rem; }
   .rs .rs-result h2 { margin-block: .35rem; }
   .rs-ledger dl { grid-template-columns: repeat(auto-fit, minmax(min(5rem,100%), 1fr)); }
@@ -211,4 +207,81 @@
 }
 @media print {
   .te-settings, .te-result-link { display: none; }
+}
+
+/* Read the two shelf decisions together, even before the first edit. */
+@media screen {
+  .pc-heading-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .9rem; }
+  .pc-heading-line a, .ss-time-jump, .restock [data-restock-receive] {
+    display: inline-flex; align-items: center; min-block-size: 2.75rem;
+    color: var(--plum); font: 640 1rem/1.25 var(--tool-sans);
+    text-decoration: underline; text-underline-offset: .2em;
+  }
+  .pc-result-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: .8rem; container-type: inline-size; }
+  .pc-result-summary [data-status], .pc-result-summary:has([data-rate-summary][hidden]) .pc-metric { grid-column: 1 / -1; }
+  .pc-result-summary .pc-metric { align-content: start; line-height: 1.25; }
+  #main .pc-result-summary .pc-rate-summary {
+    margin: 0; border-block-start: 0; padding-block-start: 0;
+    border-inline-start: 1px solid var(--interior-stitch); padding-inline-start: .8rem;
+    font-weight: 620;
+  }
+  .pc-rate-summary strong { margin-top: .2rem; font-size: clamp(1rem,5.5cqi,1.35rem); line-height: 1.1; }
+  #main .pc-result-summary .pc-metric strong { font-size: clamp(1rem,8cqi,2.15rem); line-height: 1.1; }
+  .pack-calculator .pc-result-summary [data-status] {
+    border-block-start: 1px solid var(--interior-stitch); padding-top: .45rem; margin-top: .65rem;
+    font-size: 1rem; line-height: 1.25;
+  }
+  .pack-calculator .pc-result-summary[data-stale=true] [data-status] { border: none; padding: 0; }
+  .te-result dl > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: .2rem; }
+  .te-row-fields, .restock-fields, .ss-entry .ss-pair { align-items: end; }
+  .te-result .te-breakdown { margin-top: .7rem; }
+  .te-result .te-breakdown summary { padding-block: .55rem; cursor: pointer; font-weight: 660; }
+  .te-breakdown ul { margin: 0; padding: 0; list-style: none; }
+  .te-breakdown li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .8rem; padding-block: .4rem; border-top: 1px solid var(--interior-stitch); font-size: .96rem; }
+  .te-breakdown li b { margin-inline-start: auto; font-weight: 620; font-variant-numeric: tabular-nums; }
+  .te-result [data-missing] { margin-top: .18rem; border-color: var(--interior-stitch); }
+  .te-field [data-price]::placeholder { color: var(--muted); opacity: 1; }
+  .restock-count-result {
+    margin-top: .45rem; padding: .65rem .85rem;
+    background: var(--tool-result); color: var(--tool-result-ink); border-radius: .6rem;
+  }
+  .restock-count-result .restock-row-answer { color: inherit; margin: 0; font-size: 1.16rem; }
+  .restock-count-result [data-restock-math] { margin: 0; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .restock-result-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: .65rem; }
+  .restock [data-restock-receive] { color: inherit; border: none; padding: .4rem 0; text-align: start; background: transparent; }
+  /* Reserve the action's exact size as the saved order loads or its last pack arrives. */
+  .restock .restock-result-line [data-restock-receive][hidden] { display: inline-flex !important; visibility: hidden; }
+  .restock-ledger dl { display: grid; gap: .16rem; margin-top: .55rem; }
+  .restock-ledger dl div { justify-content: space-between; align-items: baseline; gap: .7rem; }
+  .restock-ledger dl div:last-child { font-weight: 630; }
+  .restock-ledger li { padding-block: .8rem; }
+  .ss-layout .ss-time-math {
+    margin: .85rem 0 0; padding-top: .65rem; border-top: 1px solid var(--interior-stitch);
+    font-weight: 650; font-variant-numeric: tabular-nums;
+  }
+  .ss-result .ss-time-jump { color: inherit; }
+  #ss-count-time { scroll-margin-top: 6rem; }
+  .rs #rs-preset-help { margin-block: .55rem; }
+  .rs .rs-shopping-summary { color: var(--tool-result-ink); background: var(--tool-result); }
+  .rs .rs-ledger dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .rs .rs-ledger dl > :nth-child(3) { grid-area: 1 / 2; }
+  .rs .rs-ledger dl > :nth-child(2) { grid-area: 2 / 1; }
+  .rs .rs-ledger dl > :nth-child(3) dd, .rs .rs-ledger dl > :first-child dd { font-size: 1.18rem; }
+  .rs .rs-ledger dl > :nth-child(3) dt::before { content: '→ '; }
+  .rs .rs-ledger dl > :nth-child(3) dd { color: var(--interior-herb); }
+  .rs-shopping-summary [data-first-amount] { font-variant-numeric: tabular-nums; }
+}
+@media screen and (max-width: 32rem) {
+  .pc-heading-line { align-items: center; gap: 0 .6rem; }
+  .pc-heading-line a { font-size: .94rem; }
+  .pc-heading-line h2 { flex: 1; min-inline-size: 6ch; }
+  .pc-result-summary { grid-template-columns: minmax(0,.93fr) minmax(0,1.07fr); column-gap: .5rem; }
+  #main .pc-result-summary .pc-rate-summary { padding-inline-start: .55rem; }
+  .pc-rate-summary strong { font-size: .96rem; }
+  #main .calc-page .tool-intro { padding-block: .35rem 0; margin-block-end: .65rem; }
+  #main .pc-heading-line #pack-heading { margin: 0; }
+  .pack-calculator .pc-heading p { margin-top: 0; margin-bottom: .6rem; }
+}
+@media print {
+  .pc-heading-line a, .ss-time-jump, .te-breakdown { display: none; }
 }

@@ -1,11 +1,17 @@
-# Kitchen Counter design QA
+# Website design checks
 
-Final result: passed
+## One dinner, two languages
 
-The desktop review compared the selected Kitchen Counter concept with the implemented English homepage at 1536 × 1024. Both place the centered promise above three adjacent panels showing the food, the reservation and the shopping result. The plan links sit directly beneath that example. The production layout uses the existing site navigation, a newly generated photograph and localized iPhone Simulator captures.
+Start at `/` and `/es/` on a narrow phone. The first view should show the dinner, how many people are eating, the lunch reservation and what to add. Change the guest count and check that the available count, amount needed and grocery action agree. Turning off the reservation with four people should leave no extra tortillas. Switch languages while the skipped-dinner example is open. Confirm the choice and example survive.
 
-On mobile, a narrower crop of the photograph leaves room for the input labels. At 320 × 568 the default Mexican Spanish example shows the selected lunch reservation and the result together. Keyboard and touch tests in both languages exercised all six cards, followed the active card into its guide and restored the selected feature after switching languages. Without JavaScript, the cards become a vertically readable set of linked examples.
+Open the grocery list twice. Verify the second visit offers no duplicate addition. Undo should keep earlier entries intact. Follow the example through the pantry, weekly menu and store tools. Distinguish money paid at checkout from a unit price. A dated message stays separate from the live Household list. A browser example should never imply it changed the app.
 
-The first round exposed offscreen image requests and a keyboard focus jump to the first card. The final version loads a capture as its card comes into view and keeps keyboard focus on the selected card. Three cold Chromium samples per language at 412 × 823, 4× CPU slowdown and 1.6 Mbps measured 138,853 bytes for English and 142,354 bytes for Mexican Spanish. The local release gate is 195,000 bytes. These are lab measurements.
+## All pages
 
-The small phone inset opens the original localized capture for closer reading. Human comprehension and conversion remain unmeasured.
+Check each localized pair for descriptive headings, the language switch, readable links, usable controls, retained deep links and a way back. Try the directory without JavaScript. Confirm Mexico visitors can use the free tools and understand where Household is available. Zoom a real iPhone capture and inspect its language and resolution.
+
+## Regression coverage
+
+The six story suites under `qa/strict-*.spec.mjs` cover the homepage, directory, plans, worksheets, calculators and iPhone guides. Run the full browser suite alongside the calculation, SEO, edge and release checks described in the README. Check the mobile transfer budget and initial weekly menu position before release. Publish only the prelaunch package while indexing is disabled. Recheck both the response headers and page markup after deployment.
+
+These are simulated browser checks. They do not measure comprehension or conversion by real shoppers.

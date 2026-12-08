@@ -121,3 +121,11 @@
 .pickup-order-evidence summary { cursor: pointer; }
 .pickup-branches { display: flex; flex-wrap: wrap; gap: .2rem 2rem; border-bottom: 1px solid var(--divider); }
 .pickup-branches a { display: inline-flex; align-items: center; }
+
+.pickup-hero .pickup-ticket { border: 1px solid var(--divider); border-radius: 1.3rem; box-shadow: none; background: var(--guide-card); }
+.pickup-hero .pickup-ticket .pickup-kicker { margin: 0 0 .5rem; }
+.pickup-hero .pickup-answer { border-radius: .75rem; }
+.pickup-hero .pickup-answer strong { font-family: inherit; font-variant-numeric: tabular-nums; }
+.pickup-allocation .pickup-shortage { padding: 1rem 1.15rem; background: var(--guide-tint); border-radius: .9rem; }
+.pickup-shortage strong { display: block; color: var(--plum); font-size: 1.15em; }
+.pickup-allocation [data-pickup-handoff] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

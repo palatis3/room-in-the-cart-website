@@ -30,7 +30,7 @@ for (const [index, market] of markets.entries()) {
     await activate(header.locator(`a[href="${market.features}"]:visible`));
     await checkPage(page, market.features, market.locale);
 
-    await activate(page.getByRole('contentinfo').locator(`a[href="${market.packs}"]`));
+    await activate(page.locator('.fl-directory').locator(`a[href="${market.packs}"]`));
     await checkPage(page, market.packs, market.locale);
     const calculator = page.locator('#pack-calculator');
     await expect(calculator.locator('#pack-currency')).toHaveValue(market.currency);

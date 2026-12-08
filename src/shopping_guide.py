@@ -2,6 +2,7 @@
 from html import escape
 
 from field_guides import device_figure
+from responsive_media import screen_sources
 from routes import local, route
 
 
@@ -22,7 +23,6 @@ def render(locale):
 
     partial_alt = t("Three cans of black beans requested, two picked and one still needed.",
                     "Se pidieron tres latas de frijoles negros. Hay dos en el carrito y falta una.")
-    partial_height = 377 if locale == "es-MX" else 335
     asset = f"/assets/screens/{locale}/08-beans-partial"
     steps = (
         (t("Start with the groceries you need", "Empieza con lo que necesitas"),
@@ -50,22 +50,22 @@ def render(locale):
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 <header class="fg-hero"><div class="fg-hero-copy">
-<h1>{t("Keep track of what’s <em>still missing</em>", "Anota lo que <em>falta comprar</em>")}</h1>
-<p>{t("Your list calls for three cans of black beans. Choose how many you found at the first store to see what stays on the list for the next stop.", "Tu lista pide tres latas de frijoles negros. Elige cuántas encontraste en la primera tienda y verás cuántas quedan pendientes para la siguiente.")}</p>
+<h1>{t("Two cans in the cart. <em>One to go.</em>", "Dos latas en el carrito. <em>Falta una.</em>")}</h1>
+<p>{t("You need three cans of black beans. What if the shelf only has two? Change the count here to see what stays on your list.", "Necesitas tres latas de frijoles negros. ¿Y si solo hay dos en el estante? Cambia la cantidad en este ejemplo para ver cuántas te faltan.")}</p>
 <div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
 <div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
 <output data-shop-next></output></div><script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
-<a class="button" href="#aisle-title">{t("Record how many cans I found on iPhone", "Cómo anotar en el iPhone lo que encontré")} <span aria-hidden="true">↓</span></a>
+<a class="button" href="#aisle-title">{t("Record a partial pick on iPhone", "Anotar una parte en el iPhone")} <span aria-hidden="true">↓</span></a>
 <a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav></div>
 <figure class="shop-native-detail"><figcaption>{t("iPhone example · Two cans in the cart", "Ejemplo en el iPhone · Dos latas en el carrito")}</figcaption>
-<a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img src="{asset}-guide-detail.webp" width="1122" height="{partial_height}" fetchpriority="high" alt="{escape(partial_alt)}">
+<a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img {screen_sources(locale, "08-beans-partial", "(max-width: 380px) 76vw, 280px")} width="1206" height="2622" fetchpriority="high" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
 </figure></header>
 
 <section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
-<p data-shop-instruction>{t("Open the beans and enter the two cans you picked. One can stays on the list for your next stop.", "Abre los detalles de los frijoles y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
+<p data-shop-instruction>{t("Open Black beans, tap “Pick part” and enter two cans. One can stays on the list for your next stop.", "Abre Frijoles negros, toca «Agregar una parte» y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
 {link("list", "Make my own free grocery list in this browser", "Hacer mi propia lista del súper gratis en el navegador", "#worksheet")}</section>
 
 <section class="fg-example" aria-labelledby="pack-title"><div class="fg-example-intro">

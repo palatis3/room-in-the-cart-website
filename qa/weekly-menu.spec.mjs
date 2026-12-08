@@ -105,10 +105,18 @@ for (const [locale, path] of Object.entries(routes)) {
   });
 }
 
-test('the desktop week exposes three dinners, two groceries and the subtotal in both locales', async ({page}) => {
+test('desktop shows suggestions first and jumps directly to the full week in both locales', async ({page}) => {
   await page.setViewportSize({width:1440, height:900});
   for (const path of Object.values(routes)) {
     await page.goto(path); await page.evaluate(() => document.fonts.ready);
+    const matches = page.locator('[data-match-id]');
+    await expect(matches).toHaveCount(2);
+    for (const meal of await matches.all()) {
+      await expect(meal.getByRole('heading')).toBeInViewport({ratio:1});
+      await expect(meal.locator('[data-match-shortage]')).toBeInViewport({ratio:1});
+    }
+    await page.locator('.wm-entry a[href="#wm-plan-title"]').click();
+    await expect(page.locator('#wm-plan-title')).toBeFocused();
     for (const selector of ['#wm-household','[data-subtotal]','[data-night="2"] summary','.wm-grocery:nth-child(2) summary']) {
       await expect(page.locator(selector)).toBeInViewport({ratio:1});
     }

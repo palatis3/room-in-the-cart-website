@@ -30,6 +30,7 @@ def render(locale):
     e = EXAMPLES[locale]
     currency = e["currency"]
     copy = {
+        "timeMath": t("{minutes} min at {hourly}/hour ≈ {cost}", "{minutes} min a {hourly} por hora ≈ {cost}"),
         "cashSave": t("The second stop saves {value} in cash.", "La segunda parada te ahorra {value} en gastos."),
         "cashLoss": t("One stop costs {value} less in cash.", "Una sola parada te cuesta {value} menos en gastos."),
         "cashTie": t("Both routes cost the same in cash.", "Las dos opciones cuestan lo mismo en gastos."),
@@ -75,10 +76,11 @@ def render(locale):
 
     initial_heading = copy["cashSave"].format(value=amount("cash"))
     initial_note = copy["adjustedSave"].format(value=amount("net"))
+    time_math = copy["timeMath"].format(minutes=e["minutes"], hourly=amount("hourly"), cost=amount("time")).replace("≈", "=")
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}#guides">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
 <header class="ss-hero"><h1>{t("Is a <em>second grocery stop</em> worth it?", "¿Conviene ir a <em>otra tienda?</em>")}</h1>
-<div><p>{t("Compare the same list at one store and at two. Add the cost of the detour and check whether the extra stop fits the time you have.", "Compara cuánto pagarías por la misma lista en una tienda o en dos. Suma el costo del desvío y revisa si te da tiempo de hacer otra parada.")}</p>
+<div><p>{t("Price the same list at one store and at two. See what you save after the detour, then decide what your time is worth.", "Compara la misma lista en una tienda o en dos. Resta el costo del desvío y decide cuánto vale tu tiempo.")}</p>
 <a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
 
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
@@ -90,11 +92,14 @@ def render(locale):
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("I priced the same items and quantities in both totals.", "Coticé los mismos productos y cantidades en ambos totales.")}</span></label>
 </fieldset>
 <section class="ss-result" id="ss-result" aria-labelledby="ss-outcome" tabindex="-1"><p class="ss-label" data-ss-origin>{copy["example"]}</p>
-<h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3><p class="ss-verdict-note" data-ss-note>{initial_note}</p><p class="ss-window-result" data-ss-window-result hidden></p></section>
+<h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3>
+<p class="ss-time-math" data-ss-time-math>{time_math}</p>
+<p class="ss-verdict-note" data-ss-note>{initial_note}</p><p class="ss-window-result" data-ss-window-result hidden></p>
+<a class="ss-time-jump" data-ss-edit hidden href="#ss-count-time">{t("Choose how to count my time", "Elegir cómo contar mi tiempo")} ↓</a></section>
 <div class="ss-entry" data-ss-edit hidden>
 <fieldset><legend>{t("Add the detour", "Agrega el desvío")}</legend>
-{field("distance", t("Extra round-trip distance (miles)", "Distancia extra de ida y vuelta (km)"), t("Count only the miles added to your usual route, including the return.", "Cuenta solo los kilómetros que se agregan a tu recorrido habitual, incluido el regreso."))}
-<div class="ss-pair">{field("rate",t("Your driving cost per mile (USD)", "Tu costo por kilómetro (MXN)"),t("Use the fuel or charging cost for one mile. For example, $3 per gallon at 30 miles per gallon is $0.10 per mile.", "Anota cuánto gastas de gasolina o electricidad por kilómetro. Por ejemplo, a 24 pesos el litro y 12 km por litro, son 2 pesos por kilómetro."))}
+{field("distance", t("Extra round-trip distance (miles)", "Distancia extra de ida y vuelta (km)"), t("Include the return trip.", "Incluye el regreso."))}
+<div class="ss-pair">{field("rate",t("Your driving cost per mile (USD)", "Tu costo por kilómetro (MXN)"),t("For example, $3 per gallon ÷ 30 mpg = $0.10 per mile.", "Por ejemplo, $24 por litro ÷ 12 km por litro = $2 por km."))}
 {field("fees",t("Extra tolls, parking or fees (USD)", "Casetas, estacionamiento o cargos extra (MXN)"))}</div>
 </fieldset>
 <fieldset><legend>{t("Time for the extra stop", "Tiempo para la segunda parada")}</legend>
@@ -119,7 +124,7 @@ def render(locale):
 {result("net", t("Difference including time", "Diferencia al contar el tiempo"))}</dl>
 <div class="ss-allowance"><p>{t("Most you can spend on extra driving", "Lo máximo que puedes gastar en el recorrido extra")}</p><strong data-ss-result="allowance">{amount("allowance")}</strong>
 <small>{t("Start with what you save on groceries and take off the extra fees. That’s how much you can spend on driving and still break even.", "Resta los cargos extra del ahorro en el súper. Ese es tu margen para manejar sin gastar de más.")}</small></div>
-<p class="ss-help">{t("Count tax the same way in both grocery totals. For a decimal, use a point or a comma. Enter one thousand as 1000. We round driving and time costs separately to the nearest cent. Half a cent rounds up.", "Cuenta los impuestos de la misma forma en ambos totales. Puedes usar punto o coma para los decimales. Escribe mil como 1000. El traslado y el tiempo se redondean por separado al centavo más cercano. Medio centavo se redondea hacia arriba.")}</p></section></form>
+<p class="ss-help">{t("Include tax the same way in both totals. Driving and time each round to the nearest cent.", "Cuenta los impuestos igual en ambos totales. El traslado y el tiempo se redondean por separado al centavo más cercano.")}</p></section></form>
 
 
 <section class="ss-example" id="worked-example" aria-labelledby="ss-example-title"><h3 id="ss-example-title">{t("A six-mile detour for groceries", "Un desvío de ocho kilómetros para el súper")}</h3>

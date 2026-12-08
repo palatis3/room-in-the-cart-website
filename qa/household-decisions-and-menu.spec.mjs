@@ -110,32 +110,36 @@ for (const locale of locales) {
   });
 
   for (const width of [320, 1280]) {
-    test(`all seven iPhone guides are keyboard reachable and Escape closes navigation at ${width}px in ${locale.code}`, async ({ page }) => {
+    test(`keyboard navigation reaches all seven iPhone guides via Tools at ${width}px in ${locale.code}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 680 });
       await page.goto(locale.home);
-      const menu = page.getByRole('banner').locator('.site-menu:visible, .tool-menu:visible');
-      const trigger = menu.locator(':scope > summary');
-      await trigger.press('Enter');
-      const found = new Set();
-      for (let step = 0; step < 30 && found.size < guides.length; step++) {
+      const header = page.getByRole('banner');
+      if (width === 320) {
+        const trigger = header.locator('.site-menu summary');
+        await trigger.press('Enter');
         await page.keyboard.press('Tab');
-        const tabStop = menu.locator(':focus');
+        await expect(header.getByRole('link', { name: mx ? 'Herramientas' : 'Tools' })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(header.locator('.site-menu')).not.toHaveAttribute('open');
+        await expect(trigger).toBeFocused();
+        await trigger.press('Enter');
+      }
+      const tools = header.getByRole('link', { name: mx ? 'Herramientas' : 'Tools' });
+      await tools.press('Enter');
+      await expect(page).toHaveURL(url => url.pathname === (mx ? '/es/funciones/' : '/features/'));
+      const directory = page.locator('.fl-directory');
+      const links = directory.getByRole('link');
+      await links.first().focus();
+      const found = new Set();
+      const count = await links.count();
+      for (let step = 0; step < count; step++) {
+        const tabStop = directory.locator('a:focus');
         await expect(tabStop).toHaveCount(1);
-        if (await tabStop.evaluate(el => el.matches('.nav-group > summary'))) {
-          await page.keyboard.press('Enter');
-          continue;
-        }
         const href = await tabStop.getAttribute('href');
         if (guides.includes(href)) found.add(href);
+        await page.keyboard.press('Tab');
       }
       expect([...found].sort()).toEqual([...guides].sort());
-      await page.keyboard.press('Escape');
-      if (width === 320) {
-        await expect(menu.locator('.nav-group:not([open]) > summary:focus')).toHaveCount(1);
-        await page.keyboard.press('Escape');
-      }
-      await expect(menu).not.toHaveAttribute('open');
-      await expect(trigger).toBeFocused();
     });
   }
 }

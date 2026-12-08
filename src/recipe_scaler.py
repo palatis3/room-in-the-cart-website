@@ -9,16 +9,16 @@ COPY = {
     "en-US": {
         "title": "Recipe serving calculator to halve or double a recipe", "description": "Halve or double a recipe, add extra servings for lunch and see exactly which ingredients to put on your grocery list.",
         "heading": "Recipe <em>serving calculator</em>",
-        "intro": "Tell us how many portions you’ll serve and how many lunches you want to pack. See the ingredient amounts for both and put only what’s missing on your list.",
-        "yieldHeading": "How many servings?", "totalHint": "{total} {servings} in total", "shortHeading": "Still to buy", "sampleGaps": "2 eggs and 1½ tomatoes",
-        "home": "Home", "sampleCaption": "Serving illustration · Tomato eggs", "photoAlt": "Scrambled eggs with tomato and oregano.",
+        "intro": "Change dinner servings, set aside lunch and add just the missing ingredients to your list.",
+        "yieldHeading": "How many servings?", "shortHeading": "Still to buy", "sampleGaps": "2 eggs and 1½ tomatoes",
+        "home": "Home",
         "recipeName": "Tomato eggs", "egg": "Eggs", "tomato": "Tomatoes", "oregano": "Oregano",
         "eggUnit": "eggs", "tomatoUnit": "tomatoes", "originalYield": "Servings in the original recipe", "dinner": "For dinner", "lunch": "Extra servings for lunch (optional)",
-        "servingHelp": "Half and Double change the dinner servings. Lunch stays separate. For example, doubling a recipe for two and adding one lunch makes five servings.", "half": "Half recipe for dinner", "double": "Double recipe for dinner",
-        "firstAmount": "{item} for the recipe: {amount} (originally {original}).", "tooLarge": "Enter a smaller original serving count to use this shortcut.",
+        "servingHelp": "Half and Double change dinner only. Lunch stays the same.", "half": "Half recipe for dinner", "double": "Double recipe for dinner",
+        "firstAmount": "{item} · {original} → {amount}", "tooLarge": "Enter a smaller original serving count to use this shortcut.",
         "cardUnavailable": "This is the original recipe for two. Use Back to return to the amounts you entered.", "cardSaved": "Your changes stay with this page in this tab.", "cardExample": "For two dinner servings, use 4 eggs, 1 tomato and oregano to taste. With 4 eggs at home, buy 1 tomato.",
         "editor": "Your recipe", "name": "Recipe name",
-        "ingredients": "Ingredients", "formatHelp": "Use the same unit in both boxes. If the recipe calls for cups, enter what you have in cups. You can type half as 0.5 or ½, and one and a half as 1 1/2. Type 1000 without a comma.",
+        "ingredients": "Ingredients", "formatHelp": "Use the same unit for the recipe and what’s on hand. Fractions like ½ and 1 1/2 work.",
         "item": "Ingredient", "amount": "Original amount", "unit": "Unit (optional)", "have": "On hand (optional)", "taste": "To taste",
         "add": "Add an ingredient", "remove": "Remove", "apply": "Show scaled recipe", "reset": "Reset to example",
         "confirm": "Replace your recipe with the original tomato eggs example?", "print": "Print recipe",
@@ -45,16 +45,16 @@ COPY = {
     "es-MX": {
         "title": "Calculadora de porciones para recetas", "description": "Calcula las porciones para hacer media receta o el doble. Agrega porciones para mañana y pasa los ingredientes que faltan a tu lista del súper.",
         "heading": "Calculadora de <em>porciones</em> para recetas",
-        "intro": "Elige cuántas porciones vas a servir y cuántas quieres apartar para mañana. Verás cuánto lleva la receta en total y qué te falta para completar tu lista del súper.",
-        "yieldHeading": "¿Cuántas porciones vas a preparar?", "totalHint": "{total} {servings} en total", "shortHeading": "Te falta comprar", "sampleGaps": "2 huevos y 1½ jitomates",
-        "home": "Inicio", "sampleCaption": "Sugerencia de presentación · Huevos con jitomate", "photoAlt": "Huevos revueltos con jitomate y orégano.",
+        "intro": "Ajusta la cena, aparta porciones para mañana y agrega a tu lista solo lo que falta.",
+        "yieldHeading": "¿Cuántas porciones vas a preparar?", "shortHeading": "Te falta comprar", "sampleGaps": "2 huevos y 1½ jitomates",
+        "home": "Inicio",
         "recipeName": "Huevos con jitomate", "egg": "Huevos", "tomato": "Jitomates", "oregano": "Orégano",
         "eggUnit": "huevos", "tomatoUnit": "jitomates", "originalYield": "Porciones de la receta original", "dinner": "Para la cena", "lunch": "Porciones extra para mañana (opcional)",
-        "servingHelp": "Media receta y Doble receta cambian las porciones de la cena. Las de mañana se suman después. Si duplicas una receta para dos y apartas una porción extra, vas a cocinar para cinco.", "half": "Media receta para la cena", "double": "Doble receta para la cena",
-        "firstAmount": "{item} para la receta: {amount} (antes {original}).", "tooLarge": "Anota un número menor de porciones originales para usar este botón.",
+        "servingHelp": "Media receta y Doble receta solo cambian la cena. Lo de mañana se conserva.", "half": "Media receta para la cena", "double": "Doble receta para la cena",
+        "firstAmount": "{item} · {original} → {amount}", "tooLarge": "Anota un número menor de porciones originales para usar este botón.",
         "cardUnavailable": "Esta es la receta original para dos. Usa el botón Atrás para volver a las cantidades que anotaste.", "cardSaved": "Tus cambios se conservan en esta pestaña.", "cardExample": "Para dos porciones de cena, usa 4 huevos, 1 jitomate y orégano al gusto. Si tienes los 4 huevos, compra 1 jitomate.",
         "editor": "Tu receta", "name": "Nombre de la receta",
-        "ingredients": "Ingredientes", "formatHelp": "Usa la misma unidad en las dos casillas. Si la receta pide tazas, anota también en tazas lo que tienes. Para media taza puedes escribir 0.5 o ½. Para una taza y media, escribe 1 1/2. Escribe 1000 sin coma.",
+        "ingredients": "Ingredientes", "formatHelp": "Usa la misma unidad para la receta y lo que tienes en casa. Puedes escribir ½ o 1 1/2.",
         "item": "Ingrediente", "amount": "Cantidad original", "unit": "Unidad (opcional)", "have": "En casa (opcional)", "taste": "Al gusto",
         "add": "Agregar un ingrediente", "remove": "Quitar", "apply": "Ver receta ajustada", "reset": "Restablecer el ejemplo",
         "confirm": "¿Quieres reemplazar tu receta con el ejemplo original de huevos con jitomate?", "print": "Imprimir receta",
@@ -139,9 +139,9 @@ def render(locale):
 <p class="rs-hint" data-card-note hidden>{c["cardUnavailable"]}</p>
 <div class="rs-servings">{field("original", c["originalYield"], "2", quantity=True)}{field("dinner", c["dinner"], "2", quantity=True)}{field("lunch", c["lunch"], "1", quantity=True)}</div>
 <div class="rs-presets"><button type="button" data-dinner-preset="half" aria-describedby="rs-preset-help">{c["half"]}</button><button type="button" data-dinner-preset="double" aria-describedby="rs-preset-help">{c["double"]}</button></div>
-<aside class="rs-sample-tip"><figure><img src="/assets/tomato-eggs-560.webp" width="560" height="373" alt="{c["photoAlt"]}"><figcaption>{c["sampleCaption"]}</figcaption></figure><p class="rs-hint" id="rs-preset-help">{c["servingHelp"]}</p></aside>
-<div class="rs-shopping-summary" aria-live="polite" aria-atomic="true"><strong data-total>{c["totalHint"].format(total=3, servings=c["manyServings"])}</strong>
-<p data-first-amount hidden></p><p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b></p></div>
+<p class="rs-hint" id="rs-preset-help">{c["servingHelp"]}</p>
+<div class="rs-shopping-summary" aria-live="polite" aria-atomic="true"><strong data-total>{yield_line}</strong>
+<p data-first-amount>{c["firstAmount"].format(item=c["egg"], original="4 " + c["eggUnit"], amount="6 " + c["eggUnit"])}</p><p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b></p></div>
 <button class="button rs-show-result" type="submit">{c["apply"]}</button>
 
 <h2 class="rs-edit-title">{c["ingredients"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}<p class="rs-hint">{c["formatHelp"]}</p>

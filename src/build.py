@@ -50,9 +50,9 @@ NATIVE_PAGES = {
 }
 
 
-def page_link(key, locale, current=None):
+def page_link(key, locale, current, name):
     active = ' aria-current="page"' if key == current else ""
-    return f'<a href="{route(key, locale)}"{active}>{label(key, locale)}</a>'
+    return f'<a href="{route(key, locale)}"{active}>{name}</a>'
 
 
 def help_url(topic, locale):
@@ -63,100 +63,42 @@ def brand(locale):
     return f'<a class="brand" href="{route("home", locale)}"><img src="/assets/app-icon.png" alt="" width="40" height="40"><span>{BRAND}</span></a>'
 
 
-def tool_links(locale):
-    destinations = (
-        ("meals", "#weekly-menu", local(locale, "Weekly meal planner", "Plan de comidas semanal")),
-        ("list", "#worksheet", local(locale, "Printable grocery list", "Lista del súper para imprimir")),
-        ("pantry", "#worksheet", local(locale, "Printable pantry inventory", "Inventario de despensa para imprimir")),
-        ("restock", "", label("restock", locale)),
-        ("calculator", "", label("calculator", locale)),
-        ("estimate", "", label("estimate", locale)),
-        ("secondstore", "", label("secondstore", locale)),
-        ("scaler", "", label("scaler", locale)),
-    )
-    return "".join(f'<a href="{route(key, locale)}{fragment}">{name}</a>' for key, fragment, name in destinations)
-
-
-def navigation_groups(locale, current, compact=False):
+def navigation_groups(locale, current):
     t = lambda en, es: local(locale, en, es)
-    def links(items):
-        entries = []
-        for key, fragment, name in items:
-            active = ' aria-current="page"' if key == current and not fragment else ""
-            entries.append(f'<a href="{route(key, locale)}{fragment}"{active}>{name}</a>')
-        return "".join(entries)
-
-    groups = (
-        (t("Plan a meal", "Planear una comida"), "plan", links((
-            ("meals", "#ingredient-dinners", t("What can I cook with what I have?", "¿Qué puedo cocinar con lo que tengo?")),
-            ("meals", "#weekly-menu", t("Edit a free weekly menu", "Editar un menú semanal gratis")),
-            ("pantry", "#worksheet", t("Print a pantry inventory", "Imprimir un inventario de despensa")),
-            ("restock", "", t("Check which staples to buy", "Revisar qué básicos faltan")),
-            ("food", "", t("Track food on iPhone", "Llevar el inventario en iPhone")),
-            ("library", "", t("Organize recipes on iPhone", "Organizar recetas en iPhone")),
-            ("recipes", "", t("Try a recipe-to-list example", "Pasar una receta a la lista")),
-            ("scaler", "", t("Adjust recipe servings", "Ajustar las porciones de una receta")),
-        ))),
-        (t("Shop and compare", "Comprar y comparar"), "shop", links((
-            ("list", "#worksheet", t("Edit or print a grocery list", "Editar o imprimir la lista del súper")),
-            ("shopping", "", t("Shop with a list on iPhone", "Hacer el súper con el iPhone")),
-            ("calculator", "", t("Compare unit prices and pack totals", "Comparar precio por unidad y total en caja")),
-            ("estimate", "", t("Estimate one trip with your prices", "Calcular una compra con tus precios")),
-            ("secondstore", "", t("Price a second stop", "Calcular si conviene otra parada")),
-            ("pricebook", "", t("Compare prices you saved", "Comparar precios que guardaste")),
-            ("receipt", "", t("Review a receipt on iPhone", "Revisar un ticket en iPhone")),
-            ("features", "#records", t("Find a receipt or a saved price", "Buscar un ticket o un precio guardado")),
-        ))),
-        (t("Plan together", "Planear en familia"), "share", links((
-            ("household", "#saved-week", t("Change a saved dinner plan", "Cambiar un plan de cenas guardado")),
-            ("shared", "", t("Share a grocery list on iPhone", "Compartir la lista del súper en iPhone")),
-            ("batch", "", t("Plan dinners and packed lunches", "Planear cenas y comida para llevar")),
-            ("period", "", t("Budget several trips on iPhone", "Presupuestar varias compras en el iPhone")),
-            ("pickup", "#backup-dinner", t("Choose a backup dinner", "Elegir otra cena si falta algo")),
-        ))),
-    )
-    if compact:
-        return "".join(
-            f'<details class="nav-group" data-group="{group}"><summary>{title}</summary><div>{links}</div></details>'
-            for title, group, links in groups
-        )
-    return "".join(f'<div class="nav-column" data-group="{group}"><strong>{title}</strong>{links}</div>'
-                   for title, group, links in groups)
+    tools = page_link("features", locale, current, t("Tools", "Herramientas"))
+    plans = f'<a href="{route("home", locale)}#household">{t("Plans", "Planes")}</a>'
+    help_link = page_link("contact", locale, current, t("Help", "Ayuda"))
+    return tools + plans + help_link
 
 
 def header(key, locale, alternate):
     t = lambda en, es: local(locale, en, es)
-    home_url = route("home", locale)
-    destination = route(key, alternate) if key else route("home", alternate)
-    tour = f'<a href="{home_url}#taco-night">{t("How it works", "Cómo funciona")}</a>'
-    features = page_link("features", locale, key)
-    free = page_link("free", locale, key)
-    household = page_link("household", locale, key)
-    tools_label = t("Tools and guides", "Herramientas y guías")
-    overview = f'<a href="{home_url}#guides">{t("All tools and guides", "Todas las herramientas y guías")}</a>'
-    contact = f'<a href="{route("contact", locale)}">{label("contact", locale)}</a>'
+    destination = route(key or "home", alternate)
+    links = navigation_groups(locale, key)
+    navigation = t("Main navigation", "Navegación principal")
     switch = t("Español", "English")
     menu = t("Menu", "Menú")
+    active = ' aria-current="page"' if key == "list" else ""
     return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <a class="floating-top" href="#page-top" hidden aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
 <header class="site-header"><div class="wrap header-row"><div class="header-identity">{brand(locale)}</div>
-<nav class="desktop-links" aria-label="{t("Main navigation", "Navegación principal")}">{features}{free}{household}{tour}
-<details class="tool-menu"><summary>{tools_label}</summary><div class="tool-menu-links">{navigation_groups(locale, key)}<div class="nav-overview">{overview}</div></div></details></nav>
-<div class="header-actions"><a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
-<details class="site-menu"><summary>{menu}</summary>
-<nav aria-label="{menu}">{features}{free}{household}{tour}{navigation_groups(locale, key, compact=True)}{overview}{contact}</nav></details></div></div></header>'''
+<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>
+<nav class="desktop-links" aria-label="{navigation}">{links}</nav>
+<a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
+<details class="site-menu"><summary aria-label="{menu}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg></summary>
+<nav aria-label="{navigation}">{links}</nav></details></div></header>'''
 
 
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
-    app_links = "".join(page_link(key, locale) for key in ("features", "free", "household", "food", "library", "shopping"))
-    guide_links = "".join(f'<a href="{route(k, locale)}">{label(k, locale)}</a>' for k in ("recipes", "receipt", "pickup"))
+    home_url = route("home", locale)
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
-<nav aria-label="{t("iPhone app", "App para iPhone")}"><strong>{t("iPhone app", "App para iPhone")}</strong>{app_links}</nav>
-<nav aria-label="{t("Free tools", "Herramientas gratis")}"><strong>{t("Free tools", "Herramientas gratis")}</strong>{tool_links(locale)}</nav>
-<nav aria-label="{t("Guides", "Guías")}"><strong>{t("Guides", "Guías")}</strong>{guide_links}<a href="{route("home", locale)}#guides">{t("All tools and guides", "Todas las herramientas y guías")}</a></nav>
-<nav aria-label="{t("Support and privacy","Soporte y privacidad")}"><strong>{t("Room in the Cart","Room in the Cart")}</strong>
+<nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Explore", "Explora")}</strong>
+<a href="{home_url}#taco-night">{t("How it works", "Cómo funciona")}</a>
+<a href="{route("features", locale)}">{t("All tools and guides", "Todas las herramientas y guías")}</a>
+<a href="{home_url}#household">{t("Compare plans", "Compara los planes")}</a></nav>
+<nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
 <a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a><a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>
 <a href="{help_url("privacy",locale)}">{t("Privacy policy","Política de privacidad")}</a></nav></div>
 <div class="footer-base"><span>© 2026 {OPERATOR}</span><a href="#page-top">{t("Back to top", "Volver arriba")} <span aria-hidden="true">↑</span></a></div></div></footer>
@@ -286,7 +228,7 @@ def document(key, locale, body, indexing="prelaunch"):
         native_styles = {
             "features": ("feature-library",),
             "free": ("free-plan",),
-            "household": ("pickup-story", "native-guides", "household-guide"),
+            "household": ("pickup-story", "native-guides", "free-plan", "household-guide"),
             "food": ("pickup-story", "native-guides"),
             "library": ("pickup-story", "native-guides", "recipe-library-guide"),
             "shopping": ("field-guides", "native-guides"),
@@ -319,10 +261,14 @@ def document(key, locale, body, indexing="prelaunch"):
 def contact(locale):
     t = lambda en, es: local(locale, en, es)
     return f'''<div class="wrap info-page contact-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<div class="utility-heading"><h1>{t("Contact Room in the Cart", "Contacto de Room in the Cart")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
-<div class="info-grid"><section><h2>{t("Help with the iPhone app", "Ayuda con la app para iPhone")}</h2>
-<p>{t("Find answers about grocery lists, receipts, account access and Household purchases.", "Resuelve dudas sobre tu lista del súper, un ticket, tu cuenta o una compra del plan Hogar.")}</p>
-<a class="button" href="{help_url("support",locale)}">{t("Get help with the app","Consultar la ayuda de la app")}</a></section>
+<div class="utility-heading"><h1>{t("How can we <em>help?</em>", "¿En qué podemos <em>ayudarte?</em>")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
+<div class="info-grid"><section><h2>{t("Using the iPhone app", "Ayuda con la app para iPhone")}</h2>
+<p>{t("Find help with a grocery list, a receipt or signing in.", "Consulta cómo usar tu lista, revisar un ticket o iniciar sesión.")}</p>
+<a class="button" href="{help_url("support",locale)}">{t("Get help with the app","Consultar la ayuda de la app")}</a>
+<details class="restore-help" id="restore" data-language-detail>
+<summary>{t("Already paid for Household?", "¿Ya pagaste el plan Hogar?")}</summary>
+<p>{t("In Household membership, choose <strong>Restore Purchases</strong> with the Apple Account you used to pay.", "En Membresía del hogar, elige <strong>Restaurar compras</strong> con la cuenta de Apple que usaste para pagar.")}</p>
+<a href="https://apps.apple.com/account/subscriptions/">{t("Manage renewal with Apple", "Administrar la renovación con Apple")} ↗</a></details></section>
 <section><h2>{t("Correct a guide","Corregir una guía")}</h2>
 <p>{t("Send us the page link and the words or numbers to correct. The address below opens your email app.", "Envíanos el enlace de la guía y la frase o el cálculo que debemos corregir. La dirección de abajo abre tu correo.")}</p>
 <p>{t("This site is published by", "El sitio lo publica")} {OPERATOR}.</p>

@@ -1,6 +1,7 @@
 """A shopper's guide to the private iPhone Pantry, in English and Mexican Spanish."""
 from html import escape
 
+from responsive_media import screen_sources
 from routes import local, route
 
 
@@ -30,6 +31,16 @@ def render(locale):
                     "El renglón de frijoles negros indica dos unidades impresas en el ticket, una recibida y una aprovechable.")
     use_alt = t("Tortillas in the cupboard. Previously recorded, 8 units. Amount used, 2 units. After this change, 6 units.",
                 "Tortillas en la alacena. Registro anterior, 8 unidades. Cantidad utilizada, 2 unidades. Después del cambio, 6 unidades.")
+    fridge_alt = t("My Pantry lists one cup of cooked beans, two cups of cooked rice and a quarter cup of corn in the fridge.",
+                   "Mi despensa muestra cuatro huevos en el refrigerador y cuatro tortillas en la despensa.")
+    # Lossless WebP from the Build14-Shopper-Audit simulator walkthroughs.
+    # US 71ff7271, us-kitchen/final-retest/37-stock-Baby-peas.png
+    # SHA256 acc060e04598394c7cadc876851bc219d68b747306494ff321de5b7dae5a3d79
+    # MX ba89929d, mx-everyday/102-final-heading-tree.png
+    # SHA256 ddbe6fd1c92a64873bbb88bf9b79b927d7fcdc1f5d2c8947ab683f3a66ca00d4
+    freezer_alt = t("The food review shows two cups of baby peas in the freezer, ready to confirm.",
+                    "En Mi despensa aparece arroz cocido en el congelador con la cantidad desconocida.")
+    freezer_width, freezer_height = t((1206, 2622), (750, 1334))
     stock_action = t("Enlarge the iPhone screen", "Ampliar la pantalla del iPhone")
     use_action = t("Open the full iPhone review", "Ver la revisión completa en el iPhone")
     receipt_action = t("Open the full receipt line", "Ver el renglón completo")
@@ -52,17 +63,18 @@ def render(locale):
 <header class="pickup-hero food-hero"><div>
 <p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
 <a href="{route('home', locale)}#hp-app-title">{t("iPhone preview", "Avance para iPhone")}</a></p>
-<h1>{t("How much <em>food</em> is left?", "¿Cuánta <em>comida</em> me queda?")}</h1>
-<p class="pickup-lead">{t("Use two of your eight tortillas and reserve two for lunch. The pantry still holds six, but only four are available for tonight’s tacos.", "De ocho tortillas, usaste dos y apartaste otras dos para mañana. En la alacena quedan seis. Para los tacos de hoy puedes usar cuatro.")}</p>
-<a class="button" href="#talk-or-type">{t("Try the tortilla count", "Probar la cuenta de las tortillas")} <span aria-hidden="true">↓</span></a></div>
+<h1>{t("How many tortillas are <em>left for dinner?</em>", "¿Cuántas tortillas quedan <em>para la cena?</em>")}</h1>
+<p class="pickup-lead">{t("You have eight tortillas in the cupboard. Two are for tomorrow’s lunch. If you use two now, how many can go into tonight’s tacos?", "Tienes ocho tortillas en la alacena. Ya apartaste dos para el almuerzo de mañana. Si usas otras dos ahora, ¿cuántas quedan para los tacos de hoy?")}</p>
+<div class="food-actions"><a class="button" href="#talk-or-type">{t("Try the tortilla count", "Contar las tortillas")} <span aria-hidden="true">↓</span></a>
+{link("pantry", "Open the printable inventory", "Abrir el inventario para imprimir", "#worksheet")}</div></div>
 <figure class="pickup-capture food-phone"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
 <div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" fetchpriority="high" alt="{escape(stock_alt)}"></div>
 <span>{stock_action} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("Your private cupboard record starts with eight tortillas.", "Tu registro privado empieza con ocho tortillas en la alacena.")}</figcaption></figure></header>
 
 <section class="pickup-block food-voice" id="talk-or-type"><div>
-<h2>{t("Use two tortillas and keep lunch covered", "Usa dos tortillas y aparta las del almuerzo")}</h2>
-<p>{t("Start with eight tortillas. Use two in this example and check both counts below. The two tortillas saved for lunch stay on the shelf.", "Empieza con ocho tortillas. Usa dos en este ejemplo y revisa las cantidades de abajo. Las dos que apartaste para mañana siguen en la alacena.")}</p>
+<h2>{t("Count the tortillas for tonight", "Cuenta las tortillas para hoy")}</h2>
+<p>{t("The cupboard count includes the two tortillas you set aside. The dinner count leaves them out.", "La cuenta de la alacena incluye las dos tortillas que apartaste. La de la cena ya las descuenta.")}</p>
 <div data-food-demo><dl class="food-counts"><div><dt>{t("In the cupboard", "En la alacena")}</dt><dd data-food-total>6</dd></div>
 <div><dt>{t("Set aside for lunch", "Apartadas para mañana")}</dt><dd>2</dd></div>
 <div><dt>{t("Available for dinner", "Para cenar hoy")}</dt><dd data-food-free>4</dd></div></dl>
@@ -73,7 +85,7 @@ def render(locale):
         "Toca <strong>Registrar lo que usé</strong> e inicia el dictado, o escribe la misma frase. Puedes decir «Acabo de usar dos tortillas». Revisa el texto, elige el lote correspondiente si hay más de uno y confirma la nueva cantidad.")}</p>
 <p>{t("You can also ask “How much rice do I have left?” or describe an estimate like “I have about half a bottle of ketchup left.” Pantry dictation runs on supported iPhones in English and Spanish with microphone and speech permission.",
         "También puedes preguntar «¿Cuánto arroz me queda?» o dar un cálculo aproximado, como «Me queda más de la mitad del frasco de salsa casera». El dictado funciona en inglés y español en los iPhone compatibles, con permiso para usar el micrófono y el reconocimiento de voz.")}</p>
-{link("pantry", "Count one shelf with the printable worksheet", "Haz el mismo recuento en papel", "#worksheet")}</div>
+</div>
 <figure class="pickup-capture food-receipt food-use"><a data-zoom href="{asset}/pantry-use-review.webp" data-zoom-alt="{escape(use_alt)}" aria-label="{use_action}">
 <div class="pickup-frame"><img src="{asset}/pantry-use-review-detail.webp" width="798" height="836" loading="lazy" decoding="async" alt="{escape(use_alt)}"></div>
 <span>{use_action} <span aria-hidden="true">↗</span></span></a>
@@ -86,12 +98,22 @@ def render(locale):
 {t("Warm the four available tortillas. Mash a cup of cooked beans in a skillet with a spoonful of water. Fill the tortillas and finish with lime. Tomorrow’s two tortillas stay set aside.", "Calienta las cuatro tortillas disponibles. Machaca una taza de frijoles cocidos en el sartén con un chorrito de agua. Rellena las tortillas y sírvelas con limón. Las dos del almuerzo de mañana siguen apartadas.")}</p>
 {link("meals", "Find a dinner with three ingredients", "Busca una cena con tres ingredientes", "#ingredient-dinners")}</div>
 {link("library", "Find a dinner in your recipe library", "Busca una cena en tu recetario")}</div>
-<section id="freezer-inventory" aria-labelledby="freezer-inventory-title"><h3 id="freezer-inventory-title">{t("Make a freezer inventory list, one drawer at a time", "Una lista para la comida que guardas en el congelador")}</h3>
+<figure class="pickup-capture food-fridge">
+<a data-zoom href="{asset}/build14-pantry-1000.webp" data-zoom-alt="{escape(fridge_alt)}">
+<div class="pickup-frame"><img {screen_sources(locale, "build14-pantry", "(max-width: 680px) 86vw, 400px", (360, 640, 1000))} width="1320" height="2868" loading="lazy" decoding="async" alt="{escape(fridge_alt)}"></div>
+<span>{t("See the fridge on iPhone", "Ver el refri en el iPhone")} <span aria-hidden="true">↗</span></span></a>
+<figcaption>{t("In this fridge, one cup of cooked beans is enough for the tacos. The rice and corn can wait for tomorrow.", "En este otro ejemplo hay cuatro huevos en el refri y cuatro tortillas en la despensa. La app sugiere quesadillas de huevo revuelto.")}</figcaption></figure></section>
+<section class="pickup-block food-freezer" id="freezer-inventory" aria-labelledby="freezer-inventory-title"><div><p class="pickup-kicker">{t("My Pantry · Freezer", "Mi despensa · Congelador")}</p>
+<h2 id="freezer-inventory-title">{t("Count the freezer one drawer at a time", "Revisa el congelador cajón por cajón")}</h2>
 <p>{t("When you record leftovers, enter the ingredients you used. Count the portions you put away and choose Freezer. In Named pantry places, give the freezer and drawer names you can search for later.",
         "Al registrar lo que sobró, anota los ingredientes que usaste. Cuenta las porciones que guardaste y elige Congelador. En Ubicaciones con nombre puedes ponerle nombre al congelador y al cajón para encontrarlos después.")}</p>
-<ul><li><strong>{t("Lentil soup, top drawer.", "Sopa de lentejas, cajón de arriba.")}</strong> {t("Three tubs hold one serving each. Set one aside for Monday lunch. That leaves two portions for dinner.", "Guardaste tres recipientes con una porción cada uno. Aparta uno para la comida del lunes. Te quedan dos porciones para cenar.")}</li>
-<li><strong>{t("Peas, bottom drawer.", "Chícharos, cajón de abajo.")}</strong> {t("The bag looks half full. Write down “about half a bag.” If a recipe needs one cup, measure the peas first.", "La bolsa se ve a la mitad. Anota «media bolsa, más o menos». Si tu receta pide una taza, mide los chícharos antes de contar con ellos.")}</li></ul>
-{link("pantry", "Count and print just the freezer", "Cuenta e imprime solo lo del congelador", "#freezer-sheet")}</section></section>
+<p class="food-drawers"><strong>{t("Lentil soup, top drawer.", "Sopa de lentejas, cajón de arriba.")}</strong> {t("Three tubs hold one serving each. Set one aside for Monday lunch. That leaves two portions for dinner.", "Guardaste tres recipientes con una porción cada uno. Aparta uno para la comida del lunes. Te quedan dos porciones para cenar.")}</p>
+{link("pantry", "Count and print just the freezer", "Cuenta e imprime solo lo del congelador", "#freezer-sheet")}</div>
+<figure class="pickup-capture food-frozen">
+<a data-zoom href="{asset}/pantry-freezer.webp" data-zoom-alt="{escape(freezer_alt)}">
+<div class="pickup-frame"><img src="{asset}/pantry-freezer.webp" width="{freezer_width}" height="{freezer_height}" loading="lazy" decoding="async" alt="{escape(freezer_alt)}"></div>
+<span>{t("See the freezer entry on iPhone", "Ver el registro del congelador en el iPhone")} <span aria-hidden="true">↗</span></span></a>
+<figcaption>{t("Check the amount and place before saving. Here, the shopper measured two cups of peas.", "Puedes guardar el arroz aunque todavía no sepas cuánto hay. Revisa la cantidad antes de contar con él para la cena.")}</figcaption></figure></section>
 
 <section class="pickup-block food-putaway"><div><h2>{t("Put groceries away as you unpack.", "Registra la compra al guardarla.")}</h2>
 <p>{t("For a new food, tap <strong>Add food</strong>, give it a name and pick cupboard, fridge or freezer. Enter a count if you know it. You can also scan a package barcode and check its name and usable amount.",

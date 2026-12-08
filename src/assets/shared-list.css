@@ -30,10 +30,10 @@
 .sl-kicker, .sl-currency {
   font-size: .94rem; letter-spacing: .065em; font-weight: 700; text-transform: uppercase;
 }
-.sl-case, .sl-handoff, .sl-access { border-top: 1px solid var(--sl-rule); padding-block: clamp(2.1rem, 4.5vw, 4rem); }
+.sl-case, .sl-access { border-top: 1px solid var(--sl-rule); padding-block: clamp(2.1rem, 4.5vw, 4rem); }
 .sl-kicker { color: var(--plum); margin-bottom: .65rem; }
 .sl-section-head { margin-bottom: 1.8rem; }
-.sl-section-head h2, .sl-handoff h2, .sl-access h2 { margin-bottom: 0; font-size: clamp(2.35rem, 4.8vw, 4.35rem); line-height: 1.03; }
+.sl-section-head h2, .sl-access h2 { margin-bottom: 0; font-size: clamp(2.35rem, 4.8vw, 4.35rem); line-height: 1.03; }
 .sl-case-grid, .sl-pick-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: clamp(1.5rem, 5vw, 5rem); }
 .sl-steps { position: relative; list-style: none; margin: 0; padding-left: 1.55rem; }
 .sl-steps li { position: relative; padding: .2rem 0 1.5rem 1.15rem; border-left: 1px solid var(--sl-rule); }
@@ -63,11 +63,11 @@
 .sl-aisle li { padding-left: .35rem; margin-bottom: .8rem; }
 .sl-aisle li:last-child { margin-bottom: 0; }
 .sl-aisle li::marker { font-weight: 720; color: var(--sl-green); }
-.sl-handoff, .sl-access { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 1.2rem clamp(1.8rem, 5vw, 5rem); }
-.sl-handoff h2, .sl-access h2 { font-size: clamp(2.3rem, 3.7vw, 3.6rem); }
+.sl-access { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 1.2rem clamp(1.8rem, 5vw, 5rem); }
+.sl-access h2 { font-size: clamp(2.3rem, 3.7vw, 3.6rem); }
 .sl-access { padding-bottom: 0; }
 @media (max-width: 760px) {
-  .sl-hero, .sl-case-grid, .sl-pick-grid, .sl-decisions, .sl-handoff, .sl-access { grid-template-columns: minmax(0,1fr); }
+  .sl-hero, .sl-case-grid, .sl-pick-grid, .sl-decisions, .sl-access { grid-template-columns: minmax(0,1fr); }
   .sl-ticket { max-width: 34rem; }
   .sl-hero { gap: 1.65rem; }
   .sl-steps { padding-left: .45rem; }
@@ -118,7 +118,6 @@
 .sl-request-proof { display: grid; align-items: start; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 1rem clamp(1.6rem,4vw,4rem); margin-block-start: 1.8rem; }
 @media(max-width:720px) { .sl-request-proof { grid-template-columns: minmax(0,1fr); } }
 .sl-ticket .sl-kicker { color: #e6e9b7; }
-.sl-ticket .sl-choose label:has(:checked) { background: #e6e9b7; color: #38263c; }
 .sl-ticket .sl-choose label:focus-within { outline-color: #9bd7ff; }
 @media(max-width: 720px) {
   .sl-hero { gap: 1rem; }
@@ -128,4 +127,21 @@
 }
 
 .sl-bag-outcome strong { display: inline-block; padding: .15rem .45rem; background: var(--pear); color: var(--selection-ink); }
-.sl-ticket .sl-choose label:has(:checked) { background: transparent; color: inherit; }
+
+/* The same last bag, first in a dated message and then on a connected trip. */
+.sl-guide .sl-hero { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; gap: 1.4rem clamp(1.25rem,3.25vw,3rem); }
+.sl-intro { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: .5rem clamp(1.25rem,3.25vw,3rem); }
+.sl-intro .sl-lead { margin: 0; }
+.sl-intro .sl-jumps { grid-column: 1 / -1; }
+.sl-hero .sl-copy, .sl-hero .sl-ticket { max-width: none; padding: clamp(1.1rem,2.8vw,2.2rem); }
+.sl-hero .sl-copy { background: var(--guide-tint); border-radius: 1.1rem; }
+.sl-hero :is(.sl-copy,.sl-ticket) > :is(h2,.sl-kicker) { margin-block: 0 .65rem; }
+.sl-hero .sl-copy h2 { color: var(--plum); }
+.sl-copy blockquote { margin: 1rem 0; padding: .85rem 1.1rem; background: var(--guide-card); border-radius: 1.2rem 1.2rem 1.2rem .25rem; font-size: 1.12rem; }
+.sl-copy time { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .95rem; }
+.sl-ticket .sl-choose label { border-radius: .8rem; padding: .85rem; cursor: pointer; }
+.sl-ticket .sl-choose label:has(:checked) { background: #e6e9b7; color: #38263c; }
+.sl-ticket .sl-bag-outcome strong { border-radius: .5rem; }
+@media (max-width: 760px) {
+  .sl-guide .sl-hero, .sl-intro { grid-template-columns: minmax(0,1fr); gap: .9rem; }
+}

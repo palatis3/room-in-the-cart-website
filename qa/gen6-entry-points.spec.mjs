@@ -5,7 +5,7 @@ const markets = [
     locale: 'en-US', home: '/', pickup: '/grocery-pickup-shortages/', meals: '/meal-planner/',
     shared: '/iphone/shared-grocery-list/', household: '/household/', list: '/grocery-list/',
     packs: '/tools/pack-calculator/', trip: '/tools/grocery-cost-estimator/', restock: '/tools/pantry-restock-checklist/',
-    packLabel: /unit prices and pack totals/i, tripLabel: /one trip with your prices/i,
+    tools: 'Tools', packLabel: /unit prices and checkout totals/i, tripLabel: /estimate one grocery trip/i,
     finder: /ingredients that arrived/i, copy: /how to text a copy on iPhone/i,
     localList: /my list in this browser/i, availability: /no announced release date/i,
     packDescription: /whole packs.*checkout/i, tripDescription: /one grocery trip.*your store prices/i,
@@ -14,7 +14,7 @@ const markets = [
     locale: 'es-MX', home: '/es/', pickup: '/es/compra-del-super-incompleta/', meals: '/es/plan-de-comidas/',
     shared: '/es/iphone/lista-del-super-compartida/', household: '/es/plan-hogar/', list: '/es/lista-del-super/',
     packs: '/es/herramientas/comparar-paquetes/', trip: '/es/herramientas/calcular-gasto-del-super/', restock: '/es/herramientas/que-falta-en-la-despensa/',
-    packLabel: /precio por unidad y total en caja/i, tripLabel: /una compra con tus precios/i,
+    tools: 'Herramientas', packLabel: /precio unitario y el total/i, tripLabel: /gasto de una compra/i,
     finder: /ingredientes que sí llegaron/i, copy: /cómo mandar una copia desde el iPhone/i,
     localList: /mi lista en este navegador/i, availability: /en México aún no se pueden contratar/i,
     packDescription: /por kilo.*menos en caja/i, tripDescription: /una ida al súper.*precios de tu tienda/i,
@@ -24,12 +24,18 @@ const markets = [
 for (const m of markets) {
   test(`existing ${m.locale} tool entrances explain what the shopper can calculate`, async ({ page }) => {
     await page.goto(m.home);
-    const nav = page.locator('.desktop-links .tool-menu');
+    const header = page.getByRole('banner');
+    const nav = page.locator('.fl-directory');
     for (const [path, label, snippet] of [
       [m.packs, m.packLabel, m.packDescription], [m.trip, m.tripLabel, m.tripDescription],
     ]) {
-      await expect(nav.locator(`a[href="${path}"]`)).toHaveText(label);
-      await page.goto(path);
+      const menu = header.locator('.site-menu summary');
+      if (await menu.isVisible()) await menu.click();
+      await header.getByRole('link', { name: m.tools, exact: true }).click();
+      const action = nav.locator(`a[href="${path}"]`);
+      await expect(action).toHaveAccessibleName(label);
+      await action.click();
+      await expect(page).toHaveURL(url => url.pathname === path);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', snippet);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://roominthecart.com' + path);
       await page.goto(m.home);
