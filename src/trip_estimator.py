@@ -24,8 +24,11 @@ COPY = {
         "unpriced": "Unpriced", "invalidQty": "Check quantity",
         "print": "Print estimate", "items": "Shopping list", "entered": "Using your entries.",
         "enterCurrency": "Prices and spending limits are saved separately for USD and MXN. Enter your shelf prices in {code}.",
-        "imported": "Your checklist is ready. Match each quantity to its shelf price. For three cans priced per can, enter 3.",
-        "sourceQty": "Checklist quantity", "quantityReview": "Enter the quantity in the units on the price tag.",
+        "imported": "Your list is ready. Check what each shelf price covers.",
+        "sourceQty": "Checklist quantity", "quantityReview": "If the tag uses another unit, enter how many of that unit you’ll buy.",
+        "confirmUnit": "Use price per {unit}", "unitPrice": "Price per {unit}", "otherUnit": "Use a different price unit",
+        "unknownUnit": "Check the size on the price tag. Enter how many of that size you’ll buy.",
+        "pendingQty": "Check the price unit", "units": {"can":"can", "bag":"bag", "box":"box", "pack":"pack", "tub":"tub", "piece":"piece", "kg":"kilo", "l":"liter", "g":"gram", "ml":"milliliter"},
         "emptyQty": "No quantity entered", "reset": "Reset estimate", "resetConfirm": "Replace this estimate and both currencies’ prices with the original example?",
         "storage": "Your estimate stays in this browser.", "temporary": "Your estimate lasts in this tab. Print a copy to keep it.", "unsaved": "This browser cannot save your estimate. Print a copy to keep it.",
         "priceError": "Enter 0 or more, with up to 2 decimal places.",
@@ -52,8 +55,11 @@ COPY = {
         "unpriced": "Sin precio", "invalidQty": "Revisa la cantidad",
         "print": "Imprimir cuenta", "items": "Lista de compras", "entered": "Cálculo con tus datos.",
         "enterCurrency": "Los precios y presupuestos se guardan por separado en USD y MXN. Ingresa los precios de tu tienda en {code}.",
-        "imported": "Ya cargamos tu lista. Usa la unidad del precio de cada producto. Para medio kilo con precio por kilo, escribe 0.5.",
-        "sourceQty": "Cantidad en tu lista", "quantityReview": "Anota la cantidad en la unidad que indica el precio.",
+        "imported": "Aquí está tu lista. Revisa qué incluye cada precio.",
+        "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por otra unidad, anota cuántas de esa unidad vas a comprar.",
+        "confirmUnit": "Usar precio por {unit}", "unitPrice": "Precio por {unit}", "otherUnit": "Usar otra unidad de precio",
+        "unknownUnit": "Revisa qué cantidad incluye el precio. Anota cuántas de esas unidades vas a comprar.",
+        "pendingQty": "Revisa la unidad del precio", "units": {"can":"lata", "bag":"bolsa", "box":"caja", "pack":"paquete", "tub":"bote", "piece":"pieza", "kg":"kilo", "l":"litro", "g":"gramo", "ml":"mililitro"},
         "emptyQty": "Sin cantidad", "reset": "Restablecer cuenta", "resetConfirm": "¿Restablecer esta cuenta y los precios en ambas monedas con los datos del ejemplo?",
         "storage": "Tu cuenta se queda en este navegador.", "temporary": "Tu cuenta dura en esta pestaña. Imprime una copia para conservarla.", "unsaved": "Este navegador no puede guardar tu cuenta. Imprime una copia para conservarla.",
         "priceError": "Ingresa 0 o más, con hasta 2 decimales.",
@@ -84,11 +90,13 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
                 f'<input type="text" id="{field_id}" data-{key} value="{escape(value, quote=True)}" '
                 + (f'inputmode="decimal" maxlength="24" aria-describedby="{description_ids}">' if numeric else 'maxlength="160">')
                 + (f'<small id="{error_id}" data-error="{key}"></small>' if numeric else '')
-                + (f'<span class="te-source" id="{field_id}-source" data-source-qty hidden></span>' if key == 'qty' else '') + '</div>')
+                + '</div>')
 
     return f'''<fieldset data-trip-row><legend>{c["item"]} {index}</legend>
       <div class="te-row-fields">{field("item", c["item"], item)}{field("qty", c["qty"], qty, True)}
-      {field("price", c["price"] + ' (<span data-code>' + code + '</span>)', price, True)}</div>
+      {field("price", '<span data-price-label>' + c["price"] + '</span> (<span data-code>' + code + '</span>)', price, True)}</div>
+      <div class="te-source" data-source-controls hidden><span id="trip-{index}-qty-source" data-source-qty></span>
+      <button type="button" data-price-basis hidden></button></div>
       <div class="te-row-bottom"><span>{c["line"]} <strong data-line-total>{amount or c["unpriced"]}</strong></span>
       <button data-remove type="button" aria-label="{c["remove"]} {escape(item or c["item"], quote=True)}">{c["remove"]}</button></div>
     </fieldset>'''

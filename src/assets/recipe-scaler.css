@@ -138,3 +138,9 @@
 @media print { .rs :is(.rs-result-actions, .rs-transfer-feedback) { display: none !important; } }
 
 .rs-result-actions[inert] { visibility: hidden; }
+
+.rs-presets { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.rs-shopping-summary [data-first-amount] { margin-block-start: .25rem; }
+.rs-card-fallback { display: none; }
+.rs:target:not([data-ready]) .rs-card-fallback { display: block; margin-block: 1.25rem; }
+.rs:target:not([data-ready]) :is(.rs-layout, .rs-hero .rs-jump) { display: none; }

@@ -5,10 +5,15 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const file = new URL('../hosting/ci-public.zip', import.meta.url);
-const script = execFileSync('python3', ['-c',
-  "import sys,zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read('_worker.js'))", fileURLToPath(file)]);
-const { default: worker } = await import('data:text/javascript;base64,' + script.toString('base64'));
+async function loadPackagedWorker(archive) {
+  const file = new URL('../hosting/' + archive, import.meta.url);
+  const script = execFileSync('python3', ['-c',
+    "import sys,zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read('_worker.js'))", fileURLToPath(file)]);
+  const module = await import('data:text/javascript;base64,' + script.toString('base64'));
+  return module.default;
+}
+
+const worker = await loadPackagedWorker('ci-public.zip');
 const publicDir = new URL('../dist-public/', import.meta.url);
 const apex = 'https://roominthecart.com';
 const preview = 'https://branch.room-in-the-cart-public.pages.dev';
@@ -70,12 +75,21 @@ console.log('Public release verified offline across its canonical and preview ho
 // The normal verify pipeline packages prelaunch first. Its output must survive the public build.
 const defaultManifest = new URL('../hosting/ci-manifest.json', import.meta.url);
 if (process.argv.includes('--check-prelaunch')) {
+  const prelaunchWorker = await loadPackagedWorker('ci.zip');
   const inventory = JSON.parse(await readFile(defaultManifest, 'utf8'));
   for (const [path, expected] of Object.entries(inventory)) {
     if (path === '_headers' || path === '_worker.js') continue;
     const bytes = await readFile(new URL('../dist/' + path, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), expected.sha256, 'prelaunch output changed: ' + path);
-    if (path.endsWith('.html')) assert.match(bytes.toString(), /<meta name="robots" content="noindex,follow">/);
+    if (path.endsWith('.html')) {
+      const url = apex + '/' + path.replace(/index\.html$/, '');
+      const response = await prelaunchWorker.fetch(new Request(url), {
+        ASSETS: { fetch: async () => new Response(bytes, { headers: { 'Content-Type': 'text/html' } }) },
+      });
+      assert.equal(response.status, 200, url);
+      assert.equal(response.headers.get('X-Robots-Tag'), exclude, url);
+      assert.match(await response.text(), /<meta name="robots" content="noindex,follow">/, url);
+    }
   }
   console.log('Default dist/ still matches its prelaunch manifest after building the public candidate.');
 }

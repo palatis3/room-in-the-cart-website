@@ -179,6 +179,9 @@ def render(locale, app_store=None):
         badge = escape(app_store["badge"], quote=True)
         store_link = f'<a class="hp-store-link" href="{url}"><img src="{badge}" alt="{c["store_alt"]}"></a>'
 
+    app_note = t("iPhone app available", "App para iPhone disponible") if app_store else t(
+        "iPhone release date pending", "App para iPhone aún sin fecha"
+    )
     plans = t("Household", "Plan Hogar")
     offer = t("<strong>Planned U.S. price · USD 49.99 per year</strong> Up to two named adult planners. Apple shows the final price before purchase.",
               "<strong>En México todavía no se puede contratar el plan Hogar.</strong> El precio previsto en Estados Unidos es de USD 49.99 al año para un máximo de dos personas adultas con acceso a su nombre. Apple mostrará el precio antes de la compra.")
@@ -186,13 +189,16 @@ def render(locale, app_store=None):
 <div class="hp">
   <section class="hp-hero" id="tour" aria-labelledby="hp-headline">
     <header class="hp-hero-copy">
-      <p class="hp-kicker">{t("Meal planning for iPhone", "Planeación de comidas para iPhone")}</p>
+      <p class="hp-kicker">{t("Free web tools", "Herramientas web gratis")} · {app_note}</p>
       <h1 id="hp-headline">{t("Dinner starts in<br>your <em>pantry.</em>", "De tu despensa<br>a la <em>mesa.</em>")}</h1>
-      <p class="hp-intro">{t("Find a dinner with what you have. Put what’s missing on your grocery list and compare prices before you shop.", "Elige qué cenar con lo que ya tienes. Anota lo que falta en tu lista del súper y compara precios antes de comprar.")}</p>
-      <div class="hp-actions">
-        <a href="{route("meals", locale)}#ingredient-dinners" class="hp-button">{t("Choose ingredients", "Elige ingredientes")} <span aria-hidden="true">→</span></a>
-        <a href="{route("calculator", locale)}" class="hp-text-link">{t("Compare pack prices", "Compara precios")} <span aria-hidden="true">→</span></a>
-      </div>
+      <p class="hp-intro">{t("Choose what you have and find a dinner. Add what’s missing to your grocery list.", "Elige lo que tienes y encuentra qué cenar. Anota lo que te falta en tu lista del súper.")}</p>
+      <nav class="hp-actions" aria-label="{t("Free web tools", "Herramientas web gratis")}">
+        <a href="{route("meals", locale)}#ingredient-dinners" class="hp-button">{t("Choose dinner ingredients", "Elige ingredientes para cenar")} <span aria-hidden="true">→</span></a>
+        <div class="hp-shopping-actions">
+          <a href="{list_url}#worksheet" class="hp-text-link">{t("Make a grocery list", "Haz tu lista del súper")}</a>
+          <a href="{route("calculator", locale)}" class="hp-text-link">{t("Compare two packs", "Compara paquetes")}</a>
+        </div>
+      </nav>
     </header>
     <figure class="hp-hero-media"><div class="hp-recipe">
       <picture>
@@ -264,16 +270,17 @@ def render(locale, app_store=None):
         <p class="hp-static" data-demo-fallback>{t("Six tortillas are free for dinner, so write two on your list.", "Quedan seis tortillas para cenar, así que anota dos en tu lista.")}</p>
         <a class="hp-result-link hp-step-link" data-list-link href="{list_url}#worksheet" aria-describedby="hp-needed"
           data-add="{t("Add to your list", "Agrega a tu lista")}" data-open="{t("Open your list", "Abre tu lista")}"><span data-link-text>{t("Open the printable list", "Abre la lista para imprimir")}</span><span aria-hidden="true">→</span></a>
+        <a class="hp-shelf-question" href="{route("calculator", locale)}#pack-challenge">{t("Try an egg-pack price challenge", "Prueba el reto de los paquetes de huevo")} <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div></section>
 
+  {feature_slider(locale)}
   <nav class="hp-plan-row" aria-label="{t("Explore the iPhone plans", "Conoce los planes para iPhone")}">
     <a href="{free}"><strong>{t("Free", "Plan gratis")}</strong><span>{t("Keep a private list or send someone a copy.", "Guarda tu lista privada o envíale una copia a alguien.")}</span><b aria-hidden="true">→</b></a>
     <a href="{household}"><strong>{t("Household", "Plan Hogar")}</strong><span>{t("Plan meals together · Two adult planners · $49.99/year at U.S. launch", "Planeación compartida · Dos personas adultas · Solo en EE. UU. al lanzamiento")}</span><b aria-hidden="true">→</b></a>
   </nav>
-  <p class="hp-share-note"><a href="{route("shared", locale)}">{t("Which parts of a grocery list can I share for free?", "¿Qué puedo compartir de mi lista del súper gratis?")} <span aria-hidden="true">→</span></a></p>
-  {feature_slider(locale)}
+  <p class="hp-share-note"><a href="{free}#free-household">{t("One dinner or a saved week? Compare plans", "¿Una cena o un menú para repetir? Compara los planes")} <span aria-hidden="true">→</span></a></p>
   <section class="hp-house" id="household" aria-labelledby="hp-house-title"><div class="hp-wrap hp-house-grid">
     <div class="hp-house-story"><p class="hp-kicker">{t("Household · Shared meal planning", "Plan Hogar · Comidas en familia")}</p>
       <h2 id="hp-house-title">{t("Two dinners off the calendar. One fewer bag of rice.", "Dos cenas menos. Una bolsa de arroz en vez de dos.")}</h2>

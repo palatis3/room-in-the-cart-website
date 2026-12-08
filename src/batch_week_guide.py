@@ -7,7 +7,7 @@ def metadata(locale):
     return (
         local(locale, "Batch cooking for the week on iPhone",
               "Cocina para varios días con sopa de lentejas y tinga en iPhone"),
-        local(locale, "Try a batch cooking plan for lentil soup and chicken tinga. Change how many portions you made and see which dinners and packed lunches still need food.",
+        local(locale, "Try a two-day meal prep plan for lentil soup and chicken tinga. Change how many portions you made and see which dinners and packed lunches still need food.",
               "Planea dos días de cocina con sopa de lentejas y tinga de pollo. Prueba con distintas porciones y descubre para qué cenas y comidas para llevar te alcanza."),
     )
 
@@ -71,7 +71,11 @@ def _worksheet(locale):
             "Salió 1 porción" if amount == 1 else f"Salieron {amount} porciones")
         sunday = table(0, (3, 3, 3), (0, 0, 2), amount,
                        t("Sunday’s lentil soup", "Sopa de lentejas del domingo"), subtotal)
-        sunday_tables.append(f'<div class="bw-sunday bw-case-{amount}"><p class="bw-reading" aria-live="polite">{takeaway}</p>{sunday}</div>')
+        lunches_covered = min(amount, 2)
+        dinners_covered = min(amount - lunches_covered, 9)
+        coverage = t(f"{dinners_covered} of 9 dinner portions · {lunches_covered} of 2 lunches",
+                     f"{dinners_covered} de 9 porciones para cenar · {lunches_covered} de 2 almuerzos")
+        sunday_tables.append(f'<div class="bw-sunday bw-case-{amount}"><p class="bw-reading" aria-live="polite"><strong>{coverage}</strong>{takeaway}</p>{sunday}</div>')
 
     wednesday = table(3, (2, 2, 2, 2), (0, 1, 1, 0), 10,
                       t("Wednesday’s chicken tinga", "Tinga de pollo del miércoles"),
@@ -79,7 +83,7 @@ def _worksheet(locale):
     return f'''<section class="bw-week" id="portion-calendar" aria-labelledby="bw-week-title">
 <div class="bw-week-intro"><fieldset class="bw-switch"><legend id="bw-week-title">{t("How many portions did Sunday’s soup make?", "¿Cuántas porciones salieron de la olla del domingo?")}</legend>
 <div>{controls}</div></fieldset>
-<p class="bw-table-key">{t("Pack the two Tuesday lunches first. Then count three bowls of soup for each dinner. If Tuesday’s dinner says “1 of 3,” one person has soup and two still need dinner.", "Aparta primero los dos almuerzos del martes y cuenta tres platos de sopa para cada cena. Si lees «1 de 3» en la cena del martes, hay un plato listo y faltan dos.")}</p></div>
+<p class="bw-table-key">{t("Set aside two lunches for Tuesday. The remaining soup goes to three people at dinner, starting Sunday.", "Aparta dos porciones para llevar el martes. El resto de la sopa se reparte entre tres personas a la hora de cenar, empezando el domingo.")}</p></div>
 <div class="bw-calendars"><div class="bw-first-pot">{"".join(sunday_tables)}</div>
 <div class="bw-second-pot">{wednesday}<p class="bw-reading">{t("Plan for ten portions of tinga. Serve two over rice on Wednesday and pack one for Thursday’s tostadas. Seven remain for the other six dinner portions and Friday’s lunch.",
     "Calcula diez porciones de tinga. Sirve dos con arroz el miércoles y aparta una para las tostadas del jueves. Quedan siete para los otros seis platos de cena y el almuerzo del viernes.")}</p><p class="bw-two-ways"><a href="#pollo-deshebrado">{t("Make the chicken tinga", "Prepara la tinga con pollo deshebrado")} ↓</a>
@@ -98,7 +102,7 @@ def render(locale):
 <header class="bw-hero"><div><p class="bw-kicker">{t("Try the web example · Household on iPhone", "Ejemplo en esta página · Plan Hogar en el iPhone")}</p>
 <h1>{t("Two cooking days for a week of meals", "Dos días de cocina para toda la semana")}</h1>
 <p class="bw-deck">{t("Sunday’s lentil soup makes nine portions. Set aside two lunches, then see how many of the three dinner plates you can fill each night.", "La sopa de lentejas del domingo rinde nueve porciones. Aparta dos para llevar el martes. ¿Para cuántas de las tres personas alcanza la cena cada noche?")}</p>
-<a class="text-link" href="#portion-calendar">{t("Try a nine-portion pot", "Ver para qué alcanzan nueve porciones")} <span aria-hidden="true">↓</span></a></div></header>
+<a class="text-link" href="#portion-calendar">{t("Change the number of portions", "Cambiar el número de porciones")} <span aria-hidden="true">↓</span></a></div></header>
 
 {_worksheet(locale)}
 

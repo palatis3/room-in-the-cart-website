@@ -21,7 +21,7 @@ def feature_slider(locale):
 
         return f'<template>{image}</template><noscript>{image}</noscript>'
 
-    paid = t("Household Annual", "Plan Hogar anual · EE. UU.")
+    paid = t("U.S. Household Annual on iPhone", "Plan Hogar anual para iPhone · Solo en EE. UU.")
     free = t("Free on iPhone", "Gratis en el iPhone")
     slides = (
         ("dinners", paid, t("Plan three dinners in one shop.", "Arma una sola lista para tres cenas."),

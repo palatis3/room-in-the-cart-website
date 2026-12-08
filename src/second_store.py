@@ -7,10 +7,10 @@ from routes import local, route
 EXAMPLES = {
     "en-US": dict(currency="USD", one="62.00", split="54.00", distance="6", rate="0.50",
                   fees="1.00", minutes="15", hourly="12.00",
-                  grocery="8.00", travel="4.00", cash="4.00", time="3.00", net="1.00", allowance="7.00"),
+                  oneStop="62.00", twoStops="58.00", grocery="8.00", travel="4.00", cash="4.00", time="3.00", net="1.00", allowance="7.00"),
     "es-MX": dict(currency="MXN", one="780.00", split="690.00", distance="8", rate="3.50",
                   fees="12.00", minutes="15", hourly="120.00",
-                  grocery="90.00", travel="40.00", cash="50.00", time="30.00", net="20.00", allowance="78.00"),
+                  oneStop="780.00", twoStops="730.00", grocery="90.00", travel="40.00", cash="50.00", time="30.00", net="20.00", allowance="78.00"),
 }
 
 
@@ -36,9 +36,9 @@ def render(locale):
         "adjustedSave": t("Counting your extra time, the split still saves {value}.", "Al contar tu tiempo extra, repartir la compra todavía te ahorra {value}."),
         "adjustedLoss": t("Counting your extra time, one stop comes out {value} ahead.", "Al contar tu tiempo extra, ahorras {value} si haces una sola parada."),
         "adjustedTie": t("Counting your extra time, the two options break even.", "Al contar tu tiempo extra, las dos opciones quedan a la par."),
-        "start": t("Compare my two grocery totals", "Calcular si me conviene la vuelta"),
+        "start": t("Compare my totals", "Comparar mis totales"),
         "myResult": t("Your comparison", "Tu comparación"),
-        "example": t("Worked example", "Ejemplo con estos precios"),
+        "example": t("Worked example · Sample prices", "Ejemplo con precios de muestra"),
         "pendingTitle": t("The cash difference is still unknown.", "Todavía falta calcular la diferencia de gastos."),
         "incomplete": t("Finish pricing the same quantities in both plans. A partial basket cannot tell you whether the extra stop pays off.",
                         "Completa los precios de las mismas cantidades en ambos planes. Con una compra incompleta todavía no se sabe si conviene la segunda parada."),
@@ -73,7 +73,7 @@ def render(locale):
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}#guides">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
 <header class="ss-hero"><h1>{t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?")}</h1>
-<div><p>{t("Price the same list at one store and across two stores. Add the extra miles and fees. You can count your time too.", "Compara la misma lista en una tienda y en dos. Suma el costo del traslado y, si quieres, el de tu tiempo.")}</p>
+<div><p>{t("Price the same list at one store and across two. Include the extra mileage and fees. You can value your time separately.", "Cotiza la misma lista en una tienda y en dos. Incluye el traslado y los cargos. Puedes ponerle un valor a tu tiempo.")}</p>
 <a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
 
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
@@ -99,6 +99,9 @@ def render(locale):
 <div class="ss-pair">{field("minutes",t("Extra minutes for the stop", "Minutos extra por la parada"))}{field("hourly",t("Value per hour (USD)", "Valor por hora (MXN)"))}</div></fieldset></fieldset>
 <div class="ss-actions"><a class="button" href="#ss-result">{t("View comparison", "Ver comparación")}</a><button data-ss-reset type="button">{t("Reset to the example", "Restablecer el ejemplo")}</button></div></div>
 <section class="ss-breakdown" aria-labelledby="ss-breakdown-heading"><h3 id="ss-breakdown-heading">{t("How the totals add up", "Cómo se calcula la diferencia")}</h3>
+<dl class="ss-route-totals">
+{result("oneStop", t("One stop", "Una parada"))}
+{result("twoStops", t("Two stops, including the detour", "Dos paradas, con el desvío"))}</dl>
 <dl class="ss-ledger">
 {result("grocery", t("Grocery difference before travel", "Diferencia en el súper antes del traslado"))}
 {result("travel", t("Extra driving and fees", "Traslado y cargos extra"))}

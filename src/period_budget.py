@@ -28,11 +28,12 @@ def render(locale):
     left = limit - paid - upcoming - reserve
     updated = limit - paid - upcoming - actual
     released = limit - paid - upcoming
+    larger_trip = t(55, 700)
+    shortfall = larger_trip - released
     full = money(limit)
     ledger = [
         (t("Monday · groceries paid", "Lunes · compra pagada"), paid),
         (t("Wednesday · planned grocery trip", "Miércoles · compra prevista"), upcoming),
-        (t("Saturday · set aside for fruit and vegetables", "Sábado · apartado para fruta y verdura"), reserve),
     ]
     lines = "".join(f'<div><dt>{name}</dt><dd>{money(amount)}</dd></div>' for name, amount in ledger)
     cases = (
@@ -51,11 +52,26 @@ def render(locale):
          t(f"If you cancel the trip, you can spend the ${reserve} on something else. Only Monday and Wednesday count this week. If you move the trip to next week, you’ll still need money for it then.",
            f"Si cancelas la compra del sábado y liberas los {money(reserve)}, solo cuentan el lunes y el miércoles. Ese dinero queda disponible para otra compra. Si la dejas para la próxima semana, todavía tendrás que pagarla."),
          f"{limit:,} − {paid:,} − {upcoming:,} = {released:,}"),
+        ("over-budget", t(f"Raise Saturday’s estimate to {money(larger_trip)}", f"Subir la compra del sábado a {money(larger_trip)}"),
+         t("Over the weekly budget", "Por encima del presupuesto semanal"), money(shortfall),
+         t(f"After Monday and Wednesday, you can spend {money(released)}. Cut {money(shortfall)} from Saturday’s groceries to stay within the week’s limit.",
+           f"Después del lunes y el miércoles quedan {money(released)}. Quita {money(shortfall)} de la compra del sábado para respetar el límite semanal."),
+         f"{limit:,} − {paid:,} − {upcoming:,} − {larger_trip:,} = −{shortfall:,}"),
     )
     case_html = "".join(f'''<details id="{anchor}" name="budget-outcome"{' open' if i == 0 else ''}>
 <summary>{question}</summary><div class="period-result"><div><span>{label}</span><strong>{answer}</strong></div>
 <p>{why}</p><p class="period-equation"><span class="period-unit">{currency}</span> {formula}</p></div></details>'''
                         for i, (anchor, question, label, answer, why, formula) in enumerate(cases))
+    ledger_states = (
+        ("as-planned", t("Set aside for Saturday", "Apartado para el sábado"), reserve, left),
+        ("apply", t("Saturday’s new estimate", "Nuevo total del sábado"), actual, updated),
+        ("release", t("Saturday’s canceled trip", "Compra del sábado cancelada"), 0, released),
+        ("over-budget", t("Saturday’s higher estimate", "Total más alto del sábado"), larger_trip, -shortfall),
+    )
+    ledger_outcomes = []
+    for key, saturday_label, saturday_amount, balance in ledger_states:
+        balance_label = t("Left for other groceries", "Disponible para otras compras") if balance >= 0 else t("Over the weekly budget", "Por encima del presupuesto semanal")
+        ledger_outcomes.append(f'<div class="period-state state-{key}"><dl><div><dt>{saturday_label}</dt><dd>{money(saturday_amount)}</dd></div></dl><div class="period-balance"><span>{balance_label}</span><b>{money(abs(balance))}</b></div></div>')
     if locale == "en-US":
         budget_method = '''<details class="period-method"><summary>How does $120 compare with a US food plan?</summary>
 <p>The $120 is this household’s chosen limit. In October 2026, the USDA Thrifty Food Plan came to about $146 a week for one woman and one man aged 20–50 preparing all meals and snacks at home.</p>
@@ -70,14 +86,15 @@ def render(locale):
 <nav class="period-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route('home', locale)}">{t("Home", "Inicio")}</a> / <a href="{route('features', locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Grocery budget", "Presupuesto del súper")}</nav>
 <header class="period-hero"><div><p class="period-label">{t("Sample week · Household on iPhone", "Semana de ejemplo · Plan Hogar para iPhone")}</p>
 <h1>{t("A weekly grocery budget for two", "El presupuesto semanal del súper para dos")}</h1>
-<p class="period-lead">{t("Start with $120. After Monday’s $46 shop and Wednesday’s $24 estimate, set aside $20 for Saturday. How much room is left if that trip changes?", "De los 1,600 pesos de la semana, dos personas gastaron 610 el lunes y calculan gastar 350 el miércoles. Aparta 280 para el sábado y prueba qué cambia si sube el precio o cancelan la vuelta.")}</p>
-<a class="button" href="#budget-choices">{t("Change Saturday’s grocery plan", "Comparar las tres opciones del sábado")} ↓</a></div>
+<p class="period-lead">{t("Two people have $120 for the week and have spent $46. After allowing for Wednesday and Saturday, $30 is still free. Try changing Saturday’s trip.", "Dos personas tienen 1,600 pesos para la semana y ya gastaron 610. Después de apartar lo del miércoles y el sábado, quedan 360 pesos. Prueba qué pasa si cambia la compra del sábado.")}</p>
+<a class="button" href="#budget-choices">{t("Change Saturday’s grocery plan", "Cambiar el plan del sábado")} ↓</a></div>
 </header>
 
-<section id="budget-choices" class="period-split" aria-labelledby="period-choices-title"><div class="period-cases"><h2 id="period-choices-title">{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
-{case_html}{budget_method}</div><div class="period-sheet"><p class="period-label">{t("Sample week for two", "Semana de ejemplo para dos")}</p><h2>{t("The week at a glance", "La semana en números")}</h2>
+<section id="budget-choices" class="period-split" aria-labelledby="period-choices-title"><div class="period-sheet"><p class="period-label">{t("Sample week for two", "Semana de ejemplo para dos")}</p><h2>{t("The week at a glance", "La semana en números")}</h2>
 <p>{t("Grocery budget", "Presupuesto del súper")} <strong>{full}</strong></p>
-<dl>{lines}</dl><div class="period-balance"><span>{t("Left for other groceries this week", "Queda para otras compras de la semana")}</span><b>{money(left)}</b></div></div></section>
+<dl>{lines}</dl>{"".join(ledger_outcomes)}</div>
+<div class="period-cases"><h2 id="period-choices-title">{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
+{case_html}{budget_method}</div></section>
 <section class="period-reading" id="partial-budget"><h2>{t("How much can I still spend?", "¿Cuánto me queda para gastar?")}</h2>
 <div><h3>{t("A price is missing", "Falta un precio")}</h3>
 <p>{t(f"What if Wednesday’s ${upcoming} covers only the items with prices? With Saturday’s money set aside, you have at most ${left} left. To find the least you might have left, you need to know the most those missing items could cost.",

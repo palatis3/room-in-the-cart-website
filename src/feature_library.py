@@ -127,13 +127,13 @@ def render(locale):
         for section_id, label in topics
     )
     examples = (
-        ("list", "#worksheet", t("Make a grocery list", "Haz tu lista del súper"), t("Free web tool", "Gratis en la web")),
-        ("receipt", "", t("Review a receipt photo", "Revisa la foto de un ticket"), t("iPhone guide", "Guía para iPhone")),
-        ("free", "#free-tools", t("Plan dinners for the week", "Planea las cenas de la semana"), t("Free on iPhone", "Plan gratis para iPhone")),
+        ("meals", "#ingredient-dinners", t("Find dinner by ingredient", "Busca qué cenar por ingrediente")),
+        ("list", "#worksheet", t("Make a grocery list", "Haz tu lista del súper")),
+        ("calculator", "", t("Compare two packs", "Compara dos paquetes")),
     )
     example_links = "".join(
-        f'<li><a href="{route(key, locale)}{fragment}"><strong>{label}</strong><small>{access}</small></a></li>'
-        for key, fragment, label, access in examples
+        f'<li><a href="{route(key, locale)}{fragment}">{label}<span aria-hidden="true">→</span></a></li>'
+        for key, fragment, label in examples
     )
     tools = "".join(
         f'<li><a href="{route(key, locale)}{fragment}">{escape(local(locale, *labels))} <span aria-hidden="true">→</span></a>'
@@ -157,9 +157,9 @@ def render(locale):
  data-one="{t("1 of {total} features matches.", "Coincide 1 de las {total} funciones.")}"
  data-some="{t("{n} of {total} features match.", "Coinciden {n} de las {total} funciones.")}"
  data-none="{t("No matching features. Try a food, a task or a shorter word.", "No se encontraron funciones. Prueba con un alimento, una tarea o una palabra más corta.")}"></p>
-<a class="fl-matches" data-matches hidden>{t("Go to matches", "Ir a los resultados")} <span aria-hidden="true">↓</span></a></form>
-<nav class="fl-topic-nav" aria-labelledby="fl-menu-title"><ul>{topic_links}</ul></nav>
-<nav class="fl-quick" aria-labelledby="fl-example-title"><h3 id="fl-example-title">{t("Try a task", "Para empezar")}</h3><ul>{example_links}</ul></nav></div>
+<a class="fl-matches" data-matches hidden><span data-result-title></span><span aria-hidden="true">↓</span></a></form>
+<nav class="fl-quick" aria-labelledby="fl-example-title"><h3 id="fl-example-title">{t("Use a free web tool", "Usa una herramienta web gratis")}</h3><ul>{example_links}</ul></nav>
+<nav class="fl-topic-nav" aria-labelledby="fl-menu-title"><ul>{topic_links}</ul></nav></div>
 <div class="fl-pantry-preview">{screen_preview("pantry", locale, featured=True)}</div>
 </header>
 {"".join(feature_group(group, locale) for group in GROUPS)}

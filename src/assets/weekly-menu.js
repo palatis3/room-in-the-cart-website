@@ -1,3 +1,4 @@
+import {savedPantry, pantrySummary} from './weekly-menu-pantry.js';
 import { weeks } from './weekly-menu-food.js';
 import {starterFoods, matchDinners, foodAmounts} from './weekly-menu-matches.js';
 
@@ -39,7 +40,7 @@ export function initialState(locale) {
   for (const [, name, unit, basis, price, sale = 'pack', stock = 0, reserved = 0] of week.groceries) {
     items[keyFor(name, unit)] = { name, unit, basis, price, sale, stock, reserved, extra: 0 };
   }
-  return { nights: week.meals.map(([id]) => recipe(locale, id, 2)), items };
+  return { nights: week.meals.slice(0, 7).map(([id]) => recipe(locale, id, 2)), items };
 }
 
 function newItem(name, unit) {
@@ -73,7 +74,7 @@ export function shoppingList(state) {
 
 // The finder counts food available for one dinner. The list deducts it once
 // from the whole week's demand. A confirmed weekly count takes precedence.
-function carryFinderCounts(locale, state, mealId, foods, drafts) {
+function carryFinderCounts(locale, state, mealId, foods, drafts, pantry) {
   const week = weeks[locale];
   const ingredients = week.meals.find(([id]) => id === mealId)[3];
   const amounts = foodAmounts(foods);
@@ -86,10 +87,13 @@ function carryFinderCounts(locale, state, mealId, foods, drafts) {
     if (!item || drafts[key] || item.stockSource === 'list') continue;
     // Older saves have no source marker. Keep any customized pantry count.
     if (!item.stockSource && (item.stock !== sampleStock || item.reserved !== sampleReserved)) continue;
-    const stock = round(item.reserved + amounts.get(food));
-    if (stock === item.stock) continue;
-    changes.push({key, stock: item.stock, source: item.stockSource, applied: stock});
+    const pantryAmount = pantry?.foods.find(([id]) => id === food)?.[1];
+    const reserved = pantryAmount === amounts.get(food) ? pantry.reserved[food] : item.reserved;
+    const stock = round(reserved + amounts.get(food));
+    if (stock === item.stock && reserved === item.reserved) continue;
+    changes.push({key, stock: item.stock, source: item.stockSource, applied: stock, reserved: item.reserved});
     item.stock = stock;
+    item.reserved = reserved;
     item.stockSource = 'finder';
   }
   return changes;
@@ -227,7 +231,19 @@ function matchResults(locale, foods, day, servings) {
     return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
       <strong data-match-shortage>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
       ${missing ? '<ul>' + missing + '</ul>' : ''}
-      <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button></article>`;
+      <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button>
+      ${meal.id === 'quesadillas' ? '<a href="#black-bean-quesadillas">Cook the black bean quesadillas ↓</a>' : meal.id === 'enfrijoladas' ? '<a href="#enfrijoladas">Preparar las enfrijoladas ↓</a>' : ''}</article>`;
+  }).join('');
+}
+
+function foodFields(locale, foods, offset = 0) {
+  const t = (en, es) => tr(locale, en, es);
+  const {groceries} = weeks[locale];
+  return foods.map(([id, amount], i) => {
+    const unit = groceries.find(row => row[0] === id)[2];
+    const options = groceries.map(([food, name]) => `<option value="${food}"${food === id ? ' selected' : ''}>${h(name)}</option>`).join('');
+    return `<div class="wm-food"><label>${t('Ingredient', 'Ingrediente')} ${offset + i + 1}<select name="food">${options}</select></label>
+      <label><span>${t('Available', 'Disponible')} (<span data-food-unit>${units[unit][locale === 'es-MX' ? 1 : 0]}</span>)</span><input name="available" type="number" min="0" max="1000000" step=".001" required value="${h(amount)}"></label></div>`;
   }).join('');
 }
 
@@ -239,17 +255,13 @@ function ingredientFinder(locale, state) {
     const [,name,unit] = groceries.find(row => row[0] === id);
     return h(name) + ' · ' + quantity(locale, amount, unit);
   });
-  const fields = foods.map(([id, amount], i) => {
-    const unit = groceries.find(row => row[0] === id)[2];
-    const options = groceries.map(([food, name]) => `<option value="${food}"${food === id ? ' selected' : ''}>${h(name)}</option>`).join('');
-    return `<div class="wm-food"><label>${t('Ingredient', 'Ingrediente')} ${i + 1}<select name="food">${options}</select></label>
-      <label><span>${t('Available', 'Disponible')} (<span data-food-unit>${units[unit][locale === 'es-MX' ? 1 : 0]}</span>)</span><input name="available" type="number" min="0" max="1000000" step=".001" required value="${amount}"></label></div>`;
-  }).join('');
   return `<section class="wm-finder" id="ingredient-dinners" aria-labelledby="wm-match-heading">
     <div class="wm-finder-head"><h2 id="wm-match-heading">${t('What can I make with these ingredients?', '¿Qué puedo cocinar con lo que tengo?')}</h2>
-    <p>${t('Choose three foods and enter how much you can spare for dinner. With a can of black beans and four tortillas, for example, you’re just 3 oz of cheddar away from quesadillas for two.', 'Elige tres ingredientes que tengas en casa y anota cuánto puedes usar. Por ejemplo, con seis tortillas, 60 g de queso fresco y 40 g de cebolla, solo te faltan 300 g de frijoles cocidos para hacer enfrijoladas para dos.')}</p></div>
+    <p>${t('Choose from the foods on this menu and enter what you can use for dinner. With one can of black beans and four tortillas, you need 3 oz of cheddar for quesadillas for two.', 'Elige ingredientes de este menú y anota cuánto puedes usar. Con seis tortillas, 60 g de queso fresco y 40 g de cebolla, te faltan 300 g de frijoles cocidos para preparar enfrijoladas para dos.')}</p></div>
     <p class="wm-static">${labels.join(' · ')}</p>
-    <form class="wm-interactive wm-match-form">${fields}
+    <p class="wm-pantry-source" data-finder-source hidden></p>
+    <form class="wm-interactive wm-match-form">${foodFields(locale,foods)}
+      <button class="wm-text" type="button" data-add-food>+ ${t('Add a food', 'Agregar un alimento')}</button>
       <label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
     </form>
     <div class="wm-match-options"><p class="wm-match-count" data-match-count>${servingCount(locale,state.nights[0].servings)}</p>
@@ -258,6 +270,26 @@ function ingredientFinder(locale, state) {
     <div class="wm-results" id="wm-match-results" data-match-results>${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
     <p class="wm-finder-foot">${t('Planning a dinner counts the ingredients you have toward the week’s groceries. Counts you’ve saved in the grocery list take priority.', 'Al programar una cena, lo que tienes se descuenta de las compras de la semana. Se respetan las cantidades que ya guardaste en la lista del súper.')}</p>
     </section>`;
+}
+
+function featuredRecipe(locale) {
+  const es = locale === 'es-MX';
+  const id = es ? 'enfrijoladas' : 'black-bean-quesadillas';
+  const meal = recipe(locale, es ? 'enfrijoladas' : 'quesadillas', 2);
+  const steps = es ? [
+    'Pica la cebolla y desmorona el queso. Licúa los frijoles cocidos con media taza de agua. Agrega más agua, poco a poco, hasta que la salsa cubra una cuchara.',
+    'Calienta la salsa en una olla a fuego medio. Mueve de vez en cuando hasta que burbujee suavemente. Calienta las tortillas por ambos lados en un comal para que se doblen sin romperse.',
+    'Pasa cada tortilla por la salsa y dóblala en un plato. Sirve tres por persona. Baña con la salsa restante y reparte el queso fresco y la cebolla encima.',
+  ] : [
+    'Drain and rinse the beans. Mash them with a fork. Grate the cheddar.',
+    'Spread beans over half of each tortilla. Divide the cheddar among them and fold the tortillas closed.',
+    'Warm a skillet over medium heat. Toast the folded tortillas in batches, about 2–3 minutes on each side, until golden and the cheese melts. Serve two per person.',
+  ];
+  return `<section class="wm-cook" aria-labelledby="${id}"><h2 id="${id}" tabindex="-1">${h(meal.title)}</h2>
+    <p>${es ? 'Para 2 personas' : 'Serves 2'}</p>
+    <h3>${es ? 'Ingredientes' : 'Ingredients'}</h3><ul>${meal.ingredients.map(({name,amount,unit}) => '<li>' + h(name) + ' · ' + quantity(locale,amount,unit) + '</li>').join('')}</ul>
+    <h3>${es ? 'Preparación' : 'How to cook it'}</h3><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>
+    <a href="#ingredient-dinners">${es ? 'Ver qué me falta para cenar' : 'Check what I still need for dinner'} ↑</a></section>`;
 }
 
 function planner(locale, state) {
@@ -276,6 +308,7 @@ function planner(locale, state) {
     <div class="wm-interactive wm-undo" data-undo-box hidden><span data-undo-description></span><button class="wm-text" type="button" data-undo-night>${t('Undo change', 'Deshacer el cambio')}</button></div><div class="wm-nights">${state.nights.map((n, i) => nightCard(locale, n, i)).join('')}</div>
     <p class="wm-pantry-note">${t('Try a swap in the sample week for two. Open Monday and switch the chicken and broccoli to black bean quesadillas. The groceries with prices drop from $26.85 to $22.73. The corn still needs a price.', 'Para gastar menos en el menú de ejemplo para dos, abre el miércoles. Cambia las tostadas de tinga por las lentejas con zanahoria. Con los precios del ejemplo, la cuenta baja de 284.78 a 251.28 pesos. Todavía falta el precio del chipotle.')}</p>
     <p class="wm-pantry-note">${pantryNote}</p>
+    <p class="wm-locale-note">${t('Your English and Spanish weeks are saved separately in this browser.', 'Tu semana en español y tu semana en inglés se guardan por separado en este navegador.')}</p>
     </section><section class="wm-list" id="weekly-groceries" aria-labelledby="wm-list-title">
     <div class="wm-panel-head"><h2 id="wm-list-title">${t('Weekly shopping list', 'Lista de compras semanal')}</h2>
     <p>${t('Adjust pantry amounts and prices below.', 'Ajusta abajo las cantidades de despensa y los precios.')}</p></div>
@@ -289,6 +322,7 @@ function planner(locale, state) {
     <div class="wm-actions wm-interactive"><button type="button" class="wm-action" data-weekly-print>${t('Print menu and list', 'Imprimir menú y lista')}</button><small data-storage></small></div>
     </section></div>
     ${ingredientFinder(locale, state)}
+    ${featuredRecipe(locale)}
     <p class="wm-print-warning" data-print-warning></p>
     <datalist id="wm-food-names">${weeks[locale].groceries.map(([,name]) => '<option value="' + h(name) + '"></option>').join('')}</datalist>
     <noscript><p>${t('You can read and print this example. Enable JavaScript to edit the week.', 'Puedes consultar e imprimir este ejemplo. Activa JavaScript para editar la semana.')}</p></noscript>
@@ -350,6 +384,7 @@ function mount(root) {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (canRestore(locale, parsed)) {
+        parsed.items = {...state.items, ...parsed.items};
         const html = planner(locale, parsed);
         root.innerHTML = html;
         state = parsed;
@@ -433,6 +468,7 @@ function mount(root) {
       valid &&= !!food && amount.validity.valid;
       return [id, amount.value];
     });
+    finder.querySelector('[data-add-food]').disabled = new Set(foods.map(([id]) => id)).size >= weeks[locale].groceries.length;
     const day = Number(finder.elements.matchDay.value) || 0;
     const servings = state.nights[day].servings;
     root.querySelector('[data-match-count]').textContent = servingCount(locale, servings);
@@ -531,7 +567,31 @@ function mount(root) {
     if (row) { fill(row.querySelector('form'), values); row.querySelector('details').open = true; }
   }
   if (work.extra) { fill(extraForm, work.extra); extraForm.closest('details').open = true; }
-  fill(finder, work.finder);
+  const pantryEntry = new URL(location.href).searchParams.get('from') === 'pantry';
+  const source = root.querySelector('[data-finder-source]');
+  const savedFoods = (work.finder || []).filter(([key]) => key === 'food').map(([,id]) => id);
+  const savedAmounts = (work.finder || []).filter(([key]) => key === 'available').map(([,val]) => val);
+  const knownIds = new Set(weeks[locale].groceries.map(([id]) => id));
+  const savedPairs = savedFoods.map((id,i) => [id, savedAmounts[i] || '']).filter(([id]) => knownIds.has(id));
+  let pairs = savedPairs;
+  const pantry = pantryEntry ? savedPantry(locale) : null;
+  if (pantry) {
+    const manual = new Set(savedPairs.map(([id]) => id));
+    pairs = [...savedPairs, ...pantry.foods.filter(([id]) => !manual.has(id))];
+    source.textContent = pantrySummary(locale, pantry);
+    if (savedPairs.length) source.textContent += ' ' + t('Your saved dinner amounts stay as entered.', 'Se conservan las cantidades que ya anotaste para la cena.');
+    if (!pairs.length) {
+      pairs = starterFoods(locale).map(([id]) => [id, 0]);
+      source.textContent += ' ' + t('Choose a food below and enter what you can use.', 'Elige un alimento abajo y anota cuánto puedes usar.');
+    }
+    source.hidden = false;
+  }
+  if (pairs.length) {
+    finder.querySelectorAll('.wm-food').forEach(row => row.remove());
+    finder.insertAdjacentHTML('afterbegin', foodFields(locale, pairs));
+  }
+  const savedDay = work.finder?.find(([key]) => key === 'matchDay')?.[1];
+  if (savedDay && /^[0-6]$/.test(savedDay)) finder.elements.matchDay.value = savedDay;
   updateFinder();
   showUndo();
   printLabel();
@@ -595,12 +655,22 @@ function mount(root) {
   root.addEventListener('click', event => {
     const btn = event.target.closest('button');
     if (!btn) return;
+    if (btn.matches('[data-add-food]')) {
+      const current = new FormData(finder).getAll('food');
+      const next = weeks[locale].groceries.find(([id]) => !current.includes(id));
+      if (next) {
+        btn.insertAdjacentHTML('beforebegin', foodFields(locale, [[next[0],0]],current.length));
+        btn.previousElementSibling.querySelector('select').focus();
+        updateFinder();
+        remember(finder);
+      }
+    }
     if (btn === drawButton) drawDinner();
     if (btn.matches('[data-use-match]')) {
       const inputs = new FormData(finder);
       const amounts = inputs.getAll('available');
       const foods = inputs.getAll('food').map((food, index) => [food, amounts[index]]);
-      const changes = carryFinderCounts(locale, state, btn.dataset.useMatch, foods, work.items);
+      const changes = carryFinderCounts(locale, state, btn.dataset.useMatch, foods, work.items, pantry);
       const card = replaceNight(Number(finder.elements.matchDay.value), btn.dataset.useMatch, changes);
       card.querySelector('summary').focus();
       card.scrollIntoView({block: 'center'});
@@ -609,9 +679,10 @@ function mount(root) {
       const {index, night, draft, pantryChanges} = work.undo;
       for (const change of Array.isArray(pantryChanges) ? pantryChanges : []) {
         const item = state.items[change?.key];
-        if (!item || !Number.isFinite(change.stock) || change.stock < item.reserved) continue;
+        if (!item || !Number.isFinite(change.stock) || change.stock < (change.reserved ?? item.reserved)) continue;
         if (item.stockSource === 'finder' && item.stock === change.applied && !work.items[change.key]) {
           item.stock = change.stock;
+          item.reserved = change.reserved ?? item.reserved;
           item.stockSource = change.source;
         }
       }

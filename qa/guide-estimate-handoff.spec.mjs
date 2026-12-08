@@ -45,7 +45,11 @@ for (const sample of samples) {
     await qtyLink.press('Enter');
     await expect(field).toBeFocused();
     await expect(field).toHaveValue('');
-    await field.fill('3');
+    const row = field.locator('xpath=ancestor::fieldset');
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+    await row.locator('[data-price-basis]').click();
+    await expect(field).toHaveValue('3');
+    await expect(row.locator('[data-price]')).toBeFocused();
     await expect(qtyLink).not.toHaveAttribute('href', '#' + await field.getAttribute('id'));
   });
 }

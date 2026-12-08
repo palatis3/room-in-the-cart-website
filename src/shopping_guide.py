@@ -50,12 +50,14 @@ def render(locale):
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 <header class="fg-hero"><div class="fg-hero-copy">
-<h1>{t("Keep the missing groceries on your list", "Deja en la lista lo que falta por comprar")}</h1>
-<p>{t("The shelf is short on black beans. Record a partial pick so you know what to look for at the next store.", "En el estante no hay suficientes frijoles negros. Marca solo las latas que llevas para saber qué buscar en la siguiente tienda.")}</p>
+<h1>{t("Keep track of what’s still missing", "Anota lo que falta comprar")}</h1>
+<p>{t("You need three cans of black beans. Try the example: mark how many you found and see how many to look for at the next store.", "Necesitas tres latas de frijoles negros. Prueba el ejemplo. Marca cuántas encontraste y revisa cuántas faltan para la siguiente tienda.")}</p>
+<div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
-<div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd>1</dd></div></dl>
+<div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
+<output data-shop-next></output></div><script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
-<a class="button" href="#aisle-title">{t("Record a partial pick", "Anotar una compra parcial")} <span aria-hidden="true">↓</span></a>
+<a class="button" href="#aisle-title">{t("How to mark a partial pick on iPhone", "Cómo anotar en el iPhone lo que encontré")} <span aria-hidden="true">↓</span></a>
 <a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav></div>
 <figure class="shop-native-detail"><figcaption>{t("Black beans at the first store", "Frijoles negros en la primera tienda")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img src="{asset}-guide-detail.webp" width="1122" height="{partial_height}" fetchpriority="high" alt="{escape(partial_alt)}">
@@ -88,7 +90,7 @@ def render(locale):
 
 <section class="fg-faq" aria-labelledby="next-title"><h2 id="next-title">{t("Planning another trip", "Para tu próxima compra")}</h2><div>
 <details><summary>{t("Can two of us pick up groceries in different aisles?", "¿Podemos ir por los productos en pasillos distintos?")}</summary>
-<p>{t("On a connected shop, the assigned shopper can share selected items with another eligible adult. One person can take the rice while the other finds tortillas. If a pack is missing, both can see how many still need to be picked once the change is confirmed.", "En una compra conectada, quien está a cargo puede compartir algunos productos de la lista con otra persona adulta autorizada. Una puede ir por el arroz y la otra por las tortillas. Si falta una bolsa, las dos verán cuánto queda por recoger una vez confirmado el cambio.")}</p>
+<p>{t("On a connected shop, the assigned shopper can share selected items with another eligible adult. One person can take the rice while the other finds tortillas. If a pack is missing, both can see how many still need to be picked once the change is confirmed.", "En EE. UU., algunas compras permiten compartir la lista en vivo. Si tu compra tiene esa opción, tú eliges qué productos puede marcar la otra persona adulta. Una puede ir por el arroz y la otra por las tortillas. Si falta una bolsa, las dos verán cuánto queda por recoger una vez confirmado el cambio.")}</p>
 {link("shared", "See how two adults pick from the same list", "Ve cómo surten dos personas la misma lista", "#picking")}</details>
 <details><summary>{t("Can I compare two stores on iPhone?", "¿Puedo comparar dos tiendas en el iPhone?")}</summary>
 <p>{t("Free includes comparing two store quotes you enter yourself. On a shared shop, an adult with budget access and an active Household planning seat can preview what it would cost to split the groceries between those stores, including the extra trip. You get the prices from the stores and place any order with the retailer.", "El plan gratuito te permite comparar dos cotizaciones que tú anotes. En una compra compartida, un adulto con acceso al presupuesto y un lugar activo de planificación en el plan Hogar puede calcular cuánto costaría repartir la compra entre esas tiendas, con el costo del traslado adicional. Tú consultas los precios y haces el pedido directamente con la tienda.")}</p>

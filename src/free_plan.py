@@ -13,6 +13,22 @@ def metadata(locale):
     )
 
 
+def plan_choices(locale):
+    """The two iPhone plan jobs, in the same order on both comparison pages."""
+    choices = (
+        (local(locale, "Free", "Plan gratis"),
+         local(locale, "One dinner at a time", "Una cena a la vez"),
+         local(locale, "Plan individual meals, keep one dinner to repeat and shop from a private offline list.",
+               "Planea cenas, guarda una para repetir y lleva tu lista privada al súper sin conexión.")),
+        (local(locale, "Household Annual", "Plan Hogar anual"),
+         local(locale, "A week you can reuse", "Un menú para repetir"),
+         local(locale, "Save a dinner rotation and review what changes on the grocery list. The assigned shopper confirms the change.",
+               "Guarda un menú semanal y revisa qué cambia en la lista del súper. Quien tiene la compra a su cargo confirma el cambio.")),
+    )
+    return "".join(f'<div class="plan-choice-row"><p class="plan-choice-label">{plan}</p><h3>{job}</h3><p>{description}</p></div>'
+                   for plan, job, description in choices)
+
+
 def render(locale):
     def t(en, es):
         return local(locale, en, es)
@@ -69,9 +85,9 @@ def render(locale):
 <p class="free-lead">{t("Check your pantry, plan dinner and shop offline. Your private list stays on your iPhone. You can start without an account.", "Revisa la despensa, planea las cenas y lleva la lista al súper sin conexión. Se guarda en tu iPhone y puedes empezar sin crear una cuenta.")}</p>
 <div class="free-now">{list_button}<p>{t("This free list stays in your browser. The iPhone app has its own list.", "Esta lista gratis se guarda en el navegador. La app del iPhone lleva su propia lista.")}</p></div>
 <p class="free-release">{t("Free is planned for the U.S. and Mexico at launch.", "En México llegará primero el plan gratis para iPhone. Aún no se ha anunciado la fecha. Puedes usar la lista web desde ahora.")} {availability}</p><nav class="guide-jumps" aria-label="{t("In this guide", "En esta guía")}">
+{link("free", t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar"), "#free-household")}
 {link("free", t("What Free includes", "Qué incluye el plan gratis"), "#free-tools")}
-{link("free", t("Using the list offline", "Usar la lista sin conexión"), "#free-offline-list")}
-{link("free", t("Compare with Household", "Comparar con el plan Hogar"), "#free-household")}</nav></header>
+{link("free", t("Using the list offline", "Usar la lista sin conexión"), "#free-offline-list")}</nav></header>
 <figure class="free-screen"><a data-zoom href="/assets/screens/{locale}/{stem}.webp" data-zoom-alt="{escape(alt)}" aria-label="{t("Enlarge the iPhone list", "Ampliar la lista del iPhone")}">
 <img {screen} width="1206" height="2622" alt="{escape(alt)}">
 <span>{t("Enlarge the iPhone list", "Ampliar la lista del iPhone")} <span aria-hidden="true">↗</span></span></a>
@@ -81,11 +97,13 @@ def render(locale):
 <p>{t("Open the beans on your iPhone list and choose <strong>Pick part</strong>. Enter two cans. The third can stays on the list for the next store.", "Abre los frijoles en tu lista del iPhone y toca <strong>Agregar una parte</strong>. Anota las dos latas que llevas. La tercera queda en la lista para la siguiente tienda.")}</p>
 {link("shopping", t("Follow this iPhone shopping trip", "Seguir el ejemplo de compra en el iPhone"), "#aisle-title")}</section>
 </div>
+<section class="free-change" id="free-household" aria-labelledby="free-household-title"><h2 id="free-household-title">{t("One dinner or a saved week?", "¿Una cena o un menú para repetir?")}</h2>
+<div class="free-comparison">{plan_choices(locale)}
+<p class="free-market">{t("Household Annual covers up to two named adult planners in total. The planned U.S. App Store price is USD 49.99 per year. Apple shows the final price before purchase.", "En México todavía no se puede contratar el plan Hogar. El plan de Estados Unidos incluye hasta dos lugares a nombre de personas adultas. Su precio previsto es de USD 49.99 al año.")}</p>
+{link("household", t("See what changes when you skip two dinners", "Ver qué cambia al quitar dos cenas del menú de ejemplo de EE. UU."), "#saved-week")}
+<details data-language-detail id="free-share-list"><summary>{t("Can I share a list with Free?", "¿Puedo compartir mi lista con el plan gratis?")}</summary>
+<p>{t("You can send a dated copy. Where shared picking is enabled for a U.S. household, the assigned shopper can give one other eligible adult selected items to pick for that trip. The shopper keeps control of checkout.", "Puedes mandar una copia con fecha. En los hogares de Estados Unidos que tengan habilitada la compra compartida, quien hace el súper puede asignar productos de esa compra a otra persona adulta autorizada. Quien tiene la compra a su cargo sigue controlando el pago.")}</p>
+{link("shared", t("See how shared picking works", "Ver cómo funciona la compra compartida"), "#picking")}</details></div></section>
 <section class="free-tools" id="free-tools" aria-labelledby="free-tools-title"><h2 id="free-tools-title">{t("What you can do with Free", "Qué puedes hacer con el plan gratis")}</h2><dl>{job_rows}</dl></section>
-<section class="free-change" id="free-household" aria-labelledby="free-household-title"><h2 id="free-household-title">{t("When would Household help?", "¿Cuándo te conviene el plan Hogar?")}</h2>
-<div><p>{t("You can send a dated copy of your shopping list on Free. Where shared picking is enabled for a U.S. household, the shopper can also give one eligible adult selected items to pick for that trip. Household Annual adds reusable dinner rotations.", "Con el plan gratis puedes mandar una copia con fecha de tu lista. En los hogares de Estados Unidos que tengan habilitada la compra compartida, también puedes asignar productos de esa compra a otra persona adulta autorizada. El plan Hogar anual agrega los menús que puedes guardar y repetir.")}</p>
-<p>{t("One annual subscription covers up to two named adult planners in total. On a shared draft, the other planner can suggest a change with permission for that shop. The shopper in charge checks the new pack count and confirms.", "Una suscripción anual cubre hasta dos lugares en total, cada uno a nombre de una persona adulta. Si la compra sigue en borrador, la otra persona puede proponer un cambio con permiso para planear esa compra. Quien hace el súper revisa cuántos paquetes llevar y confirma.")}</p>
-<p class="free-market">{t("Household Annual is planned for eligible adults in the U.S. App Store at $49.99 a year. Apple shows the price before purchase. Mexico’s launch offer is Free.", "En la App Store de México no se pueden contratar nuevas suscripciones al plan Hogar. El precio previsto en la App Store de Estados Unidos es de USD 49.99 al año.")}</p>
-{link("household", t("Try removing two dinners from a saved week", "Ver qué pasa si quitas dos cenas del menú"), "#saved-week")}</div></section>
 <section class="free-tools free-questions" id="free-questions" aria-labelledby="free-faq-title"><h2 id="free-faq-title">{t("Using Free on iPhone", "Cómo usar el plan gratis en el iPhone")}</h2><div>{faq_rows}</div></section>
 </article>'''

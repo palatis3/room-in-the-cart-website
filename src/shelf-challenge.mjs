@@ -2,16 +2,16 @@ import { compareOffers, comparisonView, defaultCurrency, examples } from './asse
 
 const copy = {
   'en-US': {
-    heading: 'Which pack would you buy?', intro: 'Try three shelves with sample prices in US dollars. Pick a carton for breakfast, a bag for the pantry and a pack for dinner.',
+    heading: 'Which pack would you buy?', intro: 'Optional shelf game. Make one pick with sample US prices. Change the quantities or try the next shelf.',
     step: n => 'Shelf ' + n + ' of 3', pack: 'Pack', next: 'Next shelf', finish: 'Review my picks',
-    again: 'Play again', receipt: 'Your three shelf picks', chosen: 'Your pick', newTab: 'Open calculator in a new tab',
+    again: 'Play again', receipt: 'Your three shelf picks', chosen: 'Your pick', edit: 'Change these quantities', newTab: 'new tab',
     worked: 'Compare cartons for 6 or 18 eggs', lesson: ['Checkout cost', 'Unit price', 'Leftovers'],
     mixedEggs: 'What if you need 18 eggs?',
   },
   'es-MX': {
-    heading: '¿Qué paquete comprarías?', intro: 'Compara dos paquetes en cada compra. Usa los precios de ejemplo en pesos mexicanos para elegir huevos, arroz y tostadas.',
+    heading: '¿Qué paquete comprarías?', intro: 'Juego opcional. Elige un paquete con estos precios de ejemplo en pesos. Después puedes cambiar las cantidades o seguir jugando.',
     step: n => 'Compra ' + n + ' de 3', pack: 'Paquete', next: 'Siguiente compra', finish: 'Revisar mis elecciones',
-    again: 'Volver a jugar', receipt: 'Tus tres elecciones', chosen: 'Elegiste', newTab: 'Abrir calculadora en otra pestaña',
+    again: 'Volver a jugar', receipt: 'Tus tres elecciones', chosen: 'Elegiste', edit: 'Cambiar estas cantidades', newTab: 'otra pestaña',
     worked: 'Comparar paquetes para 6 o 18 huevos', lesson: ['Total a pagar', 'Precio por unidad', 'Sobrante'],
     mixedEggs: '¿Y si necesitas 18 huevos?',
   },
@@ -94,7 +94,7 @@ export function shelfChallenge(locale, rounds) {
       <div class="sc-tickets" role="group" aria-labelledby="sc-q-${i}">${tickets}</div>
       <div class="sc-reveal" data-reveal hidden><p><strong>${c.lesson[i]} · ${c.pack} ${round.winner}</strong><br><span data-math>${round.explanation}</span></p>
       <div class="sc-actions"><button type="button" data-next>${i===2?c.finish:c.next} <span aria-hidden="true">→</span></button>
-      <a href="${path}#shelf-${round.id}" target="_blank" rel="noopener">${c.newTab} <span aria-hidden="true">↗</span></a></div></div>
+      <a href="${path}#shelf-${round.id}" target="_blank" rel="noopener">${c.edit} <small>(${c.newTab})</small> <span aria-hidden="true">↗</span></a></div></div>
     </div>`;
   }).join('');
   const first = rounds[0];

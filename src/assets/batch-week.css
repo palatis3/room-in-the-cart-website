@@ -172,3 +172,12 @@
 
 .bw-two-ways { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 .bw-two-ways a { padding-block: .4rem; font-weight: 650; }
+
+.bw-first-pot .bw-reading strong {
+  display: block;
+  margin-bottom: .4rem;
+  padding: .55rem .7rem;
+  background: var(--pear);
+  color: var(--selection-ink);
+  font-variant-numeric: tabular-nums;
+}

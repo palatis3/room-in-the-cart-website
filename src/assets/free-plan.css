@@ -63,3 +63,11 @@
 .free-questions details { border-bottom: 1px solid var(--divider); padding: .25rem 0; }
 .free-questions summary { min-height: 44px; padding: .65rem 0; font-weight: 650; line-height: 1.35; }
 .free-questions details p { margin: .3rem 0; }
+.free-plan .free-change { margin-block: 0 2rem; scroll-margin-block-start: 1rem; }
+.free-comparison .plan-choice-row { padding-block: .7rem; border-top: 1px solid var(--divider); }
+.free-comparison .plan-choice-row h3 { margin: .16rem 0 .25rem; font-size: 1.25rem; line-height: 1.18; }
+.free-comparison .plan-choice-row p { margin: 0; }
+.free-comparison .plan-choice-label { color: var(--plum); font-size: .94rem; font-weight: 700; }
+.free-comparison .free-market { max-width: none; padding: .75rem 1rem; border-inline-start: .22rem solid var(--plum); background: var(--guide-tint,var(--canvas)); color: var(--ink); }
+.free-comparison details { margin-top: .45rem; border-block: 1px solid var(--divider); }
+.free-comparison summary { min-height: 44px; padding: .65rem 0; font-weight: 650; }

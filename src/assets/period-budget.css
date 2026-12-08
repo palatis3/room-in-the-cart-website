@@ -66,3 +66,14 @@
 
 .period-method > p, .period-method > a { margin: .5rem 1rem 1rem; }
 .period-method > a { display: inline-block; }
+
+.period-sheet dl { margin: 0; }
+.period-state { display: none; }
+.state-as-planned { display: block; }
+.period-split:has(:is(#apply, #release, #over-budget)[open]) .state-as-planned { display: none; }
+.period-split:has(#apply[open]) .state-apply,
+.period-split:has(#release[open]) .state-release,
+.period-split:has(#over-budget[open]) .state-over-budget { display: block; }
+.period-state .period-balance { align-items: center; }
+.state-over-budget .period-balance { color: #ffdacb; }
+.period-sheet > p strong { white-space: normal; }

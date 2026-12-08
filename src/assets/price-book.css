@@ -134,3 +134,12 @@
   .pb-work { padding: .9rem; }
 }
 .pb-answer .pb-verdict { margin: .55rem 0 .75rem; }
+
+.pb-verdict strong {
+  display: block;
+  width: fit-content;
+  margin-bottom: .45rem;
+  padding: .45rem .65rem;
+  background: var(--pear);
+  color: var(--selection-ink);
+}

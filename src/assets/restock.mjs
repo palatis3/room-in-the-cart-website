@@ -1,4 +1,4 @@
-import { readDraft, saveDraft } from './shopping-drafts.mjs';
+import { addRecipeShortages, readDraft, saveDraft } from './shopping-drafts.mjs';
 
 const counts = ['minimum', 'shelf', 'held', 'incoming'];
 const fields = ['food', ...counts];
@@ -39,6 +39,8 @@ function initRestock(root) {
   const status = root.querySelector('[data-restock-status]');
   let announcement;
   const print = root.querySelector('[data-restock-print]');
+  const add = root.querySelector('[data-restock-add]');
+  const feedback = root.querySelector('[data-restock-feedback]');
   const start = root.querySelector('[data-restock-start]');
   const readCard = card => Object.fromEntries(fields.map(field => [field, card.elements.namedItem(field).value]));
   const defaults = cards.map(readCard);
@@ -58,7 +60,10 @@ function initRestock(root) {
         else input.removeAttribute('aria-invalid');
       });
       setText(card.querySelector('[data-row-error]'), result.error ? copy[result.error] : '');
-      const answer = result.error ? copy.pending : copy.buy + ' · ' + result.buy;
+      const unit = name === defaults[i].food
+        ? (result.buy === 1 ? card.dataset.unitOne : card.dataset.unitMany)
+        : (result.buy === 1 ? copy.pack : copy.packs);
+      const answer = result.error ? copy.pending : copy.buy + ' · ' + result.buy + ' ' + unit;
       setText(card.querySelector('[data-row-answer]'), answer);
       setText(summary.querySelector('[data-result-name]'), name || rowLabel);
       if (i === editedIndex) {
@@ -67,6 +72,7 @@ function initRestock(root) {
           (result.error ? copy[result.error] : answer)), 300);
       }
       setText(summary.querySelector('[data-result-buy]'), result.error ? copy.pending : String(result.buy));
+      setText(summary.querySelector('[data-result-unit]'), result.error ? '' : unit);
       for (const field of counts) {
         setText(summary.querySelector('[data-amount="' + field + '"]'), row[field].trim() || '—');
       }
@@ -79,6 +85,32 @@ function initRestock(root) {
   delete root.dataset.restoring;
   editor.hidden = false;
   print.hidden = false;
+  add.hidden = false;
+  add.addEventListener('click', () => {
+    const lines = [];
+    const rows = cards.map(readCard);
+    for (const [index, row] of rows.entries()) {
+      const name = row.food.trim();
+      const result = calculateRestock(row);
+      if (!name || result.error) {
+        setText(feedback, copy.fixRows);
+        cards[index].querySelector('[aria-invalid=true]')?.focus();
+        return;
+      }
+      if (result.buy) lines.push({
+        id:'restock:' + root.dataset.restockLocale + ':' + index,
+        name, quantity:String(result.buy),
+      });
+    }
+    // The worksheet's source-aware merge also handles changes to a shelf count.
+    // Each shelf has its own ID even when two foods have the same label.
+    const saved = addRecipeShortages(lines, {
+      recipeKey:'restock:' + root.dataset.restockLocale, locale:root.dataset.restockLocale, ingredients:[],
+    });
+    if (saved === 'unchanged') setText(feedback, copy.noShortage);
+    else if (!saved) setText(feedback, copy.transferError);
+    else window.location.assign(add.dataset.listUrl);
+  });
   root.querySelector('[data-restock-review]').hidden = false;
   start.href = '#restock-1-food';
   setText(start, copy.edit);
@@ -87,6 +119,7 @@ function initRestock(root) {
     const cardIndex = cards.indexOf(event.target.closest('[data-restock-row]'));
     const field = event.target.name;
     if (cardIndex < 0 || !fields.includes(field)) return;
+    setText(feedback, '');
     const latest = readDraft(key);
     const rows = validDraft(latest) ? latest : cards.map(readCard);
     rows[cardIndex][field] = event.target.value;

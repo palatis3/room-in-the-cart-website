@@ -73,3 +73,7 @@
   .ss-hero h1 { font-size: clamp(2.35rem, 11vw, 3rem); }
   .ss-result { padding: min(1.1rem,4.5vw); }
 }
+
+.ss-route-totals { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin: .6rem 0 1rem; }
+.ss-route-totals dt { font-weight: 550; }
+.ss-route-totals dd { margin: .15rem 0 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }

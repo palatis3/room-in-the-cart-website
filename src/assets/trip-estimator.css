@@ -47,6 +47,8 @@
   max-width: 100%; overflow-wrap: anywhere; min-height: 44px; padding: .35rem .15rem; border: none; background: transparent;
   color: var(--plum); font-size: 1rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em;
 }
+#trip-estimator [data-source-controls] { margin-top: .4rem; }
+#trip-estimator [data-price-basis]:not([hidden]) { display: block; text-align: start; }
 #trip-estimator [data-add] { padding: .45rem 1rem; background: var(--plum); color: var(--paper); border: 1px solid var(--plum); border-radius: .5rem; text-decoration: none; }
 #trip-estimator table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: start; font-size: 1rem; }
 #trip-estimator caption { text-align: start; font-weight: 700; margin-bottom: .5rem; }

@@ -52,9 +52,9 @@ def render(locale):
 <header class="pickup-hero food-hero"><div>
 <p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
 <a href="{route('home', locale)}#hp-app-title">{t("iPhone preview", "Avance para iPhone")}</a></p>
-<h1>{t("Count what’s in your fridge and pantry", "Cuenta lo que tienes en el refri y la alacena")}</h1>
+<h1>{t("How much food is left?", "¿Cuánta comida me queda?")}</h1>
 <p class="pickup-lead">{t("Use two of your eight tortillas and reserve two for lunch. The pantry still holds six, but only four are available for tonight’s tacos.", "De ocho tortillas, usaste dos y apartaste otras dos para mañana. En la alacena quedan seis. Para los tacos de hoy puedes usar cuatro.")}</p>
-<a class="button" href="#talk-or-type">{t("See how the tortilla count changes", "Sigue la cuenta de las tortillas")} <span aria-hidden="true">↓</span></a></div>
+<a class="button" href="#talk-or-type">{t("Try the tortilla count", "Probar la cuenta de las tortillas")} <span aria-hidden="true">↓</span></a></div>
 <figure class="pickup-capture food-phone"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
 <div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" fetchpriority="high" alt="{escape(stock_alt)}"></div>
 <span>{stock_action} <span aria-hidden="true">↗</span></span></a>
@@ -62,9 +62,13 @@ def render(locale):
 
 <section class="pickup-block food-voice" id="talk-or-type"><div>
 <h2>{t("Use two tortillas and keep lunch covered", "Usa dos tortillas y aparta las del almuerzo")}</h2>
-<dl class="food-counts"><div><dt>{t("On hand after cooking", "Quedan en casa")}</dt><dd>6</dd></div>
+<p>{t("Try this example here. Your iPhone pantry stays separate.", "Prueba el ejemplo aquí. Tu despensa del iPhone se guarda aparte.")}</p>
+<div data-food-demo><dl class="food-counts"><div><dt>{t("In the cupboard", "En la alacena")}</dt><dd data-food-total>6</dd></div>
 <div><dt>{t("Set aside for lunch", "Apartadas para mañana")}</dt><dd>2</dd></div>
-<div><dt>{t("Available for dinner", "Para cenar hoy")}</dt><dd>4</dd></div></dl>
+<div><dt>{t("Available for dinner", "Para cenar hoy")}</dt><dd data-food-free>4</dd></div></dl>
+<button type="button" class="button" data-food-use hidden>{t("Use two tortillas", "Usar dos tortillas")}</button>
+<output data-food-message></output></div>
+<script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <p>{t("Tap <strong>Record food I used</strong> and start dictation, or type the same words. You can say “I used two tortillas.” Review the words, choose the matching batch if there’s more than one and confirm the new count.",
         "Toca <strong>Registrar lo que usé</strong> e inicia el dictado, o escribe la misma frase. Puedes decir «Acabo de usar dos tortillas». Revisa el texto, elige el lote correspondiente si hay más de uno y confirma la nueva cantidad.")}</p>
 <p>{t("You can also ask “How much rice do I have left?” or describe an estimate like “I have about half a bottle of ketchup left.” Pantry dictation runs on supported iPhones in English and Spanish with microphone and speech permission.",

@@ -41,7 +41,12 @@ def render(locale):
         second_tortillas = second_price * second_packs
         first_total = first_tortillas + 2 * first_bean
         second_total = second_tortillas + 2 * second_bean
-        cheaper = first_store if first_total < second_total else second_store
+        if first_total == second_total:
+            verdict = t(f"Both stores total {money(first_total)} {currency}.", f"En ambas tiendas pagas {money(first_total)} {currency}.")
+        else:
+            cheaper = first_store if first_total < second_total else second_store
+            lowest = money(min(first_total, second_total))
+            verdict = t(f"{cheaper} costs less at {lowest} {currency}.", f"Pagas menos en {cheaper} con un subtotal de {lowest} {currency}.")
         difference = money(abs(first_total - second_total))
         amount = t(f"{needed} tortillas", "500 g" if first_packs == 1 else "2 kg")
         summary = t(f"Buy enough for {amount}", f"Llevar {amount} de tortillas")
@@ -56,7 +61,7 @@ def render(locale):
             reason = t("At Elm, five bags cover all 48 tortillas with just two extra. Its lower unit price now pays off.",
                        "En el Olmo, cinco bolsas de 400 g suman los dos kilos justos. Ahora sí conviene su precio por kilo.")
         return f'''<details name="pb-quantity" class="pb-choice"{" open" if opened else ""}><summary>{summary}</summary>
-<div class="pb-answer"><p class="pb-verdict"><strong>{t(f"For the tortillas and two cans of beans, you’d pay {money(first_total)} at {first_store} or {money(second_total)} at {second_store}.", f"Las tortillas y las dos latas de frijoles salen en {money(first_total)} en el {first_store} y en {money(second_total)} en el {second_store}.")}</strong> {t(f"{cheaper} saves you {difference}.", f"En el {cheaper} ahorras {difference}.")} {reason} {t("Both totals leave out the yogurt.", "Ninguna de las dos cuentas incluye el yogur.")}</p><table><caption>{t("Cost of tortillas and beans", "Costo de las tortillas y los frijoles")} ({currency})</caption>
+<div class="pb-answer"><p class="pb-verdict"><strong>{verdict}</strong> {t(f"You save {difference} on the two priced items.", f"Ahorras {difference} en los dos productos con precios comparables.") if first_total != second_total else ""} {reason} {t("Both totals leave out the yogurt.", "Ninguna de las dos cuentas incluye el yogur.")}</p><table><caption>{t("Cost of tortillas and beans", "Costo de las tortillas y los frijoles")} ({currency})</caption>
 <thead><tr><th scope="col">{t("Groceries", "Producto")}</th><th scope="col">{first_store}</th><th scope="col">{second_store}</th></tr></thead>
 <tbody><tr><th scope="row">{t("Tortillas", "Tortillas")}</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span><strong>{money(first_tortillas)}</strong><small>{first_count} × {money(first_price)}</small></td>
 <td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span><strong>{money(second_tortillas)}</strong><small>{second_count} × {money(second_price)}</small></td></tr>
@@ -80,10 +85,10 @@ def render(locale):
 
 <header class="pb-hero"><div><p class="pb-label">{t("Grocery price book · iPhone", "Historial de precios del súper · iPhone")}</p>
 <h1>{t("Which store has the cheaper basket?", "¿En qué tienda sale más barata la compra?")}</h1><p class="pb-lead">{t("You need tortillas and two cans of beans. Compare the basket at two stores, then increase the number of tortillas. The pack sizes change which store costs less.", "Necesitas tortillas y dos latas de frijoles. Compara la compra en el Parque y en el Olmo, primero con medio kilo de tortillas y luego con dos. El tamaño del paquete cambia qué tienda conviene.")}</p>
-<a class="text-link" href="#compare-basket">{t("Compare 12 tortillas with 48", "Comparar medio kilo con dos kilos")} <span aria-hidden="true">↓</span></a></div></header>
+<a class="text-link" href="#compare-basket">{t("Compare these two baskets", "Comparar estas dos compras")} <span aria-hidden="true">↓</span></a></div></header>
 <section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-work-title">
 <div class="pb-work"><h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
-<p class="pb-experiment">{t("Both baskets include two cans of beans. Choose a quantity to compare the whole packs and the two priced items.", "Las dos compras llevan dos latas de frijoles. Elige cuánta tortilla necesitas y compara los paquetes completos y el subtotal de los dos productos.")}</p>
+<p class="pb-experiment">{t("Each basket includes two cans of beans. At Elm on November 8, tortillas were 28¢ each. At Park on November 1, they were 30¢. Choose how many you need to see which basket costs less.", "Las dos compras llevan dos latas de frijoles. En el Olmo, el 8 de noviembre, el kilo de tortilla salía en $35. En el Parque, el 1 de noviembre, salía en $36. Elige cuánto necesitas para ver dónde pagas menos.")}</p>
 {basket_choice(1, opened=True)}{basket_choice(4)}
 <div class="pb-unmatched"><h3>{t("2 of 3 items matched", "2 de 3 productos comparables")}</h3>
 <p>{t("Yogurt is $3.50 at Park, but Elm’s $2.50 is members-only. Both subtotals leave it out until you have comparable prices.", "El yogur cuesta $32 en el Parque, pero el precio de $26 del Olmo es solo para socios. Los dos subtotales lo dejan fuera hasta que tengas precios comparables.")}</p></div>

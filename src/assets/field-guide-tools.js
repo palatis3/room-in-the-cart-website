@@ -265,6 +265,7 @@ if (worksheet) {
           if (row.dataset.demoAmount || row.dataset.recipeName) {
             const source = document.createElement('small');
             if (row.dataset.id === 'pickup-wraps') source.textContent = t('For Tuesday and Wednesday', 'Para el martes y el miércoles');
+            else if (row.dataset.recipeKey?.startsWith('restock:')) source.textContent = t('From your pantry count', 'De tu cuenta de la despensa');
             else source.textContent = row.dataset.recipeName ? t('From your recipe', 'De tu receta') : t('For taco night', 'Para la cena de tacos');
             product.append(source);
           }

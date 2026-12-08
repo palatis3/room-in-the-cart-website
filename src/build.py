@@ -318,12 +318,13 @@ def contact(locale):
     return f'''<div class="wrap info-page contact-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
 <h1>{t("Contact Room in the Cart", "Contacto de Room in the Cart")}</h1>
 <div class="info-grid"><section><h2>{t("Help with the iPhone app", "Ayuda con la app para iPhone")}</h2>
-<p>{t("Open app help for questions about grocery lists, receipts, your account, or the Household plan.", "Abre la ayuda de la app si tienes dudas sobre tu lista del súper, un ticket, tu cuenta o el plan Hogar.")}</p>
+<p>{t("Get help with a list, a receipt, your account or a Household purchase.", "Busca ayuda con tu lista, un ticket, tu cuenta o una compra del plan Hogar.")}</p>
 <a class="button" href="{help_url("support",locale)}">{t("Get help with the app","Consultar la ayuda de la app")}</a></section>
 <section><h2>{t("Correct a guide","Corregir una guía")}</h2>
-<p>{t("Email Venture House Group LLC. Include the page link and the words or numbers that need fixing.", "Escribe a Venture House Group LLC. Manda el enlace de la página y señala qué frase o qué cálculo está mal.")}</p>
+<p>{t("Email Venture House Group LLC with the page link and the words or numbers to fix. The link opens your email app.", "Escribe a Venture House Group LLC con el enlace y la frase o el cálculo que debemos corregir. El enlace abre tu correo.")}</p>
 <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a></section></div>
-<p class="contact-policy"><a class="text-link" href="{help_url("privacy",locale)}">{t("Read the privacy policy","Leer el aviso de privacidad")}</a> · {t("Personal records and privacy requests", "Consulta sobre datos personales y solicitudes de privacidad")}</p></div>'''
+<section class="contact-policy"><h2>{t("Ask about your data", "Pregunta por tus datos")}</h2>
+<a class="text-link" href="https://help.roominthecart.com/privacy?lang={t('en','es')}#rights-{t('en','es')}">{t("Find the steps for a privacy request", "Ver cómo hacer una solicitud de privacidad")} →</a></section></div>'''
 
 
 def calculator(locale):
@@ -337,8 +338,8 @@ def calculator(locale):
           "Para llevar 24 tortillas, el paquete grande ahorra 4 pesos en este ejemplo. Puedes guardar el resultado en Historial.")
     )
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<div class="tool-intro"><h1>{t("Compare grocery pack prices", "Compara precios de paquetes")}</h1>
-<p>{t("Enter each pack’s price and size. Compare the unit price and what you’ll spend to take home enough.", "Compara el precio por unidad y el total en caja.")}</p><a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis paquetes")} ↓</a></div>
+<div class="tool-intro"><h1>{t("Which grocery pack should I buy?", "¿Qué paquete me conviene?")}</h1>
+<a class="text-link" href="#pack-priceA">{t("Enter my pack sizes and prices", "Anotar tamaños y precios")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <div class="calc-native-proof">{demo}</div>
 <p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>

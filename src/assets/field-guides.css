@@ -372,3 +372,11 @@
   .fg-list:has(.fg-list-choices [href="#despensa-mensual"][aria-current=true]) > .wrap > #despensa-mensual { display: block !important; }
   .fg-list:has(#despensa-mensual:target) > .wrap > .fg-tool-grid { display: none !important; }
 }
+
+/* Thumb-sized quantity controls for the receipt and in-store examples. */
+[data-receipt-input] select, [data-shop-input] select {
+  min-height: 44px;
+  min-width: 3.4rem;
+  font: inherit;
+  color: var(--ink);
+}
