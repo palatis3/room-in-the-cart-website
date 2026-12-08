@@ -151,6 +151,8 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     });
     await page.locator('#pack-need').focus();
     await page.keyboard.press('Tab');
+    await expect(page.locator('#pack-needUnit')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(whole).toBeFocused();
     expect(await style(whole)).toEqual({ selected: true, focused: true });
     await page.keyboard.press('ArrowRight');
