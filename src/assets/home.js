@@ -117,3 +117,25 @@ if (dinnerDemo) {
   window.addEventListener("pageshow", () => queueMicrotask(showDinner));
   showDinner();
 }
+
+// The dinner panels and feature slides above the tools change height during
+// startup. A shared tools link can otherwise land on the footer in WebKit.
+if (location.hash === '#guides' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  const pendingJump = new AbortController();
+  for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart', 'hashchange', 'pagehide']) {
+    window.addEventListener(event, () => pendingJump.abort(), { passive: true, signal: pendingJump.signal });
+  }
+  window.addEventListener('pageshow', async event => {
+    if (!event.persisted) {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (!pendingJump.signal.aborted && location.hash === '#guides') {
+        const heading = document.getElementById('hp-guides-title').getBoundingClientRect();
+        if (heading.top < 0 || heading.top >= document.documentElement.clientHeight) {
+          document.getElementById('guides').scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      }
+    }
+    pendingJump.abort();
+  }, { once: true, signal: pendingJump.signal });
+}

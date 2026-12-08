@@ -40,8 +40,8 @@ test.use({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
 
 // Start each navigation with the reader's preferred text size. Resizing a long
 // page after load can leave a native fragment jump aimed at its old layout.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
     if (document.documentElement) {
       document.documentElement.style.fontSize = '150%';
       return;
@@ -121,7 +121,16 @@ for (const [index, locale] of locales.entries()) {
     await checkReaderSettings(page);
     await page.getByRole('main').locator(`a[href="${home}#guides"]`).click();
     await expect(page).toHaveURL(url => url.pathname === home && url.hash === '#guides');
+    await checkReaderSettings(page);
     await checkDestination(page, page.locator('#guides'));
+    await expect(page.locator('#hp-guides-title')).toBeInViewport();
+
+    // Also check the same URL as a shared link in a fresh page.
+    const shared = await page.context().newPage();
+    await shared.goto(home + '#guides');
+    await checkReaderSettings(shared);
+    await expect(shared.locator('#hp-guides-title')).toBeInViewport();
+    await shared.close();
   });
 
   test(`contact opens a support answer and privacy rights in ${locale}`, async ({ page }) => {
