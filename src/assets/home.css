@@ -1,5 +1,5 @@
 @font-face { font-family: "Instrument Serif"; src: url("/assets/fonts/instrument-serif-regular-latin.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url("/assets/fonts/instrument-serif-italic-latin.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("/assets/fonts/instrument-serif-title-italic.woff2") format("woff2"); unicode-range: U+0061-007A,U+00E1,U+00E9,U+00ED,U+00F1,U+00F3,U+00FA,U+00FC,U+0021,U+002C,U+002E,U+003F; font-style: italic; font-weight: 400; font-display: swap; }
 .hp {
   --hp-paper: #faf7ef;
   --hp-canvas: #f1ecdf;
