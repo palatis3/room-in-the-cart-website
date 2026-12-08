@@ -247,7 +247,10 @@
   }
   .restock-count-result .restock-row-answer { color: inherit; margin: 0; font-size: 1.16rem; }
   .restock-count-result [data-restock-math] { margin: 0; font-variant-numeric: tabular-nums; line-height: 1.35; }
-  .restock [data-restock-receive] { border: none; padding: .4rem 0; text-align: start; background: transparent; }
+  .restock-result-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: .65rem; }
+  .restock [data-restock-receive] { color: inherit; border: none; padding: .4rem 0; text-align: start; background: transparent; }
+  /* Reserve the action's exact size as the saved order loads or its last pack arrives. */
+  .restock .restock-result-line [data-restock-receive][hidden] { display: inline-flex !important; visibility: hidden; }
   .restock-ledger dl { display: grid; gap: .16rem; margin-top: .55rem; }
   .restock-ledger dl div { justify-content: space-between; align-items: baseline; gap: .7rem; }
   .restock-ledger dl div:last-child { font-weight: 630; }

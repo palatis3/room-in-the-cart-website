@@ -60,9 +60,9 @@ def render(locale):
 <label for="restock-{index}-food">{t("Food and pack size", "Alimento y tamaño del paquete")}
 <input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
 <div class="restock-fields">{"".join(inputs)}</div>
-<div class="restock-count-result"><p class="restock-row-answer" data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</p>
+<div class="restock-count-result"><div class="restock-result-line"><p class="restock-row-answer" data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</p>
+<button type="button" data-restock-receive hidden aria-label="{t("Mark 1 received and move it to the shelf", "Recibí 1 paquete y lo paso a la alacena")}">{t("Mark 1 received", "Recibí 1")}</button></div>
 <p data-restock-math>{equation.format(shelf=shelf, held=held, incoming=incoming, covered=available+incoming, minimum=minimum)}</p></div>
-<button type="button" data-restock-receive hidden>{t("One pack arrived · Move it to the shelf", "Pasar un paquete del pedido a la alacena")}</button>
 <p id="restock-error-{index}" class="restock-error" data-row-error></p></fieldset>''')
         sums = [*amounts, available]
         counts = "".join(f'<div><dt>{label}</dt><dd data-amount="{key}">{value}</dd></div>'
