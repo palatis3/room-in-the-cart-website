@@ -10,7 +10,7 @@ const guidePairs = JSON.parse(readFileSync(new URL('../tests/guide-routes.json',
 // Each link answers a specific question on arrival. Keep the existing route
 // inventory as the source for translations and require coverage of new guides.
 const destinations = new Map([
-  ['/', 'taco-night'],
+  ['/', 'worksheet'],
   ['/features/', 'shopping'],
   ['/free/', 'free-offline-list'],
   ['/household/', 'saved-week'],
@@ -97,7 +97,9 @@ for (const pair of pairs) {
     for (const [index, path] of pair.entries()) {
       await test.step(path, async () => {
         await checkLanding(page, pair, index);
-        const link = page.getByRole('main').locator(`a[href$="#${id}"]:visible`).first();
+        const link = path === '/' || path === '/es/'
+          ? page.locator('[data-dinner-demo] [data-list-link]')
+          : page.getByRole('main').locator(`a[href$="#${id}"]:visible`).first();
         await expect(link).toHaveAccessibleName(/\S/);
         await link.click();
         await checkDestination(page, page.locator('#' + id));

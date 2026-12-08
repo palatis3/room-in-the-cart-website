@@ -67,9 +67,9 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 .wm-finder-lock { min-width: 0; padding: 0; margin: 0; border: 0; }
 .wm-finder-lock:disabled :is(button, select, input) { cursor: default; }
 .wm-finder-lock:disabled button { opacity: .55; }
-.weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices) { visibility: hidden; }
+.weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices, .wm-finder-lock .wm-interactive) { visibility: hidden; }
 @media not (scripting: enabled) {
-  .weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices) { display: none; }
+  .weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices, .wm-finder-lock .wm-interactive) { display: none; }
 }
 @media (max-width: 64rem) {
   .wm-layout { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }

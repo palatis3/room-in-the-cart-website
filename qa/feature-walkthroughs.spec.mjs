@@ -87,6 +87,12 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     for (const start of ['home', 'directory']) {
       for (const key of Object.keys(sections)) {
         await page.goto(routes[start][i]);
+        if (start === 'home') {
+          const allGuides = page.locator(`#guides a[href="${routes.directory[i]}"]`);
+          await expect(allGuides).toHaveAccessibleName(/iPhone/);
+          await allGuides.press('Enter');
+          await expect(page).toHaveURL(url => url.pathname === routes.directory[i]);
+        }
         const link = page.getByRole('main')
           .locator(`a[href="${routes[key][i]}"], a[href^="${routes[key][i]}#"]`)
           .and(page.locator('a:not([inert] *)')).first();
