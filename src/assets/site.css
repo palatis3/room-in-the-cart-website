@@ -143,7 +143,7 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
   .switch-lang,.site-menu summary{font-size:.92rem}
 }
 @media(max-width:31em) and (min-resolution:1dppx){.header-row .brand{min-width:0}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition:none!important}}
 @media print{
   .site-header,.site-footer,.skip,.site-menu,#screen-dialog,.back-link,.tool-next,[data-print-guide],[data-print-fallback]{display:none!important}
   :root,body{background:#fff;color:#000} .wrap{width:100%;max-width:none}a{color:inherit}
