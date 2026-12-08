@@ -18,6 +18,11 @@ for (const market of [
     await expect(page.locator('#rs-lunch')).toHaveValue('0');
     await expect(page.locator('[data-shortages]')).toHaveText('1 ' + market.tomato);
     await page.locator('[data-transfer]').click();
+    const overlap = page.getByRole('dialog');
+    const missingTomato = overlap.getByRole('checkbox', {name:new RegExp(market.tomato, 'i')});
+    await expect(missingTomato).not.toBeChecked();
+    await missingTomato.check();
+    await overlap.locator('[data-confirm-import]').click();
     await page.locator('[data-open-list]').click();
     const imported = page.locator('#worksheet tr[data-id^="recipe:"]');
     await expect(imported).toHaveCount(1);
