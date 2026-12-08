@@ -45,9 +45,14 @@ for (const m of markets) {
     await page.locator('[data-return-review]').click();
     await expect(page.locator('[data-return-lines]')).toContainText(m.price + ' / ' + m.pack);
     await page.locator('[data-return-save]').click();
-    await page.reload();
+    // WebKit can complete the click before location.assign commits. Confirm the
+    // saved list first so reload exercises persistence on the destination page.
+    await expect(page).toHaveURL(listURL);
     await expect(need).toHaveValue(m.need);
     const price = sheet.locator('[data-saved-pricing]');
+    await expect(price).toContainText(m.price + ' / ' + m.pack);
+    await page.reload();
+    await expect(need).toHaveValue(m.need);
     await expect(price).toContainText(m.count + ' · 1');
     await expect(price).toContainText(m.price + ' / ' + m.pack);
     await expect(price).toContainText(m.unknown);
