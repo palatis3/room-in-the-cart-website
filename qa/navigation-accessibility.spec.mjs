@@ -98,7 +98,7 @@ for (const [index, locale] of locales.entries()) {
   });
 }
 
-test('Mexican pantry sections switch to the English explanation', async ({ page }) => {
+test('Mexican pantry sections switch to the English worksheet', async ({ page }) => {
   for (const fragment of ['#despensa-mensual', '#month-heading']) {
     await page.goto(locales[1].list + fragment);
     await expect(page.locator(fragment)).toBeAttached();

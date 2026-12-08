@@ -135,6 +135,8 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 .wm-undo:not([hidden]) { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .8rem; padding: .5rem 0; border-block-start: 1px solid var(--divider); color: var(--muted); }
 .wm-undo[hidden], .wm-print-warning { display: none; }
 .wm-finder { margin-top: clamp(2rem, 5vw, 5rem); padding: clamp(1rem, 3.2vw, 2.7rem); border-top: .22rem solid var(--plum); background: var(--canvas); }
+.wm-results-jump:not([hidden]) { display: inline-flex; align-items: center; gap: .3em; min-height: 2.75rem; margin-block-end: .4rem; }
+.wm-match h3[id] { scroll-margin-block-start: .5rem; }
 .wm-finder-head h2 { margin: 0; color: var(--plum); font: 400 clamp(2rem, 4.2vw, 4rem)/1.02 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; }
 .wm-finder-head p, .wm-match p, .wm-finder-foot { max-width: 65ch; color: var(--muted); }
 .wm-finder-head p { margin: .65rem 0 1.3rem; }

@@ -128,6 +128,7 @@ export function addRecipeShortages(lines, recipe, decisions) {
     }
     const aisle = line.aisle?.trim() ?? defaultGroceryAisle(recipe?.locale, name);
     const recipeSource = {...row?.recipeSource, name, quantity, aisle};
+    if (recipeKey === 'monthly:es-MX') recipeSource.locale = recipe.locale;
     if (line.unitLabel) recipeSource.unitLabel = line.unitLabel;
     if (typeof line.mealTitle === 'string') recipeSource.mealTitle = line.mealTitle;
     if (recipe) Object.assign(recipeSource, {recipeKey, ingredientId:line.id});
@@ -186,6 +187,7 @@ export function listTransferReceipt(previous, draft, source, locale, kept = []) 
   const compareExample = sampleIds && draft.rows.some(row => sampleIds.has(row.id));
   const oldRows = new Map((wasExample && !compareExample ? [] : before).map((row,index) => [row.id,{row,index}]));
   const changes = [];
+  const affectedIds = [];
   for (const row of draft.rows) {
     const old = oldRows.get(row.id);
     const after = rowSignature(row);
@@ -193,13 +195,14 @@ export function listTransferReceipt(previous, draft, source, locale, kept = []) 
       const change = {id:row.id, before:old?.row, index:old?.index, after};
       if (source === 'estimate' && old) change.purchaseAfter = purchaseSignature(row);
       changes.push(change);
+      if (!old || JSON.stringify(row.pricing || null) !== JSON.stringify(old.row.pricing || null)) affectedIds.push(row.id);
     }
     oldRows.delete(row.id);
   }
   for (const [id,old] of oldRows) changes.push({id,before:old.row,index:old.index});
   const lastAction = !changes.length && draft.importReceipt?.changes?.length ? draft.importReceipt : null;
   return {
-    id:crypto.randomUUID(), source, locale, kept,
+    id:crypto.randomUUID(), source, locale, kept, affectedIds,
     added:changes.filter(change => !change.before).length,
     updated:changes.filter(change => change.before && change.after).length,
     removed:changes.filter(change => !change.after).length,
@@ -211,13 +214,28 @@ export function listTransferReceipt(previous, draft, source, locale, kept = []) 
   };
 }
 
+export function affectedGroceryIds(receipt) {
+  if (Array.isArray(receipt.affectedIds)) return receipt.affectedIds;
+  // Earlier receipts stored returned prices in the purchase snapshot.
+  return receipt.changes.filter(change => {
+    if (!change.after) return false;
+    if (!change.before) return true;
+    if (!change.purchaseAfter) return false;
+    try {
+      const returned = JSON.parse(change.purchaseAfter);
+      return Array.isArray(returned) && JSON.stringify(returned[2]) !== JSON.stringify(change.before.pricing || null);
+    } catch { return false; }
+  }).map(change => change.id);
+}
+
 function purchaseSignature(row) {
   return JSON.stringify([row.values[0],row.values[1],row.pricing || null,row.estimateSource || null]);
 }
 
 // Plan imports share the worksheet's stable row IDs, source quantities and shopping state.
 export function planImport(lines, plan, locale) {
-  const recipeKey = plan + ':' + locale;
+  // The Mexico household worksheet predates the English translation. Both edit the same plan.
+  const recipeKey = plan + ':' + (plan === 'monthly' ? 'es-MX' : locale);
   const ingredients = lines.map(line => ({...line, id:recipeKey + ':' + line.id}));
   return {lines:ingredients, recipe:{recipeKey, locale, ingredients:[], plan:true}};
 }

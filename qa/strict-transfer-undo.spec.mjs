@@ -40,7 +40,7 @@ for (const m of markets) {
       await transfer(page,m,source);
       await expect(receipt(page).locator('p').first()).toContainText(label);
       await expect(undo(page)).toContainText(label);
-      await expect(receipt(page).getByRole('link')).toHaveCount(0);
+      await expect(receipt(page).getByRole('link', {name:/^(Open grocery list|Abrir lista del súper)$/})).toHaveCount(0);
       await expect(rows(page)).toHaveCount(2);
       await page.reload();
       await undo(page).click();

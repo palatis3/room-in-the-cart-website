@@ -141,25 +141,32 @@ def render(locale):
     if missing:
         message = c["missingOne"] if len(missing) == 1 else c["missingMany"].format(n=len(missing))
         detail = f'{message} ({", ".join(missing)}).'
+    summary = f'{c["known"]} {money(subtotal)}. {balance_label} {money(abs(balance))}. {detail}'
     options = ''.join(f'<option value="{v}"{" selected" if v == code else ""}>{v}</option>' for v in ("USD", "MXN"))
     sample_rows = {currency: records for currency, _, records in EXAMPLES.values()}
     copy_json = json.dumps({**c, "exampleRows": sample_rows}, ensure_ascii=False).replace('<', '\\u003c')
     return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
     <header class="tool-intro"><h1>{c["headline"]}</h1><p>{c["intro"]}</p></header>
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
-      <script>
-        {{
-          const estimator = document.currentScript.parentElement;
-          estimator.setAttribute('data-trip-loading', '');
-          document.addEventListener('DOMContentLoaded', () => estimator.removeAttribute('data-trip-loading'), {{once: true}});
-        }}
-      </script>
-      <h2 id="trip-heading">{c["heading"]}</h2><p data-trip-pending>{c["opening"]}</p><p data-entry-note>{c["example"]}</p>
+      <h2 id="trip-heading">{c["heading"]}</h2>
+      <div class="te-entry-notes"><p data-trip-pending>{c["opening"]}</p><p data-entry-note>{c["example"]}</p></div>
       <div class="te-workspace">
+        <p class="te-sr" id="trip-announcement" aria-atomic="true"></p>
+        <script>
+          {{
+            const live = document.currentScript.previousElementSibling;
+            const estimator = live.closest('section');
+            estimator.setAttribute('data-trip-loading', '');
+            live.setAttribute('data-trip-status', '');
+            live.setAttribute('role', 'status');
+            document.addEventListener('DOMContentLoaded', () => estimator.removeAttribute('data-trip-loading'), {{once: true}});
+          }}
+        </script>
+        <noscript><p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p></noscript>
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
-      <p class="te-sr" role="status" aria-atomic="true" data-trip-status></p><div class="te-result" id="trip-total" role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+      <div class="te-result" id="trip-total" role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
         <div><dt data-balance-label>{balance_label}</dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl><p data-missing>{escape(detail)}</p>

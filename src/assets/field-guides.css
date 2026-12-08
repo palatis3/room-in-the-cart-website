@@ -280,17 +280,17 @@
   .fg-month thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .fg-month tbody tr { padding-block: .45rem; border-top: 1px solid var(--edge); }
   .fg-month th, .fg-month td { border-bottom: 0; }
-  .fg-month form:not([data-month-shopping]) td:nth-child(2)::before { content: "Por persona al día"; display: block; }
+  .fg-month form:not([data-month-shopping]) td:nth-child(2)::before { content: attr(data-caption); display: block; }
   .fg-month [data-month-total]::before { content: "Total: "; }
 }
 @media print {
   .fg-tool-grid .fg-worksheet { box-shadow: none; }
   .fg-pantry-dinner { display: none; }
   body[data-print-monthly-pantry] .fg-list > .wrap > .fg-tool-grid { display: none !important; }
-  body[data-print-monthly-pantry] .fg-list > .wrap > #despensa-mensual { display: block !important; }
+  body[data-print-monthly-pantry] .fg-list > .wrap > [data-month-planner] { display: block !important; }
   .fg-month { border: 0; margin: 0; }
   .fg-month[data-month-enhanced] [data-month-rate-text] { display: inline; }
-  .fg-month [data-month-edit] { display: none; }
+  .fg-month [data-month-edit], .fg-month [data-month-to-list] { display: none; }
 }
 
 .fg-view-switch:not([hidden]) { display: inline-flex; flex-wrap: wrap; align-items: stretch; gap: .2rem; max-inline-size: 100%; margin: .2rem 0 .8rem; padding: .2rem; border: 1px solid var(--edge); border-radius: .45rem; background: var(--paper); }
@@ -372,9 +372,9 @@
 .fg-recipe-source button.button { color: var(--button-text, var(--paper)); background: var(--plum); border-color: var(--plum); }
 @media print { .fg-print-scope { display: none; } }
 @media print {
-  .fg-list:has(#despensa-mensual:target) > .wrap > #despensa-mensual,
-  .fg-list:has(.fg-list-choices [href="#despensa-mensual"][aria-current=true]) > .wrap > #despensa-mensual { display: block !important; }
-  .fg-list:has(#despensa-mensual:target) > .wrap > .fg-tool-grid { display: none !important; }
+  .fg-list:has([data-month-planner]:target) > .wrap > [data-month-planner],
+  .fg-list:has(.fg-list-choices [data-month-link][aria-current=true]) > .wrap > [data-month-planner] { display: block !important; }
+  .fg-list:has([data-month-planner]:target) > .wrap > .fg-tool-grid { display: none !important; }
 }
 
 /* Thumb-sized quantity controls for the receipt and in-store examples. */
@@ -402,24 +402,26 @@
 .fg-list-starters { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0 .85rem; }
 .fg-blank-paper summary { min-height: 2.75rem; cursor: pointer; }
 .fg-month [data-month-shopping] { margin-block: 1.25rem; }
+.fg-month [data-month-stock-print] { display: none; }
 @media screen {
   .fg-worksheet[data-view=store] .fg-list-starters { display: none; }
   .fg-worksheet:has(.fg-blank-paper[open]) > table { display: none; }
 }
 @media print {
-  .fg-list-starters, .fg-list-print-controls, .fg-month [data-month-shopping], .fg-blank-paper:not([open]), .fg-blank-paper :is(summary, p),
+  .fg-list-starters, .fg-list-print-controls, .fg-month [data-month-shopping] label, .fg-blank-paper:not([open]), .fg-blank-paper :is(summary, p),
   .fg-worksheet:has(.fg-blank-paper[open]) > table, .fg-worksheet[data-print-pending] [data-skip-pending] { display: none !important; }
+  .fg-month [data-month-stock-print] { display: inline; }
   .fg-worksheet noscript:has(.fg-blank-paper[open]) { display: block !important; }
 }
 
-@media (max-width: 39rem) {
+@media screen and (max-width: 39rem) {
   [data-month-shopping] :is(table, tbody, tr, th, td) { display: block; }
   [data-month-shopping] thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   [data-month-shopping] tbody tr { padding: .5rem 0; border-top: 1px solid var(--edge); }
   [data-month-shopping] :is(th, td) { border-bottom: 0; }
-  [data-month-planned]::before { content: "Consumo previsto · "; }
-  [data-month-shopping] td label::before { content: "En casa "; }
-  [data-month-needed]::before { content: "Por comprar · "; }
+  [data-month-planned]::before { content: attr(data-caption) " · "; }
+  [data-month-shopping] td label::before { content: attr(data-caption) " "; }
+  [data-month-needed]::before { content: attr(data-caption) " · "; }
 }
 
 .fg-pantry-location label { display: block; margin-bottom: .35rem; font-weight: 700; }
@@ -451,5 +453,3 @@
 .fg-worksheet [data-bean-choice] { display: grid; gap: .25rem; margin-top: .55rem; font-size: .875rem; }
 .fg-worksheet [data-bean-choice] select { max-width: 100%; min-width: 0; width: 100%; min-height: 44px; font: inherit; color: inherit; }
 @media print { .fg-worksheet [data-bean-choice] { display: none; } }
-
-.fg-month-handoff:not(:target) { display: none; }

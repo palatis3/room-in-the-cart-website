@@ -189,7 +189,9 @@ export function enhanceEstimate(section) {
   const printed = section.querySelector('[data-trip-static]');
   const add = form.querySelector('[data-add]');
   const format = (cents) => money(cents, currency.value, section.dataset.locale);
-  const status = section.querySelector('[data-trip-status]');
+  const status = section.querySelector('#trip-announcement');
+  status.setAttribute('role', 'status');
+  status.setAttribute('data-trip-status', '');
   const missingNote = section.querySelector('[data-missing]');
   const firstUnresolved = section.querySelector('[data-first-unresolved]');
   const storageNote = section.querySelector('[data-storage-note]');

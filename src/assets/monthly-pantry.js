@@ -1,6 +1,6 @@
 import {reviewPlanImport} from './list-import.mjs';
 
-const pantry = document.getElementById('despensa-mensual');
+const pantry = document.querySelector('[data-month-planner]');
 
 if (pantry) {
   const form = pantry.querySelector('form');
@@ -9,11 +9,16 @@ if (pantry) {
   const foods = Array.from(form.querySelectorAll('[data-month-food]'));
   const status = form.querySelector('[role="status"]');
   const example = form.querySelector('.fg-month-example');
-  const number = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 5 });
+  const locale = document.documentElement.lang;
+  const t = (en, es) => locale === 'es-MX' ? es : en;
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 5 });
   const valid = input => input.validity.valid && Number.isFinite(input.valueAsNumber);
 
+  const totalUnit = (food, amount) => amount === 1 && food.hasAttribute('data-whole-pieces')
+    ? t('piece', 'pieza') : food.dataset.totalUnit;
+
   function update(announce) {
-    const complete = form.checkValidity();
+    const complete = [...form.querySelectorAll('input')].every(valid);
     for (const food of foods) {
       const rate = food.querySelector('input');
       const total = food.querySelector('[data-month-total]');
@@ -22,24 +27,23 @@ if (pantry) {
       if (valid(rate) && valid(people) && valid(days)) {
         const amount = rate.valueAsNumber * people.valueAsNumber * days.valueAsNumber / Number(food.dataset.divisor);
         food.dataset.amount = String(amount);
-        const unit = amount === 1 && food.dataset.totalUnit === 'piezas' ? 'pieza' : food.dataset.totalUnit;
-        total.textContent = number.format(amount) + ' ' + unit;
+        total.textContent = number.format(amount) + ' ' + totalUnit(food, amount);
       } else {
         total.textContent = '—';
       }
     }
+    const household = people.value + (people.valueAsNumber === 1 ? t(' person', ' persona') : t(' people', ' personas'));
+    const duration = days.value + (days.valueAsNumber === 1 ? t(' day', ' día') : t(' days', ' días'));
     if (valid(people) && valid(days) && valid(foods[0].querySelector('input'))) {
-      example.textContent = foods[0].querySelector('[data-month-rate-text]').textContent + ' de frijol × ' +
-        people.value + (people.valueAsNumber === 1 ? ' persona' : ' personas') + ' × ' +
-        days.value + (days.valueAsNumber === 1 ? ' día' : ' días') + ' = ' +
-        foods[0].querySelector('[data-month-total]').textContent + '.';
+      example.textContent = foods[0].querySelector('[data-month-rate-text]').textContent + t(' of dry beans × ', ' de frijol × ') +
+        household + ' × ' + duration + ' = ' + foods[0].querySelector('[data-month-total]').textContent + '.';
     } else {
       example.textContent = '';
     }
     if (announce) {
       status.textContent = complete
-        ? 'Cantidades calculadas para ' + people.value + (people.valueAsNumber === 1 ? ' persona' : ' personas') + ' durante ' + days.value + (days.valueAsNumber === 1 ? ' día.' : ' días.')
-        : 'Revisa los campos vacíos o fuera de rango para completar la lista.';
+        ? t('Quantities for ', 'Cantidades calculadas para ') + household + t(' over ', ' durante ') + duration + '.'
+        : t('Check the blank or out-of-range fields to finish the list.', 'Revisa los campos vacíos o fuera de rango para completar la lista.');
     }
     return complete;
   }
@@ -54,18 +58,20 @@ if (pantry) {
     const home = row.querySelector('input');
     if (!valid(home)) return null;
     const remainder = Math.max(0, Number((Number(food.dataset.amount) - home.valueAsNumber).toFixed(5)));
-    const buy = food.dataset.totalUnit === 'piezas' ? Math.ceil(remainder) : remainder;
-    const unit = food.dataset.totalUnit === 'piezas' && buy === 1 ? 'pieza' : food.dataset.totalUnit;
-    return {buy, unit};
+    const buy = food.hasAttribute('data-whole-pieces') ? Math.ceil(remainder) : remainder;
+    return {buy, unit:totalUnit(food, buy)};
   }
   function reviewShopping() {
     for (const [index, row] of shoppingRows.entries()) {
       const result = purchase(row, foods[index]);
+      const home = row.querySelector('input');
+      row.querySelector('[data-month-stock-print]').textContent = valid(home)
+        ? number.format(home.valueAsNumber) + ' ' + totalUnit(foods[index], home.valueAsNumber) : '—';
       row.querySelector('[data-month-planned]').textContent = foods[index].querySelector('[data-month-total]').textContent;
       row.querySelector('[data-month-needed]').textContent = result ? number.format(result.buy) + ' ' + result.unit : '—';
     }
   }
-  // Keep this Mexican exercise in its own tab when a shopper reads the English explanation.
+  // Both language versions of the Mexico worksheet use the same food keys and units.
   const draftKey = 'roominthecart:monthly-pantry:es-MX:v1';
   const fields = new Map([...form.querySelectorAll('input')].map(input => [input.id, input]));
   for (const row of shoppingRows) fields.set('home-' + row.dataset.monthBuy, row.querySelector('input'));
@@ -75,18 +81,38 @@ if (pantry) {
       sessionStorage.setItem(draftKey, JSON.stringify({values, reviewing:!shopping.hidden}));
     } catch { /* The worksheet remains usable with storage disabled. */ }
   }
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(draftKey));
+  function restorePlan() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(draftKey)); }
+    catch { return; }
     if (saved?.values) {
       for (const [key, input] of fields) {
-        if (typeof saved.values[key] === 'string') input.value = saved.values[key];
+        if (typeof saved.values[key] === 'string') {
+          input.setCustomValidity('');
+          input.value = saved.values[key];
+        }
       }
-      if (update(true) && saved.reviewing === true) {
-        reviewShopping();
-        shopping.hidden = false;
-      }
+      shopping.hidden = !update(true) || saved.reviewing !== true;
+      if (!shopping.hidden) reviewShopping();
     }
-  } catch { /* Use the example quantities when no tab draft can be read. */ }
+  }
+  restorePlan();
+  window.addEventListener('pageshow', event => { if (event.persisted) restorePlan(); });
+  // Native validation normally follows browser preferences. Use the worksheet language.
+  pantry.addEventListener('input', event => {
+    if (event.target.matches('input')) event.target.setCustomValidity('');
+  }, true);
+  pantry.addEventListener('invalid', event => {
+    const field = event.target;
+    if (!field.matches('input')) return;
+    const whole = field.step === '1';
+    const range = field.min + t(' and ', ' y ') + field.max;
+    const message = whole
+      ? t('Enter a whole number between ', 'Escribe un número entero entre ') + range + '.'
+      : t('Enter a number between ', 'Escribe un número entre ') + range + t(' in increments of ', ' en incrementos de ') + field.step + '.';
+    field.setCustomValidity(message);
+    status.textContent = message;
+  }, true);
   pantry.addEventListener('input', rememberPlan);
   shopping.addEventListener('input', reviewShopping);
   form.addEventListener('input', () => { shopping.hidden = true; update(false); });
@@ -107,13 +133,13 @@ if (pantry) {
       const {buy, unit} = purchase(row, foods[index]);
       if (buy > 0) lines.push({id:row.dataset.monthBuy, name:row.querySelector('th').textContent, quantity:buy + ' ' + unit});
     }
-    const saved = await reviewPlanImport(lines, 'monthly', 'es-MX', event.submitter);
+    const saved = await reviewPlanImport(lines, 'monthly', locale, event.submitter);
     if (saved === 'cancelled') return;
     if (saved === 'unchanged') {
-      status.textContent = 'No hay cantidades pendientes para pasar a tu lista.';
+      status.textContent = t('Nothing left to add to your list.', 'No hay cantidades pendientes para pasar a tu lista.');
       status.scrollIntoView({block:'center'});
     } else if (!saved) {
-      status.textContent = 'No se pudo guardar la lista. Puedes imprimir las cantidades.';
+      status.textContent = t('Could not save your list. You can print the quantities.', 'No se pudo guardar la lista. Puedes imprimir las cantidades.');
       status.scrollIntoView({block:'center'});
     } else {
       document.querySelector('[data-monthly-choices] a[href="#worksheet"]').click();
@@ -121,7 +147,7 @@ if (pantry) {
     }
   });
   form.querySelector('[data-month-print]').addEventListener('click', () => {
-    if (!form.reportValidity()) return;
+    if (!form.reportValidity() || (!shopping.hidden && !shopping.reportValidity())) return;
     update(true);
     document.body.dataset.printMonthlyPantry = '';
     window.print();

@@ -246,7 +246,7 @@ function matchResults(locale, foods, day, servings, priorImports = new Set()) {
     const listAction = missing ? t('Shop for this dinner only', 'Comprar solo para esta cena')
       : t('Update this dinner’s list', 'Actualizar la lista de esta cena');
     const hasList = priorImports.has('dinner:' + meal.id + ':' + locale);
-    return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
+    return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 id="wm-result-${h(meal.id)}" tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
       <strong data-match-shortage>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
       ${missing ? '<ul>' + missing + '</ul>' : ''}
       <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button>
@@ -285,6 +285,7 @@ function ingredientFinder(locale, state, personal) {
       <button type="button" class="wm-action" data-use-counts>${t('Use the counts I just took', 'Usar las cantidades que acabo de contar')}</button>
       <button type="button" class="wm-text" data-keep-counts>${t('Keep my dinner amounts', 'Conservar mis cantidades para la cena')}</button>
     </div>
+    <a class="wm-interactive wm-results-jump" data-jump-matches tabindex="0" hidden>${t('See dinner suggestions', 'Ver las cenas sugeridas')} <span aria-hidden="true">↓</span></a>
     <form class="wm-interactive wm-match-form">${foodFields(locale,foods)}
       <button class="wm-text" type="button" data-add-food>+ ${t('Add a food', 'Agregar un alimento')}</button>
       <div class="wm-match-schedule"><label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
@@ -460,6 +461,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
   const matchServings = finder.querySelector('#wm-match-servings');
   const matchResultsBox = root.querySelector('[data-match-results]');
   const drawButton = root.querySelector('[data-draw-dinner]');
+  const resultsJump = root.querySelector('[data-jump-matches]');
   let drawnId = null;
   const extraForm = root.querySelector('[data-extra-form]');
   const printButton = root.querySelector('[data-weekly-print]');
@@ -494,6 +496,10 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       card.toggleAttribute('data-drawn', card === chosen);
     }
     if (chosen && chosen !== cards[0]) matchResultsBox.prepend(chosen);
+    const first = chosen || cards[0];
+    resultsJump.hidden = !first;
+    if (first) resultsJump.setAttribute('href', '#wm-result-' + first.dataset.matchId);
+    else resultsJump.removeAttribute('href');
     drawButton.disabled = !cards.length;
     let label = t('Pick a dinner for me', 'Elige una cena por mí');
     if (chosen && cards.length > 1) label = t('Pick another dinner', 'Elegir otra cena');

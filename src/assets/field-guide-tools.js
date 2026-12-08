@@ -1,6 +1,6 @@
 import {combinationLabel, showImportReceipt} from './list-import.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
-import { clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
+import { affectedGroceryIds, clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
 import { pickupBasis, pickupLabel } from './worksheet-quantity.mjs';
 import { refreshBeanChoice } from './bean-preparation.mjs';
@@ -61,6 +61,7 @@ if (worksheet) {
     }
     if (typeof record.recipeSource?.name === 'string' && typeof record.recipeSource?.quantity === 'string') {
       row.dataset.recipeName = record.recipeSource.name;
+      if (record.recipeSource.locale) row.dataset.recipeLocale = record.recipeSource.locale;
       row.dataset.recipeQuantity = record.recipeSource.quantity;
       if (record.recipeSource.unitLabel) row.dataset.sourceUnit = record.recipeSource.unitLabel;
       if (record.recipeSource.mealTitle) row.dataset.mealTitle = record.recipeSource.mealTitle;
@@ -115,11 +116,40 @@ if (worksheet) {
   }
   let importReceipt;
   const receiptHost = document.createElement('div');
+  const receiptLink = document.createElement('a');
+  receiptLink.dataset.receiptRow = '';
+  let receiptTarget = null;
+  receiptLink.addEventListener('click', event => {
+    if (!receiptTarget || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    receiptTarget.focus({preventScroll:true});
+    receiptTarget.scrollIntoView({block:'center'});
+  });
+  function refreshReceiptLink() {
+    if (!receiptHost.contains(receiptLink)) return;
+    const storeView = worksheet.dataset.view === 'store';
+    const ids = affectedGroceryIds(importReceipt);
+    const boxes = storeView ? new Map([...worksheet.querySelectorAll('[data-store-id]')].map(box => [box.dataset.storeId, box])) : null;
+    const current = new Map([...rows.rows].map(row => [row.dataset.id, fields(row)[0]]));
+    receiptTarget = null;
+    for (const id of ids) {
+      const field = current.get(id);
+      const target = storeView ? boxes.get(id) : field;
+      if (!target || !field?.value.trim()) continue;
+      receiptTarget = target;
+      target.id = 'grocery-' + (storeView ? 'store-' : 'edit-') + id;
+      receiptLink.href = '#' + encodeURIComponent(target.id);
+      receiptLink.textContent = t('See ', 'Ver ') + field.value.trim() + t(' in my list', ' en mi lista');
+      break;
+    }
+    receiptLink.hidden = !receiptTarget;
+    if (!receiptTarget) receiptLink.removeAttribute('href');
+  }
   if (kind === 'list') {
     receiptHost.dataset.importReceipt = '';
     receiptHost.className = 'fg-import-receipt';
     receiptHost.hidden = true;
-    status.after(receiptHost);
+    sheetTitle.parentElement.after(receiptHost);
   }
   function refreshReceipt() {
     showImportReceipt(receiptHost, importReceipt, result => {
@@ -130,18 +160,20 @@ if (worksheet) {
         : t('Import undone.', 'Se deshizo la importación.');
       status.tabIndex = -1;
       status.focus();
-    });
+    }, receiptLink);
+    refreshReceiptLink();
   }
   function restore(saved = memoryDraft || readDraft(key)) {
     const valid = validSheet(saved, kind);
     const data = valid && (!saved.sampleOnly || saved.rows.length) ? saved.rows : initial;
-    if (kind === 'list') {importReceipt = valid ? saved.importReceipt : null; refreshReceipt();}
+    if (kind === 'list') importReceipt = valid ? saved.importReceipt : null;
     previousLists = valid && Array.isArray(saved.previousLists) ? saved.previousLists.filter(list => validSheet(list, kind)) : [];
     sampleOnly = !valid || saved.sampleOnly === true;
     lastPick = valid && typeof saved.lastPick?.before === 'boolean' ? saved.lastPick : null;
     rows.replaceChildren(...data.map((record, i) => displayRow(record, i + 1)));
     pantry?.refresh();
     displayTitle();
+    if (kind === 'list') refreshReceipt();
     refreshStore();
   }
   function currentList() {
@@ -156,7 +188,7 @@ if (worksheet) {
       picked: row.dataset.picked === 'true' || undefined,
       partial: row.dataset.partial ? {amount:Number(row.dataset.partial), quantity:fields(row)[1].value} : undefined,
       recipeSource: row.dataset.recipeName ? {
-        name:row.dataset.recipeName, quantity:row.dataset.recipeQuantity,
+        name:row.dataset.recipeName, quantity:row.dataset.recipeQuantity, locale:row.dataset.recipeLocale,
         recipeKey:row.dataset.recipeKey, ingredientId:row.dataset.ingredientId, aisle:row.dataset.recipeAisle, mealTitle:row.dataset.mealTitle, unitLabel:row.dataset.sourceUnit,
       } : undefined,
     }));
@@ -432,7 +464,7 @@ if (worksheet) {
       status.textContent = t('Rows grouped by aisle. ', 'Se agruparon los renglones por pasillo. ') + status.textContent;
     });
     refreshStore = function () {
-      if (panel.hidden) return;
+      if (panel.hidden) {refreshReceiptLink(); return;}
       const sections = groupRows(false);
       const content = document.createDocumentFragment();
       for (const [index, aisle] of sections.entries()) {
@@ -501,6 +533,7 @@ if (worksheet) {
         content.append(section);
       }
       groups.replaceChildren(content);
+      refreshReceiptLink();
       updateProgress();
     };
 
@@ -665,14 +698,14 @@ if (worksheet) {
 const choices = document.querySelector('[data-monthly-choices]');
 if (choices) {
   const trip = document.querySelector('[data-trip-worksheet]');
-  const monthly = document.getElementById('despensa-mensual');
+  const monthly = document.querySelector('[data-month-planner]');
   function chooseWorksheet(hash) {
     const target = document.getElementById(hash.slice(1));
     const showMonthly = target !== null && monthly.contains(target);
     trip.hidden = showMonthly;
     monthly.hidden = !showMonthly;
     for (const link of choices.querySelectorAll('a')) {
-      if ((link.hash === '#despensa-mensual') === showMonthly) link.setAttribute('aria-current', 'true');
+      if ((link.hash === '#' + monthly.id) === showMonthly) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
   }

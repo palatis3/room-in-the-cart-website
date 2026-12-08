@@ -577,11 +577,10 @@ def render(key, locale):
                                  t("iPhone app preview. Only two cans were on the shelf. The app keeps the third can on the list for the next stop.",
                                    "Vista previa para iPhone. Solo había dos latas en el estante. La tercera queda en la lista para la siguiente tienda."))
         sheet = f'<div class="fg-tool-grid" data-trip-worksheet>{editable}{side}</div>'
-        if key == "list" and locale == "es-MX":
-            action = f'<nav class="fg-list-choices" data-monthly-choices aria-label="Elige tu lista">{action}<a class="text-link" href="#despensa-mensual">Calcular la despensa del mes <span aria-hidden="true">↓</span></a></nav>'
-            sheet += monthly_pantry.render()
-        elif key == "list":
-            sheet += monthly_pantry.english_handoff()
+        if key == "list":
+            month_id = t("mexico-monthly-pantry", "despensa-mensual")
+            action = f'<nav class="fg-list-choices" data-monthly-choices aria-label="{t("Choose your list", "Elige tu lista")}">{action}<a class="text-link" data-month-link href="#{month_id}">{t("Plan a month of pantry groceries in Mexico", "Calcular la despensa del mes")} <span aria-hidden="true">↓</span></a></nav>'
+            sheet += monthly_pantry.render(locale)
     elif key == "recipes":
         action = f'<a class="button" href="#recipe-card">{t("Open the recipe", "Ver la receta")} <span aria-hidden="true">↓</span></a>'
         hero_visual = recipe_card(locale)

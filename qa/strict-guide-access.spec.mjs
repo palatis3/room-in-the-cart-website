@@ -24,3 +24,21 @@ for (const [locale, index] of [['en-US', 0], ['es-MX', 1]]) {
     }
   });
 }
+
+for (const [locale, paths, cue, checkout] of [
+  ['en-US', ['/free/#free-share-list','/household/#hh-free-picking'], 'Choose adult and rows', 'Only the assigned shopper checks out.'],
+  ['es-MX', ['/es/plan-gratis/#free-share-list','/es/plan-hogar/#hh-free-picking'], 'Elegir la persona y los artículos', 'Solo paga quien tiene la compra a su cargo.'],
+]) {
+  test(`both plan pages give the same sharing cue and checkout owner in ${locale}`, async ({page}) => {
+    const answers = [];
+    for (const path of paths) {
+      await page.goto(path);
+      const answer = page.locator(new URL(page.url()).hash).locator('p').first();
+      await expect(answer).toBeVisible();
+      await expect(answer).toContainText(cue);
+      await expect(answer).toContainText(checkout);
+      answers.push(await answer.innerText());
+    }
+    expect(answers[1]).toBe(answers[0]);
+  });
+}

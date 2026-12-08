@@ -17,7 +17,7 @@ function sourceName(key = '') {
   return key ? t('Recipe', 'Receta') : t('Grocery list', 'Lista del súper');
 }
 function rowLocale(row) {
-  return (row.recipeSource?.ingredientId || row.recipeSource?.recipeKey || '').match(/(?:^|:)(en-US|es-MX)(?=:|$)/)?.[1];
+  return row.recipeSource?.locale || (row.recipeSource?.ingredientId || row.recipeSource?.recipeKey || '').match(/(?:^|:)(en-US|es-MX)(?=:|$)/)?.[1];
 }
 function describePrice(data) {
   if (!data?.price || !['MXN','USD'].includes(data.currency)) return '';
@@ -176,7 +176,7 @@ export function importSummary(receipt) {
   return t('Added','Agregados') + ' ' + receipt.added + ' · ' + t('Updated','Actualizados') + ' ' + receipt.updated +
     ' · ' + t('Removed','Quitados') + ' ' + receipt.removed;
 }
-export function showImportReceipt(host, receipt, restored) {
+export function showImportReceipt(host, receipt, restored, rowLink) {
   host.replaceChildren();
   host.hidden = !receipt || !Array.isArray(receipt.changes);
   if (host.hidden) return;
@@ -189,6 +189,8 @@ export function showImportReceipt(host, receipt, restored) {
     const open = element('a',t('Open grocery list','Abrir lista del súper'));
     open.href = listURL();
     actions.append(open);
+  } else if (rowLink && receipt.changes.length && !receipt.previousUndo) {
+    actions.append(rowLink);
   }
   if (receipt.changes.length) {
     const undoSource = receipt.undoSource || (!receipt.previousUndo && receipt.source);

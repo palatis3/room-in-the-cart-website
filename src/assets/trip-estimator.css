@@ -12,8 +12,11 @@
 .te-editor > form, .te-editor > [data-trip-static] { grid-area: 1 / 1; }
 .te-editor form[inert], .te-edit-jump[inert],
 #trip-estimator:is([data-trip-loading], [data-enhanced]) [data-trip-fallback] { display: none; }
-#trip-estimator [data-trip-pending],
-#trip-estimator[data-trip-loading]:not([data-enhanced]) [data-entry-note] { display: none; }
+/* Let the localized example reserve its wrapped height beneath the opening message. */
+.te-entry-notes { display: grid; }
+.te-entry-notes > p { grid-area: 1 / 1; }
+#trip-estimator [data-trip-pending] { display: none; }
+#trip-estimator[data-trip-loading]:not([data-enhanced]) [data-entry-note] { visibility: hidden; }
 #trip-estimator[data-trip-loading]:not([data-enhanced]) [data-trip-pending] { display: block; }
 #trip-estimator[data-trip-loading]:not([data-enhanced]) .te-workspace { visibility: hidden; }
 /* Reserve the editor's final size while its module loads. A failed load leaves only the example. */
