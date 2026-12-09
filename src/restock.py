@@ -114,6 +114,10 @@ def render(locale):
 <div class="restock-rows">{"".join(cards)}</div><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
 <p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section>
 <section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{t("What to buy", "Lo que falta comprar")}</h2>
+<div class="restock-snapshot" hidden>
+<div class="k-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
+<p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<strong data-available-foods></strong></p>
+</div>
 <p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
 <ul class="restock-ledger">{"".join(summaries)}</ul>
 <p>{t("Count only confirmed orders. Move each delivery from “Still on the way” to “On the shelf now” when it arrives.", "Cuenta solo pedidos confirmados. Cuando llegue un paquete, pásalo de «Viene en camino» a «Hay en casa».")}</p>

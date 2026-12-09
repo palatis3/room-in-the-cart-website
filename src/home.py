@@ -39,16 +39,9 @@ def dinner(locale):
         <strong data-enough hidden>{t("You have just enough.", "¡Te alcanza justo!")}</strong>
         <p><span data-demand>8</span> {t("for dinner", "para la cena")} · <span data-available>6</span> {t("available at home", "disponibles")}</p>
       </div>
-      <svg class="hp-cart" data-pieces="2" viewBox="0 0 82 68" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-        <ellipse cx="44" cy="61" rx="30" ry="3" fill="currentColor" opacity=".11" stroke="none"/>
-        <g class="hp-bread" stroke="#9d5729" stroke-width="1.35" fill="#ffdc90">
-          <g class="hp-pair"><circle cx="34" cy="30" r="14"/><circle cx="44" cy="26" r="14"/><path d="M39 22l1 1m9 3h1m-6-9h1"/></g>
-          <g class="hp-pair"><circle cx="49" cy="23" r="14"/><circle cx="58" cy="21" r="14"/><path d="M52 17h1m7 3h1m-5 4h1m6-11h1"/></g>
-        </g>
-        <path d="M6 16h10l4 12"/><path d="M20 28l4 16h39l9-16Z" fill="var(--cart-body)"/>
-        <path d="M24 44l-3 6h43M33 29l2 13m11-13v14m12-14-3 14M24 36h42"/>
-        <circle cx="30" cy="56" r="4.3" fill="var(--surface-paper)"/><circle cx="59" cy="56" r="4.3" fill="var(--surface-paper)"/>
-      </svg></div>
+      <span class="hp-cart" data-pieces="2" aria-hidden="true">
+        <span class="hp-pair"></span><span class="hp-pair"></span>
+      </span></div>
       <div id="taco-shop"><a class="hp-button" data-list-link href="{route("list", locale)}#worksheet" aria-describedby="hp-needed"
           data-add="{t('Add {n} tortillas to my list', 'Agregar {n} tortillas a mi lista')}"
           data-open="{t('Open my grocery list', 'Abrir mi lista del súper')}"><span data-link-text>{t("Open the printable list", "Abrir la lista para imprimir")}</span><span aria-hidden="true">→</span></a></div>
@@ -71,6 +64,34 @@ def dinner_photo(locale):
       <img src="{photo}-800.webp" srcset="{image_set(photo, (480, 800, 1120), "webp")}" sizes="{sizes}"
           width="1280" height="853" fetchpriority="high" alt="{t("Black bean tacos with radishes, cabbage and lime.", "Tacos de frijoles negros con rábanos, col morada y limón.")}">
     </picture></figure>'''
+
+
+def taco_plate(locale):
+    def t(en, es):
+        return local(locale, en, es)
+
+    steps = (
+        (t("Tortillas", "Tortillas"), t("Warm two tortillas for each person.", "Calienta dos tortillas por persona.")),
+        (t("Beans", "Frijoles"), t("Spoon warm, cooked black beans onto each tortilla.", "Pon frijoles negros cocidos y calientes en cada tortilla.")),
+        (t("Toppings", "Verduras"), t("Add cabbage, radish and cilantro. Finish with lime.", "Agrega col, rábano y cilantro. Exprime un poco de limón encima.")),
+    )
+    choices = "".join(
+        f'<label><input type="radio" name="taco-step" value="{i}"{" checked" if i == 3 else ""}>'
+        f'<span><b aria-hidden="true">{i}</b>{name}</span></label>'
+        for i, (name, _) in enumerate(steps, 1)
+    )
+    directions = "".join(f'<li>{step}</li>' for _, step in steps)
+    return f'''<section class="hp-wrap taco-card" aria-labelledby="taco-title">
+      <div class="taco-copy">
+        <p class="hp-kicker">{t("One serving · 2 tacos", "Una porción · 2 tacos")}</p>
+        <h2 id="taco-title">{t("Black bean tacos", "Tacos de frijoles negros")}</h2>
+        <fieldset><legend>{t("Choose a step to see it on the plate.", "Elige un paso para verlo en el plato.")}</legend>
+          <div class="taco-steps">{choices}</div>
+        </fieldset>
+        <ol aria-live="polite" aria-atomic="true">{directions}</ol>
+      </div>
+      <div class="taco-plate" data-kitchen-art aria-hidden="true"><span></span><span></span></div>
+    </section>'''
 
 
 def phone_story(locale):
@@ -188,6 +209,7 @@ def render(locale, app_store=None):
       {dinner_photo(locale)}
     </section>
     <div class="hp-wrap hp-more"><a href="{route("meals",locale)}#ingredient-dinners">{t("What can I cook with what I have?", "¿Qué puedo cocinar con lo que tengo?")} →</a></div>
+    {taco_plate(locale)}
     {phone_story(locale)}
     {plans(locale, app_store)}
     {guides(locale)}

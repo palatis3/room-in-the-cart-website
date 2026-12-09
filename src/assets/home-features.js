@@ -8,6 +8,7 @@
   const buttons = [...controls.querySelectorAll('button')];
   const position = section.querySelector('[data-position]');
   const example = controls.querySelector('[data-example]');
+  const jars = controls.querySelectorAll('.k-shelf i');
   const status = section.querySelector('[data-hf-status]');
   let current = 0;
   let scheduled = 0;
@@ -25,6 +26,7 @@
     slides.forEach((slide, number) => { slide.inert = number !== index; });
     current = index;
     example.selectedIndex = index;
+    jars.forEach((jar, slot) => { jar.hidden = slot > index; });
     position.textContent = (index + 1) + ' / ' + slides.length;
     buttons[0].setAttribute('aria-disabled', String(index === 0));
     buttons[1].setAttribute('aria-disabled', String(index === slides.length - 1));

@@ -101,7 +101,7 @@ def footer(locale):
 <nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
 <a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a><a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>
 <a href="{help_url("privacy",locale)}">{t("Privacy policy","Política de privacidad")}</a></nav></div>
-<div class="footer-base"><span>© 2026 {OPERATOR}</span><a href="#page-top">{t("Back to top", "Volver arriba")} <span aria-hidden="true">↑</span></a></div></div></footer>
+<div class="footer-base"><span>© 2026 {OPERATOR}</span><a class="pear-return" href="#page-top"><img src="/assets/kitchen/pear.webp" width="48" height="54" loading="lazy" decoding="async" alt="">{t("Back to top", "Volver arriba")} <span aria-hidden="true">↑</span></a></div></div></footer>
 <dialog id="screen-dialog" aria-label="{t("App screenshot", "Captura de la app")}">
 <div class="screen-toolbar"><button type="button" data-close-zoom>{t("Close", "Cerrar")} <span aria-hidden="true">×</span></button>
 <button type="button" data-toggle-zoom aria-controls="screen-viewport" aria-pressed="false">{t("Full size", "Tamaño original")}</button></div>

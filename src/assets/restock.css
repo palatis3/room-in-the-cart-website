@@ -75,3 +75,12 @@
 .restock-transfer [role="status"]:empty { display: none; }
 .restock-transfer .text-link { display: flex; width: fit-content; }
 @media print { .restock-transfer { display: none; } }
+
+.restock-snapshot {
+  display:flex; align-items:center; gap:clamp(.8rem,2vw,1.5rem); margin-block:.75rem;
+  background:var(--surface-food); border-radius:var(--surface-radius); padding:.8rem;
+}
+.restock-snapshot .k-shelf { width:min(44%,11rem); flex:none }
+.restock-work .restock-snapshot p { margin:0; font-weight:630; line-height:1.25 }
+.restock-snapshot strong { display:block; margin-top:.24rem; font-size:1.65rem; font-variant-numeric:tabular-nums }
+@media print { .restock-snapshot { display:none } }

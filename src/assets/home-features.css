@@ -42,3 +42,8 @@
   .hf-section .hf-controls { display:none; }
   .hf-slide { break-inside: avoid; }
 }
+
+/* Six places on the shelf mirror the localized slide position. */
+.hf-progress { display:grid; justify-items:center; gap:.12rem; width:6.5rem; max-width:100%; font-size:.94rem; line-height:1.15 }
+.hf-cupboard { display:flex; width:100% }
+.hf-cupboard .k-shelf { width:50% }

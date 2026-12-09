@@ -271,3 +271,28 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
 .list-import-review select { min-width: 0; max-width: 100%; min-height: 44px; font: inherit; }
 .list-import-review label:has(select) { display: grid; gap: .2rem; margin-bottom: .65rem; }
 [data-combined-origin] { display: block; font-size: .85rem; overflow-wrap: anywhere; }
+
+/* Each rendered layer has the same camera and a fixed footprint. */
+.k-shelf { display:block; position:relative; aspect-ratio:540/328 }
+.k-shelf i { position:absolute; inset:0 }
+.k-shelf,.k-shelf i { background:center/contain no-repeat }
+:is(.restock-snapshot,[data-painted]) .k-shelf { background-image:url("/assets/kitchen/shelf.webp") }
+:is(.restock-snapshot,[data-painted]) .k-shelf i:first-child { background-image:url("/assets/kitchen/jar-1.webp") }
+:is(.restock-snapshot,[data-painted]) .k-shelf i:nth-child(2) { background-image:url("/assets/kitchen/jar-2.webp") }
+:is(.restock-snapshot,[data-painted]) .k-shelf i:last-child { background-image:url("/assets/kitchen/jar-3.webp") }
+.pear-return img { width:2.8rem; height:auto; transform-origin:50% 90% }
+@media(prefers-reduced-motion:no-preference) {
+  .pear-return:is(:hover,:focus,:active) img { animation:pear-wave .54s ease-in-out }
+  .k-shelf i { animation:kitchen-settle .31s ease-out both }
+  @keyframes pear-wave {
+    30% { transform:translateY(-13%) rotate(-14deg) }
+    63% { transform:rotate(9deg) }
+    82% { transform:rotate(-4deg) }
+  }
+  @keyframes kitchen-settle {
+    from { opacity:0; transform:translateY(-11%) }
+    76% { transform:translateY(1.5%) }
+    to { opacity:1; transform:none }
+  }
+}
+@media print { .pear-return img,.k-shelf { display:none } }

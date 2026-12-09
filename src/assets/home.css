@@ -150,8 +150,18 @@
 /* The illustration repeats the live shortage. The words are the source of truth. */
 .hp-basket-row { display:flex; align-items:center; justify-content:space-between; gap:.65rem }
 #hp-needed { min-width:0 }
-.hp-cart { --cart-body:#c7da95; flex:none; width:clamp(3.5rem,6vw,5.2rem); color:#562348 }
-.hp-cart[data-pieces="0"] .hp-bread,
+.hp-cart {
+  position:relative;
+  flex:none;
+  width:clamp(5.25rem,10vw,8.8rem);
+  aspect-ratio:6/5;
+  background:url("/assets/kitchen/cart.webp") center/contain no-repeat;
+  filter:drop-shadow(0 .34rem .25rem #32143220);
+}
+.hp-pair { position:absolute; inset:0; background:center/contain no-repeat }
+.hp-pair:first-child { background-image:url("/assets/kitchen/pair-1.webp") }
+.hp-pair:last-child { background-image:url("/assets/kitchen/pair-2.webp") }
+.hp-cart[data-pieces="0"] .hp-pair,
 .hp-cart[data-pieces="2"] .hp-pair:last-child { display:none }
 .hp-tools svg { display:block; margin:.2rem 1.15rem .4rem; padding:.48rem; width:3rem; height:3rem; border-radius:1rem; color:var(--hp-ink); background:var(--tool-detail) }
 .hp-tools a::before { border-radius:var(--surface-radius) }
@@ -169,17 +179,73 @@
   .hp-tools svg { position:static; margin:0 1.15rem }
   .hp-tools a { padding-inline-start:1.15rem }
   .hp-tools p { margin-inline-start:1.15rem }
-  .hp-cart { display:none }
 }
-@media(prefers-color-scheme:dark){
-  .hp-cart { color:#fae5f5; --cart-body:#562348 }
+@container reading-page (max-width:16em) { .hp-cart { display:none } }
+/* A serving for one, independent of the shopping estimate above. */
+.taco-card {
+  margin-top:var(--space);
+  display:grid;
+  grid-template-columns:1.24fr 1fr;
+  align-items:center;
+  gap:1rem 4%;
+  background:var(--surface-money);
+  border-radius:var(--surface-radius);
+  padding:clamp(1.3rem,4vw,3.2rem);
+  box-shadow:inset 0 0 0 1px var(--surface-edge);
 }
-@media(prefers-reduced-motion:no-preference){
-  .hp-cart .hp-pair { animation:pack-tortillas .31s cubic-bezier(.2,.75,.28,1) both }
-  .hp-cart .hp-pair:last-child { animation-delay:.075s }
-  @keyframes pack-tortillas {
-    from { transform:translate(0,-8px); opacity:0 }
-    80% { transform:translate(0,1px) }
-    to { transform:translate(0,0); opacity:1 }
-  }
+.taco-copy,.taco-card fieldset { min-width:0 }
+.taco-card h2 { margin:.15em 0 .35em }
+.taco-card fieldset { padding:0; border:0; min-inline-size:0 }
+.taco-card legend { padding:0 }
+.taco-steps { display:flex; flex-wrap:wrap; gap:.45rem; margin-block:1rem }
+.taco-steps label { position:relative; display:flex; cursor:pointer; max-width:100% }
+.taco-steps input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+.taco-steps span {
+  display:flex; align-items:center; gap:.45em; min-height:44px; font-weight:670;
+  border:1px solid var(--surface-edge); padding:.48em .88em; border-radius:2rem;
+  background:var(--surface-paper);
+}
+.taco-steps b { font-variant-numeric:tabular-nums; opacity:.8 }
+.taco-steps :checked + span { color:var(--paper); background:var(--plum); text-decoration:underline; text-underline-offset:.18em }
+.taco-steps :focus-visible + span { outline:3px solid var(--focus); outline-offset:3px }
+.taco-card ol { list-style:none; margin:0; padding:0; max-width:40ch; min-height:3lh; font-size:1.1rem; font-weight:570; text-wrap:pretty }
+.taco-plate { position:relative; width:100%; max-width:27rem; aspect-ratio:720/526; justify-self:center; filter:drop-shadow(0 .6rem .5rem #51280d27) }
+.taco-plate span { position:absolute; inset:0 }
+.taco-plate,.taco-plate span { background:center/contain no-repeat }
+.taco-plate { background-image:url("/assets/kitchen/plate.webp") }
+.taco-plate span:first-child { background-image:url("/assets/kitchen/beans.webp") }
+.taco-plate span:last-child { background-image:url("/assets/kitchen/garnish.webp") }
+/* Only defer the background when a script can request it on approach. */
+@media (scripting:enabled) {
+  .taco-plate:not([data-painted]),.taco-plate:not([data-painted]) span { background-image:none }
+}
+@supports selector(:has(input:checked)) {
+  .taco-card:has([value="1"]:checked) :is(.taco-plate span,li:not(:first-child)),
+  .taco-card:has([value="2"]:checked) :is(.taco-plate span:last-child,li:not(:nth-child(2))),
+  .taco-card:has([value="3"]:checked) li:not(:last-child) { display:none }
+}
+@media(max-width:740px) {
+  .taco-card { grid-template-columns:minmax(0,1fr); text-align:center; gap:.5rem; padding:1.25rem .85rem }
+  .taco-copy { display:contents }
+  .taco-card h2 { grid-row:2; margin:0 }
+  .taco-plate { grid-row:3; width:min(80%,15rem) }
+  .taco-card legend,.taco-card ol { margin-inline:auto }
+  .taco-steps { justify-content:center; margin-block:.55rem .2rem; gap:.32rem }
+  .taco-steps span { font-size:.96rem; padding:.45em .68em }
+  .taco-steps b { display:none }
+}
+@media(max-width:355px) {
+  .hp-cart { width:4rem }
+  .taco-steps span { padding-inline:.48em }
+}
+@media(forced-colors:active) {
+  .taco-steps :checked + span { border:3px solid Highlight }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .hp-pair,.taco-plate[data-painted] span { animation:kitchen-settle .34s cubic-bezier(.25,.8,.35,1) both }
+  .hp-pair:last-child,.taco-plate span:last-child { animation-delay:.1s }
+}
+@media print {
+  .taco-card fieldset, .taco-plate { display:none }
+  .taco-card ol li { display:list-item !important }
 }

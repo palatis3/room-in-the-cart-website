@@ -92,7 +92,9 @@ def feature_slider(locale):
 <label class="hf-picker">{t("Choose an example", "Elige un ejemplo")}<select data-example aria-controls="hf-track">{options}</select></label>
 <div class="hf-paging">
 <button type="button" data-step="-1" aria-controls="hf-track" aria-disabled="true"><span aria-hidden="true">←</span><span class="hf-sr">{t("Previous", "Anterior")}</span></button>
-<span data-position aria-hidden="true">1 / {count}</span>
+<span class="hf-progress" aria-hidden="true" data-kitchen-art>
+<span class="hf-cupboard">{"".join('<span class="k-shelf"><i></i><i></i><i></i></span>' for _ in range(2))}</span>
+<span data-position>1 / {count}</span></span>
 <button type="button" data-step="1" aria-controls="hf-track"><span aria-hidden="true">→</span><span class="hf-sr">{t("Next", "Siguiente")}</span></button></div></div></div>
 <div id="hf-track" class="hf-track">{''.join(articles)}</div>
 <p data-hf-status class="hf-sr" role="status" aria-atomic="true" data-of="{t("of", "de")}"></p>
