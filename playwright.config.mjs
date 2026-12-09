@@ -15,7 +15,9 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   forbidOnly: Boolean(process.env.CI),
-  globalTimeout: process.env.CI ? 12 * 60_000 : undefined,
+  // 870+ cases with traces. Allow the full matrix to finish inside the
+  // 18-minute Actions job, without changing the timeout of any one test.
+  globalTimeout: process.env.CI ? 15 * 60_000 : undefined,
   use: {
     baseURL,
     reducedMotion: 'reduce',

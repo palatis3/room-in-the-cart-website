@@ -805,6 +805,9 @@ if (worksheet) {
       }
       window.addEventListener('pageshow', async event => {
         await document.fonts.ready;
+        // Wait for the browser to restore the old scroll offset and for the
+        // sticky header to measure the final type before correcting overlap.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         if (!event.persisted && !pending.signal.aborted && location.hash === '#store-mode') {
           alignStore();
           const top = sheetTitle.getBoundingClientRect().top;

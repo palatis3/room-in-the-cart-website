@@ -342,3 +342,33 @@ for (const [index, m] of markets.entries()) {
     await expect(row.locator('[data-saved-pricing]')).toHaveCount(0);
   });
 }
+
+// History restoration can run a frame after pageshow. The saved position is
+// valid for the old font metrics but can tuck the heading under the header.
+for (const m of markets) {
+  test('late store scroll restoration leaves the list name readable in ' + m.lang, async ({page}) => {
+    await page.setViewportSize({width:375, height:812});
+    await page.emulateMedia({colorScheme:'dark'});
+    await page.goto(m.list + '#store-mode');
+    await page.addInitScript(() => {
+      window.addEventListener('pageshow', async () => {
+        await document.fonts.ready;
+        requestAnimationFrame(() => {
+          const title = document.querySelector('#worksheet-title');
+          const header = document.querySelector('.site-header');
+          window.scrollBy({top:title.getBoundingClientRect().top - header.getBoundingClientRect().bottom + 15,
+            behavior:'instant'});
+          window.restoredTop = title.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+        });
+      }, {once:true});
+    });
+    await page.reload();
+    await page.waitForFunction(() => Number.isFinite(window.restoredTop));
+    expect(await page.evaluate(() => window.restoredTop)).toBeLessThan(-10);
+    await expect.poll(() => page.evaluate(() =>
+      document.querySelector('#worksheet-title').getBoundingClientRect().top -
+      document.querySelector('.site-header').getBoundingClientRect().bottom
+    )).toBeGreaterThanOrEqual(0);
+    await expect(page.locator('#worksheet-title')).toBeInViewport({ratio:1});
+  });
+}
