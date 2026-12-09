@@ -20,13 +20,12 @@ for (const market of markets) {
     test(`Dinner, list and pack discovery in ${market.locale} at ${size.width}px`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto(market.home);
-      const hero = page.locator('.hp-hero');
-      await expect(hero.locator('.hp-kicker')).toContainText(market.notice);
+      await expect(page.getByRole('main')).toContainText(market.notice);
       const paths = [market.dinner, market.list, market.packs];
       const entry = [page.locator('.hp-more a'), page.locator('header.site-header a[href="' + market.list + '"]'),
         page.locator('.hp-tools a[href="' + market.packs + '"]')];
       await expect(entry[1]).toBeInViewport({ratio:1});
-      await expect(hero.getByRole('checkbox')).toBeInViewport({ratio:1});
+      await expect(page.locator('.market-lead .market-primary')).toBeInViewport({ratio:1});
       for (const [index, path] of paths.entries()) {
         await expect(entry[index]).toHaveAttribute('href', path);
         await entry[index].click();
@@ -49,10 +48,10 @@ for (const market of markets) {
       expect(quickBox.y + quickBox.height).toBeLessThanOrEqual(topicBox.y + 1);
 
       await page.goto(market.home);
-      const documentOrder = await page.locator('#taco-night, #guides, #app-highlights, .hp-plan-row, #household').evaluateAll(
+      const documentOrder = await page.locator('#pantry, #dinner, #list, #taco-night, #guides, #app-highlights, .hp-plan-row, #household').evaluateAll(
         elements => elements.map(element => element.id || element.className)
       );
-      expect(documentOrder).toEqual(['taco-night', 'household', 'hp-plan-row', 'guides', 'app-highlights']);
+      expect(documentOrder).toEqual(['pantry', 'dinner', 'list', 'taco-night', 'household', 'hp-plan-row', 'guides', 'app-highlights']);
       await page.locator(`.hp-share-note a[href="${market.free}#free-household"]`).click();
       await expect(page.locator('#free-household')).toBeInViewport();
     });

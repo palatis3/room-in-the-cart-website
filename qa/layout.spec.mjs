@@ -238,10 +238,10 @@ for (const [index, locale] of locales.entries()) {
     await expect(page).toHaveURL(url => url.pathname === pages.estimate[index]);
   });
 
-  test(`opening view shows the app and leads to the tortilla reservation and both plans in ${locale}`, async ({ page }) => {
+  test(`opening view leads to dinner, the tortilla reservation and both plans in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, pages.home[index]);
-    const hero = page.locator('.hp-hero');
+    const hero = page.locator('.market-lead');
     await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport();
     const dinner = page.locator('[data-dinner-demo]');
     const phone = page.locator('.hp-phone img');
@@ -249,8 +249,12 @@ for (const [index, locale] of locales.entries()) {
     await expect(phone).toHaveAttribute('src', new RegExp('/screens/' + locale + '/'));
     await expect(dinner.locator('[data-available]')).toHaveText('6');
     const initial = dinner.getByRole('radio', {name:'4', exact:true});
-    await expect(initial).toBeInViewport();
+    const start = hero.locator('.market-primary');
+    await expect(start).toBeInViewport({ ratio: 1 });
+    await start.click();
+    await expect(page.locator('#dinner')).toBeInViewport();
     await initial.focus();
+    await expect(initial).toBeInViewport();
     await initial.press('ArrowRight');
     await expect(dinner.locator('[data-missing]')).toHaveText('4');
     await page.keyboard.press('ArrowLeft');
@@ -260,6 +264,8 @@ for (const [index, locale] of locales.entries()) {
     await expect(dinner.locator('[data-missing]')).toHaveText('0');
     await expect(dinner.getByRole('status')).toContainText(index ? /alcanza/ : /just enough/);
     await expect(dinner.getByRole('checkbox')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dinner.locator('[data-list-link]')).toBeFocused();
     await expect(dinner.locator('[data-list-link]')).toBeInViewport();
     expect(await dinner.locator('[data-list-link]').evaluate(link => {
       const destination = new URL(link.href);

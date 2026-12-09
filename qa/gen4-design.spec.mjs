@@ -158,14 +158,15 @@ test('prices and the labels on native examples are legible in both themes', asyn
   }
 });
 
-test('tool photography leaves narrow viewports to the working controls', async ({ page }) => {
+test('the calculator illustration loads only when there is room beside the working controls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/tools/pack-calculator/', { waitUntil: 'networkidle' });
   await expect(page.locator('.pc-metric')).toBeInViewport();
-  const photos = () => page.evaluate(() => performance.getEntriesByType('resource')
-    .filter(entry => entry.name.includes('chapter-grocery-packs')).length);
-  expect(await photos()).toBe(0);
+  const requestedArt = () => page.evaluate(() => performance.getEntriesByType('resource')
+    .map(entry => new URL(entry.name).pathname.split('/').pop())
+    .filter(name => name === 'pantry-spots-510.webp' || name.startsWith('chapter-grocery-packs')));
+  expect(await requestedArt()).toEqual([]);
   await page.setViewportSize({ width: 1280, height: 850 });
-  await expect.poll(photos).toBeGreaterThan(0);
+  await expect.poll(requestedArt).toEqual(['pantry-spots-510.webp']);
   await expect(page.locator('.pc-metric')).toBeInViewport();
 });

@@ -184,6 +184,13 @@ try {
       await response.body?.cancel();
     }
     for (const host of helpHosts) {
+      for (const file of ['bitter-latin-800.woff2', 'bitter-OFL.txt']) {
+        const url = 'https://' + host + '/fonts/' + file;
+        const response = await fetch(url, { redirect: 'manual' });
+        assert.equal(response.status, 200, url);
+        assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, url);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL('./public/fonts/' + file, import.meta.url)), url);
+      }
       for (const path of ['/', '/terms', '/terms/', '/unknown-page']) {
         const url = 'https://' + host + path;
         const response = await fetch(url, { redirect: 'manual' });

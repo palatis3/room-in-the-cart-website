@@ -17,10 +17,13 @@ for (const market of markets) {
     await page.goto(market.home, {waitUntil:'networkidle'});
     const kitchen = () => page.evaluate(() => performance.getEntriesByType('resource')
       .filter(r => r.name.includes('/kitchen/')).map(r => r.name.split('/').pop()));
-    expect(await kitchen()).toEqual(expect.arrayContaining(['cart.webp','pair-1.webp']));
+    expect(await kitchen()).not.toContain('cart.webp');
     expect(await kitchen()).not.toContain('plate.webp');
     expect(await kitchen()).not.toContain('shelf.webp');
     const cart = page.locator('.hp-cart');
+    await cart.scrollIntoViewIfNeeded();
+    await expect(cart).toHaveAttribute('data-painted', '');
+    await expect.poll(kitchen).toEqual(expect.arrayContaining(['cart.webp','pair-1.webp']));
     await page.locator('[name=diners][value="5"]').check();
     await expect(cart).toHaveAttribute('data-pieces', '4');
     await expect(cart.locator('.hp-pair:visible')).toHaveCount(2);

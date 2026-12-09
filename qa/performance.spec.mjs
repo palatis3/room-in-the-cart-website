@@ -20,15 +20,15 @@ async function waitForStyledLayout(page) {
 }
 
 for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
-  test(`mobile hero delivers a compact photo and a separate localized zoom in ${locale}`, async ({ page }) => {
+  test(`mobile hero delivers compact kitchen artwork and a separate localized zoom in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'mx' ? '/es/' : '/', { waitUntil: 'networkidle' });
-    const photo = page.locator('.hp-recipe picture img');
+    const heroArt = page.locator('.market-illustration img');
     const screen = page.locator('.hp-phone img');
-    await expect(photo).toHaveAttribute('fetchpriority', 'high');
-    await expect(photo).toBeInViewport();
-    await expect(page.locator('#hp-needed')).toBeInViewport();
+    await expect(heroArt).toHaveAttribute('fetchpriority', 'high');
+    await expect(page.locator('.market-lead .market-primary')).toBeInViewport({ratio:1});
+    await expect(page.locator('#taco-night .hp-recipe img')).toHaveAttribute('loading', 'lazy');
     await expect(screen).toHaveAttribute('loading', 'lazy');
-    const bytes = await photo.evaluate(async image => {
+    const bytes = await heroArt.evaluate(async image => {
       await image.decode();
       return performance.getEntriesByName(image.currentSrc).at(-1).encodedBodySize;
     });
@@ -41,7 +41,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     expect(initialBytes).toBeLessThan(195_000);
     const fonts = await page.evaluate(() => performance.getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname.split('/').pop()).filter(name => name.endsWith('.woff2')));
-    expect(fonts.sort()).toEqual(['figtree-latin-wght-normal.woff2']);
+    expect(fonts.sort()).toEqual(['bitter-latin-800.woff2', 'figtree-latin-wght-normal.woff2']);
 
     const zoom = page.locator('.hp-phone');
     const original = await zoom.evaluate(link => link.href);

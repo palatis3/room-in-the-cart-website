@@ -28,6 +28,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.lang, self.title, self.part = '', '', ''
         self.links, self.anchors, self.images, self.jsonld = [], [], [], []
+        self.picture_sources = []
         self.identifiers, self.h1, self.meta = [], 0, {}
         self.footer_links, self.footer_text = [], []
         self.main_links, self.main_text = [], []
@@ -46,6 +47,7 @@ class Page(HTMLParser):
             if self.in_footer: self.footer_links.append(a['href'])
             if self.in_main: self.main_links.append(a['href'])
         if tag == 'img': self.images.append(a)
+        if tag == 'source' and 'srcset' in a: self.picture_sources.append(a)
         if tag == 'h1': self.h1 += 1
         if tag == 'meta': self.meta[a.get('name', a.get('property'))] = a.get('content')
         if tag == 'title': self.part = 'title'
@@ -145,9 +147,9 @@ def run(indexing="prelaunch"):
             assert disk_target(dest, output).is_file(), (path, href)
             if u.fragment: assert u.fragment in pages[dest].identifiers, (path, href)
         assert p.jsonld and all('alt' in img for img in p.images), path
-        for img in p.images:
-            sources = [img['src']] if img.get('src') else []
-            sources.extend(candidate.strip().split()[0] for candidate in img.get('srcset', '').split(',') if candidate.strip())
+        for asset in p.images + p.picture_sources:
+            sources = [asset['src']] if asset.get('src') else []
+            sources.extend(candidate.strip().split()[0] for candidate in asset.get('srcset', '').split(',') if candidate.strip())
             for source in sources:
                 assert disk_target(source, output).is_file(), (path, source)
         graph = p.jsonld[0]['@graph']
@@ -193,6 +195,8 @@ def run(indexing="prelaunch"):
         directory = '/features/' if lang == 'en-US' else '/es/funciones/'
         direct = {urlsplit(link).path for link in pages[home].main_links}
         assert directory in direct, (lang, 'missing task index')
+        worksheet = '/grocery-list/' if lang == 'en-US' else '/es/lista-del-super/'
+        assert worksheet + '?tortillas=2#worksheet' in pages[home].main_links, (lang, 'missing dinner worksheet link')
         indexed = {urlsplit(link).path for link in pages[directory].main_links}
         assert guides - {directory} <= indexed, (lang, 'missing index routes', guides - {directory} - indexed)
         for path in guides:

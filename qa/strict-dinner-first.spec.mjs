@@ -13,7 +13,7 @@ for (const [index, m] of markets.entries()) {
     const add = demo.locator('[data-list-link]');
     const lunch = demo.getByRole('checkbox');
     const plans = page.locator('#household');
-    await expect(add).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.market-lead .market-primary')).toBeInViewport({ ratio: 1 });
     await expect(demo.getByRole('link')).toHaveCount(1);
     await expect(plans).toContainText(m.unavailable);
     await expect(plans).toContainText('49.99');
@@ -54,7 +54,7 @@ for (const [index, m] of markets.entries()) {
     await expect(add).toBeInViewport();
     await expect(add).toContainText('2 tortillas');
     await expect(page.locator('[data-keep-lunch]')).toBeHidden();
-    await expect(page.locator('.hp-hero img')).toHaveCount(1);
+    await expect(page.locator('#taco-night .hp-recipe img')).toHaveAttribute('loading', 'lazy');
     await page.locator('#list-copy summary').click();
     await expect(page.locator('#list-copy p')).toContainText(index ? 'con fecha' : 'dated copy');
     await page.goto(m.contact + '#restore');

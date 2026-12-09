@@ -3,6 +3,7 @@
 from html import escape
 
 from home_feature_slider import feature_slider
+from market_home import market_home
 from responsive_media import screen_sources
 from routes import local, route
 
@@ -39,7 +40,7 @@ def dinner(locale):
         <strong data-enough hidden>{t("You have just enough.", "¡Te alcanza justo!")}</strong>
         <p><span data-demand>8</span> {t("for dinner", "para la cena")} · <span data-available>6</span> {t("available at home", "disponibles")}</p>
       </div>
-      <span class="hp-cart" data-pieces="2" aria-hidden="true">
+      <span class="hp-cart" data-kitchen-art data-pieces="2" aria-hidden="true">
         <span class="hp-pair"></span><span class="hp-pair"></span>
       </span></div>
       <div id="taco-shop"><a class="hp-button" data-list-link href="{route("list", locale)}#worksheet" aria-describedby="hp-needed"
@@ -58,11 +59,11 @@ def dinner_photo(locale):
     photo = "/assets/taco-table"
     sizes = "(max-width: 740px) 31vw, (min-width: 1300px) 570px, 44vw"
     return f'''<figure class="hp-recipe"><picture>
-      <source media="(max-width: 740px)" type="image/avif" srcset="{image_set(photo + "-mobile", (440, 832, 1120), "avif")}" sizes="{sizes}">
+      <source media="(max-width: 740px)" type="image/avif" srcset="{image_set(photo + "-mobile", (200, 440, 832, 1120), "avif")}" sizes="{sizes}">
       <source type="image/avif" srcset="{image_set(photo + "-wide", (560, 832, 1280), "avif")}" sizes="{sizes}">
       <source media="(max-width: 740px)" type="image/webp" srcset="{image_set(photo + "-mobile", (440, 832, 1120), "webp")}" sizes="{sizes}">
       <img src="{photo}-800.webp" srcset="{image_set(photo, (480, 800, 1120), "webp")}" sizes="{sizes}"
-          width="1280" height="853" fetchpriority="high" alt="{t("Black bean tacos with radishes, cabbage and lime.", "Tacos de frijoles negros con rábanos, col morada y limón.")}">
+          width="1280" height="853" loading="lazy" alt="{t("Black bean tacos with radishes, cabbage and lime.", "Tacos de frijoles negros con rábanos, col morada y limón.")}">
     </picture></figure>'''
 
 
@@ -200,10 +201,10 @@ def render(locale, app_store=None):
     note = t("iPhone app available", "App para iPhone disponible") if app_store else t(
         "iPhone release date pending", "iPhone aún sin fecha")
     return f'''<div class="hp" id="tour">
-    <section id="taco-night" class="hp-hero hp-wrap" data-dinner-demo aria-labelledby="hp-headline">
+    {market_home(locale)}
+    <section id="taco-night" class="hp-hero hp-wrap market-calculator" data-dinner-demo aria-labelledby="hp-tour-title">
       <div class="hp-hero-copy">
         <p class="hp-kicker">{t("Free example", "Ejemplo gratis")} · {note}</p>
-        <h1 id="hp-headline">{t("Dinner starts <em>in your pantry.</em>", "De tu despensa <em>a la mesa.</em>")}</h1>
         {dinner(locale)}
       </div>
       {dinner_photo(locale)}

@@ -30,6 +30,6 @@ The existing Vercel project is `room-in-the-cart-help`, owned by the Room in the
 node help-site/verify.mjs --live
 ```
 
-The packager copies the route configuration and the two public HTML files into the isolated build directory. Production accepts the two routes with or without a trailing slash and gives each policy response a browser revalidation requirement. Both help hostnames carry a `noindex` header. The live check compares both with the reviewed source, checks all six marketing shortcuts for their exact redirect and indexing headers, opens the localized website links and confirms that Terms and unknown routes return 404.
+The packager copies the route configuration, the two public HTML files, and the shared Bitter heading font with its OFL license into the isolated build directory. Production accepts the two routes with or without a trailing slash and gives each policy response a browser revalidation requirement. Both help hostnames carry a `noindex` header. The live check compares both with the reviewed source, checks all six marketing shortcuts for their exact redirect and indexing headers, opens the localized website links and confirms that Terms and unknown routes return 404.
 
 [Branded Privacy](https://help.roominthecart.com/privacy) · [Branded Support](https://help.roominthecart.com/support) · [Installed-app Privacy](https://room-in-the-cart-help.vercel.app/privacy) · [Installed-app Support](https://room-in-the-cart-help.vercel.app/support)
