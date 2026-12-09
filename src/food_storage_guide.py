@@ -1,4 +1,5 @@
 """A shopper's guide to the private iPhone Pantry, in English and Mexican Spanish."""
+from shopper_examples import example
 from html import escape
 
 from responsive_media import screen_sources
@@ -103,6 +104,7 @@ def render(locale):
 <div class="pickup-frame"><img {screen_sources(locale, "build14-pantry", "(max-width: 680px) 86vw, 400px", (360, 640, 1000))} width="1320" height="2868" loading="lazy" decoding="async" alt="{escape(fridge_alt)}"></div>
 <span>{t("See the fridge on iPhone", "Ver el refri en el iPhone")} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("In this fridge, one cup of cooked beans is enough for the tacos. The rice and corn can wait for tomorrow.", "En este otro ejemplo hay cuatro huevos en el refri y cuatro tortillas en la despensa. La app sugiere quesadillas de huevo revuelto.")}</figcaption></figure></section>
+{example("spinach-history", locale)}
 <section class="pickup-block" id="check-the-shelf"><div><p class="pickup-kicker">{t("Free in the U.S. and Mexico", "Gratis en México y EE. UU.")}</p>
 <h2>{t("Take your cupboard to the rice aisle", "Lleva tu alacena al pasillo del arroz")}</h2>
 <p>{t("At home, open Shelf photos in Pantry tools. Choose the cupboard, save a photo and confirm when you took it. In the store, open that photo from your shopping list’s trip options. The date helps you decide whether you still need to check at home.", "En casa, abre las fotos de la despensa, elige la alacena, guarda una foto y confirma de qué día es. En el súper, abre esa foto desde las opciones de tu compra. La fecha te ayuda a decidir si todavía necesitas preguntar en casa.")}</p>

@@ -1,5 +1,6 @@
 """Household Annual, named adult planners, and two native dinner-planning examples."""
 
+from shopper_examples import example
 from html import escape
 
 from free_plan import plan_choices
@@ -11,8 +12,8 @@ def metadata(locale):
     return (
         local(locale, "Household Annual for family meal planning on iPhone", "Plan Hogar anual para planear las comidas en familia"),
         local(locale,
-              "Compare Free with Household Annual for iPhone. See the U.S. annual price, what two adults can plan together and who confirms changes to the grocery list.",
-              "Con el plan Hogar para iPhone, dos personas adultas pueden volver a usar un menú semanal. Quita dos cenas del ejemplo. En México aún no se puede contratar."),
+              "Choose a backup when a grocery is sold out, plan meals together and compare Free with Household Annual. See the U.S. offer and what is available in Mexico.",
+              "Ve cómo elegir un sustituto si se acaba la avena y cómo planear las comidas en pareja. Compara el plan gratis en México con el plan Hogar anual de EE. UU."),
     )
 
 
@@ -130,9 +131,8 @@ def render(locale):
 <nav class="hh-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}">{t("Home", "Inicio")}</a> / {t("Household Annual", "Plan Hogar anual")}</nav>
 <header class="hh-offer">
 <div class="hh-story"><p class="hh-eyebrow">{t("Household Annual · iPhone preview", "Plan Hogar anual · Avance para iPhone")}</p>
-<h1>{t("Dinner’s off. <em>What stays on the list?</em>", "Se cancela la cena. <em>¿Qué queda en la lista?</em>")}</h1>
-<p>{t("Mar and Ana reuse last week’s menu. They’re eating out Tuesday and Thursday, so one bag of rice can come off the list. The 200 g for lunch stays set aside.", "Mar y Ana repiten el menú de la semana pasada. Como el martes y el jueves cenan fuera, pueden quitar una bolsa de arroz de la lista. Los 200 g del almuerzo siguen apartados.")}</p>
-<p>{t("<strong>Mar is shopping.</strong> She reviews the new amount and confirms the change.", "<strong>Mar hace el súper.</strong> Ella revisa la nueva cantidad y confirma el cambio.")}</p></div>
+<h1>{t("What if our usual <em>oats are sold out?</em>", "¿Y si no hay <em>la avena de siempre?</em>")}</h1>
+<p>{t("Ana asks for oats. Plain store-brand oats are fine, too. Mar can see that choice in their shared shop.", "Ana pide avena. Si no hay de la suya, acepta avena natural de la marca del súper. Mar puede ver esa opción en su compra compartida.")}</p></div>
 <div class="hh-region">{offer}
 <div class="hh-entry-actions">{first_action}<a class="{demo_style}" href="#saved-week">{t("Try skipping two dinners", "Quitar dos cenas del ejemplo")} <span aria-hidden="true">↓</span></a>
 <a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a></div>
@@ -140,6 +140,7 @@ def render(locale):
 <p class="hh-seat">{t("The payer chooses up to two named adult planners. Mar and Ana each need planning access and permission to review this trip.", "Quien paga asigna hasta dos lugares, cada uno a nombre de una persona adulta. Para revisar la lista, Mar y Ana necesitan además acceso a la compra compartida.")}</p>
 <nav class="hh-offer-links" aria-label="{t("Membership help", "Ayuda de la membresía")}"><a href="#hh-seats">{t("Who can plan?", "¿Quién puede planear?")}</a><a href="#hh-restore">{t("Restore a purchase", "Restaurar una compra")}</a></nav></div>
 </header>
+{example("oats-substitute", locale)}
 {saved_week(locale)}
 {plan_choices(locale, household=True)}
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">

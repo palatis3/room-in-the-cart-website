@@ -1,0 +1,271 @@
+{
+  "source": "Native iPhone simulator, English (US) and Spanish (Mexico). Fictional groceries, receipts, meals and household requests. The substitution was saved on an isolated local service. Meal feedback is cropped to its actual private reaction controls. Coordinates are pixels, relative to the original screenshot.",
+  "captures": [
+    {
+      "locale": "en-US",
+      "feature": "trip-priority",
+      "originalSHA256": "e8384a44348408703edc9a431e35b3fa226d79c4553ed6781581518c7e5c0fe9",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        945,
+        1158,
+        1685
+      ],
+      "fullSHA256": "bd88fb87d1eeebe36e21803f38a390245f8009047e4e5ea43c21ebf5f086c62e",
+      "detailSHA256": "a4a7956a959390f0ea493df579b66a780266e31a32d44953efe1cd5798b03282"
+    },
+    {
+      "locale": "en-US",
+      "feature": "spinach-history",
+      "originalSHA256": "4830ea8085f262a89f757df32e65284c5fa6a4c4e3853e5aca3e2b68b24f4f56",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        126,
+        1158,
+        866
+      ],
+      "fullSHA256": "a403c84c91d6ea2a8973c7dafe15b2512947592b3dd8b6d1a1d3c9bb2f7de679",
+      "detailSHA256": "d8d851cd1c823b3e4f21e824febe0a865e189a3913c7ff44092ec3b6018c90da"
+    },
+    {
+      "locale": "en-US",
+      "feature": "smaller-dinner",
+      "originalSHA256": "392a7a1c90f61766ecb08a16f3c9853cd22c19998702a685f17c9934f467357b",
+      "enlargedBounds": [
+        0,
+        610,
+        1206,
+        1490
+      ],
+      "detailBounds": [
+        48,
+        789,
+        1158,
+        1529
+      ],
+      "fullSHA256": "9bfbafb76122e9f3da901a5a39c551f18d4a3597e5b8eaccc8a5bbe3c475e034",
+      "detailSHA256": "6c56a86f83d54dea95fa1bad11d03767ef937e51c258055411913b0b85b5e3f5"
+    },
+    {
+      "locale": "en-US",
+      "feature": "pantry-while-typing",
+      "originalSHA256": "1782327ed968f2447a2069276ce8b52051f5234c04186f95fb9961e98e670532",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        957,
+        1158,
+        1697
+      ],
+      "fullSHA256": "a624fb97cd737e25438621180e12af49fba7a8e5aaaf509a06aecf6fe55082ef",
+      "detailSHA256": "2113d2e6a57b256c1d559f8e2348373bedd80b598362e129726c0557d2fe502d"
+    },
+    {
+      "locale": "en-US",
+      "feature": "oats-substitute",
+      "originalSHA256": "36f9c297759b223e502b5031d621672d3e1fdbd35b77917115aa4c433ab920c3",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        1329,
+        1158,
+        2069
+      ],
+      "fullSHA256": "050f01e535eb093da6053c2185945eb995be1e0f7f426f36539e3abc5a37740e",
+      "detailSHA256": "b6ab668432e0ae15a357bf8f6fe291da14a5f5bd9953bc5ee63e0a57562ff4e6"
+    },
+    {
+      "locale": "en-US",
+      "feature": "same-pack",
+      "originalSHA256": "35ee2ddf90e19cfa45be73760a2cf4a26c1f2e97a7bcfe3a2d2483ea3bce9f07",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        552,
+        1158,
+        1292
+      ],
+      "fullSHA256": "96502fb28533c42e8cc435d93be6760760687d1910c94493ff5973733653377b",
+      "detailSHA256": "87476d8db88275d5a0eaeddec979d64b588a341087f3980c5f508345a16c9c6f"
+    },
+    {
+      "locale": "en-US",
+      "feature": "receipt-again",
+      "originalSHA256": "3e141abfb0b9d948f11fd1c60dde0b1affe1e16801da14e8287d6f5a04def18e",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        384,
+        1158,
+        1124
+      ],
+      "fullSHA256": "2eeb50ee767e2f062b68accf2d502df36b7051d6b7382a08039c7167a228d62b",
+      "detailSHA256": "a2c3dda07e4b05f790473406d5ebcffde81bd2684e6a107df3037262fffe77be"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "trip-priority",
+      "originalSHA256": "46664eebb9b13861112dc70a47c4870dac32418d7a3eccbcdffdedc818cdf4bf",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        945,
+        1158,
+        1685
+      ],
+      "fullSHA256": "41f80a7baec915031b38d268d07f906fbcbc70c7a0183ae9196f2c4dacf06902",
+      "detailSHA256": "50245c4251946cf467dd344328ffd9e05d50f4ca52692344bba054eb48a0a774"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "spinach-history",
+      "originalSHA256": "6b095c1b56276b3f56baa03cf135a772eddbc729010b8e064358675b6028cf08",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        126,
+        1158,
+        866
+      ],
+      "fullSHA256": "78b3c79f4915534e33838687d59fe1756caeb1ef008cdb0a569fbb95b49ab09e",
+      "detailSHA256": "15f705f536a0b2c00a61cf72f52a16709d17f6628c5d966ed388aace4e0bcdf9"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "smaller-dinner",
+      "originalSHA256": "1ef7b657648c8b38c6dcbf1455c8bcd0e71747b1bbad24dd333cb895562e2ec3",
+      "enlargedBounds": [
+        0,
+        610,
+        1206,
+        1490
+      ],
+      "detailBounds": [
+        48,
+        789,
+        1158,
+        1529
+      ],
+      "fullSHA256": "cba119ee4ff2faf6c4f2b5541c3a21e450b88f0c99e9d736ba9a567ee5504c4e",
+      "detailSHA256": "70e13c3a10520fc1ef322abc8eb7350e77a9e374a9371996cc3e1905c5f38c6c"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "pantry-while-typing",
+      "originalSHA256": "4980f41c6f5ca7d1c9c8c067e5674ac27cb3ba2aec55395ec596443dd2db6cb6",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        957,
+        1158,
+        1697
+      ],
+      "fullSHA256": "011aee9dfe5ee85c4e3c3ef066012e24afeac3731cf359d10aaf16ffe9705ddf",
+      "detailSHA256": "d5054bf8f4b5d277826edaa81a59d3ef56f31b023fd83d7d5bd97e3b50481f34"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "oats-substitute",
+      "originalSHA256": "eb58294de9b671ec82e68ee3bdebb69b316ed7174639fb993514deaff9946120",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        1329,
+        1158,
+        2069
+      ],
+      "fullSHA256": "772e9fdbbc1fc642063bd727f854fee8d8cbc358a4adb6158e74e6bf65525488",
+      "detailSHA256": "55336f4a706aaa380c1874ea2fc1c7df3ba4b154e7ac4f55e702afc85e5a266a"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "same-pack",
+      "originalSHA256": "65c358b1bcf178862c8dc3641fc5a815c5fae9b2ef8a84fe1541b25e340d49aa",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        552,
+        1158,
+        1292
+      ],
+      "fullSHA256": "b5cf24ce450745799408b31d8be6fd9be74508d4c5c5023b7d6168d09e75fc9c",
+      "detailSHA256": "244e3f2ee35158b191d2984ce6b3e894721ba268d5895079f207b6270c3885e9"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "receipt-again",
+      "originalSHA256": "9a1f0a474dad5b8c26d8addaa2a87ad4365466610c3e0ad7b5eee11d74daa6bb",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        48,
+        384,
+        1158,
+        1124
+      ],
+      "fullSHA256": "733706c72af6c1bce09e07516edccee35440094d5510237220fe21245b7e1db2",
+      "detailSHA256": "cfd9dcb9a8014b41a394101a9289dffb5a6e3f7552fd7d8cabe4fde37df2bcc3"
+    }
+  ]
+}

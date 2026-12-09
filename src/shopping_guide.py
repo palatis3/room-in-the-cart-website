@@ -1,4 +1,5 @@
 """A private iPhone grocery trip, from the first list to the receipt."""
+from shopper_examples import example
 from html import escape
 
 from field_guides import device_figure
@@ -89,6 +90,8 @@ def render(locale):
 <section class="fg-workflow shop-route"><div class="fg-workflow-copy">
 <h2>{t("Carry the rest to the next store", "Lleva los pendientes a la siguiente tienda")}</h2><ol>{walk}</ol></div>{aisle}</section>
 
+{example("pantry-while-typing", locale)}
+{example("trip-priority", locale)}
 <section class="fg-workflow"><div class="fg-workflow-copy"><p>{t("Free in the U.S. and Mexico", "Gratis en México y EE. UU.")}</p>
 <h2>{t("Make next week’s shop shorter", "Haz más fácil el súper de la próxima semana")}</h2>
 <p>{t("Save a school-lunch list with bread, fruit and yogurt. Next week, choose just what you need. Put produce first if that’s where you enter the store, then arrange the other aisles in walking order.", "Guarda una lista para el lunch con pan, fruta y yogur. La próxima semana, elige solo lo que te falte. Si entras al súper por frutas y verduras, pon ese pasillo primero y acomoda los demás en el orden en que los recorres.")}</p>

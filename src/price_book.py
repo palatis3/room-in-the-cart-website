@@ -1,4 +1,5 @@
 """A bilingual grocery price book with dated examples and a whole-pack basket."""
+from shopper_examples import example
 from html import escape
 
 from responsive_media import screen_sources
@@ -102,6 +103,7 @@ def render(locale):
 <p>{t("Yogurt is $3.50 at Park, but Elm’s $2.50 is members-only. Both subtotals leave it out until you have comparable prices.", "El yogur cuesta $32 en el Parque, pero el precio de $26 del Olmo es solo para socios. Los dos subtotales lo dejan fuera hasta que tengas precios comparables.")}</p></div>
 {link("calculator", "Compare my own package sizes", "Compara tus propios paquetes")}
 </div>
+{example("same-pack", locale)}
 <section class="pb-notebook" aria-labelledby="pb-notes"><div class="pb-notebook-head">
 <h2 id="pb-notes">{t("Corn tortillas", "Tortillas de maíz")}</h2><span>{currency}</span></div>
 <dl><div><dt><span><time datetime="2026-11-01">{t("Nov 1", "1 nov")}</time> · {t("Receipt", "Ticket")}</span>{first_store}</dt><dd><strong>{money(first_price)}</strong><span>{first_pack} · {unit_price(first_price, first_size)}</span></dd></div>
