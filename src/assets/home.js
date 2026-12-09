@@ -53,3 +53,19 @@ if (demo) {
   window.addEventListener('pageshow', () => queueMicrotask(updateDinner));
   updateDinner();
 }
+
+// Keep the lower illustrations out of the initial mobile request queue.
+// The recipe and the numbered slide position are always present in text.
+const art = document.querySelectorAll('[data-kitchen-art]');
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.dataset.painted = '';
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -64px' });
+  for (const piece of art) observer.observe(piece);
+} else {
+  for (const piece of art) piece.dataset.painted = '';
+}

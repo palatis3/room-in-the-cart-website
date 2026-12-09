@@ -113,6 +113,10 @@ export function enhanceSecondStore(section) {
       if (key === 'time' && !countTime) value = copy.timeOff;
       section.querySelector('[data-ss-result="' + key + '"]').textContent = value;
     }
+    // Award the coins only when the full comparison favors a second stop.
+    const feasible = !checkWindow || (result.remainingMinutes !== null && result.remainingMinutes >= 0n);
+    const saves = result.net !== null && result.net > 0n && feasible;
+    section.querySelector('.savings-basket').dataset.saves = String(saves);
     heading.textContent = result.cash === null ? copy.pendingTitle : statement(result.cash, 'cash');
     timeMath.hidden = !countTime || result.time === null;
     if (!timeMath.hidden) {

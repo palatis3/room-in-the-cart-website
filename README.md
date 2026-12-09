@@ -30,6 +30,17 @@ Open [the local preview](http://localhost:8050/). The generated site is in `dist
 - Shared type and colors live in `src/assets/site.css`. Figtree is the primary variable face for headings, controls and body copy. Barlow Condensed is reserved for selected compact figures. Both faces and the earlier social card typefaces are self-hosted under `src/media/fonts/` with their OFL licenses.
 - When Apple confirms availability, check the actual US and MX listings for app ID 6837367554. Add the official localized badges to `src/media/` and pass the verified URL, badge path and localized availability sentence to `home.render(locale, app_store=...)` in `src/build.py`. Check the appropriate storefront link on a phone. Publishing a download link and opening the site to search are separate decisions.
 
+## Blender illustrations
+
+The thirteen transparent WebP layers in `src/media/kitchen/` are original offline renders. No 3D runtime, sound, video player, tracking, or remote image requests are needed.
+
+- The shopping result in `home.py` and `home.js` shows one pair of tortillas per two missing. The separate three-step taco card shows a single serving and never writes to the grocery list.
+- The feature slider fills one jar per example position in the local slide order. On the restock checklist, each jar corresponds to one usable row. Held or undelivered packs cannot fill it. Invalid counts hide that summary.
+- The comparison basket shows coins when the net outcome including any selected time cost is positive and the optional time window is met. An incomplete comparison, a tie or a loss shows the plain basket.
+- The pear is part of the existing footer return link. Motion runs once per interaction where the browser allows it. Text, accessible names and calculations work independently of the pictures.
+
+Use `node --test tests/kitchen-assets.test.mjs` to verify the 100,000-byte art budget. Run `npm run test:browser -- strict-kitchen-motion performance.spec` after a prelaunch build to check both languages, the 195,000-byte mobile homepage limit, native recipe controls, motion preferences and the calculator states.
+
 ## Verify
 
 GitHub Actions checks pull requests to `main` and pushes to `main` using the pinned Playwright container. Update the container tag and digest with the Playwright package so its bundled browsers match the tests. To run the complete suite before pushing, use the following commands from the repository root.

@@ -91,7 +91,8 @@ def render(locale):
 {field("split", t("Combined grocery total at both stores (USD)", "Total de la compra en las dos tiendas juntas (MXN)"))}</div>
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("I priced the same items and quantities in both totals.", "Coticé los mismos productos y cantidades en ambos totales.")}</span></label>
 </fieldset>
-<section class="ss-result" id="ss-result" aria-labelledby="ss-outcome" tabindex="-1"><p class="ss-label" data-ss-origin>{copy["example"]}</p>
+<section class="ss-result" id="ss-result" aria-labelledby="ss-outcome" tabindex="-1"><div class="ss-basket-heading"><p class="ss-label" data-ss-origin>{copy["example"]}</p>
+<span class="savings-basket" aria-hidden="true" data-saves="true"></span></div>
 <h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3>
 <p class="ss-time-math" data-ss-time-math>{time_math}</p>
 <p class="ss-verdict-note" data-ss-note>{initial_note}</p><p class="ss-window-result" data-ss-window-result hidden></p>

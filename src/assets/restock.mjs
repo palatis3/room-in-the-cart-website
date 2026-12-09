@@ -46,7 +46,11 @@ function initRestock(root) {
   const readCard = card => Object.fromEntries(fields.map(field => [field, card.elements.namedItem(field).value]));
   const defaults = cards.map(readCard);
 
+  const shelfView = root.querySelector('.restock-snapshot');
+  const jars = shelfView.querySelectorAll('.k-shelf i');
   function display(rows, editedIndex, received = false) {
+    let stocked = 0;
+    let complete = true;
     rows.forEach((row, i) => {
       const card = cards[i];
       const summary = summaries[i];
@@ -54,6 +58,10 @@ function initRestock(root) {
       const rowLabel = copy.unnamed + ' ' + (i + 1);
       setText(card.querySelector('legend'), name ? rowLabel + ' · ' + name : rowLabel);
       const result = name ? calculateRestock(row) : {error:'name', fields:['food']};
+      // Incoming packs count toward the shopping list, never the shelf.
+      if (result.error) complete = false;
+      jars[i].hidden = !(result.available > 0);
+      if (!jars[i].hidden) stocked++;
       fields.forEach(field => {
         const input = card.elements.namedItem(field);
         if (input.value !== row[field]) input.value = row[field];
@@ -89,6 +97,8 @@ function initRestock(root) {
       }
       setText(summary.querySelector('[data-amount="available"]'), result.error ? '—' : String(result.available));
     });
+    shelfView.hidden = !complete;
+    setText(shelfView.querySelector('[data-available-foods]'), stocked + ' / ' + rows.length);
   }
 
   const saved = readDraft(key);

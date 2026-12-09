@@ -82,3 +82,16 @@
   .ss-page [data-ss-window-inline], .ss-page .ss-actions { display: none; }
   .ss-page .ss-result { break-inside: avoid; }
 }
+
+.ss-basket-heading { display:flex; gap:.5rem; align-items:center; justify-content:space-between }
+.ss-basket-heading .ss-label { margin:0 }
+.savings-basket {
+  flex:none; width:clamp(5rem,10vw,8.8rem); aspect-ratio:6/5; position:relative;
+  background:url("/assets/kitchen/basket.webp") center/contain no-repeat;
+  filter:drop-shadow(0 .3rem .21rem #4b293022);
+}
+.savings-basket[data-saves="true"]::after {
+  content:""; position:absolute; inset:0; background:url("/assets/kitchen/coins.webp") center/contain no-repeat;
+}
+@media(prefers-reduced-motion:no-preference) { .savings-basket::after { animation:kitchen-settle .35s ease-out } }
+@media print { .savings-basket { display:none } }
