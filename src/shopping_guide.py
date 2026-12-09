@@ -89,6 +89,11 @@ def render(locale):
 <section class="fg-workflow shop-route"><div class="fg-workflow-copy">
 <h2>{t("Carry the rest to the next store", "Lleva los pendientes a la siguiente tienda")}</h2><ol>{walk}</ol></div>{aisle}</section>
 
+<section class="fg-workflow"><div class="fg-workflow-copy"><p>{t("Free in the U.S. and Mexico", "Gratis en México y EE. UU.")}</p>
+<h2>{t("Make next week’s shop shorter", "Haz más fácil el súper de la próxima semana")}</h2>
+<p>{t("Save a school-lunch list with bread, fruit and yogurt. Next week, choose just what you need. Put produce first if that’s where you enter the store, then arrange the other aisles in walking order.", "Guarda una lista para el lunch con pan, fruta y yogur. La próxima semana, elige solo lo que te falte. Si entras al súper por frutas y verduras, pon ese pasillo primero y acomoda los demás en el orden en que los recorres.")}</p>
+<p>{t("Considering another store? Enter both stores’ prices and fees. Include the drive and the time it takes to see whether the cheaper basket is worth a second stop.", "¿Te conviene ir a otra tienda? Anota los precios y cargos de las dos. Incluye el gasto y el tiempo de traslado para decidir si el ahorro vale otra parada.")}</p>
+{link("secondstore", "Check whether the extra stop pays off", "Calcula si te conviene la otra parada")}</div></section>
 <section class="fg-faq" aria-labelledby="next-title"><h2 id="next-title">{t("Planning another trip", "Para tu próxima compra")}</h2><div>
 <details><summary>{t("Can two of us pick up groceries in different aisles?", "¿Podemos ir por los productos en pasillos distintos?")}</summary>
 <p>{t("On a connected shop, the assigned shopper can share selected items with another eligible adult. One person can take the rice while the other finds tortillas. If a pack is missing, both can see how many still need to be picked once the change is confirmed.", "En EE. UU., algunas compras permiten compartir la lista en vivo. Si tu compra tiene esa opción, tú eliges qué productos puede marcar la otra persona adulta. Una puede ir por el arroz y la otra por las tortillas. Si falta una bolsa, las dos verán cuánto queda por recoger una vez confirmado el cambio.")}</p>

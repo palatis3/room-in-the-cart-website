@@ -100,6 +100,7 @@ def render(locale):
 <div class="period-cases"><h2 id="period-choices-title">{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
 {case_html}{budget_method}</div></section>
 <section class="period-reading" id="partial-budget"><h2>{t("How much can I still spend?", "¿Cuánto me queda para gastar?")}</h2>
+<p>{t("Doing a small shop on Friday? Set that money aside before you plan today’s groceries. The shared budget requires a U.S. Household seat with access to the included trips. The single-trip calculator is free in both countries.", "¿Vas a hacer una compra pequeña el viernes? Aparta ese dinero antes de planear la de hoy. El presupuesto compartido requiere un lugar en el plan Hogar de EE. UU. con acceso a esas compras. La calculadora para una sola compra es gratis en ambos países.")}</p>
 <div><h3>{t("A price is missing", "Falta un precio")}</h3>
 <p>{t(f"What if Wednesday’s ${upcoming} covers only the items with prices? With Saturday’s money set aside, you have at most ${left} left. Check the missing prices before spending that balance.",
       f"¿Y si los {upcoming} pesos del miércoles solo cubren los productos con precio? Si guardas el dinero del sábado, te quedan como máximo {left} pesos. Para saber cuánto puedes gastar con confianza, calcula cuánto podrían costar como máximo los productos pendientes.")}</p></div>
