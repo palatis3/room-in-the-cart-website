@@ -36,6 +36,11 @@ for (const market of markets) {
     const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
     await page.keyboard.press('Shift+' + tab);
     await expect(top).toBeFocused();
+    // A delayed scroll after focusing the sticky brand must not eat Enter.
+    await page.evaluate(() => window.scrollTo(0, 220));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(220);
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await expect(top).toBeFocused();
     await page.keyboard.press('Enter');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await page.keyboard.press(tab);

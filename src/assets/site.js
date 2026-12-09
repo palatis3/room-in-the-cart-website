@@ -157,6 +157,9 @@ const homeHero = document.querySelector('.hp-hero');
 function updateTopLink() {
   // The opening hero keeps its full width. Show the control once that artwork
   // has cleared the lower-left corner and the reader has moved down the page.
+  // Focusing the sticky brand can move the viewport across the threshold
+  // after Shift+Tab. Never remove the focused link before Enter reaches it.
+  if (document.activeElement === backToTop && window.scrollY > 0) return;
   backToTop.hidden = window.scrollY < Math.min(240, root.clientHeight / 2) ||
     (homeHero && homeHero.getBoundingClientRect().bottom > root.clientHeight - 64);
 }
@@ -179,6 +182,7 @@ new ResizeObserver(measureHeader).observe(siteHeader);
 window.addEventListener('resize', measureHeader);
 window.visualViewport?.addEventListener('resize', measureHeader);
 window.addEventListener('scroll', updateTopLink, { passive: true });
+backToTop.addEventListener('blur', () => requestAnimationFrame(updateTopLink));
 window.addEventListener('pageshow', measureHeader);
 
 // Some browsers consider a Tab destination visible while it is behind a sticky header.

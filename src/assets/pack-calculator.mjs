@@ -124,7 +124,7 @@ export const copy = {
       'Divide the pack price by its weight in ounces. For example, 12 oz of oats for USD 3.60 costs USD 0.30 per ounce. Choose “oz (weight)” for food sold by weight. For a liquid measured in US fluid ounces, choose “US fl oz”.',
   },
   'es-MX': {
-    heading: 'Tu comparación',
+    heading: 'Resultado',
     tryExamples: 'Prueba un ejemplo',
     riceButton: 'Arroz por kilo',
     unitPriceButton: 'Leche por litro',
