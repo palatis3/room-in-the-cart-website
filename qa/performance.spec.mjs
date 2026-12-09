@@ -20,15 +20,14 @@ async function waitForStyledLayout(page) {
 }
 
 for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
-  test(`mobile hero delivers compact kitchen artwork and a separate localized zoom in ${locale}`, async ({ page }) => {
+  test(`mobile hero loads a responsive skillet photo and defers the full pantry screen in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'mx' ? '/es/' : '/', { waitUntil: 'networkidle' });
-    const heroArt = page.locator('.market-illustration img');
-    const screen = page.locator('.hp-phone img');
+    const heroArt = page.locator('.overview-photo img');
+    const screen = page.locator('.overview-screen img');
     await expect(heroArt).toHaveAttribute('fetchpriority', 'high');
     await expect(heroArt).toBeInViewport();
-    await expect(page.locator('.market-lead .market-primary')).toBeInViewport({ratio:1});
-    await expect(page.locator('#taco-night .hp-recipe img')).toHaveAttribute('loading', 'lazy');
     await expect(screen).toHaveAttribute('loading', 'lazy');
+    expect(await heroArt.evaluate(image => new URL(image.currentSrc).pathname)).toMatch(/\/skillet-counter-560\.avif$/);
     const bytes = await heroArt.evaluate(async image => {
       await image.decode();
       return performance.getEntriesByName(image.currentSrc).at(-1).encodedBodySize;
@@ -44,10 +43,17 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
       .map(entry => new URL(entry.name).pathname.split('/').pop()).filter(name => name.endsWith('.woff2')));
     expect(fonts.sort()).toEqual(['bitter-latin-800.woff2', 'figtree-latin-wght-normal.woff2']);
 
-    const zoom = page.locator('.hp-phone');
+    const zoom = page.locator('.overview-screen');
     const original = await zoom.evaluate(link => link.href);
-    expect(original.endsWith(`/screens/${locale === 'mx' ? 'es-MX' : 'en-US'}/build14-dinners-1000.webp`)).toBe(true);
-    expect(await screen.evaluate(image => image.currentSrc)).not.toBe(original);
+    const pantryCapture = `/screens/${locale === 'mx' ? 'es-MX' : 'en-US'}/build14-pantry`;
+    expect(original.endsWith(pantryCapture + '-1000.webp')).toBe(true);
+    await screen.scrollIntoViewIfNeeded();
+    await expect(screen).toHaveAccessibleName(locale === 'mx' ? /Mi despensa.*huevos/ : /My Pantry.*beans/);
+    const thumbnail = await screen.evaluate(async image => {
+      await image.decode();
+      return new URL(image.currentSrc).pathname;
+    });
+    expect(thumbnail.endsWith(pantryCapture + '-360.webp')).toBe(true);
     expect(await page.evaluate(url => performance.getEntriesByName(url).length, original)).toBe(0);
     await zoom.click();
     const full = page.locator('#screen-dialog img');
@@ -55,20 +61,20 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     expect(await full.evaluate(async image => { await image.decode(); return image.naturalWidth; })).toBe(1000);
   });
 
-  test(`mobile dinner preview stays sharp with larger default text in ${locale}`, async ({ page }) => {
+  test(`mobile pantry preview stays sharp with larger default text in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
     await page.goto(locale === 'mx' ? '/es/' : '/');
-    await page.locator('.hp-phone img').scrollIntoViewIfNeeded();
-    const dimensions = await page.locator('.hp-phone img').evaluate(async thumbnail => {
+    await page.locator('.overview-screen img').scrollIntoViewIfNeeded();
+    const dimensions = await page.locator('.overview-screen img').evaluate(async thumbnail => {
       await thumbnail.decode();
       const source = new Image();
       source.src = thumbnail.currentSrc;
       await source.decode();
       return { rendered: thumbnail.clientWidth, pixels: source.naturalWidth };
     });
-    expect(dimensions.rendered).toBeGreaterThan(200);
+    expect(dimensions.rendered).toBeGreaterThan(page.viewportSize().width / 2);
     expect(dimensions.pixels).toBeGreaterThanOrEqual(dimensions.rendered);
   });
 

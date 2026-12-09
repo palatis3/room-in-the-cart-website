@@ -1,7 +1,7 @@
 import {test, expect} from '@playwright/test';
 
 const tasks = [
-  [['/', '/es/'], ['taco-night']],
+  [['/', '/es/'], ['tonight']],
   [['/household/', '/es/plan-hogar/'], ['shared-week-costs', 'hh-dinner-pairings', 'hh-leftovers', 'hh-use-soon', 'hh-seats']],
   [['/iphone/batch-cooking-planner/', '/es/iphone/plan-de-cocina-por-lotes/'], ['sin-microondas']],
   [['/tools/second-store-trip-calculator/', '/es/herramientas/conviene-ir-a-otra-tienda/'], ['ss-inputs']],

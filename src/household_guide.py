@@ -210,5 +210,5 @@ def render(locale):
 {t("Here’s the membership screen on iPhone. It explains who can use the two seats and which tools you can use for free. The App Store price was unavailable on this device.", "Así se ve la membresía en el iPhone. La pantalla explica quién puede usar los dos lugares y qué herramientas puedes usar gratis. El precio del App Store no estaba disponible en este dispositivo.")}</figcaption></figure></details>
 <p class="hh-more"><a class="text-link" href="{support}">{t("Get membership help", "Consultar la ayuda de la membresía")} <span aria-hidden="true">↗</span></a>
 <a class="text-link" href="{planner}">{t("Try the free web planner", "Probar el planificador web gratis")}</a>
-<a class="text-link" href="{home}#hp-app-title">{t("Check iPhone availability", "Consultar la disponibilidad para iPhone")} <span aria-hidden="true">→</span></a></p>
+<a class="text-link" href="{route("free", locale)}#iphone-availability">{t("Check iPhone availability", "Consultar la disponibilidad para iPhone")} <span aria-hidden="true">→</span></a></p>
 </section></article><script src="/assets/household-guide.js" defer></script>'''

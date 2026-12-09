@@ -1,34 +1,28 @@
 import { expect, test } from '@playwright/test';
 
-for (const [url, label, receipt, pantry] of [
-  ['/', 'Choose an example', 'Use a receipt', 'Update the pantry'],
-  ['/es/', 'Elige un ejemplo', 'Usar un ticket', 'Actualizar la despensa'],
+for (const [home, directory, receipts, food] of [
+  ['/', '/features/', '/receipt-to-pantry/', '/iphone/food-inventory/'],
+  ['/es/', '/es/funciones/', '/es/del-ticket-a-la-despensa/', '/es/iphone/inventario-de-alimentos/'],
 ]) {
-  test('choose a specific iPhone workflow on mobile at ' + url, async ({ page }) => {
+  test('choose a specific iPhone workflow on mobile at ' + home, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
-    await page.goto(url + '#app-highlights');
-    const tour = page.locator('[data-feature-slider]');
-    const picker = tour.getByRole('combobox', { name: label });
-    await picker.scrollIntoViewIfNeeded();
-    await picker.selectOption({ label: receipt });
-    const card = tour.locator('#feature-receipt');
-    await expect(card).toBeInViewport();
-    await expect(card).not.toHaveAttribute('inert', '');
-    await expect(page).toHaveURL(/#feature-receipt$/);
-    await expect(tour.getByRole('status')).toContainText(await card.getByRole('heading').innerText());
-    await expect(card.getByRole('link')).toHaveAttribute('href', /receipt|ticket/);
+    await page.goto(home + '#app-features');
+    const scan = page.locator(`#app-features a[href="${directory}#review-receipt-photo"]`);
+    await scan.press('Enter');
+    const receipt = page.locator('#review-receipt-photo');
+    await expect(receipt.locator('summary')).toBeInViewport();
+    await expect(receipt).toHaveAttribute('open', '');
+    await receipt.getByRole('link').press('Enter');
+    await expect(page).toHaveURL(url => url.pathname === receipts);
+
+    await page.goto(home + '#app-features');
+    const update = page.locator(`#app-features a[href="${food}#talk-or-type"]`);
+    const box = await update.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    await update.click();
+    await expect(page).toHaveURL(url => url.pathname === food && url.hash === '#talk-or-type');
     await page.reload();
-    await expect(picker).toHaveValue('receipt');
-    await picker.selectOption({ label: pantry });
-    await expect(tour.locator('[data-position]')).toHaveText('2 / 6');
-    await tour.locator('[data-step="-1"]').click();
-    await expect(picker).not.toHaveValue('pantry');
-    const metrics = await picker.evaluate(el => ({
-      width: document.documentElement.clientWidth,
-      right: el.getBoundingClientRect().right,
-      left: el.getBoundingClientRect().left,
-    }));
-    expect(metrics.left).toBeGreaterThanOrEqual(0);
-    expect(metrics.right).toBeLessThanOrEqual(metrics.width);
+    await expect(page.locator('#talk-or-type')).toBeInViewport();
   });
 }

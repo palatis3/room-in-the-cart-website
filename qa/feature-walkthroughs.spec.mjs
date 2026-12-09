@@ -88,8 +88,8 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
       for (const key of Object.keys(sections)) {
         await page.goto(routes[start][i]);
         if (start === 'home') {
-          const allGuides = page.locator(`#guides a[href="${routes.directory[i]}"]`);
-          await expect(allGuides).toHaveAccessibleName(/iPhone/);
+          const allGuides = page.locator(`.overview-more a[href="${routes.directory[i]}"]`);
+          await expect(allGuides).toHaveAccessibleName(mx ? /Todas las funciones de la app/ : /All app features/);
           await allGuides.press('Enter');
           await expect(page).toHaveURL(url => url.pathname === routes.directory[i]);
         }

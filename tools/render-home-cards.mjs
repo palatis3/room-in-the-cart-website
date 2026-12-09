@@ -1,4 +1,4 @@
-// Render directly from the localized homepage lead and tracked artwork, offline.
+// Render the two homepage previews from their localized hero copy and bundled artwork.
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -9,8 +9,8 @@ const media = new URL('media/', src);
 const locales = ['en-US', 'es-MX'];
 const leads = JSON.parse(execFileSync('python3', ['-B', '-c', [
   'import json, sys',
-  'from market_home import market_home',
-  'print(json.dumps([market_home(locale) for locale in sys.argv[1:]]))',
+  'from product_home import render',
+  'print(json.dumps([render(locale) for locale in sys.argv[1:]]))',
 ].join('\n'), ...locales], { cwd: src, encoding: 'utf8' }));
 
 async function dataURL(name, type) {
@@ -18,11 +18,10 @@ async function dataURL(name, type) {
   return 'data:' + type + ';base64,' + data.toString('base64');
 }
 
-const [bitter, figtree, icon, illustration] = await Promise.all([
-  dataURL('fonts/bitter-latin-800.woff2', 'font/woff2'),
+const [figtree, icon, photo] = await Promise.all([
   dataURL('fonts/figtree-latin-wght-normal.woff2', 'font/woff2'),
   dataURL('app-icon.png', 'image/png'),
-  dataURL('kitchen-print-960.webp', 'image/webp'),
+  dataURL('skillet-counter-1440.avif', 'image/avif'),
 ]);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BINARY });
@@ -31,32 +30,36 @@ try {
     viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, offline: true,
   });
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
-    @font-face { font-family: Bitter; src: url("${bitter}"); font-weight: 800; }
     @font-face { font-family: Figtree; src: url("${figtree}"); font-weight: 300 900; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #fbf7f0; color: #281b29; border-top: 6px solid #5e2a50; }
-    header { height: 98px; margin: 0 40px; display: flex; align-items: center; gap: 14px;
-      color: #5e2a50; font: 800 38px/1 Bitter, Georgia, serif; letter-spacing: -.04em; }
-    header img { width: 52px; height: 52px; border-radius: 12px; }
-    main { display: grid; grid-template-columns: 1fr 1fr; height: 492px; margin: 0 40px;
-      border-block: 2px solid #c4b6af; }
-    figure { display: grid; align-items: center; margin: 0; background: #f2ebe3;
-      border-right: 1px solid #c4b6af; }
-    figure img { display: block; width: 100%; }
-    section { align-self: center; padding: 0 4px 0 40px; }
-    h1 { margin: 0; font: 800 68px/1.035 Bitter, Georgia, serif; letter-spacing: -.04em; text-wrap: balance; }
-    p { margin: 22px 0 0; font: 500 28px/1.25 Figtree, sans-serif; }
+    body { margin: 0; background: white; color: #23251f; font-family: Figtree, sans-serif; }
+    header { height: 94px; padding-inline: 54px; display: flex; align-items: center; gap: 13px;
+      border-bottom: 1px solid #d6d9cf; color: #592549; font-size: 37px; font-weight: 680; letter-spacing: -.043em; }
+    header img { width: 48px; height: 48px; border-radius: 11px; }
+    main { position: relative; isolation: isolate; display: grid; align-items: center; height: 536px; }
+    main > img, main::before { position: absolute; inset: 0; width: 100%; height: 100%; }
+    main > img { z-index: -2; object-fit: cover; object-position: center 53%; }
+    main::before { content: ""; z-index: -1;
+      background: linear-gradient(90deg, #faf5ecf0 0%, #faf5ecf0 36%, #faf5ece0 45%, #faf5ec00 62%); }
+    section { margin-left: 54px; width: 520px; }
+    p, h1 { margin: 0; }
+    .hero-product { color: #4f573d; font-size: 24px; font-weight: 700; }
+    h1 { margin-block: 18px; font-size: 64px; font-weight: 800; line-height: 1.02;
+      letter-spacing: -.045em; text-wrap: balance; }
+    h1 em { display: block; font-style: normal; }
+    .hero-description { font-size: 26px; line-height: 1.3; }
   </style></head><body>
     <header><img src="${icon}" alt="">Room in the Cart</header>
-    <main><figure><img src="${illustration}" alt=""></figure><section><h1></h1><p></p></section></main>
+    <main><img src="${photo}" alt=""><section><p class="hero-product"></p><h1></h1><p class="hero-description"></p></section></main>
   </body></html>`);
   for (const [index, locale] of locales.entries()) {
     await page.evaluate(async ({ locale, lead }) => {
       document.documentElement.lang = locale;
       const template = document.createElement('template');
       template.innerHTML = lead;
-      for (const tag of ['h1', 'p']) {
-        document.querySelector('section ' + tag).textContent = template.content.querySelector('.market-copy ' + tag).textContent;
+      const hero = template.content.querySelector('.overview-hero');
+      for (const selector of ['.hero-product', 'h1', '.hero-description']) {
+        document.querySelector('section ' + selector).replaceChildren(...hero.querySelector(selector).childNodes);
       }
       await document.fonts.ready;
       await Promise.all(Array.from(document.images, image => image.decode()));

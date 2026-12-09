@@ -1,4 +1,4 @@
-"""Bilingual product overview prepared for the owner's homepage review."""
+"""Bilingual product overview for the marketing homepage."""
 from html import escape
 
 from routes import local, route

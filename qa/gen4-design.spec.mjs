@@ -5,12 +5,12 @@ const families = JSON.parse(readFileSync(new URL('../tests/guide-routes.json', i
 const locales = ['en-US', 'es-MX'];
 
 for (const locale of locales) {
-  test(`interior mastheads keep the home type hierarchy across ${locale} routes`, async ({ page }) => {
+  test(`interior mastheads share the directory type hierarchy across ${locale} routes`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     test.setTimeout(60_000);
     const home = locale === 'en-US' ? '/' : '/es/';
-    await page.goto(home);
-    const hero = await page.locator('#hp-headline').evaluate(heading => {
+    await page.goto(locale === 'en-US' ? '/features/' : '/es/funciones/');
+    const reference = await page.locator('main h1').evaluate(heading => {
       const style = getComputedStyle(heading);
       return {
         face: style.fontFamily,
@@ -38,10 +38,10 @@ for (const locale of locales) {
             left: bounds.left, right: bounds.right, width: root.clientWidth,
           };
         });
-        expect(type.face).toBe(hero.face);
-        expect(type.weight).toBe(hero.weight);
-        expect(type.tracking).toBeCloseTo(hero.tracking, 3);
-        if (families.some(pair => pair[locale].path === url)) expect(type.accent).toBe(hero.accent);
+        expect(type.face).toBe(reference.face);
+        expect(type.weight).toBe(reference.weight);
+        expect(type.tracking).toBeCloseTo(reference.tracking, 3);
+        if (families.some(pair => pair[locale].path === url)) expect(type.accent).toBe(reference.accent);
         expect(type.ratio).toBeGreaterThanOrEqual(2);
         expect(type.left).toBeGreaterThanOrEqual(0);
         expect(type.right).toBeLessThanOrEqual(type.width + 1);
@@ -51,61 +51,31 @@ for (const locale of locales) {
 }
 
 for (const [locale, home] of [['en-US', '/'], ['es-MX', '/es/']]) {
-  test(`free tools share the pantry headline and reflow into single shopping tasks in ${locale}`, async ({ page }) => {
+  test(`feature links reflow and open the pantry guide at enlarged text in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(home + '#guides');
-    const title = page.locator('#hp-guides-title');
-    await expect(title).toBeInViewport();
-    const pantry = page.locator('#hp-headline');
-    for (const property of ['font-family', 'font-weight']) {
-      const reference = await pantry.evaluate((element, prop) => getComputedStyle(element).getPropertyValue(prop), property);
-      await expect(title).toHaveCSS(property, reference);
-    }
-    const accent = await pantry.locator('em').evaluate(e => getComputedStyle(e).color);
-    await expect(title.locator('em')).toHaveCSS('color', accent);
-    await expect(pantry.locator('em')).toHaveCSS('font-style', 'normal');
-    await expect(title.locator('em')).toHaveCSS('font-style', 'normal');
+    await page.goto(home + '#app-features');
+    await expect(page.locator('#overview-feature-title')).toBeInViewport();
+    const links = page.locator('#app-features h3 a');
+    await expect(links).toHaveCount(4);
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(value => { document.documentElement.style.fontSize = value; }, width === 320 ? '200%' : '100%');
-      const links = page.locator('.hp-tools h3 a');
-      const layout = await links.evaluateAll(elements => elements.map(element => {
-        const rect = element.getBoundingClientRect();
-        const row = element.closest('li').getBoundingClientRect();
-        const note = element.closest('li').querySelector('p').getBoundingClientRect();
-        return {
-          left: rect.left, right: rect.right, bottom: rect.bottom,
-          height: rect.height, rowWidth: row.width, width: rect.width, noteTop: note.top,
-        };
+      const cards = await links.evaluateAll(elements => elements.map(link => {
+        const box = link.getBoundingClientRect();
+        const note = link.closest('li').querySelector('p').getBoundingClientRect();
+        return { left: box.left, right: box.right, height: box.height, bottom: box.bottom, noteTop: note.top };
       }));
-      expect(layout.length).toBeGreaterThan(0);
-      for (const link of layout) {
-        expect(link.height).toBeGreaterThanOrEqual(44);
-        expect(link.width).toBeCloseTo(link.rowWidth, 0);
-        expect(link.right).toBeLessThanOrEqual(width + 1);
-        expect(link.left).toBeGreaterThanOrEqual(0);
-        expect(link.noteTop).toBeGreaterThanOrEqual(link.bottom - 1);
-      }
-      if (width === 320) {
-        const sample = locale === 'en-US' ? 'grocery' : 'próxima';
-        const lineCount = await title.evaluate((element, word) => {
-          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-          while (walker.nextNode()) {
-            const start = walker.currentNode.textContent.indexOf(word);
-            if (start === -1) continue;
-            const range = document.createRange();
-            range.setStart(walker.currentNode, start);
-            range.setEnd(walker.currentNode, start + word.length);
-            return new Set(Array.from(range.getClientRects(), rect => rect.top)).size;
-          }
-          return 0;
-        }, sample);
-        expect(lineCount, sample).toBe(1);
+      for (const card of cards) {
+        expect(card.height).toBeGreaterThanOrEqual(44);
+        expect(card.left).toBeGreaterThanOrEqual(0);
+        expect(card.right).toBeLessThanOrEqual(width + 1);
+        expect(card.noteTop).toBeGreaterThanOrEqual(card.bottom - 1);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
     }
-    await page.locator('.hp-tools h3 a').first().press('Enter');
-    await expect(page.locator('#restock-title')).toBeVisible();
+    await links.first().press('Enter');
+    await expect(page).toHaveURL(url => url.pathname === (locale === 'en-US' ? '/iphone/food-inventory/' : '/es/iphone/inventario-de-alimentos/'));
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
   });
 }
 

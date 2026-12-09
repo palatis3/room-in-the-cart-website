@@ -62,7 +62,7 @@ def render(locale):
 <nav class="pickup-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features",locale)}">{t("iPhone features","Funciones para iPhone")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Food inventory","Inventario de alimentos")}</span></nav>
 <header class="pickup-hero food-hero"><div>
 <p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
-<a href="{route('home', locale)}#hp-app-title">{t("iPhone preview", "Avance para iPhone")}</a></p>
+<a href="{route('home', locale)}#tonight">{t("iPhone preview", "Avance para iPhone")}</a></p>
 <h1>{t("How many tortillas are <em>left for dinner?</em>", "¿Cuántas tortillas quedan <em>para la cena?</em>")}</h1>
 <p class="pickup-lead">{t("You have eight tortillas in the cupboard. Two are for tomorrow’s lunch. If you use two now, how many can go into tonight’s tacos?", "Tienes ocho tortillas en la alacena. Ya apartaste dos para el almuerzo de mañana. Si usas otras dos ahora, ¿cuántas quedan para los tacos de hoy?")}</p>
 <div class="food-actions"><a class="button" href="#talk-or-type">{t("Try the tortilla count", "Contar las tortillas")} <span aria-hidden="true">↓</span></a>
@@ -133,6 +133,6 @@ def render(locale):
 {link("restock", "Try a restock list with your own foods", "Haz tu lista de lo que falta reponer")}</div></section>
 <section class="pickup-choice food-next"><h2>{t("Where to start", "Por dónde empezar")}</h2>
 <div><h3>{t("On your iPhone", "En tu iPhone")}</h3><p>{t("Start with one food in your private pantry. For groceries that several people manage, the Household guide explains shared pantry access.", "Empieza con un alimento en tu despensa privada. Si varias personas se encargan de la compra, consulta en la guía del plan Hogar quién puede usar la despensa compartida.")}</p>
-{link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}<br>{link("household", "See how two planners check the cupboard", "Ve cómo revisar la alacena entre dos", "#cupboard-check")}</div>
+{link("free", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#iphone-availability")}<br>{link("household", "See how two planners check the cupboard", "Ve cómo revisar la alacena entre dos", "#cupboard-check")}</div>
 <div><h3>{t("On paper", "En papel")}</h3><p>{t("Take a printable inventory sheet to the freezer. There’s space for the food, amount, location and anything you’ve set aside.", "Lleva una hoja de inventario al congelador. Tiene espacio para anotar el alimento, cuánto queda, dónde está y qué porciones apartaste.")}</p>
 {link("pantry", "Open the printable pantry worksheet", "Abrir la hoja imprimible de inventario", "#worksheet")}</div></section></article>'''

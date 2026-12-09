@@ -28,7 +28,7 @@ for (const [index, locale] of locales.entries()) {
         await page.keyboard.press('Enter');
       }
       const nav = header.getByRole('navigation');
-      await expect(nav.getByRole('link')).toHaveText(index ? ['Herramientas', 'Planes', 'Ayuda'] : ['Tools', 'Plans', 'Help']);
+      await expect(nav.getByRole('link')).toHaveText(index ? ['Funciones', 'Planes', 'Ayuda'] : ['App features', 'Plans', 'Help']);
       for (const path of paths) {
         await page.keyboard.press('Tab');
         await expect(nav.locator(`a[href="${path}"]`)).toBeFocused();
@@ -92,7 +92,7 @@ for (const [index, locale] of locales.entries()) {
 
   test(`language links preserve the current section in ${locale.name}`, async ({ page }) => {
     const sections = [
-      ['home', '#tour'], ['home', '#guides'], ['features', '#topics'], ['features', '#talk-or-type'],
+      ['home', '#tonight'], ['home', '#app-features'], ['features', '#topics'], ['features', '#talk-or-type'],
       ['features', '#feature-pantry-1'], ['meal', '#weekly-menu'], ['list', '#worksheet'], ['recipe', '#recipe-card'],
     ];
     for (const [key, fragment] of sections) {

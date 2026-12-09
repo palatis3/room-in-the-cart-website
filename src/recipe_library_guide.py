@@ -95,7 +95,7 @@ def render(locale):
 
     return f'''<article class="wrap rg-article">
 <nav aria-label="{t("Breadcrumb", "Ruta de navegación")}" class="rg-crumb"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Recipe organizer", "Recetario")}</nav>
-<header class="rg-hero"><div class="rg-intro"><div class="rg-app-line"><p class="rg-eyebrow">{t("Recipe organizer for iPhone", "Organizador de recetas para iPhone")}</p><a href="{route("home", locale)}#hp-app-title">{t("iPhone availability", "Disponibilidad para iPhone")}</a></div>
+<header class="rg-hero"><div class="rg-intro"><div class="rg-app-line"><p class="rg-eyebrow">{t("Recipe organizer for iPhone", "Organizador de recetas para iPhone")}</p><a href="{route("free", locale)}#iphone-availability">{t("iPhone availability", "Disponibilidad para iPhone")}</a></div>
 <h1>{t("Save Elena’s soup for <em>next Sunday</em>", "Guarda la sopa de Elena para <em>el domingo</em>")}</h1>
 <p class="rg-deck">{t("Keep the recipe and the message together. Next Sunday, search for “lentils” on your iPhone and you’ll find the soup, right down to Elena’s favorite pot.", "Guarda la receta con el mensaje de tu tía. El domingo, busca «lentejas» en tu iPhone y encontrarás la sopa con todo y la nota de Elena sobre su ollita azul.")}</p>
 <div class="rg-entry-links"><a class="button" href="#recipe-review">{t("Sort Elena’s recipe", "Ordenar la receta de Elena")} <span aria-hidden="true">↓</span></a>
@@ -159,4 +159,4 @@ def render(locale):
 <footer class="rg-next"><h2>{t("Planning your next pot of soup?", "¿Vas a preparar otra olla de sopa?")}</h2>
 <p>{t("Use the free web calculator to work out ingredient amounts for a different number of servings. If you need another carton of broth, check when and where you bought the last one and which pack size that price covered.", "Usa la calculadora web gratis para ajustar los ingredientes si cambias el número de porciones. Si necesitas otra caja de caldo, consulta cuándo y dónde compraste la anterior y de qué tamaño era la caja por la que pagaste ese precio.")}</p>
 <a class="text-link" href="{route("pricebook", locale)}#pb-paid">{t("Look up a price you recorded on iPhone", "Consulta un precio que guardaste en tu iPhone")} <span aria-hidden="true">→</span></a>
-{link("scaler", "Open the recipe serving calculator", "Abrir la calculadora de porciones")}<a class="text-link" href="{route("home", locale)}#hp-app-title">{t("Check iPhone availability", "Consultar la disponibilidad para iPhone")} <span aria-hidden="true">→</span></a></footer></article>'''
+{link("scaler", "Open the recipe serving calculator", "Abrir la calculadora de porciones")}<a class="text-link" href="{route("free", locale)}#iphone-availability">{t("Check iPhone availability", "Consultar la disponibilidad para iPhone")} <span aria-hidden="true">→</span></a></footer></article>'''

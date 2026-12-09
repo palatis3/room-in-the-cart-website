@@ -1,37 +1,21 @@
 import {test, expect} from '@playwright/test';
 
 for (const [url, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
-  test('the opening dinner link and interactive tortilla shortage work in ' + lang, async ({page}) => {
+  test('the overview opens with a readable mobile hero and a link to its features in ' + lang, async ({page}) => {
     await page.setViewportSize({width:390, height:844});
-    await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
-    const heading = page.locator('#hp-headline');
+    const heading = page.getByRole('heading', {level:1});
+    await expect(heading).toHaveText(lang === 'es-MX' ? '¿Qué cocino con lo que tengo?' : 'What can I make with what I have?');
     await expect(heading).toHaveCSS('font-family', /Bitter/);
     await expect(heading).toHaveCSS('font-weight', '800');
     await expect(page.locator('body')).toHaveCSS('font-family', /Figtree/);
-    const start = page.locator('.market-lead .market-primary');
+    const start = page.getByRole('link', {name:lang === 'es-MX' ? 'Conoce la app' : 'Explore the app', exact:true});
     await expect(start).toBeInViewport({ratio:1});
-    await expect(start).toHaveAttribute('href', '#dinner');
+    await expect(start).toHaveAttribute('href', '#app-features');
     await start.click();
-    await expect(page.locator('#dinner')).toBeInViewport();
-    const [food, controls, action] = await Promise.all(['.hp-recipe', '.hp-choices', '.hp-more'].map(s => page.locator(s).boundingBox()));
-    expect(food.y + food.height).toBeLessThanOrEqual(controls.y + 1);
-    expect(action.y).toBeGreaterThan(controls.y + controls.height);
-    const cart = page.locator('.hp-cart');
-    await expect(cart).toHaveAttribute('aria-hidden','true');
-    for (const [people, lunch, amount] of [[4,true,2],[5,true,4],[5,false,2],[4,false,0]]) {
-      await page.getByRole('radio',{name:String(people),exact:true}).check();
-      await page.locator('.hp-hold input').setChecked(lunch);
-      await expect(cart.locator('.hp-pair:visible')).toHaveCount(amount / 2);
-      await expect(page.locator('[data-missing]')).toHaveText(String(amount));
-      expect(await cart.evaluate(el => el.getAnimations({subtree:true}).length)).toBe(0);
-    }
-    await page.setViewportSize({width:320,height:640});
-    await page.evaluate(() => { document.documentElement.style.fontSize='200%'; });
-    await expect(cart).toBeHidden();
-    await expect(page.locator('[data-enough]')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+    await expect(page.locator('#app-features h2')).toBeInViewport();
+    await expect(page.locator('main [data-dinner-demo], main [name=diners], main a[href*="tortillas="]')).toHaveCount(0);
   });
 
   test('a missing page offers the full localized directory including dinner, list and prices in ' + lang, async ({page}) => {

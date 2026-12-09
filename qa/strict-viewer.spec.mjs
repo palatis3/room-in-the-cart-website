@@ -3,8 +3,8 @@ import {expect, test} from '@playwright/test';
 for (const [home, previous] of [['/', '/grocery-list/'], ['/es/', '/es/lista-del-super/']]) {
   test('Back, Forward and explicit dismissal share one screenshot step on ' + home, async ({page}) => {
     await page.goto(previous);
-    await page.goto(home + '#guides');
-    const opener = page.locator('main a[data-zoom]').nth(1);
+    await page.goto(home + '#tonight');
+    const opener = page.locator('#tonight a[data-zoom]');
     await opener.scrollIntoViewIfNeeded();
     await opener.focus();
     const position = await page.evaluate(() => ({y:scrollY, count:history.length}));
@@ -19,7 +19,7 @@ for (const [home, previous] of [['/', '/grocery-list/'], ['/es/', '/es/lista-del
     await page.goBack();
     await expect(viewer).toBeHidden();
     await expect(opener).toBeFocused();
-    expect(new URL(page.url()).hash).toBe('#guides');
+    expect(new URL(page.url()).hash).toBe('#tonight');
     expect(Math.abs(await page.evaluate(() => scrollY) - position.y)).toBeLessThanOrEqual(2);
     await page.goForward();
     await expect(viewer).toBeVisible();
@@ -32,13 +32,12 @@ for (const [home, previous] of [['/', '/grocery-list/'], ['/es/', '/es/lista-del
     await expect(page).toHaveURL(url => url.pathname === previous);
 
     await page.goForward();
-    const another = page.locator('main a[data-zoom]').first();
-    await another.click();
+    await opener.click();
     await expect(viewer).toBeVisible();
     await page.reload();
     await expect(viewer).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(another).toBeFocused();
+    await expect(opener).toBeFocused();
     await expect(viewer).toBeHidden();
     await page.goBack();
     await expect(page).toHaveURL(url => url.pathname === previous);

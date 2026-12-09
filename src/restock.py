@@ -90,7 +90,7 @@ def render(locale):
         "unsaved": t("This browser can’t save these edits. Print a copy to keep them.", "Este navegador no puede guardar los cambios. Imprime una copia para conservarlos."),
     }
     config = json.dumps(copy, ensure_ascii=False).replace("<", "\\u003c")
-    crumb = f'<a class="back-link" href="{route("home", locale)}#guides">{t("← Tools and guides", "← Herramientas y guías")}</a>'
+    crumb = f'<a class="back-link" href="{route("features", locale)}">{t("← Tools and guides", "← Herramientas y guías")}</a>'
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
 <script>
 {{
