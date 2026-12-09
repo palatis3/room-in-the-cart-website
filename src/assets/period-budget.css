@@ -2,7 +2,7 @@
 .period-crumb { margin: 1.1rem 0; color: var(--muted); font-size: .96rem; }
 .period-hero, .period-split, .period-next { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: clamp(2rem,7vw,7rem); align-items: start; padding-block: clamp(2rem,5vw,5.5rem); }
 .period-hero { align-items: center; }
-.period-guide h1, .period-guide h2 { font: 400 clamp(2rem,4vw,4rem)/1.02 "Instrument Serif","Instrument Serif Fallback",Georgia,serif; color: var(--plum); }
+.period-guide h1, .period-guide h2 { font: 700 clamp(2rem,4vw,4rem)/1.02 var(--headline-face); color: var(--plum); }
 .period-guide h1 { font-size: clamp(2.7rem,6.2vw,6.25rem); max-width: 13ch; margin: .45rem 0 1.1rem; }
 .period-guide h2 { margin: .3rem 0 .75rem; }
 .period-label { margin: 0; font-size: .85rem; font-weight: 710; letter-spacing: .07em; text-transform: uppercase; }
@@ -39,7 +39,7 @@
 }
 .period-proof figcaption > span, .period-proof figcaption strong { display: block; }
 .period-proof figcaption > span { font-size: .94rem; font-weight: 670; }
-.period-proof figcaption strong { max-width: 21ch; margin: .45rem 0 1.05rem; font: 400 clamp(2rem, 3.1vw, 3rem)/1.05 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; }
+.period-proof figcaption strong { max-width: 21ch; margin: .45rem 0 1.05rem; font: 700 clamp(2rem, 3.1vw, 3rem)/1.05 var(--headline-face); }
 .period-proof a { display: block; color: inherit; }
 .period-proof img { display: block; width: 100%; height: auto; max-width: 23rem; border: 1px solid #b7a894; border-radius: .45rem; }
 .period-proof a > span { display: inline-flex; align-items: center; min-height: 44px; gap: .5em; text-decoration: underline; text-underline-offset: .18em; font-weight: 650; }

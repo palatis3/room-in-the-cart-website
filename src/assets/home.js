@@ -28,6 +28,7 @@ if (demo) {
     demo.querySelector('[data-demand]').textContent = demand;
     demo.querySelector('[data-available]').textContent = available;
     demo.querySelector('[data-missing]').textContent = gap;
+    demo.querySelector('.hp-cart').dataset.pieces = String(gap);
     demo.querySelector('[data-shortfall]').hidden = !gap;
     demo.querySelector('[data-enough]').hidden = gap > 0;
     list.search = gap ? '?tortillas=' + gap : '';

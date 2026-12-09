@@ -27,9 +27,7 @@
   border: 1px solid var(--pc-line);
   border-radius: 1.2rem;
   font:
-    400 1.05rem/1.45 'Source Sans 3',
-    system-ui,
-    sans-serif;
+    400 1.05rem/1.45 var(--text-face);
 }
 .pack-calculator *,
 .pack-calculator *::before,
@@ -58,9 +56,7 @@
   margin: 0;
   color: var(--pc-ink);
   font:
-    650 clamp(1.65rem, 4vw, 2.7rem) / 1.1 'Source Sans 3',
-    system-ui,
-    sans-serif;
+    650 clamp(1.65rem, 4vw, 2.7rem) / 1.1 var(--text-face);
   letter-spacing: -0.035em;
 }
 .pack-calculator p {
@@ -166,6 +162,10 @@
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
+.pack-calculator .pc-field select {
+  height: 2.9rem;
+  padding-inline: .4rem;
+}
 .pack-calculator .pc-field input {
   font-size: 1.15rem;
 }
@@ -249,9 +249,15 @@
 }
 .pack-calculator [data-status] {
   font:
-    650 clamp(1.18rem, 2.8vw, 1.65rem) / 1.2 'Source Sans 3',
-    system-ui,
-    sans-serif;
+    650 clamp(1.18rem, 2.8vw, 1.65rem) / 1.2 var(--text-face);
+}
+.pack-calculator [data-checkout-math] {
+  grid-column: 1 / -1;
+  margin-top: .35rem;
+  font-size: .94rem;
+  line-height: 1.35;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
 }
 .pack-calculator .pc-rate-summary {
   border-top: 1px solid currentColor;
@@ -370,6 +376,7 @@
     justify-content: flex-start;
   }
   .pack-calculator table,
+  .pack-calculator caption,
   .pack-calculator tbody,
   .pack-calculator tbody tr,
   .pack-calculator tbody th {
@@ -392,11 +399,14 @@
   }
   .pack-calculator tbody td {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
     gap: 0.6rem;
   }
+  .pack-calculator tbody td [data-value] { margin-inline-start: auto; }
   .pack-calculator .pc-cell-label {
+    flex: 1 0 min(6.25rem, 100%);
     display: block;
     text-align: start;
     color: var(--pc-muted);
@@ -411,10 +421,13 @@
   .pack-calculator .pc-mode-options span {
     padding-inline: .5rem;
   }
-  .pack-calculator .pc-offers,
-  .pack-calculator .pc-controls {
-    grid-template-columns: 1fr;
-  }
+}
+@container (max-width: 18rem) {
+  .pack-calculator .pc-offers { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 26rem) {
+  .pack-calculator .pc-controls { grid-template-columns: minmax(0, 1fr); }
+  .pack-calculator caption { text-wrap: balance; }
 }
 @media (prefers-color-scheme: dark) {
   .pack-calculator {
@@ -520,11 +533,11 @@
 .calc-native-proof figcaption { margin-top: .75rem; font-size: 1rem; }
 @media print { .calc-native-proof { display: none; } }
 
-/* Keep both packs in view while comparing each measure, even at phone sizes. */
+/* Use the labeled rows above when two prices would lose their cents to a line break. */
 @media screen {
   .pc-outcome { container: pack-outcome / inline-size; }
 }
-@container pack-outcome (max-width: 32rem) {
+@container pack-outcome (22rem <= width <= 32rem) {
   .pack-calculator table {
     display: grid;
     grid-template-columns: minmax(0,1.32fr) repeat(2,minmax(0,1fr));

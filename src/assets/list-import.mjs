@@ -1,3 +1,4 @@
+import {pickupBasis, pickupLabel} from './worksheet-quantity.mjs';
 import {combinedQuantity, contribution, itemKey, obsoleteParts, remainingQuantity} from './list-quantities.mjs';
 import {addRecipeShortages, planImport, readDraft, undoListImport, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
@@ -19,6 +20,11 @@ function sourceName(key = '') {
 function rowLocale(row) {
   return row.recipeSource?.locale || (row.recipeSource?.ingredientId || row.recipeSource?.recipeKey || '').match(/(?:^|:)(en-US|es-MX)(?=:|$)/)?.[1];
 }
+function languageName(locale) {
+  if (locale === 'es-MX') return t('Spanish', 'Español');
+  if (locale === 'en-US') return t('English', 'Inglés');
+  return '';
+}
 function describePrice(data) {
   if (!data?.price || !['MXN','USD'].includes(data.currency)) return '';
   return ' · ' + data.currency + ' ' + data.price + (data.basisLabel ? ' / ' + data.basisLabel : '');
@@ -27,9 +33,15 @@ function describeExisting(row) {
   const price = row.pricing;
   const amounts = Object.entries(price?.prices || {}).map(([currency, value]) =>
     describePrice({currency, price:value, basisLabel:price.basisLabel})).join('');
-  const state = row.partial ? t('partly picked', 'compra parcial') : row.picked ? t('in cart','en el carrito')
+  let state = row.partial ? t('partly picked', 'compra parcial') : row.picked ? t('in cart','en el carrito')
     : row.checked ? t('at home','en casa') : '';
-  return [sourceName(row.recipeSource?.recipeKey), rowLocale(row), ...row.values.slice(0,2), state].filter(Boolean).join(' · ') + amounts;
+  const basis = row.partial?.quantity === row.values[1] && pickupBasis(row.values[1]);
+  if (basis && Number.isFinite(row.partial.amount) && row.partial.amount > 0 && row.partial.amount < basis.total) {
+    const format = amount => pickupLabel(amount, basis.unit, document.documentElement.lang);
+    state = t('In cart ', 'En el carrito ') + format(row.partial.amount)
+      + t(' · Still needed ', ' · Falta comprar ') + format(basis.total - row.partial.amount);
+  }
+  return [sourceName(row.recipeSource?.recipeKey), languageName(rowLocale(row)), ...row.values.slice(0,2), state].filter(Boolean).join(' · ') + amounts;
 }
 
 function inspection(lines, recipe, sheet) {
@@ -81,7 +93,7 @@ function chooseImports(plan, recipe, anchor, changed) {
     dialog.append(element('p', t('Choose what to add or update. A similar item stays separate when selected.','Elige qué agregar o actualizar. Si seleccionas un producto parecido, se agrega en otro renglón.')));
     if (changed) dialog.append(element('p',t('Your list changed. Review the latest quantities.','Cambió tu lista. Revisa las cantidades actualizadas.')));
     const fields = element('fieldset');
-    fields.append(element('legend',(recipe.name || sourceName(plan.key)) + ' · ' + recipe.locale));
+    fields.append(element('legend',[recipe.name || sourceName(plan.key), languageName(recipe.locale)].filter(Boolean).join(' · ')));
     const inputs = [];
     const selectors = [];
     for (const entry of plan.entries) {
@@ -176,13 +188,60 @@ export function importSummary(receipt) {
   return t('Added','Agregados') + ' ' + receipt.added + ' · ' + t('Updated','Actualizados') + ' ' + receipt.updated +
     ' · ' + t('Removed','Quitados') + ' ' + receipt.removed;
 }
+function worksheetSummary(receipt) {
+  // A single handoff row can stand for several tortillas or wraps.
+  if (receipt.demoAmount && (receipt.source === 'taco' || receipt.source === 'pickup')) {
+    const food = receipt.source === 'pickup' ? t('wraps', 'tortillas') : 'tortillas';
+    const amount = receipt.demoAmount + ' ' + food;
+    return receipt.updated
+      ? t('Updated your list to ' + amount + '.', 'Cambiaste la cantidad a ' + amount + '.')
+      : t('Added ' + amount + ' to your list.', 'Agregaste ' + amount + ' a tu lista.');
+  }
+  return [
+    receipt.added && receipt.added + (receipt.added === 1 ? t(' item added', ' producto agregado') : t(' items added', ' productos agregados')),
+    receipt.updated && receipt.updated + (receipt.updated === 1 ? t(' item updated', ' producto actualizado') : t(' items updated', ' productos actualizados')),
+    receipt.removed && receipt.removed + (receipt.removed === 1 ? t(' item removed', ' producto eliminado') : t(' items removed', ' productos eliminados')),
+  ].filter(Boolean).join(' · ') || t('No changes', 'Sin cambios');
+}
+
+// The original handoff stays immutable for Undo. Show the live list quantity after edits.
+export function refreshHandoffSummary(host, receipt, row) {
+  const summary = host.querySelector('[data-handoff-summary]');
+  if (!summary) return;
+  const quantity = row?.querySelectorAll('input[type=text]')[1].value.trim();
+  const source = sourceName(receipt.source);
+  let text = worksheetSummary(receipt);
+  if (!row) text = source + t(' · You edited this item.', ' · Editaste este producto.');
+  else if (!quantity) text = source + t(' · Quantity cleared', ' · Sin cantidad');
+  else if (quantity !== receipt.demoAmount) {
+    const tortillas = receipt.source === 'taco' || document.documentElement.lang === 'es-MX';
+    const food = tortillas ? (quantity === '1' ? 'tortilla' : 'tortillas') : (quantity === '1' ? 'wrap' : 'wraps');
+    const amount = /^\d+$/.test(quantity) ? quantity + ' ' + food : quantity;
+    text = t('On your list now', 'Ahora en tu lista') + ' · ' + amount;
+  }
+  if (summary.textContent !== text) summary.textContent = text;
+}
+
 export function showImportReceipt(host, receipt, restored, rowLink) {
   host.replaceChildren();
   host.hidden = !receipt || !Array.isArray(receipt.changes);
   if (host.hidden) return;
-  const source = sourceName(receipt.source) + ' · ' + receipt.locale;
-  host.append(element('p',source + ' — ' + importSummary(receipt)));
-  if (receipt.kept?.length) host.append(element('p',t('Left off this import','Se omitieron al importar') + ' · ' + receipt.kept.join(' / ')));
+  host.dataset.sourceLocale = receipt.locale || '';
+  const language = receipt.locale !== document.documentElement.lang && languageName(receipt.locale);
+  const source = [sourceName(receipt.source), language].filter(Boolean).join(' · ');
+  const summary = element('p');
+  if (receipt.demoAmount) {
+    const result = element('strong', worksheetSummary(receipt));
+    result.dataset.handoffSummary = '';
+    summary.append(result);
+  } else summary.append(element('strong', source), ' · ' + worksheetSummary(receipt));
+  host.append(summary);
+  if (receipt.kept?.length && receipt.skippedDinners?.length !== receipt.kept.length) {
+    const details = element('details');
+    details.append(element('summary',t('Skipped items', 'Productos omitidos') + ' · ' + receipt.kept.length),
+      element('p',receipt.kept.join(' / ')));
+    host.append(details);
+  }
   const actions = element('div');
   actions.className = 'list-import-actions';
   if (!host.closest('#worksheet')) {
@@ -196,7 +255,9 @@ export function showImportReceipt(host, receipt, restored, rowLink) {
     const undoSource = receipt.undoSource || (!receipt.previousUndo && receipt.source);
     const action = receipt.previousUndo ? t('Undo the last list change','Deshacer el último cambio de la lista') :
       t('Undo this import','Deshacer esta importación');
-    const undo = element('button',undoSource ? action + ' · ' + sourceName(undoSource) : action);
+    const label = undoSource ? action + ' · ' + sourceName(undoSource) : action;
+    const undo = element('button',receipt.previousUndo ? label : action);
+    undo.setAttribute('aria-label', label);
     undo.type = 'button';
     undo.dataset.undoImport = '';
     undo.addEventListener('click',() => {

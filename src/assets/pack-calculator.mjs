@@ -73,11 +73,11 @@ export const copy = {
       'Piece',
       'Gram (g)',
       'Kilogram (kg)',
-      'Ounce by weight (oz)',
+      'oz (weight)',
       'Pound (lb)',
       'Milliliter (mL)',
       'Liter (L)',
-      'US fluid ounce (fl oz)',
+      'US fl oz',
     ],
     short: ['egg', 'piece', 'g', 'kg', 'oz', 'lb', 'mL', 'L', 'US fl oz'],
     plurals: ['eggs', 'pieces'],
@@ -113,6 +113,7 @@ export const copy = {
     needError: 'Enter 0 or more, with up to 6 decimal places.',
     sizeError: 'Enter a quantity above 0, with up to 6 decimal places.',
     priceError: 'Enter a price of 0 or more, with up to 2 decimal places.',
+    decimalPoint: 'Use a decimal point, as in 30.50.',
     lengthError: 'Use at most 24 characters.',
     unitError: 'Choose units of the same type, such as grams and pounds.',
     newMeasure: 'Enter the quantities using the new units.',
@@ -120,10 +121,10 @@ export const copy = {
     fallback: 'This example is available to read or print. Turn on JavaScript to enter your own prices.',
     rateQuestion: 'How do I calculate the price per ounce?',
     rateAnswer:
-      'Divide the pack price by its weight in ounces. For example, 12 oz of oats for USD 3.60 costs USD 0.30 per ounce. Choose “Ounce by weight (oz)” for food sold by weight. For a liquid labeled in US fl oz, choose “US fluid ounce (fl oz)”.',
+      'Divide the pack price by its weight in ounces. For example, 12 oz of oats for USD 3.60 costs USD 0.30 per ounce. Choose “oz (weight)” for food sold by weight. For a liquid measured in US fluid ounces, choose “US fl oz”.',
   },
   'es-MX': {
-    heading: 'Tu comparación',
+    heading: 'Resultado',
     tryExamples: 'Prueba un ejemplo',
     riceButton: 'Arroz por kilo',
     unitPriceButton: 'Leche por litro',
@@ -160,11 +161,11 @@ export const copy = {
       'Pieza',
       'Gramo (g)',
       'Kilogramo (kg)',
-      'Onza de peso (oz)',
+      'oz (peso)',
       'Libra (lb)',
       'Mililitro (mL)',
       'Litro (L)',
-      'Onza líquida de EE. UU. (fl oz)',
+      'fl oz (EUA)',
     ],
     short: ['huevo', 'pieza', 'g', 'kg', 'oz', 'lb', 'mL', 'L', 'fl oz de EE. UU.'],
     plurals: ['huevos', 'piezas'],
@@ -200,6 +201,7 @@ export const copy = {
     needError: 'Ingresa 0 o más, con hasta 6 decimales.',
     sizeError: 'Ingresa una cantidad mayor que 0, con hasta 6 decimales.',
     priceError: 'Ingresa un precio de 0 o más, con hasta 2 decimales.',
+    decimalPoint: 'Usa punto decimal, por ejemplo 30.50.',
     lengthError: 'Usa un máximo de 24 caracteres.',
     unitError: 'Elige unidades del mismo tipo, como gramos y libras.',
     newMeasure: 'Anota las cantidades con las nuevas unidades.',
@@ -364,6 +366,13 @@ export function comparisonView(result, locale, code) {
             (locale === 'es-MX' ? ' menos en caja.' : ' less at checkout.')
           : c.tie(money(A.cents, locale, code));
   }
+  if (mode === 'whole' && !result.mix && (A.packs > 1n || B.packs > 1n)) {
+    // Whole amounts can omit trailing zeros in the two short checkout equations.
+    const price = cents => money(cents, locale, code).replace(/\.00$/, '');
+    out.checkoutMath = ['A', 'B'].map(id =>
+      id + ' · ' + out[id].packs + ' × ' + price(result[id].price) + ' = ' + price(result[id].cents)
+    ).join('\n');
+  }
   const rateDetail = rateWinner ? c.lowerRate(rateWinner, unitLabel, out[rateWinner].rate) : c.equalRate(unitLabel, out.A.rate);
   out.bestRate = (rateWinner ? c.pack + ' ' + rateWinner : c.both) + ' · ' + out[rateWinner ?? 'A'].rate + '/' + unitLabel;
   const checkout = mode === 'whole' && out.winner ? c.checkout(out[out.winner].packs, out[out.winner].cost) : '';
@@ -472,6 +481,7 @@ export function enhanceCalculator(section) {
     section.querySelector('[data-result-detail]').hidden = true;
     section.querySelector('[data-division]').hidden = true;
     status.parentElement.dataset.stale = 'true';
+    section.querySelector('[data-checkout-math]').hidden = true;
     section.querySelector('[data-pack-metric]').hidden = true;
     section.querySelector('[data-rate-summary]').hidden = true;
     results.hidden = true;
@@ -577,7 +587,8 @@ export function enhanceCalculator(section) {
       if (result.errors?.[key]) {
         first ??= fields[key];
         fields[key].setAttribute('aria-invalid', 'true');
-        section.querySelector('#pack-' + key + '-error').textContent = c[result.errors[key]];
+        const decimalComma = result.errors[key] === 'priceError' && /^\d+,\d{1,2}$/.test(fields[key].value.trim());
+        section.querySelector('#pack-' + key + '-error').textContent = decimalComma ? c.decimalPoint : c[result.errors[key]];
       }
     }
     if (first) {
@@ -601,6 +612,9 @@ export function enhanceCalculator(section) {
     print.hidden = false;
     state = 'ready';
     status.textContent = view.summary;
+    const checkoutMath = section.querySelector('[data-checkout-math]');
+    checkoutMath.textContent = view.checkoutMath ?? '';
+    checkoutMath.hidden = !view.checkoutMath;
     status.parentElement.dataset.stale = 'false';
     section.querySelector('[data-metric-label]').textContent = view.metricLabel;
     section.querySelector('[data-metric-value]').textContent = view.metric;

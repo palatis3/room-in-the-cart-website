@@ -1,22 +1,20 @@
-@font-face{font-family:"Source Sans 3";src:url("/assets/fonts/source-sans-3.woff2") format("woff2");font-style:normal;font-weight:200 900;font-display:swap}
+@font-face{font-family:"Figtree";src:url("/assets/fonts/figtree-latin-wght-normal.woff2") format("woff2");font-style:normal;font-weight:300 900;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url("/assets/fonts/barlow-condensed.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url("/assets/fonts/instrument-serif-regular-latin.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url("/assets/fonts/instrument-serif-italic-latin.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
-@font-face {
-  font-family: "Instrument Serif Fallback";
-  src: local("Georgia"), local("Times New Roman"), local("Liberation Serif");
-  size-adjust: 74%;
-}
 /* The pantry headline is the display reference in both languages. */
 :root{
-  --headline-face:"Instrument Serif","Instrument Serif Fallback",Georgia,serif;
-  --headline-weight:400;
-  --headline-tracking:-.018em;
+  --text-face:"Figtree",system-ui,sans-serif;
+  --headline-face:var(--text-face);
+  --headline-weight:710;
+  --headline-tracking:-.035em;
   --headline-accent:#245735;
   color-scheme:light;
+  /* Warm paper for inputs, a fresh leaf for food, apricot for cost, lilac for plans. */
+  --surface-paper:#fffdf8;--surface-food:#e7efda;--surface-money:#fce9d7;--surface-plan:#f0e5f0;
+  --surface-ink:var(--ink);--surface-edge:rgb(67 38 61 / 17%);--surface-radius:1.25rem;
+  --surface-shadow:0 2px 4px rgb(67 38 61 / 4%),0 14px 32px -21px rgb(67 38 61 / 32%);
   --paper:#fbf7f0;--canvas:#f2ebe3;--ink:#281b29;--plum:#5e2a50;--pear:#e6e9b7;
   --muted:#665567;--selection-ink:#3c3520;--focus:#225a83;--edge:#7b6b79;--divider:#d9ced5;
-  font-family:"Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  font-family:var(--text-face);color:var(--ink);background:var(--paper);
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
 /* Measure against the reader's actual text size. This condition only
@@ -34,7 +32,7 @@
   }
 }
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;font-size:1.125rem;line-height:1.5}
+body{margin:0;font-size:1.0625rem;line-height:1.52}
 img{display:block;max-width:100%;height:auto}
 a{color:var(--plum);text-decoration-thickness:.075em;text-underline-offset:.18em}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -43,6 +41,7 @@ button,summary,select{cursor:pointer}
 main:focus{outline:0}
 h1,h2,h3,p,figure{margin-block-start:0}
 h1,h2,h3{line-height:1.08;text-wrap:balance}
+main :is(h1,h2,h3) em{font-style:normal}
 h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .wrap{width:min(100% - clamp(2.5rem,8vw,9rem),80rem);margin-inline:auto}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;border:1px solid transparent;border-radius:.3rem;background:var(--plum);color:white;min-height:3rem;padding:.6rem 1.35rem;text-decoration:none;font-weight:650;line-height:1.22;text-align:center}
@@ -52,13 +51,13 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .header-row,.desktop-links{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem clamp(1.2rem,2.6vw,2.4rem)}
 .header-row{width:min(92%,80rem);min-height:4.75rem;padding-block:.5rem;border-bottom:1px solid #e6ddce}
 .header-identity{display:flex;min-width:0;max-width:100%;margin-right:auto}
-.brand{display:inline-flex;align-items:center;gap:.65rem;color:inherit;font:680 1.75rem/1.08 "Source Sans 3",system-ui,sans-serif;letter-spacing:-.043em;text-decoration:none;min-width:0;min-height:44px}
+.brand{display:inline-flex;align-items:center;gap:.65rem;color:inherit;font:680 1.62rem/1.08 var(--text-face);letter-spacing:-.043em;text-decoration:none;min-width:0;min-height:44px}
 .brand img{flex:none;width:40px;height:40px;border-radius:23%}
-.site-header :is(nav a,.list-shortcut,.switch-lang,summary){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:inherit;font-size:1rem;font-weight:640;text-decoration:none;line-height:1.2;overflow-wrap:anywhere}
+.site-header :is(nav a,.list-shortcut,.switch-lang,summary){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:inherit;font-size:.98rem;font-weight:640;text-decoration:none;line-height:1.2;overflow-wrap:anywhere}
 .site-header :is(nav a,.list-shortcut,.switch-lang)[aria-current=page],
 :is(.site-header nav a,.switch-lang,.footer-grid a):hover{text-decoration:underline;text-underline-offset:.25em}
-.site-header a.list-shortcut{background:#e6e9b7;color:#342032;border-radius:.65rem;padding:.45rem 1rem;text-align:center}
-.site-header .list-shortcut:hover{background:#d8e09e}
+.site-header a.list-shortcut{background:var(--surface-paper);color:var(--plum);box-shadow:inset 0 0 0 1px var(--edge);border-radius:3rem;padding:.45rem 1rem;text-align:center}
+.site-header .list-shortcut:is(:hover,[aria-current=page]){background:var(--surface-plan);box-shadow:inset 0 0 0 2px var(--plum)}
 .switch-lang{border-left:1px solid var(--divider);padding-inline-start:clamp(1.2rem,2.6vw,2.4rem)}
 .site-header :focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:none}
 .site-menu{display:none}
@@ -139,10 +138,10 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 }
 @container masthead (max-width:31rem){
   .header-row{column-gap:.45rem}
-  .header-identity .brand{font-size:1.16rem;gap:.3rem}
+  .header-identity .brand{font-size:1.06rem;gap:.3rem}
   .header-identity .brand span{max-width:4.2em;text-wrap:balance}
   .header-identity .brand img{width:36px;height:36px}
-  .site-header :is(.switch-lang,.list-shortcut){font-size:.95rem}
+  .site-header :is(.switch-lang,.list-shortcut){font-size:.9rem}
   .site-header a.list-shortcut{padding-inline:.65rem}
 }
 /* Leave room for wider glyph metrics in “Lista del súper” before switching to the cart icon alone. */
@@ -163,7 +162,10 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .info-page,.tool-intro,.tool-next,.footer-grid{overflow-wrap:anywhere}
 .tool-next .text-link{display:inline-block;margin:0 1.2rem .6rem 0}
 @media (prefers-color-scheme:dark){
-  :root{--headline-accent:#d8e4a3;color-scheme:dark;--paper:#231d25;--canvas:#1b161d;--ink:#f6edf3;--plum:#e8b8d7;--pear:#363a27;--muted:#c7b8c5;--selection-ink:#e6e9b7;--focus:#9bd7ff;--edge:#9e8d9c;--divider:#473c47}
+  :root{
+    --surface-paper:#302734;--surface-food:#273c32;--surface-money:#452f2a;--surface-plan:#412d42;
+    --surface-edge:rgb(255 244 230 / 22%);--surface-shadow:0 7px 24px -14px #100a12;
+    --headline-accent:#d8e4a3;color-scheme:dark;--paper:#231d25;--canvas:#1b161d;--ink:#f6edf3;--plum:#e8b8d7;--pear:#363a27;--muted:#c7b8c5;--selection-ink:#e6e9b7;--focus:#9bd7ff;--edge:#9e8d9c;--divider:#473c47}
   .button,#screen-dialog button{color:#271320}
   .button:hover{color:#271320}
   .site-header{background:#2e202d;color:#fff9ed}.header-row{border-color:#705469}.site-header :focus-visible{outline-color:#dbe6a6}

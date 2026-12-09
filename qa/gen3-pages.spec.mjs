@@ -121,13 +121,15 @@ for (const [index, locale] of locales.entries()) {
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /\bnoindex\b/i);
     await checkReaderSettings(page);
-    await page.getByRole('main').locator(`a[href="${home}#guides"]`).click();
-    await expect(page).toHaveURL(url => url.pathname === home && url.hash === '#guides');
+    const directory = index ? '/es/funciones/' : '/features/';
+    await page.getByRole('main').locator(`a[href="${directory}"]`).click();
+    await expect(page).toHaveURL(url => url.pathname === directory && !url.hash);
     await checkReaderSettings(page);
-    await checkDestination(page, page.locator('#guides'));
-    await expect(page.locator('#hp-guides-title')).toBeInViewport();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await checkDestination(page, page.locator('main h1'));
+    await expect(page.locator('.fl-quick li a')).toHaveCount(3);
 
-    // Also check the same URL as a shared link in a fresh page.
+    // Existing shared links must still reach the homepage guides.
     const shared = await page.context().newPage();
     await shared.goto(home + '#guides');
     await checkReaderSettings(shared);

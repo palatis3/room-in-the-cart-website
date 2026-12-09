@@ -55,7 +55,7 @@ for (const m of markets) {
     await jumpWithKeyboard(page,field);
     await have.uncheck();
     await shopDinner(page,m);
-    await expect(receipt(page)).toContainText(/Added 0|Agregados 0/);
+    await expect(receipt(page)).toContainText(/No changes|Sin cambios/);
     await expect(jump(page)).toHaveCount(0);
     await expect(receipt(page).locator('[data-undo-import]')).toBeVisible();
   });
@@ -68,7 +68,7 @@ for (const m of markets) {
     await page.locator('.wm-food').last().locator('select').selectOption(m.stock);
     await page.locator('.wm-food').last().locator('input').fill(m.amount);
     await page.locator('[data-shop-match]').first().click();
-    await expect(receipt(page)).toContainText(/Removed 1|Quitados 1/);
+    await expect(receipt(page)).toContainText(/1 item removed|1 producto eliminado/);
     await expect(jump(page)).toHaveCount(0);
     await expect(nameField(tableRows(page).first())).toHaveValue(m.personal);
   });
@@ -101,7 +101,7 @@ for (const m of markets) {
     await dinner.locator('[data-price]').fill('3.99');
     await page.locator('[data-return-review]').click();
     await page.locator('[data-return-save]').click();
-    await expect(receipt(page)).toContainText(/Updated 1|Actualizados 1/);
+    await expect(receipt(page)).toContainText(/1 item updated|1 producto actualizado/);
     await expect(jump(page)).toHaveAccessibleName(m.prefix + m.food + m.suffix);
     await jumpWithKeyboard(page, nameField(page.locator('tr[data-recipe-key]')));
     await expect(page.locator('tr[data-recipe-key] [data-saved-pricing]')).toContainText('3.99');

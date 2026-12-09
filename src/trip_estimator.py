@@ -32,7 +32,7 @@ COPY = {
         "each":"unit", "excluded":"Excluded from total", "keepExtra":"Count this separate purchase", "changedBasis":"The list changed the item or pack size. Your earlier estimate is saved separately and excluded from the total.", "extra":"This saved estimate item also appears on your checklist. It is excluded until you choose to count it separately.",
         "reviewExtra":"Matching items from your earlier estimate are excluded. Review them at the end of the list.",
         "dinnerNeed":"Needed for dinner", "checkoutQty":"Checkout quantity", "packChoice":"Price per shelf pack", "packSize":"Pack size", "optionalSize":"Amount in one pack (if known)", "sizeExample":"e.g., 8 oz", "unknownSize":"Pack size unknown.",
-        "sourceQty": "Checklist quantity", "quantityReview": "If the tag gives a price per pound, enter the number of pounds you’ll buy. For a price per can, enter the number of cans.",
+        "sourceQty": "Checklist quantity", "quantityReview": "If the price is per {unit}, confirm below to fill in {qty}. For a different unit, enter the matching quantity.",
         "confirmUnit": "Use price per {unit}", "unitPrice": "Price per {unit}", "otherUnit": "Use a different price unit",
         "unknownUnit": "Check the size on the price tag. Enter how many of that size you’ll buy.",
         "pendingQty": "Check the price unit", "units": {"can":"can", "bag":"bag", "box":"box", "pack":"pack", "tub":"tub", "piece":"piece", "kg":"kilo", "l":"liter", "g":"gram", "ml":"milliliter"},
@@ -70,7 +70,7 @@ COPY = {
         "each":"unidad", "excluded":"Fuera del total", "keepExtra":"Contar esta compra por separado", "changedBasis":"Cambió el producto o el tamaño del paquete en tu lista. Tu cálculo anterior se conserva por separado y queda fuera del total.", "extra":"Este producto de tu cuenta anterior también está en tu lista. Queda fuera del total hasta que decidas contarlo por separado.",
         "reviewExtra":"Se dejaron fuera los productos de tu cuenta anterior que coinciden con tu lista. Revísalos al final.",
         "dinnerNeed":"Cantidad para la cena", "checkoutQty":"Cantidad a comprar", "packChoice":"Precio por paquete", "packSize":"Tamaño del paquete", "optionalSize":"Contenido de un paquete (si lo sabes)", "sizeExample":"p. ej., 250 g", "unknownSize":"Tamaño del paquete sin especificar.",
-        "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por kilo, anota los kilos que vas a llevar. Si es por pieza, anota cuántas piezas vas a comprar.",
+        "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por {unit}, confirma para usar {qty}. Si es por otra unidad, anota la cantidad correspondiente.",
         "confirmUnit": "Usar precio por {unit}", "unitPrice": "Precio por {unit}", "otherUnit": "Usar otra unidad de precio",
         "unknownUnit": "Revisa qué cantidad incluye el precio. Anota cuántas de esas unidades vas a comprar.",
         "pendingQty": "Revisa la unidad del precio", "units": {"can":"lata", "bag":"bolsa", "box":"caja", "pack":"paquete", "tub":"bote", "piece":"pieza", "kg":"kilo", "l":"litro", "g":"gramo", "ml":"mililitro"},
@@ -170,9 +170,9 @@ def render(locale):
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
-      <div class="te-result" id="trip-total" role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
-        <div><dt data-balance-label>{balance_label}</dt><dd data-balance>{money(abs(balance))}</dd></div>
+        <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl>
         <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
           <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
@@ -185,9 +185,9 @@ def render(locale):
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
         <a href="#trip-total" class="te-result-link">{c["known"]} <strong data-editor-subtotal>{money(subtotal)}</strong> · {local(locale, "Review my total", "Ver el total de mi compra")} ↑</a>
-        <button type="button" data-return-review hidden>{c["returnReview"]}</button>
-        <section data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
-        <p data-return-message role="status"></p><ul data-return-lines></ul><p data-return-skipped></p>
+        <button type="button" data-return-review aria-expanded="false" aria-controls="return-panel" hidden>{c["returnReview"]}</button>
+        <section id="return-panel" data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
+        <p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p>
         <button type="button" data-return-save data-list-url="{route("list", locale)}#worksheet">{c["returnSave"]}</button>
         <button type="button" data-return-cancel>{c["returnCancel"]}</button></section>
         <p class="te-scope" data-storage-note>{c["storage"]}</p>

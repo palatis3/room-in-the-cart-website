@@ -2,7 +2,7 @@
 .fg-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 1.4rem 0; color: var(--muted); font-size: .96rem; }
 .fg-breadcrumb a { font-weight: 650; }
 .fg-hero { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-bottom: var(--fg-gap); border-bottom: 1px solid var(--edge); }
-.fg-hero h1 { max-width: 16ch; margin: 0; font-family: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; font-size: clamp(3.1rem, 6.1vw, 6.4rem); font-weight: 400; letter-spacing: -.025em; line-height: .99; }
+.fg-hero h1 { max-width: 16ch; margin: 0; font-family: var(--headline-face); font-size: clamp(3.1rem, 6.1vw, 6.4rem); font-weight: 400; letter-spacing: -.025em; line-height: .99; }
 .fg-hero-copy p { max-width: 40ch; margin: 1.4rem 0 1.6rem; color: var(--muted); font-size: clamp(1.12rem, 1.7vw, 1.45rem); }
 .fg-hero-copy { min-width: 0; }
 .fg-hero .button { max-width: 100%; text-align: start; }
@@ -93,7 +93,7 @@
 .fg-list .fg-worksheet th:nth-child(2) { width: 30%; }
 .fg-list .fg-worksheet th:last-child { width: 32%; }
 .fg-recipe-card { background: var(--paper); color: var(--ink); padding: clamp(1.15rem, 3.5vw, 3rem); border: 1px solid var(--divider); border-top: .38rem solid var(--plum); border-radius: .3rem; box-shadow: .45rem .45rem 0 var(--pear); }
-.fg .fg-recipe-card h2 { font: 400 clamp(2.4rem, 4.3vw, 4.5rem)/1.03 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; margin: 0; color: var(--plum); }
+.fg .fg-recipe-card h2 { font: 700 clamp(2.4rem, 4.3vw, 4.5rem)/1.03 var(--headline-face); margin: 0; color: var(--plum); }
 .fg-recipe-card .fg-yield { margin: .45rem 0 1.05rem; color: var(--muted); }
 .fg-recipe-card h3 { margin: .9rem 0 .3rem; font-size: 1.06rem; color: var(--plum); }
 .fg-recipe-card :is(ul, ol) { padding-inline-start: 1.25rem; margin: 0; }
@@ -199,7 +199,7 @@
   box-shadow: .28rem .28rem 0 var(--pear);
 }
 .fg .fg-sheet-head h2 {
-  font-family: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  font-family: var(--headline-face);
   font-weight: 400;
   font-size: clamp(1.9rem, 3.2vw, 3rem);
   line-height: 1.06;
@@ -235,7 +235,7 @@
 .fg-month header, .fg-month form, .fg-month > p { max-width: 54rem; }
 .fg .fg-month h2 {
   max-width: 23ch;
-  font: 400 clamp(2.1rem, 4.4vw, 4.2rem)/1.04 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  font: 700 clamp(2.1rem, 4.4vw, 4.2rem)/1.04 var(--headline-face);
   color: var(--plum);
 }
 .fg-month header p, .fg-month > p { max-width: 65ch; }
@@ -461,7 +461,7 @@
   }
   .fg-list .fg-breadcrumb, .fg-pantry .fg-breadcrumb, .fg-meals .fg-breadcrumb { margin-block: .9rem; }
   .fg-list .fg-sheet-toolbar { justify-content: start; gap: .5rem; }
-  .fg-list [data-view=store] [data-blank-sheet] { display: none; }
+  .fg-list [data-view=store] :is([data-blank-sheet], [data-previous-sheet]) { display: none; }
   .fg-list .fg-list-print-controls { gap: .5rem; }
   .fg-list .fg-sheet-toolbar .fg-print-button { border-color: transparent; text-decoration: underline; text-underline-offset: .2em; padding-inline: .3rem; }
   .fg-list .fg-list-starters { margin-bottom: 0; }
@@ -516,4 +516,246 @@
   .fg-list .fg-sheet-head { display: flex; }
   .fg-list .fg-sheet-head [data-sheet-example] { font-size: .93rem; }
   .fg-list .fg-list-choices, .fg-pantry .fg-list-choices { margin-block-start: .25rem; }
+}
+
+/* Keep the latest list change and its recovery action together in both themes. */
+@media screen {
+  html[data-sticky-header] .fg-list #worksheet { scroll-margin-top: .5rem; }
+  .fg-list .fg-worksheet { container: grocery-sheet / inline-size; }
+  .fg-list .fg-worksheet[data-view=store] > table { display: none; }
+  .fg-list #fg-pack-hint { margin: 0; color: var(--muted); line-height: 1.35; }
+  .fg-list .fg-worksheet .fg-import-receipt:not([hidden]) {
+    background: var(--tool-result);
+    color: var(--tool-result-ink);
+    border-inline-start: .2rem solid var(--interior-herb);
+    border-radius: .12rem .65rem .65rem .12rem;
+    padding: .55rem .8rem .18rem;
+    margin-bottom: .75rem;
+    line-height: 1.34;
+    overflow-wrap: anywhere;
+  }
+  .fg-list .fg-import-receipt .list-import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 .8rem;
+    margin: 0;
+  }
+  .fg-list .fg-import-receipt :is(a,button,summary) {
+    color: inherit;
+    font-weight: 650;
+    min-height: 44px;
+    text-underline-offset: .18em;
+  }
+  .fg-list .fg-import-receipt a { justify-self: start; }
+  .fg-list .fg-import-receipt button {
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+    padding: .25rem 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .fg-list .fg-import-receipt button { max-width: 100%; font-weight: 530; }
+  .fg-list .fg-import-receipt summary { padding-block: .6rem; cursor: pointer; }
+  .fg-list .fg-store :is(.fg-pick-amount, .fg-pick-editor button, .fg-pick-editor input) {
+    background: var(--tool-surface);
+    color: var(--plum);
+    border: 1px solid var(--tool-input);
+    border-radius: .4rem;
+  }
+  .fg-list .fg-store .fg-pick-editor input[aria-invalid=true] { border: 2px solid var(--plum); }
+  .fg-list .fg-store .fg-pick-editor [type=submit] { background: var(--plum); color: var(--paper); }
+  .fg-list .fg-store .fg-pick-editor input { color: var(--ink); padding: .35rem .5rem; }
+  .fg-list .fg-store :is(h3, .fg-store-name, .fg-store-amount, .fg-pick-editor) { overflow-wrap: anywhere; }
+  .fg-list .fg-store-instruction { margin-top: .7rem; }
+  .fg-list :is([data-saved-pricing], .fg-store-price) { white-space: pre-line; }
+  .fg-list .fg-worksheet [data-saved-pricing] {
+    display: block;
+    color: var(--interior-ink);
+    font-variant-numeric: tabular-nums;
+    font-size: .95rem;
+    line-height: 1.4;
+    margin-top: .4rem;
+    overflow-wrap: anywhere;
+  }
+  .fg-list .fg-worksheet th:nth-child(2) { width: 38%; }
+  .fg-list .fg-worksheet th:last-child { width: 24%; }
+}
+
+/* The worksheet can be a narrow column even on a tablet. Let long food names
+   and checkout details use its entire width, with amount and aisle together. */
+@media screen {
+  @container grocery-sheet (max-width: 41rem) {
+    .fg-list .fg-worksheet > table, .fg-list .fg-worksheet > table tbody { display: block; }
+    .fg-list .fg-worksheet > table thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    .fg-list .fg-worksheet > table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      gap: .4rem .6rem;
+      border-top: 1px solid var(--divider);
+      padding-block: .7rem;
+    }
+    .fg-list .fg-worksheet > table tbody td { min-width: 0; border: 0; padding: 0; }
+    .fg-list .fg-worksheet > table tbody td:not(.fg-picked) { display: contents; }
+    .fg-list .fg-worksheet .fg-cell-name {
+      display: block;
+      font-size: .94rem;
+      font-weight: 650;
+      color: var(--muted);
+      line-height: 1.24;
+      margin: 0;
+    }
+    .fg-list .fg-worksheet .fg-picked { grid-column: 2; grid-row: 1; justify-self: end; }
+    .fg-list .fg-picked label { padding: 0; gap: .45rem; }
+    .fg-list .fg-picked input { margin: 0; }
+    .fg-list td:nth-child(2) .fg-cell-name { grid-area: 1 / 1; align-self: center; }
+    .fg-list td:nth-child(2) input { grid-area: 2 / 1 / 3 / -1; }
+    .fg-list td:nth-child(3) .fg-cell-name { grid-area: 3 / 1; }
+    .fg-list td:nth-child(3) input { grid-area: 4 / 1; }
+    .fg-list td:nth-child(4) .fg-cell-name { grid-area: 3 / 2; }
+    .fg-list td:nth-child(4) input { grid-area: 4 / 2; }
+    .fg-list .fg-dinner-label { display: none; }
+    .fg-list .fg-worksheet :is([data-saved-pricing],[data-combined-origin]) { grid-column: 1 / -1; margin: 0; }
+    .fg-list .fg-worksheet [data-saved-pricing] {
+      padding: .45rem .6rem;
+      background: var(--tool-wash);
+      border-inline-start: .15rem solid var(--interior-herb);
+    }
+    .fg-list .fg-worksheet table input[type=text] { font-size: 1rem; }
+  }
+  @container grocery-sheet (max-width: 21rem) {
+    .fg-list .fg-store li > label { grid-template-columns: 1.35rem minmax(0, 1fr); }
+    .fg-list .fg-store-amount { grid-column: 2; text-align: start; }
+    .fg-list .fg-store-amount:empty { display: none; }
+    .fg-list .fg-view-switch button { padding-inline: .55rem; }
+    .fg-list .fg-sheet-toolbar { gap: .25rem .45rem; }
+    .fg-list .fg-sheet-toolbar .fg-print-button { padding-inline: .08rem; }
+  }
+  @container grocery-sheet (max-width: 13rem) {
+    .fg-list .fg-worksheet > table tbody tr { grid-template-columns: minmax(0, 1fr); }
+    .fg-list .fg-worksheet > table tbody tr > td.fg-picked,
+    .fg-list .fg-worksheet > table tbody td :is(input, .fg-cell-name) { grid-area: auto; justify-self: stretch; }
+  }
+}
+
+.fg-list .fg-taco-review {
+  inline-size: min(27rem, calc(100% - 2rem));
+  max-block-size: 85dvh;
+  overflow-wrap: anywhere;
+  padding: 1.2rem;
+  border: 1px solid var(--edge);
+  border-radius: .8rem;
+  color: var(--ink);
+  background: var(--tool-surface, var(--paper));
+}
+.fg-list .fg-taco-review::backdrop { background: rgb(32 19 30 / .55); }
+.fg-list .fg-taco-review h3 { margin: 0; font-size: 1.3rem; }
+.fg-list .fg-taco-review form { display: grid; gap: .6rem; }
+.fg-list .fg-taco-review button {
+  min-height: 44px;
+  padding: .5rem;
+  border: 1px solid var(--edge);
+  border-radius: .4rem;
+  font: inherit;
+  font-weight: 650;
+  background: transparent;
+  color: var(--plum);
+  cursor: pointer;
+}
+.fg-list .fg-taco-review [value=keep] { background: var(--plum); color: var(--paper); }
+@media print { .fg-list .fg-taco-review { display: none; } }
+
+/* Adding groceries, printing the trip and starting another list are separate tasks. */
+@media screen {
+  .fg-list .fg-worksheet > div.fg-print-actions {
+    gap: .35rem 1.15rem;
+    margin-top: .75rem;
+  }
+  .fg-list .fg-worksheet button.fg-add-row,
+  .fg-list .fg-worksheet .fg-print-button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: max(44px, 2.75rem);
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    text-align: start;
+  }
+  .fg-list .fg-worksheet button[data-add-line] {
+    padding: .6rem 1rem;
+    border: 1px solid var(--plum);
+    border-radius: .55rem;
+    background: var(--plum);
+    color: var(--paper);
+    font-weight: 720;
+    text-align: center;
+  }
+  .fg-list .fg-worksheet button[data-add-line]:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .fg-list .fg-worksheet :is([data-group-aisles], .fg-list-starters button, .fg-print-button) {
+    border: none;
+    background: transparent;
+    padding-inline: 0;
+    color: var(--plum);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    text-decoration-thickness: .07em;
+  }
+  .fg-list .fg-worksheet > :is(.fg-list-starters, .fg-list-print-controls) {
+    gap: .2rem 1.25rem;
+    border-block-start: 1px solid var(--tool-line);
+    padding-block-start: .65rem;
+    margin-block: 1rem 0;
+  }
+  .fg-list .fg-worksheet [data-list-recovery] {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: .93rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .fg-list .fg-worksheet .fg-list-starters :is([data-reset-sheet], [data-blank-sheet]) {
+    color: var(--muted);
+    font-weight: 540;
+    font-size: .95rem;
+  }
+  .fg-list .fg-worksheet .fg-print-scope { margin-top: .2rem; line-height: 1.4; }
+  .fg-list .fg-worksheet [data-store-progress] { min-width: 0; overflow-wrap: anywhere; }
+  @container grocery-sheet (max-width: 25rem) {
+    .fg-list .fg-worksheet button[data-add-line] { width: 100%; }
+    .fg-list .fg-worksheet > div.fg-print-actions { justify-content: center; }
+    .fg-list .fg-worksheet > :is(.fg-list-starters, .fg-list-print-controls) { gap: .2rem 1rem; }
+  }
+}
+@media screen {
+  .fg-list .fg-import-receipt [data-skipped-dinner] {
+    margin-top: .6rem;
+    padding-block: .55rem 0;
+    border-block-start: 1px solid var(--interior-stitch);
+    white-space: pre-line;
+  }
+  .fg-list .fg-import-receipt [data-review-quantity] { display: block; max-width: 100%; }
+  #main .fg-list .fg-worksheet [data-use-dinner-total] {
+    appearance: none;
+    font: inherit;
+    font-weight: 700;
+    color: var(--plum);
+    background: var(--surface-plan);
+    border: 1px solid currentColor;
+    border-radius: .75rem;
+    cursor: pointer;
+    grid-column: 1 / -1;
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin-block: .25rem;
+    padding: .4rem .75rem;
+  }
+}
+@media print {
+  [data-use-dinner-total] { display: none !important; }
 }

@@ -191,7 +191,7 @@ def render(locale):
 <p>{t("Try a free browser tool, preview the iPhone app or compare plans.", "Prueba una herramienta web gratis, conoce la app para iPhone o compara planes.")}</p></div>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
 <label id="fl-search-label" for="fl-search-input">{t("Search tools and features", "Busca herramientas y funciones")}</label>
-<div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Receipt, aisle or fridge", "Ticket, pasillo o refri")}">
+<div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Receipt or aisle", "Ticket o pasillo")}">
 <button type="button" data-clear disabled>{t("Clear", "Borrar")}</button></div>
 <p class="fl-count" role="status" aria-atomic="true"
  data-all="{t("{tasks} tools, guides and plans · {total} iPhone features", "{tasks} herramientas, guías y planes · {total} funciones para iPhone")}"

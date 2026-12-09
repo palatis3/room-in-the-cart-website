@@ -63,7 +63,8 @@ for (const host of [apex, preview]) {
       const html = await response.text();
       assert.ok(html.includes('<html lang="' + lang + '">'), path);
       assert.match(html, /<meta name="robots" content="noindex,follow">/);
-      assert.ok(html.includes('href="' + home + '#guides"'), path);
+      const directory = lang === 'es-MX' ? '/es/funciones/' : '/features/';
+      assert.ok(html.includes('href="' + directory + '"'), path);
     }
   }
   const redirect = await worker.fetch(new Request(host + '/guides/pantry-inventory?x=1'), { ASSETS });

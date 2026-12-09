@@ -3,10 +3,10 @@
   --sl-rule: #cbbec6;
   --sl-green: #344427;
   --sl-wash: #ecefda;
-  --sl-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --sl-display: var(--headline-face);
   padding-bottom: clamp(2rem, 6vw, 5rem);
 }
-.sl-guide :is(h1, h2) { font-family: var(--sl-serif); font-weight: 400; }
+.sl-guide :is(h1, h2) { font-family: var(--sl-display); font-weight: 700; }
 .sl-guide :is(section, aside)[id] { scroll-margin-top: 1rem; }
 .sl-guide p { line-height: 1.48; }
 .sl-guide :is(p, ol, dl, figure):last-child { margin-bottom: 0; }
@@ -91,7 +91,7 @@
 }
 .sl-proof figcaption > span, .sl-proof figcaption strong { display: block; }
 .sl-proof figcaption > span { color: #e3e6ba; font-size: .94rem; font-weight: 650; }
-.sl-guide .sl-proof figcaption strong { margin: .45rem 0 1.05rem; font: 400 clamp(2rem, 3vw, 2.9rem)/1.05 var(--sl-serif); max-width: 19ch; }
+.sl-guide .sl-proof figcaption strong { margin: .45rem 0 1.05rem; font: 700 clamp(2rem, 3vw, 2.9rem)/1.05 var(--sl-display); max-width: 19ch; }
 .sl-proof a { color: inherit; display: block; }
 .sl-proof img { display: block; width: 100%; height: auto; border-radius: .5rem; }
 .sl-proof a > span { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }

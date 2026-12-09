@@ -63,7 +63,8 @@ for (const [locale, home] of [['en-US', '/'], ['es-MX', '/es/']]) {
     }
     const accent = await pantry.locator('em').evaluate(e => getComputedStyle(e).color);
     await expect(title.locator('em')).toHaveCSS('color', accent);
-    await expect(title.locator('em')).toHaveCSS('font-style', 'italic');
+    await expect(pantry.locator('em')).toHaveCSS('font-style', 'normal');
+    await expect(title.locator('em')).toHaveCSS('font-style', 'normal');
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(value => { document.documentElement.style.fontSize = value; }, width === 320 ? '200%' : '100%');

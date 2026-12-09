@@ -9,7 +9,7 @@
 }
 .plan-comparison > :is(h2, details) { grid-column: 1 / -1; }
 #main .plan-comparison h2, #main .free-plan h2 {
-  font: 400 clamp(2.35rem, 4.2vw, 4.1rem)/1.05 "Instrument Serif", Georgia, serif;
+  font: 700 clamp(2.35rem, 4.2vw, 4.1rem)/1.05 var(--headline-face);
   letter-spacing: -.018em;
   color: var(--interior-ink);
   margin: 0 0 .4rem;
@@ -27,13 +27,13 @@
 .plan-annual { background: #542041; color: #fffaf1; }
 #main .plan-choice-row h3 {
   margin: .55rem 0 .65rem;
-  font: 400 clamp(2rem, 3.25vw, 3.2rem)/1.04 "Instrument Serif", Georgia, serif;
+  font: 700 clamp(2rem, 3.25vw, 3.2rem)/1.04 var(--headline-face);
   letter-spacing: -.012em;
   color: inherit;
 }
 #main .plan-choice-row p { margin: 0; line-height: 1.45; }
 #main .plan-choice-row .plan-choice-label, #main .free-plan .free-kicker {
-  font: 700 .83rem/1.35 "Source Sans 3", system-ui, sans-serif;
+  font: 700 .83rem/1.35 var(--text-face);
   letter-spacing: .095em;
   text-transform: uppercase;
 }
