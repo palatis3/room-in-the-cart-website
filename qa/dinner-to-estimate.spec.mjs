@@ -22,6 +22,8 @@ for (const market of markets) {
     const dinner = page.locator('[data-match-id]').first();
     await expect(dinner.locator('li')).toHaveText([market.food + ' · ' + market.amount]);
     await dinner.locator('[data-shop-match]').click();
+    await expect(page).toHaveURL(url => url.pathname === market.list && url.hash === '#worksheet');
+    await expect(page.locator('#worksheet')).toHaveAttribute('data-print-values', '');
 
     const sheetRows = page.locator('#worksheet tbody tr');
     const groceries = () => sheetRows.evaluateAll(rows => rows.map(row =>
@@ -29,6 +31,7 @@ for (const market of markets) {
     await expect.poll(async () => (await groceries()).some(([name, quantity]) =>
       name === market.food && quantity === market.amount)).toBe(true);
     await page.reload();
+    await expect(page.locator('#worksheet')).toHaveAttribute('data-print-values', '');
     expect((await groceries()).filter(([name, quantity]) => name === market.food && quantity === market.amount)).toHaveLength(1);
     expect((await groceries()).some(([name, quantity]) => name === privateItem && quantity === '3')).toBe(true);
 
