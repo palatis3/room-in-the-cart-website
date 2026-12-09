@@ -22,7 +22,8 @@ for (const locale of ['en-US', 'es-MX']) {
       } else {
         await page.locator('#shopping-cans').selectOption('1');
         await expect(page.locator('[data-shop-short]')).toHaveText('2');
-        await expect(page.locator('a[href="#aisle-title"]')).toContainText(mx ? 'las latas' : 'the cans');
+        const examples = page.getByRole('navigation', { name: mx ? 'Ejemplos de compra' : 'Shopping examples' });
+        await expect(examples.locator('a[href="#aisle-title"]')).toContainText(mx ? 'las latas' : 'the cans');
         const caption = page.locator('.shop-native-detail figcaption');
         await expect(caption).toContainText(mx ? 'Captura del iPhone · 2 de 3' : 'iPhone screenshot · 2 of 3');
       }

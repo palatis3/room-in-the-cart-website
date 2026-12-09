@@ -154,11 +154,8 @@ test('the calculator illustration loads only when there is room beside the worki
   expect(await requestedArt()).toEqual([]);
   await page.setViewportSize({ width: 1280, height: 850 });
   await expect.poll(requestedArt).toEqual(['egg-carton.jpg']);
-  const illustration = page.locator('.ks-pack-art picture img');
+  const illustration = page.locator('.ks-pack-art');
   await expect(illustration).toBeInViewport();
-  expect(await illustration.evaluate(async image => {
-    await image.decode();
-    return new URL(image.currentSrc).pathname;
-  })).toMatch(/\/stories\/egg-carton\.jpg$/);
+  await expect(illustration).toHaveCSS('background-image', /\/stories\/egg-carton\.jpg/);
   await expect(page.locator('.pc-metric')).toBeInViewport();
 });

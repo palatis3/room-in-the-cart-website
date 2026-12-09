@@ -473,7 +473,10 @@ for (const [index, locale] of locales.entries()) {
       const imageBeforeExample = await example.evaluate((section, source) =>
         Boolean(document.querySelector(source).compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING),
       source);
-      expect(imageBeforeExample, route).toBe(route === pages.shop[index]);
+      // The shopping walkthrough and receipt story introduce the real iPhone
+      // screen before the example. The pantry worksheet comes first on its tool.
+      expect(imageBeforeExample, route).toBe(route !== pages.inventory[index]);
+      if (route === pages.receipts[index]) await expect(page.locator('.ks-hero .fg-receipt-proof')).toBeVisible();
     }
     await openPage(page, pages.recipes[index]);
     const card = page.locator('#recipe-card');

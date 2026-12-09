@@ -32,7 +32,7 @@ def render(locale):
     screen = stories.evidence(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
         t("A shared request for oats shows that the requester accepted plain store-brand oats as a substitute.", "En la solicitud compartida, la persona que pidió avena aceptó avena natural de la marca del súper como sustituto."),
         t("On an eligible U.S. Household trip, the shopper can see which substitute the requester approved.", "En una compra que cumple los requisitos del plan Hogar de EE. UU., quien compra puede ver qué sustituto aceptó quien lo pidió."))
-    actions = f"""<nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#copy">{t("Send a dated copy", "Mandar una copia con fecha")}</a><a href="#picking">{t("Try a live pickup", "Probar la lista en vivo")}</a><a href="#request">{t("Review the cereal", "Revisar el cereal")}</a></nav>"""
+    actions = f"""<nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#copy">{t("How to text a copy on iPhone", "Cómo mandar una copia desde el iPhone")}</a><a href="#picking">{t("Try a live pickup", "Probar la lista en vivo")}</a><a href="#request">{t("Review the cereal", "Revisar el cereal")}</a></nav>"""
     opening = stories.intro(locale, "shared",
         t("Send a copy or shop from one live list?", "¿Mandas una copia o comparten la lista en vivo?"),
         t("Luis has two bags of rice. Mar can read a text asking for the third, even without the app. On an eligible connected trip, Luis can release the last bag for Mar to mark picked. Mar is the shopper in charge of checkout.",

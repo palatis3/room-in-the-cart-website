@@ -23,8 +23,9 @@ def render(locale):
     def link(key, en, es, fragment=""):
         return f'<a class="text-link" href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
-    def detail(en_title, es_title, en_text, es_text):
-        return f'<details><summary>{t(en_title, es_title)}</summary><p>{t(en_text, es_text)}</p></details>'
+    def detail(en_title, es_title, en_text, es_text, fragment=""):
+        target = f' id="{fragment}" data-language-detail' if fragment else ""
+        return f'<details{target}><summary>{t(en_title, es_title)}</summary><p>{t(en_text, es_text)}</p></details>'
 
     asset = f"/assets/screens/{locale}"
     stock_alt = t("The cupboard inventory shows two units of black beans, three limes and eight tortillas.",
@@ -55,7 +56,7 @@ def render(locale):
                "En Herramientas de la despensa, abre Ubicaciones con nombre. Elige los alimentos y escribe dónde están, por ejemplo «Congelador del garaje» y «Canasta de arriba». Puedes buscar cualquiera de los dos nombres. También puedes guardar una foto de referencia con fecha para cada uno de los tres lugares."),
         detail("Can I start with just one shelf?", "¿Puedo empezar con un solo estante?",
                "Choose Count one shelf, pick a location and mark what’s still there. Recount a batch, skip it or add something you just found. You can leave the count and pick it up later.",
-               "Elige Hacer el recuento de un estante, selecciona una ubicación y marca lo que sigue ahí. Puedes volver a contar un alimento, saltártelo o agregar uno que acabas de encontrar. Si interrumpes el recuento, puedes retomarlo después."),
+               "Elige Hacer el recuento de un estante, selecciona una ubicación y marca lo que sigue ahí. Puedes volver a contar un alimento, saltártelo o agregar uno que acabas de encontrar. Si interrumpes el recuento, puedes retomarlo después.", "count-one-shelf"),
         detail("How do I know what to buy again?", "¿Cómo sé qué hace falta comprar?",
                "Set a minimum for something you buy often, like canned beans. If you set the last can aside for dinner, you can choose to count only the cans that are still free to use. Check how many you need before adding beans to your list.",
                "Elige cuántas latas de frijoles quieres tener a la mano. Si apartaste la última para la cena, puedes contar solo las latas que te quedan libres. Revisa cuántas te faltan antes de ponerlas en la lista del súper."),

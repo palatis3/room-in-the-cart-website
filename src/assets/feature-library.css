@@ -10,7 +10,7 @@
 .fl-page [hidden] { display: none !important; }
 .fl-crumb { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.8rem; }
 .fl-page a { color: var(--shelf-plum); }
-.fl-hero .fl-kicker, .fl-guide-scope { color:var(--shelf-plum); font-size:.9rem; font-weight:680; }
+.fl-hero .fl-directory-kicker, .fl-guide-scope { color:var(--shelf-plum); font-size:.9rem; font-weight:680; }
 #main .fl-page .fl-hero {
   display:grid;
   grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
@@ -24,7 +24,7 @@
   background:var(--shelf-plum);
 }
 .fl-copy { color:white; align-self:center; padding:clamp(1.3rem,3.6vw,3.4rem); }
-#main .fl-page .fl-hero .fl-kicker { margin:0 0 .6rem; color:#d9e89f; }
+#main .fl-page .fl-hero .fl-directory-kicker { margin:0 0 .6rem; color:#d9e89f; }
 #main .fl-page .fl-hero h1 {
   max-width:12ch;
   margin:0 0 .8rem;
@@ -122,7 +122,7 @@
 .fl-filtered .fl-copy .fl-deck { display:none; }
 #main .fl-page.fl-filtered .fl-hero h1 { max-width:none; font-size:clamp(1.65rem,3.8vw,2.6rem); }
 .fl-filtered .fl-copy .fl-search { margin-top:.5rem; }
-.fl-filtered .fl-hero .fl-kicker { margin:0; }
+.fl-filtered .fl-hero .fl-directory-kicker { margin:0; }
 .fl-filtered .fl-shortcuts { margin-top:.25rem; }
 .fl-other { margin-top:clamp(1.75rem,5vw,4rem); }
 @media (max-width:52rem) {
@@ -134,10 +134,10 @@
   .fl-copy { padding:1rem 1.15rem .5rem; }
   .fl-page .fl-crumb { margin-bottom:.45rem; }
   #main .fl-page .fl-hero h1 { max-width:14ch; font-size:clamp(2.1rem,9vw,3.2rem); margin-bottom:.45rem; }
-  .fl-hero .fl-kicker { margin-bottom:.4rem; }
+  .fl-hero .fl-directory-kicker { margin-bottom:.4rem; }
   .fl-deck { line-height:1.32; }
   .fl-search { margin-top:.7rem; }
-  .fl-shortcuts { column-gap:1rem; }
+  .fl-shortcuts { column-gap:.65rem; font-size:.9rem; }
   .fl-art { min-height:clamp(10rem,43vw,16.5rem); }
   .fl-proof { width:min(57%,12.25rem); }
   .fl-evidence figcaption { padding:.65rem 1.15rem .8rem; }
@@ -146,6 +146,9 @@
   .fl-page .fl-featured li a { grid-template-columns:minmax(4rem,32%) minmax(0,1fr); }
   .fl-featured li img { width:100%; height:100%; max-height:none; }
   .fl-featured li div { min-width:0; padding:.8rem; }
+}
+@media (max-width:22.5rem) {
+  .fl-page .fl-crumb { display:none; }
 }
 @container reading-page (max-width:18em) {
   .fl-page .fl-featured li a { display:block; }

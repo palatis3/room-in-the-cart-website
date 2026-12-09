@@ -163,9 +163,16 @@
     topic = link.dataset.topicFilter;
     input.value = "";
     filter();
-    // The ordinary anchor scrolls to the group and adds a browser history entry.
-    // Save the new filter there, leaving the preceding entry restorable with Back.
-    if (location.hash === link.hash) remember();
+    // Publish the fragment and its filter together. A reload can interrupt the
+    // asynchronous hashchange from a native anchor after the rows are visible.
+    try {
+      if (location.hash === link.hash) remember();
+      else history.pushState({...history.state, featureDirectory: currentState()}, "", link.hash);
+    } catch { return; } // Fall back to the normal anchor when history is unavailable.
+    event.preventDefault();
+    const target = document.getElementById(link.hash.slice(1));
+    target.focus({preventScroll: true});
+    target.scrollIntoView();
   });
   page.querySelector(".fl-shortcuts").addEventListener("click", event => {
     if (isOrdinaryClick(event) && event.target.closest("a")) reset();

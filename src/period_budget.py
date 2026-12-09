@@ -20,7 +20,7 @@ def render(locale):
     # Independent market examples in whole currency units, with all known charges included.
     limit, paid, upcoming, reserve, actual = (1600, 610, 350, 280, 305) if locale == "es-MX" else (120, 46, 24, 20, 22)
     currency = t("USD", "MXN")
-    proof_url = f"/assets/screens/{locale}/period-planning-actions.webp"
+    proof_url = f"/assets/screens/{locale}/period-planning-screen.jpg"
     proof_size = t('width="800" height="831"', 'width="1138" height="1138"')
 
     def money(value):
@@ -86,7 +86,7 @@ def render(locale):
 <p>Si todavía falta un precio, conserva ese renglón pendiente. Podrás saber cuánto te queda cuando lo anotes.</p></details>'''
 
 
-    screen = stories.evidence(locale, "period-planning-actions-560.webp", "period-planning-actions.webp", (560, t(582, 560)),
+    screen = stories.evidence(locale, "period-planning-actions-560.webp", "period-planning-screen.jpg", (560, t(582, 560)),
         t("Saved period records offers Refresh saved periods and Plan a new period.", "Los registros guardados permiten actualizar los períodos o planificar uno nuevo."),
         t("In History, start a period to plan several shared shops. The plan uses the trips your seat can access.", "Desde Historial puedes iniciar un período para planear varias compras compartidas. El plan toma en cuenta las compras a las que tienes acceso."))
     actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try Saturday’s options", "Probar opciones para el sábado")} ↓</a>

@@ -172,10 +172,8 @@
     padding: 0;
     text-decoration: underline;
   }
-  #main .ks-pack-art { position: relative; max-width: 27rem; }
-  #main .ks-pack-art picture { display: block; }
-  #main .ks-pack-art picture img { display: block; width: 100%; height: auto; }
-  #main .ks-pack-art > .ks-pack-sticker {
+  #main .ks-pack-art { position: relative; width: 100%; max-width: 27rem; aspect-ratio: 800 / 533; }
+  #main .ks-workspace-intro.ks-pack-intro .ks-pack-art > a.ks-pack-sticker {
     position: absolute;
     right: 0;
     bottom: .3rem;
@@ -187,6 +185,7 @@
     border-radius: .2rem;
     box-shadow: 0 .2rem .6rem #24102310;
     transform: rotate(-2deg);
+    text-decoration: none;
   }
   #main .ks-pack-sticker > span { margin-bottom: .15rem; font-size: .65rem; }
   #main .ks-pack-sticker img { display: block; width: 100%; height: auto; }
@@ -218,7 +217,7 @@
     letter-spacing: -.032em;
   }
   #main .ks-steps h3 { font-size: clamp(1.55rem, 2.5vw, 2.35rem); margin: 0 0 .35rem; }
-  #main .ks-steps p { margin: 0; }
+  #main .ks-steps p { margin: 0; hyphens: auto; overflow-wrap: break-word; }
   #main .ks-follow-story { padding-top: 2rem; }
   #main .ks-shared-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0; }
   #main .ks-hero + .rg-letter { margin: 1.3rem 0; max-width: 48rem; }
@@ -240,9 +239,29 @@
   #main .ks-pack-art { display: none; }
   #main .ks-pack-story .ks-evidence { margin-top: .3rem; }
 }
+/* At narrow phone widths the two jumps share one row until larger text
+   needs a full row per link. Keep the checkout example in the first view. */
+@media screen and (max-width: 24rem) {
+  #main .ks-pack-intro .ks-kicker { margin-bottom: .2rem; }
+  #main .ks-pack-intro .ks-lead { margin-block: .3rem; font-size: 1rem; line-height: 1.4; }
+  #main .ks-pack-intro .ks-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7.8rem, 100%), 1fr));
+    gap: .25rem .5rem;
+  }
+  #main .ks-pack-intro.ks-workspace-intro .ks-actions a {
+    padding-inline: .35rem;
+    justify-content: center;
+    text-align: center;
+  }
+}
 @container reading-page (max-width: 12.5em) {
   #main .ks-hero h1, #main .ks-workspace-intro h1 { font-size: 2rem; hyphens: auto; }
 }
 @media print {
   .ks-pack-story, .ks-workspace-intro .ks-kicker, .ks-pack-art, .ks-hero .ks-access { display: none; }
+}
+
+@media screen and (min-width: 768px) {
+  #main .ks-pack-art { background: center / contain no-repeat url("/assets/stories/egg-carton.jpg"); }
 }

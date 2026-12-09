@@ -21,19 +21,24 @@ def evidence(locale, crop, full, size, alt, caption):
 
 def intro(locale, key, question, lead, actions, figure, *, access="free", fragment=""):
     plan = {
-        "free": ("Free at launch · U.S. and Mexico", "Gratis al lanzamiento · México y EE. UU."),
-        "household": ("Household Annual planned for the U.S. App Store", "Hogar anual previsto para la App Store de EE. UU."),
-        "shared": ("Free at launch · Live trips require eligibility", "Gratis al lanzamiento · Compras en vivo sujetas a requisitos"),
+        "free": ("Free · U.S. and Mexico", "Gratis en México y EE. UU."),
+        "household": ("Household Annual planned for the U.S. App Store. New subscriptions are unavailable in Mexico.", "Hogar anual previsto para la App Store de EE. UU. En México no se ofrecen nuevas suscripciones."),
+        "shared": ("Free at launch in the U.S. and Mexico, with no announced release date. The live example needs an eligible U.S. household, a connection and permission for the trip.",
+                   "El plan gratis está previsto para México y EE. UU. En México aún no se pueden contratar nuevas suscripciones al plan Hogar. La lista en vivo requiere un hogar de EE. UU. que cumpla los requisitos, conexión y permiso para esa compra."),
     }[access]
     subscription = "household" if access == "household" else "free"
     plan_label = local(locale, *plan)
+    if access == "free":
+        launch = local(locale, "at launch", "al lanzamiento")
+        plan_label = f'<span class="se-plan">{plan_label}</span> · {launch}'
+    access_class = "ks-access sl-availability" if access == "shared" else "ks-access"
     section_id = f' id="{fragment}"' if fragment else ""
     heading_id = f' id="{fragment}-title"' if fragment else ""
     return f'''<header class="ks-hero"{section_id}><div class="ks-copy fg-hero-copy">
 <p class="ks-kicker">{escape(label(key, locale))} <span aria-hidden="true">/</span> iPhone</p>
 <h1{heading_id}>{escape(question)}</h1><p class="ks-lead">{lead}</p>
 <div class="ks-actions">{actions}</div>
-<p class="ks-access"><a href="{route(subscription, locale)}">{plan_label}</a></p></div>{figure}</header>'''
+<p class="{access_class}"><a href="{route(subscription, locale)}">{plan_label}</a></p></div>{figure}</header>'''
 
 
 def tool_intro(locale, heading, lead, actions="", *, css_class="", heading_id="", visual=""):
@@ -48,18 +53,15 @@ def pack_intro(locale):
         return local(locale, en, es)
 
     actions = f'''<nav class="ks-actions" aria-label="{t("Pack comparison", "Comparación de paquetes")}">
-<a class="button" href="#pack-priceA">{t("Compare my two packs", "Comparar mis dos paquetes")} <span aria-hidden="true">↓</span></a>
-<a href="#egg-cartons">{t("See the six-egg example", "Ver el ejemplo de los seis huevos")}</a></nav>'''
+<a class="button" href="#pack-priceA">{t("Enter prices", "Anotar precios")}</a>
+<a href="#egg-cartons">{t("Egg carton example", "Ejemplo con huevos")}</a></nav>'''
     # The result link exposes the full authentic screen; only desktop loads the illustration.
     width, height = (1150, 357) if locale == "es-MX" else (1150, 300)
-    art = f'''<div class="ks-pack-art"><picture><source media="(min-width: 768px)" srcset="/assets/stories/egg-carton.jpg">
-<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="800" height="533" alt=""></picture>
-<a class="ks-pack-sticker" href="#egg-cartons"><span>{t("iPhone preview", "Avance para iPhone")}</span>
-<img src="/assets/screens/{locale}/egg-pack-result.png" width="{width}" height="{height}" alt="{t("Six eggs cost less at checkout in this example.", "En este ejemplo, el cartón de seis cuesta menos en caja.")}"></a></div>'''
+    art = f'''<div class="ks-pack-art"><a class="ks-pack-sticker" href="#egg-cartons"><span>{t("iPhone preview", "Avance para iPhone")}</span>
+<img loading="lazy" src="/assets/screens/{locale}/egg-pack-result.png" width="{width}" height="{height}" alt="{t("Six eggs cost less at checkout in this example.", "En este ejemplo, el cartón de seis cuesta menos en caja.")}"></a></div>'''
     return tool_intro(locale,
-        t("Which pack costs less?", "¿Qué paquete te sale más barato?"),
-        t("Enter the shelf prices and pack sizes. Compare the price per unit and what it costs to bring home enough for this shop.",
-          "Anota los precios del estante y el contenido de cada paquete. Compara el precio por unidad y cuánto pagarás por llevar lo que necesitas."),
+        t("Which pack costs less?", "¿Qué paquete conviene?"),
+        t("See unit prices and checkout totals.", "Compara el precio unitario y el total."),
         actions, css_class="tool-intro ks-pack-intro", visual=art)
 
 
@@ -75,7 +77,7 @@ def pack_example(locale):
            "Seis huevos cuestan MXN 32, unos MXN 5.33 por huevo. La docena cuesta MXN 48, a MXN 4 por huevo.")),
         (t("Compare what you’ll pay today", "Compara lo que pagarás hoy"),
          t("The dozen saves 10¢ per egg. The six-pack costs USD 1.20 less at checkout. If you buy the dozen, you’ll have six eggs for another meal.",
-           "En la docena, cada huevo sale aproximadamente MXN 1.33 más barato. Con el cartón de seis pagas MXN 16 menos hoy. Si llevas la docena, te quedan seis huevos para otra comida.")),
+           "En la docena, cada huevo sale unos MXN 1.33 más barato. Con el cartón de seis pagas MXN 16 menos hoy. Si llevas la docena, te quedan seis huevos para otra comida.")),
     ]
     steps = "".join(f"<li><h3>{title}</h3><p>{body}</p></li>" for title, body in rows)
     img = evidence(locale, "egg-pack-result.png", "03-pack-comparison.webp", (1150, t(300, 357)),

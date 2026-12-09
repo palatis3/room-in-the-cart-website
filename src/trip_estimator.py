@@ -171,21 +171,13 @@ def render(locale):
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
-      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
-        <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
-        <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
-      </dl>
-        <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
-          <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
-        <p data-missing>{escape(detail)}</p>
-        <a class="te-edit-jump" data-first-unresolved inert href="#trip-{len(rows)}-price">{c["reviewPrices"]}</a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
         <h3>{c["items"]}</h3><div data-trip-rows>{''.join(edits)}</div>
         <p class="te-scope">{c["scope"]}</p>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
-        <a href="#trip-total" class="te-result-link">{c["known"]} <strong data-editor-subtotal>{money(subtotal)}</strong> · {local(locale, "Review my total", "Ver el total de mi compra")} ↑</a>
+        <a href="#trip-total" class="te-result-link">{c["known"]} <strong data-editor-subtotal>{money(subtotal)}</strong> · {local(locale, "Review my total", "Ver el total de mi compra")} →</a>
         <button type="button" data-return-review aria-expanded="false" aria-controls="return-panel" hidden>{c["returnReview"]}</button>
         <section id="return-panel" data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
         <p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p>
@@ -197,6 +189,14 @@ def render(locale):
       <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>
         <table><caption>{c["items"]}</caption><thead><tr>{''.join('<th scope="col">' + c[k] + '</th>' for k in ('item','qty','price','line'))}</tr></thead>
         <tbody>{''.join(static)}</tbody></table><p class="te-scope">{c["scope"]}</p></div></div>
+      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+        <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
+        <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
+      </dl>
+        <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
+          <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
+        <p data-missing>{escape(detail)}</p>
+        <a class="te-edit-jump" data-first-unresolved inert href="#trip-{len(rows)}-price">{c["reviewPrices"]}</a></div>
       </div>
       <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
     </section>

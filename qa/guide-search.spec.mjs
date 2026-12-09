@@ -40,14 +40,16 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
     await expect(result).toHaveAttribute('open');
     await input.press('Enter');
     await expect(result.locator('summary')).toBeFocused();
-    for (const [words, path] of [
-      [localeIndex ? 'qué falta en la despensa' : 'pantry restock', localeIndex ? '/es/herramientas/que-falta-en-la-despensa/' : '/tools/pantry-restock-checklist/'],
-      [localeIndex ? 'escáner de recetas' : 'recipe scanner', localeIndex ? '/es/recetas/' : '/recipes/'],
-      [localeIndex ? 'escanear ticket' : 'receipt scanner', localeIndex ? '/es/del-ticket-a-la-despensa/' : '/receipt-to-pantry/'],
+    for (const [words, id, path] of [
+      [localeIndex ? 'qué falta en la despensa' : 'pantry restock', 'restock-staples', localeIndex ? '/es/herramientas/que-falta-en-la-despensa/' : '/tools/pantry-restock-checklist/'],
+      [localeIndex ? 'escáner de recetas' : 'recipe scanner', 'save-recipe-from-photo', localeIndex ? '/es/recetas/' : '/recipes/'],
+      [localeIndex ? 'escanear ticket' : 'receipt scanner', 'review-receipt-photo', localeIndex ? '/es/del-ticket-a-la-despensa/' : '/receipt-to-pantry/'],
     ]) {
       await input.fill(words);
-      const match = page.locator('.fl-feature:visible');
-      await expect(match).toHaveCount(1);
+      const match = page.locator('#' + id);
+      await expect(match).toBeVisible();
+      await input.press('Enter');
+      await expect(match.locator('summary')).toBeFocused();
       await expect(match.locator('a').first()).toHaveAttribute('href', new RegExp('^' + path + '(#|$)'));
     }
     await input.fill(localeIndex ? 'arroz' : 'rice');

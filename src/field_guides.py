@@ -603,7 +603,7 @@ def render(key, locale):
             sheet += monthly_pantry.render(locale)
     elif key == "recipes":
         action = f'<a class="button" href="#recipe-card">{t("Open the recipe", "Ver la receta")} <span aria-hidden="true">↓</span></a>'
-        action += recipe_example(locale)
+        sheet = recipe_example(locale)
         hero_visual = recipe_card(locale)
         example = ""
     elif key == "receipt":

@@ -96,8 +96,8 @@ def render(locale):
     actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
     opening = stories.tool_intro(locale, title,
-        t("Choose the minimum you want on hand. Count what’s on the shelf, mark what’s set aside for a meal, and include the packs you’ve already ordered.",
-          "Elige cuántos paquetes quieres tener a la mano. Cuenta los que hay en la alacena, marca los que apartaste para una comida y anota los que ya pediste."),
+        t("Choose how many packs you want free to use. Count every pack on the shelf, including any saved for a meal. Then mark what’s reserved and what’s on the way.",
+          "Elige cuántos paquetes quieres tener libres. Cuenta todos los que hay en la alacena, incluso los apartados. Luego marca lo que apartaste y lo que viene en camino."),
         actions, css_class="restock-intro", heading_id="restock-title")
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
 <script>

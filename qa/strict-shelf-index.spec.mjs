@@ -80,3 +80,29 @@ for (const [index, path] of pages.entries()) {
     }
   });
 }
+
+test.describe('Shelf browsing without JavaScript', () => {
+  test.use({javaScriptEnabled:false, viewport:{width:390, height:844}});
+  for (const [index, path] of pages.entries()) {
+    test('all native actions have named bookmarks and readable scope before the web tools on ' + path, async ({page}) => {
+      await page.goto(path);
+      const native = page.locator('.fl-feature');
+      const ids = await native.evaluateAll(nodes => nodes.map(row => row.id));
+      expect(ids.length).toBeGreaterThanOrEqual(99);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.every(id => /^[a-z][a-z0-9-]+$/.test(id))).toBe(true);
+      for (const selector of ['.fl-access', 'a[href]']) {
+        await expect(native.filter({hasNot: page.locator(selector)})).toHaveCount(0);
+      }
+      const shot = page.locator('.fl-proof');
+      await expect(shot).toBeInViewport({ratio:1});
+      await expect(shot).toHaveAttribute('href', new RegExp('/' + (index ? 'es-MX' : 'en-US') + '/01-pantry.webp$'));
+      await page.locator('.fl-evidence figcaption a').click();
+      await expect(page).toHaveURL(url => url.hash === '#count-one-shelf');
+      const section = page.locator('#count-one-shelf');
+      await expect(section.locator('summary')).toBeInViewport();
+      if (!await section.evaluate(row => row.open)) await section.locator('summary').click();
+      await expect(section.locator('p')).toContainText(index ? /recuento/i : /count/i);
+    });
+  }
+});
