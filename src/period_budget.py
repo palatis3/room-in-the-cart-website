@@ -1,5 +1,6 @@
 """Worked bilingual Household budget period, with one reservation transferred to a shop."""
 
+import kitchen_stories as stories
 from responsive_media import screen_sources
 from routes import guide_offer, local, route
 
@@ -19,7 +20,7 @@ def render(locale):
     # Independent market examples in whole currency units, with all known charges included.
     limit, paid, upcoming, reserve, actual = (1600, 610, 350, 280, 305) if locale == "es-MX" else (120, 46, 24, 20, 22)
     currency = t("USD", "MXN")
-    proof_url = f"/assets/screens/{locale}/period-planning-actions.webp"
+    proof_url = f"/assets/screens/{locale}/period-planning-screen.jpg"
     proof_size = t('width="800" height="831"', 'width="1138" height="1138"')
 
     def money(value):
@@ -84,14 +85,20 @@ def render(locale):
 <p>Son el límite que eligieron dos personas para esta semana de ejemplo. Para probar con tus cifras, suma lo pagado, lo previsto y el dinero que apartaste para otra compra. Resta esa suma de tu presupuesto.</p>
 <p>Si todavía falta un precio, conserva ese renglón pendiente. Podrás saber cuánto te queda cuando lo anotes.</p></details>'''
 
+
+    screen = stories.evidence(locale, "period-planning-actions-560.webp", "period-planning-screen.jpg", (560, t(582, 560)),
+        t("Saved period records offers Refresh saved periods and Plan a new period.", "Los registros guardados permiten actualizar los períodos o planificar uno nuevo."),
+        t("In History, start a period to plan several shared shops. The plan uses the trips your seat can access.", "Desde Historial puedes iniciar un período para planear varias compras compartidas. El plan toma en cuenta las compras a las que tienes acceso."))
+    actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try Saturday’s options", "Probar opciones para el sábado")} ↓</a>
+<a class="text-link" href="{route("estimate", locale)}">{t("Estimate one trip in your browser", "Calcular una compra en el navegador")} →</a></div>"""
+    opening = stories.intro(locale, "period",
+        t("What’s left for this week’s groceries?", "¿Cuánto queda para el súper esta semana?"),
+        t(f"This week starts with {full}. After Monday’s {money(paid)} shop, you have {money(after_monday)} left. Set aside Saturday’s produce money before you spend it on Wednesday’s trip.",
+          f"Empezaste la semana con {full}. Después de gastar {money(paid)} el lunes, te quedan {money(after_monday)}. Aparta lo de la fruta y la verdura del sábado antes de hacer la compra del miércoles."),
+        actions, screen, access="household")
     return f'''<article class="period-guide wrap">
 <nav class="period-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route('home', locale)}">{t("Home", "Inicio")}</a> / <a href="{route('features', locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Grocery budget", "Presupuesto del súper")}</nav>
-<header class="period-hero"><div><p class="period-label">{t("Sample week · Household on iPhone", "Semana de ejemplo · Plan Hogar para iPhone")}</p>
-<h1>{t("A weekly <em>grocery budget</em> for two", "El <em>presupuesto semanal</em> del súper para dos")}</h1>
-<p class="period-lead">{t(f"Monday’s groceries cost ${paid}. That leaves <strong>${after_monday} of your ${limit}</strong> for the week. Can you still cover Wednesday’s groceries and Saturday’s produce?", f"El lunes gastaste {paid} pesos en el súper. Te quedan <strong>{after_monday} de los {limit:,} pesos</strong> para la semana. ¿Alcanza para la compra del miércoles y la fruta y verdura del sábado?")}</p>
-<div class="period-actions"><a class="button" href="#budget-choices">{t("Try Saturday’s options", "Probar opciones para el sábado")} <span aria-hidden="true">↓</span></a>
-<a class="text-link" href="{route('estimate', locale)}">{t("Estimate just one trip in your browser", "Calcular una sola compra en el navegador")} <span aria-hidden="true">→</span></a></div></div>
-</header>
+{opening}
 
 <section id="budget-choices" class="period-split" aria-labelledby="period-choices-title">{guide_offer(locale, "On iPhone, starting a shared budget for several trips uses Household.", "En iPhone, crear un presupuesto compartido para varias compras requiere el plan Hogar.")}
 <div class="period-sheet"><h2>{t("The week at a glance", "La semana en números")}</h2>

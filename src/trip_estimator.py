@@ -1,4 +1,5 @@
 """Editable, printable trip estimate with a worked example in each currency."""
+import kitchen_stories as stories
 from decimal import Decimal
 from html import escape
 import json
@@ -9,9 +10,9 @@ from routes import local, route
 COPY = {
     "en-US": {
         "title": "Grocery cost estimator",
-        "headline": "Grocery <em>cost estimator</em>",
+        "headline": "How much will this trip cost?",
         "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
-        "intro": "See what’s left in your budget. Leave unknown prices blank. Enter 0 only for a free item.",
+        "intro": "Enter each grocery, the quantity and your store’s price. Leave unknown prices blank. Enter 0 only for a free item.",
         "heading": "Your trip estimate", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
         "included": "{count} of {total} items in the subtotal", "includedOne": "1 item in the subtotal", "noneIncluded": "No items in the subtotal yet",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
@@ -47,9 +48,9 @@ COPY = {
     },
     "es-MX": {
         "title": "Calculadora de gastos del súper",
-        "headline": "Calcula cuánto vas a gastar <em>en el súper</em>",
+        "headline": "¿Cuánto vas a gastar en esta compra?",
         "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
-        "intro": "Revisa cuánto te queda del presupuesto. Deja en blanco los precios que no sepas. Escribe 0 solo si el producto es gratis.",
+        "intro": "Anota cada producto, la cantidad y el precio de tu tienda. Deja en blanco los precios que todavía no sabes. Escribe 0 solo si el producto es gratis.",
         "heading": "Tu cuenta del súper", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "included": "{count} de {total} productos en la suma", "includedOne": "1 producto en la suma", "noneIncluded": "Aún no hay productos en la suma",
         "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
@@ -150,7 +151,7 @@ def render(locale):
     sample_rows = {currency: records for currency, _, records in EXAMPLES.values()}
     copy_json = json.dumps({**c, "exampleRows": sample_rows}, ensure_ascii=False).replace('<', '\\u003c')
     return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
-    <header class="tool-intro"><h1>{c["headline"]}</h1><p>{c["intro"]}</p></header>
+    {stories.tool_intro(locale, c["headline"], c["intro"], css_class="tool-intro")}
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
       <h2 id="trip-heading">{c["heading"]}</h2>
       <div class="te-entry-notes"><p data-trip-pending>{c["opening"]}</p><p data-entry-note>{c["example"]}</p></div>
@@ -170,21 +171,13 @@ def render(locale):
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
-      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
-        <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
-        <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
-      </dl>
-        <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
-          <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
-        <p data-missing>{escape(detail)}</p>
-        <a class="te-edit-jump" data-first-unresolved inert href="#trip-{len(rows)}-price">{c["reviewPrices"]}</a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
         <h3>{c["items"]}</h3><div data-trip-rows>{''.join(edits)}</div>
         <p class="te-scope">{c["scope"]}</p>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
-        <a href="#trip-total" class="te-result-link">{c["known"]} <strong data-editor-subtotal>{money(subtotal)}</strong> · {local(locale, "Review my total", "Ver el total de mi compra")} ↑</a>
+        <a href="#trip-total" class="te-result-link">{c["known"]} <strong data-editor-subtotal>{money(subtotal)}</strong> · {local(locale, "Review my total", "Ver el total de mi compra")} →</a>
         <button type="button" data-return-review aria-expanded="false" aria-controls="return-panel" hidden>{c["returnReview"]}</button>
         <section id="return-panel" data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
         <p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p>
@@ -196,6 +189,14 @@ def render(locale):
       <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>
         <table><caption>{c["items"]}</caption><thead><tr>{''.join('<th scope="col">' + c[k] + '</th>' for k in ('item','qty','price','line'))}</tr></thead>
         <tbody>{''.join(static)}</tbody></table><p class="te-scope">{c["scope"]}</p></div></div>
+      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+        <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
+        <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
+      </dl>
+        <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
+          <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
+        <p data-missing>{escape(detail)}</p>
+        <a class="te-edit-jump" data-first-unresolved inert href="#trip-{len(rows)}-price">{c["reviewPrices"]}</a></div>
       </div>
       <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
     </section>

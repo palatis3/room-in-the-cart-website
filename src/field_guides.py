@@ -1,4 +1,5 @@
 """Product pages and printable kitchen worksheets for the two marketing locales."""
+import kitchen_stories as stories
 from shopper_examples import example as example_card
 from dataclasses import dataclass
 from html import escape
@@ -299,7 +300,7 @@ def receipt_figure(page, locale):
     source = f"/assets/screens/{locale}/receipt-line-review"
     label = local(locale, "View the full iPhone screen", "Ver la pantalla completa del iPhone")
     preview = local(locale, "iPhone app preview", "Vista previa de la app para iPhone")
-    return f'''<figure class="fg-device fg-receipt-proof"><p class="fg-proof-label">{preview}</p>
+    return f'''<figure class="ks-evidence fg-device fg-receipt-proof"><p class="fg-proof-label">{preview}</p>
 <a class="fg-receipt-zoom" data-zoom href="{source}.webp" aria-label="{label}" data-zoom-alt="{escape(page.screen_alt)}">
 <img src="{source}-detail.webp" width="1110" height="1140" fetchpriority="high" decoding="async" alt="{escape(page.screen_alt)}">
 <span>{label} <span aria-hidden="true">⤢</span></span></a>
@@ -602,14 +603,14 @@ def render(key, locale):
             sheet += monthly_pantry.render(locale)
     elif key == "recipes":
         action = f'<a class="button" href="#recipe-card">{t("Open the recipe", "Ver la receta")} <span aria-hidden="true">↓</span></a>'
-        action += recipe_example(locale)
+        sheet = recipe_example(locale)
         hero_visual = recipe_card(locale)
         example = ""
     elif key == "receipt":
         pantry = route("pantry", locale) + "#worksheet"
         next_label = t("Count what you put away", "Anotar lo que guardé en la despensa")
         example = receipt_sorting_example(page, locale)
-        sheet = f'<div class="fg-receipt-case">{example}{receipt_figure(page, locale)}</div><a class="text-link fg-receipt-next" href="{pantry}">{next_label} <span aria-hidden="true">→</span></a>'
+        sheet = f'{example}<a class="text-link fg-receipt-next" href="{pantry}">{next_label} <span aria-hidden="true">→</span></a>'
         example = ""
     if key in ("pantry", "receipt"):
         workflow_art = photo_figure(MEDIA[key][0], page.hero_alt)
@@ -651,11 +652,18 @@ def render(key, locale):
 <a class="text-link" href="https://help.roominthecart.com/support?lang={lang}#receipt-photo-{lang}">{t("Get help with a receipt photo", "Ayuda para leer la foto del ticket")}</a></details>
 <a class="text-link" href="https://help.roominthecart.com/support?lang={lang}#receipt-draft-{lang}">
 {t("Get help with a receipt draft", "Consultar la ayuda para borradores de tickets")}</a>'''
+
+    if key == "receipt":
+        opening = stories.intro(locale, key,
+            t("What actually came home in the grocery bags?", "¿Qué llegó a casa en las bolsas del súper?"),
+            escape(page.intro), action, receipt_figure(page, locale))
+    else:
+        opening = stories.tool_intro(locale, " ".join(page.headline), page.intro, action,
+            css_class="fg-hero" + (" fg-compact" if key != "recipes" else ""), visual=hero_visual)
     return f'''<article class="fg fg-{key}"><div class="wrap">
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Field guides", "Guías")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{escape(page.topic)}</span></nav>
-<header class="fg-hero{' fg-compact' if key != 'recipes' else ''}"><div class="fg-hero-copy"><h1>{escape(page.headline[0])} <em>{escape(page.headline[1])}</em></h1>
-<p>{escape(page.intro)}</p>{action}</div>{hero_visual}</header>
+{opening}
 {sheet}{example}{recipe_imports(locale) if key == "recipes" else ""}
 <section class="fg-workflow" aria-labelledby="workflow-title"><div class="fg-workflow-copy">
 <p class="fg-proof-label">{preview_label}</p><h2 id="workflow-title">{escape(page.steps_heading)}</h2><ol>{steps}</ol></div>

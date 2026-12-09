@@ -10,7 +10,11 @@ output = parser.parse_args().output
 output.mkdir(parents=True, exist_ok=False)
 
 copyfile(source / "config.json", output / "config.json")
-for asset in ("privacy/index.html", "support/index.html", "fonts/bitter-latin-800.woff2", "fonts/bitter-OFL.txt"):
+for asset in (
+    "privacy/index.html", "support/index.html", "icon.png",
+    "fonts/figtree-latin-wght-normal.woff2", "fonts/figtree-OFL.txt",
+    "fonts/bitter-latin-800.woff2", "fonts/bitter-OFL.txt",
+):
     destination = output / "static" / asset
     destination.parent.mkdir(parents=True, exist_ok=True)
     copyfile(source / "public" / asset, destination)

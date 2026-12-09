@@ -23,16 +23,11 @@ for (const locale of locales) {
     test('removing dinners preserves other rice and rounds up to whole bags', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(locale.household);
-      if (mx) {
-        await expect(page.locator('.hh-local-status')).toContainText('En México todavía no se puede contratar');
-        const price = page.locator('.hh-us-price');
-        await expect(price).not.toHaveAttribute('open');
-        await price.locator('summary').press('Enter');
-        await expect(price.locator('p')).toContainText('USD 49.99 al año en Estados Unidos');
-        await price.locator('summary').press('Enter');
-      }
-      const tryWeek = page.locator('a.button[href="#saved-week"]');
-      await expect(tryWeek).toBeInViewport();
+      const status = page.locator('.hh-local-status');
+      await expect(status).toContainText(mx ? 'En México todavía no se puede contratar' : 'Paid subscriptions are unavailable in Mexico');
+      await expect(status).toContainText('USD 49.99');
+      await page.locator('.hh-entry-actions a[href="#oats-substitute"]').press('Enter');
+      const tryWeek = page.locator('#oats-substitute a[href="#saved-week"]');
       await tryWeek.press('Enter');
       await expect(page).toHaveURL(url => url.hash === '#saved-week');
       const week = page.locator('#saved-week');
@@ -58,7 +53,11 @@ for (const locale of locales) {
     test('Free and Household distinguish meal planning, billing and shop permissions', async ({ page }) => {
       await page.goto(mx ? '/es/plan-gratis/' : '/free/');
       await expect(page.locator('#free-tools')).toContainText(mx ? 'una cena a la vez' : 'one dinner at a time');
-      await expect(page.locator('#free-household')).toContainText('49.99');
+      const comparison = page.locator('#free-household');
+      await expect(comparison.locator('[data-country=us]')).toContainText('49.99');
+      await comparison.locator('input[value=mx]').check();
+      await expect(comparison.locator('[data-country=us]')).toBeHidden();
+      await expect(comparison.locator('[data-country=mx]')).toBeVisible();
       const questions = page.locator('#free-questions details');
       await expect(questions).toHaveCount(3);
       await questions.first().locator('summary').press('Enter');

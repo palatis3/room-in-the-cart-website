@@ -49,18 +49,19 @@ NAMES = {
 
 
 HOUSEHOLD_STOREFRONT_NOTE = (
-    "Household Annual is planned for the United States first. New annual subscriptions are currently unavailable in Mexico.",
-    "El plan Hogar anual se ofrecerá primero en Estados Unidos. Por ahora no se pueden contratar nuevas suscripciones anuales en México.",
+    "Household Annual is planned for the U.S. App Store. New annual subscriptions are currently unavailable in Mexico.",
+    "El plan Hogar anual está previsto para el App Store de EE. UU. Por ahora no se pueden contratar nuevas suscripciones anuales en México.",
 )
 
 
 def guide_offer(locale, en_feature, es_feature):
     invitation = local(locale, "Try it here for free.", "Prueba el ejemplo gratis.")
     feature = local(locale, en_feature, es_feature)
-    offer = local(locale, "Household is planned at USD 49.99 a year in the U.S.",
-                  "En México aún no se puede contratar el plan Hogar.")
-    return (f'<p class="guide-offer"><strong>{invitation}</strong> {feature} '
-            f'<a href="{route("household", locale)}">{offer}</a></p>')
+    offer = local(locale,
+                  "Household is planned at USD 49.99 a year in the U.S. New subscriptions are unavailable in Mexico.",
+                  "El plan Hogar está previsto en EE. UU. por USD 49.99 al año. En México aún no se puede contratar.")
+    return (f'<p class="guide-offer"><strong>{invitation}</strong> {feature} {offer} '
+            f'<a href="{route("free", locale)}#compare-plans">{local(locale, "Compare plans", "Compara los planes")}</a></p>')
 
 
 def local(locale, en, es):

@@ -228,33 +228,6 @@
   #main .contact-policy { border-color: var(--divider); }
   #main .contact-policy h2 { margin-bottom: .3rem; }
 }
-@media screen and (min-width: 58rem) {
-  /* A shelf illustration accompanies shopping arithmetic. Food and recipe tools
-     reuse the product photography. On a phone the entry fields take priority. */
-  #main :is(.tool-intro, .restock-intro, .rs-hero, .ss-hero) {
-    position: relative;
-    padding-inline-end: 24%;
-  }
-  #main :is(.tool-intro, .restock-intro, .rs-hero, .ss-hero)::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 20%;
-    border-radius: .8rem;
-    background: center / cover no-repeat url("/assets/chapter-grocery-packs-400.avif");
-    pointer-events: none;
-  }
-  #main .calc-page .tool-intro::after {
-    inset-block: 50% auto;
-    right: 4%;
-    width: min(14%, 8rem);
-    aspect-ratio: 1;
-    transform: translateY(-50%);
-    background: 100% 50% / 300% 100% no-repeat url("/assets/pantry-spots-510.webp");
-  }
-  #main .rs-hero::after { background-image: url("/assets/chapter-tomato-eggs-400.avif"); }
-  #main .restock-intro::after { background-image: url("/assets/guide-pantry-square.webp"); }
-}
 @media screen and (max-width: 40rem) {
   #main h1 { font-size: clamp(2rem, 9vw, 3rem); }
   #main :is(.tool-intro, .rs-hero, .ss-hero, .restock-intro) h1 { font-size: clamp(2rem, 8.5vw, 2.75rem); }

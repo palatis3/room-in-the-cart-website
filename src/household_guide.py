@@ -1,6 +1,5 @@
 """Household Annual, named adult planners, and two native dinner-planning examples."""
 
-from shopper_examples import example
 from html import escape
 
 from free_plan import plan_choices
@@ -12,8 +11,8 @@ def metadata(locale):
     return (
         local(locale, "Household Annual for family meal planning on iPhone", "Plan Hogar anual para planear las comidas en familia"),
         local(locale,
-              "Choose a backup when a grocery is sold out, plan meals together and compare Free with Household Annual. See the U.S. offer and what is available in Mexico.",
-              "Ve cómo elegir un sustituto si se acaba la avena y cómo planear las comidas en pareja. Compara el plan gratis en México con el plan Hogar anual de EE. UU."),
+              "Choose a backup when a grocery is sold out, plan meals together and compare Free with Household Annual. Check the planned U.S. price, adult roles and Mexico availability.",
+              "Ve cómo pedir otra avena si se acaba la de siempre, quién puede planear y quién paga. Consulta el precio previsto en Estados Unidos y la disponibilidad en México."),
     )
 
 
@@ -96,6 +95,10 @@ def render(locale):
     planner = route("meals", locale) + "#weekly-menu"
     support = t("https://help.roominthecart.com/support?lang=en#household-en",
                 "https://help.roominthecart.com/support?lang=es#household-es")
+    restore_help = t("https://help.roominthecart.com/support?lang=en#restore-en",
+                     "https://help.roominthecart.com/support?lang=es#restore-es")
+    renewal_help = t("https://help.roominthecart.com/support?lang=en#renewal-en",
+                     "https://help.roominthecart.com/support?lang=es#renewal-es")
     stem = "09-three-dinners"
     capture = f"/assets/screens/{locale}/{stem}.webp"
     lunch_capture = f"/assets/screens/{locale}/10-reserved-lunch.webp"
@@ -117,30 +120,32 @@ def render(locale):
            "Con un lugar activo en el plan de Estados Unidos y acceso a esa compra, compara las instrucciones que le mandaste a quien cocina con la versión de hoy. Revisa los cambios antes de enviar una corrección.")),
     )
     cooking_markup = "".join(f"<details><summary>{title}</summary><p>{detail}</p></details>" for title, detail in cooking)
-    if locale == "es-MX":
-        offer = '''<p class="hh-local-status"><strong>En México todavía no se puede contratar el plan Hogar.</strong></p>'''
-        price_details = '''<details class="hh-us-price"><summary>Precio previsto solo en la App Store de Estados Unidos</summary><p>USD 49.99 al año en Estados Unidos. Apple mostrará el precio antes de la compra.</p></details>'''
-        first_action = f'<a class="button" href="{planner}">Probar el planificador web gratis</a>'
-        demo_style = "button hh-demo-link"
-    else:
-        offer = '''<p class="hh-local-status"><strong>Planned price · USD 49.99 per year.</strong> U.S. App Store only. Apple will show the final price before purchase. Unavailable in Mexico.</p>'''
-        price_details = ""
-        first_action = ""
-        demo_style = "button"
+    oat_screen = f"/assets/screens/{locale}/oats-substitute"
+    oat_alt = t("The iPhone shows Ana’s choice of plain store-brand oats and confirms the household received it.",
+                "El iPhone muestra que Ana acepta avena natural de la marca del súper y que el hogar recibió su respuesta.")
     return f'''<article class="hh-guide wrap">
 <nav class="hh-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}">{t("Home", "Inicio")}</a> / {t("Household Annual", "Plan Hogar anual")}</nav>
 <header class="hh-offer">
-<div class="hh-story"><p class="hh-eyebrow">{t("Household Annual · iPhone preview", "Plan Hogar anual · Avance para iPhone")}</p>
-<h1>{t("What if our usual <em>oats are sold out?</em>", "¿Y si no hay <em>la avena de siempre?</em>")}</h1>
-<p>{t("Ana asks for oats. Plain store-brand oats are fine, too. Mar can see that choice in their shared shop.", "Ana pide avena. Si no hay de la suya, acepta avena natural de la marca del súper. Mar puede ver esa opción en su compra compartida.")}</p></div>
-<div class="hh-region">{offer}
-<div class="hh-entry-actions">{first_action}<a class="{demo_style}" href="#saved-week">{t("Try skipping two dinners", "Quitar dos cenas del ejemplo")} <span aria-hidden="true">↓</span></a>
+<div class="hh-story"><p class="hh-eyebrow">{t("Household Annual · iPhone preview", "Plan Hogar anual · Vista previa para iPhone")}</p>
+<h1>{t("What if our usual oats are sold out?", "¿Y si se acaba la avena de siempre?")}</h1>
+<p>{t("Mar is doing the shopping. Ana is at home. See how Ana can ask for her second choice without paying for a planning seat.", "Mar está en el súper y Ana está en casa. Ve cómo puede Ana pedir otra avena sin pagar por un lugar de planificación.")}</p></div>
+<aside class="hh-region" aria-label="{t("Household Annual availability", "Disponibilidad del plan Hogar anual")}">
+<p class="hh-local-status"><strong>{t("USD 49.99 per year", "USD 49.99 al año")}</strong>{t("Planned U.S. App Store price. Apple shows the final price before purchase. Paid subscriptions are unavailable in Mexico.", "Precio previsto en la App Store de Estados Unidos. Apple muestra el precio final antes de la compra. En México todavía no se puede contratar el plan Hogar.")}</p>
+<p class="hh-seat">{t("The purchaser assigns up to two named adult planners. The subscription renews yearly until the purchaser cancels.", "Quien paga asigna hasta dos lugares, cada uno a nombre de una persona adulta. La suscripción se renueva cada año hasta que esa persona la cancele.")}</p>
+<div class="hh-entry-actions"><a class="button" href="#oats-substitute">{t("Follow Ana’s oats request", "Sigue la solicitud de avena de Ana")} <span aria-hidden="true">↓</span></a>
 <a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a></div>
-{price_details}
-<p class="hh-seat">{t("The payer chooses up to two named adult planners. Mar and Ana each need planning access and permission to review this trip.", "Quien paga asigna hasta dos lugares, cada uno a nombre de una persona adulta. Para revisar la lista, Mar y Ana necesitan además acceso a la compra compartida.")}</p>
-<nav class="hh-offer-links" aria-label="{t("Membership help", "Ayuda de la membresía")}"><a href="#hh-seats">{t("Who can plan?", "¿Quién puede planear?")}</a><a href="#hh-restore">{t("Restore a purchase", "Restaurar una compra")}</a></nav></div>
-</header>
-{example("oats-substitute", locale)}
+<nav class="hh-offer-links" aria-label="{t("Membership help", "Ayuda de la membresía")}"><a href="#hh-seats">{t("Who needs a seat?", "¿Quién necesita un lugar?")}</a><a href="#hh-restore">{t("Restore a purchase", "Restaurar una compra")}</a></nav></aside></header>
+<section class="shopper-example se-oats-substitute" id="oats-substitute" aria-labelledby="oats-substitute-title">
+<div class="se-copy"><p class="se-plan">{t("Household Annual · U.S. only", "Hogar anual · solo en EE. UU.")}</p>
+<h2 id="oats-substitute-title">{t("One request, three choices", "Una solicitud, tres opciones")}</h2>
+<ol class="hh-oats-steps">
+<li><strong>{t("Ana asks for oats.", "Ana pide avena.")}</strong> {t("She’s an invited adult with permission to request groceries on this shared trip. She doesn’t need a second subscription.", "Es una persona adulta invitada con permiso para pedir productos en esta compra compartida. No necesita otra suscripción.")}</li>
+<li><strong>{t("She names a backup.", "Elige un sustituto.")}</strong> {t("When the trip offers substitutions, she can ask for the exact pack, name another one or skip it. She picks plain store-brand oats.", "Si la compra admite sustituciones, puede pedir el paquete exacto, elegir otro o pedir que lo omitan. Elige avena natural de la marca del súper.")}</li>
+<li><strong>{t("Mar decides in the aisle.", "Mar decide en el pasillo.")}</strong> {t("Mar can read Ana’s choice before picking the oats. As the assigned shopper, Mar confirms any change to their basket.", "Mar puede leer la respuesta antes de elegir la avena. Como tiene la compra a su cargo, Mar confirma cualquier cambio en el carrito.")}</li></ol>
+<a class="text-link" href="#saved-week">{t("Try skipping two dinners", "Prueba quitar dos cenas del menú")} <span aria-hidden="true">↓</span></a></div>
+<figure class="hh-oats-proof"><a class="se-screen" href="{oat_screen}.webp" data-zoom data-zoom-alt="{escape(oat_alt)}">
+<img src="{oat_screen}-detail.webp" width="720" height="480" loading="lazy" decoding="async" alt="{escape(oat_alt)}"><span>{t("See the full iPhone request", "Ver la solicitud completa en el iPhone")} <span aria-hidden="true">↗</span></span></a>
+<figcaption>{t("The household received Ana’s choice. The screen still shows that Mar’s read status is unknown.", "El hogar recibió la opción que eligió Ana. La pantalla indica que aún no se sabe si Mar la leyó.")}</figcaption></figure></section>
 {saved_week(locale)}
 {plan_choices(locale, household=True)}
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">
@@ -195,7 +200,7 @@ def render(locale):
 <p class="hh-more"><a class="text-link" href="{route("batch", locale)}">{t("See which lunches and dinners two cooking days cover", "Ve para qué almuerzos y cenas alcanza con dos días de cocina")} <span aria-hidden="true">→</span></a></p></div></section>
 <section class="hh-questions" id="hh-billing" aria-labelledby="hh-billing-title"><h2 id="hh-billing-title">{t("Membership and billing", "Membresía y cobros")}</h2>
 <div class="hh-faq"><details><summary>{t("Where do I find the offer?", "¿Dónde encuentro la suscripción?")}</summary>
-<p>{t("Household is planned for the United States first. If the offer is available to you, open Settings → Household membership on iPhone. Sign in with an eligible adult account and select your household. Apple shows the annual price for your storefront and the charge due before you confirm.", "El plan Hogar está previsto primero para Estados Unidos. Si está disponible para ti, abre Configuración → Membresía del hogar en el iPhone. Inicia sesión con una cuenta de adulto elegible y selecciona tu hogar. Apple muestra el precio anual para tu región y el importe que pagarás antes de confirmar.")}</p></details>
+<p>{t("Household Annual is planned for the U.S. App Store. Paid subscriptions are unavailable in Mexico. If the offer is available to you, open Settings → Household membership on iPhone. Sign in with an eligible adult account and select your household. Apple shows the annual price for your storefront and the charge due before you confirm.", "El plan Hogar anual está previsto para la App Store de Estados Unidos. En México todavía no se puede contratar. Si la oferta está disponible para ti, abre Configuración → Membresía del hogar en el iPhone. Inicia sesión con una cuenta de adulto elegible y selecciona tu hogar. Apple muestra el precio anual para tu región y el importe que pagarás antes de confirmar.")}</p></details>
 <details><summary>{t("Who can use the two planning seats?", "¿Quién puede usar los dos lugares de planificación?")}</summary>
 <p id="hh-seats">{t("A seat gives one adult access to planning tools. The purchaser can assign, transfer or remove the two named seats in Room in the Cart. Both can go to other adults. Apple Family Sharing is turned off for this subscription. Each person’s pantry starts private. You choose which groceries to share.", "Cada lugar da a una persona adulta acceso a las herramientas de planificación. Quien paga puede asignar, transferir o retirar los dos lugares en Room in the Cart. Puede dar ambos a otras personas adultas. Compartir en familia de Apple está desactivado para esta suscripción. Tu despensa empieza como privada. Tú eliges qué alimentos compartes.")}</p></details>
 <details><summary>{t("Can we plan for a family of four?", "¿Podemos planear para una familia de cuatro?")}</summary>
@@ -207,7 +212,8 @@ def render(locale):
 <details><summary>{t("Can I look up a price another shopper recorded?", "¿Puedo consultar un precio que anotó otra persona?")}</summary>
 <p>{t("In an eligible U.S. shared shop, an adult with permission to view a saved price can open the record. For example, they can check whether the oats came in a 12 oz pack. Only the assigned shopper can record a new observed price. Comparing a basket across shops also requires a planning seat and budget access for each shop.", "En una compra compartida elegible de Estados Unidos, quien tenga permiso para consultar un precio guardado puede abrir el registro. Por ejemplo, puede comprobar si la avena venía en un paquete de 12 oz. Solo quien está a cargo de la compra puede anotar un precio nuevo. Comparar una canasta entre tiendas requiere un lugar de planificación y permiso para ver el presupuesto de cada compra.")} <a href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket of saved prices", "Compara una canasta con precios guardados")}</a></p></details>
 <details id="hh-restore" data-language-detail><summary>{t("How do renewal and restore work?", "¿Cómo renuevo o restauro la compra?")}</summary>
-<p>{t("The plan renews yearly until the payer cancels in Apple Subscriptions. To restore a purchase, the payer opens the original household and chooses Restore Purchases with the Apple Account that paid. Another seated adult can refresh their own planning access. If paid access ends, private Free work and personal exports remain available.", "La suscripción se renueva cada año hasta que quien paga la cancele en Suscripciones de Apple. Para restaurar una compra válida, esa persona abre el hogar original y elige Restaurar compras con la cuenta de Apple que pagó. La otra persona con un lugar asignado puede actualizar su propio acceso. Si termina la suscripción, conservas tus datos privados del plan gratis y puedes exportarlos.")}</p></details></div>
+<p>{t("The plan renews yearly until the payer cancels in Apple Subscriptions. To restore a purchase, the payer opens the original household and chooses Restore Purchases with the Apple Account that paid. Another seated adult can refresh their own planning access. If paid access ends, private Free work and personal exports remain available.", "La suscripción se renueva cada año hasta que quien paga la cancele en Suscripciones de Apple. Para restaurar una compra válida, esa persona abre el hogar original y elige Restaurar compras con la cuenta de Apple que pagó. La otra persona con un lugar asignado puede actualizar su propio acceso. Si termina la suscripción, conservas tus datos privados del plan gratis y puedes exportarlos.")}</p>
+<nav class="guide-jumps" aria-label="{t("Purchase help", "Ayuda con la compra")}"><a href="{restore_help}">{t("Restore access to Household", "Recupera el acceso al plan Hogar")}</a><a href="{renewal_help}">{t("Manage or cancel renewal", "Administra o cancela la renovación")}</a></nav></details></div>
 <details class="hh-membership-screen"><summary>{t("See the membership screen on iPhone", "Ver la pantalla de membresía en el iPhone")}</summary><figure class="hh-terms-screen"><a href="{terms_url}.webp" data-zoom data-zoom-alt="{escape(terms_alt)}">
 <img src="{terms_url}-detail.webp" width="850" height="{t(550,635)}" alt="{escape(terms_alt)}" loading="lazy" decoding="async">
 <span>{t("Enlarge the membership screen", "Ampliar la pantalla de membresía")} <span aria-hidden="true">↗</span></span></a>

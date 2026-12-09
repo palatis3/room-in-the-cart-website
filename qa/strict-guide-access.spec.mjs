@@ -14,8 +14,9 @@ for (const [locale, index] of [['en-US', 0], ['es-MX', 1]]) {
       const offer = section.locator('.guide-offer');
       await expect(offer).toContainText(index ? 'Prueba el ejemplo gratis' : 'Try it here for free');
       const link = offer.getByRole('link');
-      await expect(link).toHaveText(index ? /En México aún no se puede contratar/ : /planned at USD 49.99 a year/);
-      await expect(link).toHaveAttribute('href', index ? '/es/plan-hogar/' : '/household/');
+      await expect(offer).toContainText(index ? /EE. UU. por USD 49.99 al año.*México aún no se puede contratar/ : /USD 49.99 a year in the U.S.*unavailable in Mexico/);
+      await expect(link).toHaveText(index ? 'Compara los planes' : 'Compare plans');
+      await expect(link).toHaveAttribute('href', index ? '/es/plan-gratis/#compare-plans' : '/free/#compare-plans');
       expect(await section.evaluate(node => {
         const notice = node.querySelector('.guide-offer');
         const firstChoice = node.querySelector('input, details, button');

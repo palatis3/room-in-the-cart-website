@@ -1,4 +1,5 @@
 """A family recipe from a message, through the cooking session, to counted leftovers."""
+import kitchen_stories as stories
 from html import escape
 
 from routes import local, route
@@ -64,12 +65,9 @@ def render(locale):
     def link(key, en, es):
         return f'<a class="text-link" href="{route(key, locale)}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
-    dinner_screen = _capture(locale, "05-dinners",
-        t("The Dinners screen offers This week and Dinner library to find your saved recipes.",
-          "La pantalla de Cenas muestra Esta semana y Biblioteca de cenas para consultar tus recetas guardadas."),
-        t("Enlarge the Dinners screen", "Ampliar la pantalla de Cenas"),
-        t("Open Dinner library from Dinners to find a saved recipe. Choose This week to see the meals you already planned.",
-          "Desde Cenas, abre la biblioteca para buscar una receta guardada. En Esta semana puedes ver las comidas que ya planeaste."))
+    dinner_screen = stories.evidence(locale, "05-dinners-guide-detail.webp", "05-dinners.webp", (1126, t(580, 604)),
+        t("Dinners has a Dinner library for saved recipes and a This week view for planned meals.", "En Cenas puedes elegir Biblioteca de cenas para buscar tus recetas o Esta semana para ver qué vas a preparar."),
+        t("Open Dinner library to find a recipe you saved. Choose This week after you’ve picked a night to cook it.", "Abre Biblioteca de cenas para buscar una receta guardada. Elige Esta semana cuando ya tenga fecha en el menú."))
     reserved_screen = _capture(locale, "10-reserved-lunch",
         t("The shared planning screen shows a serving of Arroz set aside for lunch.",
           "El plan de tres noches muestra una porción de Arroz apartada para el almuerzo."),
@@ -93,16 +91,20 @@ def render(locale):
     )
     count = "".join(f"<div><dt>{label}</dt><dd>{number}</dd></div>" for number, label in portions)
 
+
+    actions = f"""<div class="rg-entry-links"><a class="button" href="#recipe-review">{t("Sort Elena’s recipe", "Ordenar la receta de Elena")} ↓</a>
+<a class="text-link" href="{route("recipes", locale)}#recipe-card">{t("Try a sample recipe in your browser", "Ver una receta de ejemplo en el navegador")} →</a></div>"""
+    opening = stories.intro(locale, "library",
+        t("Where did Elena put the lentil soup recipe?", "¿Dónde quedó la receta de sopa de lentejas de Elena?"),
+        t("Paste her message into Dinners. Keep the lentils and broth with their amounts, save “simmer 25 minutes” as a step, and keep her note about the little blue pot. On Sunday, search your library for lentils.",
+          "Pega su mensaje en Cenas. Guarda las lentejas y el caldo con sus cantidades, «cuece a fuego lento 25 minutos» como paso y lo de la ollita azul como nota. El domingo, busca lentejas en tu recetario."),
+        actions, dinner_screen)
     return f'''<article class="wrap rg-article">
 <nav aria-label="{t("Breadcrumb", "Ruta de navegación")}" class="rg-crumb"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Recipe organizer", "Recetario")}</nav>
-<header class="rg-hero"><div class="rg-intro"><div class="rg-app-line"><p class="rg-eyebrow">{t("Recipe organizer for iPhone", "Organizador de recetas para iPhone")}</p><a href="{route("free", locale)}#iphone-availability">{t("iPhone availability", "Disponibilidad para iPhone")}</a></div>
-<h1>{t("Save Elena’s soup for <em>next Sunday</em>", "Guarda la sopa de Elena para <em>el domingo</em>")}</h1>
-<p class="rg-deck">{t("Keep the recipe and the message together. Next Sunday, search for “lentils” on your iPhone and you’ll find the soup, right down to Elena’s favorite pot.", "Guarda la receta con el mensaje de tu tía. El domingo, busca «lentejas» en tu iPhone y encontrarás la sopa con todo y la nota de Elena sobre su ollita azul.")}</p>
-<div class="rg-entry-links"><a class="button" href="#recipe-review">{t("Sort Elena’s recipe", "Ordenar la receta de Elena")} <span aria-hidden="true">↓</span></a>
-<a class="text-link" href="{route("recipes", locale)}#recipe-card">{t("Try a sample recipe in your browser", "Ver una receta de ejemplo en el navegador")} <span aria-hidden="true">→</span></a></div></div>
+{opening}
 <figure class="rg-letter"><figcaption>{t("Sample source · A message from Elena", "Mensaje de ejemplo · De tu tía Elena")}</figcaption>
 <p class="rg-letter-title">{t("Sunday lentil soup", "Sopa de lentejas del domingo")}</p>
-<blockquote>{t("“Rinse a cup of dry lentils. Four cups of broth, salt to taste. Simmer 25 minutes, then taste. Use the little blue pot.”", "«Enjuaga una taza de lentejas secas. Cuatro tazas de caldo, sal al gusto. Cuece a fuego lento 25 minutos y prueba. Usa la ollita azul».")}</blockquote><p class="rg-yield">{t("Makes four bowls.", "Salen cuatro platos.")}</p></figure></header>
+<blockquote>{t("“Rinse a cup of dry lentils. Four cups of broth, salt to taste. Simmer 25 minutes, then taste. Use the little blue pot.”", "«Enjuaga una taza de lentejas secas. Cuatro tazas de caldo, sal al gusto. Cuece a fuego lento 25 minutos y prueba. Usa la ollita azul».")}</blockquote><p class="rg-yield">{t("Makes four bowls.", "Salen cuatro platos.")}</p></figure>
 
 <section id="recipe-review" class="rg-spread"><div><h2>{t("Keep the little blue pot in the recipe.", "La ollita azul también va en la receta.")}</h2>
 <details class="rg-sorted" open><summary>{t("Elena’s soup, sorted for Sunday dinner", "La receta de Elena, lista para la cena del domingo")}</summary>
@@ -110,7 +112,6 @@ def render(locale):
 <p>{t("In Dinners, choose the option to paste ingredients and steps. Paste Elena’s whole message, then check how the app read it. Keep the lentils and broth as measured ingredients. For the salt, choose “Use without a measured amount.”", "En Cenas, elige la opción de pegar ingredientes y pasos. Pega el mensaje completo de Elena y revisa cómo lo interpretó la app. Guarda las lentejas y el caldo con sus cantidades. Para la sal, elige usarla sin una cantidad medida.")}</p>
 <p>{t("Make the simmer instruction a step and the blue-pot reminder a note. You can undo the last line choice. Enter four servings, then review and save. The original message stays with the recipe for the next time someone asks which pot Elena meant.", "Marca la cocción a fuego lento como un paso y guarda lo de la olla como nota. Puedes deshacer la última elección. Indica que rinde cuatro porciones, revisa la receta y guárdala. El mensaje original queda junto a la receta por si alguien pregunta a qué olla se refería Elena.")}</p>
 </div><div class="rg-revisit"><h3>{t("Find the soup again", "Vuelve a encontrar la sopa")}</h3>
-{dinner_screen}
 <p>{t("Search <strong>Dinner library</strong> for “lentils” and open <strong>Sunday lentil soup</strong>. Check the note about the little blue pot. Pick Sunday to review groceries for four, or pin the soup to Cook soon.", "En <strong>Biblioteca de cenas</strong>, busca «lentejas». Abre <strong>Sopa de lentejas del domingo</strong> y consulta la nota de la ollita azul. Elige el domingo para revisar los ingredientes para cuatro o marca la sopa para cocinarla pronto.")}</p>
 <p>{t("Free has room for one saved dinner. You can review the change before you switch to another recipe.", "El plan gratuito te deja guardar una cena. Puedes revisar el cambio antes de sustituirla por otra receta.")}</p></div></section>
 <section class="rg-scale"><h2>{t("Two more guests?", "¿Vienen dos personas más?")}</h2><div>

@@ -7,7 +7,7 @@ const markets = [
     packs: '/tools/pack-calculator/', trip: '/tools/grocery-cost-estimator/', restock: '/tools/pantry-restock-checklist/',
     featuresLabel: 'App features', packLabel: /unit prices and checkout totals/i, tripLabel: /estimate one grocery trip/i,
     finder: /ingredients that arrived/i, copy: /how to text a copy on iPhone/i,
-    localList: /my list in this browser/i, availability: /no announced release date/i,
+    localList: /my list in this browser/i, availability: /U.S. and Mexico.*eligible U.S. household.*permission for the trip/i,
     packDescription: /whole packs.*checkout/i, tripDescription: /one grocery trip.*your store prices/i,
   },
   {
@@ -16,7 +16,7 @@ const markets = [
     packs: '/es/herramientas/comparar-paquetes/', trip: '/es/herramientas/calcular-gasto-del-super/', restock: '/es/herramientas/que-falta-en-la-despensa/',
     featuresLabel: 'Funciones', packLabel: /precio unitario y el total/i, tripLabel: /gasto de una compra/i,
     finder: /ingredientes que sí llegaron/i, copy: /cómo mandar una copia desde el iPhone/i,
-    localList: /mi lista en este navegador/i, availability: /en México aún no se pueden contratar/i,
+    localList: /mi lista en este navegador/i, availability: /México y EE. UU.*En México aún no se pueden contratar.*hogar de EE. UU.*permiso para esa compra/i,
     packDescription: /por kilo.*menos en caja/i, tripDescription: /una ida al súper.*precios de tu tienda/i,
   },
 ];

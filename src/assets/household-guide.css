@@ -207,3 +207,25 @@
   #main .hh-guide :is(.hh-offer,.hh-week,.hh-questions) { display: block; }
   #main .hh-offer .hh-region, .hh-region .hh-offer-links a { color: black; background: none; }
 }
+
+.hh-oats-steps { padding-inline-start: 1.45rem; }
+.hh-oats-steps li { padding: .45rem 0 .45rem .25rem; max-width: 53ch; }
+.hh-oats-steps li::marker { color: var(--plum); font-weight: 700; }
+.hh-oats-proof { margin: 0; }
+.hh-oats-proof figcaption { margin-top: .65rem; font-size: 1rem; line-height: 1.45; color: var(--muted); }
+#main .hh-guide .hh-offer .hh-region { background: #f6f2f6; color: #25252b; }
+#main .hh-guide .se-oats-substitute { padding: clamp(1rem, 3.5vw, 2.8rem); background: #fff; border-color: var(--divider); scroll-margin-top: .75rem; }
+#main .hh-guide .hh-oats-proof .se-screen { background: #eff5e7; color: #492443; }
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/instrument-serif-regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+#main .hh-guide .se-oats-substitute h2 {
+  font: 400 clamp(2.4rem, 4.2vw, 3.8rem)/1.03 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.025em;
+  color: #492443;
+}

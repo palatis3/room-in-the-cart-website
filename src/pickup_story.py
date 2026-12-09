@@ -1,4 +1,5 @@
 """How a partial pickup affects actual dinner allocations in the iPhone app."""
+import kitchen_stories as stories
 from html import escape
 
 from responsive_media import screen_sources
@@ -123,14 +124,17 @@ def render(locale):
     plans = capture("pickup-allocation", t("Open the iPhone meal breakdown", "Abrir el desglose de comidas en el iPhone"),
         t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
+
+    allocation = stories.evidence(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, 660),
+        t("Tuesday’s tacos have four wraps and need two more. Wednesday needs four. Lunch has both its wraps.", "Hay cuatro tortillas para los tacos del martes y faltan dos. Para el miércoles faltan cuatro. El almuerzo ya tiene sus dos tortillas."),
+        t("The shopper kept two wraps for lunch. The iPhone breaks the six-wrap shortage down by dinner.", "La persona que recibió la compra dejó dos tortillas para el almuerzo. El iPhone muestra cuántas de las seis que faltan corresponden a cada cena."))
+    opening = stories.intro(locale, "pickup",
+        t("Six good wraps. How many can you use for dinner?", "Hay seis tortillas enteras. ¿Cuántas quedan para cenar?"),
+        t("You ordered 12 wraps, eight arrived, and two were torn. Of the six you can use, two were promised for lunch. That leaves four for dinner.", "Pediste 12 tortillas, llegaron ocho y dos se rompieron. De las seis que sí puedes usar, ya apartaste dos para el almuerzo. Te quedan cuatro para cenar."),
+        f'<a class="button" href="#meal-count">{t("Count what’s missing for dinner", "Ver cuántas faltan para la cena")} ↓</a>', allocation)
     return f'''<article class="pickup wrap"><nav class="pickup-crumb" aria-label="{t("Breadcrumb","Ruta de navegación")}"><a href="{route("home",locale)}">{t("Home","Inicio")}</a> / {t("Grocery pickup","Pedido del súper")}</nav>
-<header class="pickup-hero"><div>
-<p class="pickup-kicker">{t("Grocery pickup · iPhone example", "Pedido para recoger · Ejemplo en iPhone")}</p>
-<h1>{t("The store sent <em>two out of three.</em>", "La tienda mandó <em>dos de tres.</em>")}</h1>
-<p class="pickup-lead">{t("You ordered three packs of four wraps. One pack is missing, and two wraps in the bag are torn. Will another four-pack cover both dinners?", "Pediste tres paquetes de cuatro tortillas. Faltó un paquete y dos tortillas llegaron rotas. ¿Con otro paquete de cuatro alcanzará para las dos cenas?")}</p>
-<nav class="pickup-jumps" aria-label="{t("Pickup decisions", "Decisiones sobre el pedido")}">
-<a class="text-link" href="#meal-count">{t("Count what’s missing for dinner", "Ver cuántas faltan para la cena")} <span aria-hidden="true">↓</span></a></nav></div>
-<div class="pickup-ticket"><p class="pickup-kicker">{t("1 pack missing · 4 wraps per pack","Falta 1 paquete · 4 tortillas por paquete")}</p><h2>{t("Wraps","Tortillas")}</h2><dl>{counts}</dl><div class="pickup-answer"><strong>4</strong><span>{t("available for dinner","disponibles para la cena")}</span></div></div></header>
+{opening}
+<div class="pickup-ticket"><p class="pickup-kicker">{t("1 pack missing · 4 wraps per pack","Falta 1 paquete · 4 tortillas por paquete")}</p><h2>{t("Wraps","Tortillas")}</h2><dl>{counts}</dl><div class="pickup-answer"><strong>4</strong><span>{t("available for dinner","disponibles para la cena")}</span></div></div>
 <section class="pickup-block pickup-allocation" id="meal-count"><div><p class="pickup-kicker">{t("When you unpack", "Al guardar la compra")}</p><h2>{t("Which dinners are short?", "¿Cuántas tortillas faltan para cada comida?")}</h2>
 <p>{t("Of the eight wraps that arrived, six can hold a filling. Set two aside for lunch. The other four go to Tuesday’s tacos.", "De las ocho tortillas que llegaron, seis sirven para rellenar. Aparta dos para el almuerzo y usa las otras cuatro para los tacos del martes.")}</p>
 <table><caption>{t("Wraps by meal","Tortillas por comida")}</caption><thead><tr><th scope="col">{t("Meal","Comida")}</th><th scope="col">{t("Needs","Necesita")}</th><th scope="col">{t("Has","Tiene")}</th><th scope="col">{t("Short","Faltan")}</th></tr></thead><tbody>{allocations}</tbody></table>
@@ -146,6 +150,6 @@ def render(locale):
 {competing_offers(locale)}
 {backup_dinner(locale)}
 <section class="pickup-choice"><h2>{t("About the iPhone examples", "Acerca de los ejemplos en el iPhone")}</h2>
-<p class="pickup-region">{t("Household is planned for the United States first.", "Está previsto ofrecer el plan Hogar primero en Estados Unidos.")}</p>
+<p class="pickup-region">{t("Free is planned for the U.S. and Mexico. Household Annual is planned for the U.S. App Store. New paid subscriptions are unavailable in Mexico.", "El plan gratis está previsto para México y EE. UU. El plan Hogar anual está previsto para la App Store de EE. UU. En México no se ofrecen nuevas suscripciones de pago.")}</p>
 <p class="pickup-note"><a href="{route("free",locale)}#iphone-availability">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas en las dos primeras capturas se guardaron en inglés.")}</p>
 </section></article>'''

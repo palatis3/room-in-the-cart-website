@@ -96,7 +96,8 @@ for (const market of markets) {
     for (const count of [1, 0, 3, 2]) {
       await cans.selectOption(String(count));
       await expect(page.locator('[data-shop-short]')).toHaveText(String(3 - count));
-      await page.locator('a[href="#aisle-title"]').click();
+      const shoppingExamples = page.getByRole('navigation', { name: market.locale === 'es-MX' ? 'Ejemplos de compra' : 'Shopping examples' });
+      await shoppingExamples.locator('a[href="#aisle-title"]').click();
       await expect(instruction).toContainText(answers[count]);
       await expect(instruction).toBeInViewport();
     }

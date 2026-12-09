@@ -6,167 +6,219 @@
   const clearButton = form.querySelector("[data-clear]");
   const count = form.querySelector("[role=status]");
   const matchesLink = form.querySelector("[data-matches]");
-  const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const tokens = value => normalize(value).match(/[\p{L}\p{N}]+/gu) || [];
-  const aliases = new Map();
-  if (document.documentElement.lang === "es-MX") {
-    for (const forms of [["ticket", "tickets", "recibo", "recibos"], ["alacena", "alacenas", "despensa", "despensas"]]) {
-      for (const form of forms) aliases.set(form, forms);
-    }
-  }
-  const indexWords = text => tokens(text).flatMap(word => aliases.get(word) || [word]);
-  const groups = [...page.querySelectorAll(".fl-group")].map(section => {
-    const topic = section.dataset.topic;
-    const items = [...section.querySelectorAll(".fl-feature")].map(detail => ({
-      detail,
-      words: indexWords([topic, ...Array.from(detail.children, child => child.textContent), detail.dataset.keywords].join(" ")),
-      keywords: indexWords(detail.dataset.keywords || ""),
-      summary: detail.querySelector("summary"),
-    }));
-    return { section, items };
-  });
-  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+  const topicNav = page.querySelector(".fl-topic-nav");
+  const topicLinks = [...topicNav.querySelectorAll("[data-topic-filter]")];
   const directory = page.querySelector(".fl-directory");
-  const tasks = [...directory.querySelectorAll("li")].map(row => {
-    const link = row.querySelector("a");
-    const task = row.closest(".fl-task").querySelector("h2").textContent;
-    const kind = row.closest(".fl-kind").querySelector("h3").textContent;
-    return { row, link, words: indexWords([task, kind, row.dataset.keywords, link.textContent].join(" ")) };
-  });
+  const groups = [...page.querySelectorAll(".fl-group")];
+  const other = page.querySelector(".fl-other");
+  const languageLink = document.querySelector(".switch-lang");
+  const transferKey = "roominthecart:feature-search:switch";
+  const returnKey = "roominthecart:feature-directory:return";
+  const aliases = new Map();
+  for (const forms of [
+    ["receipt", "receipts", "ticket", "tickets", "recibo", "recibos"],
+    ["pantry", "pantries", "despensa", "despensas", "alacena", "alacenas"],
+  ]) {
+    for (const word of forms) aliases.set(word, forms);
+  }
+  const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  function indexWords(text) {
+    return [...new Set(text.split(" ").flatMap(word => aliases.get(word) || [word]))];
+  }
+  const features = groups.flatMap(group => [...group.querySelectorAll(".fl-feature")].map(detail => ({
+    group, detail, link: detail.querySelector("summary"),
+    words: indexWords(detail.dataset.index), keywords: indexWords(detail.dataset.keywords),
+  })));
+  const tasks = [...directory.querySelectorAll("li")].map(row => ({
+    row, link: row.querySelector("a"), words: indexWords(row.dataset.index),
+  }));
+  let topic = "";
   let beforeSearch;
   let firstResult;
-  const transferKey = "roominthecart:feature-search:switch";
-  const languageLink = document.querySelector(".switch-lang");
 
-  // History belongs to this visit; only an explicit language switch transfers the query.
-  function rememberQuery() {
-    if ((history.state?.featureSearch || "") === input.value) return;
-    try {
-      history.replaceState({...history.state, featureSearch: input.value}, "");
-    } catch { /* Filtering still works with unavailable history storage. */ }
+  // Keep private queries out of URLs and request logs. Normal history traversal
+  // restores its own entry. A deliberate language or guide link gets a one-use
+  // handoff even if the browser discarded the previous document.
+  function currentState() {
+    return {query: input.value, topic};
   }
-
-  function restoreQuery() {
-    let query = history.state?.featureSearch;
+  function remember() {
+    const state = currentState();
+    const previous = history.state?.featureDirectory;
+    if (previous?.query === state.query && previous.topic === state.topic) return;
+    try { history.replaceState({...history.state, featureDirectory: state}, ""); }
+    catch { /* The current page still filters when history storage is unavailable. */ }
+  }
+  function readTransfer(key) {
+    try { return JSON.parse(sessionStorage.getItem(key)); }
+    catch { return null; }
+  }
+  function consumeTransfer(key) {
+    try { sessionStorage.removeItem(key); } catch { /* Session storage may be blocked. */ }
+  }
+  function restore() {
     const address = new URL(location.href);
-    if (address.searchParams.get("continue") !== "search") {
-      if (typeof query === "string") input.value = query;
-      return;
-    }
-    try {
-      const transfer = JSON.parse(sessionStorage.getItem(transferKey));
+    let state = history.state?.featureDirectory;
+    if (address.searchParams.get("continue") === "search") {
+      const transfer = readTransfer(transferKey);
       if (transfer?.destination === location.pathname) {
-        sessionStorage.removeItem(transferKey);
-        query = transfer.query;
+        state = transfer;
+        consumeTransfer(transferKey);
       }
-    } catch { /* The directory can still restore this visit from browser history. */ }
-    if (typeof query === "string") input.value = query;
-    address.searchParams.delete("continue");
-    history.replaceState({...history.state, featureSearch:input.value}, "", address);
-  }
-
-  languageLink?.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey) return;
-    rememberQuery();
-    const destination = new URL(languageLink.href);
-    if (!input.value) return;
-    if (!destination.hash ||
-        document.getElementById(destination.hash.slice(1))?.closest("[hidden]")) {
-      destination.hash = "topics";
-      languageLink.href = destination.href;
+      address.searchParams.delete("continue");
+      try { history.replaceState(history.state, "", address); } catch { /* URL cleanup is optional. */ }
+    } else if (!state && document.referrer) {
+      const transfer = readTransfer(returnKey);
+      const from = new URL(document.referrer);
+      if (transfer?.directory === location.pathname && from.origin === location.origin && from.pathname === transfer.guide) {
+        state = transfer;
+        consumeTransfer(returnKey);
+      }
     }
-    try {
-      sessionStorage.setItem(transferKey, JSON.stringify({
-        destination:destination.pathname, query:input.value,
-      }));
-      destination.searchParams.set("continue", "search");
-      languageLink.href = destination.href;
-    } catch { /* Follow the ordinary localized link when storage is unavailable. */ }
-  });
-  window.addEventListener("pagehide", rememberQuery);
-  input.addEventListener("input", rememberQuery);
+    input.value = state?.query ?? history.state?.featureSearch ?? "";
+    topic = groups.some(group => group.id === state?.topic) ? state.topic : "";
+    remember();
+  }
 
   function filter() {
-    const terms = tokens(input.value);
-    clearButton.disabled = input.value.length === 0;
-    if (terms.length && !beforeSearch) {
-      beforeSearch = new Set(page.querySelectorAll(".fl-feature[open]"));
-    }
+    const terms = normalize(input.value).match(/[\p{L}\p{N}]+/gu) || [];
+    const searching = terms.length > 0;
+    const contains = words => terms.every(term => words.some(word => word.startsWith(term)));
     let matches = 0;
-    firstResult = undefined;
-    let keywordResult;
-    const containsTerms = words => terms.every(term => words.some(word => word.startsWith(term)));
-    for (const { section, items } of groups) {
-      let groupCount = 0;
-      for (const { detail, words, keywords, summary } of items) {
-        const matched = containsTerms(words);
-        detail.hidden = !matched;
-        if (terms.length) detail.open = matched;
-        else if (beforeSearch) detail.open = beforeSearch.has(detail);
-        if (matched) {
-          groupCount++;
-          firstResult ??= summary;
-          if (terms.length && containsTerms(keywords)) keywordResult ??= summary;
-        }
-      }
-      section.hidden = groupCount === 0;
-      matches += groupCount;
-    }
+    let firstKeyword;
+    let firstFeature;
     let firstTask;
-    for (const { row, link, words } of tasks) {
-      row.hidden = !containsTerms(words);
+    if (searching && !beforeSearch) beforeSearch = new Set(page.querySelectorAll(".fl-feature[open]"));
+
+    for (const {group, detail, link, words, keywords} of features) {
+      const matched = (!topic || topic === group.id) && contains(words);
+      detail.hidden = !matched;
+      if (searching) detail.open = matched;
+      else if (beforeSearch) detail.open = beforeSearch.has(detail);
+      if (matched) {
+        matches++;
+        firstFeature ??= link;
+        if (searching && contains(keywords)) firstKeyword ??= link;
+      }
+    }
+    if (!searching) beforeSearch = undefined;
+    for (const section of groups) section.hidden = !section.querySelector(".fl-feature:not([hidden])");
+    for (const {row, link, words} of tasks) {
+      row.hidden = Boolean(topic) || !contains(words);
       if (!row.hidden) {
         matches++;
         firstTask ??= link;
       }
     }
-    for (const block of directory.querySelectorAll(".fl-kind, .fl-task")) {
-      block.hidden = !block.querySelector("li:not([hidden])");
+    other.hidden = !firstTask;
+    for (const section of directory.querySelectorAll(".fl-task, .fl-kind")) {
+      section.hidden = !section.querySelector("li:not([hidden])");
     }
-    directory.hidden = !firstTask;
-    if (!terms.length) beforeSearch = undefined;
-    page.classList.toggle("fl-filtered", terms.length > 0);
-    page.classList.toggle("fl-show-results", terms.length > 0 && matches > 0);
-    matchesLink.hidden = !terms.length || !matches;
+    for (const link of topicLinks) {
+      if (link.dataset.topicFilter === topic) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+    clearButton.disabled = !input.value && !topic;
+    page.classList.toggle("fl-filtered", searching);
+    page.classList.toggle("fl-topic-selected", Boolean(topic));
+    topicNav.hidden = searching && !topic && matches > 0;
+    firstResult = firstKeyword || firstFeature || firstTask;
+    matchesLink.hidden = !searching || !firstResult;
     if (!matchesLink.hidden) {
-      firstResult = keywordResult || firstTask || firstResult;
       matchesLink.href = "#" + firstResult.id;
       matchesLink.querySelector("[data-result-title]").textContent = firstResult.firstElementChild.textContent;
     }
-    let message = count.dataset.all;
-    if (terms.length) {
-      if (!matches) message = count.dataset.none;
-      else message = matches === 1 ? count.dataset.one : count.dataset.some;
-    }
-    count.textContent = message.replace("{n}", matches).replace("{total}", total).replace("{tasks}", tasks.length);
+    const message = !searching && !topic ? count.dataset.all
+      : !matches ? count.dataset.none : matches === 1 ? count.dataset.one : count.dataset.some;
+    count.textContent = message.replace("{n}", matches).replace("{total}", features.length).replace("{tasks}", tasks.length);
   }
 
-  function clearSearch() {
+  function reset() {
     input.value = "";
-    rememberQuery();
+    topic = "";
     filter();
+    remember();
   }
-
+  function isOrdinaryClick(event) {
+    return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+  }
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (!beforeSearch) return;
-    firstResult?.focus();
+    if (!matchesLink.hidden) firstResult.focus();
+    else if (!input.value.trim()) {
+      topicNav.querySelector('[aria-current="true"]').focus();
+    } else input.focus();
   });
-  input.addEventListener("input", filter);
+  input.addEventListener("input", () => {
+    filter();
+    remember();
+  });
   clearButton.addEventListener("click", () => {
-    clearSearch();
+    reset();
     input.focus();
   });
-  // A topic link always opens the full topic, even after a narrow search.
-  page.querySelector(".fl-topic-nav").addEventListener("click", event => {
-    if (input.value && event.target.closest("a")) clearSearch();
+  topicNav.addEventListener("click", event => {
+    const link = event.target.closest("[data-topic-filter]");
+    if (!link || !isOrdinaryClick(event)) return;
+    topic = link.dataset.topicFilter;
+    input.value = "";
+    filter();
+    // Publish the fragment and its filter together. A reload can interrupt the
+    // asynchronous hashchange from a native anchor after the rows are visible.
+    try {
+      if (location.hash === link.hash) remember();
+      else history.pushState({...history.state, featureDirectory: currentState()}, "", link.hash);
+    } catch { return; } // Fall back to the normal anchor when history is unavailable.
+    event.preventDefault();
+    const target = document.getElementById(link.hash.slice(1));
+    target.focus({preventScroll: true});
+    target.scrollIntoView();
   });
-  restoreQuery();
-  filter();
-  form.hidden = false;
-  if (input.value && document.getElementById(location.hash.slice(1))?.closest("[hidden]")) {
-    history.replaceState(history.state, "", "#topics");
-    page.querySelector("#topics").scrollIntoView();
+  page.querySelector(".fl-shortcuts").addEventListener("click", event => {
+    if (isOrdinaryClick(event) && event.target.closest("a")) reset();
+  });
+  page.addEventListener("click", event => {
+    if (!isOrdinaryClick(event)) return;
+    const link = event.target.closest("a");
+    if (!link || link.hasAttribute("data-zoom")) return;
+    const destination = new URL(link.href);
+    if (destination.origin !== location.origin || destination.pathname === location.pathname) return;
+    try {
+      sessionStorage.setItem(returnKey, JSON.stringify({
+        ...currentState(), directory: location.pathname, guide: destination.pathname,
+      }));
+    } catch { /* Browser Back still restores the feature directory's own history. */ }
+  });
+  languageLink?.addEventListener("click", event => {
+    if (!isOrdinaryClick(event) || (!input.value && !topic)) return;
+    const destination = new URL(languageLink.href);
+    const target = document.getElementById(destination.hash.slice(1));
+    if (!target || target.closest("[hidden]")) destination.hash = topic || "topics";
+    try {
+      sessionStorage.setItem(transferKey, JSON.stringify({...currentState(), destination: destination.pathname}));
+      destination.searchParams.set("continue", "search");
+    } catch { /* An ordinary localized anchor still opens the corresponding task. */ }
+    languageLink.href = destination.href;
+  });
+  function openTarget() {
+    const target = document.getElementById(location.hash.slice(1));
+    const feature = target?.closest(".fl-feature");
+    if (feature && !feature.hidden) feature.open = true;
   }
+  window.addEventListener("hashchange", () => {
+    remember();
+    openTarget();
+  });
+  // Browser history records the state for each topic, search and dialog entry.
+  window.addEventListener("popstate", event => {
+    if (!event.state?.featureDirectory) return;
+    input.value = event.state.featureDirectory.query;
+    topic = event.state.featureDirectory.topic;
+    filter();
+    openTarget();
+  });
+  restore();
+  filter();
+  openTarget();
+  form.hidden = false;
 })();

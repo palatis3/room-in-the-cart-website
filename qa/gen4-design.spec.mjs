@@ -1,50 +1,61 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const families = JSON.parse(readFileSync(new URL('../tests/guide-routes.json', import.meta.url)));
-const locales = ['en-US', 'es-MX'];
+const routes = JSON.parse(readFileSync(new URL('../tests/guide-routes.json', import.meta.url)));
+const shelfIndex = new Set(['/features/', '/free/', '/household/', '/contact/']);
 
-for (const locale of locales) {
-  test(`interior mastheads share the directory type hierarchy across ${locale} routes`, async ({ page }) => {
+for (const locale of ['en-US', 'es-MX']) {
+  test(`interior headings stay readable and use the type for their page in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     test.setTimeout(60_000);
-    const home = locale === 'en-US' ? '/' : '/es/';
-    await page.goto(locale === 'en-US' ? '/features/' : '/es/funciones/');
-    const reference = await page.locator('main h1').evaluate(heading => {
-      const style = getComputedStyle(heading);
-      return {
-        face: style.fontFamily,
-        weight: style.fontWeight,
-        tracking: parseFloat(style.letterSpacing) / parseFloat(style.fontSize),
-        accent: getComputedStyle(heading.querySelector('em')).color,
-      };
-    });
-    const routes = families.map(pair => pair[locale].path);
-    routes.push(locale === 'en-US' ? '/contact/' : '/es/contacto/', home + 'unavailable-gen4/');
-    for (const url of routes) {
-      await test.step(url, async () => {
-        await page.goto(url);
+    const paths = routes.map(pair => [pair['en-US'].path, pair[locale].path]);
+    paths.push(['/contact/', locale === 'en-US' ? '/contact/' : '/es/contacto/']);
+    paths.push(['/404', locale === 'en-US' ? '/unavailable-gen4/' : '/es/unavailable-gen4/']);
+
+    for (const [canonicalPath, path] of paths) {
+      await test.step(path, async () => {
+        const response = await page.goto(path);
+        const missing = canonicalPath === '/404';
+        expect(response.status()).toBe(missing ? 404 : 200);
         const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+        await expect(heading).toBeVisible();
+        // One uninterrupted text node also prevents Safari from joining words at styled boundaries.
+        await expect(heading.locator(':scope > *')).toHaveCount(0);
+        const visibleTitle = (await heading.innerText()).replace(/\s+/g, ' ').trim();
+        expect(visibleTitle).toMatch(/\S+ \S+/);
+        await expect(heading).toHaveAccessibleName(visibleTitle);
         const type = await heading.evaluate(async element => {
           await document.fonts.ready;
           const title = getComputedStyle(element);
-          const bounds = element.getBoundingClientRect();
           const root = document.documentElement;
+          const bounds = element.getBoundingClientRect();
+          const face = title.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+          const loadedFace = [...document.fonts].some(font =>
+            font.family.replace(/["']/g, '') === face && font.status === 'loaded');
           return {
-            face: title.fontFamily, weight: title.fontWeight,
-            tracking: parseFloat(title.letterSpacing) / parseFloat(title.fontSize),
-            accent: element.querySelector('em') && getComputedStyle(element.querySelector('em')).color,
+            face, loadedFace,
+            weight: Number(title.fontWeight),
             ratio: parseFloat(title.fontSize) / parseFloat(getComputedStyle(root).fontSize),
             left: bounds.left, right: bounds.right, width: root.clientWidth,
           };
         });
-        expect(type.face).toBe(reference.face);
-        expect(type.weight).toBe(reference.weight);
-        expect(type.tracking).toBeCloseTo(reference.tracking, 3);
-        if (families.some(pair => pair[locale].path === url)) expect(type.accent).toBe(reference.accent);
+
+        if (missing) {
+          expect(type.face).toBe('Bitter');
+          expect(type.weight).toBe(800);
+        } else if (shelfIndex.has(canonicalPath)) {
+          expect(type.face).toBe('Figtree');
+          expect(type.weight).toBeGreaterThan(400);
+        } else {
+          // Both the shopper questions and the shorter tool introductions use the story face.
+          expect(type.face).toBe('Instrument Serif');
+          expect(type.weight).toBe(400);
+        }
+        expect(type.loadedFace, type.face).toBe(true);
         expect(type.ratio).toBeGreaterThanOrEqual(2);
         expect(type.left).toBeGreaterThanOrEqual(0);
         expect(type.right).toBeLessThanOrEqual(type.width + 1);
+        expect(await textContrast(heading)).toBeGreaterThanOrEqual(3);
       });
     }
   });
@@ -114,7 +125,12 @@ test('prices and the labels on native examples are legible in both themes', asyn
       return new Set(Array.from(range.getClientRects(), rect => rect.top)).size;
     });
     expect(amountLines).toBe(1);
+    await expect(amount).toHaveCSS('font-family', /Figtree/);
     await expect(amount).toHaveCSS('font-variant-numeric', /tabular-nums/);
+    const price = page.locator('#pack-priceA');
+    await expect(price).toBeEditable();
+    await expect(price).toHaveAccessibleName(/price/i);
+    await expect(price).toHaveCSS('font-family', /Figtree/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
 
     for (const [route, label] of [
@@ -134,9 +150,12 @@ test('the calculator illustration loads only when there is room beside the worki
   await expect(page.locator('.pc-metric')).toBeInViewport();
   const requestedArt = () => page.evaluate(() => performance.getEntriesByType('resource')
     .map(entry => new URL(entry.name).pathname.split('/').pop())
-    .filter(name => name === 'pantry-spots-510.webp' || name.startsWith('chapter-grocery-packs')));
+    .filter(name => name === 'egg-carton.jpg' || name === 'pantry-spots-510.webp' || name.startsWith('chapter-grocery-packs')));
   expect(await requestedArt()).toEqual([]);
   await page.setViewportSize({ width: 1280, height: 850 });
-  await expect.poll(requestedArt).toEqual(['pantry-spots-510.webp']);
+  await expect.poll(requestedArt).toEqual(['egg-carton.jpg']);
+  const illustration = page.locator('.ks-pack-art');
+  await expect(illustration).toBeInViewport();
+  await expect(illustration).toHaveCSS('background-image', /\/stories\/egg-carton\.jpg/);
   await expect(page.locator('.pc-metric')).toBeInViewport();
 });
