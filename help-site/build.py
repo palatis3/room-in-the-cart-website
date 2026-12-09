@@ -1,4 +1,4 @@
-"""Package the two public help pages as a static Vercel build."""
+"""Package the public help pages and their assets as a static Vercel build."""
 import argparse
 from pathlib import Path
 from shutil import copyfile
@@ -10,8 +10,7 @@ output = parser.parse_args().output
 output.mkdir(parents=True, exist_ok=False)
 
 copyfile(source / "config.json", output / "config.json")
-for topic in ("privacy", "support"):
-    relative = Path(topic) / "index.html"
-    destination = output / "static" / relative
-    destination.parent.mkdir(parents=True)
-    copyfile(source / "public" / relative, destination)
+for asset in ("privacy/index.html", "support/index.html", "fonts/bitter-latin-800.woff2", "fonts/bitter-OFL.txt"):
+    destination = output / "static" / asset
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    copyfile(source / "public" / asset, destination)

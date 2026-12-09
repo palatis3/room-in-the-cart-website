@@ -7,6 +7,10 @@ import { chromium, devices, webkit } from '@playwright/test';
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
   const topic = /^\/(privacy|support)\/?$/.exec(path)?.[1];
+  if (path === '/fonts/bitter-latin-800.woff2') {
+    const font = new URL('./public' + path, import.meta.url);
+    return response.writeHead(200, { 'Content-Type': 'font/woff2' }).end(await readFile(font));
+  }
   if (!topic) return response.writeHead(404).end();
   const source = new URL('./public/' + topic + '/index.html', import.meta.url);
   response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(source));
@@ -30,6 +34,7 @@ function measure(locator) {
 async function exerciseMobile(browser, base, scripted, magnified) {
   const context = await browser.newContext({
     ...devices['iPhone 16'], javaScriptEnabled: scripted, reducedMotion: 'reduce',
+    colorScheme: magnified ? 'dark' : 'light',
     viewport: { width: magnified ? 320 : 390, height: magnified ? 640 : 844 }
   });
   try {
@@ -45,6 +50,11 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         const article = page.locator('article:visible');
         assert.equal(await article.getAttribute('id'), lang);
         const heading = article.locator('h1');
+        const loadedFont = await heading.evaluate(async () => {
+          await document.fonts.ready;
+          return [...document.fonts].some(font => font.family === 'Bitter' && font.status === 'loaded');
+        });
+        assert.ok(loadedFont, topic + ' ' + lang + ' self-hosted Bitter');
         const sizes = await heading.evaluate(h1 => ({
           heading: parseFloat(getComputedStyle(h1).fontSize),
           section: parseFloat(getComputedStyle(document.querySelector('.answers h2')).fontSize),

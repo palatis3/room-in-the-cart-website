@@ -1,18 +1,20 @@
 import {test, expect} from '@playwright/test';
 
 for (const [url, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
-  test('the first view gives the meal, shortage and ingredient finder distinct places in ' + lang, async ({page}) => {
+  test('the opening dinner link and interactive tortilla shortage work in ' + lang, async ({page}) => {
     await page.setViewportSize({width:390, height:844});
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     const heading = page.locator('#hp-headline');
-    await expect(heading).toHaveCSS('font-family', /Figtree/);
-    expect(Number(await heading.evaluate(h => getComputedStyle(h).fontWeight))).toBeGreaterThanOrEqual(650);
-    await expect(heading.locator('em')).toHaveCSS('font-style','normal');
-    for (const css of ['.hp-recipe img', '[data-list-link]', '.hp-more a']) {
-      await expect(page.locator(css)).toBeInViewport({ratio:1});
-    }
+    await expect(heading).toHaveCSS('font-family', /Bitter/);
+    await expect(heading).toHaveCSS('font-weight', '800');
+    await expect(page.locator('body')).toHaveCSS('font-family', /Figtree/);
+    const start = page.locator('.market-lead .market-primary');
+    await expect(start).toBeInViewport({ratio:1});
+    await expect(start).toHaveAttribute('href', '#dinner');
+    await start.click();
+    await expect(page.locator('#dinner')).toBeInViewport();
     const [food, controls, action] = await Promise.all(['.hp-recipe', '.hp-choices', '.hp-more'].map(s => page.locator(s).boundingBox()));
     expect(food.y + food.height).toBeLessThanOrEqual(controls.y + 1);
     expect(action.y).toBeGreaterThan(controls.y + controls.height);

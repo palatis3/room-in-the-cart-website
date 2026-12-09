@@ -137,8 +137,8 @@ def social_card(key, locale):
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
     return f"{ORIGIN}/assets/share-{locale}.jpg", local(locale,
-        "Dinner ideas from Room in the Cart on an iPhone beside a plate of tacos",
-        "Ideas para cenar en el iPhone junto a un plato de tacos")
+        "“What can I make with what I have?” A cook adds peas and corn to a skillet of ground beef.",
+        "¿Qué cocino con lo que tengo? Una cocinera agrega chícharos y elote a una sartén con carne molida.")
 
 
 def metadata(key, locale):
@@ -246,13 +246,16 @@ def document(key, locale, body, indexing="prelaunch"):
         style += '<link rel="stylesheet" href="/assets/interior-design.css">'
     if (key in NATIVE_PAGES and key != "features") or key == "pickup":
         style += '<link rel="stylesheet" href="/assets/guide-finish.css">'
+    style += '<link rel="stylesheet" href="/assets/market-print.css">'
+    if key != "home":
+        style += '<link rel="stylesheet" href="/assets/market-interiors.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
         ("shopping", ("shopping", "list", "pricebook", "calculator", "secondstore", "estimate", "pickup", "period", "shared")),
     ) if key in pages), "brand")
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#43263D"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#5E2A50"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>

@@ -1,37 +1,72 @@
-// Run after building the site and starting the local preview server.
-import { chromium } from 'playwright';
-import { dirname, resolve } from 'node:path';
+// Render directly from the localized homepage lead and tracked artwork, offline.
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
 
-const origin = process.argv[2] || 'http://127.0.0.1:8050';
-const output = resolve(dirname(fileURLToPath(import.meta.url)), '../src/media');
+const src = new URL('../src/', import.meta.url);
+const media = new URL('media/', src);
+const locales = ['en-US', 'es-MX'];
+const leads = JSON.parse(execFileSync('python3', ['-B', '-c', [
+  'import json, sys',
+  'from market_home import market_home',
+  'print(json.dumps([market_home(locale) for locale in sys.argv[1:]]))',
+].join('\n'), ...locales], { cwd: src, encoding: 'utf8' }));
+
+async function dataURL(name, type) {
+  const data = await readFile(new URL(name, media));
+  return 'data:' + type + ';base64,' + data.toString('base64');
+}
+
+const [bitter, figtree, icon, illustration] = await Promise.all([
+  dataURL('fonts/bitter-latin-800.woff2', 'font/woff2'),
+  dataURL('fonts/figtree-latin-wght-normal.woff2', 'font/woff2'),
+  dataURL('app-icon.png', 'image/png'),
+  dataURL('kitchen-print-960.webp', 'image/webp'),
+]);
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BINARY });
 try {
-  for (const [locale, route, headline, subtitle] of [
-    ['en-US', '/', 'Plan dinner.<br>Buy only what’s <em>missing.</em>', 'Your pantry, dinner ideas and grocery list on iPhone.'],
-    ['es-MX', '/es/', 'Planea la cena.<br>Compra solo lo que <em>falta.</em>', 'Tu despensa, ideas para cenar y la lista del súper en tu iPhone.'],
-  ]) {
-    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-    await page.goto(new URL(route, origin).href);
-    await page.setContent(`<!doctype html><html lang="${locale}"><meta charset="utf-8"><style>
-      @font-face{font-family:Garden;src:url(/assets/fonts/instrument-serif-regular.woff2)}
-      @font-face{font-family:Garden;src:url(/assets/fonts/instrument-serif-italic.woff2);font-style:italic}
-      @font-face{font-family:Source;src:url(/assets/fonts/source-sans-3.woff2)}
-      *{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#351c31;font-family:Source,sans-serif}
-      main{height:630px;display:grid;grid-template-columns:1fr 1fr;padding:32px;gap:20px}
-      section{padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between}
-      header{font:35px Garden,serif;display:flex;gap:12px;align-items:center}header img{width:43px;height:43px;border-radius:10px}
-      h1{font:86px/.98 Garden,serif;letter-spacing:-.035em;margin:20px 0 24px}footer{font:26px/1.18 Source,sans-serif;max-width:30ch}
-      aside{position:relative;overflow:hidden;border-radius:8px}.photo{width:100%;height:100%;object-fit:cover;object-position:62% center}
-      .screen{position:absolute;left:24px;bottom:31px;width:213px;border:4px solid #351c31;border-radius:32px;box-shadow:0 6px 26px #241d2540}
-      </style><main><section><header><img src="/assets/app-icon.png" alt="">Room in the Cart</header><h1>${headline}</h1><footer>${subtitle}</footer></section>
-      <aside><img class="photo" src="/assets/taco-table-wide-1280.avif" alt=""><img class="screen" src="/assets/screens/${locale}/build14-dinners-640.webp" alt=""></aside></main></html>`);
-    await page.evaluate(async () => {
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, offline: true,
+  });
+  await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
+    @font-face { font-family: Bitter; src: url("${bitter}"); font-weight: 800; }
+    @font-face { font-family: Figtree; src: url("${figtree}"); font-weight: 300 900; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fbf7f0; color: #281b29; border-top: 6px solid #5e2a50; }
+    header { height: 98px; margin: 0 40px; display: flex; align-items: center; gap: 14px;
+      color: #5e2a50; font: 800 38px/1 Bitter, Georgia, serif; letter-spacing: -.04em; }
+    header img { width: 52px; height: 52px; border-radius: 12px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; height: 492px; margin: 0 40px;
+      border-block: 2px solid #c4b6af; }
+    figure { display: grid; align-items: center; margin: 0; background: #f2ebe3;
+      border-right: 1px solid #c4b6af; }
+    figure img { display: block; width: 100%; }
+    section { align-self: center; padding: 0 4px 0 40px; }
+    h1 { margin: 0; font: 800 68px/1.035 Bitter, Georgia, serif; letter-spacing: -.04em; text-wrap: balance; }
+    p { margin: 22px 0 0; font: 500 28px/1.25 Figtree, sans-serif; }
+  </style></head><body>
+    <header><img src="${icon}" alt="">Room in the Cart</header>
+    <main><figure><img src="${illustration}" alt=""></figure><section><h1></h1><p></p></section></main>
+  </body></html>`);
+  for (const [index, locale] of locales.entries()) {
+    await page.evaluate(async ({ locale, lead }) => {
+      document.documentElement.lang = locale;
+      const template = document.createElement('template');
+      template.innerHTML = lead;
+      for (const tag of ['h1', 'p']) {
+        document.querySelector('section ' + tag).textContent = template.content.querySelector('.market-copy ' + tag).textContent;
+      }
       await document.fonts.ready;
       await Promise.all(Array.from(document.images, image => image.decode()));
-    });
-    await page.screenshot({ path: resolve(output, 'share-' + locale + '.jpg'), type: 'jpeg', quality: 88 });
-    await page.close();
+      const copy = document.querySelector('section').getBoundingClientRect();
+      const frame = document.querySelector('main').getBoundingClientRect();
+      if (copy.top < frame.top || copy.bottom > frame.bottom || document.documentElement.scrollWidth > innerWidth) {
+        throw Error(locale + ' card copy exceeds its frame');
+      }
+    }, { locale, lead: leads[index] });
+    await page.screenshot({ path: fileURLToPath(new URL('share-' + locale + '.jpg', media)), type: 'jpeg', quality: 90 });
   }
 } finally {
   await browser.close();
