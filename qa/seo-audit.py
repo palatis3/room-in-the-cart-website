@@ -1,5 +1,6 @@
 """Check the canonical page map, crawl directives, page graph and bilingual metadata. No external requests."""
 import argparse
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -7,6 +8,9 @@ import json
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.verify_site import Markup as ReleaseMarkup
+
 DIST = ROOT / 'dist'
 ORIGIN = 'https://roominthecart.com'
 HOME = {'en-US': '/', 'es-MX': '/es/'}
@@ -100,6 +104,16 @@ def run(indexing="prelaunch"):
             assert p.lang == ('es-MX' if home == '/es/' else 'en-US'), path
             directory = '/es/funciones/' if home == '/es/' else '/features/'
             assert {directory, home} <= set(p.main_links), path
+            # Exercise the live release verifier on the exact generated 404 too.
+            # A footer link must not mask an obsolete recovery action in main.
+            html = (output / path.lstrip('/')).read_text()
+            dom = ReleaseMarkup()
+            dom.feed(html)
+            assert dom.has_recovery_links(home), (path, 'live recovery check')
+            stale = ReleaseMarkup()
+            stale.feed(f'<main><a href="{home}">Home</a><a href="{home}#guides">Tools</a></main>'
+                       f'<footer><a href="{directory}">Directory</a></footer>')
+            assert not stale.has_recovery_links(home), (path, 'footer hid a broken recovery link')
             assert not p.canonical() and not p.alternates(), path
             continue
         canon = ORIGIN + path

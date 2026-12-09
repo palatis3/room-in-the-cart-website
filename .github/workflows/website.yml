@@ -15,7 +15,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
+  website:
+    name: Website browser tests (${{ matrix.part }}/4)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     container:
       # Match the Playwright package in package-lock.json. Both browser engines and system dependencies are included.
@@ -34,17 +39,37 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      # The first job builds both packages and verifies that the prelaunch
+      # output survives. Other jobs build the same prelaunch site for Playwright.
       - name: Verify prelaunch site, help pages, calculations and edge responses
+        if: matrix.part == 1
         run: npm run verify:prelaunch
       - name: Verify public package and retained prelaunch output
+        if: matrix.part == 1
         run: npm run verify:indexing -- --check-prelaunch
+      - name: Build prelaunch site
+        if: matrix.part != 1
+        run: python3 -B src/build.py
       - name: Check desktop, tablet and phone layouts and interactions
         id: browsers
-        run: npm run test:browser
+        run: npm run test:browser -- --shard=${{ matrix.part }}/4
       - name: Save browser failure evidence
         if: failure() && steps.browsers.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-failures
+          name: browser-failures-${{ matrix.part }}
           path: test-results/
           retention-days: 7
+
+  # Keep the existing required check. A failed or canceled matrix must never
+  # turn the branch protection gate into a skipped job.
+  verify:
+    needs: website
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every browser group and both package checks
+        env:
+          RESULT: ${{ needs.website.result }}
+        run: test "$RESULT" = success
