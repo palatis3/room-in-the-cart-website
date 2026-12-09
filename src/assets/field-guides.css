@@ -738,4 +738,24 @@
     white-space: pre-line;
   }
   .fg-list .fg-import-receipt [data-review-quantity] { display: block; max-width: 100%; }
+  #main .fg-list .fg-worksheet [data-use-dinner-total] {
+    appearance: none;
+    font: inherit;
+    font-weight: 700;
+    color: var(--plum);
+    background: var(--surface-plan);
+    border: 1px solid currentColor;
+    border-radius: .75rem;
+    cursor: pointer;
+    grid-column: 1 / -1;
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin-block: .25rem;
+    padding: .4rem .75rem;
+  }
+}
+@media print {
+  [data-use-dinner-total] { display: none !important; }
 }

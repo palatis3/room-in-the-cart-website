@@ -157,6 +157,7 @@ if (worksheet) {
     receiptTarget.scrollIntoView({block:'center'});
   });
   function refreshSkippedDinners() {
+    rows.querySelector('[data-use-dinner-total]')?.remove();
     if (receiptHost.hidden || !Array.isArray(importReceipt?.skippedDinners)) return;
     receiptHost.querySelectorAll('[data-skipped-dinner]').forEach(note => note.remove());
     for (const item of importReceipt.skippedDinners) {
@@ -181,6 +182,19 @@ if (worksheet) {
       edit.setAttribute('aria-label', edit.textContent + ' · ' + name.value);
       edit.addEventListener('click', () => {
         worksheet.querySelector('[data-list-view="edit"]').click();
+        // Keep the reviewed amount beside the field when its receipt scrolls
+        // out of sight. Only an explicit choice changes the saved total.
+        rows.querySelector('[data-use-dinner-total]')?.remove();
+        const use = document.createElement('button');
+        use.type = 'button';
+        use.dataset.useDinnerTotal = '';
+        use.textContent = t('Use ', 'Usar ') + item.quantity + t(' total', ' en total');
+        use.addEventListener('click', () => {
+          quantity.value = item.quantity;
+          editField(quantity, true);
+          quantity.focus({preventScroll:true});
+        });
+        quantity.nextElementSibling.after(use);
         quantity.focus({preventScroll:true});
         quantity.scrollIntoView({block:'center'});
       });

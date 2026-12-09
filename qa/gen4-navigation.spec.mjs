@@ -32,6 +32,10 @@ for (const market of markets) {
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
     await header.locator('.brand').focus();
+    // Chromium can re-center the sticky link before reverse tabbing.
+    await page.evaluate(() => window.scrollTo(0, 221));
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await expect(top).toBeVisible();
     // Option-Tab visits links when Safari's full keyboard access is off.
     const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
     await page.keyboard.press('Shift+' + tab);

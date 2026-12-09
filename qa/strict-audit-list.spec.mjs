@@ -212,73 +212,90 @@ for (const [index, m] of markets.entries()) {
   });
 }
 
-test('a skipped scaled dinner links to the exact saved amount and distinguishes its remainder', async ({page}) => {
-  const planner = '/meal-planner/#ingredient-dinners';
-  const shop = page.locator('[data-shop-match="quesadillas"]');
-  await page.goto(planner);
-  await shop.click();
-  await page.locator('[data-sheet-estimate]').click();
-  const trip = page.locator('[data-trip-row]').first();
-  await page.locator('#trip-limit').fill('5');
-  await trip.locator('[data-checkout-pack]').click();
-  await trip.locator('[data-qty]').fill('1');
-  await trip.locator('[data-price]').fill('4.50');
-  await trip.locator('[data-known-pack-size]').fill('8 oz');
-  await page.locator('[data-return-review]').click();
-  await page.locator('[data-return-cancel]').click();
-  await trip.locator('[data-price]').fill('3.20');
-  await page.locator('[data-return-review]').click();
-  await page.locator('[data-return-save]').click();
-  await page.locator('[data-list-view=store]').click();
-  await page.locator('[data-partial-for]').click();
-  await page.locator('[data-pick-editor] input').fill('2');
-  await page.locator('[data-pick-editor] [type=submit]').click();
-  await page.goto(planner);
-  await page.locator('#wm-match-servings').selectOption('4');
-  await shop.click();
-  const review = page.locator('[data-import-review]');
-  await expect(review.getByRole('checkbox', {name:/Cheddar/})).not.toBeChecked();
-  await expect(review.locator('fieldset')).toContainText('In cart 2 oz · Still needed 1 oz');
-  await review.locator('[data-confirm-import]').click();
-  const note = page.locator('[data-skipped-dinner]');
-  await expect(note).toContainText('Cheddar · Dinner shortfall · 6 oz');
-  await expect(note).toContainText('On your list · 3 oz · Still needed 1 oz');
-  await page.locator('[data-list-view=store]').click();
-  await page.reload();
-  await note.getByRole('button', {name:'Review quantity · Cheddar'}).click();
-  const original = page.locator('#worksheet tbody tr').first();
-  const quantity = original.getByRole('textbox').nth(1);
-  await expect(quantity).toBeFocused();
-  await expect(quantity).toHaveValue('3 oz');
-  await expect(original).toHaveAttribute('data-partial','2');
-  await expect(page.locator('#worksheet')).toHaveAttribute('data-view','edit');
-  const readCheddar = () => page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:worksheet:v1:list')).rows[0]);
-  await quantity.selectText();
-  await page.keyboard.type('6 o');
-  expect((await readCheddar()).values[1]).toBe('3 oz');
-  await page.keyboard.type('z');
-  await original.getByRole('textbox').last().click();
-  await expect(quantity).toHaveValue('6 oz');
-  expect(await readCheddar()).toMatchObject({
-    partial:{amount:2, quantity:'6 oz'},
-    pricing:{quantity:'6 oz', count:'1', basisLabel:'8 oz', prices:{USD:'3.20'}, checkoutPack:true},
+for (const input of ['typing', 'accepting the proposed total']) {
+  test('a skipped scaled dinner keeps the correct remainder after ' + input, async ({page}) => {
+    const planner = '/meal-planner/#ingredient-dinners';
+    const shop = page.locator('[data-shop-match="quesadillas"]');
+    await page.goto(planner);
+    await shop.click();
+    await page.locator('[data-sheet-estimate]').click();
+    const trip = page.locator('[data-trip-row]').first();
+    await page.locator('#trip-limit').fill('5');
+    await trip.locator('[data-checkout-pack]').click();
+    await trip.locator('[data-qty]').fill('1');
+    await trip.locator('[data-price]').fill('4.50');
+    await trip.locator('[data-known-pack-size]').fill('8 oz');
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-cancel]').click();
+    await trip.locator('[data-price]').fill('3.20');
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-save]').click();
+    await page.locator('[data-list-view=store]').click();
+    await page.locator('[data-partial-for]').click();
+    await page.locator('[data-pick-editor] input').fill('2');
+    await page.locator('[data-pick-editor] [type=submit]').click();
+    await page.goto(planner);
+    await page.locator('#wm-match-servings').selectOption('4');
+    await shop.click();
+    const review = page.locator('[data-import-review]');
+    await expect(review.getByRole('checkbox', {name:/Cheddar/})).not.toBeChecked();
+    await expect(review.locator('fieldset')).toContainText('In cart 2 oz · Still needed 1 oz');
+    await review.locator('[data-confirm-import]').click();
+    const note = page.locator('[data-skipped-dinner]');
+    await expect(note).toContainText('Cheddar · Dinner shortfall · 6 oz');
+    await expect(note).toContainText('On your list · 3 oz · Still needed 1 oz');
+    await page.locator('[data-list-view=store]').click();
+    await page.reload();
+    if (input !== 'typing') {
+      await page.locator('.switch-lang').click();
+      await note.getByRole('button', {name:'Revisar cantidad · Cheddar'}).click();
+    } else {
+      await note.getByRole('button', {name:'Review quantity · Cheddar'}).click();
+    }
+    const original = page.locator('#worksheet tbody tr').first();
+    const quantity = original.getByRole('textbox').nth(1);
+    await expect(quantity).toBeFocused();
+    await expect(quantity).toHaveValue('3 oz');
+    await expect(original).toHaveAttribute('data-partial','2');
+    await expect(page.locator('#worksheet')).toHaveAttribute('data-view','edit');
+    const readCheddar = () => page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:worksheet:v1:list')).rows[0]);
+    const use = original.getByRole('button', { name:input === 'typing' ? 'Use 6 oz total' : 'Usar 6 oz en total' });
+    await expect(use).toBeInViewport({ratio:1});
+    expect((await readCheddar()).values[1]).toBe('3 oz');
+    if (input === 'typing') {
+      await quantity.selectText();
+      await page.keyboard.type('6 o');
+      expect((await readCheddar()).values[1]).toBe('3 oz');
+      await page.keyboard.type('z');
+    } else {
+      await use.click();
+      await expect(quantity).toBeFocused();
+    }
+    await expect(use).toHaveCount(0);
+    await original.getByRole('textbox').last().click();
+    await expect(quantity).toHaveValue('6 oz');
+    expect(await readCheddar()).toMatchObject({
+      partial:{amount:2, quantity:'6 oz'},
+      pricing:{quantity:'6 oz', count:'1', basisLabel:'8 oz', prices:{USD:'3.20'}, checkoutPack:true},
+    });
+    if (input !== 'typing') await page.locator('.switch-lang').click();
+    await page.locator('[data-list-view=store]').click();
+    await page.reload();
+    const cheddar = page.locator('#store-mode li').filter({hasText:'Cheddar'}).first();
+    await expect(cheddar).toContainText('In cart: 2 oz · Left: 4 oz');
+    await expect(cheddar).toContainText('USD 3.20 / pack');
+    await expect(cheddar).toContainText('Pack size · 8 oz');
+    await page.locator('[data-undo-import]').click();
+    await expect(page.locator('#worksheet tbody tr')).toHaveCount(1);
+    await expect(cheddar).toContainText('In cart: 2 oz · Left: 4 oz');
+    await page.locator('[data-sheet-estimate]').click();
+    await expect(page.locator('#trip-limit')).toHaveValue('5');
+    await expect(trip.locator('[data-source-qty]')).toContainText('6 oz');
+    await expect(trip.locator('[data-qty]')).toHaveValue('1');
+    await expect(trip.locator('[data-known-pack-size]')).toHaveValue('8 oz');
+    await expect(trip.locator('[data-price]')).toHaveValue('3.20');
   });
-  await page.locator('[data-list-view=store]').click();
-  await page.reload();
-  const cheddar = page.locator('#store-mode li').filter({hasText:'Cheddar'}).first();
-  await expect(cheddar).toContainText('In cart: 2 oz · Left: 4 oz');
-  await expect(cheddar).toContainText('USD 3.20 / pack');
-  await expect(cheddar).toContainText('Pack size · 8 oz');
-  await page.locator('[data-undo-import]').click();
-  await expect(page.locator('#worksheet tbody tr')).toHaveCount(1);
-  await expect(cheddar).toContainText('In cart: 2 oz · Left: 4 oz');
-  await page.locator('[data-sheet-estimate]').click();
-  await expect(page.locator('#trip-limit')).toHaveValue('5');
-  await expect(trip.locator('[data-source-qty]')).toContainText('6 oz');
-  await expect(trip.locator('[data-qty]')).toHaveValue('1');
-  await expect(trip.locator('[data-known-pack-size]')).toHaveValue('8 oz');
-  await expect(trip.locator('[data-price]')).toHaveValue('3.20');
-});
+}
 
 for (const [index, m] of markets.entries()) {
   test('incompatible edits ask before clearing checkout or cart data in ' + m.lang, async ({page}) => {
