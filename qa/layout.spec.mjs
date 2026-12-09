@@ -205,7 +205,7 @@ for (const [index, locale] of locales.entries()) {
     await expect(nav).toBeHidden();
     await expect(trigger).toBeFocused();
     await page.keyboard.press('Space');
-    for (const path of [pages.features[index], pages.home[index] + '#household', pages.contact[index]]) {
+    for (const path of [pages.features[index], pages.free[index] + '#compare-plans', index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en']) {
       await expect(nav.locator(`a[href="${path}"]`)).toBeVisible();
     }
     await nav.locator(`a[href="${pages.features[index]}"]`).press('Enter');
@@ -223,7 +223,7 @@ for (const [index, locale] of locales.entries()) {
     await openPage(page, pages.home[index]);
     const bar = page.getByRole('banner');
     await expect(bar.locator('.list-shortcut')).toHaveCount(0);
-    for (const path of [pages.features[index], pages.home[index] + '#household', pages.contact[index]]) {
+    for (const path of [pages.features[index], pages.free[index] + '#compare-plans', index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en']) {
       await expect(bar.locator(`a[href="${path}"]:visible`)).toBeInViewport();
     }
     const trigger = bar.getByRole('link', { name: index ? 'Funciones' : 'App features', exact: true });

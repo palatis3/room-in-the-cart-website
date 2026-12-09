@@ -29,7 +29,7 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
     await page.goto(localeIndex ? '/es/funciones/' : '/features/');
     const search = page.getByRole('search');
     const input = search.getByRole('searchbox');
-    const clear = search.getByRole('button');
+    const clear = search.locator('[data-clear]');
     const initial = await page.locator('.fl-feature[open] summary').evaluateAll(items => items.map(item => item.id));
     const total = await page.locator('.fl-feature').count();
     await expect(search.getByRole('status')).toContainText(String(total));

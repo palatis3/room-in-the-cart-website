@@ -7,9 +7,9 @@ import { chromium, devices, webkit } from '@playwright/test';
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
   const topic = /^\/(privacy|support)\/?$/.exec(path)?.[1];
-  if (path === '/fonts/bitter-latin-800.woff2') {
-    const font = new URL('./public' + path, import.meta.url);
-    return response.writeHead(200, { 'Content-Type': 'font/woff2' }).end(await readFile(font));
+  if (path === '/fonts/figtree-latin-wght-normal.woff2' || path === '/icon.png') {
+    const asset = new URL('./public' + path, import.meta.url);
+    return response.writeHead(200, { 'Content-Type': path === '/icon.png' ? 'image/png' : 'font/woff2' }).end(await readFile(asset));
   }
   if (!topic) return response.writeHead(404).end();
   const source = new URL('./public/' + topic + '/index.html', import.meta.url);
@@ -56,9 +56,9 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         const heading = article.locator('h1');
         const loadedFont = await heading.evaluate(async () => {
           await document.fonts.ready;
-          return [...document.fonts].some(font => font.family === 'Bitter' && font.status === 'loaded');
+          return [...document.fonts].some(font => font.family === 'Figtree' && font.status === 'loaded');
         });
-        assert.ok(loadedFont, topic + ' ' + lang + ' self-hosted Bitter');
+        assert.ok(loadedFont, topic + ' ' + lang + ' self-hosted Figtree');
         const sizes = await heading.evaluate(h1 => ({
           heading: parseFloat(getComputedStyle(h1).fontSize),
           section: parseFloat(getComputedStyle(document.querySelector('.answers h2')).fontSize),
@@ -77,7 +77,7 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         if (scripted) {
           assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
           assert.ok(m.articleLeft < 32, label + ' full-width reading column');
-          assert.ok(m.topEdge > m.screenHeight / 2, label + ' floating control in lower half');
+          assert.ok(m.topEdge >= m.headerTop && m.topEdge + m.height <= m.headerBottom, label + ' return link in the masthead');
         }
         // The scroll event can follow the fragment change. Keep the intended
         // control even when the footer link is the first visible match.
@@ -122,6 +122,60 @@ async function exerciseMobile(browser, base, scripted, magnified) {
   }
 }
 
+async function verifyTopicSearch(browser, base) {
+  const page = await browser.newPage();
+  try {
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(base + '/support/?lang=en#en');
+      const visible = page.locator('article:visible');
+      const search = visible.getByRole('searchbox');
+      const matches = () => visible.locator('.answers > section:visible').evaluateAll(sections =>
+        sections.map(section => section.id.slice(0, -3)));
+      const language = lang => page.locator('header .languages a[hreflang="' + lang + '"]');
+      for (const [word, expected] of [
+        ['receipt', ['receipt-photo', 'receipt-draft']], ['ticket', ['receipt-photo', 'receipt-draft']],
+        ['recibo', ['receipt-photo', 'receipt-draft']], ['pantry', ['receipt-photo', 'offline', 'receipt-draft', 'recovery']],
+        ['despensa', ['receipt-photo', 'offline', 'receipt-draft', 'recovery']], ['offline', ['offline']],
+        ['sin conexión', ['offline']], ['restore purchases', ['restore']], ['cancel renewal', ['renewal']]
+      ]) {
+        await search.fill(word);
+        assert.deepEqual(await matches(), expected, word + ' at ' + width);
+      }
+      await search.fill('ticket');
+      await visible.locator('#receipt-draft-en .answer > summary').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await visible.locator('#receipt-draft-en .answer-copy').isVisible(), true);
+      await language('es').click();
+      assert.equal(new URL(page.url()).hash, '#receipt-draft-es');
+      assert.equal(await search.inputValue(), 'ticket');
+      assert.deepEqual(await matches(), ['receipt-photo', 'receipt-draft']);
+      assert.equal(await visible.locator('#receipt-draft-es .answer-copy').isVisible(), true);
+      assert.equal(await visible.locator('.answer-count').innerText(), '2 temas de ayuda');
+      assert.equal(await page.locator('.brand:visible').getAttribute('href'), 'https://roominthecart.com/es/');
+      await page.goBack();
+      assert.equal(await visible.getAttribute('lang'), 'en');
+      assert.equal(await search.inputValue(), 'ticket');
+      await search.fill('zzzz');
+      assert.equal(await visible.locator('.answer-count').innerText(), '0 help topics');
+      await language('es').click();
+      assert.ok(await visible.locator('.empty').isVisible());
+      await visible.locator('.empty button').click();
+      assert.ok(await search.evaluate(input => input === document.activeElement));
+      assert.equal((await matches()).length, 10);
+      await search.fill('zzzz');
+      await visible.locator('.empty a').click();
+      assert.equal(await search.inputValue(), '');
+      assert.ok(await visible.locator('#contact-es .answer-copy').isVisible());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::after').position), 'static');
+      assert.equal(await page.evaluate(() => [...document.images].filter(img => img.getBoundingClientRect().width > 0).every(img => img.complete && img.naturalWidth > 0)), true);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 export async function verifyMobileHelp() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -129,6 +183,7 @@ export async function verifyMobileHelp() {
     for (const engine of [chromium, webkit]) {
       const browser = await engine.launch(engine === chromium ? { executablePath: process.env.CHROMIUM_BINARY } : {});
       try {
+        await verifyTopicSearch(browser, base);
         for (const scripted of [true, false]) {
           for (const magnified of [false, true]) await exerciseMobile(browser, base, scripted, magnified);
         }

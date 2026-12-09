@@ -7,8 +7,8 @@ const locales = [
 
 for (const [index, locale] of locales.entries()) {
   const other = locales[1 - index];
-  const contact = index ? '/es/contacto/' : '/contact/';
-  const paths = [locale.features, locale.home + '#household', contact];
+  const help = index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en';
+  const paths = [locale.features, (index ? '/es/plan-gratis/' : '/free/') + '#compare-plans', help];
   for (const width of [320, 1280]) {
     test(`list shortcut and keyboard access to tools, plans and help at ${width}px in ${locale.name}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 660 });
@@ -48,7 +48,7 @@ for (const [index, locale] of locales.entries()) {
         await page.keyboard.press('Shift+Tab');
         await expect(menu).not.toHaveAttribute('open');
       } else {
-        await expect(nav.locator(`a[href="${contact}"]`)).toBeFocused();
+        await expect(nav.locator(`a[href="${help}"]`)).toBeFocused();
       }
       await list.press('Enter');
       await expect(page).toHaveURL(url => url.pathname === locale.list && url.hash === '#worksheet');

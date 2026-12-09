@@ -42,7 +42,9 @@ for (const market of markets) {
       await page.goto(market.features);
       const quickBox = await page.locator('.fl-quick').boundingBox();
       const topicBox = await page.locator('.fl-topic-nav').boundingBox();
-      expect(quickBox.y + quickBox.height).toBeLessThanOrEqual(topicBox.y + 1);
+      expect(topicBox.y + topicBox.height).toBeLessThanOrEqual(quickBox.y);
+      await expect(page.locator('.fl-proof')).toBeInViewport();
+      await expect(page.locator('.fl-proof img')).toHaveAttribute('src', new RegExp('/' + market.locale + '/'));
 
       await page.goto(market.home);
       const sections = await page.locator('.overview > section[id]').evaluateAll(nodes => nodes.map(node => node.id));

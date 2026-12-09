@@ -1,4 +1,5 @@
 """A shopper's guide to the private iPhone Pantry, in English and Mexican Spanish."""
+import kitchen_stories as stories
 from shopper_examples import example
 from html import escape
 
@@ -59,19 +60,29 @@ def render(locale):
                "Set a minimum for something you buy often, like canned beans. If you set the last can aside for dinner, you can choose to count only the cans that are still free to use. Check how many you need before adding beans to your list.",
                "Elige cuántas latas de frijoles quieres tener a la mano. Si apartaste la última para la cena, puedes contar solo las latas que te quedan libres. Revisa cuántas te faltan antes de ponerlas en la lista del súper."),
     ]
+
+    fridge_hint = stories.evidence(locale, "pantry-while-typing-detail.webp", "pantry-while-typing.webp", (720, 480),
+        t("Spinach in the fridge. One unit available, none reserved. Quantity last confirmed December 9.", "Espinacas en el refri. Una unidad disponible, ninguna apartada. Cantidad confirmada el 9 de diciembre."),
+        t("Typing spinach brings up the fridge batch and the date you last counted it.", "Al escribir «espinacas», aparece el lote del refri con la fecha de tu último recuento."))
+    opening = stories.intro(locale, "food",
+        t("Is there already spinach in the fridge?", "¿Todavía hay espinacas en el refri?"),
+        t("Before buying another bag, check the batch on your shopping list. On December 9 you counted one in the fridge, with none set aside. Check the bag if you’ve cooked since then.",
+          "Antes de comprar otra bolsa, revisa el lote desde tu lista. El 9 de diciembre anotaste una bolsa en el refri y ninguna apartada. Si ya cocinaste con ella, comprueba cuánto queda."),
+        link("shopping", "Check stock while making a list", "Revisar existencias al hacer la lista", "#pantry-while-typing"), fridge_hint)
     return f'''<article class="pickup food-guide wrap">
 <nav class="pickup-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features",locale)}">{t("iPhone features","Funciones para iPhone")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Food inventory","Inventario de alimentos")}</span></nav>
-<header class="pickup-hero food-hero"><div>
+{opening}
+<section class="pickup-hero food-hero ks-follow-story"><div>
 <p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
 <a href="{route('home', locale)}#tonight">{t("iPhone preview", "Avance para iPhone")}</a></p>
-<h1>{t("How many tortillas are <em>left for dinner?</em>", "¿Cuántas tortillas quedan <em>para la cena?</em>")}</h1>
+<h2>{t("How many tortillas are left for dinner?", "¿Cuántas tortillas quedan para la cena?")}</h2>
 <p class="pickup-lead">{t("You have eight tortillas in the cupboard. Two are for tomorrow’s lunch. If you use two now, how many can go into tonight’s tacos?", "Tienes ocho tortillas en la alacena. Ya apartaste dos para el almuerzo de mañana. Si usas otras dos ahora, ¿cuántas quedan para los tacos de hoy?")}</p>
 <div class="food-actions"><a class="button" href="#talk-or-type">{t("Try the tortilla count", "Contar las tortillas")} <span aria-hidden="true">↓</span></a>
 {link("pantry", "Open the printable inventory", "Abrir el inventario para imprimir", "#worksheet")}</div></div>
 <figure class="pickup-capture food-phone"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
 <div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" fetchpriority="high" alt="{escape(stock_alt)}"></div>
 <span>{stock_action} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("Your private cupboard record starts with eight tortillas.", "Tu registro privado empieza con ocho tortillas en la alacena.")}</figcaption></figure></header>
+<figcaption>{t("Your private cupboard record starts with eight tortillas.", "Tu registro privado empieza con ocho tortillas en la alacena.")}</figcaption></figure></section>
 
 <section class="pickup-block food-voice" id="talk-or-type"><div>
 <h2>{t("Count the tortillas for tonight", "Cuenta las tortillas para hoy")}</h2>

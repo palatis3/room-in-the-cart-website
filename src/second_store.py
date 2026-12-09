@@ -1,4 +1,5 @@
 """Compare one grocery stop with a split purchase and an extra round trip."""
+import kitchen_stories as stories
 import json
 
 from routes import local, route
@@ -77,12 +78,16 @@ def render(locale):
     initial_heading = copy["cashSave"].format(value=amount("cash"))
     initial_note = copy["adjustedSave"].format(value=amount("net"))
     time_math = copy["timeMath"].format(minutes=e["minutes"], hourly=amount("hourly"), cost=amount("time")).replace("≈", "=")
+
+    action = f'<a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a>'
+    opening = stories.tool_intro(locale,
+        t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?"),
+        t("Enter the totals for the same groceries at one store and at two. Add the extra round-trip distance and cost to see what the detour leaves you.",
+          "Anota cuánto cuesta la misma lista en una tienda y en dos. Suma los kilómetros de ida y vuelta y el costo del traslado para ver cuánto ahorrarías."),
+        action, css_class="ss-hero")
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
-<header class="ss-hero"><h1>{t("Is a <em>second grocery stop</em> worth it?", "¿Conviene ir a <em>otra tienda?</em>")}</h1>
-<div><p>{t("Price the same list at one store and at two. See what you save after the detour, then decide what your time is worth.", "Compara la misma lista en una tienda o en dos. Resta el costo del desvío y decide cuánto vale tu tiempo.")}</p>
-<a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a></div></header>
-
+{opening}
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
 <span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
 <form class="ss-layout" id="ss-inputs" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">

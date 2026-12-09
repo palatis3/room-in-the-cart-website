@@ -59,9 +59,9 @@ for (const market of markets) {
     await expectClearOfHeader(page, page.locator('#overview-tonight'));
     await header.locator('.site-menu > summary').click();
     await header.getByRole('link', { name: market.home === '/' ? 'Plans' : 'Planes', exact: true }).click();
-    await expect(page).toHaveURL(url => url.hash === '#household');
+    await expect(page).toHaveURL(url => url.pathname === (market.home === '/' ? '/free/' : '/es/plan-gratis/') && url.hash === '#compare-plans');
     await expect(header.locator('.site-menu')).not.toHaveAttribute('open');
-    await expectClearOfHeader(page, page.locator('#overview-plans-title'));
+    await expectClearOfHeader(page, page.locator('#compare-plans'));
   });
 
   test(`field deep link and enlarged navigation on ${market.pack}`, async ({ page }) => {
@@ -100,9 +100,9 @@ test.describe('Touch navigation', () => {
     await expect(returnLink).toBeInViewport({ ratio: 1 });
     const menu = header.locator('.site-menu');
     await menu.locator(':scope > summary').tap();
-    const contact = menu.locator('a[href="/es/contacto/"]');
-    await contact.tap();
-    await expect(page).toHaveURL(/\/es\/contacto\/$/);
+    await expect(menu.getByRole('link', { name: 'Ayuda' })).toHaveAttribute('href', 'https://help.roominthecart.com/support?lang=es#es');
+    await menu.getByRole('link', { name: 'Planes' }).tap();
+    await expect(page).toHaveURL(url => url.pathname === '/es/plan-gratis/' && url.hash === '#compare-plans');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await returnLink.tap();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

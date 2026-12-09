@@ -1,0 +1,485 @@
+{
+  "baselineCommit": "774030d7d4d386d4bf31ba636236bfff5646969e",
+  "features": {
+    "feature-pantry-1": {
+      "alias": "food-by-location",
+      "en-US": {"title": "Find food by where you put it", "terms": ["shelf", "barcode"], "guide": "/iphone/food-inventory/"},
+      "es-MX": {"title": "Busca los alimentos por lugar", "terms": ["repisa", "barras"], "guide": "/es/iphone/inventario-de-alimentos/"}
+    },
+    "feature-pantry-2": {
+      "alias": "talk-or-type",
+      "en-US": {"title": "Talk or type about food you used", "terms": ["dictat", "microphon"]},
+      "es-MX": {"title": "Dicta o escribe lo que usaste", "terms": ["dicta", "micrófono"]}
+    },
+    "feature-pantry-3": {
+      "en-US": {"title": "Ask how much is left", "terms": ["batch", "usage"], "guide": "/tools/pantry-restock-checklist/#restock-checklist"},
+      "es-MX": {"title": "Pregunta cuánto queda", "terms": ["lote", "usado"], "guide": "/es/herramientas/que-falta-en-la-despensa/#restock-checklist"}
+    },
+    "feature-pantry-4": {
+      "en-US": {"title": "Count one shelf", "terms": ["recount", "shelf"], "guide": "/pantry-inventory/#worksheet"},
+      "es-MX": {"title": "Cuenta lo que hay en una repisa", "terms": ["alacena", "conteo"], "guide": "/es/inventario-de-despensa/#worksheet"}
+    },
+    "feature-pantry-5": {
+      "alias": "reserve-food",
+      "en-US": {"title": "Put food aside for someone", "terms": ["tomorrow", "free"]},
+      "es-MX": {"title": "Aparta comida para alguien", "terms": ["mañana", "quedan"]}
+    },
+    "feature-pantry-6": {
+      "en-US": {"title": "Choose a date to check food", "terms": ["foodkeeper", "date"]},
+      "es-MX": {"title": "Elige cuándo revisar un alimento", "terms": ["foodkeeper", "fecha"]}
+    },
+    "feature-pantry-7": {
+      "en-US": {"title": "Keep staples above a minimum", "terms": ["reserv", "minimum"], "guide": "/tools/pantry-restock-checklist/#restock-iphone"},
+      "es-MX": {"title": "Fija un mínimo para los básicos", "terms": ["apartaste", "mínimo"], "guide": "/es/herramientas/que-falta-en-la-despensa/#restock-iphone"}
+    },
+    "feature-pantry-8": {
+      "alias": "scan-package",
+      "en-US": {"title": "Count a package by barcode", "terms": ["camera", "code"]},
+      "es-MX": {"title": "Cuenta un producto con el código de barras", "terms": ["cámara", "código"]}
+    },
+    "feature-pantry-9": {
+      "alias": "pantry-spreadsheet",
+      "en-US": {"title": "Bring in a pantry inventory from a spreadsheet", "terms": ["csv", "freezer"]},
+      "es-MX": {"title": "Trae tu inventario de despensa desde una hoja de cálculo", "terms": ["csv", "congelador"]}
+    },
+    "feature-pantry-10": {
+      "alias": "spinach-history",
+      "en-US": {"title": "Look up how much spinach you threw away", "terms": ["discard", "spinach"], "guide": "/iphone/food-inventory/#spinach-history"},
+      "es-MX": {"title": "Consulta cuántas espinacas tiraste", "terms": ["historial", "espinaca"], "guide": "/es/iphone/inventario-de-alimentos/#spinach-history"}
+    },
+    "feature-pantry-11": {
+      "alias": "printed-package-date",
+      "en-US": {"title": "Keep the date exactly as the package says it", "terms": ["month", "year"]},
+      "es-MX": {"title": "Guarda la fecha tal como aparece en el envase", "terms": ["mes", "año"]}
+    },
+    "feature-pantry-12": {
+      "alias": "what-can-i-make",
+      "en-US": {"title": "What can I make with what I have?", "terms": ["ideas", "reserved"], "guide": "/iphone/food-inventory/#pantry-dinner"},
+      "es-MX": {"title": "¿Qué cocino con lo que tengo?", "terms": ["ideas", "reservado"], "guide": "/es/iphone/inventario-de-alimentos/#pantry-dinner"}
+    },
+    "feature-pantry-13": {
+      "alias": "shelf-reference",
+      "en-US": {"title": "Look at your cupboard photo from the store", "terms": ["photo", "shelf"], "guide": "/iphone/food-inventory/#check-the-shelf"},
+      "es-MX": {"title": "Consulta la foto de tu alacena desde el súper", "terms": ["foto", "repisa"], "guide": "/es/iphone/inventario-de-alimentos/#check-the-shelf"}
+    },
+    "feature-shopping-1": {
+      "en-US": {"title": "Turn a message into a grocery list", "terms": ["texted", "duplicates"]},
+      "es-MX": {"title": "Pasa un mensaje a tu lista", "terms": ["pega", "repeticiones"]}
+    },
+    "feature-shopping-2": {
+      "en-US": {"title": "Reuse a regular shopping list", "terms": ["previous", "optional"]},
+      "es-MX": {"title": "Vuelve a usar una lista frecuente", "terms": ["anterior", "opcional"]}
+    },
+    "feature-shopping-3": {
+      "en-US": {"title": "Compare two package sizes", "terms": ["whole", "checkout"], "guide": "/tools/pack-calculator/"},
+      "es-MX": {"title": "Compara dos tamaños de paquete", "terms": ["completos", "caja"], "guide": "/es/herramientas/comparar-paquetes/"}
+    },
+    "feature-shopping-4": {
+      "en-US": {"title": "Compare two stores", "terms": ["travel", "quotes"], "guide": "/tools/second-store-trip-calculator/"},
+      "es-MX": {"title": "Compara dos tiendas", "terms": ["traslado", "tiendas"], "guide": "/es/herramientas/conviene-ir-a-otra-tienda/"}
+    },
+    "feature-shopping-5": {
+      "en-US": {"title": "Check the spending cap", "terms": ["maximum", "taxes"], "guide": "/tools/grocery-cost-estimator/"},
+      "es-MX": {"title": "Revisa el límite de gasto", "terms": ["máximo", "impuestos"], "guide": "/es/herramientas/calcular-gasto-del-super/"}
+    },
+    "feature-shopping-6": {
+      "alias": "partial-pick",
+      "en-US": {"title": "Check items as they go in the cart", "terms": ["weight", "subtotal"]},
+      "es-MX": {"title": "Marca lo que ya pusiste en el carrito", "terms": ["granel", "subtotal"]}
+    },
+    "feature-shopping-7": {
+      "en-US": {"title": "Check a coupon against the receipt", "terms": ["coupon", "discount"]},
+      "es-MX": {"title": "Comprueba un cupón en el ticket", "terms": ["cupón", "descuento"]}
+    },
+    "feature-shopping-8": {
+      "alias": "weekly-budget",
+      "en-US": {"title": "Reserve part of the weekly grocery budget", "terms": ["reservation", "paid"], "guide": "/iphone/weekly-grocery-budget/"},
+      "es-MX": {"title": "Aparta dinero del presupuesto semanal del súper", "terms": ["apartado", "pagado"], "guide": "/es/iphone/presupuesto-semanal-del-super/"}
+    },
+    "feature-shopping-9": {
+      "alias": "grocery-price-book",
+      "en-US": {"title": "Compare a basket using saved prices", "terms": ["history", "subtotals"], "guide": "/iphone/grocery-price-book/"},
+      "es-MX": {"title": "Compara una compra con precios guardados", "terms": ["historial", "subtotales"], "guide": "/es/iphone/historial-de-precios-del-super/"}
+    },
+    "feature-shopping-10": {
+      "alias": "list-by-aisle",
+      "en-US": {"title": "Arrange a grocery list by aisle", "terms": ["aisles", "department"], "guide": "/iphone/grocery-shopping/#aisle-title"},
+      "es-MX": {"title": "Ordena tu lista de mandado por pasillo", "terms": ["pasillos", "departamento"], "guide": "/es/iphone/compras-del-super/#aisle-title"}
+    },
+    "feature-shopping-11": {
+      "alias": "send-list-copy",
+      "en-US": {"title": "Can I send the rest of my list to someone?", "terms": ["dated", "sharing"], "guide": "/iphone/shared-grocery-list/#copy"},
+      "es-MX": {"title": "¿Puedo mandar lo que falta de mi lista?", "terms": ["copia", "leerla"], "guide": "/es/iphone/lista-del-super-compartida/#copy"}
+    },
+    "feature-shopping-12": {
+      "alias": "enter-list",
+      "en-US": {"title": "Import a shopping list or add several items at once", "terms": ["csv", "duplicates"]},
+      "es-MX": {"title": "Importa una lista o agrega varios productos a la vez", "terms": ["csv", "repetidos"]}
+    },
+    "feature-shopping-13": {
+      "alias": "next-stop",
+      "en-US": {"title": "Set up the next stop and find your place again", "terms": ["aisle", "unassigned"]},
+      "es-MX": {"title": "Organiza la siguiente parada y retoma la lista", "terms": ["parada", "asignada"]}
+    },
+    "feature-shopping-14": {
+      "alias": "picked-subtotal",
+      "en-US": {"title": "See the subtotal of the groceries in your cart", "terms": ["subtotal", "taxes"], "guide": "/iphone/grocery-shopping/#aisle-title"},
+      "es-MX": {"title": "Consulta el subtotal de lo que ya llevas en el carrito", "terms": ["subtotal", "impuestos"], "guide": "/es/iphone/compras-del-super/#aisle-title"}
+    },
+    "feature-shopping-15": {
+      "alias": "trip-priority",
+      "en-US": {"title": "Get a reminder before leaving without the milk", "terms": ["reason", "milk"], "guide": "/iphone/grocery-shopping/#trip-priority"},
+      "es-MX": {"title": "Recibe un aviso antes de irte sin la leche", "terms": ["motivo", "leche"], "guide": "/es/iphone/compras-del-super/#trip-priority"}
+    },
+    "feature-shopping-16": {
+      "alias": "pantry-while-typing",
+      "en-US": {"title": "See what’s in the fridge while you write your list", "terms": ["typing", "batch"], "guide": "/iphone/grocery-shopping/#pantry-while-typing"},
+      "es-MX": {"title": "Revisa qué tienes en el refri mientras haces la lista", "terms": ["espinacas", "coincide"], "guide": "/es/iphone/compras-del-super/#pantry-while-typing"}
+    },
+    "feature-shopping-17": {
+      "alias": "same-pack",
+      "en-US": {"title": "Find the same pack you bought last time", "terms": ["options", "scan"], "guide": "/iphone/grocery-price-book/#same-pack"},
+      "es-MX": {"title": "Encuentra el mismo paquete que compraste la última vez", "terms": ["presentación", "barras"], "guide": "/es/iphone/historial-de-precios-del-super/#same-pack"}
+    },
+    "feature-shopping-18": {
+      "alias": "package-photo",
+      "en-US": {"title": "Take a package photo into the aisle", "terms": ["photo", "clue"]},
+      "es-MX": {"title": "Lleva una foto del envase al pasillo", "terms": ["foto", "pista"]}
+    },
+    "feature-shopping-19": {
+      "alias": "awake-in-store",
+      "en-US": {"title": "Keep the list on screen for 15 minutes", "terms": ["hands", "screen"]},
+      "es-MX": {"title": "Mantén la lista en pantalla durante 15 minutos", "terms": ["manos", "minutos"]}
+    },
+    "feature-shopping-20": {
+      "alias": "find-at-this-stop",
+      "en-US": {"title": "Find the groceries for just one dinner at this stop", "terms": ["stop", "dinner"]},
+      "es-MX": {"title": "Encuentra lo de una sola cena en esta tienda", "terms": ["parada", "cena"]}
+    },
+    "feature-shopping-21": {
+      "alias": "one-checkout-change",
+      "en-US": {"title": "See what one change does to the checkout total", "terms": ["totals", "switching"]},
+      "es-MX": {"title": "Revisa cuánto cambia el total si cambias una sola cosa", "terms": ["totales", "ahorras"]}
+    },
+    "feature-recipes-1": {
+      "en-US": {"title": "Save a recipe from a photo or a message", "terms": ["photo", "step"], "guide": "/recipes/#recipe-imports"},
+      "es-MX": {"title": "Guarda una receta de una foto o un mensaje", "terms": ["foto", "paso"], "guide": "/es/recetas/#recipe-imports"}
+    },
+    "feature-recipes-2": {
+      "en-US": {"title": "Bring in a recipe from a website", "terms": ["page", "link"]},
+      "es-MX": {"title": "Guarda una receta de internet", "terms": ["página", "enlace"]}
+    },
+    "feature-recipes-3": {
+      "en-US": {"title": "Import a recipe collection", "terms": ["paprika", "json"]},
+      "es-MX": {"title": "Importa tu colección de recetas", "terms": ["paprika", "json"]}
+    },
+    "feature-recipes-4": {
+      "en-US": {"title": "Check a recipe against your pantry", "terms": ["match", "missing"], "guide": "/household/#hh-use-soon"},
+      "es-MX": {"title": "Ve qué ingredientes ya tienes", "terms": ["relaciona", "faltan"], "guide": "/es/plan-hogar/#hh-use-soon"}
+    },
+    "feature-recipes-5": {
+      "en-US": {"title": "Review preferences and equipment", "terms": ["avoid", "appliances"]},
+      "es-MX": {"title": "Revisa preferencias y utensilios", "terms": ["evitar", "aparatos"]}
+    },
+    "feature-recipes-6": {
+      "en-US": {"title": "Change the night or number of servings", "terms": ["original", "serving"], "guide": "/meal-planner/#weekly-menu"},
+      "es-MX": {"title": "Cambia el día o las porciones", "terms": ["noche", "porciones"], "guide": "/es/plan-de-comidas/#weekly-menu"}
+    },
+    "feature-recipes-7": {
+      "alias": "plan-three-dinners",
+      "en-US": {"title": "Can I plan three dinners on Free?", "terms": ["repeat", "bookmark"], "guide": "/free/"},
+      "es-MX": {"title": "¿Puedo planear tres cenas con el plan gratis?", "terms": ["repite", "favoritas"], "guide": "/es/plan-gratis/"}
+    },
+    "feature-recipes-8": {
+      "alias": "covered-ingredients",
+      "en-US": {"title": "Keep the recipe and buy just what’s missing", "terms": ["batch", "tortillas"], "guide": "/iphone/food-inventory/#pantry-dinner"},
+      "es-MX": {"title": "Conserva la receta y compra solo lo que falte", "terms": ["lote", "tortillas"], "guide": "/es/iphone/inventario-de-alimentos/#pantry-dinner"}
+    },
+    "feature-recipes-9": {
+      "alias": "prep-calendar",
+      "en-US": {"title": "Work back from the time you want to serve", "terms": ["oven", "reminder"], "guide": "/household/#serve-dinner"},
+      "es-MX": {"title": "Calcula cuándo empezar para servir a tiempo", "terms": ["horno", "aviso"], "guide": "/es/plan-hogar/#serve-dinner"}
+    },
+    "feature-recipes-10": {
+      "alias": "remember-ingredient",
+      "en-US": {"title": "Remember which product you use in a recipe", "terms": ["choice", "recipe"]},
+      "es-MX": {"title": "Recuerda qué producto usas en una receta", "terms": ["elección", "receta"]}
+    },
+    "feature-cooking-1": {
+      "en-US": {"title": "Follow one step at a time", "terms": ["linked", "step"]},
+      "es-MX": {"title": "Consulta un paso a la vez", "terms": ["vinculados", "paso"]}
+    },
+    "feature-cooking-2": {
+      "en-US": {"title": "Split an ingredient across steps", "terms": ["half", "step"]},
+      "es-MX": {"title": "Reparte un ingrediente entre varios pasos", "terms": ["mitad", "paso"]}
+    },
+    "feature-cooking-3": {
+      "en-US": {"title": "Hear an instruction aloud", "terms": ["voice", "aloud"]},
+      "es-MX": {"title": "Escucha una instrucción", "terms": ["voz", "escúchalo"]}
+    },
+    "feature-cooking-4": {
+      "alias": "cooking-timers",
+      "en-US": {"title": "Run timers as you cook", "terms": ["timer", "resume"], "guide": "/iphone/recipe-organizer/#serve-time"},
+      "es-MX": {"title": "Pon temporizadores mientras cocinas", "terms": ["temporizador", "reanudar"], "guide": "/es/iphone/organizador-de-recetas/#serve-time"}
+    },
+    "feature-cooking-5": {
+      "en-US": {"title": "Record what you actually used", "terms": ["batch", "counts"]},
+      "es-MX": {"title": "Anota lo que sí usaste", "terms": ["lote", "confirmar"]}
+    },
+    "feature-cooking-6": {
+      "en-US": {"title": "Count leftovers for another meal", "terms": ["leftovers", "stored"]},
+      "es-MX": {"title": "Cuenta lo que sobró para otra comida", "terms": ["sobró", "guardaste"]}
+    },
+    "feature-cooking-7": {
+      "alias": "batch-cooking",
+      "en-US": {"title": "Cook twice for a week of meals", "terms": ["pot", "yield"], "guide": "/iphone/batch-cooking-planner/"},
+      "es-MX": {"title": "Cocina por tandas para toda la semana", "terms": ["olla", "rindió"], "guide": "/es/iphone/plan-de-cocina-por-lotes/"}
+    },
+    "feature-cooking-8": {
+      "alias": "shared-leftover-portions",
+      "en-US": {"title": "Save a leftover portion for a particular day", "terms": ["leftovers", "unassigned"], "guide": "/household/#hh-leftovers"},
+      "es-MX": {"title": "Aparta una porción para un día en particular", "terms": ["sobrantes", "asignar"], "guide": "/es/plan-hogar/#hh-leftovers"}
+    },
+    "feature-cooking-9": {
+      "alias": "offer-cooking-step",
+      "en-US": {"title": "Ask another cook to take one step", "terms": ["decline", "step"], "guide": "/iphone/recipe-organizer/#share-a-step"},
+      "es-MX": {"title": "Pídele a otra persona que se encargue de un paso", "terms": ["rechazar", "paso"], "guide": "/es/iphone/organizador-de-recetas/#share-a-step"}
+    },
+    "feature-cooking-10": {
+      "alias": "correct-cooking",
+      "en-US": {"title": "Correct an amount after cooking", "terms": ["correction", "batch"]},
+      "es-MX": {"title": "Corrige una cantidad después de cocinar", "terms": ["corrección", "lote"]}
+    },
+    "feature-cooking-11": {
+      "alias": "smaller-dinner",
+      "en-US": {"title": "Remember when a dinner made too many leftovers", "terms": ["feedback", "smaller"], "guide": "/meal-planner/#smaller-dinner"},
+      "es-MX": {"title": "Recuerda cuándo sobró demasiada comida", "terms": ["comentarios", "menos"], "guide": "/es/plan-de-comidas/#smaller-dinner"}
+    },
+    "feature-cooking-12": {
+      "alias": "cooking-step-note",
+      "en-US": {"title": "Leave a private note on one recipe step", "terms": ["note", "instruction"]},
+      "es-MX": {"title": "Deja una nota privada en un paso de la receta", "terms": ["privado", "horno"]}
+    },
+    "feature-pickup-1": {
+      "en-US": {"title": "Prepare the list for your retailer", "terms": ["dated", "retailer"]},
+      "es-MX": {"title": "Prepara la lista para tu tienda", "terms": ["copia", "directamente"]}
+    },
+    "feature-pickup-2": {
+      "en-US": {"title": "Record substitutions and shortages", "terms": ["usable", "breakdown"]},
+      "es-MX": {"title": "Anota sustituciones y faltantes", "terms": ["llegaron", "falta"]}
+    },
+    "feature-pickup-3": {
+      "alias": "review-receipt-photo",
+      "en-US": {"title": "Scan a receipt and check what the app read", "terms": ["receipt", "currency"], "guide": "/receipt-to-pantry/"},
+      "es-MX": {"title": "Escanea tu ticket y revisa lo que leyó la app", "terms": ["ticket", "moneda"], "guide": "/es/del-ticket-a-la-despensa/"}
+    },
+    "feature-pickup-4": {
+      "en-US": {"title": "Finish a receipt later", "terms": ["receipt", "draft"]},
+      "es-MX": {"title": "Termina de revisar el ticket después", "terms": ["ticket", "borrador"]}
+    },
+    "feature-pickup-5": {
+      "en-US": {"title": "Track a charge or refund", "terms": ["hold", "credit"]},
+      "es-MX": {"title": "Dale seguimiento a un cargo o reembolso", "terms": ["retención", "reembolso"]}
+    },
+    "feature-pickup-6": {
+      "en-US": {"title": "Leave instructions for the cook", "terms": ["note", "language"]},
+      "es-MX": {"title": "Deja indicaciones para quien cocina", "terms": ["nota", "idioma"]}
+    },
+    "feature-pickup-7": {
+      "alias": "compare-replacement-offers",
+      "en-US": {"title": "Compare two pickup substitutions", "terms": ["replacement", "both"], "guide": "/grocery-pickup-shortages/#competing-offers"},
+      "es-MX": {"title": "Compara dos sustituciones de un pedido", "terms": ["sustituto", "dos"], "guide": "/es/compra-del-super-incompleta/#competing-offers"}
+    },
+    "feature-pickup-8": {
+      "alias": "choose-backup-dinner",
+      "en-US": {"title": "Choose a backup dinner after a short pickup", "terms": ["backup", "time"], "guide": "/grocery-pickup-shortages/#backup-dinner"},
+      "es-MX": {"title": "Elige una cena de respaldo si algo faltó en el pedido", "terms": ["respaldo", "tiempo"], "guide": "/es/compra-del-super-incompleta/#backup-dinner"}
+    },
+    "feature-pickup-9": {
+      "alias": "receipt-prices",
+      "en-US": {"title": "Save a price from a receipt", "terms": ["price", "damaged"], "guide": "/iphone/grocery-price-book/"},
+      "es-MX": {"title": "Guarda un precio del ticket", "terms": ["precio", "dañado"], "guide": "/es/iphone/historial-de-precios-del-super/"}
+    },
+    "feature-pickup-10": {
+      "alias": "repeat-receipt",
+      "en-US": {"title": "Buy a few things from an earlier receipt", "terms": ["destination", "purchase"], "guide": "/receipt-to-pantry/"},
+      "es-MX": {"title": "Vuelve a comprar algunos productos de un ticket", "terms": ["selecciona", "revisada"], "guide": "/es/del-ticket-a-la-despensa/"}
+    },
+    "feature-pickup-11": {
+      "alias": "receipt-again",
+      "en-US": {"title": "Check whether you already entered this receipt", "terms": ["scan", "separate"], "guide": "/receipt-to-pantry/#receipt-again"},
+      "es-MX": {"title": "Revisa si ya registraste este ticket", "terms": ["escaneas", "anterior"], "guide": "/es/del-ticket-a-la-despensa/#receipt-again"}
+    },
+    "feature-pickup-12": {
+      "alias": "dinner-carryover",
+      "en-US": {"title": "Plans changed after pickup? Save the food for another night", "terms": ["reserve", "later"]},
+      "es-MX": {"title": "¿Cambió la cena después de recoger el pedido? Aparta la comida para otra noche", "terms": ["aparta", "noche"]}
+    },
+    "feature-pickup-13": {
+      "alias": "short-pickup-portions",
+      "en-US": {"title": "When fewer groceries arrive, see which dinners still work", "terms": ["tortillas", "four"], "guide": "/grocery-pickup-shortages/#meal-count"},
+      "es-MX": {"title": "Si llega menos comida, revisa para qué cenas alcanza", "terms": ["tortillas", "cuatro"], "guide": "/es/compra-del-super-incompleta/#meal-count"}
+    },
+    "feature-records-1": {
+      "en-US": {"title": "Export a readable record", "terms": ["records", "preview"]},
+      "es-MX": {"title": "Exporta una copia fácil de leer", "terms": ["registros", "detalles"]}
+    },
+    "feature-records-2": {
+      "en-US": {"title": "Move saved records to another iPhone", "terms": ["encrypted", "key"]},
+      "es-MX": {"title": "Lleva tus registros a otro iPhone", "terms": ["cifrado", "clave"]}
+    },
+    "feature-records-3": {
+      "en-US": {"title": "See tonight’s dinner on your Home Screen", "terms": ["widget", "dinner"]},
+      "es-MX": {"title": "Consulta la cena en la pantalla de inicio", "terms": ["widget", "cena"]}
+    },
+    "feature-records-4": {
+      "en-US": {"title": "Copy groceries from Apple Reminders", "terms": ["reminders", "completion"]},
+      "es-MX": {"title": "Trae productos de Recordatorios de Apple", "terms": ["recordatorios", "estado"]}
+    },
+    "feature-records-5": {
+      "en-US": {"title": "Put dinner or prep time on Calendar", "terms": ["calendar", "event"]},
+      "es-MX": {"title": "Agrega al Calendario la cena o la hora de empezar", "terms": ["calendario", "evento"]}
+    },
+    "feature-records-6": {
+      "alias": "saved-comparisons",
+      "en-US": {"title": "Find last week’s pack comparison", "terms": ["comparison", "revision"], "guide": "/tools/pack-calculator/"},
+      "es-MX": {"title": "Busca la comparación de paquetes de la semana pasada", "terms": ["comparación", "versión"], "guide": "/es/herramientas/comparar-paquetes/"}
+    },
+    "feature-records-7": {
+      "alias": "pickup-history",
+      "en-US": {"title": "Look up what happened to a pickup", "terms": ["history", "decision"], "guide": "/grocery-pickup-shortages/"},
+      "es-MX": {"title": "Consulta qué pasó con un pedido", "terms": ["historial", "decisión"], "guide": "/es/compra-del-super-incompleta/"}
+    },
+    "feature-records-8": {
+      "alias": "actual-price",
+      "en-US": {"title": "What did I actually pay last time?", "terms": ["receipt", "tag"], "guide": "/iphone/grocery-price-book/#pb-paid"},
+      "es-MX": {"title": "¿Cuánto pagué la última vez?", "terms": ["ticket", "estante"], "guide": "/es/iphone/historial-de-precios-del-super/#pb-paid"}
+    },
+    "feature-records-9": {
+      "alias": "confirmed-order-change",
+      "en-US": {"title": "See what the store changed after you placed an order", "terms": ["retailer", "original"]},
+      "es-MX": {"title": "Consulta qué cambió la tienda después de hacer el pedido", "terms": ["tienda", "original"]}
+    },
+    "feature-settings-1": {
+      "alias": "language-and-currency",
+      "en-US": {"title": "Change the app language or grocery currency", "terms": ["language", "currency"]},
+      "es-MX": {"title": "Cambia el idioma de la app o la moneda de la compra", "terms": ["idioma", "moneda"]}
+    },
+    "feature-settings-2": {
+      "alias": "spelling",
+      "en-US": {"title": "Forget a spelling correction", "terms": ["spelling", "correction"]},
+      "es-MX": {"title": "Borra una corrección de ortografía", "terms": ["correcciones", "borrar"]}
+    },
+    "feature-settings-3": {
+      "alias": "lost-device",
+      "en-US": {"title": "What if I lose my iPhone?", "terms": ["backup", "key"]},
+      "es-MX": {"title": "¿Qué hago si pierdo el iPhone?", "terms": ["respaldo", "clave"]}
+    },
+    "feature-settings-4": {
+      "alias": "permission-help",
+      "en-US": {"title": "Check who can see the list, pantry or budget", "terms": ["permissions", "offline"], "guide": "/household/#hh-billing"},
+      "es-MX": {"title": "Consulta quién puede ver la lista, la despensa o el presupuesto", "terms": ["permisos", "conexión"], "guide": "/es/plan-hogar/#hh-billing"}
+    },
+    "feature-settings-5": {
+      "alias": "alerts-shortcuts",
+      "en-US": {"title": "Choose an alert or a shortcut", "terms": ["notification", "shortcut"]},
+      "es-MX": {"title": "Configura un aviso o un atajo", "terms": ["notificaciones", "atajos"]}
+    },
+    "feature-settings-6": {
+      "alias": "share-into-app",
+      "en-US": {"title": "Send a recipe link or grocery text into the app", "terms": ["share", "staged"]},
+      "es-MX": {"title": "Abre en la app una receta o el texto de una lista", "terms": ["compartir", "compatible"]}
+    },
+    "feature-household-1": {
+      "en-US": {"title": "Plan privately for free", "terms": ["private", "account"]},
+      "es-MX": {"title": "Planea tus compras gratis", "terms": ["privado", "cuenta"]}
+    },
+    "feature-household-2": {
+      "en-US": {"title": "Choose two adult planners", "terms": ["payer", "seats"]},
+      "es-MX": {"title": "Elige a las dos personas que planean", "terms": ["paga", "lugares"]}
+    },
+    "feature-household-3": {
+      "en-US": {"title": "Repeat a dinner rotation", "terms": ["rotation", "nights"]},
+      "es-MX": {"title": "Repite un menú de varias cenas", "terms": ["menú", "noches"]}
+    },
+    "feature-household-4": {
+      "en-US": {"title": "Compare two dinner plans", "terms": ["guests", "proposal"], "guide": "/household/#hh-dinner-pairings"},
+      "es-MX": {"title": "Compara dos planes de cenas", "terms": ["invitados", "propuesta"], "guide": "/es/plan-hogar/#hh-dinner-pairings"}
+    },
+    "feature-household-5": {
+      "en-US": {"title": "Send a grocery request", "terms": ["request", "approve"], "guide": "/iphone/shared-grocery-list/#request"},
+      "es-MX": {"title": "Pide algo para el súper", "terms": ["pedir", "aprobar"], "guide": "/es/iphone/lista-del-super-compartida/#request"}
+    },
+    "feature-household-6": {
+      "en-US": {"title": "Choose what to share", "terms": ["private", "joining"]},
+      "es-MX": {"title": "Elige qué compartes", "terms": ["privadas", "unirte"]}
+    },
+    "feature-household-7": {
+      "alias": "shared-grocery-list",
+      "en-US": {"title": "Split the grocery list between two shoppers", "terms": ["claimed", "rows"], "guide": "/iphone/shared-grocery-list/"},
+      "es-MX": {"title": "Repártanse la lista del súper", "terms": ["renglones", "vence"], "guide": "/es/iphone/lista-del-super-compartida/"}
+    },
+    "feature-household-8": {
+      "alias": "ask-about-cupboard",
+      "en-US": {"title": "Ask another adult to check the cupboard", "terms": ["reply", "draft"], "guide": "/household/#cupboard-check"},
+      "es-MX": {"title": "Pídele a otra persona que revise la alacena", "terms": ["respuesta", "borrador"], "guide": "/es/plan-hogar/#cupboard-check"}
+    },
+    "feature-household-9": {
+      "alias": "change-saved-week",
+      "en-US": {"title": "Take two dinners off a saved week", "terms": ["removed", "nights"], "guide": "/household/#saved-week"},
+      "es-MX": {"title": "Quita dos cenas de un menú guardado", "terms": ["quitaras", "noches"], "guide": "/es/plan-hogar/#saved-week"}
+    },
+    "feature-household-10": {
+      "alias": "cost-of-saved-week",
+      "en-US": {"title": "See how the cost of a shared week changed", "terms": ["estimate", "credits"], "guide": "/household/#shared-week-costs"},
+      "es-MX": {"title": "Revisa cómo cambió el costo del menú compartido", "terms": ["estimación", "abonos"], "guide": "/es/plan-hogar/#shared-week-costs"}
+    },
+    "feature-household-11": {
+      "alias": "three-dinners-one-basket",
+      "en-US": {"title": "Make one grocery list for three dinners", "terms": ["three", "ingredients"], "guide": "/household/#hh-basket"},
+      "es-MX": {"title": "Haz una sola lista del súper para tres cenas", "terms": ["tres", "ingredientes"], "guide": "/es/plan-hogar/#hh-basket"}
+    },
+    "feature-household-12": {
+      "alias": "oats-substitute",
+      "en-US": {"title": "Tell your shopper which oats to get if yours are gone", "terms": ["oats", "backup"], "guide": "/household/#oats-substitute"},
+      "es-MX": {"title": "Dile a quien va al súper qué avena llevar si se acaba la tuya", "terms": ["avena", "sustituciones"], "guide": "/es/plan-hogar/#oats-substitute"}
+    },
+    "feature-household-13": {
+      "alias": "matching-requests",
+      "en-US": {"title": "Did two people ask for the same groceries?", "terms": ["requests", "separately"]},
+      "es-MX": {"title": "¿Dos personas pidieron el mismo producto?", "terms": ["solicitudes", "separado"]}
+    },
+    "feature-household-14": {
+      "alias": "last-call",
+      "en-US": {"title": "Give everyone one last chance to add groceries", "terms": ["cutoff", "pass"]},
+      "es-MX": {"title": "Da un último aviso para agregar algo al súper", "terms": ["límite", "aviso"]}
+    },
+    "feature-household-15": {
+      "alias": "propose-meal",
+      "en-US": {"title": "Suggest a dinner before changing the shared basket", "terms": ["propose", "night"]},
+      "es-MX": {"title": "Propón una cena antes de cambiar la lista compartida", "terms": ["proponer", "noche"]}
+    }
+  },
+  "destinations": {
+    "task-pantry": {"en-US": "/pantry-inventory/", "es-MX": "/es/inventario-de-despensa/"},
+    "task-meals": {"en-US": "/meal-planner/", "es-MX": "/es/plan-de-comidas/"},
+    "task-recipes": {"en-US": "/recipes/", "es-MX": "/es/recetas/"},
+    "task-scaler": {"en-US": "/tools/recipe-scaler/", "es-MX": "/es/herramientas/calculadora-de-porciones/"},
+    "task-food": {"en-US": "/iphone/food-inventory/", "es-MX": "/es/iphone/inventario-de-alimentos/"},
+    "task-library": {"en-US": "/iphone/recipe-organizer/", "es-MX": "/es/iphone/organizador-de-recetas/"},
+    "task-batch": {"en-US": "/iphone/batch-cooking-planner/", "es-MX": "/es/iphone/plan-de-cocina-por-lotes/"},
+    "task-list": {"en-US": "/grocery-list/", "es-MX": "/es/lista-del-super/"},
+    "task-restock": {"en-US": "/tools/pantry-restock-checklist/", "es-MX": "/es/herramientas/que-falta-en-la-despensa/"},
+    "task-calculator": {"en-US": "/tools/pack-calculator/", "es-MX": "/es/herramientas/comparar-paquetes/"},
+    "task-estimate": {"en-US": "/tools/grocery-cost-estimator/", "es-MX": "/es/herramientas/calcular-gasto-del-super/"},
+    "task-secondstore": {"en-US": "/tools/second-store-trip-calculator/", "es-MX": "/es/herramientas/conviene-ir-a-otra-tienda/"},
+    "task-shopping": {"en-US": "/iphone/grocery-shopping/", "es-MX": "/es/iphone/compras-del-super/"},
+    "task-pickup": {"en-US": "/grocery-pickup-shortages/", "es-MX": "/es/compra-del-super-incompleta/"},
+    "task-receipt": {"en-US": "/receipt-to-pantry/", "es-MX": "/es/del-ticket-a-la-despensa/"},
+    "task-pricebook": {"en-US": "/iphone/grocery-price-book/", "es-MX": "/es/iphone/historial-de-precios-del-super/"},
+    "task-period": {"en-US": "/iphone/weekly-grocery-budget/", "es-MX": "/es/iphone/presupuesto-semanal-del-super/"},
+    "task-shared": {"en-US": "/iphone/shared-grocery-list/", "es-MX": "/es/iphone/lista-del-super-compartida/"},
+    "task-free": {"en-US": "/free/", "es-MX": "/es/plan-gratis/"},
+    "task-household": {"en-US": "/household/", "es-MX": "/es/plan-hogar/"}
+  }
+}

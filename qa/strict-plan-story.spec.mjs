@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 for (const m of [
   {
     locale: 'en-US', free: '/free/', household: '/household/',
-    copy: 'Ana’s copy still shows one can', restriction: 'Unavailable in Mexico',
+    copy: 'Ana’s copy still shows one can', restriction: 'Paid subscriptions are unavailable in Mexico',
     confirm: 'Mar can now confirm', restore: 'Apple Account that paid',
   },
   {
@@ -17,12 +17,18 @@ for (const m of [
     await expect(page.locator('#free-example')).toContainText(m.copy);
     const screen = page.locator('#free-example a[data-zoom]');
     await expect(screen).toHaveAttribute('href', new RegExp(`/screens/${m.locale}/08-beans-partial[.]webp$`));
-    await page.locator('.free-heading a[href$="#free-household"]').click();
+    await page.locator('.free-heading a[href$="#compare-plans"]').click();
     const plans = page.locator('#free-household');
     await expect(plans).toBeInViewport();
-    await expect(plans.locator('.plan-annual')).toContainText(m.restriction);
+    await plans.locator('input[value=mx]').check();
+    await expect(plans.locator('[data-country=mx]')).toContainText(m.restriction);
+    await expect(plans.locator('[data-country=us]')).toBeHidden();
     await plans.locator('.plan-annual a').click();
-    await expect(page).toHaveURL(url => url.pathname + url.hash === m.household + '#saved-week');
+    await expect(page).toHaveURL(url => url.pathname + url.hash === m.household + '#oats-substitute');
+    const oats = page.locator('#oats-substitute');
+    await expect(oats.getByRole('listitem')).toHaveCount(3);
+    await expect(oats.locator('a[data-zoom]')).toHaveAttribute('href', new RegExp('/' + m.locale + '/oats-substitute[.]webp$'));
+    await oats.locator('a[href="#saved-week"]').click();
     await page.locator('#saved-tuesday').check();
     await page.locator('#saved-thursday').check();
     const result = page.locator('#saved-week-result');
@@ -33,5 +39,10 @@ for (const m of [
     const restore = page.locator('#hh-restore p');
     await expect(restore).toBeInViewport();
     await expect(restore).toContainText(m.restore);
+    const lang = m.locale === 'es-MX' ? 'es' : 'en';
+    for (const help of ['restore', 'renewal']) {
+      await expect(page.locator('#hh-restore a[href$="#' + help + '-' + lang + '"]')).toHaveAttribute('href',
+        'https://help.roominthecart.com/support?lang=' + lang + '#' + help + '-' + lang);
+    }
   });
 }

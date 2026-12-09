@@ -1,4 +1,5 @@
 """Editable, printable trip estimate with a worked example in each currency."""
+import kitchen_stories as stories
 from decimal import Decimal
 from html import escape
 import json
@@ -9,9 +10,9 @@ from routes import local, route
 COPY = {
     "en-US": {
         "title": "Grocery cost estimator",
-        "headline": "Grocery <em>cost estimator</em>",
+        "headline": "How much will this trip cost?",
         "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
-        "intro": "See what’s left in your budget. Leave unknown prices blank. Enter 0 only for a free item.",
+        "intro": "Enter each grocery, the quantity and your store’s price. Leave unknown prices blank. Enter 0 only for a free item.",
         "heading": "Your trip estimate", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
         "included": "{count} of {total} items in the subtotal", "includedOne": "1 item in the subtotal", "noneIncluded": "No items in the subtotal yet",
         "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
@@ -47,9 +48,9 @@ COPY = {
     },
     "es-MX": {
         "title": "Calculadora de gastos del súper",
-        "headline": "Calcula cuánto vas a gastar <em>en el súper</em>",
+        "headline": "¿Cuánto vas a gastar en esta compra?",
         "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
-        "intro": "Revisa cuánto te queda del presupuesto. Deja en blanco los precios que no sepas. Escribe 0 solo si el producto es gratis.",
+        "intro": "Anota cada producto, la cantidad y el precio de tu tienda. Deja en blanco los precios que todavía no sabes. Escribe 0 solo si el producto es gratis.",
         "heading": "Tu cuenta del súper", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "included": "{count} de {total} productos en la suma", "includedOne": "1 producto en la suma", "noneIncluded": "Aún no hay productos en la suma",
         "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
@@ -150,7 +151,7 @@ def render(locale):
     sample_rows = {currency: records for currency, _, records in EXAMPLES.values()}
     copy_json = json.dumps({**c, "exampleRows": sample_rows}, ensure_ascii=False).replace('<', '\\u003c')
     return f'''<div class="wrap trip-page"><a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
-    <header class="tool-intro"><h1>{c["headline"]}</h1><p>{c["intro"]}</p></header>
+    {stories.tool_intro(locale, c["headline"], c["intro"], css_class="tool-intro")}
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
       <h2 id="trip-heading">{c["heading"]}</h2>
       <div class="te-entry-notes"><p data-trip-pending>{c["opening"]}</p><p data-entry-note>{c["example"]}</p></div>

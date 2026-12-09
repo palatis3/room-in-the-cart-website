@@ -1,5 +1,6 @@
 """A household request, a shared aisle and a dated list copy on iPhone."""
 
+import kitchen_stories as stories
 from responsive_media import screen_sources
 from routes import local, route
 
@@ -27,13 +28,20 @@ def render(locale):
     )
     time = t("6:00 pm", "6:00 p. m.")
     review_width, review_height = t((840, 689), (1120, 869))
+
+    screen = stories.evidence(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
+        t("A shared request for oats shows that the requester accepted plain store-brand oats as a substitute.", "En la solicitud compartida, la persona que pidió avena aceptó avena natural de la marca del súper como sustituto."),
+        t("On an eligible U.S. Household trip, the shopper can see which substitute the requester approved.", "En una compra que cumple los requisitos del plan Hogar de EE. UU., quien compra puede ver qué sustituto aceptó quien lo pidió."))
+    actions = f"""<nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#copy">{t("Send a dated copy", "Mandar una copia con fecha")}</a><a href="#picking">{t("Try a live pickup", "Probar la lista en vivo")}</a><a href="#request">{t("Review the cereal", "Revisar el cereal")}</a></nav>"""
+    opening = stories.intro(locale, "shared",
+        t("Send a copy or shop from one live list?", "¿Mandas una copia o comparten la lista en vivo?"),
+        t("Luis has two bags of rice. Mar can read a text asking for the third, even without the app. On an eligible connected trip, Luis can release the last bag for Mar to mark picked. Mar is the shopper in charge of checkout.",
+          "Luis ya lleva dos bolsas de arroz. Mar puede leer un mensaje pidiéndole la tercera aunque no tenga la app. Si la compra admite una lista en vivo y hay conexión, Luis puede dejar libre la última bolsa para que Mar la marque. Mar tiene a su cargo el pago."),
+        actions, screen, access="shared")
     return f'''<article class="sl-guide wrap">
 <nav class="sl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a><span aria-hidden="true"> / </span><span aria-current="page">{t("Shared grocery list", "Lista del súper compartida")}</span></nav>
-<header class="sl-hero">
-<div class="sl-intro"><h1>{t("Who’s getting the <em>last bag of rice?</em>", "¿Quién trae <em>la última bolsa de arroz?</em>")}</h1>
-<div><p class="sl-lead">{t("Luis has two bags in his cart. Mar finds the third. They can text each other or mark the rice on a live list. Mar is in charge of checkout.", "Luis lleva dos bolsas en el carrito y Mar encuentra la tercera. Pueden avisarse por mensaje o marcar el arroz en una lista en vivo. Mar se encarga de pagar.")}</p>
-<p class="sl-availability">{t("The iPhone app has no announced release date. The live example shows an eligible U.S. household with connected service.", "En México aún no se pueden contratar nuevas suscripciones anuales al plan Hogar. El ejemplo en vivo muestra un hogar de EE. UU. con el servicio en línea habilitado.")}</p></div>
-<nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#copy">{t("How to text a copy on iPhone", "Cómo mandar una copia desde el iPhone")}</a><a href="#picking">{t("Try sharing one item", "Probar con un producto")}</a><a href="#request">{t("Review the cereal", "Revisar el cereal")}</a></nav></div>
+{opening}
+<div class="ks-shared-choices">
 <section class="sl-copy" id="copy" aria-labelledby="sl-copy-title">
 <p class="sl-kicker">{t("Free on iPhone · Dated copy", "Gratis en iPhone · Copia con fecha")}</p>
 <h2 id="sl-copy-title">{t("Send just what’s missing", "Manda solo lo que falta")}</h2>
@@ -48,7 +56,7 @@ def render(locale):
 <label><input id="sl-last" type="checkbox" aria-controls="sl-bag-result">{t("Let Mar pick the last bag", "Encargarle la última bolsa a Mar")}</label></fieldset>
 <div id="sl-bag-result" role="status" aria-atomic="true"><div class="sl-bag-outcome sl-two"><strong>{t("2 of 3 picked", "2 de 3 en el carrito")}</strong>
 <p>{t("Luis marked the first two bags. He still has the last one on his list.", "Luis marcó las dos primeras bolsas. En su lista todavía queda una por recoger.")}</p></div>
-<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Luis releases the last bag. Mar puts it in the cart and marks it picked. Both see all three bags, and Mar handles checkout.", "Luis deja libre la última bolsa. Mar la pone en el carrito y marca que ya la recogió. Ambos ven las tres bolsas y Mar se encarga de pagar.")}</p></div></div></section></header>
+<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Luis releases the last bag. Mar puts it in the cart and marks it picked. Both see all three bags, and Mar handles checkout.", "Luis deja libre la última bolsa. Mar la pone en el carrito y marca que ya la recogió. Ambos ven las tres bolsas y Mar se encarga de pagar.")}</p></div></div></section></div>
 
 <section class="sl-case" id="sl-picking-steps" aria-labelledby="sl-picking-title">
 <div class="sl-section-head"><p class="sl-kicker">{t("Two adults at the store", "Dos personas en la tienda")}</p>

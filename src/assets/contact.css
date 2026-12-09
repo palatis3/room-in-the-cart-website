@@ -1,0 +1,18 @@
+/* A short index of support, editorial and privacy destinations. */
+@media screen {
+  #main:has(.contact-page) { background: #fff; }
+  #main .contact-page { max-inline-size: 68rem; color: #25252b; }
+  .contact-intro { padding-block: clamp(1.5rem, 4vw, 3rem); }
+  #main .contact-intro h1 { margin: 0; font: 710 clamp(2.25rem, 5vw, 4.25rem)/1 var(--text-face); letter-spacing: -.04em; color: #492443; }
+  .contact-intro > p { font-size: 1rem; font-weight: 650; color: #51524f; margin-block: 0 .65rem; }
+  #main .contact-page .info-grid section, #main .contact-policy {
+    padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid #d9d6dd;
+    border-radius: 1rem; box-shadow: none; background: #fff;
+  }
+  #main .contact-page .info-grid section:first-child { background: #eff5e7; border-color: #d4ddcc; }
+  #main .contact-page .info-grid h2, #main .contact-page .contact-policy h2 {
+    color: #294934; font: 700 clamp(1.35rem, 2.3vw, 2rem)/1.16 var(--text-face); letter-spacing: -.025em;
+  }
+  #main .contact-page .contact-policy { background: #f5f1f6; margin-block: .5rem 2rem; }
+  #main .contact-page .contact-policy h2 { color: #492443; }
+}

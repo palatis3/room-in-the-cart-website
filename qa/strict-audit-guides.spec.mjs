@@ -54,18 +54,13 @@ for (const locale of ['en-US', 'es-MX']) {
     const offer = page.locator('.hh-offer');
     const notice = offer.locator('.hh-local-status');
     const first = offer.locator('.hh-entry-actions a').first();
-    const demo = offer.locator('a[href="#saved-week"]');
     const compare = offer.locator('a[href="#hh-plans"]');
-    await expect(first).toHaveAttribute('href', mx ? path('/meal-planner/') + '#weekly-menu' : '#saved-week');
-    for (const item of [notice, first, demo, compare]) await expect(item).toBeInViewport({ ratio: 1 });
+    await expect(first).toHaveAttribute('href', '#oats-substitute');
+    for (const item of [notice, first, compare]) await expect(item).toBeInViewport({ ratio: 1 });
     const bottom = async item => item.evaluate(element => element.getBoundingClientRect().bottom);
     const top = async item => item.evaluate(element => element.getBoundingClientRect().top);
     expect(await bottom(notice)).toBeLessThanOrEqual(await top(first));
-    if (mx) {
-      expect(await bottom(first)).toBeLessThanOrEqual(await top(demo));
-      expect(await bottom(demo)).toBeLessThanOrEqual(await top(offer.locator('.hh-us-price')));
-    }
-    expect(await bottom(demo)).toBeLessThanOrEqual(await top(offer.locator('a[href="#hh-restore"]')));
+    expect(await bottom(first)).toBeLessThanOrEqual(await top(offer.locator('a[href="#hh-restore"]')));
   });
 
   test(`the first plan explanation distinguishes a copy from planning access in ${locale}`, async ({ page }) => {
@@ -74,9 +69,9 @@ for (const locale of ['en-US', 'es-MX']) {
     await expect(page.locator('.free-lead')).toContainText(mx ? 'la copia sigue igual' : 'It won’t update');
     await page.goto(path('/household/'));
     const region = page.locator('.hh-region');
-    await expect(region).toContainText(mx ? 'acceso a la compra compartida' : 'permission to review this trip');
-    if (mx) await region.locator('summary').click();
-    await expect(region.getByText(mx ? /solo en la App Store de Estados Unidos/ : /U.S. App Store only/)).toBeVisible();
+    await expect(region).toContainText(mx ? 'a nombre de una persona adulta' : 'named adult planners');
+    await expect(region).toContainText(mx ? 'App Store de Estados Unidos' : 'U.S. App Store');
+    await expect(region).toContainText(mx ? 'En México todavía no se puede contratar' : 'Paid subscriptions are unavailable in Mexico');
     await expect(region).toContainText('USD 49.99');
     await region.locator('a[href="#hh-seats"]').click();
     const seats = page.locator('#hh-seats');

@@ -114,6 +114,6 @@ def render(locale):
           <a href="{route("free",locale)}">{t("What’s free", "Qué incluye el plan gratis")} →</a></article>
           <article><h3>{t("Household", "Hogar")}</h3><p>{t("Plan dinners and split the shopping between two adults. Two more guests coming? One adult suggests extra portions and the assigned shopper reviews the grocery changes.", "Dos adultos pueden planear cenas y repartirse las compras. ¿Vienen dos personas más? Uno propone porciones extra y quien hace la compra revisa los cambios en la lista.")}</p>
           <a href="{route("household",locale)}">{t("About the annual plan", "Conoce el plan anual")} →</a>
-          <small>{t("Planned for the U.S. first.", "El plan anual aún no está disponible en México.")}</small></article>
+          <small>{t("Planned for the U.S. App Store. New subscriptions are unavailable in Mexico.", "Previsto para la App Store de EE. UU. En México todavía no se puede contratar.")}</small></article>
         </div>
       </div></section></div>'''

@@ -1,4 +1,5 @@
 """A private iPhone grocery trip, from the first list to the receipt."""
+import kitchen_stories as stories
 from shopper_examples import example
 from html import escape
 
@@ -47,11 +48,22 @@ def render(locale):
         (t("16 tortillas", "16 tortillas"), t("$4.00", "$36"), t("1 pack · $4.00", "1 paquete · $36")),
     )
     table = "".join(f'<tr><th scope="row">{size}</th><td>{price}</td><td>{total}</td></tr>' for size, price, total in rows)
+
+    milk_reminder = stories.evidence(locale, "trip-priority-detail.webp", "trip-priority.webp", (720, 480),
+        t("Milk is still on your list. Review item, keep on list and finish, or keep shopping.", "La leche sigue en la lista. Puedes revisar el artículo, dejarlo en la lista y terminar o seguir comprando."),
+        t("The shopper tapped Done with milk unchecked. Keep shopping brings them back to the list.", "La persona intentó terminar sin marcar la leche. Tocar Seguir comprando la regresa a la lista."))
+    opening = stories.intro(locale, "shopping",
+        t("Did you get the milk you came for?", "¿Ya llevas la leche por la que viniste?"),
+        t("Mark milk as the main reason for your trip. When you tap Done, your iPhone checks whether it’s in the cart. If the shelf is empty, leave it on the list for your next stop.",
+          "Marca la leche como motivo principal de tu compra. Al terminar, el iPhone revisa si ya la llevas. Si no hay en el estante, déjala pendiente para tu siguiente parada."),
+        f'<a class="button" href="#aisle-title">{t("Record a partial pickup", "Anotar lo que sí encontré")} ↓</a>',
+        milk_reminder, fragment="trip-priority")
     return f'''<article class="fg fg-shopping"><div class="wrap">
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
-<header class="fg-hero"><div class="fg-hero-copy">
-<h1>{t("Two cans in the cart. <em>One to go.</em>", "Dos latas en el carrito. <em>Falta una.</em>")}</h1>
+{opening}
+<section class="fg-hero ks-follow-story"><div class="fg-hero-copy">
+<h2>{t("Two cans in the cart. One to go.", "Dos latas en el carrito. Falta una.")}</h2>
 <p>{t("You need three cans of black beans. What if the shelf only has two? Change the count here to see what stays on your list.", "Necesitas tres latas de frijoles negros. ¿Y si solo hay dos en el estante? Cambia la cantidad en este ejemplo para ver cuántas te faltan.")}</p>
 <div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
@@ -63,7 +75,7 @@ def render(locale):
 <figure class="shop-native-detail"><figcaption>{t("iPhone screenshot · 2 of 3 cans in the cart", "Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img {screen_sources(locale, "08-beans-partial", "(max-width: 380px) 76vw, 280px")} width="1206" height="2622" fetchpriority="high" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
-</figure></header>
+</figure></section>
 
 <section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
 <p data-shop-instruction>{t("Open Black beans, tap “Pick part” and enter two cans. One can stays on the list for your next stop.", "Abre Frijoles negros, toca «Agregar una parte» y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
@@ -91,7 +103,6 @@ def render(locale):
 <h2>{t("Carry the rest to the next store", "Lleva los pendientes a la siguiente tienda")}</h2><ol>{walk}</ol></div>{aisle}</section>
 
 {example("pantry-while-typing", locale)}
-{example("trip-priority", locale)}
 <section class="fg-workflow"><div class="fg-workflow-copy"><p>{t("Free in the U.S. and Mexico", "Gratis en México y EE. UU.")}</p>
 <h2>{t("Make next week’s shop shorter", "Haz más fácil el súper de la próxima semana")}</h2>
 <p>{t("Save a school-lunch list with bread, fruit and yogurt. Next week, choose just what you need. Put produce first if that’s where you enter the store, then arrange the other aisles in walking order.", "Guarda una lista para el lunch con pan, fruta y yogur. La próxima semana, elige solo lo que te falte. Si entras al súper por frutas y verduras, pon ese pasillo primero y acomoda los demás en el orden en que los recorres.")}</p>

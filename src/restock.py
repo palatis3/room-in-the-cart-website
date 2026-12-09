@@ -1,4 +1,5 @@
 """Printable shelf count for staples bought in whole cans, bags or cartons."""
+import kitchen_stories as stories
 import json
 from html import escape
 
@@ -32,7 +33,7 @@ def render(locale):
         return local(locale, en, es)
 
     names = [t(row[0], row[1]) for row in SAMPLES]
-    title = t("What do I need to <em>restock?</em>", "¿Qué me <em>falta comprar?</em>")
+    title = t("Which staples should I buy again?", "¿Qué básicos me faltan en la despensa?")
     labels = [t(en, es) for _, en, es in FIELDS]
     package_units = [
         (t("can", "lata"), t("cans", "latas")),
@@ -91,6 +92,13 @@ def render(locale):
     }
     config = json.dumps(copy, ensure_ascii=False).replace("<", "\\u003c")
     crumb = f'<a class="back-link" href="{route("features", locale)}">{t("← Tools and guides", "← Herramientas y guías")}</a>'
+
+    actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
+<a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
+    opening = stories.tool_intro(locale, title,
+        t("Choose the minimum you want on hand. Count what’s on the shelf, mark what’s set aside for a meal, and include the packs you’ve already ordered.",
+          "Elige cuántos paquetes quieres tener a la mano. Cuenta los que hay en la alacena, marca los que apartaste para una comida y anota los que ya pediste."),
+        actions, css_class="restock-intro", heading_id="restock-title")
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
 <script>
 {{
@@ -104,10 +112,7 @@ def render(locale):
   document.addEventListener('DOMContentLoaded', () => delete checklist.dataset.restoring, {{once:true}});
 }}
 </script>
-{crumb}<header class="restock-intro"><h1 id="restock-title">{title}</h1>
-<p>{t("Count every pack on the shelf, including any saved for a meal. Then mark what’s set aside and what you’ve already ordered.", "Cuenta todos los que hay en la alacena, incluso los apartados. Anota cuántos apartaste y cuántos ya pediste.")}</p>
-<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
-<a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div></header>
+{crumb}{opening}
 <div class="restock-work">
 <section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{t("Count your own staples", "Cuenta lo que tienes en casa")}</h2>
 <p>{t("Use one pack size per row. Enter 0 for none.", "Usa un tamaño de paquete por renglón. Si no hay, escribe 0.")}</p>

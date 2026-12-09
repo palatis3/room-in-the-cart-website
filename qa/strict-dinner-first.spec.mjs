@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const markets = [
   { home: '/', free: '/free/', household: '/household/', contact: '/contact/', lang: 'en-US',
-    status: 'Planned for the U.S. first.', detail: '49.99', restore: 'Restore Purchases' },
+    status: 'Planned for the U.S. App Store. New subscriptions are unavailable in Mexico.', detail: '49.99', restore: 'Restore Purchases' },
   { home: '/es/', free: '/es/plan-gratis/', household: '/es/plan-hogar/', contact: '/es/contacto/', lang: 'es-MX',
-    status: 'El plan anual aún no está disponible en México.', detail: 'todavía no se puede contratar', restore: 'Restaurar compras' },
+    status: 'Previsto para la App Store de EE. UU. En México todavía no se puede contratar.', detail: 'todavía no se puede contratar', restore: 'Restaurar compras' },
 ];
 
 for (const m of markets) {

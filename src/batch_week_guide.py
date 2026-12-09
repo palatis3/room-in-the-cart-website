@@ -1,4 +1,5 @@
 """A seven-day Household plan with two cooking sessions and a measured yield."""
+import kitchen_stories as stories
 from responsive_media import screen_sources
 from routes import guide_offer, local, route
 
@@ -98,12 +99,18 @@ def render(locale):
     def link(key, en, es, fragment=""):
         return f'<a class="text-link" href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
+
+    screen = stories.evidence(locale, "batch-reserved-rice-560.webp", "10-reserved-lunch.webp", (560, 298),
+        t("Existing holds lists one serving of rice for lunch.", "Reservas existentes muestra una porción de arroz para el almuerzo."),
+        t("In this iPhone example, a serving of rice is already set aside for lunch. A dinner can use only the portions that are still free.", "En este ejemplo del iPhone ya hay una porción de arroz apartada para el almuerzo. Solo puedes contar las porciones libres para la cena."))
+    opening = stories.intro(locale, "batch",
+        t("Will Sunday’s soup cover Tuesday’s lunch?", "¿Alcanza la sopa del domingo para el almuerzo del martes?"),
+        t("Your pot made nine bowls instead of eleven. Pack Tuesday’s two lunches before dividing the rest. Seven bowls are left for nine dinner plates. Try changing the count below.",
+          "De la olla salieron nueve porciones en vez de once. Aparta dos para el almuerzo del martes antes de repartir el resto. Quedan siete para servir nueve platos en las cenas. Prueba con otra cantidad."),
+        f'<a class="button" href="#portion-calendar">{t("Change the soup count", "Cambiar las porciones de sopa")} ↓</a>', screen, access="household")
     return f'''<article class="bw-guide wrap">
 <nav class="bw-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> / <a href="{route("household", locale)}">{t("Household", "Plan Hogar")}</a> / {t("Batch cooking", "Cocina para varios días")}</nav>
-<header class="bw-hero"><div><p class="bw-kicker">{t("Try the web example · Household on iPhone", "Ejemplo en esta página · Plan Hogar en el iPhone")}</p>
-<h1>{t("Will Sunday’s soup cover <em>Tuesday’s lunch?</em>", "¿Alcanza la sopa del domingo <em>para el martes?</em>")}</h1>
-<p class="bw-deck">{t("You planned 11 bowls of lentil soup and counted nine. Pack two for Tuesday’s lunch first. That leaves seven bowls for nine dinner plates.", "Calculaste 11 porciones de sopa de lentejas y salieron nueve. Aparta dos para el almuerzo del martes. Te quedan siete para las nueve porciones de las tres cenas.")}</p>
-<a class="button" href="#portion-calendar">{t("Change the soup count", "Cambiar las porciones de sopa")} <span aria-hidden="true">↓</span></a></div></header>
+{opening}
 
 {_worksheet(locale)}
 

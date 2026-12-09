@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const en = '/features/';
 const es = '/es/funciones/';
 
-for (const [source, destination, empty] of [[en, es, 'No se encontraron'], [es, en, 'No matching']]) {
+for (const [source, destination] of [[en, es], [es, en]]) {
   test('feature search follows the selected language and preserves result links from ' + source, async ({page}) => {
     const literal = 'Paprika';
     const search = page.getByRole('search');
@@ -30,12 +30,14 @@ for (const [source, destination, empty] of [[en, es, 'No se encontraron'], [es, 
     await expect(input).toHaveValue(literal);
     const localTerm = source === en ? 'microphone' : 'micrófono';
     await input.fill(localTerm);
-    await expect(matches.first()).toBeVisible();
+    const before = await matches.evaluateAll(rows => rows.map(row => row.id));
+    expect(before).toContain('talk-or-type');
     await language.click();
     await expect(input).toHaveValue(localTerm);
-    await expect(search.getByRole('status')).toContainText(empty);
+    expect(await matches.evaluateAll(rows => rows.map(row => row.id))).toEqual(before);
+    await expect(search.getByRole('status')).toContainText(String(before.length));
     await expect(search).toBeInViewport();
-    await search.getByRole('button').click();
+    await search.locator('[data-clear]').click();
     await expect(input).toHaveValue('');
     await expect(matches).toHaveCount(await page.locator('.fl-feature').count());
     await language.click();

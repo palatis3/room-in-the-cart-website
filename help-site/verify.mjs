@@ -33,17 +33,21 @@ try {
       const article = page.locator('article:visible');
       assert.equal(await article.count(), 1);
       assert.equal(await article.getAttribute('id'), lang);
-      assert.equal(await article.locator('h1').textContent(), locale[topic]);
+      const heading = topic === 'support' ? (lang === 'es' ? '¿En qué te ayudamos?' : 'How can we help?') : locale.privacy;
+      assert.equal(await article.locator('h1').textContent(), heading);
+      assert.equal(await page.locator('.masthead .brand:visible').getAttribute('href'), website + locale.home);
       assert.equal(await page.title(), locale[topic] + ' | Room in the Cart');
       const sectionIds = await article.locator('.answers > section').evaluateAll(sections =>
         sections.map(section => section.id || section.querySelector('h2').id));
       const indexIds = await article.locator('.topics a').evaluateAll(links => links.map(link => link.hash.slice(1)));
-      assert.deepEqual([...sectionIds].sort(), [...indexIds].sort(), topic + ' ' + lang + ' topic index');
+      if (topic === 'privacy') assert.deepEqual([...sectionIds].sort(), [...indexIds].sort(), lang + ' privacy topic index');
       if (topic === 'support') {
+        assert.deepEqual(indexIds, ['restore', 'receipt-photo', 'offline', 'receipt-draft'].map(id => id + '-' + lang));
+        assert.equal(sectionIds.length, 10);
         await article.locator('.topics a[href="#receipt-photo-' + lang + '"]').click();
-        const fallback = article.locator('#receipt-photo-' + lang + ' + p + ol');
+        const fallback = article.locator('#receipt-photo-' + lang + ' ol');
         assert.equal(await fallback.locator('li').count(), 3);
-        const links = await article.locator('#receipt-photo-' + lang).locator('..').locator('a').evaluateAll(anchors => anchors.map(link => link.hash));
+        const links = await article.locator('#receipt-photo-' + lang).locator('a').evaluateAll(anchors => anchors.map(link => link.hash));
         assert.deepEqual(links, ['#receipt-draft-' + lang, '#contact-' + lang]);
         const nativeLabels = await fallback.locator('b').allTextContents();
         assert.deepEqual(nativeLabels, lang === 'es'
@@ -82,7 +86,7 @@ try {
       await page.locator('nav a[hreflang="' + alternate + '"]').click();
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
-    const relevant = topic === 'support' ? ['offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household'] :
+    const relevant = topic === 'support' ? ['restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary'] :
       ['private', 'household', 'rights', 'guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
     for (const lang of ['en', 'es']) {
       const other = lang === 'en' ? 'es' : 'en';
@@ -92,7 +96,10 @@ try {
         const target = page.locator('#' + key + '-' + lang);
         assert.ok(await target.isVisible());
         const top = await target.evaluate(element => element.getBoundingClientRect().top);
-        assert.ok(top >= -1 && top < 200, key + ' heading position ' + top);
+        const headerBottom = await page.locator('.masthead').evaluate(el => el.getBoundingClientRect().bottom);
+        const atEnd = await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY) < 2);
+        assert.ok(top >= headerBottom - 1 && (top < 200 || atEnd && top < 810), key + ' heading position ' + top);
+        if (topic === 'support') assert.ok(await target.locator('.answer-copy').isVisible());
         await page.locator('header [hreflang="' + other + '"]').click();
         assert.equal(new URL(page.url()).hash, '#' + key + '-' + other);
         assert.equal(await page.locator('article:visible').getAttribute('id'), other);
@@ -184,12 +191,12 @@ try {
       await response.body?.cancel();
     }
     for (const host of helpHosts) {
-      for (const file of ['bitter-latin-800.woff2', 'bitter-OFL.txt']) {
-        const url = 'https://' + host + '/fonts/' + file;
+      for (const file of ['icon.png', 'fonts/figtree-latin-wght-normal.woff2', 'fonts/figtree-OFL.txt', 'fonts/bitter-latin-800.woff2', 'fonts/bitter-OFL.txt']) {
+        const url = 'https://' + host + '/' + file;
         const response = await fetch(url, { redirect: 'manual' });
         assert.equal(response.status, 200, url);
         assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, url);
-        assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL('./public/fonts/' + file, import.meta.url)), url);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL('./public/' + file, import.meta.url)), url);
       }
       for (const path of ['/', '/terms', '/terms/', '/unknown-page']) {
         const url = 'https://' + host + path;

@@ -1,4 +1,5 @@
 """A bilingual recipe card with an editable serving calculator."""
+import kitchen_stories as stories
 from html import escape
 import json
 
@@ -8,7 +9,7 @@ from routes import route
 COPY = {
     "en-US": {
         "title": "Recipe serving calculator to halve or double a recipe", "description": "Halve or double a recipe, add extra servings for lunch and see exactly which ingredients to put on your grocery list.",
-        "heading": "Recipe <em>serving calculator</em>",
+        "heading": "How much do you need for dinner?",
         "intro": "Change dinner servings, set aside lunch and add just the missing ingredients to your list.",
         "yieldHeading": "How many servings?", "shortHeading": "Still to buy", "sampleGaps": "2 eggs and 1½ tomatoes",
         "home": "Home",
@@ -44,7 +45,7 @@ COPY = {
     },
     "es-MX": {
         "title": "Calculadora de porciones para recetas", "description": "Calcula las porciones para hacer media receta o el doble. Agrega porciones para mañana y pasa los ingredientes que faltan a tu lista del súper.",
-        "heading": "Calculadora de <em>porciones</em> para recetas",
+        "heading": "¿Cuánto necesitas para la cena?",
         "intro": "Ajusta la cena, aparta porciones para mañana y agrega a tu lista solo lo que falta.",
         "yieldHeading": "¿Cuántas porciones vas a preparar?", "shortHeading": "Te falta comprar", "sampleGaps": "2 huevos y 1½ jitomates",
         "home": "Inicio",
@@ -128,10 +129,11 @@ def render(locale):
     paired = example(COPY["es-MX" if locale == "en-US" else "en-US"])
     data = json.dumps({"copy": c, "example": starter, "pairedExample": paired}, ensure_ascii=False).replace("<", "\\u003c")
     yield_line = c["servingLine"].format(dinner=2, lunch=1, total=3, servings=c["manyServings"])
+    action = f'<a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} ↓</a>'
+    opening = stories.tool_intro(locale, c["heading"], c["intro"], action, css_class="rs-hero")
     return f'''<div class="wrap rs" id="card-servings" data-recipe-scaler data-locale="{locale}">
 <a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
-<header class="rs-hero"><div><h1>{c["heading"]}</h1><p>{c["intro"]}</p><a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} ↓</a></div>
-</header>
+{opening}
 <noscript><style>.rs .rs-editor, .rs .rs-result-actions {{display:none!important}} .rs .rs-layout {{grid-template-columns:minmax(0,48rem)}}</style></noscript>
 <section class="rs-card-fallback"><h2>{c["recipeName"]}</h2><p>{c["cardExample"]}</p><a href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a></section>
 <div class="rs-layout">

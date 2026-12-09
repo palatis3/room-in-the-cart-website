@@ -1,4 +1,5 @@
 """A bilingual grocery price book with dated examples and a whole-pack basket."""
+import kitchen_stories as stories
 from shopper_examples import example
 from html import escape
 
@@ -87,14 +88,20 @@ def render(locale):
         if locale == "es-MX" else ""
     )
     choices, answers = zip(basket_choice(1), basket_choice(4))
+
+    history = stories.evidence(locale, "item-prices-detail.jpg", "build14-history-1000.webp", (640, 350),
+        t("History lists receipts and drafts, item prices and saved comparisons.", "En Historial puedes consultar los recibos, precios por producto y comparaciones guardadas."),
+        t("Open Item prices to see whether a saved amount came from the shelf, a quote or a purchase.", "Abre Precios por producto para ver si el importe viene del estante, de una cotización o de una compra."))
+    opening = stories.intro(locale, "pricebook",
+        t("What did you actually pay for those tortillas?", "¿Cuánto pagaste por esas tortillas?"),
+        t("At Park Market on October 30, the shelf tag said USD 3.75 for 12 tortillas. Your November 1 receipt says USD 3.60 for the same pack. In History, filter by paid prices to find the purchase.",
+          "El 30 de octubre, el estante del Mercado del Parque marcaba MXN 19 por 500 g de tortillas. El ticket del 1 de noviembre dice MXN 18 por esa misma bolsa. En Historial, filtra por precios pagados para encontrar la compra."),
+        f'<a class="button" href="#compare-basket">{t("Compare the two stores", "Comparar las dos tiendas")} ↓</a>', history)
     return f'''<article class="pb-page wrap">
 <nav class="pb-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery price book", "Historial de precios del súper")}</span></nav>
 
-<header class="pb-hero"><div>
-<h1>{t("Are tortillas <em>cheaper this time?</em>", "¿Ahora salen <em>más baratas las tortillas?</em>")}</h1>
-<p class="pb-lead">{t("You paid 30¢ per tortilla at Park. Elm’s shelf tag says 28¢ each. Buying 12 tortillas and two cans of beans? Whole packs change which store costs less.", "Pagaste $36 por kilo en el Parque. En el Olmo viste el kilo a $35. Para llevar medio kilo de tortillas y dos latas de frijoles, ¿qué tienda conviene más?")}</p>
-<a class="text-link" href="#compare-basket">{t("Compare the two stores", "Comparar las dos tiendas")} <span aria-hidden="true">↓</span></a></div></header>
+{opening}
 <section id="compare-basket" class="pb-section pb-basket" aria-labelledby="pb-work-title">
 <div class="pb-work">{guide_offer(locale, "On iPhone, your own price history is free. Comparing prices from two shared shops uses Household.", "En iPhone, tu historial de precios es gratis. Comparar los precios de dos compras compartidas requiere el plan Hogar.")}<h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
 <fieldset class="pb-quantities" aria-labelledby="pb-work-title">{"".join(choices)}</fieldset>
