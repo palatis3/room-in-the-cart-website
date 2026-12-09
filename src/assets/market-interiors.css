@@ -70,7 +70,7 @@
     border-radius: 0;
     background-color: var(--canvas);
   }
-  #main :is(.pc-heading, .fg-sheet-head, .wm-panel-head, .ss-topline, .rs-result-head) {
+  #main :is(.fg-sheet-head, .wm-panel-head, .ss-topline, .rs-result-head) {
     border-bottom: 1px solid var(--interior-rule);
     padding-bottom: .5rem;
   }
@@ -92,7 +92,7 @@
     background: var(--canvas);
     border-radius: .25rem;
   }
-  #main :is(.pc-result-summary:not([data-stale=true]), .te-result, .rs-yield, .ss-result,
+  #main :is(.pc-result-summary:not([data-stale=true]), .te-result:not([data-over-budget]), .rs-yield, .ss-result,
             .wm-subtotal, .fg-takeaway, .restock-row-answer, .fg-store h3,
             .fg-worksheet thead, .fg-month thead, .free-example, .bw-reading strong) {
     color: var(--ink);
@@ -238,7 +238,7 @@
 }
 
 @media (forced-colors: active) {
-  #main :is(.pc-mode-options input:checked + span, .fg-view-switch button[aria-pressed="true"],
+  #main :is(.fg-view-switch button[aria-pressed="true"],
             .hh-week-choices label:has(:checked), .bw-switch label:has(:checked),
             .pb-quantities label:has(:checked)) { outline: 2px solid Highlight; }
 }
