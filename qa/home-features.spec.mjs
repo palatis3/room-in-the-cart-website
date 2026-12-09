@@ -28,8 +28,13 @@ for (const m of markets) {
     }
 
     const related = page.locator('.overview-more').getByRole('link');
-    await expect(related).toHaveCount(3);
-    for (const [index, path] of [m.library, m.features + '#list-by-aisle', m.features].entries()) {
+    const routes = [
+      m.features + '#covered-ingredients', m.library + '#recipe-review', m.features + '#reserve-food',
+      m.features + '#cooking-timers', m.features + '#enter-list', m.features + '#partial-pick',
+      m.features + '#picked-subtotal', m.features + '#repeat-receipt', m.features + '#list-by-aisle', m.features,
+    ];
+    await expect(related).toHaveCount(routes.length);
+    for (const [index, path] of routes.entries()) {
       await expect(related.nth(index)).toHaveAttribute('href', path);
     }
 

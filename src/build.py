@@ -258,7 +258,7 @@ def document(key, locale, body, indexing="prelaunch"):
         ("shopping", ("shopping", "list", "pricebook", "calculator", "secondstore", "estimate", "pickup", "period", "shared")),
     ) if key in pages), "brand")
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#ffffff"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>

@@ -33,6 +33,7 @@
         "copy": ["Take the phone to your shelf, mark food that’s still there, recount a package or add something you found. You can leave a count in progress and return later.", "Lleva el teléfono a la alacena, marca lo que sigue ahí, corrige la cantidad de un paquete o agrega algo que encontraste. Puedes retomar el conteo después."]
       },
       {
+        "id": "reserve-food",
         "title": ["Put food aside for someone", "Aparta comida para alguien"],
         "copy": ["Reserve two tortillas for tomorrow’s lunch. When you check what’s free for dinner, those two already have a place in your plan.", "Aparta dos tortillas para el almuerzo de mañana. Cuando revises cuántas quedan para la cena, la app ya habrá tomado en cuenta esas dos."]
       },
@@ -93,6 +94,7 @@
         "copy": ["Set a maximum for the shop. As prices, taxes, fees and discounts come in, check the expected total alongside items still missing a price.", "Fija un máximo para la compra. Conforme anotes precios, impuestos, cargos y descuentos, revisa el total estimado y los productos que aún no tienen precio."]
       },
       {
+        "id": "partial-pick",
         "title": ["Check items as they go in the cart", "Marca lo que ya pusiste en el carrito"],
         "copy": ["Enter the packs you picked or the measured weight for loose produce. If the subtotal climbs, preview what putting an item back would do before leaving it for another trip.", "Anota cuántos paquetes tomaste o cuánto pesó un producto a granel. Si sube el subtotal, revisa cuánto cambiaría al dejar algo para la próxima compra."]
       },
@@ -140,6 +142,13 @@
         "id": "next-stop",
         "title": ["Set up the next stop and find your place again", "Organiza la siguiente parada y retoma la lista"],
         "copy": ["Assign groceries to the stores where you want to buy them. At a stop, filter the list, flag the main reason for the trip and save your place in the aisle. Unassigned items remain available to review.", "Asigna los productos a las tiendas donde piensas comprarlos. En cada parada, filtra la lista, marca qué te llevó a esa tienda y guarda el punto donde te quedaste. También puedes revisar los productos que aún no tienen tienda asignada."]
+      },
+      {
+        "id": "picked-subtotal",
+        "title": ["See the subtotal of the groceries in your cart", "Consulta el subtotal de lo que ya llevas en el carrito"],
+        "copy": ["In Store mode, enter the price for what you actually picked. Check the subtotal of priced items and see how many still need a price. Taxes and unknown fees are separate.", "En el modo Tienda, anota el precio de lo que ya llevas. Revisa el subtotal de los productos con precio y cuántos siguen sin precio. Los impuestos y los cargos que aún no conoces van por separado."],
+        "guide": ["shopping", "See how the shopping list works in the aisle", "Ve cómo usar la lista en el súper"],
+        "fragment": "#aisle-title"
       }
     ]
   },
@@ -224,6 +233,7 @@
         "copy": ["Select the current step or choose cooking directions from a note. Review the words and use an available on-device voice to read them aloud.", "Elige el paso actual o selecciona una instrucción de tus notas. Revisa el texto y escúchalo con una voz disponible en tu iPhone."]
       },
       {
+        "id": "cooking-timers",
         "title": ["Run timers as you cook", "Pon temporizadores mientras cocinas"],
         "copy": ["Start a timer for a step and choose whether to receive an alert. You can pause or resume it and check which timers have finished during the cooking session.", "Inicia un temporizador para un paso y elige si quieres un aviso. Puedes pausarlo, reanudarlo y revisar cuáles ya terminaron sin salir de la sesión de cocina."],
         "guide": ["library", "Work backward from the time you want to serve dinner", "Calcula a qué hora empezar para servir la cena a tiempo"],

@@ -125,21 +125,6 @@
   .hp-button,.hp-choices span{transition:background-color .15s ease-out}
 }
 
-@media(prefers-color-scheme:dark){
-  .hp{
-    --hp-paper:#231d25;
-    --hp-ink:#f9f0e9;
-    --hp-canvas:#382e36;
-    --hp-herb:#d8e4a3;
-    --hp-rule:#756672;
-  }
-  .hp-caption,.hp-tools p{color:#decfd9}
-  .hp-plans{background:#1d171f}
-  .hp-choices div{background:var(--hp-canvas)}
-  .hp .hp-button,.hp-choices input:checked+span{background:#edbfdf;color:#34182f}
-  .hp-hold input{accent-color:#d8e4a3}
-  .hp-answer{background:#2a4130}
-}
 @media(max-width:355px){
   .hp-hero .hp-button{font-size:1rem;padding-inline:.6rem;margin-top:.6rem}
   #hp-needed p{font-size:.98rem}

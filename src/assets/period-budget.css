@@ -45,9 +45,6 @@
 .period-proof a > span { display: inline-flex; align-items: center; min-height: 44px; gap: .5em; text-decoration: underline; text-underline-offset: .18em; font-weight: 650; }
 .period-proof p { margin: 0; max-width: 48ch; line-height: 1.4; }
 .period-split .period-sheet { margin-top: 1.25rem; }
-@media (prefers-color-scheme: dark) {
-  .period-proof { background: #3a302c; color: #f5e5d4; border-color: #c9a075; }
-}
 
 .period-hero { display: block; padding-block: clamp(1.15rem,3vw,3.2rem); }
 .period-hero > div { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: .25rem clamp(1.5rem,5vw,4rem); }

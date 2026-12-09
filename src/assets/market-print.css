@@ -94,13 +94,6 @@
   .market-flow li {grid-template-columns: 1.5rem minmax(0,1fr)}
   .market-spot {display: none}
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --market-line: #75646d; --market-button-text: #281525; --market-frame: #f2ebe3;
-    --surface-food: #30382c; --surface-money: #3e302b; --surface-plan: #3b2b39;
-  }
-  .market-spot {background-color: var(--market-frame); border-radius: .5rem}
-}
 @media (forced-colors: active) {
   .market-primary, .market-status {border: 1px solid ButtonText}
 }

@@ -175,14 +175,6 @@
   .fg :is(.fg-device, .fg-hero-screen, .fg-hero-photo) { display: none; }
   .fg-workflow li, .fg-example tr { break-inside: avoid; }
 }
-@media (prefers-color-scheme: dark) {
-  .fg-hero-screen, .fg-device-stage { background: #493848; }
-  .fg-meals .fg-hero-screen, .fg-receipt .fg-device-stage { background: #40343d; }
-  .fg-pantry .fg-device-stage, .fg-recipes .fg-device-stage { background: #444333; }
-  .fg-worksheet { background: var(--paper); }
-  .fg-worksheet input[type=text] { border-color: var(--edge); }
-  .fg-expand { background: #281b29; border-color: #fbf7f0; }
-}
 @media (forced-colors: active) {
   .fg-hero-screen, .fg-device-stage, .fg-worksheet, .fg-takeaway, .fg-recipe-card { border: 1px solid CanvasText; }
   .fg-expand { color: LinkText; border-color: LinkText; background: Canvas; }
@@ -326,7 +318,7 @@
   .fg-store-amount:empty { display: none; }
 }
 @media (forced-colors: active) {
-  .fg-view-switch button[aria-pressed=true] { border-color: Highlight; outline: 1px solid Highlight; }
+  .fg-view-switch button[aria-pressed=true] { border: 3px double Highlight; }
   .fg-store h3 { border-bottom: 1px solid CanvasText; }
 }
 
