@@ -638,7 +638,7 @@
       },
       {
         "id": "last-call",
-        "access": "connected",
+        "access": "pilot",
         "title": ["Give everyone one last chance to add groceries", "Da un último aviso para agregar algo al súper"],
         "copy": ["When last call is enabled for a shared pickup, the assigned shopper sets a cutoff. Eligible adults see it in the app and can request an item or pass. Requests after the cutoff go to the next trip.", "Si la compra compartida admite el último aviso, quien recoge el pedido fija una hora límite. Las personas adultas con acceso ven el aviso en la app y pueden pedir algo o dejarlo pasar. Lo que pidan después queda para la siguiente compra."]
       },

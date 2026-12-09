@@ -11,6 +11,7 @@ from routes import label, local, route
 
 ACCESS_LABELS = {
     "free": ("Free in the U.S. and Mexico", "Gratis en México y EE. UU."),
+    "pilot": ("Limited U.S. Household pilot", "Prueba limitada de Hogar en EE. UU."),
     "shared_trip": ("U.S. Household · participating shared trips", "Plan Hogar de EE. UU. · compras compartidas con esta opción"),
     "payer": ("U.S. Household purchaser", "Quien paga el plan Hogar en EE. UU."),
     "household": ("U.S. Household seat", "Plan Hogar de EE. UU. · lugar asignado"),
