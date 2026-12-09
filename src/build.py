@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from asset_build import build_assets
 import field_guides
 import home
+import product_home
 import feature_library
 import food_storage_guide
 import free_plan
@@ -63,39 +64,42 @@ def brand(locale):
     return f'<a class="brand" href="{route("home", locale)}"><img src="/assets/app-icon.png" alt="" width="40" height="40"><span>{BRAND}</span></a>'
 
 
-def navigation_groups(locale, current):
+def navigation_groups(locale, current, product_preview=False):
     t = lambda en, es: local(locale, en, es)
-    tools = page_link("features", locale, current, t("Tools", "Herramientas"))
+    tools = page_link("features", locale, current, t("App features", "Funciones") if product_preview else t("Tools", "Herramientas"))
     plans = f'<a href="{route("home", locale)}#household">{t("Plans", "Planes")}</a>'
     help_link = page_link("contact", locale, current, t("Help", "Ayuda"))
     return tools + plans + help_link
 
 
-def header(key, locale, alternate):
+def header(key, locale, alternate, product_preview=False):
     t = lambda en, es: local(locale, en, es)
     destination = route(key or "home", alternate)
-    links = navigation_groups(locale, key)
+    links = navigation_groups(locale, key, product_preview)
     navigation = t("Main navigation", "Navegación principal")
     switch = t("Español", "English")
     menu = t("Menu", "Menú")
     active = ' aria-current="page"' if key == "list" else ""
+    shortcut = "" if key == "home" and product_preview else (
+        f'<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>')
     return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <a class="floating-top" href="#page-top" hidden aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
 <header class="site-header"><div class="wrap header-row"><div class="header-identity">{brand(locale)}</div>
-<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>
+{shortcut}
 <nav class="desktop-links" aria-label="{navigation}">{links}</nav>
 <a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
 <details class="site-menu"><summary aria-label="{menu}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg></summary>
 <nav aria-label="{navigation}">{links}</nav></details></div></header>'''
 
 
-def footer(locale):
+def footer(locale, product_preview=False):
     t = lambda en, es: local(locale, en, es)
     home_url = route("home", locale)
+    how_it_works = "tonight" if product_preview else "taco-night"
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
 <nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Explore", "Explora")}</strong>
-<a href="{home_url}#taco-night">{t("How it works", "Cómo funciona")}</a>
+<a href="{home_url}#{how_it_works}">{t("How it works", "Cómo funciona")}</a>
 <a href="{route("features", locale)}">{t("All tools and guides", "Todas las herramientas y guías")}</a>
 <a href="{home_url}#household">{t("Compare plans", "Compara los planes")}</a></nav>
 <nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
@@ -167,11 +171,15 @@ def metadata(key, locale):
     return field_guides.metadata(key, locale)
 
 
-def document(key, locale, body, indexing="prelaunch"):
+def document(key, locale, body, indexing="prelaunch", product_preview=False):
     t = lambda en, es: local(locale, en, es)
     other = t("es-MX", "en-US")
     if key:
         title, description = metadata(key, locale)
+        if key == "home" and product_preview:
+            title = t("Pantry tracker, dinner ideas and grocery lists for iPhone", "Despensa, ideas para cenar y lista del súper para iPhone")
+            description = t("Track food in your pantry, fridge and freezer. Check package dates, find recipes for what you have, and shop for missing ingredients.",
+                            "Organiza lo que tienes en la despensa, el refri y el congelador. Revisa fechas, encuentra ideas para cenar y anota lo que te falta.")
         url = ORIGIN + route(key,locale)
         title = title if BRAND.lower() in title.lower() else title + " · " + BRAND
         is_article = key in field_guides.GUIDES or key == "pickup"
@@ -249,18 +257,23 @@ def document(key, locale, body, indexing="prelaunch"):
     style += '<link rel="stylesheet" href="/assets/market-print.css">'
     if key != "home":
         style += '<link rel="stylesheet" href="/assets/market-interiors.css">'
+    if product_preview:
+        if key == "home":
+            style = '<link rel="stylesheet" href="/assets/market-print.css">'
+        style += '<link rel="stylesheet" href="/assets/product-overview.css">'
+    theme_color = "#ffffff" if product_preview else "#5E2A50"
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
         ("shopping", ("shopping", "list", "pricebook", "calculator", "secondstore", "estimate", "pickup", "period", "shared")),
     ) if key in pages), "brand")
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#5E2A50"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="{theme_color}"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">{style}</head><body data-chapter="{chapter}">{header(key,locale,other)}
-<main id="main" tabindex="-1">{body}</main>{footer(locale)}</body></html>'''
+<link rel="stylesheet" href="/assets/site.css">{style}</head><body data-chapter="{chapter}">{header(key,locale,other,product_preview)}
+<main id="main" tabindex="-1">{body}</main>{footer(locale,product_preview)}</body></html>'''
 
 
 def contact(locale):
@@ -301,8 +314,12 @@ def calculator(locale):
 <a class="text-link" href="{route("estimate",locale)}">{t("Enter your prices to estimate the whole trip","Anota tus precios y calcula el total de la compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
 
 
-def build(indexing="prelaunch"):
+def build(indexing="prelaunch", product_preview=False):
     output = DIST if indexing == "prelaunch" else ROOT / "dist-public"
+    if product_preview:
+        if indexing != "prelaunch":
+            raise ValueError("A homepage preview requires noindex")
+        output = ROOT / "dist-preview"
     # Clear generated output so retired routes and assets cannot enter a release ZIP.
     if output.exists():
         rmtree(output)
@@ -320,7 +337,7 @@ def build(indexing="prelaunch"):
             if key in NATIVE_PAGES:
                 body = NATIVE_PAGES[key].render(locale)
             elif key=="home":
-                body=home.render(locale)
+                body=product_home.render(locale) if product_preview else home.render(locale)
             elif key=="calculator":
                 body=calculator(locale)
             elif key=="restock":
@@ -337,7 +354,7 @@ def build(indexing="prelaunch"):
                 body=contact(locale)
             else:
                 body=field_guides.render(key,locale)
-            (directory/"index.html").write_text(document(key,locale,body,indexing).replace("/assets/", asset_prefix), encoding="utf-8")
+            (directory/"index.html").write_text(document(key,locale,body,indexing,product_preview).replace("/assets/", asset_prefix), encoding="utf-8")
             entry = ET.SubElement(sitemap,f"{{{namespace}}}url")
             ET.SubElement(entry,f"{{{namespace}}}loc").text=ORIGIN+path
             for lang in (*LOCALES,"x-default"):
@@ -355,7 +372,7 @@ def build(indexing="prelaunch"):
 <p><a href="{help_url("support", locale)}">{t("Get help with the iPhone app", "Consultar la ayuda de la app para iPhone")}</a></p>
 </div>'''
         target = output / home_url.lstrip("/") / "404.html"
-        target.write_text(document(None, locale, body).replace("/assets/", asset_prefix), encoding="utf-8")
+        target.write_text(document(None, locale, body, product_preview=product_preview).replace("/assets/", asset_prefix), encoding="utf-8")
     ET.ElementTree(sitemap).write(output/"sitemap.xml",encoding="utf-8",xml_declaration=True)
     robots = "User-agent: *\nAllow: /\n"
     if indexing == "public":
@@ -366,4 +383,6 @@ def build(indexing="prelaunch"):
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--indexing", choices=("prelaunch", "public"), default="prelaunch")
-    build(parser.parse_args().indexing)
+    parser.add_argument("--product-preview", action="store_true", help="Build the private noindex homepage preview in dist-preview")
+    args = parser.parse_args()
+    build(args.indexing, args.product_preview)

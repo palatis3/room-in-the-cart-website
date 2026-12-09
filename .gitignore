@@ -10,3 +10,4 @@ __pycache__/
 /hosting/*.partial
 /hosting/*-manifest.json
 /live-check.json
+/dist-preview/
