@@ -1,0 +1,77 @@
+{
+  "method": "Native iPhone simulator screenshots with fictional data. Cupboard photo sample generated for the demo. Pickup originals documented in native-capture-provenance.json. Dinner times were calculated and displayed by the app for a saved two-dish schedule. Thumbnail crops use original screen coordinates; zoom opens the full screen.",
+  "captures": [
+    {
+      "locale": "en-US",
+      "screen": "cupboard-reference",
+      "sourceSHA256": "f3f3d63ce7aa0f77b1b986e97b95ac9edd283cd5eff554e9e5706978b374d503",
+      "fullSHA256": "f6e639f9967b1307d0947b804ee07455229a48027bea215a70de7f2a62ef8004",
+      "detailCrop": [
+        39,
+        435,
+        1167,
+        1469
+      ]
+    },
+    {
+      "locale": "en-US",
+      "screen": "pickup-allocation",
+      "sourceSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c",
+      "fullSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c",
+      "detailCrop": [
+        39,
+        463,
+        1167,
+        1497
+      ]
+    },
+    {
+      "locale": "en-US",
+      "screen": "serve-schedule",
+      "sourceSHA256": "5b01a37ad78416b53827b06cb5682007c7871e5e19c6cf18a3e07dca598f4311",
+      "fullSHA256": "a52d5bfe03d995cbdf267fbd4c94c591e658ad20bf6b93522838698a8d3ad294",
+      "detailCrop": [
+        39,
+        958,
+        1167,
+        1992
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "cupboard-reference",
+      "sourceSHA256": "b8e204731468522c18c25bab912e1d1c0fcad56b7839bc620731578e96523622",
+      "fullSHA256": "0da347df9fb53a90fd48f6df7936c228e50b3df65b326400247982bc8847f896",
+      "detailCrop": [
+        39,
+        435,
+        1167,
+        1469
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "pickup-allocation",
+      "sourceSHA256": "e5bccdbec88aa4b9f0c8739a319a159e8bfe15dbede10f883b9f050266c1e331",
+      "fullSHA256": "e5bccdbec88aa4b9f0c8739a319a159e8bfe15dbede10f883b9f050266c1e331",
+      "detailCrop": [
+        39,
+        463,
+        1167,
+        1497
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "serve-schedule",
+      "sourceSHA256": "57863bd220d4d2b38f88a57609ddbceaaf2d2c8d1af293b547915e11dc26c4bd",
+      "fullSHA256": "e4a500276bccf39cc9fd2594419a4ac749a701722c991c1f748fc8cac654bc24",
+      "detailCrop": [
+        39,
+        601,
+        1167,
+        1635
+      ]
+    }
+  ]
+}

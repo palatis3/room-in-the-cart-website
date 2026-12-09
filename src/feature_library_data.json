@@ -43,6 +43,7 @@
       },
       {
         "keywords": ["pantry restock checklist replenish staple foods", "qué falta en la despensa reponer básicos de la despensa"],
+        "access": "free",
         "title": ["Keep staples above a minimum", "Fija un mínimo para los básicos"],
         "copy": ["Set how much rice or milk you like to keep. Choose whether reserved food counts toward that minimum, then review the amount you might need on your next trip.", "Indica cuánto arroz o cuánta leche quieres tener en casa. Decide si lo que ya apartaste cuenta para ese mínimo y revisa cuánto conviene comprar la próxima vez."],
         "guide": ["restock", "See how to set a pantry minimum on iPhone", "Ve cómo fijar un mínimo en la despensa del iPhone"],
@@ -73,6 +74,7 @@
         "copy": ["Paste the groceries someone texted you. Review the item names, amounts and possible duplicates, then choose which lines to add to this trip.", "Pega los productos que te mandaron por mensaje. Revisa los nombres, las cantidades y las posibles repeticiones antes de agregar los renglones que necesitas para esta compra."]
       },
       {
+        "access": "free",
         "title": ["Reuse a regular shopping list", "Vuelve a usar una lista frecuente"],
         "copy": ["Pick items from a previous trip, or save a group of groceries you often buy together. Mark optional items and adjust quantities for the new trip.", "Elige productos de una compra anterior o guarda un grupo de cosas que sueles comprar juntas. Marca las opcionales y ajusta las cantidades en la lista nueva."]
       },
@@ -83,6 +85,7 @@
         "guide": ["calculator", "Use the unit price calculator", "Calcula el precio por kilo o por pieza"]
       },
       {
+        "access": "free",
         "title": ["Compare two stores", "Compara dos tiendas"],
         "copy": ["Enter two quotes for the same groceries. Include any fees, travel cost and time, and check when you last saw each price.", "Anota los precios de la misma compra en dos tiendas. Incluye los cargos, el costo y el tiempo del traslado, y revisa de cuándo es cada precio."],
         "guide": ["secondstore", "Calculate the cost of adding a stop", "Calcula cuánto cuesta hacer otra parada"]
@@ -121,6 +124,7 @@
       },
       {
         "id": "list-by-aisle",
+        "access": "free",
         "title": ["Arrange a grocery list by aisle", "Ordena tu lista de mandado por pasillo"],
         "copy": ["Group the list by department, put the aisles in the order you walk them and open the current stop. Look up a grocery by its original wording or a note. If you spot an extra item, check whether it is already on the list before adding it.", "Agrupa los productos por departamento y acomoda los pasillos en el orden en que los recorres. Busca un producto por el nombre que anotaste o por una nota. Si encuentras algo más, revisa si ya estaba en la lista antes de agregarlo."],
         "guide": ["shopping", "Follow the shopping list into the aisle", "Sigue la lista por el pasillo"],

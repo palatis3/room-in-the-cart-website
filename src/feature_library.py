@@ -9,6 +9,7 @@ from routes import label, local, route
 
 
 ACCESS_LABELS = {
+    "free": ("Free in the U.S. and Mexico", "Gratis en México y EE. UU."),
     "payer": ("U.S. Household purchaser", "Quien paga el plan Hogar en EE. UU."),
     "household": ("U.S. Household seat", "Plan Hogar de EE. UU. · lugar asignado"),
     "connected": ("Enabled for this U.S. household shop", "Compra con la función habilitada en EE. UU."),

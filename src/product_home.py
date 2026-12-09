@@ -1,6 +1,7 @@
 """Bilingual product overview for the marketing homepage."""
 from html import escape
 
+from shopper_moments import render as shopper_moments
 from routes import local, route
 
 
@@ -97,6 +98,7 @@ def render(locale):
           <span>{t("View the iPhone screen", "Ver la pantalla del iPhone")} ↗</span>
         </a>
       </section>
+      {shopper_moments(locale)}
       <section class="overview-width overview-more" aria-labelledby="more-ways-title">
         <h2 id="more-ways-title">{t("In the kitchen and at the store", "En la cocina y en el súper")}</h2>
         <div class="routine-grid">{"".join(panels)}</div>
