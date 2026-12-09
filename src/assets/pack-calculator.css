@@ -1,7 +1,7 @@
 .pack-calculator {
-  --pc-paper: #fbf7f0;
-  --pc-panel: #fffdf9;
-  --pc-canvas: #f2ebe3;
+  --pc-paper: var(--paper, #fff);
+  --pc-panel: var(--surface-paper, #fff);
+  --pc-canvas: var(--canvas, #f7f7f2);
   --pc-ink: #281b29;
   --pc-muted: #665567;
   --pc-border: #7b6b79;
@@ -12,7 +12,6 @@
   --pc-win: #e6e9b7;
   --pc-win-ink: #3c3520;
   --pc-error: #8a251b;
-  color-scheme: light;
   container-type: inline-size;
   scroll-margin-top: 2rem;
   width: 100%;
@@ -428,24 +427,6 @@
 @container (max-width: 26rem) {
   .pack-calculator .pc-controls { grid-template-columns: minmax(0, 1fr); }
   .pack-calculator caption { text-wrap: balance; }
-}
-@media (prefers-color-scheme: dark) {
-  .pack-calculator {
-    color-scheme: dark;
-    --pc-paper: #231d25;
-    --pc-panel: #2a232c;
-    --pc-canvas: #332b34;
-    --pc-ink: #f6edf3;
-    --pc-muted: #c7b8c5;
-    --pc-border: #aa98a8;
-    --pc-line: #5f515f;
-    --pc-action: #e8b8d7;
-    --pc-action-text: #271320;
-    --pc-focus: #9bd7ff;
-    --pc-win: #363a27;
-    --pc-win-ink: #e6e9b7;
-    --pc-error: #ffb6a8;
-  }
 }
 @media (forced-colors: active) {
   .pack-calculator .pc-mode-options input:checked + span::after {

@@ -40,10 +40,6 @@
 }
 .te-field [aria-invalid=true] { border: 2px solid #9d3329; }
 .te-field small { color: #91281f; }
-@media (prefers-color-scheme:dark) {
-  .te-field small { color: #ffb6a8; }
-  .te-field [aria-invalid=true] { border-color: #ffb6a8; }
-}
 #trip-estimator h3 { margin: 1rem 0 .5rem; font-size: 1.5rem; }
 #trip-estimator fieldset { min-width: 0; margin: 0 0 .6rem; border: 1px solid var(--divider); border-radius: .65rem; padding: .45rem .85rem .25rem; }
 #trip-estimator legend { padding: 0 .35rem; font-size: .95rem; font-weight: 650; color: var(--plum); }
@@ -129,12 +125,4 @@
   }
   #trip-estimator [data-return-save]:disabled { color: var(--muted); background: var(--tool-wash); }
   #trip-estimator [data-return-cancel] { padding-inline: .65rem; }
-}
-@media screen and (prefers-color-scheme: dark) {
-  #trip-estimator .te-result[data-over-budget] {
-    --interior-answer: #442f31;
-    --interior-answer-ink: #ffe0aa;
-    --interior-herb: #efb465;
-    --interior-stitch: #946a50;
-  }
 }

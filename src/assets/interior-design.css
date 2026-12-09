@@ -1,25 +1,7 @@
-/* The homepage and interior pages share editorial headings and Figtree controls.
-   Screen-only rules leave each worksheet's printable layout in its own CSS. */
+/* Interior layout, type and number alignment. The final screen palette lives
+   in market-interiors.css. Worksheets keep their own print layout. */
 @media screen {
-  #main {
-    --interior-type: var(--text-face);
-    --interior-ink: #351c31;
-    --interior-herb: #465c36;
-    --interior-muted: #61535c;
-    --interior-paper: #faf7ef;
-    --interior-sheet: #fffdf8;
-    --interior-linen: #f1ecdf;
-    --interior-market: #f0e8ed;
-    --interior-rule: #c9c0b5;
-    --interior-stitch: #b8ca90;
-    --interior-answer: #e6ecd8;
-    --interior-answer-ink: #273b26;
-    --guide-card: var(--interior-sheet);
-    --guide-tint: var(--interior-linen);
-    --guide-ink: var(--interior-ink);
-    display: flow-root;
-    background: var(--interior-paper);
-  }
+  #main { display: flow-root; }
 
   #main h1 {
     max-inline-size: 22ch;
@@ -63,7 +45,7 @@
     letter-spacing: -.026em;
   }
   #main :is(.button,.fg-hero .button,.hh-entry-actions .button):not(.hh-demo-link) {
-    border-radius: 1.7rem;
+    border-radius: .5rem;
     text-underline-offset: .18em;
   }
 
@@ -79,10 +61,8 @@
   #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) {
     max-width: none;
     margin-block: .75rem clamp(1rem,2.1vw,2rem);
-    padding: clamp(1.1rem,2.6vw,2.2rem) clamp(1rem,3vw,2.7rem);
-    background: var(--interior-linen);
+    padding-block: clamp(.8rem,2vw,1.75rem);
     border: 0;
-    border-radius: 1.2rem;
   }
   #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) h1 {
     max-width: 22ch;
@@ -95,16 +75,10 @@
     line-height: 1.45;
   }
   #main :is(.pack-calculator,.sc-challenge,#trip-estimator,#second-store-calculator,.restock-work > section,.rs-editor,.rs-result,.fg-tool-grid .fg-worksheet,.wm-plan,.wm-list,.fg-month,.fl-topics) {
-    border: 1px solid var(--interior-rule);
-    border-color: var(--surface-edge);
+    border: 1px solid var(--surface-edge);
     border-radius: var(--surface-radius);
     background-color: var(--surface-paper);
     box-shadow: var(--surface-shadow);
-  }
-  #main .pc-offer {
-    border: 0;
-    border-block-start: 1px solid var(--interior-rule);
-    border-radius: .15rem .15rem .4rem .4rem;
   }
   #main :is(.pc-field,.te-field,.ss-field,.rs-field,.restock-rows,.fg-month) input,
   #main :is(.pc-result-summary,.pc-outcome,.te-result,.rs-yield,.ss-result,.restock-ledger,.fg-example table,.wm-subtotal,.hh-week-result,.period-balance,.pb-notebook,.sl-ticket) {
@@ -136,15 +110,13 @@
   #main :is(.fl-pantry-preview,.free-screen,.shop-native-detail,.bw-proof,.period-proof) :is(figcaption,a) { color: inherit; }
   #main :is(.pb-work,.sl-ticket,.rg-letter,.pickup-slip) {
     border-color: var(--interior-rule);
-    border-block-start: 3px solid var(--interior-herb);
-    border-radius: .2rem .2rem .65rem .65rem;
+    border-radius: var(--surface-radius);
     box-shadow: none;
   }
   #main .pb-work { background: var(--interior-sheet); color: var(--interior-ink); }
   #main .pb-work h2 { color: inherit; }
   #main .period-sheet {
     box-shadow: none;
-    border-top: .25rem solid var(--interior-stitch);
     border-radius: 1rem;
     padding: clamp(1rem,2.8vw,2.55rem);
   }
@@ -207,10 +179,8 @@
     color: var(--interior-ink);
     background: var(--interior-sheet);
     border: 1px solid var(--interior-rule);
-    border-top: 3px solid var(--interior-herb);
     border-radius: 1rem;
   }
-  #main .contact-page .info-grid section:first-child { background: var(--interior-answer); }
   #main .utility-heading {
     display: flex;
     align-items: center;
@@ -227,26 +197,6 @@
   #main .missing-page > p { max-inline-size: 46ch; }
 }
 @media screen and (min-width: 58rem) {
-  /* Short, wide crops echo the home chapter photos. Mobile starts directly
-     with the amounts and never requests these decorative images. */
-  #main :is(.tool-intro,.restock-intro,.rs-hero,.ss-hero) {
-    position: relative;
-    isolation: isolate;
-    min-height: 10rem;
-    align-content: center;
-    padding-inline-end: 36%;
-  }
-  #main :is(.tool-intro,.restock-intro,.rs-hero,.ss-hero)::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    inset: 0 0 0 68%;
-    z-index: -1;
-    border-radius: 0 1.1rem .3rem 0;
-    background: center / cover url("/assets/chapter-grocery-packs-400.avif");
-  }
-  #main .rs-hero::after { background-image: url("/assets/chapter-tomato-eggs-400.avif"); }
-  #main .restock-intro::after { background-image: url("/assets/guide-pantry-square.webp"); }
   #main .fl-hero { column-gap: clamp(2rem,4vw,4.3rem); }
   #main .fl-hero-intro { align-self: center; }
   #main .hh-week { border-inline-start: 1px solid var(--interior-rule); }
@@ -275,22 +225,6 @@
   #main .utility-heading { flex-wrap: wrap; justify-content: start; }
   #main .utility-heading h1 { flex: 1 1 12rem; }
   #main .market-cart { width: clamp(3.5rem,16vw,5.5rem); }
-}
-@media screen and (prefers-color-scheme: dark) {
-  #main {
-    --interior-ink: #f8eaf2;
-    --interior-herb: #b7ce9b;
-    --interior-muted: #d2c4ce;
-    --interior-paper: #231d25;
-    --interior-sheet: #302831;
-    --interior-linen: #392f37;
-    --interior-market: #41323e;
-    --interior-rule: #6a5e64;
-    --interior-stitch: #74846a;
-    --interior-answer: #344333;
-    --interior-answer-ink: #f0f5dc;
-  }
-  #main .hh-week-result :is(strong,p) { color: var(--interior-answer-ink); }
 }
 @media (forced-colors: active) {
   #main :is(.pc-result-summary,.te-result,.rs-yield,.ss-result,.wm-subtotal,.hh-week-result) { border: 1px solid CanvasText; }

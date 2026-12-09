@@ -187,9 +187,6 @@
   main .fl-topics .fl-quick a { padding-block: .4rem; }
   .hh-offer-links, .hh-market .hh-offer-links { column-gap: .8rem; }
 }
-@media (prefers-color-scheme:dark) {
-  body main { --guide-ink: #f6e4ef; --guide-card: #302631; --guide-tint: #372e36; --guide-accent: #dce3a2; }
-}
 @media (forced-colors:active) {
   main article :is(.fl-topics,.free-screen,.hh-week-result,.fg-worksheet) { border: 1px solid CanvasText; }
 }

@@ -26,12 +26,43 @@ def render(locale):
         f'<li><h3><a href="{route(key, locale)}{fragment}">{escape(title)} <span aria-hidden="true">↗</span></a></h3>'
         f'<p>{escape(copy)}</p></li>' for key, fragment, title, copy in features
     )
-    details = (
-        ("library", "", t("Save recipes from links or photos", "Guarda recetas de enlaces o fotos")),
-        ("features", "#list-by-aisle", t("Sort your grocery list by aisle", "Ordena tu lista por pasillo")),
+    routines = (
+        (t("When you’re making dinner", "Cuando preparas la cena"), (
+            ("features", "#covered-ingredients", t("Buy only the amount you’re short", "Compra solo la cantidad que falta"),
+             t("If dinner needs six ounces of pasta and you have four, review the match and add the missing two to your list.",
+               "Si la receta pide seis huevos y tienes cuatro, revisa la cantidad y anota solo los dos que faltan.")),
+            ("library", "#recipe-review", t("Keep a family recipe", "Guarda una receta de la familia"),
+             t("Start with a photo, a link or a message. Review the ingredients and keep the recipe for next time.",
+               "Empieza con una foto, un enlace o un mensaje. Revisa los ingredientes y guarda la receta para la próxima vez.")),
+            ("features", "#reserve-food", t("Save a portion for tomorrow", "Aparta una porción para mañana"),
+             t("Set aside a cup of rice for lunch and see how much is left for tonight.",
+               "Aparta una taza de arroz para la comida de mañana y ve cuánto queda para la cena de hoy.")),
+            ("features", "#cooking-timers", t("Set a timer for a recipe step", "Pon un temporizador para un paso"),
+             t("Start a timer when the rice goes on. Check it while you keep cooking.",
+               "Ponlo cuando empieces a cocer el arroz. Puedes consultarlo mientras sigues cocinando.")),
+        )),
+        (t("When you’re buying groceries", "Cuando vas al súper"), (
+            ("features", "#enter-list", t("Turn a message into a list", "Convierte un mensaje en una lista"),
+             t("Paste what someone sent you. Check the items and quantities before adding them.",
+               "Pega el mensaje que te mandaron. Revisa los productos y las cantidades antes de agregarlos.")),
+            ("features", "#partial-pick", t("Keep track of what’s still missing", "Lleva la cuenta de lo que falta"),
+             t("Need twelve eggs but only found six? Mark the six in your cart. The other six stay on your list.",
+               "¿Necesitas doce huevos y solo encontraste seis? Marca los que llevas. Los otros seis siguen en tu lista.")),
+            ("features", "#picked-subtotal", t("See what’s in your cart so far", "Ve cuánto llevas en el carrito"),
+             t("Enter what the items you picked cost. See their subtotal and which items still need a price.",
+               "Anota cuánto cuestan los productos que ya llevas. Revisa el subtotal y cuáles siguen sin precio.")),
+            ("features", "#repeat-receipt", t("Shop again from a receipt", "Vuelve a comprar lo de un ticket"),
+             t("Open a past purchase and choose just the groceries you need again.",
+               "Abre una compra anterior y elige solo los productos que necesitas otra vez.")),
+        )),
     )
-    detail_links = "".join(f'<li><a href="{route(key,locale)}{fragment}">{text} <span aria-hidden="true">→</span></a></li>'
-                           for key, fragment, text in details)
+    panels = []
+    for heading, items in routines:
+        rows = "".join(
+            f'<li><a href="{route(key,locale)}{fragment}">{escape(title)} <span aria-hidden="true">→</span></a>'
+            f'<p>{escape(copy)}</p></li>' for key, fragment, title, copy in items
+        )
+        panels.append(f'<section class="routine-panel"><h3>{escape(heading)}</h3><ul>{rows}</ul></section>')
     native = f"/assets/screens/{locale}/build14-pantry"
     shot_alt = t("My Pantry shows cooked beans, rice and corn in the fridge and suggests a rice bowl.",
                  "Mi despensa muestra huevos en el refri, tortillas en la despensa y una idea para preparar quesadillas de huevo revuelto.")
@@ -66,15 +97,18 @@ def render(locale):
           <span>{t("View the iPhone screen", "Ver la pantalla del iPhone")} ↗</span>
         </a>
       </section>
-      <section class="overview-width overview-more"><h2>{t("Recipes and shopping lists", "Recetas y listas del súper")}</h2>
-        <ul>{detail_links}</ul><a class="overview-text" href="{route("features",locale)}">{t("All app features", "Todas las funciones de la app")} →</a>
+      <section class="overview-width overview-more" aria-labelledby="more-ways-title">
+        <h2 id="more-ways-title">{t("In the kitchen and at the store", "En la cocina y en el súper")}</h2>
+        <div class="routine-grid">{"".join(panels)}</div>
+        <div class="routine-links"><a class="overview-text" href="{route("features",locale)}#list-by-aisle">{t("Shop your list by aisle", "Recorre tu lista por pasillo")} →</a>
+        <a class="overview-text" href="{route("features",locale)}">{t("All app features", "Todas las funciones de la app")} →</a></div>
       </section>
       <section class="overview-plans" id="household" aria-labelledby="overview-plans-title"><div class="overview-width">
         <h2 id="overview-plans-title">{t("On your own or together", "Para ti o para dos")}</h2>
         <div class="overview-plan-pair">
           <article><h3>{t("Free", "Gratis")}</h3><p>{t("Keep your own pantry, plan dinner and take your grocery list to the store.", "Organiza tu despensa, planea la cena y lleva tu lista al súper.")}</p>
           <a href="{route("free",locale)}">{t("What’s free", "Qué incluye el plan gratis")} →</a></article>
-          <article><h3>{t("Household", "Hogar")}</h3><p>{t("Two adults can plan dinners together, share a grocery list and split the shopping.", "Dos adultos pueden planear las cenas juntos, compartir una lista y repartirse las compras.")}</p>
+          <article><h3>{t("Household", "Hogar")}</h3><p>{t("Plan dinners and split the shopping between two adults. Two more guests coming? One adult suggests extra portions and the assigned shopper reviews the grocery changes.", "Dos adultos pueden planear cenas y repartirse las compras. ¿Vienen dos personas más? Uno propone porciones extra y quien hace la compra revisa los cambios en la lista.")}</p>
           <a href="{route("household",locale)}">{t("About the annual plan", "Conoce el plan anual")} →</a>
           <small>{t("Planned for the U.S. first.", "El plan anual aún no está disponible en México.")}</small></article>
         </div>

@@ -117,9 +117,6 @@
   .bw-switch label { padding-inline: .45rem; }
   .bw-calendars :is(th, td) { padding-inline: .15rem; }
 }
-@media (prefers-color-scheme: dark) {
-  .bw-guide { --bw-herb: #cae1bc; --bw-herb-paper: #2b3129; }
-}
 @media (forced-colors: active) {
   .bw-empty { border-style: dashed; }
   .bw-switch label:has(:checked) { border: 2px solid Highlight; }
@@ -144,9 +141,6 @@
 .bw-proof img { display: block; width: 100%; height: auto; border: 1px solid #8d987e; border-radius: .65rem; }
 .bw-proof a > span { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; text-decoration: underline; text-underline-offset: .18em; font-weight: 650; }
 .bw-proof p { margin: 0; max-width: 46ch; line-height: 1.42; }
-@media (prefers-color-scheme: dark) {
-  .bw-proof { color: #e5edd9; background: #303d2b; border-color: #a7c09b; }
-}
 
 .bw-hero { display: block; padding-block: clamp(1.2rem,3vw,3rem); }
 .bw-hero > div { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: .25rem clamp(1.3rem,5vw,4rem); }

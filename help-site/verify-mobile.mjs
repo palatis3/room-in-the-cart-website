@@ -49,6 +49,10 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         const article = page.locator('article:visible');
         assert.equal(await article.getAttribute('id'), lang);
+        const surfaces = await article.evaluate(current => [
+          document.body, document.querySelector('.masthead'), current.querySelector('.index'), current.querySelector('.answers')
+        ].map(element => getComputedStyle(element).backgroundColor));
+        assert.deepEqual(surfaces, Array(4).fill('rgb(255, 255, 255)'), 'white reading surfaces in both system themes');
         const heading = article.locator('h1');
         const loadedFont = await heading.evaluate(async () => {
           await document.fonts.ready;
