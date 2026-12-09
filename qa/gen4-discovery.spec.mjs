@@ -9,7 +9,8 @@ for (const market of markets) {
   test('find pantry restocking and a free spending tool in ' + market.code, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 750 });
     await page.goto(market.home);
-    await page.locator(`.overview-more a[href="${market.features}"]`).click();
+    await page.locator(`.overview-more a[href="${market.features}"]`).press('Enter');
+    await expect(page).toHaveURL(url => url.pathname === market.features);
     await page.locator(`.fl-directory a[href="${market.restock}"]`).click();
     await expect(page).toHaveURL(url => url.pathname === market.restock);
 

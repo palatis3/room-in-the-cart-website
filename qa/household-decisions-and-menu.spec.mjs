@@ -110,7 +110,7 @@ for (const locale of locales) {
   });
 
   for (const width of [320, 1280]) {
-    test(`keyboard navigation reaches all seven iPhone guides via Tools at ${width}px in ${locale.code}`, async ({ page }) => {
+    test(`keyboard navigation reaches all seven iPhone guides via the feature directory at ${width}px in ${locale.code}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 680 });
       await page.goto(locale.home);
       const header = page.getByRole('banner');
@@ -118,14 +118,14 @@ for (const locale of locales) {
         const trigger = header.locator('.site-menu summary');
         await trigger.press('Enter');
         await page.keyboard.press('Tab');
-        await expect(header.getByRole('link', { name: mx ? 'Herramientas' : 'Tools' })).toBeFocused();
+        await expect(header.getByRole('link', { name: mx ? 'Funciones' : 'App features' })).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(header.locator('.site-menu')).not.toHaveAttribute('open');
         await expect(trigger).toBeFocused();
         await trigger.press('Enter');
       }
-      const tools = header.getByRole('link', { name: mx ? 'Herramientas' : 'Tools' });
-      await tools.press('Enter');
+      const features = header.getByRole('link', { name: mx ? 'Funciones' : 'App features' });
+      await features.press('Enter');
       await expect(page).toHaveURL(url => url.pathname === (mx ? '/es/funciones/' : '/features/'));
       const directory = page.locator('.fl-directory');
       const links = directory.getByRole('link');
