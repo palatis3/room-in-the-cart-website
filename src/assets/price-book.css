@@ -66,8 +66,12 @@
 .pb-quantities { display: flex; flex-wrap: wrap; gap: .25rem 1rem; min-inline-size: 0; padding: .2rem 0; margin: 0; border: 0; }
 .pb-quantities label { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-weight: 650; cursor: pointer; }
 .pb-quantities input { flex: none; accent-color: var(--plum); }
-.pb-quantities:has([value="1"]:checked) ~ #pb-result-4,
-.pb-quantities:has([value="4"]:checked) ~ #pb-result-1 { display: none; }
+#compare-basket:has([name="pb-quantity"][value="1"]:checked) :is(#pb-result-4, [data-pb-quantity="4"]),
+#compare-basket:has([name="pb-quantity"][value="4"]:checked) :is(#pb-result-1, [data-pb-quantity="1"]) { display: none; }
+.pb-picker { min-width: 0; }
+.pb-picker .guide-offer { margin: .5rem 0 .8rem; }
+#main .pb-page .pb-picker h2 { margin: 0 0 .4rem; font-size: 1.6rem; }
+.pb-preview { margin: .45rem 0 0; }
 .pb-answer { padding-bottom: 1rem; container-type: inline-size; }
 .pb-store-name { display: none; }
 .pb-answer table { border-collapse: collapse; table-layout: fixed; width: 100%; text-align: left; line-height: 1.25; font-size: 1.05rem; }
