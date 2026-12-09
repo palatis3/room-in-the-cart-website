@@ -51,13 +51,6 @@
 
   /* Each tool opens onto a working sheet. Its large result and finer
      comparison rows keep their tabular figures when the shopper edits. */
-  #main :is(.calc-page,.trip-page,.ss-page,.restock,.rs,.fg-worksheet,.weekly-menu,.fg-month) {
-    --tool-surface: var(--interior-sheet);
-    --tool-wash: var(--interior-linen);
-    --tool-line: var(--interior-rule);
-    --tool-result: var(--interior-answer);
-    --tool-result-ink: var(--interior-answer-ink);
-  }
   #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) {
     max-width: none;
     margin-block: .75rem clamp(1rem,2.1vw,2rem);

@@ -70,9 +70,14 @@
     color: var(--ink);
   }
 
+  #main .fl-crumb span { color: var(--muted); }
+
   /* Use the filled plum action at the entry point and quieter links beside it. */
   #main :is(.button:not(.hh-demo-link), .pb-hero .text-link, .pickup-jumps a:first-child,
-            .sl-jumps a:first-child, .fg-list-choices a[aria-current=true], .calc-page .tool-intro a) {
+            .sl-jumps a:first-child, .fg-list-choices a[aria-current=true],
+            .fg-list-choices:not(:has([aria-current=true])) a:first-child, .wm-entry a:first-child,
+            .calc-page .tool-intro a, .rs-hero .rs-jump, .ss-hero [data-ss-start],
+            .restock-intro [data-restock-start]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -87,8 +92,7 @@
     line-height: 1.25;
     text-decoration: none;
   }
-  #main :is(.button:not(.hh-demo-link), .pb-hero .text-link, .pickup-jumps a:first-child,
-            .sl-jumps a:first-child, .fg-list-choices a[aria-current=true], .calc-page .tool-intro a):hover {
+  #main :is(.button, .text-link, .rs-jump, .pickup-jumps a, .sl-jumps a):hover {
     text-decoration: underline;
     text-underline-offset: .2em;
   }
@@ -143,10 +147,16 @@
   #main .fl-topic-nav { border-top: 1px solid var(--divider); }
   #main .fl-intro .fl-search {
     padding: clamp(1rem, 2vw, 1.5rem);
-    background: var(--canvas);
+    background: var(--paper);
+    border: 1px solid var(--divider);
     border-radius: var(--surface-radius);
   }
-  #main .fl-quick { background: var(--pear); border-radius: var(--surface-radius); }
+  #main .fl-quick {
+    background: var(--paper);
+    border: 1px solid var(--divider);
+    border-radius: var(--surface-radius);
+  }
+  #main .fl-quick li a > span { color: var(--selection-ink); }
 
   /* Field boundaries stay distinct from the lighter dividers between rows. */
   #main :is(.calc-page, .trip-page, .ss-page, .restock, .rs, .weekly-menu, .fg-worksheet, .fg-month) {

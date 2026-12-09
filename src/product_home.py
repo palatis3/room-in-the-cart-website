@@ -13,8 +13,8 @@ def render(locale):
          t("See when a saved package date has passed. Set a reminder for the day you want to check the food.",
            "Revisa si ya pasó la fecha del envase. Puedes poner un recordatorio para el día que quieras revisar el alimento.")),
         ("features", "#review-receipt-photo", t("Add food with a scan", "Escanea tus compras"),
-         t("Scan a package barcode, or add several groceries at once by reviewing a receipt photo or screenshot.",
-           "Escanea el código de barras de un producto o agrega varios a la vez revisando una foto o captura de tu ticket.")),
+         t("Scan a barcode or review a receipt photo. Keep lunch on the receipt and add just the groceries to your pantry.",
+           "Escanea un código de barras o revisa la foto de un ticket. Deja en el ticket la comida que ya te comiste y guarda solo lo que llevaste a casa.")),
         ("food", "#talk-or-type", t("Say what you used", "Di lo que usaste"),
          t("Say or type “I used two eggs.” Review the change before saving. You can also record “used some.”",
            "Di o escribe «usé dos huevos». Revisa el cambio antes de guardarlo. Si no sabes la cantidad, elige «usé un poco».")),
@@ -106,7 +106,7 @@ def render(locale):
       <section class="overview-plans" id="household" aria-labelledby="overview-plans-title"><div class="overview-width">
         <h2 id="overview-plans-title">{t("On your own or together", "Para ti o para dos")}</h2>
         <div class="overview-plan-pair">
-          <article><h3>{t("Free", "Gratis")}</h3><p>{t("Keep your own pantry, plan dinner and take your grocery list to the store.", "Organiza tu despensa, planea la cena y lleva tu lista al súper.")}</p>
+          <article><h3>{t("Free", "Gratis")}</h3><p>{t("Keep your own pantry and plan dinner. Send someone a copy of your grocery list that they can read without the app.", "Organiza tu despensa y planea la cena. Comparte una copia de tu lista que se puede leer sin tener la app.")}</p>
           <a href="{route("free",locale)}">{t("What’s free", "Qué incluye el plan gratis")} →</a></article>
           <article><h3>{t("Household", "Hogar")}</h3><p>{t("Plan dinners and split the shopping between two adults. Two more guests coming? One adult suggests extra portions and the assigned shopper reviews the grocery changes.", "Dos adultos pueden planear cenas y repartirse las compras. ¿Vienen dos personas más? Uno propone porciones extra y quien hace la compra revisa los cambios en la lista.")}</p>
           <a href="{route("household",locale)}">{t("About the annual plan", "Conoce el plan anual")} →</a>
