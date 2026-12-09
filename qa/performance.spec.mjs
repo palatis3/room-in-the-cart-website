@@ -25,6 +25,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     const heroArt = page.locator('.market-illustration img');
     const screen = page.locator('.hp-phone img');
     await expect(heroArt).toHaveAttribute('fetchpriority', 'high');
+    await expect(heroArt).toBeInViewport();
     await expect(page.locator('.market-lead .market-primary')).toBeInViewport({ratio:1});
     await expect(page.locator('#taco-night .hp-recipe img')).toHaveAttribute('loading', 'lazy');
     await expect(screen).toHaveAttribute('loading', 'lazy');
