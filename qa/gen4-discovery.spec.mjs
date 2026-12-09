@@ -8,8 +8,10 @@ const markets = [
 for (const market of markets) {
   test('find pantry restocking and a free spending tool in ' + market.code, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 750 });
-    await page.goto(market.home + '#guides');
-    await page.locator('#guides a[href="' + market.restock + '"]').click();
+    await page.goto(market.home);
+    await page.locator(`.overview-more a[href="${market.features}"]`).press('Enter');
+    await expect(page).toHaveURL(url => url.pathname === market.features);
+    await page.locator(`.fl-directory a[href="${market.restock}"]`).click();
     await expect(page).toHaveURL(url => url.pathname === market.restock);
 
     await page.goto(market.features);
@@ -35,15 +37,14 @@ for (const [home, plan, features, label, ingredient] of [
   ['/es/', '/es/plan-hogar/', '/es/funciones/', 'Haz una sola lista del súper para tres cenas', /pimientos/],
 ]) {
   test('the three recipes lead to the same grocery-list example from ' + home, async ({page}) => {
-    await page.goto(home + '#feature-dinners');
-    const slide = page.locator('#feature-dinners');
-    await expect(slide.getByRole('heading')).toHaveText(label);
-    await expect(slide).toContainText(ingredient);
-    await slide.getByRole('link').click();
+    await page.goto(home);
+    await page.locator(`.overview-more a[href="${features}"]`).click();
+    const card = page.locator('#three-dinners-one-basket');
+    await expect(card.locator('summary')).toHaveText(label);
+    await card.locator('summary').press('Enter');
+    await card.getByRole('link').click();
     await expect(page).toHaveURL(url => url.pathname + url.hash === plan + '#hh-basket');
     await expect(page.locator('#hh-proof-title')).toHaveText(label);
     await expect(page.locator('#hh-basket')).toContainText(ingredient);
-    await page.goto(features + '#three-dinners-one-basket');
-    await expect(page.locator('#three-dinners-one-basket summary')).toHaveText(label);
   });
 }

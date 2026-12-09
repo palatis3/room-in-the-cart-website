@@ -14,7 +14,7 @@ async function expectClearOfHeader(page, target) {
 }
 
 for (const market of markets) {
-  test(`floating return, keyboard focus and demo navigation on ${market.missing}`, async ({ page, browserName }) => {
+  test(`floating return, keyboard focus and pantry example navigation on ${market.missing}`, async ({ page, browserName }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const response = await page.goto(market.missing);
     expect(response.status()).toBe(404);
@@ -53,17 +53,15 @@ for (const market of markets) {
     const footer = page.getByRole('contentinfo');
     await expect(footer.getByRole('navigation')).toHaveCount(2);
     const tour = footer.getByRole('link', { name: market.tour, exact: true });
-    await expect(tour).toHaveAttribute('href', market.home + '#taco-night');
+    await expect(tour).toHaveAttribute('href', market.home + '#tonight');
     await tour.click();
-    await expect(page).toHaveURL(url => url.pathname === market.home && url.hash === '#taco-night');
-    await expectClearOfHeader(page, page.locator('#taco-night .hp-demo-intro'));
-    await expectClearOfHeader(page, page.locator('#hp-tour-title'));
-    await expect(page.locator('#tour')).toBeAttached();
+    await expect(page).toHaveURL(url => url.pathname === market.home && url.hash === '#tonight');
+    await expectClearOfHeader(page, page.locator('#overview-tonight'));
     await header.locator('.site-menu > summary').click();
     await header.getByRole('link', { name: market.home === '/' ? 'Plans' : 'Planes', exact: true }).click();
     await expect(page).toHaveURL(url => url.hash === '#household');
     await expect(header.locator('.site-menu')).not.toHaveAttribute('open');
-    await expectClearOfHeader(page, page.locator('#hp-house-title'));
+    await expectClearOfHeader(page, page.locator('#overview-plans-title'));
   });
 
   test(`field deep link and enlarged navigation on ${market.pack}`, async ({ page }) => {
@@ -96,7 +94,7 @@ test.describe('Touch navigation', () => {
   test.use({ hasTouch: true });
   test('the return link and menu can be tapped after scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto('/es/#guides');
+    await page.goto('/es/#app-features');
     const header = page.getByRole('banner');
     const returnLink = page.locator('.floating-top');
     await expect(returnLink).toBeInViewport({ ratio: 1 });
@@ -116,8 +114,8 @@ test.describe('Script-free navigation', () => {
   test('footer links return to the top in both languages', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     for (const market of markets) {
-      await page.goto(market.home + '#taco-night');
-      await expectClearOfHeader(page, page.locator('#taco-night'));
+      await page.goto(market.home + '#tonight');
+      await expectClearOfHeader(page, page.locator('#tonight'));
       const top = page.getByRole('contentinfo').getByRole('link', { name: market.top });
       await top.focus();
       await page.keyboard.press('Enter');

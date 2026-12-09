@@ -1,10 +1,10 @@
 import {expect, test} from '@playwright/test';
 
 const markets = [
-  {home:'/', week:'/meal-planner/', list:'/grocery-list/', pickup:'/grocery-pickup-shortages/',
+  {week:'/meal-planner/', list:'/grocery-list/', pickup:'/grocery-pickup-shortages/',
     trip:'/tools/grocery-cost-estimator/', code:'USD', food:'Cheddar', dinner:'One dinner', taco:'Taco night',
     shortage:'Pickup shortages', price:'Grocery estimate', unchanged:'No changes', updated:'1 item updated', undoPrior:'Undo the last list change'},
-  {home:'/es/', week:'/es/plan-de-comidas/', list:'/es/lista-del-super/', pickup:'/es/compra-del-super-incompleta/',
+  {week:'/es/plan-de-comidas/', list:'/es/lista-del-super/', pickup:'/es/compra-del-super-incompleta/',
     trip:'/es/herramientas/calcular-gasto-del-super/', code:'MXN', food:'Frijoles cocidos y escurridos', dinner:'Una cena', taco:'Cena de tacos',
     shortage:'Faltantes del pedido', price:'Estimación del súper', unchanged:'Sin cambios', updated:'1 producto actualizado', undoPrior:'Deshacer el último cambio de la lista'},
 ];
@@ -15,8 +15,7 @@ const texts = row => row.locator('input[type=text]');
 
 async function transfer(page,m,source) {
   if (source === 'taco') {
-    await page.goto(m.home);
-    await page.locator('[data-list-link]').click();
+    await page.goto(m.list + '?tortillas=2#worksheet');
   } else if (source === 'pickup') {
     await page.goto(m.pickup);
     await page.locator('[data-pickup-handoff]').click();
@@ -37,7 +36,7 @@ for (const m of markets) {
     test(source + ' handoff undoes its own groceries and keeps subsequent edits in ' + m.code, async ({page}) => {
       await transfer(page,m,'dinner');
       await transfer(page,m,source);
-      await expect(receipt(page).locator('p').first()).toContainText(source === 'pickup' ? /6 (wraps|tortillas)/ : /[24] tortillas/);
+      await expect(receipt(page).locator('p').first()).toContainText(source === 'pickup' ? /6 (wraps|tortillas)/ : /2 tortillas/);
       await expect(undo(page)).toHaveAccessibleName(new RegExp(label));
       await expect(receipt(page).getByRole('link', {name:/^(Open grocery list|Abrir lista del súper)$/})).toHaveCount(0);
       await expect(rows(page)).toHaveCount(2);

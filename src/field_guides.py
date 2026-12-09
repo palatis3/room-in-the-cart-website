@@ -651,7 +651,7 @@ def render(key, locale):
 <a class="text-link" href="https://help.roominthecart.com/support?lang={lang}#receipt-draft-{lang}">
 {t("Get help with a receipt draft", "Consultar la ayuda para borradores de tickets")}</a>'''
     return f'''<article class="fg fg-{key}"><div class="wrap">
-<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}#guides">{t("Field guides", "Guías")}</a>
+<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Field guides", "Guías")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{escape(page.topic)}</span></nav>
 <header class="fg-hero{' fg-compact' if key != 'recipes' else ''}"><div class="fg-hero-copy"><h1>{escape(page.headline[0])} <em>{escape(page.headline[1])}</em></h1>
 <p>{escape(page.intro)}</p>{action}</div>{hero_visual}</header>

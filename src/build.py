@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 from asset_build import build_assets
 import field_guides
-import home
+import product_home
 import feature_library
 import food_storage_guide
 import free_plan
@@ -65,7 +65,7 @@ def brand(locale):
 
 def navigation_groups(locale, current):
     t = lambda en, es: local(locale, en, es)
-    tools = page_link("features", locale, current, t("Tools", "Herramientas"))
+    tools = page_link("features", locale, current, t("App features", "Funciones"))
     plans = f'<a href="{route("home", locale)}#household">{t("Plans", "Planes")}</a>'
     help_link = page_link("contact", locale, current, t("Help", "Ayuda"))
     return tools + plans + help_link
@@ -79,10 +79,12 @@ def header(key, locale, alternate):
     switch = t("Español", "English")
     menu = t("Menu", "Menú")
     active = ' aria-current="page"' if key == "list" else ""
+    shortcut = "" if key == "home" else (
+        f'<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>')
     return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <a class="floating-top" href="#page-top" hidden aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
 <header class="site-header"><div class="wrap header-row"><div class="header-identity">{brand(locale)}</div>
-<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>
+{shortcut}
 <nav class="desktop-links" aria-label="{navigation}">{links}</nav>
 <a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
 <details class="site-menu"><summary aria-label="{menu}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg></summary>
@@ -92,10 +94,11 @@ def header(key, locale, alternate):
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
     home_url = route("home", locale)
+    how_it_works = "tonight"
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
 <nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Explore", "Explora")}</strong>
-<a href="{home_url}#taco-night">{t("How it works", "Cómo funciona")}</a>
+<a href="{home_url}#{how_it_works}">{t("How it works", "Cómo funciona")}</a>
 <a href="{route("features", locale)}">{t("All tools and guides", "Todas las herramientas y guías")}</a>
 <a href="{home_url}#household">{t("Compare plans", "Compara los planes")}</a></nav>
 <nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
@@ -137,8 +140,8 @@ def social_card(key, locale):
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
     return f"{ORIGIN}/assets/share-{locale}.jpg", local(locale,
-        "“What can I make with what I have?” A cook adds peas and corn to a skillet of ground beef.",
-        "¿Qué cocino con lo que tengo? Una cocinera agrega chícharos y elote a una sartén con carne molida.")
+        "“What can I make with what I have?” A skillet of ground beef, peas and corn sits on a kitchen counter.",
+        "¿Qué cocino con lo que tengo? Una sartén con carne molida, chícharos y elote sobre la cubierta de la cocina.")
 
 
 def metadata(key, locale):
@@ -146,8 +149,9 @@ def metadata(key, locale):
     if key in NATIVE_PAGES:
         return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
-        return (t("Grocery list app and meal planner for iPhone", "Lista de compras y menú semanal en iPhone"),
-                t("Plan dinner with the food you have and see what you still need to buy. Try taco night with a free grocery list and explore Room in the Cart for iPhone.", "Planea qué cocinar con lo que tienes. Prueba aquí la cena de tacos, agrega lo que falte a tu lista del súper gratis y conoce la app Room in the Cart para iPhone."))
+        return (t("Pantry tracker, dinner ideas and grocery lists for iPhone", "Despensa, ideas para cenar y lista del súper para iPhone"),
+                t("Track food in your pantry, fridge and freezer. Check package dates, find recipes for what you have, and shop for missing ingredients.",
+                  "Organiza lo que tienes en la despensa, el refri y el congelador. Revisa fechas, encuentra ideas para cenar y anota lo que te falta."))
     if key == "scaler":
         return recipe_scaler.metadata(locale)
     if key == "pickup":
@@ -220,10 +224,8 @@ def document(key, locale, body, indexing="prelaunch"):
         description = t("Find a grocery planning tool or return to the homepage.",
                         "Busca una herramienta para planear tus compras o vuelve al inicio.")
         discover = ""
-    extra = {"home":"home", "calculator":"pack-calculator", "estimate":"trip-estimator", "restock":"restock", "secondstore":"second-store", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
+    extra = {"home":None, "calculator":"pack-calculator", "estimate":"trip-estimator", "restock":"restock", "secondstore":"second-store", "scaler":"recipe-scaler", "pickup":"pickup-story", "contact":None, None:None}.get(key,"field-guides")
     style = f'<link rel="stylesheet" href="/assets/{extra}.css">' if extra else ""
-    if key == "home":
-        style += '<link rel="stylesheet" href="/assets/home-features.css">'
     if key in NATIVE_PAGES:
         native_styles = {
             "features": ("feature-library",),
@@ -249,13 +251,14 @@ def document(key, locale, body, indexing="prelaunch"):
     style += '<link rel="stylesheet" href="/assets/market-print.css">'
     if key != "home":
         style += '<link rel="stylesheet" href="/assets/market-interiors.css">'
+    style += '<link rel="stylesheet" href="/assets/product-overview.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
         ("shopping", ("shopping", "list", "pricebook", "calculator", "secondstore", "estimate", "pickup", "period", "shared")),
     ) if key in pages), "brand")
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#5E2A50"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -297,7 +300,7 @@ def calculator(locale):
 <a class="text-link" href="#pack-priceA">{t("Compare my two packs", "Comparar mis dos paquetes")} ↓</a></div>
 {tool}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
 <div class="calc-native-proof">{demo}</div>
-<p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tour">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("home",locale)}#hp-app-title">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
+<p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tonight">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("free",locale)}#iphone-availability">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
 <a class="text-link" href="{route("estimate",locale)}">{t("Enter your prices to estimate the whole trip","Anota tus precios y calcula el total de la compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
 
 
@@ -320,7 +323,7 @@ def build(indexing="prelaunch"):
             if key in NATIVE_PAGES:
                 body = NATIVE_PAGES[key].render(locale)
             elif key=="home":
-                body=home.render(locale)
+                body=product_home.render(locale)
             elif key=="calculator":
                 body=calculator(locale)
             elif key=="restock":
@@ -366,4 +369,5 @@ def build(indexing="prelaunch"):
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--indexing", choices=("prelaunch", "public"), default="prelaunch")
-    build(parser.parse_args().indexing)
+    args = parser.parse_args()
+    build(args.indexing)

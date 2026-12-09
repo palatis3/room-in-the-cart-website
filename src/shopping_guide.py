@@ -105,7 +105,7 @@ def render(locale):
 <p>{t("On the free iPhone plan, save the checkout details for your private pickup order. Open <strong>Check price by weight</strong> and choose one item, such as apples.", "En el plan gratuito del iPhone, guarda el desglose de tu pedido privado para recoger. Abre <strong>Revisar el precio por peso</strong> y elige un producto, como las manzanas.")}</p>
 <p>{t("Your limit is $48. Everything else in the order, including fees and tax, stays at $38. The store sells apples for $4 per pound and bills in steps of 0.1 lb. You can buy up to 2.5 lb and stay at $48. At 2.6 lb, the order would cost $48.40.", "Tu límite es de 200 pesos. El resto del pedido, con cargos e impuestos, se mantiene en 150 pesos. El kilo de manzana cuesta 125 pesos y la tienda cobra de 50 en 50 g (0.05 kg). Con 400 g (0.4 kg) llegas justo a los 200 pesos. Con 450 g pagarías 206.25 pesos.")}</p>
 <p>{t("Check the actual weight and total with the store before deciding how much to order.", "Antes de decidir cuánto pedir, confirma con la tienda el peso y el total que te cobraría.")}</p></details>
-{link("home", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#hp-app-title")}</div></section>
+{link("free", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#iphone-availability")}</div></section>
 <nav class="fg-related" aria-labelledby="tools-title"><h2 id="tools-title">{t("What will the whole trip cost?", "¿Cuánto costará toda la compra?")}</h2>
 {link("estimate", "Estimate the cost of a grocery trip", "Calcula cuánto costará la compra")}</nav>
 </div></article>'''

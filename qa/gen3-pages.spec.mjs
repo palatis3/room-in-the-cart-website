@@ -10,7 +10,7 @@ const guidePairs = JSON.parse(readFileSync(new URL('../tests/guide-routes.json',
 // Each link answers a specific question on arrival. Keep the existing route
 // inventory as the source for translations and require coverage of new guides.
 const destinations = new Map([
-  ['/', 'worksheet'],
+  ['/', 'app-features'],
   ['/features/', 'shopping'],
   ['/free/', 'free-offline-list'],
   ['/household/', 'saved-week'],
@@ -97,9 +97,7 @@ for (const pair of pairs) {
     for (const [index, path] of pair.entries()) {
       await test.step(path, async () => {
         await checkLanding(page, pair, index);
-        const link = path === '/' || path === '/es/'
-          ? page.locator('[data-dinner-demo] [data-list-link]')
-          : page.getByRole('main').locator(`a[href$="#${id}"]:visible`).first();
+        const link = page.getByRole('main').locator(`a[href$="#${id}"]:visible`).first();
         await expect(link).toHaveAccessibleName(/\S/);
         await link.click();
         await checkDestination(page, page.locator('#' + id));
@@ -129,11 +127,11 @@ for (const [index, locale] of locales.entries()) {
     await checkDestination(page, page.locator('main h1'));
     await expect(page.locator('.fl-quick li a')).toHaveCount(3);
 
-    // Existing shared links must still reach the homepage guides.
+    // Direct links to the homepage features also work at enlarged text.
     const shared = await page.context().newPage();
-    await shared.goto(home + '#guides');
+    await shared.goto(home + '#app-features');
     await checkReaderSettings(shared);
-    await expect(shared.locator('#hp-guides-title')).toBeInViewport();
+    await expect(shared.locator('#overview-feature-title')).toBeInViewport();
     await shared.close();
   });
 

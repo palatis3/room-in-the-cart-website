@@ -58,7 +58,6 @@ def render(locale):
     stem = "08-beans-partial"
     screen = f"/assets/screens/{locale}/{stem}"
     list_button = link("list", t("Make a free list in my browser", "Hacer mi lista gratis en la web"), "#worksheet", "button")
-    availability = link("home", t("Check iPhone availability", "Consultar el lanzamiento para iPhone"), "#hp-app-title")
 
     jobs = (
         (t("Save taco night", "Guarda la cena de tacos"),
@@ -101,7 +100,7 @@ def render(locale):
 <h1>{t("Save taco night. <em>Shop offline.</em>", "Guarda tu cena. <em>Haz el súper sin señal.</em>")}</h1>
 <p class="free-lead">{t("Save one dinner to repeat. Shop offline with your private list. Share a dated copy of what’s left to buy. It won’t update when you check things off.", "Guarda una cena para repetirla. Usa tu lista privada sin conexión y manda una copia con fecha de lo que falta. Si marcas más productos, la copia sigue igual.")}</p>
 <div class="free-now">{list_button}<p>{t("No account needed. Your browser list stays here, separate from the iPhone app.", "Sin cuenta. Tu lista se queda en este navegador. La app para iPhone tiene su propia lista.")}</p></div>
-<p class="free-release">{t("The free iPhone app is planned for the U.S. and Mexico. No release date yet.", "La app gratuita para iPhone llegará a México y Estados Unidos. Aún no hay fecha.")} {availability}</p>
+<p id="iphone-availability" class="free-release">{t("The free iPhone app is planned for the U.S. and Mexico. No release date yet.", "La app gratuita para iPhone llegará a México y Estados Unidos. Aún no hay fecha.")}</p>
 <nav class="guide-jumps" aria-label="{t("In this guide", "En esta guía")}">
 {link("free", t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar"), "#free-household")}
 {link("free", t("Using the list offline", "Usar la lista sin conexión"), "#free-offline-list")}</nav></header>

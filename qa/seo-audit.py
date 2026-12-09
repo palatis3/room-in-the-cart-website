@@ -195,8 +195,8 @@ def run(indexing="prelaunch"):
         directory = '/features/' if lang == 'en-US' else '/es/funciones/'
         direct = {urlsplit(link).path for link in pages[home].main_links}
         assert directory in direct, (lang, 'missing task index')
-        worksheet = '/grocery-list/' if lang == 'en-US' else '/es/lista-del-super/'
-        assert worksheet + '?tortillas=2#worksheet' in pages[home].main_links, (lang, 'missing dinner worksheet link')
+        for feature in ('review-receipt-photo', 'list-by-aisle'):
+            assert directory + '#' + feature in pages[home].main_links, (lang, 'missing feature link', feature)
         indexed = {urlsplit(link).path for link in pages[directory].main_links}
         assert guides - {directory} <= indexed, (lang, 'missing index routes', guides - {directory} - indexed)
         for path in guides:
