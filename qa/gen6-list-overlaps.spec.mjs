@@ -3,10 +3,10 @@ import {expect, test} from '@playwright/test';
 const markets = [
   {list:'/grocery-list/', week:'/meal-planner/', restock:'/tools/pantry-restock-checklist/',
     scaler:'/tools/recipe-scaler/', manual:'Black beans (15 oz can)', fromShelf:'Black beans (15 oz cans)',
-    egg:'Egg', eggs:'Eggs', dry:'Dry black beans', cancel:'Cancel', selected:'Added 2', milk:'Milk (half-gallon cartons)'},
+    egg:'Egg', eggs:'Eggs', dry:'Dry black beans', cancel:'Cancel', selected:'2 items added', milk:'Milk (half-gallon cartons)'},
   {list:'/es/lista-del-super/', week:'/es/plan-de-comidas/', restock:'/es/herramientas/que-falta-en-la-despensa/',
     scaler:'/es/herramientas/calculadora-de-porciones/', manual:'Frijoles negros', fromShelf:'Frijoles negros (latas)',
-    egg:'Huevo', eggs:'Huevos', dry:'Frijoles negros secos', cancel:'Cancelar', selected:'Agregados 2', milk:'Leche (cajas de 1 L)'},
+    egg:'Huevo', eggs:'Huevos', dry:'Frijoles negros secos', cancel:'Cancelar', selected:'2 productos agregados', milk:'Leche (cajas de 1 L)'},
 ];
 const namedRows = page => page.locator('#worksheet > table tbody tr');
 const persisted = page => page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:worksheet:v1:list')));
@@ -72,7 +72,7 @@ for (const market of markets) {
     await send.click();
     await page.locator('[data-open-list]').click();
     expect((await persisted(page)).rows.filter(r => r.values[0])).toEqual(separate);
-    await expect(page.locator('[data-import-receipt]')).toContainText(/Added 0|Agregados 0/);
+    await expect(page.locator('[data-import-receipt]')).toContainText(/No changes|Sin cambios/);
   });
 
   test('dry beans and canned stock remain different entries on ' + market.restock, async ({page}) => {
@@ -94,9 +94,9 @@ test('foreign-language weekly import previews its destination and preserves earl
   await page.goto(mx.week);
   await page.locator('[data-weekly-shop]').click();
   const review = page.getByRole('dialog');
-  await expect(review).toContainText('es-MX');
+  await expect(review.locator('legend')).toContainText('Español');
   await review.locator('summary').click();
-  await expect(review).toContainText('en-US');
+  await expect(review.locator('details')).toContainText('Inglés');
   expect((await persisted(page)).rows).toEqual(original);
   const choices = review.getByRole('checkbox');
   for (const checkbox of await choices.all()) await checkbox.uncheck();
@@ -134,7 +134,7 @@ for (const [index, market] of markets.entries()) {
     await page.locator('[data-restock-add]').click();
     await expect(page).toHaveURL(new RegExp(market.list + '#worksheet$'));
     await expect(namedRows(page).first().locator('input[type=text]').nth(1)).toHaveValue(total);
-    await expect(page.locator('[data-import-receipt]')).toContainText(/Added 0|Agregados 0/);
+    await expect(page.locator('[data-import-receipt]')).toContainText(/No changes|Sin cambios/);
     await page.locator('[data-undo-import]').click();
     expect((await persisted(page)).rows).toEqual(original);
   });

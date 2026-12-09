@@ -23,8 +23,8 @@ def dinner(locale):
     return f'''
     <div class="hp-demo-intro" id="taco-pantry">
       <h2 id="hp-tour-title">{t("Tacos for dinner", "Noche de tacos")}</h2>
-      <p>{t("You have 8 tortillas. The filling is ready. Count two tacos per person.",
-            "Tienes 8 tortillas y el guisado está listo. Calcula dos tacos por persona.")}</p>
+      <p>{t("You have 8 tortillas and the filling. Allow 2 tacos per person.",
+            "Tienes 8 tortillas y el guisado listo. Calcula 2 tacos por persona.")}</p>
     </div>
     <fieldset class="hp-choices" id="taco-dinner" disabled>
       <legend>{t("How many for dinner?", "¿Cuántos van a cenar?")}</legend>
@@ -33,11 +33,22 @@ def dinner(locale):
     <label class="hp-hold"><input type="checkbox" name="reserve-lunch" checked disabled>
       {t("Save 2 tortillas for lunch tomorrow", "Apartar 2 tortillas para mañana")}</label>
     <div class="hp-answer" id="taco-missing">
+      <div class="hp-basket-row">
       <div id="hp-needed" role="status" aria-atomic="true">
         <strong data-shortfall>{t("You need", "Te faltan")} <span data-missing>2</span> {t("more tortillas.", "tortillas.")}</strong>
         <strong data-enough hidden>{t("You have just enough.", "¡Te alcanza justo!")}</strong>
         <p><span data-demand>8</span> {t("for dinner", "para la cena")} · <span data-available>6</span> {t("available at home", "disponibles")}</p>
       </div>
+      <svg class="hp-cart" data-pieces="2" viewBox="0 0 82 68" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <ellipse cx="44" cy="61" rx="30" ry="3" fill="currentColor" opacity=".11" stroke="none"/>
+        <g class="hp-bread" stroke="#9d5729" stroke-width="1.35" fill="#ffdc90">
+          <g class="hp-pair"><circle cx="34" cy="30" r="14"/><circle cx="44" cy="26" r="14"/><path d="M39 22l1 1m9 3h1m-6-9h1"/></g>
+          <g class="hp-pair"><circle cx="49" cy="23" r="14"/><circle cx="58" cy="21" r="14"/><path d="M52 17h1m7 3h1m-5 4h1m6-11h1"/></g>
+        </g>
+        <path d="M6 16h10l4 12"/><path d="M20 28l4 16h39l9-16Z" fill="var(--cart-body)"/>
+        <path d="M24 44l-3 6h43M33 29l2 13m11-13v14m12-14-3 14M24 36h42"/>
+        <circle cx="30" cy="56" r="4.3" fill="var(--surface-paper)"/><circle cx="59" cy="56" r="4.3" fill="var(--surface-paper)"/>
+      </svg></div>
       <div id="taco-shop"><a class="hp-button" data-list-link href="{route("list", locale)}#worksheet" aria-describedby="hp-needed"
           data-add="{t('Add {n} tortillas to my list', 'Agregar {n} tortillas a mi lista')}"
           data-open="{t('Open my grocery list', 'Abrir mi lista del súper')}"><span data-link-text>{t("Open the printable list", "Abrir la lista para imprimir")}</span><span aria-hidden="true">→</span></a></div>
@@ -52,7 +63,7 @@ def dinner_photo(locale):
         return local(locale, en, es)
 
     photo = "/assets/taco-table"
-    sizes = "(max-width: 740px) 91vw, (min-width: 1300px) 570px, 44vw"
+    sizes = "(max-width: 740px) 31vw, (min-width: 1300px) 570px, 44vw"
     return f'''<figure class="hp-recipe"><picture>
       <source media="(max-width: 740px)" type="image/avif" srcset="{image_set(photo + "-mobile", (440, 832, 1120), "avif")}" sizes="{sizes}">
       <source type="image/avif" srcset="{image_set(photo + "-wide", (560, 832, 1280), "avif")}" sizes="{sizes}">
@@ -84,6 +95,7 @@ def phone_story(locale):
         </a>
       </div>
       <a class="hp-capture" data-zoom href="{screen}/pantry-use-review-detail.webp" data-zoom-alt="{pantry}">
+        <span class="hp-preview-caption">{t("iPhone screenshot", "Captura de la app para iPhone")}</span>
         <img loading="lazy" decoding="async" width="798" height="836" {screen_sources(locale, 'pantry-use-review-detail', 'auto, (max-width: 740px) 80vw, 336px')} alt="{pantry}">
         <span>{t("Enlarge pantry review", "Ampliar la revisión de la despensa")} ↗</span>
       </a>
@@ -109,8 +121,8 @@ def plans(locale, app_store):
         <article>
           <p class="hp-kicker">{t("Free on iPhone", "Plan gratis para iPhone")}</p>
           <h3>{t("Keep taco night handy.", "Guarda tu noche de tacos.")}</h3>
-          <p>{t("Save one dinner to repeat. Take your grocery list offline and send a copy of what’s left to buy.",
-                "Guarda una cena para repetirla. Usa tu lista sin conexión y manda una copia de lo que falta por comprar.")}</p>
+          <p>{t("Save one dinner to repeat. Use your list offline. You can send a copy, but later edits stay on your phone.",
+                "Guarda una cena para repetirla. Usa tu lista sin conexión. Puedes mandar una copia. Los cambios que hagas después solo se ven en tu iPhone.")}</p>
           <strong>{t("No account or subscription needed", "Sin cuenta ni suscripción")}</strong>
           <details id="list-copy" data-language-detail><summary>{t("What does a friend get?", "¿Qué recibe la otra persona?")}</summary>
             <p>{t("A dated copy. If you check off the tortillas later, your friend’s copy stays the same.", "Una copia con fecha. Si después marcas las tortillas, la copia que mandaste sigue igual.")}</p>
@@ -147,7 +159,12 @@ def guides(locale):
         ("estimate", t("Will my list fit my budget?", "¿Me alcanza para la lista?"),
          t("See the subtotal and spot items still missing a price.", "Suma lo que ya tiene precio y revisa qué falta.")),
     )
-    tools = "".join(f'<li><h3><a href="{route(key,locale)}">{name} <span aria-hidden="true">↗</span></a></h3><p>{copy}</p></li>' for key,name,copy in cards)
+    drawings = {
+        "restock": '<path d="M7 28C10 20 17 14 26 8M13 19C9 8 23 4 30 5c-2 11-6 21-17 14Z"/><path d="M9 24C2 22 3 13 4 10c6 2 8 7 5 14Z"/>',
+        "calculator": '<path d="m5 14 10-10h13v13L17 28a3 3 0 0 1-4 0l-8-9a3 3 0 0 1 0-5Z"/><circle cx="22" cy="10" r="2"/><path d="m12 21 6-6"/>',
+        "estimate": '<path d="M8 4h17v25l-4-3-4 3-4-3-5 3zM12 10h9M12 15h9M16 21h5"/>',
+    }
+    tools = "".join(f'<li><svg aria-hidden="true" viewBox="0 0 34 34" width="40" height="40" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round">{drawings[key]}</svg><h3><a href="{route(key,locale)}">{name} <span aria-hidden="true">↗</span></a></h3><p>{copy}</p></li>' for key,name,copy in cards)
     return f'''<section id="guides" class="hp-wrap hp-guides" aria-labelledby="hp-guides-title">
         <p class="hp-kicker">{t("Free browser tools", "Herramientas gratis en el navegador")}</p>
         <h2 id="hp-guides-title">{t("For your next <em>grocery trip.</em>", "Para tu próxima <em>ida al súper.</em>")}</h2>

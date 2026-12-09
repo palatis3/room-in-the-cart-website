@@ -57,9 +57,9 @@ def render(locale):
 <div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
 <output data-shop-next></output></div><script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
-<a class="button" href="#aisle-title">{t("Record a partial pick on iPhone", "Anotar una parte en el iPhone")} <span aria-hidden="true">↓</span></a>
+<a class="button" href="#aisle-title">{t("How to mark the cans on iPhone", "Cómo marcar las latas en el iPhone")} <span aria-hidden="true">↓</span></a>
 <a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav></div>
-<figure class="shop-native-detail"><figcaption>{t("iPhone example · Two cans in the cart", "Ejemplo en el iPhone · Dos latas en el carrito")}</figcaption>
+<figure class="shop-native-detail"><figcaption>{t("iPhone screenshot · 2 of 3 cans in the cart", "Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img {screen_sources(locale, "08-beans-partial", "(max-width: 380px) 76vw, 280px")} width="1206" height="2622" fetchpriority="high" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
 </figure></header>

@@ -98,7 +98,8 @@ def run(indexing="prelaunch"):
         if path in error_pages:
             home = '/es/' if path.startswith('/es/') else '/'
             assert p.lang == ('es-MX' if home == '/es/' else 'en-US'), path
-            assert {home + '#guides', home} <= set(p.main_links), path
+            directory = '/es/funciones/' if home == '/es/' else '/features/'
+            assert {directory, home} <= set(p.main_links), path
             assert not p.canonical() and not p.alternates(), path
             continue
         canon = ORIGIN + path

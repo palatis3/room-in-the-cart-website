@@ -67,6 +67,7 @@ export function addRecipeShortages(lines, recipe, decisions) {
   const draft = previous && previous.sampleOnly !== true ? previous : {...previous, rows: [], lastPick:null};
   delete draft.planReview;
   const review = [];
+  const skippedDinners = [];
   const normalize = value => value.trim().normalize('NFC').replace(/\s+/g, ' ').toLowerCase();
   const recipeKey = recipe && (recipe.recipeKey || JSON.stringify([recipe.locale, recipe.name.trim().normalize('NFC')]));
   const byIngredient = new Map();
@@ -110,6 +111,8 @@ export function addRecipeShortages(lines, recipe, decisions) {
     }
     if (decision === 'included') continue;
     if (decision === 'skip') {
+      // Only an exact recipe/ingredient match can point back to a particular saved row.
+      if (row && recipeKey?.startsWith('dinner:')) skippedDinners.push({id:row.id, quantity});
       review.push(name + ' · ' + quantity);
       continue;
     }
@@ -174,7 +177,10 @@ export function addRecipeShortages(lines, recipe, decisions) {
   }
   if (review.length) draft.planReview = review;
   draft.sampleOnly = false;
-  if (decisions) draft.importReceipt = listTransferReceipt(before,draft,recipeKey,recipe.locale,review);
+  if (decisions) {
+    draft.importReceipt = listTransferReceipt(before,draft,recipeKey,recipe.locale,review);
+    if (skippedDinners.length) draft.importReceipt.skippedDinners = skippedDinners;
+  }
   return saveDraft(key, draft);
 }
 

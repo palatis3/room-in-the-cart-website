@@ -1,8 +1,8 @@
-/* The homepage and interior pages share editorial headings and Source Sans 3 controls.
+/* The homepage and interior pages share editorial headings and Figtree controls.
    Screen-only rules leave each worksheet's printable layout in its own CSS. */
 @media screen {
   #main {
-    --interior-type: "Source Sans 3", system-ui, sans-serif;
+    --interior-type: var(--text-face);
     --interior-ink: #351c31;
     --interior-herb: #465c36;
     --interior-muted: #61535c;
@@ -25,7 +25,7 @@
     max-inline-size: 22ch;
     margin-block: .16em .29em;
     color: var(--interior-ink);
-    font: var(--headline-weight) clamp(2.7rem, 5.75vw, 5.45rem)/1.02 var(--headline-face);
+    font: var(--headline-weight) clamp(2.2rem, 4.95vw, 4.35rem)/1.06 var(--headline-face);
     letter-spacing: var(--headline-tracking);
     text-wrap: balance;
     overflow-wrap: anywhere;
@@ -33,7 +33,7 @@
   #main h1 em {
     color: var(--headline-accent);
     font: inherit;
-    font-style: italic;
+    font-style: normal;
   }
   #main :is(.fl-kicker,.free-kicker,.hh-offer .hh-eyebrow,.bw-hero .bw-kicker,.pb-hero .pb-label,.period-hero .period-label,.rg-app-line .rg-eyebrow,.sl-intro .sl-kicker,.pickup-hero > div:first-child > .pickup-kicker) {
     color: var(--interior-herb);
@@ -54,7 +54,7 @@
 
   /* Keep long chapter names separate from the short headings in forms. */
   #main :is(.fg-example-intro,.fg-workflow-copy,.fg-faq,.fl-group-intro,.fl-web,.free-change,.hh-compare,.food-dinner,.rg-sources,.bw-kitchen,.pb-private,.period-reading,.sl-handoff,.tool-next) h2 {
-    font: 400 clamp(2.25rem,3.8vw,3.9rem)/1.07 var(--headline-face);
+    font: 725 clamp(1.85rem,3.3vw,3.1rem)/1.09 var(--headline-face);
     letter-spacing: var(--headline-tracking);
   }
   #main :is(.pc-heading,.sc-challenge header,.fg-sheet-head,.wm-panel-head,.rs-editor,.rs-result,.restock-work,.ss-topline,.fl-topics,.pb-work,.bw-week-intro,.period-cases,.sl-ticket,.fg-recipe-card,.free-example,.contact-policy,.info-grid) h2,
@@ -87,7 +87,7 @@
   #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) h1 {
     max-width: 22ch;
     margin-top: 0;
-    font-size: clamp(2.25rem,4.65vw,4.3rem);
+    font-size: clamp(2.1rem,4.1vw,3.7rem);
   }
   #main :is(.tool-intro,.restock-intro,.ss-hero,.rs-hero) p {
     max-inline-size: 54ch;
@@ -96,9 +96,10 @@
   }
   #main :is(.pack-calculator,.sc-challenge,#trip-estimator,#second-store-calculator,.restock-work > section,.rs-editor,.rs-result,.fg-tool-grid .fg-worksheet,.wm-plan,.wm-list,.fg-month,.fl-topics) {
     border: 1px solid var(--interior-rule);
-    border-block-start: 3px solid var(--interior-ink);
-    border-radius: 1rem;
-    background-color: var(--interior-sheet);
+    border-color: var(--surface-edge);
+    border-radius: var(--surface-radius);
+    background-color: var(--surface-paper);
+    box-shadow: var(--surface-shadow);
   }
   #main .pc-offer {
     border: 0;
@@ -110,8 +111,8 @@
     font-variant-numeric: lining-nums tabular-nums;
   }
   #main :is(.pc-result-summary:not([data-stale=true]),.te-result,.rs-yield,.ss-result,.wm-subtotal,.hh-week-result) {
-    border-inline-start: .26rem solid var(--interior-herb);
-    border-radius: .1rem .6rem .6rem .1rem;
+    border: 1px solid var(--surface-edge);
+    border-radius: 1rem;
     background: var(--interior-answer);
     color: var(--interior-answer-ink);
   }
@@ -169,7 +170,7 @@
   }
   /* Display headings echo the homepage. Form legends and figures stay in the reading face. */
   #main :is(.free-example h2,.rg-letter-title,.pb-notebook-head h2,.fg-serving figcaption strong) {
-    font: 400 clamp(1.95rem,3.35vw,3.25rem)/1.08 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+    font: 700 clamp(1.95rem,3.35vw,3.25rem)/1.08 var(--headline-face);
     letter-spacing: -.012em;
   }
   #main .pb-notebook-head { align-items: end; }
@@ -222,6 +223,7 @@
   #main .utility-heading h1 { max-inline-size: 17ch; }
   #main .market-cart { width: clamp(4rem,17vw,12rem); height: auto; flex: none; }
   #main .missing-page { padding-block-end: clamp(2.25rem,6vw,5rem); }
+  #main .missing-page .utility-heading h1 { font-size: clamp(2rem,4.5vw,3.75rem); max-inline-size: 21ch; }
   #main .missing-page > p { max-inline-size: 46ch; }
 }
 @media screen and (min-width: 58rem) {
@@ -299,7 +301,7 @@
   .restore-help summary { font-weight: 670; padding-block: .85rem; min-height: 44px; }
   .restore-help a { display: inline-flex; align-items:center; min-height:44px; }
   #main .contact-page .info-grid h2, #main .contact-policy h2 {
-    font: 400 clamp(2.05rem, 3.4vw, 3.3rem)/1.08 var(--headline-face);
+    font: 720 clamp(1.65rem, 2.8vw, 2.6rem)/1.1 var(--headline-face);
     letter-spacing: var(--headline-tracking);
   }
 }

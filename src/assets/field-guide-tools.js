@@ -1,4 +1,4 @@
-import {combinationLabel, showImportReceipt} from './list-import.mjs';
+import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
 import { affectedGroceryIds, clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
@@ -18,6 +18,8 @@ if (worksheet) {
   const reset = worksheet.querySelector('[data-reset-sheet]');
   const status = worksheet.querySelector('[data-sheet-status]');
   const fields = row => [...row.querySelectorAll('input[type=text]')];
+  const pendingQuantities = new WeakMap();
+  const savedValue = field => pendingQuantities.get(field) ?? field.value;
   const pantry = kind === 'pantry' ? pantryLocations(worksheet, rows, fields, t) : null;
   const initial = [...rows.rows].map((row, i) => ({
     id: 'example-' + i, values: fields(row).map(f => f.value), checked: false,
@@ -34,6 +36,7 @@ if (worksheet) {
   let previousLists = [];
   const previousButton = worksheet.querySelector('[data-previous-sheet]');
   let refreshStore = () => {};
+  let placeListActions = () => {};
   function updatePantryActions() {
     const counted = [...rows.rows].some(row => {
       const [, amount, , reserved] = fields(row);
@@ -53,6 +56,7 @@ if (worksheet) {
     if (kind !== 'list') return;
     previousButton.hidden = !previousLists.length;
     const named = [...rows.rows].filter(row => fields(row)[0].value.trim());
+    worksheet.querySelector('[data-list-recovery]').hidden = sampleOnly || !named.length;
     const only = named.length === 1 ? named[0].dataset.id : '';
     let heading = sampleOnly ? exampleTitle : t('Your grocery list', 'Tu lista del súper');
     if (only === 'taco-demo') heading = t('Taco night shopping list', 'Lista para la cena de tacos');
@@ -109,9 +113,12 @@ if (worksheet) {
       }
     }
     if (dinnerRow(row)) {
+      const quantity = fields(row)[1];
+      quantity.parentElement.querySelector('.fg-cell-name').textContent = dinnerLabel;
       const required = document.createElement('small');
+      required.className = 'fg-dinner-label';
       required.textContent = dinnerLabel;
-      fields(row)[1].before(required);
+      quantity.before(required);
     }
     if (record.estimateSource) row.dataset.estimateSource = JSON.stringify(record.estimateSource);
     if (kind === 'list' && sheetPricing(record)) {
@@ -123,6 +130,10 @@ if (worksheet) {
     }
     return row;
   }
+  function clearPricing(row) {
+    delete row.dataset.pricing;
+    row.querySelector('[data-saved-pricing]')?.remove();
+  }
   function priceText(pricing, dinner) {
     const prices = Object.entries(pricing.prices).filter(([,value]) => value !== '').map(([code,value]) =>
       code + ' ' + (value.split('.')[0] || '0') + '.' + (value.split('.')[1] || '').padEnd(2, '0'));
@@ -132,7 +143,7 @@ if (worksheet) {
     const count = t('Checkout quantity', 'Cantidad a comprar') + ' · ' + (pricing.count || '—');
     const size = pricing.checkoutPack && (pricing.basisLabel !== 'pack' && pricing.basisLabel
       ? t('Pack size', 'Tamaño del paquete') + ' · ' + pricing.basisLabel : t('Pack size unknown.', 'Tamaño del paquete sin especificar.'));
-    return [count, price, size].filter(Boolean).join(' · ');
+    return [count, price, size].filter(Boolean).join('\n');
   }
   let importReceipt;
   const receiptHost = document.createElement('div');
@@ -145,12 +156,49 @@ if (worksheet) {
     receiptTarget.focus({preventScroll:true});
     receiptTarget.scrollIntoView({block:'center'});
   });
+  function refreshSkippedDinners() {
+    if (receiptHost.hidden || !Array.isArray(importReceipt?.skippedDinners)) return;
+    receiptHost.querySelectorAll('[data-skipped-dinner]').forEach(note => note.remove());
+    for (const item of importReceipt.skippedDinners) {
+      const row = [...rows.rows].find(entry => entry.dataset.id === item.id);
+      if (!row) continue;
+      const [name, quantity] = fields(row);
+      if (!name.value.trim() || quantity.value.trim() === item.quantity) continue;
+      const note = document.createElement('div');
+      note.dataset.skippedDinner = '';
+      const total = name.value + t(' · Dinner shortfall · ', ' · Faltante de la cena · ') + item.quantity;
+      let current = t('On your list', 'En tu lista') + ' · ' + (quantity.value || '—');
+      const basis = row.dataset.partial && pickupBasis(quantity.value);
+      if (basis) {
+        const left = pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang);
+        current += t(' · Still needed ', ' · Falta comprar ') + left;
+      }
+      note.textContent = total + '\n' + current;
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.dataset.reviewQuantity = '';
+      edit.textContent = t('Review quantity', 'Revisar cantidad');
+      edit.setAttribute('aria-label', edit.textContent + ' · ' + name.value);
+      edit.addEventListener('click', () => {
+        worksheet.querySelector('[data-list-view="edit"]').click();
+        quantity.focus({preventScroll:true});
+        quantity.scrollIntoView({block:'center'});
+      });
+      note.append(edit);
+      receiptHost.querySelector('p').after(note);
+    }
+  }
   function refreshReceiptLink() {
+    refreshSkippedDinners();
     if (!receiptHost.contains(receiptLink)) return;
     const storeView = worksheet.dataset.view === 'store';
     const ids = affectedGroceryIds(importReceipt);
     const boxes = storeView ? new Map([...worksheet.querySelectorAll('[data-store-id]')].map(box => [box.dataset.storeId, box])) : null;
     const current = new Map([...rows.rows].map(row => [row.dataset.id, fields(row)[0]]));
+    if (importReceipt.demoAmount) {
+      const handoff = importReceipt.changes.find(change => change.after);
+      refreshHandoffSummary(receiptHost, importReceipt, current.get(handoff?.id)?.closest('tr'));
+    }
     receiptTarget = null;
     for (const id of ids) {
       const field = current.get(id);
@@ -159,7 +207,9 @@ if (worksheet) {
       receiptTarget = target;
       target.id = 'grocery-' + (storeView ? 'store-' : 'edit-') + id;
       receiptLink.href = '#' + encodeURIComponent(target.id);
-      receiptLink.textContent = t('See ', 'Ver ') + field.value.trim() + t(' in my list', ' en mi lista');
+      const name = field.value.trim();
+      receiptLink.textContent = t('See ', 'Ver ') + (importReceipt.demoAmount ? name.toLocaleLowerCase(document.documentElement.lang) : name);
+      receiptLink.setAttribute('aria-label', t('See ', 'Ver ') + name + t(' in my list', ' en mi lista'));
       break;
     }
     receiptLink.hidden = !receiptTarget;
@@ -182,6 +232,7 @@ if (worksheet) {
       status.focus();
     }, receiptLink);
     refreshReceiptLink();
+    placeListActions();
   }
   function restore(saved = memoryDraft || readDraft(key)) {
     const valid = validSheet(saved, kind);
@@ -198,7 +249,7 @@ if (worksheet) {
   }
   function currentList() {
     const records = [...rows.rows].map(row => ({
-      id: row.dataset.id, values: fields(row).map(field => field.value),
+      id: row.dataset.id, values: fields(row).map(savedValue),
       checked: !!row.querySelector('input[type=checkbox]')?.checked, edited: !!row.dataset.edited,
       beanForm: pantry ? row.querySelector('[data-bean-choice] select')?.value || undefined : undefined,
       demoAmount: row.dataset.demoAmount,
@@ -206,7 +257,7 @@ if (worksheet) {
       combined: row.dataset.combined ? JSON.parse(row.dataset.combined) : undefined,
       pricing: row.dataset.pricing ? JSON.parse(row.dataset.pricing) : undefined,
       picked: row.dataset.picked === 'true' || undefined,
-      partial: row.dataset.partial ? {amount:Number(row.dataset.partial), quantity:fields(row)[1].value} : undefined,
+      partial: row.dataset.partial ? {amount:Number(row.dataset.partial), quantity:savedValue(fields(row)[1])} : undefined,
       recipeSource: row.dataset.recipeName ? {
         name:row.dataset.recipeName, quantity:row.dataset.recipeQuantity, locale:row.dataset.recipeLocale,
         recipeKey:row.dataset.recipeKey, ingredientId:row.dataset.ingredientId, aisle:row.dataset.recipeAisle, mealTitle:row.dataset.mealTitle, unitLabel:row.dataset.sourceUnit,
@@ -229,23 +280,68 @@ if (worksheet) {
   restore();
   status.textContent = sampleOnly
     ? t('Edits stay in this browser when storage is available.', 'Si el navegador permite guardar datos, tus cambios se quedan aquí.')
-    : t('Your saved draft is open in this browser.', 'Estás viendo el borrador que guardaste en este navegador.');
+    : t('Saved in this browser.', 'Guardada en este navegador.');
   function showPlanReview() {
     const review = readDraft(key)?.planReview;
-    if (Array.isArray(review) && review.length) {
+    if (Array.isArray(review) && review.length && importReceipt?.skippedDinners?.length !== review.length) {
       status.textContent = t('Kept your existing entries. Compare them with the plan’s amounts below.', 'Se conservaron tus productos. Compara sus cantidades con las del plan.') + ' ' + review.join(' / ');
     }
   }
   showPlanReview();
   worksheet.dataset.printValues = '';
-  rows.addEventListener('input', ({target}) => {
-    const row = target.closest('tr');
-    if (target.type === 'text') target.nextElementSibling.textContent = target.value;
-    if (row.dataset.pricing && fields(row).slice(0,2).includes(target)) {
-      delete row.dataset.pricing;
-      row.querySelector('[data-saved-pricing]')?.remove();
+  // During typing, “6 oz” may briefly be empty, “6” or “6 o”. Keep the last
+  // accepted amount and its cart/price state until the complete edit is known.
+  function acceptQuantity(row, field, committing) {
+    const previous = pendingQuantities.get(field) ?? field.nextElementSibling.textContent;
+    const value = field.value.trim();
+    const prior = pickupBasis(previous);
+    const next = pickupBasis(value);
+    const sameUnit = prior && next && prior.unit === next.unit;
+    const pricing = row.dataset.pricing && JSON.parse(row.dataset.pricing);
+    const pack = pricing?.checkoutPack && pickupBasis(pricing.basisLabel);
+    const unchanged = previous.trim() === value;
+    const keepPrice = unchanged || (dinnerRow(row) && sameUnit && pack && pack.unit === next.unit &&
+      pack.total * Number(pricing.count) >= next.total);
+    const picked = Number(row.dataset.partial || 0);
+    const losePick = picked && !unchanged && (!sameUnit || picked > next.total);
+    const losePrice = pricing && !keepPrice;
+    if (losePick || (losePrice && (pricing.checkoutPack || Object.values(pricing.prices).some(Boolean)))) {
+      if (!committing) {
+        pendingQuantities.set(field, previous);
+        return false;
+      }
+      const losses = [];
+      if (losePick) losses.push(t('the amount in your cart', 'la cantidad que llevas'));
+      if (losePrice) losses.push(pricing.checkoutPack
+        ? t('the saved price, pack size and checkout quantity', 'el precio, el tamaño del paquete y la cantidad de compra guardados')
+        : t('the saved price and checkout quantity', 'el precio y la cantidad de compra guardados'));
+      const warning = t('Changing this quantity will clear ', 'Al guardar este cambio perderás ') +
+        losses.join(t(' and ', ' y ')) + t('. Save the change?', '. ¿Guardar el cambio?');
+      if (!window.confirm(warning)) {
+        field.value = previous;
+        pendingQuantities.delete(field);
+        return false;
+      }
     }
-    if (kind === 'list' && (target === fields(row)[0] || target === fields(row)[1] || (target.type === 'checkbox' && target.checked))) {
+    pendingQuantities.delete(field);
+    if (losePrice) clearPricing(row);
+    else if (pricing) row.dataset.pricing = JSON.stringify({...pricing, quantity:value});
+    if (losePick) delete row.dataset.partial;
+    else if (picked && next && picked === next.total) {
+      delete row.dataset.partial;
+      row.dataset.picked = 'true';
+    }
+    if (lastPick?.id === row.dataset.id && !unchanged &&
+        (!sameUnit || losePick || lastPick.beforePartial >= next.total)) lastPick = null;
+    return true;
+  }
+  function editField(target, committing = false) {
+    const row = target.closest('tr');
+    const [name, quantity] = fields(row);
+    if (kind === 'list' && target === quantity && !acceptQuantity(row, target, committing)) return;
+    if (target.type === 'text') target.nextElementSibling.textContent = target.value;
+    if (row.dataset.pricing && target === name) clearPricing(row);
+    if (kind === 'list' && (target === name || (target.type === 'checkbox' && target.checked))) {
       delete row.dataset.partial;
       if (lastPick?.id === row.dataset.id) lastPick = null;
     }
@@ -262,6 +358,10 @@ if (worksheet) {
     sampleOnly = false;
     persist();
     refreshStore();
+  }
+  rows.addEventListener('input', ({target}) => editField(target));
+  rows.addEventListener('change', ({target}) => {
+    if (pendingQuantities.has(target)) editField(target, true);
   });
   function printRemainder(row) {
     if (!row.dataset.partial) return;
@@ -274,7 +374,7 @@ if (worksheet) {
   }
   window.addEventListener('beforeprint', () => {
     for (const row of rows.rows) {
-      for (const field of fields(row)) field.nextElementSibling.textContent = field.value;
+      for (const field of fields(row)) field.nextElementSibling.textContent = savedValue(field);
       if (worksheet.hasAttribute('data-print-pending')) printRemainder(row);
     }
   });
@@ -371,7 +471,7 @@ if (worksheet) {
         added:t('Added 6 wraps for Tuesday and Wednesday.', 'Se agregaron 6 tortillas para el martes y el miércoles.'),
         existing:t('The wraps for these dinners are already on your list.', 'Las tortillas para estas cenas ya están en tu lista.')};
     }
-    if (handoff) {
+    function applyHandoff(separateFrom = null) {
       const before = currentList();
       // A story creates only its shortage. Older saved drafts have no sampleOnly
       // flag and always retain their groceries.
@@ -380,7 +480,6 @@ if (worksheet) {
         lastPick = null;
         sampleOnly = false;
       }
-      // A later serving change gets a separate row when the original amount was edited.
       // Stable IDs let both the estimator and Undo keep the shopper's original row.
       let revision = 0;
       let demo = null;
@@ -393,18 +492,26 @@ if (worksheet) {
         }
       }
       if (demo && demo.dataset.demoAmount !== handoff.amount &&
-          (demo.dataset.partial || fields(demo)[1].value !== demo.dataset.demoAmount)) demo = null;
+          (demo.dataset.partial || fields(demo)[1].value !== demo.dataset.demoAmount)) {
+        if (demo !== separateFrom) {
+          reviewTortillas(demo);
+          return;
+        }
+        demo = null;
+      }
       if (!demo && !revision && handoff.id === 'taco-demo') {
         demo = [...rows.rows].find(row => row.dataset.id.startsWith('example-') && !row.dataset.edited &&
           row.dataset.picked !== 'true' && !row.dataset.partial && !row.querySelector('input[type=checkbox]').checked && fields(row)[0].value === handoff.name);
       }
       if (!demo) {
         const id = revision ? handoff.id + ':' + (revision + 1) : handoff.id;
-        demo = displayRow({id, values:[handoff.name, '', t('Bakery', 'Tortillería')]}, rows.rows.length + 1);
+        const aisle = separateFrom ? fields(separateFrom)[2].value : t('Bakery', 'Tortillería');
+        demo = displayRow({id, values:[handoff.name, '', aisle]}, rows.rows.length + 1);
         rows.append(demo);
       } else if (!demo.dataset.demoAmount) demo.dataset.id = handoff.id;
       if (demo.dataset.demoAmount !== handoff.amount) {
         const quantity = fields(demo)[1];
+        clearPricing(demo);
         quantity.value = handoff.amount;
         quantity.nextElementSibling.textContent = handoff.amount;
         demo.dataset.demoAmount = handoff.amount;
@@ -415,14 +522,67 @@ if (worksheet) {
       }
       const source = handoff.id === 'pickup-wraps' ? 'pickup' : 'taco';
       importReceipt = listTransferReceipt(before,currentList(),source,document.documentElement.lang);
-      const store = persist();
       const changed = importReceipt.added || importReceipt.updated || importReceipt.removed;
-      const message = changed ? handoff.added : handoff.existing;
-      status.textContent = store === 'localStorage' ? message : message + ' ' + status.textContent;
+      if (changed) importReceipt.demoAmount = handoff.amount;
+      const store = persist();
+      if (store === 'localStorage') status.textContent = t('Saved in this browser.', 'Guardada en este navegador.');
+      if (!store) status.textContent = (changed ? handoff.added : handoff.existing) + ' ' + status.textContent;
       if (store) refreshReceipt();
       else { receiptHost.replaceChildren(); receiptHost.hidden = true; }
+      refreshStore();
+    }
+    function reviewTortillas(row) {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'fg-taco-review';
+      dialog.setAttribute('aria-labelledby', 'fg-taco-title');
+      dialog.setAttribute('aria-describedby', 'fg-taco-existing');
+      const heading = document.createElement('h3');
+      heading.id = 'fg-taco-title';
+      heading.textContent = t('Tortillas are already on your list', 'Ya tienes tortillas en tu lista');
+      const existing = document.createElement('p');
+      existing.id = 'fg-taco-existing';
+      const [, quantity, aisle] = fields(row);
+      const picked = row.dataset.partial && pickupBasis(quantity.value);
+      existing.textContent = [
+        t('Your list', 'Tu lista'), quantity.value, aisle.value,
+        picked && t('In cart', 'En el carrito') + ' · ' + pickupLabel(Number(row.dataset.partial), picked.unit, document.documentElement.lang),
+      ].filter(Boolean).join(' · ');
+      const form = document.createElement('form');
+      form.method = 'dialog';
+      const keep = document.createElement('button');
+      keep.value = 'keep';
+      keep.autofocus = true;
+      keep.textContent = t('Keep my row and review it', 'Conservar y revisar mi renglón');
+      const separate = document.createElement('button');
+      separate.value = 'separate';
+      separate.textContent = t('Add ' + handoff.amount + ' tortillas separately', 'Agregar ' + handoff.amount + ' tortillas aparte');
+      form.append(keep, separate);
+      dialog.append(heading, existing, form);
+      worksheet.append(dialog);
+      dialog.addEventListener('close', () => {
+        dialog.remove();
+        // A storage event can replace every row during review. Never approve an unseen draft.
+        if (!rows.contains(row)) {
+          status.textContent = t('Your list changed. Check it before adding tortillas.', 'Tu lista cambió. Revísala antes de agregar tortillas.');
+          focusTitle();
+        } else if (dialog.returnValue === 'separate') {
+          applyHandoff(row);
+          focusTitle();
+        } else {
+          status.textContent = t('Kept your list. No tortillas added.', 'Conservaste tu lista. No se agregaron tortillas.');
+          quantity.focus();
+        }
+      }, {once:true});
+      dialog.showModal();
+      // The initial #worksheet navigation can take focus after showModal().
+      window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+        if (dialog.open && !dialog.contains(document.activeElement)) keep.focus();
+      }), {once:true});
+    }
+    if (handoff) {
       url.searchParams.delete(handoff.key);
       history.replaceState(history.state, '', url);
+      applyHandoff();
     }
     const panel = worksheet.querySelector('#store-mode');
     const viewSwitch = worksheet.querySelector('[data-list-views]');
@@ -443,9 +603,18 @@ if (worksheet) {
       const count = spanish ? checked + ' de ' + named.length + ' en el carrito' : checked + ' of ' + named.length + ' in cart';
       const rest = spanish ? left + (left === 1 ? ' pendiente' : ' pendientes') : left + ' left';
       const partialCount = [...rows.rows].filter(row => row.dataset.partial).length;
-      const fullyPicked = t(checked + ' of ' + named.length + ' fully picked', checked + ' de ' + named.length + ' completos');
-      const partial = t('Partly picked: ', 'Con compra parcial: ') + partialCount;
-      if (named.length) progress.textContent = partialCount ? fullyPicked + ' · ' + partial + ' · ' + rest : count + ' · ' + rest;
+      if (partialCount && left <= 3) {
+        const remaining = named.filter(box => !box.checked).map(box => {
+          const row = sheetRow(box.dataset.storeId);
+          const [name, quantity] = fields(row).map(field => field.value.trim());
+          const basis = row.dataset.partial && pickupBasis(quantity);
+          const amount = basis ? pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang) : quantity;
+          return amount ? name + ' (' + amount + ')' : name;
+        });
+        progress.textContent = t('Still needed', 'Falta comprar') + ' · ' + remaining.join(' · ');
+      } else if (partialCount) {
+        progress.textContent = rest + ' · ' + t('Partly picked: ', 'Con compra parcial: ') + partialCount;
+      } else if (named.length) progress.textContent = count + ' · ' + rest;
       else if ([...rows.rows].some(row => fields(row)[0].value.trim())) {
         progress.textContent = t('You already have everything on this list at home.', 'Ya tienes en casa todos los productos de esta lista.');
       } else {
@@ -508,6 +677,7 @@ if (worksheet) {
           if (row.dataset.demoAmount || row.dataset.recipeName) {
             const source = document.createElement('small');
             if (row.dataset.id === 'pickup-wraps') source.textContent = t('For Tuesday and Wednesday', 'Para el martes y el miércoles');
+            else if (row.dataset.id.startsWith('taco-demo:')) source.textContent = t('Added separately for taco night', 'Agregadas aparte para la cena de tacos');
             else if (row.dataset.recipeKey?.startsWith('monthly:')) source.textContent = t('From the monthly pantry plan', 'De tu despensa mensual');
             else if (row.dataset.mealTitle) source.textContent = t('For ', 'Para ') + row.dataset.mealTitle;
             else if (row.dataset.recipeKey?.startsWith('weekly:')) source.textContent = t('From your weekly menu', 'De tu menú semanal');
@@ -522,6 +692,7 @@ if (worksheet) {
           }
           if (row.dataset.pricing) {
             const price = document.createElement('small');
+            price.className = 'fg-store-price';
             price.textContent = priceText(JSON.parse(row.dataset.pricing), dinnerRow(row));
             product.append(price);
           }
@@ -558,16 +729,25 @@ if (worksheet) {
       updateProgress();
     };
 
+    // Put the imported groceries in reach before secondary list and print actions.
+    const starters = worksheet.querySelector('.fg-list-starters');
+    placeListActions = () => {
+      if (receiptHost.hidden) viewSwitch.after(blank);
+      else reset.before(blank);
+      if (!panel.hidden) panel.after(printControls, printScope, status);
+      else {
+        toolbar.after(status);
+        if (receiptHost.hidden) {
+          toolbar.append(printControls);
+          starters.after(printScope);
+        } else starters.before(printControls, printScope);
+      }
+    };
     function switchView(mode, remember) {
       const store = mode === 'store';
       worksheet.dataset.view = mode;
       panel.hidden = !store;
-      if (store) panel.after(printControls, printScope, status);
-      else {
-        toolbar.append(printControls);
-        toolbar.after(status);
-        worksheet.querySelector('.fg-list-starters').after(printScope);
-      }
+      placeListActions();
       for (const button of viewSwitch.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.listView === mode));
       }
@@ -597,6 +777,31 @@ if (worksheet) {
       return rememberedView();
     }
     switchView(requestedView(), ['#store-mode', '#worksheet'].includes(location.hash));
+    // The store fragment is below the title and mode switch. Let the browser's
+    // sticky-header scroll padding account for the header exactly once.
+    if (location.hash === '#store-mode') {
+      const alignStore = () => {
+        const space = panel.getBoundingClientRect().top - worksheet.getBoundingClientRect().top;
+        panel.style.scrollMarginTop = (space + 8) + 'px';
+      };
+      alignStore();
+      const pending = new AbortController();
+      for (const event of ['pointerdown','wheel','keydown','touchstart','hashchange','pagehide']) {
+        window.addEventListener(event, () => pending.abort(), {passive:true, signal:pending.signal});
+      }
+      window.addEventListener('pageshow', async event => {
+        await document.fonts.ready;
+        if (!event.persisted && !pending.signal.aborted && location.hash === '#store-mode') {
+          alignStore();
+          const top = sheetTitle.getBoundingClientRect().top;
+          const header = document.querySelector('.site-header').getBoundingClientRect();
+          if (top < header.bottom && sheetTitle.getBoundingClientRect().bottom > 0) {
+            worksheet.scrollIntoView({block:'start', behavior:'instant'});
+          }
+        }
+        pending.abort();
+      }, {once:true, signal:pending.signal});
+    }
     window.addEventListener('hashchange', () => {
       const mode = location.hash === '#store-mode' ? 'store' : location.hash === '#worksheet' ? 'edit' : null;
       if (mode && mode !== worksheet.dataset.view) switchView(mode, true);
@@ -644,8 +849,19 @@ if (worksheet) {
       const form = editorTemplate.content.firstElementChild.cloneNode(true);
       const input = form.querySelector('input');
       const total = pickupLabel(basis.total, basis.unit, document.documentElement.lang);
-      form.querySelector('[data-pick-label]').textContent = t('Total in cart for ', 'Total en el carrito de ') +
-        name + t(' (of ', ' (de ') + total + ')';
+      const dinnerPack = dinnerRow(row) && row.dataset.pricing && JSON.parse(row.dataset.pricing).checkoutPack;
+      const label = form.querySelector('[data-pick-label]');
+      label.textContent = (dinnerPack ? t('Amount for dinner', 'Cantidad para la cena') + ' · '
+        : t('Total in cart for ', 'Total en el carrito de ')) + name + t(' (of ', ' (de ') + total + ')';
+      if (dinnerPack) {
+        const hint = document.createElement('p');
+        hint.id = 'fg-pack-hint';
+        hint.textContent = t(
+          'If the pack covers all ' + total + ', check the item. Enter an amount only if you found less.',
+          'Si el paquete cubre lo que necesitas (' + total + '), marca el producto. Anota una cantidad solo si encontraste menos.');
+        form.prepend(hint);
+        input.setAttribute('aria-describedby', hint.id + ' fg-pick-error');
+      }
       input.max = String(basis.total);
       input.step = basis.whole ? '1' : '0.000001';
       input.inputMode = basis.whole ? 'numeric' : 'decimal';
@@ -658,7 +874,10 @@ if (worksheet) {
           : t(`Enter an amount from 0 to ${total} using up to 6 decimal places.`,
               `Anota una cantidad entre 0 y ${total}, con un máximo de 6 decimales.`);
         input.setAttribute('aria-invalid', 'true');
-        error.textContent = guidance;
+        error.textContent = dinnerPack && input.validity.rangeOverflow
+          ? t('Dinner needs ' + total + '. Check the item if you have that much or more.',
+              'Necesitas ' + total + ' para la cena. Marca el producto si ya tienes esa cantidad o más.')
+          : guidance;
         input.focus();
       });
       input.addEventListener('input', () => {
@@ -743,8 +962,15 @@ const repeat = document.querySelector('[data-repeat-recipe]');
 if (repeat) {
   const es = document.documentElement.lang === 'es-MX';
   const toggle = repeat.querySelector('input');
+  const servings = document.querySelector('[data-recipe-servings]');
   function showRecipeList() {
     const twice = toggle.checked;
+    const url = new URL(servings.href);
+    if (twice) url.searchParams.set('repeat', '1');
+    else url.searchParams.delete('repeat');
+    servings.href = url.href;
+    document.querySelector('[data-recipe-once]').hidden = twice;
+    document.querySelector('[data-recipe-twice]').hidden = !twice;
     document.querySelector('[data-recipe-total]').textContent = es
       ? (twice ? '8 huevos y 2 jitomates' : '4 huevos y 1 jitomate')
       : (twice ? '8 eggs and 2 tomatoes' : '4 eggs and 1 tomato');
@@ -752,8 +978,21 @@ if (repeat) {
       ? (twice ? '4 huevos y 2 jitomates' : '1 jitomate')
       : (twice ? '4 eggs and 2 tomatoes' : '1 tomato');
   }
-  toggle.addEventListener('change', showRecipeList);
-  window.addEventListener('pageshow', showRecipeList);
+  // WebKit can discard the checkbox when returning from the serving calculator.
+  // Keep the choice on this history entry only, including visits via #recipe-card.
+  function rememberRepeat() {
+    try {
+      history.replaceState({...history.state, repeatRecipe:toggle.checked}, '');
+    } catch { /* The link already carries the choice when history is unavailable. */ }
+  }
+  function restoreRepeat() {
+    if (typeof history.state?.repeatRecipe === 'boolean') toggle.checked = history.state.repeatRecipe;
+    showRecipeList();
+  }
+  toggle.addEventListener('change', () => { showRecipeList(); rememberRepeat(); });
+  servings.addEventListener('click', rememberRepeat);
+  window.addEventListener('pageshow', restoreRepeat);
+  restoreRepeat();
   repeat.hidden = false;
 }
 

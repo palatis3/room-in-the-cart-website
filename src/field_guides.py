@@ -409,17 +409,18 @@ def worksheet(key, locale):
         blank_label = t("Blank list", "Lista en blanco")
         blank_sheet = "".join(worksheet_row(key, fields, ("", "", ""), n, locale) for n in range(1, len(records) + 1))
         starters = f'''<div class="fg-list-starters" hidden data-list-starters>
+<p hidden data-list-recovery>{t("You can restore this list after opening a blank list or an example.", "Puedes recuperar esta lista después de abrir una en blanco o de ejemplo.")}</p>
 {reset_button}
-<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button></div>
+</div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank printable grocery list", "Abrir una lista en blanco para imprimir")}</summary>
 <p>{t("Use your browser’s Print command to print this blank list.", "Usa la opción Imprimir del navegador para imprimir esta lista en blanco.")}</p>
 <table aria-label="{blank_label}"><thead><tr>{columns}</tr></thead><tbody>{blank_sheet}</tbody></table></details></noscript>'''
         reset_button = ""
         pending_print = f'<button class="fg-print-button" type="button" hidden data-print-pending>{t("Print what’s left", "Imprimir lo que falta")}</button>'
-        toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p class="fg-print-scope">{print_scope}</p>{draft_note}'
+        toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button><button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p class="fg-print-scope">{print_scope}</p>{draft_note}'
         group_button = f'<button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
-<p class="fg-store-instruction">{t("Items marked Have it stay off this view. Check a grocery when you have the full amount. If you find only part of it, enter how much is in your cart. The trip estimate includes the full list of groceries to buy.", "Aquí solo aparece lo que necesitas comprar. Marca cada producto cuando lo tengas completo. Si solo encuentras una parte, anota cuánto llevas. El cálculo del gasto incluye todo lo que tenías que comprar.")}</p>
+<p class="fg-store-instruction">{t("Check an item when you have enough. If you find less, enter how much is in your cart.", "Marca cada producto cuando tengas lo necesario. Si encuentras menos, anota cuánto llevas.")}</p>
 <div class="fg-store-summary"><p role="status" data-store-progress></p>
 <button type="button" data-store-undo disabled>{t("Undo last pick", "Deshacer último cambio")}</button></div>
 <div data-store-groups></div>
@@ -473,8 +474,10 @@ def recipe_card(locale):
 <figcaption>{t("Serving illustration · Tomato eggs for two", "Sugerencia de presentación · Huevos con jitomate para dos")}</figcaption></figure>
 <h3>{t("Ingredients", "Ingredientes")}</h3><ul>{items}</ul>
 <h3>{t("Method", "Preparación")}</h3><ol>{steps}</ol>
-<p class="fg-recipe-shortage"><strong>{t("Already have the eggs and oregano?", "¿Ya tienes los huevos y el orégano?")}</strong> {t("Buy 1 tomato for two servings.", "Compra 1 jitomate para dos porciones.")}</p>
-<a class="text-link" href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Choose my servings and see what to buy", "Elegir mis porciones y ver qué comprar")} <span aria-hidden="true">→</span></a>
+<p class="fg-recipe-shortage"><strong>{t("Already have 4 eggs and oregano?", "¿Ya tienes 4 huevos y orégano?")}</strong>
+<span data-recipe-once>{t("Buy 1 tomato for two servings.", "Compra 1 jitomate para dos porciones.")}</span>
+<span data-recipe-twice hidden>{t("For both meals, buy 4 more eggs and 2 tomatoes.", "Para las dos comidas compra 4 huevos más y 2 jitomates.")}</span></p>
+<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Choose my servings and see what to buy", "Elegir mis porciones y ver qué comprar")} <span aria-hidden="true">→</span></a>
 <div class="fg-recipe-source"><button hidden class="button" type="button" data-copy-recipe="{source}">{t("Copy the recipe link", "Copiar el enlace de la receta")}</button>
 <a class="text-link" data-recipe-address href="{source}">{t("Recipe link", "Enlace de la receta")}</a><noscript>{t("Use the link’s menu to copy its address.", "Usa el menú del enlace para copiar la dirección.")}</noscript><span data-copy-result role="status"></span></div>
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></div>'''

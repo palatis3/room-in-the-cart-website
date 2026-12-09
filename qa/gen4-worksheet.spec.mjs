@@ -17,6 +17,9 @@ for (const market of markets) {
     await rows.first().getByRole('checkbox').check();
     await page.locator('[data-blank-sheet]').press('Enter');
     await expect(fields(rows.first()).first()).toBeFocused();
+    await expect(page.locator('[data-previous-sheet]')).toBeVisible();
+    expect(await page.locator('[data-previous-sheet]').evaluate(restore =>
+      !!(restore.compareDocumentPosition(document.querySelector('#worksheet tbody')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     await fields(rows.first()).first().fill('Papaya');
     await fields(rows.first()).nth(1).fill('2');
     await fields(rows.first()).nth(2).fill('Produce');

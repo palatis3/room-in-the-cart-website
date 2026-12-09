@@ -27,7 +27,7 @@ Open [the local preview](http://localhost:8050/). The generated site is in `dist
 - The free second-store calculator lives in `src/second_store.py`. Its browser logic and styles are in `src/assets/second-store.mjs` and `src/assets/second-store.css`.
 - The weekly meal planner lives in `src/weekly_menu.py`; the single-trip budget tool lives in `src/trip_estimator.py`. Their browser assets are under `src/assets/`.
 - The two homepage link-preview images can be regenerated from the localized app captures with `node tools/render-home-cards.mjs http://127.0.0.1:8050` while the local preview is running. The current screenshots and their source hashes are recorded in `qa/website-build14-screens.json`.
-- Shared type and colors live in `src/assets/site.css`. Instrument Serif, Source Sans 3 and Barlow Condensed are self-hosted under `src/media/fonts/` with their OFL licenses.
+- Shared type and colors live in `src/assets/site.css`. Figtree is the primary variable face for headings, controls and body copy. Barlow Condensed is reserved for selected compact figures. Both faces and the earlier social card typefaces are self-hosted under `src/media/fonts/` with their OFL licenses.
 - When Apple confirms availability, check the actual US and MX listings for app ID 6837367554. Add the official localized badges to `src/media/` and pass the verified URL, badge path and localized availability sentence to `home.render(locale, app_store=...)` in `src/build.py`. Check the appropriate storefront link on a phone. Publishing a download link and opening the site to search are separate decisions.
 
 ## Verify

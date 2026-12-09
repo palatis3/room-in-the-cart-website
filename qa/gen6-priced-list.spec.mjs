@@ -92,7 +92,14 @@ for (const [code, trip, list] of [
     const fields = page.locator('#worksheet > table tbody tr').first().locator('input[type=text]');
     await expect(fields.nth(0)).toHaveValue('Tea');
     await expect(fields.nth(1)).toHaveValue('2');
+    // Switching from individually priced units to boxes invalidates the old quote.
+    const confirmation = page.waitForEvent('dialog');
     await fields.nth(1).fill('7 boxes');
+    const finish = fields.nth(1).blur();
+    const dialog = await confirmation;
+    expect(dialog.message()).toContain(code === 'USD' ? 'price' : 'precio');
+    await dialog.accept();
+    await finish;
     await fields.nth(0).fill('Green tea');
     await page.reload();
     await page.goto(trip);

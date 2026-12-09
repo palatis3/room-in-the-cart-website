@@ -1,12 +1,12 @@
 .restock {
-  --restock-serif: "Instrument Serif","Instrument Serif Fallback",Georgia,serif;
+  --restock-display: var(--headline-face);
   padding-block: 1rem 3.5rem;
   overflow-wrap: anywhere;
 }
 .restock [hidden] { display: none !important; }
 .restock-intro { max-width: 52rem; margin-block: 1.35rem 1.65rem; }
 .restock-intro h1, .restock-intro h2, .restock-work h2, .restock-work h3, .restock-native h2, .restock-native h3 {
-  margin: 0 0 .5rem; color: var(--plum); font: 400 clamp(1.9rem,3.5vw,3rem)/1.05 var(--restock-serif);
+  margin: 0 0 .5rem; color: var(--plum); font: 700 clamp(1.9rem,3.5vw,3rem)/1.05 var(--restock-display);
 }
 .restock-intro h1 { font-size: clamp(2.55rem,5.7vw,5.3rem); }
 .restock-intro p { max-width: 56ch; margin-bottom: .5rem; font-size: 1.18rem; }

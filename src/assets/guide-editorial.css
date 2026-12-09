@@ -2,17 +2,17 @@
    own controls, amounts, receipts and native screenshots. */
 @media screen {
   body main {
-    --guide-display: "Source Sans 3", system-ui, sans-serif;
+    --guide-display: var(--text-face);
     --guide-ink: #41253c;
     --guide-card: #fffdf9;
     --guide-tint: #f3eee9;
     --guide-accent: #e4e9ab;
   }
   body[data-chapter]:not([data-chapter=brand]) main { background: var(--paper); }
-  main article.bw-guide { --bw-serif: var(--guide-display); }
-  main article.rg-article { --rg-serif: var(--guide-display); }
-  main article.sl-guide { --sl-serif: var(--guide-display); }
-  main article.pb-page { --pb-serif: var(--guide-display); }
+  main article.bw-guide { --bw-display: var(--guide-display); }
+  main article.rg-article { --rg-display: var(--guide-display); }
+  main article.sl-guide { --sl-display: var(--guide-display); }
+  main article.pb-page { --pb-display: var(--guide-display); }
   main article :is(.hh-cupboard-choice legend,.hh-terms-screen figcaption strong) { font-family: var(--guide-display); font-weight: 620; }
   body main article[class]:not([hidden]) :is(h1,h2,h3),
   main article .rg-letter-title,

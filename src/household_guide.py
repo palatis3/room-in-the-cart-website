@@ -117,12 +117,13 @@ def render(locale):
     )
     cooking_markup = "".join(f"<details><summary>{title}</summary><p>{detail}</p></details>" for title, detail in cooking)
     if locale == "es-MX":
-        offer = '''<p class="hh-local-status"><strong>En México todavía no se puede contratar el plan Hogar.</strong></p>
-<details class="hh-us-price"><summary>Precio previsto en Estados Unidos</summary><p>USD 49.99 al año en Estados Unidos. Apple mostrará el precio antes de la compra.</p></details>'''
+        offer = '''<p class="hh-local-status"><strong>En México todavía no se puede contratar el plan Hogar.</strong></p>'''
+        price_details = '''<details class="hh-us-price"><summary>Precio previsto solo en la App Store de Estados Unidos</summary><p>USD 49.99 al año en Estados Unidos. Apple mostrará el precio antes de la compra.</p></details>'''
         first_action = f'<a class="button" href="{planner}">Probar el planificador web gratis</a>'
         demo_style = "button hh-demo-link"
     else:
-        offer = '''<p class="hh-local-status"><strong>Planned U.S. price · USD 49.99 per year.</strong> Apple will show the final price before purchase. Unavailable in Mexico.</p>'''
+        offer = '''<p class="hh-local-status"><strong>Planned price · USD 49.99 per year.</strong> U.S. App Store only. Apple will show the final price before purchase. Unavailable in Mexico.</p>'''
+        price_details = ""
         first_action = ""
         demo_style = "button"
     return f'''<article class="hh-guide wrap">
@@ -133,10 +134,12 @@ def render(locale):
 <p>{t("Mar and Ana reuse last week’s menu. They’re eating out Tuesday and Thursday, so one bag of rice can come off the list. The 200 g for lunch stays set aside.", "Mar y Ana repiten el menú de la semana pasada. Como el martes y el jueves cenan fuera, pueden quitar una bolsa de arroz de la lista. Los 200 g del almuerzo siguen apartados.")}</p>
 <p>{t("<strong>Mar is shopping.</strong> She reviews the new amount and confirms the change.", "<strong>Mar hace el súper.</strong> Ella revisa la nueva cantidad y confirma el cambio.")}</p></div>
 <div class="hh-region">{offer}
-<p class="hh-seat">{t("One subscription covers up to two named adult planners. Both need active seats and access to the shared trip.", "Una suscripción incluye hasta dos lugares, cada uno a nombre de una persona adulta. Ambas necesitan un lugar activo y acceso a la compra compartida.")}</p>
-<nav class="hh-offer-links" aria-label="{t("Membership help", "Ayuda de la membresía")}"><a href="#hh-seats">{t("Who can plan?", "¿Quién puede planear?")}</a><a href="#hh-restore">{t("Restore a purchase", "Restaurar una compra")}</a></nav></div>
 <div class="hh-entry-actions">{first_action}<a class="{demo_style}" href="#saved-week">{t("Try skipping two dinners", "Quitar dos cenas del ejemplo")} <span aria-hidden="true">↓</span></a>
-<a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a></div></header>
+<a href="#hh-plans">{t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar")}</a></div>
+{price_details}
+<p class="hh-seat">{t("The payer chooses up to two named adult planners. Mar and Ana each need planning access and permission to review this trip.", "Quien paga asigna hasta dos lugares, cada uno a nombre de una persona adulta. Para revisar la lista, Mar y Ana necesitan además acceso a la compra compartida.")}</p>
+<nav class="hh-offer-links" aria-label="{t("Membership help", "Ayuda de la membresía")}"><a href="#hh-seats">{t("Who can plan?", "¿Quién puede planear?")}</a><a href="#hh-restore">{t("Restore a purchase", "Restaurar una compra")}</a></nav></div>
+</header>
 {saved_week(locale)}
 {plan_choices(locale, household=True)}
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">
@@ -189,7 +192,7 @@ def render(locale):
 <div class="hh-faq"><details><summary>{t("Where do I find the offer?", "¿Dónde encuentro la suscripción?")}</summary>
 <p>{t("Household is planned for the United States first. If the offer is available to you, open Settings → Household membership on iPhone. Sign in with an eligible adult account and select your household. Apple shows the annual price for your storefront and the charge due before you confirm.", "El plan Hogar está previsto primero para Estados Unidos. Si está disponible para ti, abre Configuración → Membresía del hogar en el iPhone. Inicia sesión con una cuenta de adulto elegible y selecciona tu hogar. Apple muestra el precio anual para tu región y el importe que pagarás antes de confirmar.")}</p></details>
 <details><summary>{t("Who can use the two planning seats?", "¿Quién puede usar los dos lugares de planificación?")}</summary>
-<p id="hh-seats">{t("The purchaser can assign, transfer or remove the two named seats in Room in the Cart. Both can go to other adults. Apple Family Sharing is turned off for this subscription. Each person’s pantry starts private. You choose which groceries to share.", "Quien paga puede asignar, transferir o retirar los dos lugares en Room in the Cart. Puede dar ambos a otras personas adultas. Compartir en familia de Apple está desactivado para esta suscripción. Tu despensa empieza como privada. Tú eliges qué alimentos compartes.")}</p></details>
+<p id="hh-seats">{t("A seat gives one adult access to planning tools. The purchaser can assign, transfer or remove the two named seats in Room in the Cart. Both can go to other adults. Apple Family Sharing is turned off for this subscription. Each person’s pantry starts private. You choose which groceries to share.", "Cada lugar da a una persona adulta acceso a las herramientas de planificación. Quien paga puede asignar, transferir o retirar los dos lugares en Room in the Cart. Puede dar ambos a otras personas adultas. Compartir en familia de Apple está desactivado para esta suscripción. Tu despensa empieza como privada. Tú eliges qué alimentos compartes.")}</p></details>
 <details><summary>{t("Can we plan for a family of four?", "¿Podemos planear para una familia de cuatro?")}</summary>
 <p>{t("Yes. Two adults can hold the planning seats and plan dinner for four. For example, in a batch-cooking week, enter four dinner portions and two lunch portions for the next day.", "Sí. Dos personas adultas pueden tener los lugares de planificación y planear la cena para cuatro. Por ejemplo, si van a cocinar para varios días, pueden indicar cuatro porciones para la cena y dos para el almuerzo del día siguiente.")}</p></details>
 <details><summary>{t("Does a second planner get my private pantry?", "¿La otra persona puede ver mi despensa privada?")}</summary>

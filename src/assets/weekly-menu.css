@@ -140,11 +140,12 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 .wm-finder { margin-top: clamp(2rem, 5vw, 5rem); padding: clamp(1rem, 3.2vw, 2.7rem); border-top: .22rem solid var(--plum); background: var(--canvas); }
 .wm-results-jump:not([hidden]) { display: inline-flex; align-items: center; gap: .3em; min-height: 2.75rem; margin-block-end: .4rem; }
 .wm-match h3[id] { scroll-margin-block-start: .5rem; }
-.wm-finder-head h2 { margin: 0; color: var(--plum); font: 400 clamp(2rem, 4.2vw, 4rem)/1.02 "Instrument Serif", "Instrument Serif Fallback", Georgia, serif; }
+.wm-finder-head h2 { margin: 0; color: var(--plum); font: 700 clamp(2rem, 4.2vw, 4rem)/1.02 var(--headline-face); }
 .wm-finder-head p, .wm-match p, .wm-finder-foot { max-width: 65ch; color: var(--muted); }
 .wm-finder-head p { margin: .65rem 0 1.3rem; }
 .wm-match-form { display: grid; align-items: end; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1.25rem; }
 .wm-match-form label { display: grid; gap: .3rem; min-width: 0; font-size: .98rem; font-weight: 650; }
+.wm-food [data-example-amount] { font-size: .93em; font-weight: 500; color: var(--muted); }
 .wm-food { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(4.6rem, .8fr); align-items: end; gap: .5rem; }
 .wm-food-picker { position: relative; min-width: 0; }
 .wm-food-value {
@@ -231,7 +232,23 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 }
 .wm-count-review:not([hidden]) { margin-bottom: 1rem; padding-inline-start: .8rem; border-inline-start: .2rem solid var(--plum); }
 .wm-count-review ul { margin-block: .5rem; padding-inline-start: 1.2rem; }
-.wm-count-review button { margin-inline-end: .6rem; }
+.wm-count-review button { display: block; max-width: 100%; margin-block-start: .4rem; }
+.wm-count-review [data-count-choice] { display:block; scroll-margin-top:6rem; }
+.wm-match [data-shop-match] {
+  width: 100%;
+  min-height: 44px;
+  margin-top: .55rem;
+  padding: .62rem .85rem;
+  background: var(--surface-paper);
+  color: var(--plum);
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  text-decoration: none;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+.wm-match [data-shop-match]:hover { text-decoration: underline; }
+.wm-match .wm-action { width: 100%; border-radius: 2rem; min-height: 44px; }
 .wm-entry { display: flex; gap: .3rem 1.15rem; flex-wrap: wrap; align-items: center; }
 .wm-entry .text-link { padding-block: .6rem; }
 

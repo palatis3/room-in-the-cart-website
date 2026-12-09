@@ -22,7 +22,7 @@ const unitWords = {
   g: ['g','gr','gramos','gramo','grams'], lb:['lb','lbs','pound','pounds'],
 };
 
-function measured(text, unit, names, isReservation) {
+function measured(text, unit, names, isReservation, confirmedUnit) {
   let value = normalize(text).replace(/^medio kilo(?=\s|$)/, '0.5 kilo')
     .replace(/^(?:½|1\/2)(?=\s|$)/, '0.5')
     .replace(/^(?:¼|1\/4)(?=\s|$)/, '0.25')
@@ -36,7 +36,7 @@ function measured(text, unit, names, isReservation) {
   const n = Number(match[1]);
   const suffix = match[2];
   if (!Number.isFinite(n) || n > 1e6) return null;
-  if ((!suffix && (unit === 'each' || n === 0)) || unitWords[unit]?.includes(suffix) || (unit === 'each' && names.includes(suffix))) return n;
+  if ((!suffix && (unit === 'each' || n === 0 || confirmedUnit)) || unitWords[unit]?.includes(suffix) || (unit === 'each' && names.includes(suffix))) return n;
   if (unit === 'g' && ['kg','kilo','kilos'].includes(suffix) && n <= 1000) return n * 1000;
   return null;
 }
@@ -62,8 +62,11 @@ export function matchPantryRows(locale, rows) {
     } else {
       food = foods.find(item => item.names.includes(normalize(label)));
     }
-    const left = food && measured(amount, food.unit, food.names, false);
-    const reserved = !held.trim() ? 0 : food && measured(held, food.unit, food.names, true);
+    // Only a deliberately selected preparation supplies an implicit unit.
+    // A typed unit must still match, and a bare amount on any other row stays ambiguous.
+    const confirmedUnit = needsBeanChoice(label);
+    const left = food && measured(amount, food.unit, food.names, false, confirmedUnit);
+    const reserved = !held.trim() ? 0 : food && measured(held, food.unit, food.names, true, confirmedUnit);
     if (!food || left == null || reserved == null || reserved > left) {
       skipped.push({label, reason: food ? 'amount' : 'food'});
       continue;

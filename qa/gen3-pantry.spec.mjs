@@ -82,7 +82,17 @@ test('repeat pantry transfers refresh untouched food, preserve each manual overr
   await eggs.nth(3).fill('2 for lunch');
   await tomatoes.nth(0).fill('Tomatoes');
   await tomatoes.nth(1).fill('3');
-  const enter = () => page.locator('.fg-pantry-dinner').click();
+  const enter = async () => {
+    const link = page.locator('.fg-pantry-dinner');
+    // Bring the live preview into view as a shopper would after typing. Wait for the
+    // label and link to settle before the tap, including when the keyboard closes.
+    await expect(page.locator('[data-pantry-for-dinner]')).toContainText(/tomatoes/i);
+    await page.locator('#worksheet input:focus').blur();
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeInViewport({ratio:1});
+    await link.click();
+    await expect(page).toHaveURL(/meal-planner\/?\?from=pantry#ingredient-dinners$/);
+  };
   await enter();
   const amount = food => page.locator('.wm-food').filter({has:page.locator('select option[value="'+food+'"]:checked')}).locator('input');
   await expect(amount('eggs')).toHaveValue('4');

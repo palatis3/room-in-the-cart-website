@@ -6,7 +6,7 @@
 }
 .sc-challenge [hidden] { display: none !important; }
 .sc-challenge header { margin-bottom: 1.4rem; }
-.sc-challenge h2 { margin: 0; color: var(--plum); font: 400 clamp(2.1rem,5vw,3.5rem)/1.03 "Instrument Serif", Georgia, serif; }
+.sc-challenge h2 { margin: 0; color: var(--plum); font: 700 clamp(2.1rem,5vw,3.5rem)/1.03 var(--headline-face); }
 .sc-challenge header p, .sc-question { margin: .45rem 0 0; }
 .sc-challenge h3 { margin: .3rem 0; font-size: clamp(1.45rem,3vw,2rem); line-height: 1.15; }
 .sc-progress { margin: 0; color: var(--plum); font-weight: 650; }
@@ -18,7 +18,7 @@
 }
 .sc-ticket-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; padding-bottom: .5rem; border-bottom: 1px dashed var(--edge); }
 .sc-price { font: 600 clamp(2.45rem,7vw,3.6rem)/1 "Barlow Condensed",sans-serif; font-variant-numeric: tabular-nums; }
-.sc-price small { font: 650 1rem/1 "Source Sans 3", sans-serif; }
+.sc-price small { font: 650 1rem/1 var(--text-face); }
 .sc-ticket[aria-pressed=true] { outline: 2px solid var(--plum); outline-offset: -3px; background: var(--pear); color: var(--selection-ink); }
 .sc-challenge :is(a,button,summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .sc-reveal > p { padding-inline-start: .75rem; border-inline-start: 3px solid var(--plum); margin: 1rem 0 .5rem; max-width: 62ch; }

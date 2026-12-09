@@ -148,10 +148,10 @@ export function enhanceScaler(root) {
   const query = new URL(location.href).searchParams;
   const fromCard = query.get('recipe') === 'tomato-eggs';
   const languageKey = 'roominthecart:recipe-card-language:v1';
-  // A recipe-card visit has its own history entry. Revisiting the printed card
-  // starts with two servings, while Back and reload restore the edited card.
+  // Seed a new card only. Back, reload and translation keep the shopper’s edits.
+  const repeatCard = fromCard && query.get('repeat') === '1';
   const starter = fromCard ? {
-    ...example, lunch: '0', recipeKey: 'card:tomato-eggs:' + locale,
+    ...example, lunch: repeatCard ? '2' : '0', recipeKey: 'card:tomato-eggs:' + locale,
     ingredients: example.ingredients.map(item => ({...item, id: 'card:' + item.id})),
   } : example;
   let stored = fromCard ? history.state?.servingsCard : readDraft(storageKey);
@@ -317,10 +317,12 @@ export function enhanceScaler(root) {
     return false;
   }
 
+  let currentCard;
   function rememberCard() {
     if (!fromCard) return;
     try {
       history.replaceState({...history.state, servingsCard: collect()}, '');
+      currentCard = history.state.servingsCard;
       saved.textContent = c.cardSaved;
     } catch {
       saved.textContent = c.saveIssue;
@@ -332,6 +334,7 @@ export function enhanceScaler(root) {
     const link = event.currentTarget;
     const destination = new URL(link.href);
     destination.searchParams.set('recipe', 'tomato-eggs');
+    if (repeatCard) destination.searchParams.set('repeat', '1');
     destination.searchParams.set('continue', '1');
     link.href = destination.href;
     const draft = collect();
@@ -354,8 +357,13 @@ export function enhanceScaler(root) {
     rememberCard();
     const languageLink = document.querySelector('.switch-lang');
     if (languageLink) languageLink.addEventListener('click', switchCardLanguage);
-    window.addEventListener('pagehide', rememberCard);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) rememberCard(); });
+    // On Back, WebKit may already expose the destination entry during pagehide.
+    // Saving into it would erase the choice on the recipe page.
+    function saveBeforeLeaving() {
+      if (currentCard && history.state?.servingsCard === currentCard) rememberCard();
+    }
+    window.addEventListener('pagehide', saveBeforeLeaving);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveBeforeLeaving(); });
     form.addEventListener('change', rememberCard);
   }
   refresh({ save: false });

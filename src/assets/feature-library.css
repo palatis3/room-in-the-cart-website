@@ -1,13 +1,13 @@
 .fl-page {
-  --fl-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --fl-display: var(--headline-face);
   --fl-rule: var(--divider);
   overflow-wrap: anywhere;
   padding-block: clamp(1.25rem, 3vw, 2.75rem) clamp(3rem, 7vw, 6.5rem);
 }
 
 .fl-page :is(h1, h2) {
-  font-family: var(--fl-serif);
-  font-weight: 400;
+  font-family: var(--fl-display);
+  font-weight: 700;
 }
 
 .fl-crumb {

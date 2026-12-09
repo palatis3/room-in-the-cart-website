@@ -39,7 +39,7 @@ def plan_choices(locale, *, household=False):
 <p class="plan-choice-label">{t("Household Annual", "Plan Hogar anual")}</p>
 <h3>{t("A week you can reuse", "Un menú para repetir")}</h3>
 <p>{t("Save a week of dinners together. If you skip a night, review what you still need for the other meals. The assigned shopper confirms the list changes.", "Guarden el menú de la semana. Si cancelan una cena, revisen qué hace falta para las demás comidas. Quien está a cargo del súper confirma los cambios en la lista.")}</p>
-<p class="plan-limit free-market">{t("The planned U.S. App Store price is USD 49.99 per year for up to two named adult planners. Unavailable in Mexico.", "En México todavía no se puede contratar. El precio previsto en Estados Unidos es de USD 49.99 al año para un máximo de dos personas adultas con acceso a su nombre.")}</p>
+<p class="plan-limit free-market">{t("The planned U.S. App Store price is USD 49.99 per year for up to two named adult planners. Unavailable in Mexico.", "En México todavía no se puede contratar. En la App Store de Estados Unidos se prevé un precio de USD 49.99 al año para hasta dos personas adultas con acceso a su nombre.")}</p>
 <a href="{week_target}">{t("Try skipping two dinners", "Prueba quitar dos cenas del menú")} <span aria-hidden="true">→</span></a></div>
 <details id="{sharing}" data-language-detail><summary>{t("Can two people check off items with Free?", "¿Dos personas pueden marcar productos con el plan gratis?")}</summary>
 <p>{free_list_sharing(locale)}</p>
@@ -99,7 +99,7 @@ def render(locale):
 <div class="free-intro">
 <header class="free-heading"><p class="free-kicker">{t("Free plan · iPhone preview", "Plan gratis · Avance para iPhone")}</p>
 <h1>{t("Save taco night. <em>Shop offline.</em>", "Guarda tu cena. <em>Haz el súper sin señal.</em>")}</h1>
-<p class="free-lead">{t("Keep one dinner to make again. Take your private list to the store without a signal, then send a dated copy of what’s left to buy.", "Guarda una cena para repetirla. Lleva tu lista privada al súper sin conexión y después manda una copia con fecha de lo que falta por comprar.")}</p>
+<p class="free-lead">{t("Save one dinner to repeat. Shop offline with your private list. Share a dated copy of what’s left to buy. It won’t update when you check things off.", "Guarda una cena para repetirla. Usa tu lista privada sin conexión y manda una copia con fecha de lo que falta. Si marcas más productos, la copia sigue igual.")}</p>
 <div class="free-now">{list_button}<p>{t("No account needed. Your browser list stays here, separate from the iPhone app.", "Sin cuenta. Tu lista se queda en este navegador. La app para iPhone tiene su propia lista.")}</p></div>
 <p class="free-release">{t("The free iPhone app is planned for the U.S. and Mexico. No release date yet.", "La app gratuita para iPhone llegará a México y Estados Unidos. Aún no hay fecha.")} {availability}</p>
 <nav class="guide-jumps" aria-label="{t("In this guide", "En esta guía")}">

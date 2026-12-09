@@ -1,5 +1,5 @@
 .pb-page {
-  --pb-serif: "Instrument Serif","Instrument Serif Fallback",Georgia,serif;
+  --pb-display: var(--headline-face);
   --pb-rule: #a9a092;
   max-width: 76rem;
   padding-bottom: clamp(3rem,7vw,6rem);
@@ -12,7 +12,7 @@
   gap: clamp(2rem,6vw,6.6rem);
 }
 .pb-hero { padding: clamp(2.25rem,6vw,5.75rem) 0 clamp(3.5rem,8vw,7rem); align-items: center; }
-.pb-page h1, .pb-page h2 { font-family: var(--pb-serif); font-weight: 400; color: var(--plum); }
+.pb-page h1, .pb-page h2 { font-family: var(--pb-display); font-weight: 700; color: var(--plum); }
 .pb-page h1 { font-size: clamp(3.65rem,7.7vw,7.75rem); line-height: .95; margin: 0 0 1.25rem; max-width: 13ch; }
 .pb-page h2 { font-size: clamp(2.65rem,4.9vw,4.7rem); line-height: 1.01; margin: .35rem 0 1rem; }
 .pb-lead { max-width: 39ch; font-size: clamp(1.23rem,1.9vw,1.58rem); line-height: 1.42; margin: 0 0 1.2rem; }
@@ -61,7 +61,7 @@
 .pb-filter summary { font-weight: 650; color: var(--plum); min-height: 44px; padding-block: .75rem; }
 .pb-filter p { padding-bottom: .8rem; }
 .pb-work { background: var(--canvas); border-top: .28rem solid var(--plum); padding: clamp(1rem,2.9vw,2.3rem); }
-.pb-work > h3 { color: var(--plum); font: 400 clamp(2rem,3.2vw,3.3rem)/1.03 var(--pb-serif); }
+.pb-work > h3 { color: var(--plum); font: 700 clamp(2rem,3.2vw,3.3rem)/1.03 var(--pb-display); }
 .pb-experiment { line-height: 1.43; margin: .6rem 0 1.1rem; }
 .pb-quantities { display: flex; flex-wrap: wrap; gap: .25rem 1rem; min-inline-size: 0; padding: .2rem 0; margin: 0; border: 0; }
 .pb-quantities label { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-weight: 650; cursor: pointer; }

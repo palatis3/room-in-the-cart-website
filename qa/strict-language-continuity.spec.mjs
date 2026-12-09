@@ -111,7 +111,7 @@ for (const [i, m] of monthly.entries()) {
     const rowFor=name=>rows.filter({has:page.getByText(name,{exact:true})});
     await expect(rowFor(m.eggs).getByRole('textbox').nth(1)).toHaveValue('17 ' + m.unit);
     await expect(rowFor(m.beans).getByRole('textbox').nth(1)).toHaveValue('1 kg');
-    await expect(page.locator('[data-import-receipt]')).toContainText(m.lang);
+    await expect(page.locator('[data-import-receipt]')).toHaveAttribute('data-source-locale',m.lang);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://roominthecart.com'+m.list);
   });
 
@@ -143,7 +143,7 @@ for (const [i, m] of monthly.entries()) {
     await expect(bean.getByRole('textbox').nth(2)).toHaveValue('Shelf 27');
     const after = await quantities();
     expect(after).toEqual(before.map(([id, quantity]) => [id, quantity.replace(m.unit,other.unit)]));
-    await expect(page.locator('[data-import-receipt]')).toContainText(other.lang);
+    await expect(page.locator('[data-import-receipt]')).toHaveAttribute('data-source-locale',other.lang);
     await egg.getByRole('textbox').nth(2).fill('Shelf 28');
     await page.locator('[data-undo-import]').click();
     await expect(rows).toHaveCount(6);

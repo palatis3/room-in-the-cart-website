@@ -41,8 +41,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     expect(initialBytes).toBeLessThan(195_000);
     const fonts = await page.evaluate(() => performance.getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname.split('/').pop()).filter(name => name.endsWith('.woff2')));
-    expect(fonts.sort()).toEqual(['instrument-serif-italic-latin.woff2',
-      'instrument-serif-regular-latin.woff2','source-sans-3.woff2']);
+    expect(fonts.sort()).toEqual(['figtree-latin-wght-normal.woff2']);
 
     const zoom = page.locator('.hp-phone');
     const original = await zoom.evaluate(link => link.href);

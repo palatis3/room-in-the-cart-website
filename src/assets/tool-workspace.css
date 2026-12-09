@@ -1,7 +1,7 @@
 /* One workspace for shopping arithmetic, meal planning and printable lists. */
 @media screen {
   :is(.calc-page, .trip-page, .restock, .ss-page, .rs, .weekly-menu, .fg-worksheet, .fg-month) {
-    --tool-sans: "Source Sans 3", system-ui, sans-serif;
+    --tool-sans: var(--text-face);
     --tool-surface: #fff;
     --tool-wash: #f6f5f2;
     --tool-line: #dbd8d5;
@@ -274,13 +274,22 @@
 @media screen and (max-width: 32rem) {
   .pc-heading-line { align-items: center; gap: 0 .6rem; }
   .pc-heading-line a { font-size: .94rem; }
-  .pc-heading-line h2 { flex: 1; min-inline-size: 6ch; }
   .pc-result-summary { grid-template-columns: minmax(0,.93fr) minmax(0,1.07fr); column-gap: .5rem; }
   #main .pc-result-summary .pc-rate-summary { padding-inline-start: .55rem; }
   .pc-rate-summary strong { font-size: .96rem; }
   #main .calc-page .tool-intro { padding-block: .35rem 0; margin-block-end: .65rem; }
   #main .pc-heading-line #pack-heading { margin: 0; }
   .pack-calculator .pc-heading p { margin-top: 0; margin-bottom: .6rem; }
+}
+@media screen {
+  /* Keep each price and unit together when large text leaves little room. */
+  @container (max-width: 14.5rem) {
+    .pc-result-summary :is(.pc-metric, .pc-rate-summary) { grid-column: 1 / -1; }
+    #main .pc-result-summary .pc-rate-summary {
+      margin-top: .55rem; padding: .5rem 0 0;
+      border-inline-start: 0; border-block-start: 1px solid var(--interior-stitch);
+    }
+  }
 }
 @media print {
   .pc-heading-line a, .ss-time-jump, .te-breakdown { display: none; }

@@ -244,6 +244,8 @@ def document(key, locale, body, indexing="prelaunch"):
         style += '<link rel="stylesheet" href="/assets/tool-workspace.css">'
     if key != "home":
         style += '<link rel="stylesheet" href="/assets/interior-design.css">'
+    if (key in NATIVE_PAGES and key != "features") or key == "pickup":
+        style += '<link rel="stylesheet" href="/assets/guide-finish.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
@@ -253,7 +255,7 @@ def document(key, locale, body, indexing="prelaunch"):
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#43263D"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
-<link rel="preload" href="/assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">{style}</head><body data-chapter="{chapter}">{header(key,locale,other)}
 <main id="main" tabindex="-1">{body}</main>{footer(locale)}</body></html>'''
 
@@ -343,9 +345,9 @@ def build(indexing="prelaunch"):
         t = lambda en, es: local(locale, en, es)
         home_url = route("home", locale)
         body = f'''<div class="wrap info-page missing-page">
-<div class="utility-heading"><h1>{t("We couldn’t find that page", "No encontramos esta página")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
+<div class="utility-heading"><h1>{t("We couldn’t find that page", "Página no encontrada")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
 <p>{t("Looking for your grocery list, a dinner idea or a price calculator? You can find all three in the free tools.", "¿Buscas tu lista del súper, una idea para cenar o una calculadora de precios? Las tres están en las herramientas gratis.")}</p>
-<a class="button" href="{home_url}#guides">{t("Browse tools", "Ver herramientas")}</a>
+<a class="button" href="{route("features", locale)}">{t("Browse tools", "Ver herramientas")}</a>
 <a class="text-link" href="{home_url}">{t("Go home", "Volver al inicio")}</a>
 <p><a href="{help_url("support", locale)}">{t("Get help with the iPhone app", "Consultar la ayuda de la app para iPhone")}</a></p>
 </div>'''

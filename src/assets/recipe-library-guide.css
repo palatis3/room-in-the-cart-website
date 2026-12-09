@@ -1,12 +1,12 @@
 .rg-article {
-  --rg-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --rg-display: var(--headline-face);
   max-width: 77rem;
   padding-block-end: clamp(3rem, 8vw, 7rem);
 }
 .rg-article :is(h1, h2), .rg-letter-title {
   color: var(--plum);
-  font-family: var(--rg-serif);
-  font-weight: 400;
+  font-family: var(--rg-display);
+  font-weight: 700;
   line-height: 1.03;
 }
 .rg-article h1 { margin-block: .55rem 1.2rem; font-size: clamp(3.1rem, 6.7vw, 6.1rem); max-width: 15ch; }
@@ -42,7 +42,7 @@
 .rg-letter-title { font-size: clamp(2.3rem, 3.7vw, 3.75rem); margin: 0 0 .85rem; font-style: italic; }
 .rg-letter ul { list-style: none; padding: 0; margin: 0; }
 .rg-letter li { padding-block: .37rem; border-bottom: 1px solid var(--divider); }
-.rg-letter .rg-yield { color: var(--plum); font: italic 1.55rem/1.2 var(--rg-serif); margin: 1rem 0 0; }
+.rg-letter .rg-yield { color: var(--plum); font: italic 1.55rem/1.2 var(--rg-display); margin: 1rem 0 0; }
 .rg-capture { max-width: 25rem; margin: 0; justify-self: center; }
 .rg-capture a { display: block; font-weight: 650; }
 .rg-screen { border: 1px solid var(--divider); border-radius: .85rem; background: var(--canvas); overflow: hidden; margin-block-end: .5rem; }
@@ -64,7 +64,7 @@
   padding: .95rem 0;
   border-bottom: 1px solid var(--divider);
 }
-.rg-clock time { font: italic 1.55rem/1.1 var(--rg-serif); color: var(--plum); }
+.rg-clock time { font: italic 1.55rem/1.1 var(--rg-display); color: var(--plum); }
 .rg-stove {
   padding: clamp(1.3rem, 4vw, 3.5rem);
   background: var(--canvas);
@@ -118,7 +118,7 @@
   padding: clamp(1.05rem, 2.8vw, 1.9rem); border-radius: .45rem;
 }
 .rg-handoff-label { display: flex; justify-content: space-between; gap: .35em .8em; flex-wrap: wrap; font-weight: 660; }
-.rg-handoff-card .rg-handoff-request { font: 400 clamp(2.1rem, 4vw, 3.6rem)/1.08 var(--rg-serif); margin: 1.15rem 0 .4rem; }
+.rg-handoff-card .rg-handoff-request { font: 700 clamp(2.1rem, 4vw, 3.6rem)/1.08 var(--rg-display); margin: 1.15rem 0 .4rem; }
 .rg-handoff-card .rg-handoff-expiry { margin: 0; }
 .rg-handoff-card h3 { margin: 1.4rem 0 .65rem; }
 .rg-handoff-card details { border-top: 1px solid #a5b49b; }

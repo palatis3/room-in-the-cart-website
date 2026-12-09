@@ -69,7 +69,12 @@
   .te-row-fields { grid-template-columns: minmax(0,.8fr) minmax(0,1.15fr); }
   .te-row-fields .te-field:first-child { grid-column: 1 / -1; }
 }
-@container (max-width: 12rem) {
+/* Align the inputs even when a translated label or an error fills several lines. */
+.te-row-fields .te-field, .te-settings .te-field {
+  display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;
+}
+.te-row-fields label, .te-settings label { align-self: end; }
+@container (max-width: 13.5rem) {
   .te-result dl, .te-settings, .te-row-fields { grid-template-columns: minmax(0,1fr); }
 }
 @media print {
@@ -91,4 +96,45 @@
 @media print {
   .te-result .te-limit, .te-edit-jump, .te-links { display: none; }
   .te-result [data-missing] a { color: inherit; text-decoration: none; }
+}
+
+.te-warning-mark { display: none; }
+.te-result[data-over-budget] .te-warning-mark {
+  display: inline-grid; place-items: center; vertical-align: .04em;
+  inline-size: 1.15em; block-size: 1.15em; margin-inline-end: .35em;
+  border: .1em solid currentColor; border-radius: 50%; line-height: 1; font-weight: 750;
+}
+@media screen {
+  #trip-estimator .te-result[data-over-budget] {
+    --interior-answer: #fff0d5;
+    --interior-answer-ink: #552f18;
+    --interior-herb: #99570f;
+    --interior-stitch: #cdab7b;
+  }
+  #trip-estimator [data-return-panel] { scroll-margin-block-start: .8rem; }
+  #trip-estimator [data-return-lines] { list-style: none; padding: 0; margin: .6rem 0; }
+  #trip-estimator [data-return-lines] li {
+    display: grid; gap: .1rem; padding-block: .65rem;
+    border-block-start: 1px solid var(--tool-line); font-size: 1rem; line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  #trip-estimator [data-return-lines] li:last-child { border-block-end: 1px solid var(--tool-line); }
+  #trip-estimator [data-return-panel] p:empty { display: none; }
+  #trip-estimator :is([data-return-review], [data-return-save], [data-return-cancel]) {
+    text-align: start; text-wrap: pretty;
+  }
+  #trip-estimator [data-return-save] {
+    padding: .55rem .85rem; border-radius: .5rem; background: var(--plum); color: var(--paper);
+    text-decoration: none; text-align: center; text-wrap: balance;
+  }
+  #trip-estimator [data-return-save]:disabled { color: var(--muted); background: var(--tool-wash); }
+  #trip-estimator [data-return-cancel] { padding-inline: .65rem; }
+}
+@media screen and (prefers-color-scheme: dark) {
+  #trip-estimator .te-result[data-over-budget] {
+    --interior-answer: #442f31;
+    --interior-answer-ink: #ffe0aa;
+    --interior-herb: #efb465;
+    --interior-stitch: #946a50;
+  }
 }

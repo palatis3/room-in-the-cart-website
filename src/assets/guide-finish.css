@@ -1,0 +1,157 @@
+/* The examples use the same paper as the tools. Food, money and plan
+   colors identify the part of the example the reader needs to compare. */
+@media screen {
+  #main :is(.pickup-ticket,.free-example,.hh-week-panel,.hh-cupboard-choice,.rg-letter,.shop-native-detail,
+             .bw-first-pot,.bw-second-pot,.pb-work,.period-sheet,.sl-copy,.sl-ticket) {
+    border: 1px solid var(--surface-edge);
+    border-radius: var(--surface-radius);
+    color: var(--surface-ink);
+    background: var(--surface-paper);
+  }
+  #main :is(.pickup-ticket,.free-example,.hh-week-panel,.food-screen,.rg-letter,
+             .shop-native-detail,.bw-first-pot,.pb-work,.period-sheet,.sl-ticket) {
+    box-shadow: var(--surface-shadow);
+  }
+
+  /* Retain the source image's aspect ratio and the full-screen link. */
+  #main .food-screen {
+    border-color: var(--surface-edge);
+    border-radius: var(--surface-radius);
+  }
+  #main :is(.free-example,.shop-native-detail,.bw-second-pot,.rg-letter,
+             .pickup-answer,.bw-reading strong) {
+    background: var(--surface-food);
+    color: var(--surface-ink);
+  }
+  #main .rg-letter { transform: none; margin-inline: 0; }
+  #main .rg-letter figcaption { color: inherit; }
+  #main .rg-portions > div { border-radius: .75rem; }
+  #main :is(.rg-handoff,.hh-terms-screen,.hh-ledger) { border-radius: var(--surface-radius); }
+  #main .hh-ledger { border-top: 0; box-shadow: none; }
+  #main .hh-what-if { border-radius: .75rem; }
+
+  /* A ledger should switch to rows before any of the words split.
+     Measure its actual column at the reader's text size. */
+  #main :is([data-food-demo],[data-shopping-demo]) { container: counts / inline-size; }
+  #main :is(.food-counts,.shop-counts) {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--surface-edge);
+    border-radius: var(--surface-radius);
+    background: var(--surface-paper);
+    color: var(--surface-ink);
+  }
+  #main :is(.food-counts,.shop-counts) > div {
+    padding: clamp(.5rem, 3cqi, 1rem);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  #main :is(.food-counts,.shop-counts) > div + div { border-inline-start: 1px solid var(--surface-edge); }
+  #main :is(.food-counts,.shop-counts) > div:last-child {
+    background: var(--surface-food);
+    color: var(--surface-ink);
+    border-top: 0;
+  }
+  #main [data-food-message]:not(:empty) {
+    display: block;
+    margin-top: .65rem;
+    font-weight: 650;
+  }
+  #main .fg-shopping #shopping-cans { min-height: 44px; }
+
+  /* Preserve the dark weekly total, with no decorative stripe above it. */
+  #main .period-sheet { background: #43263d; color: #fff8e9; }
+  #main :is(.period-result > div,.pb-notebook,.pb-verdict strong,.sl-budget) {
+    color: var(--surface-ink);
+    background: var(--surface-money);
+    border-radius: .85rem;
+  }
+  #main .pb-verdict { padding: 0; border: 0; }
+  #main .pb-verdict strong { width: auto; padding: .75rem 1rem; }
+  #main .pb-notebook {
+    margin: 0;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--surface-edge);
+  }
+  #main .pb-notebook::before { content: none; }
+  #main .pb-notebook :is(.pb-notebook-head,dl > div) { border-color: var(--surface-edge); }
+  #main .pb-notebook :is(dt span,p), #main .sl-budget :is(.sl-over,.sl-currency) { color: inherit; }
+  #main .sl-budget, #main .sl-proof { border-top: 0; }
+  #main :is(.sl-proof,.sl-decisions) { border-radius: var(--surface-radius); }
+
+  /* Separate a sent message from the editable, shared shopping trip. */
+  #main .sl-copy, #main .hh-offer .hh-region {
+    color: var(--surface-ink);
+    background: var(--surface-plan);
+    border-radius: var(--surface-radius);
+  }
+  #main :is(.sl-ticket .sl-kicker,.hh-region .hh-offer-links a,.hh-region .hh-us-price summary) {
+    color: var(--plum);
+  }
+  #main .sl-ticket .sl-choose label:focus-within { outline-color: var(--focus); }
+  #main .sl-ticket .sl-choose label:has(:checked) {
+    background: var(--surface-food);
+    color: var(--surface-ink);
+  }
+  /* Put the available actions immediately after the local offer, before
+     price details and membership help, in both reading and focus order. */
+  #main .hh-offer .hh-region { grid-row: auto; }
+  #main .hh-region .hh-entry-actions {
+    align-items: start;
+    flex-direction: column;
+    gap: .15rem;
+    padding-bottom: .5rem;
+    border-bottom: 1px solid var(--surface-edge);
+    font-size: 1rem;
+  }
+  #main .hh-region .hh-entry-actions a { line-height: 1.3; }
+  #main .hh-region .hh-entry-actions .button:not(.hh-demo-link) { padding-inline: 1rem; }
+  #main .hh-region .hh-offer-links { border-color: var(--surface-edge); }
+  #main .plan-choice-row { border-radius: var(--surface-radius); }
+  #main .plan-choice-row:not(.plan-annual) { background: var(--surface-food); }
+  #main .hh-guide .hh-week .hh-week-result { background: var(--surface-food); }
+  #main .hh-guide .hh-week .hh-week-result :is(strong,p) { color: var(--surface-ink); }
+
+  /* Keep the local restrictions beside the relevant exercise. */
+  #main :is(.bw-week,.pb-work,.period-split) .guide-offer {
+    padding: .75rem 1rem;
+    border: 0;
+    border-radius: .85rem;
+    background: var(--surface-plan);
+    color: var(--surface-ink);
+  }
+  #main :is(.pb-hero .text-link,.pickup-jumps a,.sl-jumps a:first-child) {
+    justify-self: start;
+    align-items: center;
+    max-width: 100%;
+    min-height: 3rem;
+    padding: .6rem 1.25rem;
+    line-height: 1.25;
+    border: 1px solid transparent;
+    border-radius: 2rem;
+    color: var(--paper);
+    background: var(--plum);
+    text-decoration: none;
+  }
+  #main :is(.pb-hero .text-link,.pickup-jumps a,.sl-jumps a:first-child):hover { background: var(--ink); }
+}
+@container counts (max-width: 21rem) {
+  #main :is(.food-counts,.shop-counts) { grid-template-columns: 1fr; }
+  #main :is(.food-counts,.shop-counts) > div {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    padding: .45rem .85rem;
+  }
+  #main :is(.food-counts,.shop-counts) > div + div {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--surface-edge);
+  }
+  #main :is(.food-counts,.shop-counts) dd { margin: 0; font-size: 1.55rem; }
+}
+@media (forced-colors: active) {
+  #main :is(.hh-region,.guide-offer,.pb-verdict strong,.sl-budget,.sl-proof) { border: 1px solid CanvasText; }
+}
