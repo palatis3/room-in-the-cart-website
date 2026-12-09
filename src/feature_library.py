@@ -4,12 +4,15 @@ import json
 from html import escape
 from pathlib import Path
 
+from shopper_examples import EXAMPLES
 from responsive_media import screen_sources
 from routes import label, local, route
 
 
 ACCESS_LABELS = {
     "free": ("Free in the U.S. and Mexico", "Gratis en México y EE. UU."),
+    "pilot": ("Limited U.S. Household pilot", "Prueba limitada de Hogar en EE. UU."),
+    "shared_trip": ("U.S. Household · participating shared trips", "Plan Hogar de EE. UU. · compras compartidas con esta opción"),
     "payer": ("U.S. Household purchaser", "Quien paga el plan Hogar en EE. UU."),
     "household": ("U.S. Household seat", "Plan Hogar de EE. UU. · lugar asignado"),
     "connected": ("Enabled for this U.S. household shop", "Compra con la función habilitada en EE. UU."),
@@ -147,6 +150,13 @@ def feature_group(group, locale):
     group_id = group["id"]
     cards = []
     for position, item in enumerate(group["items"]):
+        if "example" in item:
+            stem = item["example"]
+            page, _, body, _ = EXAMPLES[stem]
+            item = {**item, "id": stem, "copy": body,
+                    "access": "shared_trip" if page == "household" else "free",
+                    "guide": (page, "See the iPhone example", "Ver el ejemplo en el iPhone"),
+                    "fragment": "#" + stem}
         card_id = f' id="{item["id"]}"' if "id" in item else ""
         keywords = f' data-keywords="{escape(local(locale, *item["keywords"]))}"' if "keywords" in item else ""
         expanded = ' open' if position == 0 or (group_id in ("pantry", "household") and position == 1) else ''
