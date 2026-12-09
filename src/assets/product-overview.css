@@ -128,3 +128,20 @@
 .moment-screen img { width: 100%; height: auto; border: 1px solid #bfb7b4; border-radius: .75rem; }
 @media(max-width: 760px) { .moments-grid { grid-template-columns: 1fr; } .moment { display: grid; grid-template-columns: 1fr 40%; align-items: center; } .moment-screen { align-self: stretch; align-content: center; } }
 @media(max-width: 450px) { .moment { display:flex; }  }
+
+/* Examples use cropped native details with links to the complete screenshots. */
+.shopper-example{margin:clamp(1.5rem,4vw,3rem) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:clamp(1rem,4vw,3rem);padding:clamp(1.1rem,4vw,2.75rem);border:1px solid #dedbd5;border-radius:1.35rem;background:#fff;color:#292229;scroll-margin-top:7rem}
+.shopper-example .se-copy{min-width:0}
+.shopper-example .se-plan{margin:0 0 .65rem;font-size:.85rem;font-weight:700;color:#4a5c31}
+.se-oats-substitute .se-plan{color:#63234d}
+.shopper-example :is(h2,h3){margin:0 0 .7rem;line-height:1.12;text-wrap:balance}
+.shopper-example .se-copy>p:not(.se-plan){margin:.5rem 0;line-height:1.55;max-width:50ch}
+.se-copy .overview-text{display:inline-block;margin-top:.7rem}
+.shopper-example .se-screen{display:grid;padding:.75rem;gap:.55rem;border-radius:.9rem;background:#f4f2ec;color:#562342;text-align:center;font-size:.85rem;font-weight:700;text-decoration:underline;text-underline-offset:.18em}
+.se-screen img{display:block;width:100%;height:auto;border-radius:.6rem}
+.se-home{margin-block:clamp(2rem,6vw,5rem)}
+.se-home-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,2rem)}
+.se-home-pair .shopper-example{margin:0;grid-template-columns:1fr;align-content:space-between}
+.se-spinach-history .se-screen,.se-pantry-while-typing .se-screen{background:#ecf1e6}
+.se-oats-substitute .se-screen,.se-smaller-dinner .se-screen{background:#f5ecf1}
+@media(max-width:680px){.se-home-pair,.shopper-example{grid-template-columns:minmax(0,1fr)}.shopper-example{gap:1rem}}

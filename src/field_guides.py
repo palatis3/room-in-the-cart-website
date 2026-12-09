@@ -1,4 +1,5 @@
 """Product pages and printable kitchen worksheets for the two marketing locales."""
+from shopper_examples import example as example_card
 from dataclasses import dataclass
 from html import escape
 import json
@@ -658,7 +659,8 @@ def render(key, locale):
 {sheet}{example}{recipe_imports(locale) if key == "recipes" else ""}
 <section class="fg-workflow" aria-labelledby="workflow-title"><div class="fg-workflow-copy">
 <p class="fg-proof-label">{preview_label}</p><h2 id="workflow-title">{escape(page.steps_heading)}</h2><ol>{steps}</ol></div>
-{workflow_art}</section>{receipt_next_trip(locale) if key == "receipt" else ""}
+{workflow_art}</section>
+{example_card("smaller-dinner", locale) if key == "meals" else example_card("receipt-again", locale) if key == "receipt" else ""}{receipt_next_trip(locale) if key == "receipt" else ""}
 <section class="fg-faq" aria-labelledby="followup-title"><h2 id="followup-title">{t("Common questions", "Dudas frecuentes")}</h2>
 <div>{answers}{help_link}</div></section>
 <nav class="fg-related" aria-labelledby="more-guides"><h2 id="more-guides">{next_heading}</h2>{related}</nav>
