@@ -18,13 +18,26 @@ class Markup(HTMLParser):
         self.elements = defaultdict(list)
         self.title = ''
         self.in_title = False
+        self.in_main = False
+        self.main_links = set()
+
+    def has_recovery_links(self, home):
+        directory = {'/': '/features/', '/es/': '/es/funciones/'}[home]
+        return {home, directory} <= self.main_links
 
     def handle_starttag(self, tag, attrs):
-        self.elements[tag].append(dict(attrs))
+        element = dict(attrs)
+        self.elements[tag].append(element)
+        if tag == 'main':
+            self.in_main = True
+        if self.in_main and tag == 'a' and 'href' in element:
+            self.main_links.add(element['href'])
         if tag == 'title':
             self.in_title = True
 
     def handle_endtag(self, tag):
+        if tag == 'main':
+            self.in_main = False
         if tag == 'title':
             self.in_title = False
 
@@ -193,7 +206,7 @@ def main():
         check(any(tag.get('name') == 'robots' and 'noindex' in tag.get('content', '').lower()
                   for tag in dom.elements['meta']), filename + ' HTML noindex')
         check(any(tag.get('lang') == lang for tag in dom.elements['html']), filename + ' language')
-        check({home, home + '#guides'} <= {tag.get('href') for tag in dom.elements['a']}, filename + ' recovery links')
+        check(dom.has_recovery_links(home), filename + ' recovery links')
         missing_documents[filename] = body
         direct_url = origin + '/' + filename
         direct_status, _, direct_head, direct_body = get(direct_url)
