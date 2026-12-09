@@ -121,6 +121,7 @@ def render(locale):
 <dl><div><dt><span><time datetime="2026-11-01">{t("Nov 1", "1 nov")}</time> · {t("Receipt", "Ticket")}</span>{first_store}</dt><dd><strong>{money(first_price)}</strong><span>{first_pack} · {unit_price(first_price, first_size)}</span></dd></div>
 <div><dt><span><time datetime="2026-11-08">{t("Nov 8", "8 nov")}</time> · {t("Shelf tag", "Estante")}</span>{second_store}</dt><dd><strong>{money(second_price)}</strong><span>{second_pack} · {unit_price(second_price, second_size)}</span></dd></div></dl>
 <p class="pb-date-note">{t("These are saved examples from November 2026. Check today’s prices with the store.", "Estos precios de ejemplo se anotaron en noviembre de 2026. Confirma los precios de hoy en la tienda.")}</p>{public_prices}
+<p><a class="text-link" href="#compare-basket">{t("Compare these prices for a different quantity", "Compara estos precios con otra cantidad de tortillas")}</a></p>
 <p class="pb-method">{link("contact", "Report a correction to this calculation", "Avisar de un error en este cálculo")}</p></section></div></section>
 <section class="pb-private pb-section" aria-labelledby="pb-paid"><div class="pb-instructions">
 <p class="pb-label">{t("Free · On this iPhone", "Plan gratuito · En este iPhone")}</p><h2 id="pb-paid">{t("What did you actually pay?", "¿Cuánto pagaste de verdad?")}</h2>
