@@ -262,8 +262,9 @@
   #main .utility-heading h1 { flex-basis: auto; }
 }
 @media (forced-colors: active) {
-  #main :is(.fg-view-switch button[aria-pressed=true], .hh-week-choices label:has(:checked),
-            .bw-switch label:has(:checked), .pb-quantities label:has(:checked),
-            .sc-ticket[aria-pressed=true], .pc-mode-options input:checked + span,
-            .sl-ticket .sl-choose label:has(:checked)) { outline: 2px solid Highlight; }
+  /* Keep the outer outline available for keyboard focus. The pack-mode radios
+     already have a checked indicator inside their labels. */
+  #main :is(.hh-week-choices label:has(:checked), .bw-switch label:has(:checked),
+            .pb-quantities label:has(:checked), .sc-ticket[aria-pressed=true],
+            .sl-ticket .sl-choose label:has(:checked)) { border: 3px double Highlight; }
 }
