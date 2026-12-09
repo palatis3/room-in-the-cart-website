@@ -318,7 +318,7 @@
   .fg-store-amount:empty { display: none; }
 }
 @media (forced-colors: active) {
-  .fg-view-switch button[aria-pressed=true] { border-color: Highlight; outline: 1px solid Highlight; }
+  .fg-view-switch button[aria-pressed=true] { border: 3px double Highlight; }
   .fg-store h3 { border-bottom: 1px solid CanvasText; }
 }
 
