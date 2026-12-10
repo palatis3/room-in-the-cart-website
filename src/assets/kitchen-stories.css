@@ -265,3 +265,51 @@
 @media screen and (min-width: 768px) {
   #main .ks-pack-art { background: center / contain no-repeat url("/assets/stories/egg-carton.jpg"); }
 }
+
+/* Names and quantities carry the meaning even when a reader disables color. */
+.guide-facts, .guide-instructions { margin: 1rem 0; }
+.guide-facts { max-inline-size: 64ch; }
+.guide-facts > div {
+  display: grid;
+  grid-template-columns: minmax(8em, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: .25rem 1rem;
+  padding: .7rem .9rem;
+  border-block-end: 1px solid var(--surface-edge);
+}
+.guide-facts dt { font-weight: 700; }
+.guide-facts dd { margin: 0; }
+.guide-instructions { padding-inline-start: 1.5em; }
+.guide-instructions li + li { margin-block-start: .65rem; }
+@media screen {
+  #main .guide-food { background: var(--surface-food); }
+  #main .guide-money { background: var(--surface-money); }
+  #main .guide-access { background: var(--surface-plan); }
+  #main .guide-check {
+    padding: clamp(.8rem, 2vw, 1.35rem);
+    color: var(--surface-ink);
+    border-radius: .45rem;
+  }
+  #main .guide-offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem 1rem;
+    font-size: 1rem;
+  }
+  #main .guide-offer > p { flex-basis: 100%; margin: 0; }
+  #main .guide-offer details { max-width: 100%; }
+  #main .guide-offer summary, #main .guide-offer > a {
+    padding-block: .55rem;
+    min-height: 44px;
+    color: var(--story-plum);
+    font-size: .95rem;
+    line-height: 1.45;
+  }
+  #main .guide-offer details p { max-width: 54ch; margin-block: 0 .6rem; }
+  #main .fg-receipt #receipt-interruption { grid-column: 1 / -1; max-width: 66ch; }
+  #main .sl-case-grid { margin-block-start: 1.5rem; }
+}
+@media (max-width: 42rem) {
+  .guide-facts > div { grid-template-columns: minmax(0,1fr); }
+}

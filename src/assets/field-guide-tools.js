@@ -56,7 +56,11 @@ if (worksheet) {
     if (kind !== 'list') return;
     previousButton.hidden = !previousLists.length;
     const named = [...rows.rows].filter(row => fields(row)[0].value.trim());
-    worksheet.querySelector('[data-list-recovery]').hidden = sampleOnly || !named.length;
+    const recovery = worksheet.querySelector('[data-list-recovery]');
+    recovery.hidden = sampleOnly || !named.length;
+    const blank = worksheet.querySelector('[data-blank-sheet]');
+    if (recovery.hidden) blank.removeAttribute('aria-describedby');
+    else blank.setAttribute('aria-describedby', recovery.id);
     const only = named.length === 1 ? named[0].dataset.id : '';
     let heading = sampleOnly ? exampleTitle : t('Your grocery list', 'Tu lista del súper');
     if (only === 'taco-demo') heading = t('Taco night shopping list', 'Lista para la cena de tacos');
@@ -406,11 +410,11 @@ if (worksheet) {
   });
   reset.addEventListener('click', () => {
     if (kind === 'list') return;
-    if (!window.confirm(t('Replace this worksheet with its original example?', '¿Restablecer esta hoja con los datos del ejemplo?'))) return;
+    if (!window.confirm(t('Replace your pantry counts with the original example foods?', '¿Quieres reemplazar tus cantidades por los alimentos de ejemplo?'))) return;
     clearDraft(key);
     memoryDraft = null;
     restore();
-    status.textContent = t('Worksheet reset.', 'Se restableció la hoja.');
+    status.textContent = t('Example foods restored.', 'Volvimos a los alimentos de ejemplo.');
   });
   if (kind === 'list') {
     worksheet.querySelector('[data-list-starters]').hidden = false;

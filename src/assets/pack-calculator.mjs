@@ -65,8 +65,8 @@ export const copy = {
     price: 'Price',
     compare: 'Compare packs',
     modes: {
-      whole: 'Find the lowest cost for the amount you need. You can buy either size or mix the two.',
-      unit: 'Compare prices for the same amount of food.',
+      whole: 'See what you’ll pay at checkout. If buying both sizes together costs less, the result shows how many of each to buy.',
+      unit: 'See which pack costs less for the same amount, such as one egg or one pound.',
     },
     units: [
       'Egg',
@@ -153,8 +153,8 @@ export const copy = {
     price: 'Precio',
     compare: 'Comparar paquetes',
     modes: {
-      whole: 'Calcula cuánto pagarías por llevar lo que necesitas. Puedes comprar un solo tamaño o combinar los dos.',
-      unit: 'Compara los precios de la misma cantidad de alimento.',
+      whole: 'Ve cuánto pagarías en caja. Si te sale más barato combinar los dos tamaños, verás cuántos paquetes llevar de cada uno.',
+      unit: 'Compara lo que cuesta la misma cantidad en cada paquete, por ejemplo, un huevo o un kilo.',
     },
     units: [
       'Huevo',

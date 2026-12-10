@@ -222,7 +222,8 @@ for (const [index, locale] of locales.entries()) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage(page, pages.home[index]);
     const bar = page.getByRole('banner');
-    await expect(bar.locator('.list-shortcut')).toHaveCount(0);
+    await expect(bar.locator('.list-shortcut')).toHaveAttribute('href', pages.shop[index] + '#worksheet');
+    await expect(bar.locator('.list-shortcut')).toBeInViewport({ratio:1});
     for (const path of [pages.features[index], pages.free[index] + '#compare-plans', index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en']) {
       await expect(bar.locator(`a[href="${path}"]:visible`)).toBeInViewport();
     }
@@ -244,7 +245,7 @@ for (const [index, locale] of locales.entries()) {
     await openPage(page, pages.home[index]);
     const hero = page.locator('.overview-hero');
     await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport();
-    const start = hero.getByRole('link', { name: index ? 'Conoce la app' : 'Explore the app' });
+    const start = hero.getByRole('link', { name: index ? 'Ver qué hace la app' : 'See what the app does' });
     await expect(start).toBeInViewport({ ratio: 1 });
     await start.press('Enter');
     await expect(page.locator('#overview-feature-title')).toBeInViewport();
@@ -277,7 +278,7 @@ for (const [index, locale] of locales.entries()) {
     const missing = tool.locator('[data-missing]');
     const limit = tool.locator('#trip-limit');
     await expect(rows).toHaveCount(3);
-    await expect(tool.getByRole('status')).toContainText(index ? /suma de los productos que ya tienen precio/i : /known subtotal/i);
+    await expect(tool.getByRole('status')).toContainText(index ? /total de los productos con precio/i : /total for items with prices/i);
     await expect(subtotal).toContainText(index ? /58[.,]00/ : /4[.,]90/);
     await expect(balance).toContainText(index ? /42[.,]00/ : /5[.,]10/);
     await expect(missing).toContainText(index ? /limones/i : /limes/i);

@@ -89,13 +89,13 @@ def render(locale):
     screen = stories.evidence(locale, "period-planning-actions-560.webp", "period-planning-screen.jpg", (560, t(582, 560)),
         t("Saved period records offers Refresh saved periods and Plan a new period.", "Los registros guardados permiten actualizar los períodos o planificar uno nuevo."),
         t("In History, start a period to plan several shared shops. The plan uses the trips your seat can access.", "Desde Historial puedes iniciar un período para planear varias compras compartidas. El plan toma en cuenta las compras a las que tienes acceso."))
-    actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try Saturday’s options", "Probar opciones para el sábado")} ↓</a>
+    actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try Saturday’s budget here", "Probar aquí el presupuesto del sábado")} ↓</a>
 <a class="text-link" href="{route("estimate", locale)}">{t("Estimate one trip in your browser", "Calcular una compra en el navegador")} →</a></div>"""
     opening = stories.intro(locale, "period",
         t("What’s left for this week’s groceries?", "¿Cuánto queda para el súper esta semana?"),
         t(f"This week starts with {full}. After Monday’s {money(paid)} shop, you have {money(after_monday)} left. Set aside Saturday’s produce money before you spend it on Wednesday’s trip.",
           f"Empezaste la semana con {full}. Después de gastar {money(paid)} el lunes, te quedan {money(after_monday)}. Aparta lo de la fruta y la verdura del sábado antes de hacer la compra del miércoles."),
-        actions, screen, access="household")
+        actions, screen, access="exercise")
     return f'''<article class="period-guide wrap">
 <nav class="period-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route('home', locale)}">{t("Home", "Inicio")}</a> / <a href="{route('features', locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Grocery budget", "Presupuesto del súper")}</nav>
 {opening}
@@ -106,21 +106,20 @@ def render(locale):
 <dl>{lines}</dl>{"".join(ledger_outcomes)}</div>
 <div class="period-cases"><h2 id="period-choices-title">{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
 {case_html}{budget_method}</div></section>
-<section class="period-reading" id="partial-budget"><h2>{t("How much can I still spend?", "¿Cuánto me queda para gastar?")}</h2>
-<p>{t("Doing a small shop on Friday? Set that money aside before you plan today’s groceries. The shared budget requires a U.S. Household seat with access to the included trips. The single-trip calculator is free in both countries.", "¿Vas a hacer una compra pequeña el viernes? Aparta ese dinero antes de planear la de hoy. El presupuesto compartido requiere un lugar en el plan Hogar de EE. UU. con acceso a esas compras. La calculadora para una sola compra es gratis en ambos países.")}</p>
-<div><h3>{t("A price is missing", "Falta un precio")}</h3>
+<section class="period-reading" id="partial-budget"><h2>{t("When is the balance still an estimate?", "¿Cuándo falta confirmar cuánto queda?")}</h2>
+<div class="guide-check guide-money"><h3>{t("A price is missing", "Falta un precio")}</h3>
 <p>{t(f"What if Wednesday’s ${upcoming} covers only the items with prices? With Saturday’s money set aside, you have at most ${left} left. Check the missing prices before spending that balance.",
       f"¿Y si los {upcoming} pesos del miércoles solo cubren los productos con precio? Si guardas el dinero del sábado, te quedan como máximo {left} pesos. Para saber cuánto puedes gastar con confianza, calcula cuánto podrían costar como máximo los productos pendientes.")}</p></div>
-<div><h3>{t("A refund is pending", "Hay un reembolso pendiente")}</h3>
-<p>{t("Keep the charge on your record while you wait for the refund. A refund linked to that charge lowers what you paid once the money comes through. If your bank shows a temporary hold, enter it separately. When the store posts the final charge, check which amount you actually paid.",
-      "Conserva el cargo mientras esperas el reembolso. Si vinculaste el reembolso con ese cargo, el total que pagaste baja cuando te devuelven el dinero. Si tu banco retiene dinero mientras la tienda confirma el cobro, anota esa retención por separado. Cuando aparezca el cargo definitivo, revisa cuánto pagaste.")}</p></div>
-<div><h3>{t("You can see only part of the week", "Solo puedes ver parte de la semana")}</h3>
+<div class="guide-check guide-money"><h3>{t("A refund is pending", "Hay un reembolso pendiente")}</h3>
+<p>{t("Keep the charge until the refund arrives. Link the refund to that charge so the total goes down once. If your bank shows a temporary hold, list it separately. Check the final charge against what you paid.",
+      "Conserva el cargo hasta que llegue el reembolso. Vincúlalos para que el dinero devuelto se descuente una sola vez. Si tu banco muestra una retención temporal, anótala aparte. Revisa el cobro final para saber cuánto pagaste.")}</p></div>
+<div class="guide-check guide-access"><h3>{t("You can see only part of the week", "Solo puedes ver parte de la semana")}</h3>
 <p>{t(f"If you can see only Monday’s ${paid} receipt, the app can show you that amount. To see what’s left for the whole week, you need permission to see the costs of every trip in the plan.",
       f"Si tus permisos solo cubren el ticket de {money(paid)}, la app puede mostrarte ese subtotal. Para ver cuánto queda de todo el presupuesto, necesitas acceso a cada compra incluida.")}</p></div></section>
 
 <section class="period-next"><div><h2>{t("How to plan a week on iPhone", "Dónde encontrarlo en el iPhone")}</h2>
-<p>{t("On iPhone, open History while connected. To review several trips together, you must be an eligible adult with an active Household planning seat and permission to see the costs of those trips. Only the person who set up the week can change money set aside. They must still be in charge of each trip the change affects.",
-      "En el iPhone, abre Historial con conexión. Para revisar varias compras juntas, debes ser mayor de edad, tener un lugar activo para planear en el plan Hogar y contar con permiso para ver los gastos de esas compras. Solo quien armó el presupuesto puede cambiar un apartado. Esa persona debe seguir a cargo de cada compra que vaya a cambiar.")}</p>
+<p>{t("With an internet connection, open History. To start a week, you need an active adult planner seat on Household and access to each trip’s costs. Only the person who started the week can move money between trips they still manage.",
+      "Conéctate a internet y abre Historial. Para empezar una semana debes ser mayor de edad, tener un lugar activo en el plan Hogar y contar con permiso para ver los gastos de cada compra. Solo quien armó el presupuesto puede mover dinero entre las compras que aún tiene a su cargo.")}</p>
 <a class="text-link" href="{route('household', locale)}">{t("Check Household access and availability", "Consultar acceso y disponibilidad del plan Hogar")} →</a></div>
 <figure class="period-proof"><figcaption><span>{t("iPhone · History when you’re online", "iPhone · Historial con conexión")}</span>
 <strong>{t("Choose which days the plan covers.", "Elige qué días cubre el presupuesto.")}</strong></figcaption>

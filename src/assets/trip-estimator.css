@@ -84,6 +84,7 @@
 .te-source:not([hidden]) { display: block; font-size: .95rem; overflow-wrap: anywhere; }
 .te-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+#trip-estimator .te-result h3 { margin: 0 0 .35rem; }
 .te-result .te-limit { margin: 0 0 .7rem; padding: 0; border: 0; }
 .te-limit strong { margin-inline-start: .4rem; font-variant-numeric: tabular-nums; }
 .te-edit-jump { display: inline-block; padding-block: .55rem; font-weight: 700; }

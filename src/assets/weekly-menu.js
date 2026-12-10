@@ -213,7 +213,7 @@ function subtotal(locale, rows) {
   const total = priced.reduce((sum, row) => sum + row.cost, 0);
   const priceStatus = locale === 'es-MX' ? (unknown === 1 ? '1 producto sin precio' : unknown + ' productos sin precio') : (unknown === 1 ? '1 unpriced item' : unknown + ' unpriced items');
   const names = missing.length === 1 ? ` · ${h(missing[0].name)}` : '';
-  return `<span>${t('Estimated priced subtotal', 'Subtotal estimado con precio')}</span><strong>${money(locale, total)}</strong><small>${priceStatus}${names}</small>`;
+  return `<span>${t('Total for groceries with prices', 'Total de los productos con precio')}</span><strong>${money(locale, total)}</strong><small>${priceStatus}${names}</small>`;
 }
 
 function groceryListHTML(locale, rows) {
@@ -244,7 +244,7 @@ function matchResults(locale, foods, day, servings, priorImports = new Set()) {
   const {days} = weeks[locale];
   const matches = matchDinners(locale, foods, servings);
   const dayLabel = locale === 'es-MX' ? days[day].toLowerCase() : days[day];
-  const action = t('Plan for ', 'Programar para el ') + dayLabel;
+  const action = t('Add to ', 'Agregar al menú del ') + dayLabel + t('’s menu', '');
   if (!matches.length) return '<p>' + t('Enter an amount you have to see a dinner.', 'Anota una cantidad disponible para ver una cena.') + '</p>';
   return matches.map(meal => {
     const missing = dinnerShortages(locale, meal).map(line =>
@@ -268,7 +268,7 @@ function foodFields(locale, foods, offset = 0) {
     const [, selectedName, unit] = groceries.find(row => row[0] === id);
     const options = groceries.map(([food, name]) => `<option value="${food}"${food === id ? ' selected' : ''}>${h(name)}</option>`).join('');
     const example = source === 'example' && Number(amount) > 0
-      ? `<small data-example-amount aria-hidden="true"> · ${t('Example', 'Ejemplo')}</small>` : '';
+      ? `<small data-example-amount> · ${t('Example', 'Ejemplo')}</small>` : '';
     return `<div class="wm-food" data-food-id="${h(id)}" data-food-source="${source}"><label><span>${t('Ingredient', 'Ingrediente')} ${offset + i + 1}${example}</span><span class="wm-food-picker"><select name="food">${options}</select><span class="wm-food-value" aria-hidden="true">${h(selectedName)}</span></span></label>
       <label><span>${t('Available', 'Disponible')} (<span data-food-unit>${units[unit][locale === 'es-MX' ? 1 : 0]}</span>)</span><input name="available" type="number" min="0" max="1000000" step=".001" required value="${h(amount)}"></label>
       <small id="wm-count-${offset + i + 1}" data-food-prompt hidden>${t('Enter how much you have. Enter 0 if you have none.', 'Anota cuánto tienes. Si no tienes, escribe 0.')}</small></div>`;
@@ -288,7 +288,7 @@ function ingredientFinder(locale, state, personal) {
     <div class="wm-count-review wm-interactive" data-count-review hidden>
       <strong data-count-choice tabindex="-1"></strong>
       <ul data-count-differences></ul>
-      <button type="button" class="wm-action" data-use-counts>${t('Use pantry counts for dinner', 'Usar el recuento de la despensa para la cena')}</button>
+      <button type="button" class="wm-action" data-use-counts>${t('Use the pantry counts saved here', 'Usar las cantidades que guardé aquí en la despensa')}</button>
       <button type="button" class="wm-text" data-keep-counts>${t('Keep the amounts I entered for dinner', 'Conservar lo que anoté para la cena')}</button>
     </div>
     <div class="wm-quick-match" ${first ? '' : 'hidden'} data-quick-match><strong>${h(first?.title || '')}</strong><span>${first ? h(summary) : ''}</span></div>
@@ -310,7 +310,7 @@ function ingredientFinder(locale, state, personal) {
     <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
     <div class="wm-results" id="wm-match-results" data-match-results data-language-anchor="#ingredient-dinners">${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
     </fieldset>
-    <p class="wm-finder-foot">${t('When you plan a dinner, the weekly list subtracts what you have. Counts you’ve already saved there take priority.', 'Al programar una cena, lo que tienes se descuenta de las compras de la semana. Se respetan las cantidades que ya guardaste en la lista del súper.')}</p>
+    <p class="wm-finder-foot">${t('Add a dinner to the menu to include it in the weekly list. We use the amounts already on that list first, then your dinner counts.', 'Agrega una cena al menú para incluirla en la lista semanal. Primero usamos lo que ya anotaste en esa lista. Para los demás alimentos, usamos lo que contaste para la cena.')}</p>
     </section>`;
 }
 
@@ -361,9 +361,9 @@ function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy
     <p class="wm-pantry-note">${pantryNote}</p>`}
     </section><section class="wm-list" id="weekly-groceries" aria-labelledby="wm-list-title">
     <div class="wm-panel-head"><h2 id="wm-list-title">${t('Weekly shopping list', 'Lista de compras semanal')}</h2>
-    <p>${t('Adjust pantry amounts and prices below.', 'Ajusta abajo las cantidades de despensa y los precios.')}</p></div>
+    <p>${t('Open a food to check what you have and what you’ll pay.', 'Abre un alimento para revisar cuánto tienes y cuánto pagarías.')}</p></div>
     <div class="wm-subtotal" data-subtotal>${subtotal(locale, rows)}</div>
-    <p class="wm-pricing">${personal ? t('Open a grocery to enter what you have, a pack size or a shelf price.', 'Abre un producto para anotar cuánto tienes, el tamaño del paquete o su precio.') : t('These are sample US prices for December 2026. Prices you enter go with your grocery list. If you need 20 oz of broccoli and the bags hold 12 oz each, the list counts two bags.', 'Son precios de ejemplo en México, de diciembre de 2026. Los precios que anotes se guardan con tu lista del súper. Si te faltan 20 tortillas y el paquete trae 12, la lista cuenta dos paquetes.')}</p>
+    <p class="wm-pricing">${personal ? t('Use the price for one pack or one unit. Leave a price blank if you still need to check it.', 'Anota el precio de un paquete o una unidad. Si todavía no sabes el precio, déjalo en blanco.') : t('These are sample US prices for December 2026. Prices you enter go with your grocery list. If you need 20 oz of broccoli and the bags hold 12 oz each, the list counts two bags.', 'Son precios de ejemplo en México, de diciembre de 2026. Los precios que anotes se guardan con tu lista del súper. Si te faltan 20 tortillas y el paquete trae 12, la lista cuenta dos paquetes.')}</p>
     <div class="wm-column-labels"><span>${t('Grocery', 'Producto')}</span><span>${t('To buy', 'Por comprar')}</span></div>
     <div class="wm-items" data-groceries>${groceryListHTML(locale, rows)}</div>
     <details class="wm-interactive wm-extra"><summary>+ ${t('Add a grocery', 'Agregar un producto')}</summary>

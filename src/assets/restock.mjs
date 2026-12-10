@@ -49,6 +49,9 @@ function initRestock(root) {
   const shelfView = root.querySelector('.restock-snapshot');
   const jars = shelfView.querySelectorAll('.k-shelf i');
   function display(rows, editedIndex, received = false) {
+    const example = rows === defaults;
+    setText(root.querySelector('#restock-edit-title'), example ? copy.exampleCounts : copy.yourCounts);
+    setText(root.querySelector('#restock-result-title'), example ? copy.exampleList : copy.yourList);
     let stocked = 0;
     let complete = true;
     rows.forEach((row, i) => {
@@ -81,6 +84,10 @@ function initRestock(root) {
         .replace('{incoming}', incoming).replace('{covered}', result.available + incoming)
         .replace('{minimum}', wholePacks(row.minimum)));
       const receive = card.querySelector('[data-restock-receive]');
+      const receivedUnit = name === defaults[i].food ? card.dataset.unitOne : copy.pack;
+      const receiveLabel = copy.receive.replace('{unit}', receivedUnit);
+      setText(receive, receiveLabel);
+      receive.setAttribute('aria-label', receiveLabel + '. ' + copy.shelfAction);
       receive.hidden = Boolean(result.error) || !incoming || String(shelf + 1).length > 15;
       if (i === editedIndex && received && receive.hidden) card.elements.namedItem('incoming').focus();
       setText(summary.querySelector('[data-result-name]'), name || rowLabel);

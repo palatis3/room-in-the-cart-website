@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const markets = [
-  { locale: 'en-US', path: '/tools/recipe-scaler/', title: 'Tomato eggs', unit: 'cups', empty: 'Pantry amount unknown', enough: 'Have enough', taste: 'To taste' },
-  { locale: 'es-MX', path: '/es/herramientas/calculadora-de-porciones/', title: 'Huevos con jitomate', unit: 'tazas', empty: 'Sin dato de despensa', enough: 'Ya alcanza', taste: 'Al gusto' },
+  { locale: 'en-US', path: '/tools/recipe-scaler/', title: 'Tomato eggs', unit: 'cups', empty: 'Check how much you have', enough: 'Have enough', taste: 'To taste' },
+  { locale: 'es-MX', path: '/es/herramientas/calculadora-de-porciones/', title: 'Huevos con jitomate', unit: 'tazas', empty: 'Revisa cuánto tienes', enough: 'Ya alcanza', taste: 'Al gusto' },
 ];
 
 for (const market of markets) {
@@ -153,7 +153,7 @@ test('blocked browser storage leaves the grocery transfer on the recipe with a p
   });
   await page.goto(markets[0].path);
   await page.locator('[data-transfer]').click();
-  await expect(page.locator('[data-transfer-status]')).toContainText('Print the scaled recipe');
+  await expect(page.locator('[data-transfer-status]')).toContainText('Print the recipe');
   await expect(page.locator('[data-open-list]')).toBeHidden();
   await expect(page.locator('[data-results] li')).toHaveCount(3);
 });

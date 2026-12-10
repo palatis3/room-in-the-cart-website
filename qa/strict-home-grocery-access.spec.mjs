@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+
+const markets = [
+  { home: '/', list: '/grocery-list/', dinner: '/meal-planner/', label: 'Grocery list', launch: 'no launch date' },
+  { home: '/es/', list: '/es/lista-del-super/', dinner: '/es/plan-de-comidas/', label: 'Lista del súper', launch: 'fecha de lanzamiento' },
+];
+
+for (const market of markets) {
+  test('the homepage has a working grocery list in the sticky bar and a separate dinner tool at ' + market.home, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(market.home);
+    const bar = page.getByRole('banner');
+    const list = bar.getByRole('link', { name: market.label, exact: true });
+    await expect(list).toBeInViewport({ ratio: 1 });
+    await expect(list).toHaveAttribute('href', market.list + '#worksheet');
+    await expect(page.locator('.hero-status')).toContainText(market.launch);
+    await expect(page.locator('.hero-actions a').first()).toHaveAttribute('href', market.dinner + '#ingredient-dinners');
+    await page.locator('.hero-actions a').first().click();
+    const finder = page.locator('#ingredient-dinners');
+    await expect(finder).toBeInViewport();
+    await expect.poll(async () => Math.round((await finder.boundingBox()).y - (await bar.boundingBox()).height)).toBeLessThanOrEqual(22);
+    expect((await finder.boundingBox()).y).toBeGreaterThanOrEqual((await bar.boundingBox()).height);
+    await page.goBack();
+    await page.locator('#tonight').scrollIntoViewIfNeeded();
+    await expect(bar).toHaveCSS('position', 'sticky');
+    await expect(list).toBeInViewport({ ratio: 1 });
+    await list.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(url => url.pathname + url.hash === market.list + '#worksheet');
+    await expect(page.locator('#worksheet')).toBeInViewport();
+    await page.goBack();
+    await expect(page).toHaveURL(url => url.pathname === market.home);
+    await expect(list).toBeInViewport({ ratio: 1 });
+    const feature = page.locator('.capability-shop');
+    await feature.scrollIntoViewIfNeeded();
+    // The body of this single-purpose card is also part of its one native link.
+    await feature.locator('p').click({position:{x:10,y:10},force:true});
+    await expect(page).toHaveURL(url => url.hash === '#pack-title');
+  });
+}
+
+for (const [index, market] of markets.entries()) {
+  test('every localized marketing page keeps a usable grocery shortcut after a phone resizes in ' + market.home, async ({ page, request }) => {
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .map(match => new URL(match[1]).pathname)
+      .filter(path => path.startsWith('/es/') === Boolean(index));
+    expect(routes).toHaveLength(23);
+    for (const path of [...routes, market.home + 'missing-page/']) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.setViewportSize({ width: 320, height: 568 });
+      const link = page.getByRole('banner').getByRole('link', { name: market.label, exact: true });
+      await expect(link, path).toBeInViewport({ratio:1});
+      await expect(link, path).toHaveAttribute('href', market.list + '#worksheet');
+      const size = await link.boundingBox();
+      expect(Math.min(size.height, size.width), path).toBeGreaterThanOrEqual(44);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), {message:path})
+        .toBeLessThanOrEqual(320);
+    }
+  });
+}

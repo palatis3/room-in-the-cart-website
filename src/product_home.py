@@ -11,28 +11,28 @@ def render(locale):
         return local(locale, en, es)
 
     features = (
-        ("food", "#package-date", t("Track expiration dates", "Revisa las fechas de caducidad"),
-         t("See when a saved package date has passed. Set a reminder for the day you want to check the food.",
-           "Revisa si ya pasó la fecha del envase. Puedes poner un recordatorio para el día que quieras revisar el alimento.")),
-        ("features", "#review-receipt-photo", t("Add food with a scan", "Escanea tus compras"),
-         t("Scan a barcode or review a receipt photo. Keep lunch on the receipt and add just the groceries to your pantry.",
-           "Escanea un código de barras o revisa la foto de un ticket. Deja en el ticket la comida que ya te comiste y guarda solo lo que llevaste a casa.")),
-        ("food", "#talk-or-type", t("Say what you used", "Di lo que usaste"),
-         t("Say or type “I used two eggs.” Review the change before saving. You can also record “used some.”",
+        ("food", "pantry", "#package-date", t("Track expiration dates", "Revisa las fechas de caducidad"),
+         t("Save the date on the package. Pick a day to check the food.",
+           "Guarda la fecha del envase. Elige un día para revisar el alimento.")),
+        ("features", "pantry", "#review-receipt-photo", t("Add food with a scan", "Escanea tus compras"),
+         t("Scan a barcode or a receipt. Choose which groceries to keep. Leave out the lunch you already ate.",
+           "Escanea un código de barras o un ticket. Elige qué guardar en la despensa. Deja fuera lo que ya te comiste.")),
+        ("food", "pantry", "#talk-or-type", t("Say what you used", "Di lo que usaste"),
+         t("Say or type “I used two eggs.” Check the amount before you save. You can also say “used some.”",
            "Di o escribe «usé dos huevos». Revisa el cambio antes de guardarlo. Si no sabes la cantidad, elige «usé un poco».")),
-        ("shopping", "#pack-title", t("Compare prices in the aisle", "Compara precios en el súper"),
-         t("See which pack costs less per unit and how much you’ll actually pay at checkout.",
-           "Compara el precio por unidad de dos paquetes y el total que pagarías en caja.")),
+        ("shopping", "shop", "#pack-title", t("Compare prices in the aisle", "Compara precios en el súper"),
+         t("Check the price per pound or ounce. Then see what the whole pack costs.",
+           "Compara el precio por kilo o por pieza. Luego mira cuánto cuesta el paquete entero.")),
     )
     cards = "".join(
-        f'<li><h3><a href="{route(key, locale)}{fragment}">{escape(title)} <span aria-hidden="true">↗</span></a></h3>'
-        f'<p>{escape(copy)}</p></li>' for key, fragment, title, copy in features
+        f'<li class="capability-{kind}"><h3><a href="{route(key, locale)}{fragment}">{escape(title)} <span aria-hidden="true">→</span></a></h3>'
+        f'<p>{escape(copy)}</p></li>' for key, kind, fragment, title, copy in features
     )
     routines = (
         (t("When you’re making dinner", "Cuando preparas la cena"), (
             ("features", "#covered-ingredients", t("Buy only the amount you’re short", "Compra solo la cantidad que falta"),
-             t("If dinner needs six ounces of pasta and you have four, review the match and add the missing two to your list.",
-               "Si la receta pide seis huevos y tienes cuatro, revisa la cantidad y anota solo los dos que faltan.")),
+             t("Dinner needs six ounces of pasta. You have four. Add the missing two ounces to your list.",
+               "La receta pide seis huevos. Tienes cuatro. Revisa la cantidad y anota solo los dos que faltan.")),
             ("library", "#recipe-review", t("Keep a family recipe", "Guarda una receta de la familia"),
              t("Start with a photo, a link or a message. Review the ingredients and keep the recipe for next time.",
                "Empieza con una foto, un enlace o un mensaje. Revisa los ingredientes y guarda la receta para la próxima vez.")),
@@ -51,8 +51,8 @@ def render(locale):
              t("Need twelve eggs but only found six? Mark the six in your cart. The other six stay on your list.",
                "¿Necesitas doce huevos y solo encontraste seis? Marca los que llevas. Los otros seis siguen en tu lista.")),
             ("features", "#picked-subtotal", t("See what’s in your cart so far", "Ve cuánto llevas en el carrito"),
-             t("Enter what the items you picked cost. See their subtotal and which items still need a price.",
-               "Anota cuánto cuestan los productos que ya llevas. Revisa el subtotal y cuáles siguen sin precio.")),
+             t("Add prices as you shop. See how much you’ve picked up and which items still need a price.",
+               "Anota los precios al comprar. Ve cuánto llevas en el carrito y qué productos siguen sin precio.")),
             ("features", "#repeat-receipt", t("Shop again from a receipt", "Vuelve a comprar lo de un ticket"),
              t("Open a past purchase and choose just the groceries you need again.",
                "Abre una compra anterior y elige solo los productos que necesitas otra vez.")),
@@ -73,15 +73,17 @@ def render(locale):
         <picture class="overview-photo"><source type="image/avif" srcset="/assets/skillet-counter-560.avif 560w, /assets/skillet-counter-960.avif 960w, /assets/skillet-counter-1440.avif 1440w" sizes="100vw">
           <img src="/assets/skillet-counter-960.webp" width="1536" height="1024" fetchpriority="high" alt=""></picture>
         <div class="overview-width hero-inner">
-          <p class="hero-product">{t("Pantry & grocery planning for iPhone", "Tu despensa y tu lista del súper en iPhone")}</p>
+          <p class="hero-product">{t("iPhone app preview", "Un vistazo a la app para iPhone")}</p>
           <h1 id="hp-headline">{t("What can I make <em>with what I have?</em>", "¿Qué cocino <em>con lo que tengo?</em>")}</h1>
-          <p class="hero-description">{t("Keep track of what’s in your fridge, freezer and pantry. Check food dates, find dinner ideas and add just what’s missing to your list.",
-          "Lleva la cuenta de lo que tienes en el refri, el congelador y la despensa. Revisa fechas, encuentra ideas para cenar y anota solo lo que te falta.")}</p>
-          <a class="overview-action" href="#app-features">{t("Explore the app", "Conoce la app")} <span aria-hidden="true">↓</span></a>
+          <p class="hero-description">{t("Start with your fridge, freezer or pantry. Pick a dinner. Put only what you need on your grocery list.",
+          "Empieza con lo que tienes en el refri, el congelador o la despensa. Elige una cena. Anota solo lo que te falta para el súper.")}</p>
+          <div class="hero-actions"><a class="dinner-action" href="{route("meals",locale)}#ingredient-dinners">{t("Find dinner ideas online", "Busca ideas para cenar en línea")}</a>
+          <a class="overview-action" href="#app-features">{t("See what the app does", "Ver qué hace la app")} <span aria-hidden="true">↓</span></a></div>
+          <p class="hero-status">{t("The web tools are free to use today. The iPhone app has no launch date yet.", "Ya puedes usar las herramientas web gratis. La app para iPhone aún no tiene fecha de lanzamiento.")}</p>
         </div>
       </section>
       <section class="overview-width capabilities" id="app-features" aria-labelledby="overview-feature-title">
-        <h2 id="overview-feature-title">{t("What the app keeps track of", "Lo que puedes llevar al día")}</h2>
+        <h2 id="overview-feature-title">{t("What you can do on iPhone", "Lo que puedes hacer en el iPhone")}</h2>
         <ul class="overview-cards">{cards}</ul>
       </section>
       <section class="overview-width tonight-example" id="tonight" aria-labelledby="overview-tonight">
@@ -99,21 +101,22 @@ def render(locale):
           <span>{t("View the iPhone screen", "Ver la pantalla del iPhone")} ↗</span>
         </a>
       </section>
+      <section class="overview-plans" id="household" aria-labelledby="overview-plans-title"><div class="overview-width">
+        <h2 id="overview-plans-title">{t("Which iPhone plan fits?", "¿Qué plan de iPhone te conviene?")}</h2>
+        <div class="overview-plan-pair">
+          <article><h3>{t("Free", "Gratis")}</h3><p>{t("Track your food and plan dinner on your own. Send someone a copy of your list. They can read it without the app.", "Lleva la cuenta de tu comida y planea la cena. Si mandas una copia de tu lista, la otra persona puede leerla sin la app.")}</p>
+          <a href="{route("free",locale)}">{t("What’s free", "Qué incluye el plan gratis")} →</a></article>
+          <article><h3>{t("Household", "Hogar")}</h3><p>{t("Two adults can plan a week of dinners together. When guests come, one can suggest more food. The person shopping reviews what to add.", "Dos personas adultas pueden planear las cenas de la semana. Si llegan invitados, una puede pedir más comida. Quien va al súper revisa qué agregar.")}</p>
+          <a href="{route("household",locale)}">{t("About the annual plan", "Conoce el plan anual")} →</a>
+          <small>{t("Planned for the U.S. at USD 49.99 a year. Only Free is planned for Mexico at launch.", "En EE. UU. el precio previsto es de USD 49.99 al año. En México solo está previsto el plan gratis al lanzamiento.")}</small></article>
+        </div>
+      </div></section>
       {home_examples(locale)}
       {shopper_moments(locale)}
       <section class="overview-width overview-more" aria-labelledby="more-ways-title">
-        <h2 id="more-ways-title">{t("In the kitchen and at the store", "En la cocina y en el súper")}</h2>
+        <h2 id="more-ways-title">{t("More ways to use the iPhone app", "Más formas de usar la app para iPhone")}</h2>
         <div class="routine-grid">{"".join(panels)}</div>
         <div class="routine-links"><a class="overview-text" href="{route("features",locale)}#list-by-aisle">{t("Shop your list by aisle", "Recorre tu lista por pasillo")} →</a>
         <a class="overview-text" href="{route("features",locale)}">{t("All app features", "Todas las funciones de la app")} →</a></div>
       </section>
-      <section class="overview-plans" id="household" aria-labelledby="overview-plans-title"><div class="overview-width">
-        <h2 id="overview-plans-title">{t("On your own or together", "Para ti o para dos")}</h2>
-        <div class="overview-plan-pair">
-          <article><h3>{t("Free", "Gratis")}</h3><p>{t("Keep your own pantry and plan dinner. Send someone a copy of your grocery list that they can read without the app.", "Organiza tu despensa y planea la cena. Comparte una copia de tu lista que se puede leer sin tener la app.")}</p>
-          <a href="{route("free",locale)}">{t("What’s free", "Qué incluye el plan gratis")} →</a></article>
-          <article><h3>{t("Household", "Hogar")}</h3><p>{t("Plan dinners and split the shopping between two adults. Two more guests coming? One adult suggests extra portions and the assigned shopper reviews the grocery changes.", "Dos adultos pueden planear cenas y repartirse las compras. ¿Vienen dos personas más? Uno propone porciones extra y quien hace la compra revisa los cambios en la lista.")}</p>
-          <a href="{route("household",locale)}">{t("About the annual plan", "Conoce el plan anual")} →</a>
-          <small>{t("Planned for the U.S. App Store. New subscriptions are unavailable in Mexico.", "Previsto para la App Store de EE. UU. En México todavía no se puede contratar.")}</small></article>
-        </div>
-      </div></section></div>'''
+</div>'''

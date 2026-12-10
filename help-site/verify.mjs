@@ -33,7 +33,7 @@ try {
       const article = page.locator('article:visible');
       assert.equal(await article.count(), 1);
       assert.equal(await article.getAttribute('id'), lang);
-      const heading = topic === 'support' ? (lang === 'es' ? '¿En qué te ayudamos?' : 'How can we help?') : locale.privacy;
+      const heading = topic === 'support' ? (lang === 'es' ? 'Ayuda con la app para iPhone' : 'Help with the iPhone app') : locale.privacy;
       assert.equal(await article.locator('h1').textContent(), heading);
       assert.equal(await page.locator('.masthead .brand:visible').getAttribute('href'), website + locale.home);
       assert.equal(await page.title(), locale[topic] + ' | Room in the Cart');
@@ -210,7 +210,9 @@ try {
         const url = 'https://' + host + path;
         const response = await fetch(url, { redirect: 'manual' });
         assert.equal(response.status, 404, url);
-        await response.body.cancel();
+        assert.match(response.headers.get('content-type') ?? '', /text\/html/, url);
+        assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, url);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL('./public/404.html', import.meta.url)), url);
       }
     }
     for (const [lang, locale] of Object.entries(locales)) {

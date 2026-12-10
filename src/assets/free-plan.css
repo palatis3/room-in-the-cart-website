@@ -14,17 +14,17 @@
   color: var(--interior-ink);
   margin: 0 0 .4rem;
 }
-#main .plan-comparison .plan-choice-row {
+#main :is(.free-plan, .hh-guide) .plan-comparison .plan-choice-row {
   display: flex;
   flex-direction: column;
   align-items: start;
   padding: clamp(1.1rem, 2.5vw, 2.3rem);
   border-radius: .85rem;
   border: 1px solid #d8d6d7;
-  background: white;
+  background: var(--surface-food, #edf1de);
   color: #25252b;
 }
-#main .plan-comparison .plan-choice-row.plan-annual { background: #f6f2f6; }
+#main :is(.free-plan, .hh-guide) .plan-comparison .plan-annual { background: var(--surface-plan, #f7f4f6); }
 #main .plan-choice-row h3 {
   margin: .55rem 0 .65rem;
   font: 700 clamp(2rem, 3.25vw, 3.2rem)/1.04 var(--headline-face);
@@ -82,7 +82,7 @@
   .plan-comparison:has([value=mx]:checked) [data-country=us] { display: none; }
 }
 #main .plan-comparison .plan-choice-label { color: #594d56; }
-.plan-market-result { margin-top: .65rem; }
+.plan-market-result { margin-top: .65rem; padding-inline-start: .8rem; border-inline-start: .22rem solid var(--plum); }
 #main .plan-market-result p { margin: 0; max-width: 55ch; line-height: 1.45; }
 .plan-market-result strong { color: var(--interior-ink); }
 .plan-choice-row ul { margin: 0 0 1rem; padding-inline-start: 1.2rem; }
@@ -115,7 +115,7 @@
 .free-lead { margin-bottom: 1.3rem; }
 .free-now .button { max-width: 100%; }
 .free-now p, .free-release { margin: .55rem 0; font-size: 1rem; line-height: 1.4; color: var(--muted); }
-.free-example { grid-area: example; padding: clamp(1rem, 2.5vw, 2.4rem); background: var(--interior-linen); border-radius: .85rem; }
+#main .free-plan .free-intro .free-example { grid-area: example; padding: clamp(1rem, 2.5vw, 2.4rem); background: var(--surface-food, #edf1de); border-radius: .85rem; }
 #main .free-plan .free-example h2 { margin: .5rem 0 .85rem; font-size: clamp(2.05rem, 3.3vw, 3.6rem); }
 .free-example p { margin-bottom: .5rem; }
 #main .free-plan .free-screen { margin: 1rem 0 .7rem; padding: 0; border: 0; color: var(--interior-herb); background: transparent; }
@@ -127,7 +127,7 @@
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   gap: 1rem clamp(1.5rem, 4vw, 4rem);
   border-top: 1px solid var(--interior-rule);
-  padding-top: 1.65rem;
+  padding-block: 1.65rem;
 }
 .free-tools dl, .free-tools dd, .free-tools p { margin: 0; }
 .free-tools dl > div { padding-bottom: .8rem; }
@@ -145,7 +145,7 @@
   .free-plan { padding: 0; }
   .free-plan .free-intro, .free-tools, .plan-comparison { display: block; }
   .free-screen, .free-now, .free-breadcrumb { display: none; }
-  #main .plan-comparison .plan-choice-row, #main .plan-comparison .plan-choice-row.plan-annual { background: none; color: black; break-inside: avoid; }
+  #main :is(.free-plan, .hh-guide) .plan-comparison .plan-choice-row { background: none; color: black; break-inside: avoid; }
   .plan-choice-row :is(.plan-choice-label,a) { color: inherit; }
 }
 

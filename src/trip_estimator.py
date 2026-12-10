@@ -12,12 +12,12 @@ COPY = {
         "title": "Grocery cost estimator",
         "headline": "How much will this trip cost?",
         "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
-        "intro": "Enter each grocery, the quantity and your store’s price. Leave unknown prices blank. Enter 0 only for a free item.",
-        "heading": "Your trip estimate", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
+        "intro": "Enter what you plan to buy and set a spending limit. See how much is left as you add prices.",
+        "heading": "Your trip estimate", "summaryHeading": "How much is left?", "priceHelp": "Use the price on the shelf tag, such as the price per can or per pound. Leave a price blank if you still need to check it. Enter 0 if it’s free.", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
         "included": "{count} of {total} items in the subtotal", "includedOne": "1 item in the subtotal", "noneIncluded": "No items in the subtotal yet",
-        "known": "Known subtotal", "available": "Left to spend", "over": "Over the limit",
+        "known": "Total for items with prices", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
-        "beforeIncomplete": "Left before incomplete items", "availablePartial": "Left for items that still need a price", "overPartial": "Over budget on priced items alone",
+        "beforeIncomplete": "Left before items with missing amounts", "availablePartial": "Left to spend on items without a price", "overPartial": "Over budget on priced items alone",
         "noLimit": "No limit set", "missingOne": "1 item still needs a price",
         "missingMany": "{n} items still need a price", "complete": "Every item has a price and quantity.",
         "incomplete": "Check the quantities for", "noItems": "Add an item to start your estimate.",
@@ -30,7 +30,7 @@ COPY = {
         "returnReview": "Review prices for my grocery list", "returnSave":"Save these items and open my list", "returnCancel":"Cancel",
         "returnTitle":"Review what goes on your list", "returnSkip":"Kept separate for review", "returnNone":"No personal items are ready to save.",
         "returnChanged":"Your grocery list changed. Review the updated items before saving.", "returnError":"This browser could not save the list.",
-        "each":"unit", "excluded":"Excluded from total", "keepExtra":"Count this separate purchase", "changedBasis":"The list changed the item or pack size. Your earlier estimate is saved separately and excluded from the total.", "extra":"This saved estimate item also appears on your checklist. It is excluded until you choose to count it separately.",
+        "each":"unit", "excluded":"Excluded from total", "keepExtra":"Add this item to the total a second time", "changedBasis":"The list changed the item or pack size. Your earlier estimate is saved separately and excluded from the total.", "extra":"This saved estimate item also appears on your checklist. It is excluded until you choose to count it separately.",
         "reviewExtra":"Matching items from your earlier estimate are excluded. Review them at the end of the list.",
         "dinnerNeed":"Needed for dinner", "checkoutQty":"Checkout quantity", "packChoice":"Price per shelf pack", "packSize":"Pack size", "optionalSize":"Amount in one pack (if known)", "sizeExample":"e.g., 8 oz", "unknownSize":"Pack size unknown.",
         "sourceQty": "Checklist quantity", "quantityReview": "If the price is per {unit}, confirm below to fill in {qty}. For a different unit, enter the matching quantity.",
@@ -42,7 +42,7 @@ COPY = {
         "priceError": "Enter 0 or more, with up to 2 decimal places.",
         "qtyError": "Enter a quantity above 0, with up to 6 decimal places.",
         "fallback": "You can read or print this example. Reload the page with JavaScript enabled to enter your own list.",
-        "scope": "Add taxes, deposits or delivery fees as separate items if you want to include them.",
+        "scope": "To count tax, a bottle deposit or delivery, add it as another item.",
         "related": "Compare two pack sizes", "listLink": "Build a grocery list by aisle", "home": "Home",
         "periodLink": "Budgeting for several trips? Follow a week of grocery spending on iPhone.",
     },
@@ -50,12 +50,12 @@ COPY = {
         "title": "Calculadora de gastos del súper",
         "headline": "¿Cuánto vas a gastar en esta compra?",
         "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
-        "intro": "Anota cada producto, la cantidad y el precio de tu tienda. Deja en blanco los precios que todavía no sabes. Escribe 0 solo si el producto es gratis.",
-        "heading": "Tu cuenta del súper", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
+        "intro": "Anota lo que vas a comprar y cuánto quieres gastar. Al agregar los precios, verás cuánto te queda.",
+        "heading": "Tu cuenta del súper", "summaryHeading": "¿Cuánto te queda?", "priceHelp": "Usa el precio de la etiqueta, por ejemplo, por lata o por kilo. Si todavía no sabes el precio, déjalo en blanco. Si es gratis, escribe 0.", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "included": "{count} de {total} productos en la suma", "includedOne": "1 producto en la suma", "noneIncluded": "Aún no hay productos en la suma",
-        "known": "Suma de los productos que ya tienen precio", "available": "Te queda", "over": "Te pasas por",
+        "known": "Total de los productos con precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
-        "beforeIncomplete": "Disponible antes de completar cantidades", "availablePartial": "Para los productos sin precio", "overPartial": "Exceso con los precios conocidos",
+        "beforeIncomplete": "Te queda antes de sumar las cantidades pendientes", "availablePartial": "Te queda para los productos sin precio", "overPartial": "Exceso con los precios conocidos",
         "noLimit": "Sin límite", "missingOne": "Falta el precio de 1 producto",
         "missingMany": "Falta el precio de {n} productos", "complete": "Todos los productos tienen precio y cantidad.",
         "incomplete": "Revisa las cantidades de", "noItems": "Agrega un producto para empezar.",
@@ -68,7 +68,7 @@ COPY = {
         "returnReview": "Revisar precios para mi lista del súper", "returnSave":"Guardar estos productos y abrir mi lista", "returnCancel":"Cancelar",
         "returnTitle":"Revisa lo que se agrega a tu lista", "returnSkip":"Se conservan por separado para revisar", "returnNone":"Aún no hay productos propios para guardar.",
         "returnChanged":"Tu lista cambió. Revisa los productos actualizados antes de guardar.", "returnError":"No se pudo guardar la lista en este navegador.",
-        "each":"unidad", "excluded":"Fuera del total", "keepExtra":"Contar esta compra por separado", "changedBasis":"Cambió el producto o el tamaño del paquete en tu lista. Tu cálculo anterior se conserva por separado y queda fuera del total.", "extra":"Este producto de tu cuenta anterior también está en tu lista. Queda fuera del total hasta que decidas contarlo por separado.",
+        "each":"unidad", "excluded":"Fuera del total", "keepExtra":"Sumar este producto por segunda vez", "changedBasis":"Cambió el producto o el tamaño del paquete en tu lista. Tu cálculo anterior se conserva por separado y queda fuera del total.", "extra":"Este producto de tu cuenta anterior también está en tu lista. Queda fuera del total hasta que decidas contarlo por separado.",
         "reviewExtra":"Se dejaron fuera los productos de tu cuenta anterior que coinciden con tu lista. Revísalos al final.",
         "dinnerNeed":"Cantidad para la cena", "checkoutQty":"Cantidad a comprar", "packChoice":"Precio por paquete", "packSize":"Tamaño del paquete", "optionalSize":"Contenido de un paquete (si lo sabes)", "sizeExample":"p. ej., 250 g", "unknownSize":"Tamaño del paquete sin especificar.",
         "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por {unit}, confirma para usar {qty}. Si es por otra unidad, anota la cantidad correspondiente.",
@@ -80,7 +80,7 @@ COPY = {
         "priceError": "Ingresa 0 o más, con hasta 2 decimales.",
         "qtyError": "Ingresa una cantidad mayor que 0, con hasta 6 decimales.",
         "fallback": "Puedes leer o imprimir este ejemplo. Para editar tu lista, vuelve a cargar la página con JavaScript activado.",
-        "scope": "Si quieres incluir impuestos, depósitos o envío, agrégalos como renglones aparte.",
+        "scope": "Si pagas impuestos, depósito por un envase o envío, agrega cada cargo en otro renglón.",
         "related": "Comparar dos tamaños de paquete", "listLink": "Prepara tu lista por pasillo", "home": "Inicio",
         "periodLink": "¿Vas a hacer varias compras? Revisa el presupuesto de una semana en el iPhone.",
     },
@@ -101,7 +101,7 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
         field_id = f'trip-{index}-{key}'
         error_id = field_id + '-error'
         placeholder = f' placeholder="{c["unpriced"]}"' if key == 'price' else ''
-        description_ids = error_id + (f' {field_id}-source' if key == 'qty' else '')
+        description_ids = error_id + (f' {field_id}-source' if key == 'qty' else ' trip-price-help' if key == 'price' else '')
         return (f'<div class="te-field"><label for="{field_id}">{label}</label>'
                 f'<input type="text" id="{field_id}" data-{key}{placeholder} value="{escape(value, quote=True)}" '
                 + (f'inputmode="decimal" maxlength="24" aria-describedby="{description_ids}">' if numeric else 'maxlength="160">')
@@ -173,7 +173,7 @@ def render(locale):
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
-        <h3>{c["items"]}</h3><div data-trip-rows>{''.join(edits)}</div>
+        <h3>{c["items"]}</h3><p class="te-scope" id="trip-price-help">{c["priceHelp"]}</p><div data-trip-rows>{''.join(edits)}</div>
         <p class="te-scope">{c["scope"]}</p>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
@@ -189,7 +189,7 @@ def render(locale):
       <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>
         <table><caption>{c["items"]}</caption><thead><tr>{''.join('<th scope="col">' + c[k] + '</th>' for k in ('item','qty','price','line'))}</tr></thead>
         <tbody>{''.join(static)}</tbody></table><p class="te-scope">{c["scope"]}</p></div></div>
-      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-heading" tabindex="-1"><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-summary-heading" tabindex="-1"><h3 id="trip-summary-heading">{c["summaryHeading"]}</h3><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
         <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl>

@@ -37,7 +37,7 @@ GUIDES = {
             "Printable grocery list template by aisle",
             "Start with a blank grocery list or edit the example by aisle. Check off what you have, print what’s left to buy or estimate your grocery bill.",
             "Grocery list", ("Make a grocery list", "by aisle"),
-            "Enter a grocery and mark what you already have.",
+            "Mark what you have at home. At the store, switch to Store mode to check off what goes in your cart.",
             "Edit my list",
             "The iPhone shopping list includes eggs and avocados, with a field to enter another grocery.",
             "Two stores. One can left to buy.",
@@ -51,13 +51,13 @@ GUIDES = {
              ("Carry the rest to the next stop", "Choose the next store to see what you still need. If someone else is stopping, preview a message with just the groceries you still need. Update your list when they arrive.")),
             "The Shop in store view shows eggs, avocados, plain yogurt and tomatoes still to pick.",
             "In the store, open an item’s details for a partial quantity. Next store carries outstanding items forward.",
-            (("Can I start with a list from a message?", "Copy the grocery lines and paste them into the list review. When “2 apples” appears twice, decide whether you meant two or four before saving."),
-             ("Will the list show what I spent?", "Priced items contribute to the subtotal. Items without a price stay visible so you can see how much of the trip you’ve accounted for."))),
+            (("Can I start with a list from a message?", "On iPhone, paste the groceries into the list review. When “2 apples” appears twice, decide whether you meant two or four before saving."),
+             ("Will the list show what I spent?", "The estimate adds up the items with prices and shows which prices you still need."))),
         "es-MX": Guide(
             "Lista de compras por pasillo para editar e imprimir",
             "Haz tu lista de mandado por pasillo o calcula la despensa del mes. Descuenta lo que ya tienes en casa y lleva al súper solo lo que falta.",
             "Lista de compras", ("Haz tu lista del súper", "por pasillo"),
-            "Anota qué necesitas y marca lo que ya tienes.",
+            "Marca lo que ya tienes en casa. Cuando llegues al súper, elige «En la tienda» para marcar lo que pongas en el carrito.",
             "Hacer mi lista de mandado",
             "La lista de compras en iPhone muestra huevo y aguacates. Hay un espacio para agregar otro producto.",
             "Dos tiendas y una lata pendiente",
@@ -71,25 +71,25 @@ GUIDES = {
              ("Lleva los pendientes a la siguiente tienda", "Elige la próxima tienda para revisar lo que falta. Si va alguien más, prepara un mensaje solo con esos productos. Actualiza tu lista cuando lleguen.")),
             "La vista de compras en tienda muestra huevo, aguacates, yogur natural y jitomates pendientes.",
             "Abre los detalles para anotar una cantidad parcial. Al pasar a la próxima tienda puedes revisar lo que sigue pendiente.",
-            (("¿Me sirve una lista que me mandaron por mensaje?", "Copia los renglones y pégalos en la lista para revisarlos. Si aparece «2 manzanas» dos veces, decide si quieres dos o cuatro antes de guardar."),
-             ("¿Puedo saber cuánto llevo gastado?", "El subtotal incluye los productos con precio. Los que aún no tienen precio siguen visibles para que sepas qué falta por sumar."))),
+            (("¿Me sirve una lista que me mandaron por mensaje?", "En el iPhone, pega los productos en la lista para revisarlos. Si aparece «2 manzanas» dos veces, decide si quieres dos o cuatro antes de guardar."),
+             ("¿Puedo saber cuánto llevo gastado?", "La cuenta suma los productos con precio y te muestra cuáles faltan por sumar."))),
     },
     "pantry": {
         "en-US": Guide(
             "Printable pantry and freezer inventory",
             "Make a pantry or freezer inventory sheet. Choose a shelf or drawer, record food and portions set aside, then print that location or the whole kitchen.",
             "Pantry inventory", ("What’s in my", "pantry?"),
-            "Count one shelf. Enter all eight tortillas, then set two aside for lunch to see how many you can use tonight.",
+            "Count one shelf. Under Amount left, include the food you’ve saved for later. Put that part under Set aside.",
             "Edit my pantry inventory", "A paper bag of rolled oats sits near a scoop and breakfast fruit.",
             "What’s left after breakfast?",
-            "Match the record to what you actually saw when you put the food away.",
+            "Use a count when you know it. If you only know about how much is left, write that instead.",
             ("Food", "What you know", "What to record"),
             (("Eggs", "Used 2 of 6", "4 eggs left"), ("Rolled oats", "The bag looks half full", "About half a bag"), ("Rice", "Used some without measuring", "Used today · amount unknown")),
             "If tomorrow’s recipe needs a cup of oats, measure it before you count on it. Half a bag can mean very different amounts.",
             "Build a pantry list you can keep up with",
             (("Choose a small place to start", "Pick one cupboard shelf, fridge drawer or freezer bin. Record the food, its location and as much of the quantity as you know."),
              ("Update the food you used", "After cooking, open the item in Pantry. Enter the amount used, choose a rough amount left, or record one use. Review the change before confirming it."),
-             ("Keep a lunch portion separate", "Write down what you set aside and who it’s for. If you save three of your eight tortillas for lunch, five are available for dinner.")),
+             ("Keep a lunch portion separate", "Write down what you set aside and who it’s for. For example, if you set aside two of your eight tortillas, six are left for dinner.")),
             "Food at home in the iPhone app lists black beans, limes and tortillas in the cupboard.",
             "The location filter helps you check one shelf at a time. Add food manually or review a receipt as you unpack.",
             (("Can I start with a barcode?", "In the iPhone app, scan the package and check the name, size and quantity. You can also add the food by hand. On this worksheet, type the name and amount in a row."),
@@ -98,17 +98,17 @@ GUIDES = {
             "Inventario de despensa y congelador para imprimir",
             "Haz un inventario de la alacena, el refri o el congelador. Anota cuánto queda y qué apartaste. Imprime un solo lugar o la lista completa.",
             "Inventario de despensa", ("¿Qué tengo en", "la alacena?"),
-            "Empieza con una repisa. Anota las ocho tortillas que tienes y aparta dos para mañana. ¿Cuántas quedan para cenar?",
+            "Cuenta lo que hay en una repisa. En «Cuánto queda», incluye lo que guardaste para después. Anota esa parte en «Apartado».",
             "Empezar mi inventario", "Una bolsa de avena junto a una cuchara para servir y fruta.",
             "¿Qué quedó después del desayuno?",
-            "Anota lo que pudiste comprobar al guardar cada alimento.",
+            "Anota la cantidad si la sabes. Si solo sabes más o menos cuánto queda, escribe eso.",
             ("Alimento", "Lo que sabes", "Qué anotar"),
             (("Huevos", "Usaste 2 de 6", "Quedan 4"), ("Avena", "La bolsa se ve a la mitad", "Queda media bolsa, aproximadamente"), ("Arroz", "Usaste un poco sin medir", "Se usó hoy · cantidad desconocida")),
             "Si mañana necesitas una taza de avena, mídela antes de contar con ella. Media bolsa puede representar cantidades muy distintas.",
             "Lleva un inventario fácil de actualizar",
             (("Elige un espacio pequeño", "Empieza con una repisa de la alacena, un cajón del refri o una sección del congelador. Anota el alimento, el lugar y la cantidad que conozcas."),
              ("Actualiza lo que usaste", "Después de cocinar, abre el alimento en Despensa. Indica cuánto usaste, calcula cuánto queda o registra un uso. Revisa el cambio antes de confirmarlo."),
-             ("Aparta lo de mañana", "Anota cuánto apartaste y para qué. Si guardas tres de tus ocho tortillas para mañana, te quedan cinco para la cena de hoy.")),
+             ("Aparta lo de mañana", "Anota cuánto apartaste y para qué. Por ejemplo, si tienes ocho tortillas y apartas dos para mañana, te quedan seis para cenar.")),
             "La pantalla Comida en casa muestra frijoles negros, limones y tortillas en la alacena.",
             "El filtro por lugar te ayuda a revisar una repisa a la vez. Puedes añadir alimentos a mano o revisar un ticket mientras guardas la compra.",
             (("¿Puedo empezar con el código de barras?", "En la app para iPhone puedes escanear el código y revisar el nombre, el tamaño y la cantidad. También puedes agregar el alimento a mano. En esta hoja, escribe el nombre y cuánto queda."),
@@ -159,7 +159,7 @@ GUIDES = {
             "Scrambled eggs with tomatoes for two",
             "Make scrambled eggs with tomato and oregano for two. Check what is already at home, scale the recipe and make a list of just the missing groceries.",
             "Recipes", ("Scrambled eggs with tomatoes", "for two"),
-            "Soften a diced tomato in the skillet, then stir in four beaten eggs and a pinch of oregano.",
+            "Four eggs and one tomato make dinner for two. Cooking again tomorrow? Check how many more eggs and tomatoes to buy.",
             "Copy the recipe link", "Corn tortillas beside black beans, cilantro and a cut lime.",
             "A shopping list with just one tomato",
             "Your family’s tomato eggs serve two. Read the whole recipe, then choose what goes on today’s list.",
@@ -168,8 +168,8 @@ GUIDES = {
             "The grocery list gets one tomato. The saved recipe still has all three ingredients the next time you make it.",
             "Save a recipe worth making again",
             (("Begin with the original", "Type or paste the recipe with its title, servings, ingredients and directions. For tomato eggs, keep “serves two” separate from “four eggs.”"),
-             ("Read the draft before saving", "Check quantities, units and cooking steps against the original. Leave “oregano to taste” unmeasured. With Free, review the existing dinner before replacing your one reusable dinner."),
-             ("Choose the ingredients for this trip", "Open the saved recipe and select the groceries you need. Choose or name the destination shopping list. Review the selected ingredients together before adding them.")),
+             ("Read the draft before saving", "Check the draft against the original. It should say 4 eggs, 1 tomato and oregano to taste. On Free, check which saved dinner you’ll replace."),
+             ("Choose the ingredients for this trip", "Open the saved recipe. Pick what you need to buy and choose a list. Check the items, then add them.")),
             "The iPhone Dinners screen offers the dinner library and an option to match saved recipes with pantry food.",
             "Open Dinner library from Dinners to find saved recipes and dinners. Food you have at home can help you decide what to make.",
             (("Can I save a recipe without a photo or link?", "Yes. Type or paste the title, servings, ingredients and method in the recipe tools. Keep the recipe as a draft until you’ve checked each part."),
@@ -178,7 +178,7 @@ GUIDES = {
             "Huevos con jitomate para dos y su lista del súper",
             "Prepara huevos con jitomate y orégano para dos. Revisa qué tienes en el refri, ajusta las porciones y arma la lista del súper con los ingredientes que faltan.",
             "Recetas", ("Huevos con jitomate", "para dos"),
-            "Cocina un jitomate picado en el sartén hasta que se ablande. Añade cuatro huevos batidos y una pizca de orégano.",
+            "Con cuatro huevos y un jitomate cenan dos personas. Si vas a repetir mañana, revisa cuántos huevos y jitomates más necesitas.",
             "Copiar el enlace de la receta", "Tortillas de maíz junto a frijoles negros, cilantro y medio limón.",
             "Un solo jitomate en la lista",
             "Los huevos con jitomate de tu recetario rinden dos porciones. Revisa la receta y elige qué hace falta para hoy.",
@@ -187,8 +187,8 @@ GUIDES = {
             "La lista lleva un jitomate. La receta guardada conserva los tres ingredientes para la próxima vez.",
             "Guarda una receta para repetirla",
             (("Parte de tu receta", "Escribe o pega el título, las porciones, los ingredientes y los pasos. Para los huevos con jitomate, revisa que «para dos personas» y «cuatro huevos» queden en su lugar."),
-             ("Revisa el borrador", "Compara cantidades, unidades y pasos con la receta original. Puedes dejar el orégano al gusto. En el plan gratuito, revisa qué cena tienes guardada antes de reemplazarla."),
-             ("Elige los ingredientes para esta compra", "Abre la receta y marca lo que necesitas. Elige la lista de compras o ponle nombre a una nueva. Revisa los ingredientes seleccionados antes de agregarlos.")),
+             ("Revisa el borrador", "Compara el borrador con el original. Debe decir 4 huevos, 1 jitomate y orégano al gusto. Con el plan gratuito, revisa qué cena guardada vas a reemplazar."),
+             ("Elige los ingredientes para esta compra", "Abre la receta y marca lo que falta comprar. Elige una lista o ponle nombre a una nueva. Revisa los productos y agrégalos.")),
             "En la pantalla Cenas puedes abrir la biblioteca de cenas o comparar tus recetas con lo que hay en la despensa.",
             "La Biblioteca de cenas reúne tus recetas y cenas guardadas. Revisa lo que tienes en casa para decidir qué preparar.",
             (("¿Puedo guardar una receta sin foto ni enlace?", "Sí. Escribe o pega el título, las porciones, los ingredientes y la preparación en las herramientas de recetas. Puedes dejarla como borrador mientras revisas las cantidades."),
@@ -202,11 +202,11 @@ GUIDES = {
             "Two cans on the receipt. One in the bag. Keep the receipt as printed and put one can in the cupboard. Saving a receipt to your pantry requires the iPhone app.",
             "Review the example receipt", "A strip of receipt paper beside fresh tomatoes and a paper grocery bag.",
             "What did you unpack?",
-            "Change the amounts to see what you’d put away. This example won’t update your inventory.",
+            "Count what arrived, then subtract anything you ate. Try the amounts here. Your own pantry stays the same.",
             ("Receipt line", "In the kitchen", "Save to pantry"),
             (("Black beans · 2 cans", "1 can arrived", "1 can"), ("Avocados · 4", "4 arrived · 1 already eaten", "3 avocados"), ("Bag fee", "A shopping charge", "Skip")),
             "Keep the printed line in the receipt record. Review the amount you received and the amount still usable before adding food to the pantry.",
-            "Unpack and review one line at a time",
+            "Save the receipt on your iPhone",
             (("Choose the receipt", "Take a photo or select a screenshot or supported receipt file. You can also type or paste the item lines. Check the store and purchase date."),
              ("Compare it with the bags", "Match each line to something in your bags. Four avocados came home, but you already ate one, so put away three. Skip deposits and fees. If you can’t tell what a line means, leave it for later."),
              ("Preview the pantry changes", "Choose where each food will go and check the preview before confirming. If a price per pound is the only price printed, leave the paid line total open until you can verify it.")),
@@ -221,11 +221,11 @@ GUIDES = {
             "El ticket marca dos latas y llegó una. Conserva las dos en el ticket y anota una en la alacena. Para guardar la compra desde el ticket necesitas la app para iPhone.",
             "Revisar el ticket de ejemplo", "Una tira de papel de ticket junto a jitomates y una bolsa de papel.",
             "¿Qué llegó a casa?",
-            "Cambia las cantidades para ver cuánto guardarías. Este ejemplo no modifica tu inventario.",
+            "Cuenta lo que llegó y descuenta lo que ya te comiste. Prueba con las cantidades aquí. Tu despensa sigue igual.",
             ("En el ticket", "En la cocina", "Para la despensa"),
             (("Frijoles negros · 2 latas", "Llegó 1 lata", "1 lata"), ("Aguacates · 4", "Llegaron 4 · ya te comiste 1", "3 aguacates"), ("Cargo por bolsa", "Un cargo de la tienda", "Omitir")),
             "Conserva el renglón tal como aparece en el ticket. Revisa cuánto recibiste y cuánto queda antes de agregar alimentos a la despensa.",
-            "Revisa la compra mientras la guardas",
+            "Guarda el ticket en tu iPhone",
             (("Elige el ticket", "Toma una foto o selecciona una captura de pantalla o un archivo compatible. También puedes escribir o pegar los renglones. Revisa la tienda y la fecha de compra."),
              ("Compara el ticket con las bolsas", "Busca en las bolsas qué alimento corresponde a cada renglón. Si llegaron cuatro aguacates y ya te comiste uno, anota que quedan tres. Omite depósitos y cargos, como el de la bolsa. Si no reconoces un renglón, déjalo para después."),
              ("Revisa antes de guardar", "Elige dónde guardar cada alimento y revisa los cambios antes de confirmar. Si solo aparece un precio por kilo, deja pendiente el total pagado por ese producto hasta comprobarlo.")),
@@ -374,16 +374,17 @@ def worksheet(key, locale):
     empty = worksheet_row(key, fields, tuple("" for _ in records[0]), "__row__", locale)
     print_label = t("Print all", "Imprimir todo") if key == "list" else t("Print inventory", "Imprimir inventario")
     add_label = t("Add a grocery", "Agregar un producto") if key == "list" else t("Add a food", "Agregar un alimento")
-    reset_label = t("Use example checklist", "Usar lista de ejemplo") if key == "list" else t("Reset worksheet", "Restablecer hoja")
+    reset_label = t("Use example checklist", "Usar lista de ejemplo") if key == "list" else t("Restore the example foods", "Volver a los alimentos de ejemplo")
     estimate_link = ""
     if key == "list":
         estimate_link = f'''<div class="fg-estimate-next" hidden data-estimate-next>
 <a class="text-link" data-sheet-estimate href="{route("estimate", locale)}">{t("Estimate this shopping list", "Calcular el costo de esta lista")} <span aria-hidden="true">→</span></a>
-<p>{t("For your estimate, we leave out groceries marked Have it and include what’s in your cart. If your list says “3 cans”, choose “Use price per can” when the shelf price is for one can.", "La cuenta deja fuera lo que marcaste en «Ya tengo» e incluye lo que pusiste en el carrito. Si tu lista dice «½ kilo» y el precio es por kilo, elige «Usar precio por kilo».")}</p></div>'''
+<p>{t("The estimate includes your cart and what you still need. It skips food marked Have it. For 3 cans, use the shelf price of one can.", "La cuenta incluye lo que llevas y lo que te falta. Omite lo que marcaste en «Ya tengo». Para medio kilo, usa el precio por kilo del estante.")}</p></div>'''
     print_tools = f'''<div class="fg-sheet-print"><button class="fg-print-button" type="button" data-print-guide hidden>{print_label}</button>
 <p data-print-fallback>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir de tu navegador para obtener una copia.")}</p></div>'''
     draft_note = '<p class="fg-draft-note fg-print-actions" data-sheet-status role="status"></p>'
-    sample_note = t("Editable example", "Ejemplo editable")
+    sample_note = (t("Edit this example or start a blank list", "Edita el ejemplo o empieza una lista en blanco") if key == "list"
+                   else t("Example foods to count", "Alimentos de ejemplo para contar"))
     print_scope = t("“Print what’s left” skips items at home or in your cart.", "«Lo que falta» omite lo que tienes en casa o en el carrito.")
     store_panel = group_button = starters = ""
     reset_button = f'<button hidden class="fg-add-row" type="button" data-reset-sheet>{reset_label}</button>'
@@ -398,7 +399,7 @@ def worksheet(key, locale):
 <div hidden data-pantry-location-controls>
 <label for="pantry-place">{t("Where are you counting?", "¿Qué lugar vas a revisar?")}</label>
 <select id="pantry-place"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select>
-<p>{t("For a separate shelf or drawer, type its name under Location.", "Para separar una repisa o un cajón, escribe su nombre en Lugar.")}</p>
+<p>{t("Choose a place to see or print just those rows. For a single shelf or drawer, enter its name under Location.", "Elige un lugar para ver o imprimir solo esos renglones. Si cuentas una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
 <p data-pantry-location-count role="status"></p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
@@ -411,7 +412,7 @@ def worksheet(key, locale):
         blank_label = t("Blank list", "Lista en blanco")
         blank_sheet = "".join(worksheet_row(key, fields, ("", "", ""), n, locale) for n in range(1, len(records) + 1))
         starters = f'''<div class="fg-list-starters" hidden data-list-starters>
-<p hidden data-list-recovery>{t("You can restore this list after opening a blank list or an example.", "Puedes recuperar esta lista después de abrir una en blanco o de ejemplo.")}</p>
+<p id="fg-list-recovery" hidden data-list-recovery>{t("Open a blank list or example any time. Choose “Restore previous list” to get this list back.", "Si abres una lista en blanco o de ejemplo, elige «Recuperar lista anterior» para volver a esta.")}</p>
 {reset_button}
 </div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank printable grocery list", "Abrir una lista en blanco para imprimir")}</summary>
@@ -490,7 +491,7 @@ def recipe_example(locale):
     return f'''<section class="fg-recipe-example" id="example" aria-labelledby="recipe-example-title">
 <p class="fg-proof-label">{t("Example shopping list", "Lista del súper de ejemplo")}</p>
 <h2 id="recipe-example-title">{t("What if you make it twice?", "¿Y si lo preparas dos veces?")}</h2>
-<p>{t("You have four eggs and oregano at home. You’re out of tomatoes.", "En casa hay cuatro huevos y orégano. Ya no hay jitomates.")}</p>
+<p>{t("In this example, you have four eggs and oregano. Choose a second meal to see what else you’d buy.", "En este ejemplo tienes cuatro huevos y orégano. Marca la segunda comida para ver qué más comprarías.")}</p>
 <label hidden data-repeat-recipe><input type="checkbox"> {t("Make it again tomorrow for two", "Repetir mañana para dos")}</label>
 <dl><div><dt>{t("Recipe total", "Total de la receta")}</dt><dd data-recipe-total>{t("4 eggs and 1 tomato", "4 huevos y 1 jitomate")}</dd></div>
 <div><dt>{t("To buy", "Por comprar")}</dt><dd data-recipe-buy aria-live="polite">{t("1 tomato", "1 jitomate")}</dd></div></dl>
@@ -502,14 +503,14 @@ def recipe_imports(locale):
     t = lambda en, es: local(locale, en, es)
     heading = t("Two ways to save this recipe", "Dos formas de guardar esta receta")
     methods = t(
-        (("From a recipe link", "In the iPhone app, open Dinners and choose “Import and use recipes.” Pick the link option and paste the public HTTPS link from this page. Read the recipe and check for two servings and four eggs. If the app can’t read a recipe on another site, save its link in a draft and add the missing details."),
-         ("From a printed card or photo", "Save the sample image below to Photos, or use your own printed or handwritten card. Open the recipe scanner in Dinners. Allow local photo use and choose the image, or allow camera access to take a photo. Compare the text with the card. If the title reads “Tomato egos,” change it to “Tomato eggs.” Check the servings, ingredients and steps before you confirm. You can type any unclear words yourself.")),
-        (("Desde un enlace", "En la app para iPhone, abre Cenas y busca la opción para importar desde un enlace. Pega el enlace público de esta receta. Debe empezar con https://. Revisa que rinda dos porciones y lleve cuatro huevos. Si la app no puede leer otra receta, guarda el enlace en un borrador y agrega lo que falte."),
-         ("Desde una tarjeta o una foto", "Guarda la imagen de ejemplo en Fotos o usa tu propia receta impresa o escrita a mano. Abre el escáner de recetas en Cenas. Autoriza el uso de la imagen y selecciónala, o permite el acceso a la cámara para tomar una foto. Compara el texto con el original. Corrige el título, las porciones, los ingredientes y los pasos antes de confirmar. Puedes escribir a mano las palabras que no se lean.")))
+        (("Paste a recipe link", "In Dinners, choose “Import and use recipes.” Paste the recipe’s public HTTPS link. If the app can’t read the page, keep the link in a draft and type the missing details."),
+         ("Scan a card or photo", "Open the scanner in Dinners. Choose a card from Photos, or allow camera access and take a picture. You can try it with this sample card.")),
+        (("Pega el enlace de una receta", "En Cenas, elige importar una receta desde un enlace. Pega el enlace público de la receta, que empieza con https://. Si la app no puede leer la página, guarda el enlace en un borrador y anota lo que falte."),
+         ("Escanea una tarjeta o una foto", "Abre el escáner en Cenas. Elige la tarjeta en Fotos o permite el acceso a la cámara para tomarle una foto. Puedes probar con esta tarjeta.")))
     image_link = f'<a class="text-link" href="/assets/recipe-card-{locale}.png">{t("Open the recipe card image", "Abrir la imagen de la receta")}</a>'
     cards = "".join(f"<section><h3>{title}</h3><p>{text}</p>{image_link if i == 1 else ''}</section>"
                     for i, (title, text) in enumerate(methods))
-    return f'<section class="fg-imports" id="recipe-imports"><p class="fg-proof-label">{t("iPhone app preview", "Vista previa de la app para iPhone")}</p><h2>{heading}</h2><div>{cards}</div></section>'
+    return f'<section class="fg-imports" id="recipe-imports"><p class="fg-proof-label">{t("On iPhone when the app launches", "En el iPhone, cuando salga la app")}</p><h2>{heading}</h2><div>{cards}</div></section>'
 
 
 def receipt_sorting_example(page, locale):
@@ -535,28 +536,30 @@ def receipt_sorting_example(page, locale):
 <td>{t("Eaten on the way home", "Te lo comiste de camino a casa")}</td>
 <td><span class="fg-receipt-output-label">{t("For the pantry", "Para la despensa")}</span>{t("Nothing left to store", "No queda nada por guardar")}</td></tr>''')
     return f'''<section id="example" class="fg-example" aria-labelledby="case-heading" data-receipt-demo>
-<div class="fg-example-intro"><p class="fg-proof-label">{t("Try it here · Example receipt", "Pruébalo aquí · Ticket de ejemplo")}</p><h2 id="case-heading">{escape(page.example_heading)}</h2>
+<div class="fg-example-intro"><p class="fg-proof-label">{t("Your browser · Sample receipt", "En tu navegador · Ticket de ejemplo")}</p><h2 id="case-heading">{escape(page.example_heading)}</h2>
 <p>{escape(page.example_intro)}</p></div>
 <div class="fg-example-ledger"><table aria-labelledby="case-heading"><thead><tr>{columns}</tr></thead><tbody>{"".join(rows)}</tbody></table>
 <p class="fg-takeaway" data-receipt-static>{escape(page.takeaway)}</p>
 <div hidden data-receipt-input class="fg-receipt-review"><button type="button" class="button" data-receipt-confirm>{t("Check my pantry amounts", "Revisar cuánto guardar")}</button>
 <p role="status" data-receipt-message></p></div>
-<p class="fg-receipt-outcome">{t("The bag fee and the sandwich stay on the receipt. Neither adds food to the pantry.", "El cargo por bolsa y el sándwich quedan en el ticket. Ninguno suma alimentos a la despensa.")}</p>
-<section id="receipt-interruption" aria-labelledby="receipt-interruption-title">
-<h3 id="receipt-interruption-title">{t("Need to lock your iPhone mid-receipt?", "¿Necesitas bloquear el iPhone a la mitad de la revisión?")}</h3>
-<p>{t("Before locking the screen or leaving the app, tap <b>Save draft on this iPhone</b> if it appears. Leaving clears an unsaved review. If you come back and have no draft, reopen or rescan the receipt.", "Antes de bloquear la pantalla o salir de la app, toca <b>Guardar borrador en este iPhone</b> si aparece. Al salir se borra la revisión sin guardar. Si vuelves y no tienes un borrador, abre o escanea el ticket otra vez.")}</p>
-<p>{t("Say you saved two cans, then corrected the amount to one. Tap <b>Update saved draft</b> to keep that correction. On the same iPhone, open <b>History → Receipts and drafts</b> to resume the last version you saved.", "Supón que guardaste dos latas en el borrador y luego corregiste la cantidad a una. Toca <b>Actualizar el borrador guardado</b> para conservar la corrección. En el mismo iPhone, abre <b>Historial → Recibos y borradores</b> para retomar la última versión que guardaste.")}</p>
-</section></div>
+<p class="fg-receipt-outcome">{t("Leave the bag fee on the receipt. The sandwich stays there too. You ate it on the way home, so there’s nothing to put away.", "Deja el cargo por bolsa en el ticket. El sándwich también queda ahí. Ya te lo comiste y no hay nada que guardar.")}</p>
+</div>
+<section class="guide-check guide-access" id="receipt-interruption" aria-labelledby="receipt-interruption-title">
+<h3 id="receipt-interruption-title">{t("Pause a receipt on iPhone", "Deja un ticket a medias en el iPhone")}</h3>
+<ol class="guide-instructions"><li>{t("Before you leave the app or lock your screen, tap <b>Save draft on this iPhone</b> if it appears. If you leave without saving, reopen or rescan the receipt.", "Antes de salir de la app o bloquear la pantalla, toca <b>Guardar borrador en este iPhone</b> si aparece. Si saliste sin guardar, abre o escanea el ticket otra vez.")}</li>
+<li>{t("Changed two cans to one? Tap <b>Update saved draft</b> to keep the change.", "¿Cambiaste dos latas por una? Toca <b>Actualizar el borrador guardado</b> para conservar el cambio.")}</li>
+<li>{t("On the same iPhone, open <b>History → Receipts and drafts</b> to finish the last version you saved.", "En el mismo iPhone, abre <b>Historial → Recibos y borradores</b> para terminar la última versión que guardaste.")}</li></ol>
+</section>
 <script type="module" src="/assets/grocery-guide-examples.mjs"></script></section>'''
 
 
 def receipt_next_trip(locale):
     t = lambda en, es: local(locale, en, es)
     return f'''<section class="fg-imports" id="receipt-next-trip" aria-labelledby="receipt-next-title">
-<h2 id="receipt-next-title">{t("Use the same receipt on your next trip", "Usa el mismo ticket para tu próxima compra")}</h2>
-<div><section><h3>{t("One receipt line, two meals", "Un renglón para dos comidas")}</h3>
+<h2 id="receipt-next-title">{t("Use a saved receipt", "Aprovecha un ticket guardado")}</h2>
+<div><section><h3>{t("Split three cans between two meals", "Reparte tres latas entre dos comidas")}</h3>
 <p>{t("Say you buy three cans of beans. Your list has two cans for chili and one for soup. On iPhone, split that receipt line between the two meals. The app counts the price once.", "Supón que compras tres latas de frijoles. En tu lista anotaste dos para las enfrijoladas y una para la sopa. En el iPhone puedes repartir las latas de ese renglón entre las dos comidas. El precio se cuenta una sola vez.")}</p></section>
-<section><h3>{t("Buy a favorite again", "Vuelve a comprar algo que te gustó")}</h3>
+<section><h3>{t("Put beans back on your list", "Vuelve a poner frijoles en tu lista")}</h3>
 <p>{t("Open a saved receipt and pick the foods you want again. If beans are already on your list, the app shows you. It copies the names you choose. You decide how much to buy this time.", "Abre un ticket guardado y elige qué quieres volver a comprar. Si ya anotaste frijoles en tu lista, la app te avisa. Solo copia los nombres que elijas. Tú decides cuánto comprar esta vez.")}</p></section></div></section>'''
 
 
@@ -593,7 +596,7 @@ def render(key, locale):
                                     "Toca las quesadillas para revisar qué ingredientes tienes y cuánto necesitas antes de cocinar."))
             dinner_link = route("meals", locale) + "?from=pantry#ingredient-dinners"
             dinner_label = t("Find dinner with my food", "Buscar una cena con lo que tengo")
-            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p data-pantry-for-dinner aria-live="polite">{t("Set lunch aside first. The dinner finder uses the foods you counted across the kitchen that appear in the weekly menu.", "Aparta primero lo de mañana. El buscador de cenas usa los alimentos que contaste en toda la cocina y que aparecen en el menú semanal.")}</p><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#weekly-menu"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
+            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p data-pantry-for-dinner aria-live="polite">{t("The dinner finder checks all the places you counted and leaves out the food you set aside.", "Para buscar una cena usamos los alimentos de todos los lugares que contaste y descontamos lo que apartaste.")}</p><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#weekly-menu"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
             example = ""
         else:
             side = device_figure("08-beans-partial", locale,

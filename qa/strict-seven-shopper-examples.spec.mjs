@@ -26,8 +26,10 @@ for (const [language, home, langIndex, free, paid] of [
       await page.goto(guide[langIndex]);
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       if (guide[0] === 'household') {
-        await expect(page.locator('h1')).toContainText(language === 'en-US' ? 'oats' : 'avena');
-        await expect(page.locator('#oats-substitute')).toHaveCount(1);
+        await expect(page.locator('h1')).toHaveText(language === 'en-US' ? 'Plan a week of dinners together' : 'Planeen las cenas de la semana');
+        await expect(page.locator('.hh-entry-actions a').first()).toHaveAttribute('href', '#oats-substitute');
+        await expect(page.locator('.hh-guide section').first()).toHaveAttribute('id', 'oats-substitute');
+        await expect(page.locator('#oats-substitute h2')).toContainText(language === 'en-US' ? 'oats' : 'avena');
       }
       for (const id of guide[3]) {
         const card = page.locator('#' + id);

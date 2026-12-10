@@ -10,44 +10,44 @@ COPY = {
     "en-US": {
         "title": "Recipe serving calculator to halve or double a recipe", "description": "Halve or double a recipe, add extra servings for lunch and see exactly which ingredients to put on your grocery list.",
         "heading": "How much do you need for dinner?",
-        "intro": "Change dinner servings, set aside lunch and add just the missing ingredients to your list.",
-        "yieldHeading": "How many servings?", "shortHeading": "Still to buy", "sampleGaps": "2 eggs and 1½ tomatoes",
+        "intro": "Enter how many servings you want for dinner and lunch. Then check which ingredients you still need to buy.",
+        "yieldHeading": "Try the tomato eggs example", "ownYield": "Your recipe amounts", "cardYield": "Servings for the recipe card", "shortHeading": "Still to buy", "sampleGaps": "2 eggs and 1½ tomatoes",
         "home": "Home",
         "recipeName": "Tomato eggs", "egg": "Eggs", "tomato": "Tomatoes", "oregano": "Oregano",
         "eggUnit": "eggs", "tomatoUnit": "tomatoes", "originalYield": "Servings in the original recipe", "dinner": "For dinner", "lunch": "Extra servings for lunch (optional)",
-        "servingHelp": "Half and Double change dinner only. Lunch stays the same.", "half": "Half recipe for dinner", "double": "Double recipe for dinner",
+        "servingHelp": "Half and Double change dinner only. Your extra servings for lunch stay the same.", "half": "Half recipe for dinner", "double": "Double recipe for dinner",
         "firstAmount": "{item} · {original} → {amount}", "tooLarge": "Enter a smaller original serving count to use this shortcut.",
         "cardUnavailable": "This is the original recipe for two. Use Back to return to the amounts you entered.", "cardSaved": "Your changes stay with this page in this tab.", "cardExample": "For two dinner servings, use 4 eggs, 1 tomato and oregano to taste. With 4 eggs at home, buy 1 tomato.",
         "editor": "Your recipe", "name": "Recipe name",
-        "ingredients": "Ingredients", "formatHelp": "Use the same unit for the recipe and what’s on hand. Fractions like ½ and 1 1/2 work.",
+        "ingredients": "Ingredients", "formatHelp": "Use the same unit for the recipe and the food at home. You can enter fractions like ½ or 1 1/2.",
         "item": "Ingredient", "amount": "Original amount", "unit": "Unit (optional)", "have": "On hand (optional)", "taste": "To taste",
-        "add": "Add an ingredient", "remove": "Remove", "apply": "Show scaled recipe", "reset": "Reset to example",
+        "add": "Add an ingredient", "remove": "Remove", "apply": "Show amounts for my servings", "reset": "Reset to example",
         "confirm": "Replace your recipe with the original tomato eggs example?", "print": "Print recipe",
-        "result": "Scaled recipe", "seeResult": "See my scaled ingredients", "original": "Original", "pantry": "On hand",
-        "needed": "For the recipe", "gap": "Still needed", "unknown": "Pantry amount unknown", "enough": "Have enough", "tasteGap": "Check your seasoning",
-        "empty": "Add an ingredient to see its scaled quantity.", "incomplete": "Complete the highlighted entries for the full result.",
-        "unfinished": "Complete the entries for the full result.", "yieldMissing": "Enter the servings to scale the recipe.",
+        "result": "Amounts for these servings", "seeResult": "See amounts for my servings", "openExample": "See the example amounts", "start": "Change dinner servings", "original": "Original", "pantry": "On hand",
+        "needed": "For the recipe", "gap": "Still needed", "unknown": "Check how much you have", "enough": "Have enough", "tasteGap": "Check your seasoning",
+        "empty": "Add an ingredient to see how much you need.", "incomplete": "Complete the highlighted entries for the full result.",
+        "unfinished": "Complete the entries for the full result.", "yieldMissing": "Enter the number of servings you want.",
         "originalLine": "The original recipe makes {original}.", "servingLine": "{dinner} for dinner + {lunch} for lunch = {total} {servings}.", "oneServing": "serving", "manyServings": "servings",
-        "scaleLine": "{factor}× the original recipe", "amountHelp": "If you have none of an ingredient, enter 0. Leave the amount blank if you still need to check.",
+        "scaleLine": "{factor}× the original recipe", "amountHelp": "Enter 0 if you have none. Leave On hand blank if you still need to check.",
         "send": "Add the missing amounts to my grocery list", "openList": "Open my grocery list", "listReady": "Open your grocery list to review its quantities.",
         "oneSelected": "1 known shortage.", "manySelected": "{n} known shortages.", "fullyStocked": "You have enough of every ingredient with a measured pantry amount.",
         "noKnown": "Enter what you have at home to find the quantities still needed.", "tasteOnly": "All ingredients are to taste. Check your seasonings at home.",
         "oneUnknown": "1 ingredient still needs a pantry amount.", "manyUnknown": "{n} ingredients still need pantry amounts.",
         "oneSeasoning": "Check 1 ingredient to taste.", "manySeasonings": "Check {n} ingredients to taste.",
-        "transferFail": "This browser could not update your grocery list. Print the scaled recipe to keep the quantities.",
+        "transferFail": "This browser could not update your grocery list. Print the recipe to keep the amounts.",
         "transferInvalid": "Check the marked fields before adding groceries.", "saveSession": "Edits are saved for this browser tab.",
         "save": "Edits are saved in this browser.", "saveIssue": "Your browser could not save this recipe. Print a copy to keep it.",
         "noJS": "This example serves three. You can print it with your browser’s Print command. Turn on JavaScript to enter your own recipe.",
         "errorName": "Enter a name.", "errorPositive": "Enter an amount greater than zero, such as 2 or 1/2.",
         "errorZero": "Enter zero or a positive quantity, such as 0.5 or 1/2.", "errorTotal": "Enter at least one positive dinner or lunch quantity.",
-        "errorRows": "Add at least one ingredient.", "updated": "Scaled recipe updated.", "added": "Ingredient added.", "removed": "Ingredient removed.",
+        "errorRows": "Add at least one ingredient.", "updated": "Ingredient amounts updated.", "added": "Ingredient added.", "removed": "Ingredient removed.",
         "resetDone": "The tomato eggs example is ready.", "related": "Use the recipe or make a grocery list", "recipeLink": "Read the tomato eggs recipe", "listLink": "Make a grocery checklist", "plannerLink": "Plan the week’s dinners",
     },
     "es-MX": {
         "title": "Calculadora de porciones para recetas", "description": "Calcula las porciones para hacer media receta o el doble. Agrega porciones para mañana y pasa los ingredientes que faltan a tu lista del súper.",
         "heading": "¿Cuánto necesitas para la cena?",
-        "intro": "Ajusta la cena, aparta porciones para mañana y agrega a tu lista solo lo que falta.",
-        "yieldHeading": "¿Cuántas porciones vas a preparar?", "shortHeading": "Te falta comprar", "sampleGaps": "2 huevos y 1½ jitomates",
+        "intro": "Anota cuántas porciones quieres para cenar y cuántas vas a guardar para mañana. Luego revisa qué ingredientes te falta comprar.",
+        "yieldHeading": "Prueba con huevos con jitomate", "ownYield": "Las cantidades de tu receta", "cardYield": "Porciones para la receta de la tarjeta", "shortHeading": "Te falta comprar", "sampleGaps": "2 huevos y 1½ jitomates",
         "home": "Inicio",
         "recipeName": "Huevos con jitomate", "egg": "Huevos", "tomato": "Jitomates", "oregano": "Orégano",
         "eggUnit": "huevos", "tomatoUnit": "jitomates", "originalYield": "Porciones de la receta original", "dinner": "Para la cena", "lunch": "Porciones extra para mañana (opcional)",
@@ -57,14 +57,14 @@ COPY = {
         "editor": "Tu receta", "name": "Nombre de la receta",
         "ingredients": "Ingredientes", "formatHelp": "Usa la misma unidad para la receta y lo que tienes en casa. Puedes escribir ½ o 1 1/2.",
         "item": "Ingrediente", "amount": "Cantidad original", "unit": "Unidad (opcional)", "have": "En casa (opcional)", "taste": "Al gusto",
-        "add": "Agregar un ingrediente", "remove": "Quitar", "apply": "Ver receta ajustada", "reset": "Restablecer el ejemplo",
+        "add": "Agregar un ingrediente", "remove": "Quitar", "apply": "Ver cantidades para mis porciones", "reset": "Restablecer el ejemplo",
         "confirm": "¿Quieres reemplazar tu receta con el ejemplo original de huevos con jitomate?", "print": "Imprimir receta",
-        "result": "Receta ajustada", "seeResult": "Ver las cantidades para mi receta", "original": "Original", "pantry": "En casa",
-        "needed": "Para la receta", "gap": "Falta", "unknown": "Sin dato de despensa", "enough": "Ya alcanza", "tasteGap": "Revisa si tienes",
+        "result": "Cantidades para estas porciones", "seeResult": "Ver las cantidades para mis porciones", "openExample": "Ver cantidades del ejemplo", "start": "Cambiar porciones de la cena", "original": "Original", "pantry": "En casa",
+        "needed": "Para la receta", "gap": "Falta", "unknown": "Revisa cuánto tienes", "enough": "Ya alcanza", "tasteGap": "Revisa si tienes",
         "empty": "Agrega un ingrediente para ver la cantidad ajustada.", "incomplete": "Revisa los campos marcados para completar el cálculo.",
         "unfinished": "Completa los datos para ver el cálculo.", "yieldMissing": "Anota las porciones para ajustar la receta.",
         "originalLine": "La receta original rinde {original}.", "servingLine": "{dinner} para la cena + {lunch} para mañana = {total} {servings}.", "oneServing": "porción", "manyServings": "porciones",
-        "scaleLine": "{factor}× la receta original", "amountHelp": "Si no tienes nada de un ingrediente, anota 0. Si aún no sabes cuánto tienes, deja la casilla en blanco.",
+        "scaleLine": "{factor}× la receta original", "amountHelp": "Escribe 0 si no tienes nada. Deja «En casa» en blanco si todavía te falta revisar.",
         "send": "Agregar lo que falta a mi lista del súper", "openList": "Abrir mi lista del súper", "listReady": "Abre tu lista del súper para revisar las cantidades.",
         "oneSelected": "1 faltante con cantidad conocida.", "manySelected": "{n} faltantes con cantidades conocidas.",
         "fullyStocked": "Ya alcanza para todos los ingredientes que mediste en casa.", "noKnown": "Anota cuánto tienes en casa para calcular qué falta.",
@@ -129,7 +129,7 @@ def render(locale):
     paired = example(COPY["es-MX" if locale == "en-US" else "en-US"])
     data = json.dumps({"copy": c, "example": starter, "pairedExample": paired}, ensure_ascii=False).replace("<", "\\u003c")
     yield_line = c["servingLine"].format(dinner=2, lunch=1, total=3, servings=c["manyServings"])
-    action = f'<a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} ↓</a>'
+    action = f'<a class="rs-jump" data-rs-start href="#recipe-amounts">{c["openExample"]} ↓</a>'
     opening = stories.tool_intro(locale, c["heading"], c["intro"], action, css_class="rs-hero")
     return f'''<div class="wrap rs" id="card-servings" data-recipe-scaler data-locale="{locale}">
 <a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
@@ -137,7 +137,7 @@ def render(locale):
 <noscript><style>.rs .rs-editor, .rs .rs-result-actions {{display:none!important}} .rs .rs-layout {{grid-template-columns:minmax(0,48rem)}}</style></noscript>
 <section class="rs-card-fallback"><h2>{c["recipeName"]}</h2><p>{c["cardExample"]}</p><a href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a></section>
 <div class="rs-layout">
-<form class="rs-editor" data-editor inert novalidate><h2>{c["yieldHeading"]}</h2>
+<form class="rs-editor" data-editor inert novalidate><h2 data-yield-heading>{c["yieldHeading"]}</h2>
 <p class="rs-hint" data-card-note hidden>{c["cardUnavailable"]}</p>
 <div class="rs-servings">{field("original", c["originalYield"], "2", quantity=True)}{field("dinner", c["dinner"], "2", quantity=True)}{field("lunch", c["lunch"], "1", quantity=True)}</div>
 <div class="rs-presets"><button type="button" data-dinner-preset="half" aria-describedby="rs-preset-help">{c["half"]}</button><button type="button" data-dinner-preset="double" aria-describedby="rs-preset-help">{c["double"]}</button></div>
@@ -146,7 +146,7 @@ def render(locale):
 <p data-first-amount>{c["firstAmount"].format(item=c["egg"], original="4 " + c["eggUnit"], amount="6 " + c["eggUnit"])}</p><p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b></p></div>
 <button class="button rs-show-result" type="submit">{c["apply"]}</button>
 
-<h2 class="rs-edit-title">{c["ingredients"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}<p class="rs-hint">{c["formatHelp"]}</p>
+<h2 class="rs-edit-title">{c["ingredients"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}<p class="rs-hint" id="rs-amount-help">{c["formatHelp"]} {c["amountHelp"]}</p>
 <div data-ingredients>{initial_rows}</div><button type="button" data-add>+ {c["add"]}</button>
 <div class="rs-actions"><a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} →</a><button type="button" data-reset>{c["reset"]}</button></div>
 <p class="rs-hint" data-saved>{c["save"]}</p></form>
@@ -154,7 +154,7 @@ def render(locale):
 <div class="rs-result-head"><p class="rs-label">{c["result"]}</p><h2 id="rs-result-heading" tabindex="-1" data-result-name>{c["recipeName"]}</h2></div>
 <p class="rs-original" data-original>{c["originalLine"].format(original="2 " + c["manyServings"])}</p>
 <div class="rs-yield"><p data-yield>{yield_line}</p><p data-factor>{c["scaleLine"].format(factor="1½")}</p></div>
-<ul class="rs-ledger" data-results>{sample_rows(c, locale)}</ul><p class="rs-hint">{c["amountHelp"]}</p>
+<ul class="rs-ledger" data-results>{sample_rows(c, locale)}</ul>
 <div class="rs-result-actions" data-result-actions inert><button type="button" data-transfer>{c["send"]}</button>
 <button type="button" data-print>{c["print"]}</button></div>
 <div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true"></p>

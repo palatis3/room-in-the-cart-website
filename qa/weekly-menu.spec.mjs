@@ -83,7 +83,7 @@ for (const [locale, path] of Object.entries(routes)) {
     const results = finder.locator('.wm-match');
     await expect(results).toHaveCount(2);
     await expect(results.first().locator('li').first()).toContainText(es ? 'Frijoles cocidos' : 'Cheddar');
-    const visibleAction = day => es ? 'Programar para el ' + day : 'Plan for ' + day;
+    const visibleAction = day => es ? 'Agregar al menú del ' + day : 'Add to ' + day + '’s menu';
     for (const [index, day] of [['0', es ? 'lunes' : 'Monday'], ['5', es ? 'sábado' : 'Saturday']]) {
       await finder.locator('[name=matchDay]').selectOption(index);
       for (const result of await results.all()) {

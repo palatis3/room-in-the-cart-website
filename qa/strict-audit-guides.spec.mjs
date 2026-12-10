@@ -72,7 +72,7 @@ for (const locale of ['en-US', 'es-MX']) {
     const region = page.locator('.hh-region');
     await expect(region).toContainText(mx ? 'a nombre de una persona adulta' : 'named adult planners');
     await expect(region).toContainText(mx ? 'App Store de Estados Unidos' : 'U.S. App Store');
-    await expect(region).toContainText(mx ? 'En México todavía no se puede contratar' : 'Paid subscriptions are unavailable in Mexico');
+    await expect(region).toContainText(mx ? 'En México, la app llegará solo con el plan gratis.' : 'Paid subscriptions are unavailable in Mexico');
     await expect(region).toContainText('USD 49.99');
     await region.locator('a[href="#hh-seats"]').click();
     const seats = page.locator('#hh-seats');

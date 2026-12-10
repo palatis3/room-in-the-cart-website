@@ -6,8 +6,8 @@ from routes import label, local, route
 
 def free_list_sharing(locale):
     return local(locale,
-        "With Free, you can send a dated copy. Checking off an item later won’t change the other person’s copy. In a U.S. household, look for “Choose adult and rows” on a shared trip. If you see it, the assigned shopper can share selected items with one other eligible adult. Both can mark those items live. Only the assigned shopper checks out.",
-        "Con el plan gratis puedes mandar una copia con fecha. Si después marcas un producto, la copia de la otra persona sigue igual. En una compra compartida de un hogar de Estados Unidos, busca «Elegir la persona y los artículos». Si aparece, quien tiene la compra a su cargo puede compartir productos con otra persona adulta autorizada. Ambas pueden marcarlos en tiempo real. Solo paga quien tiene la compra a su cargo.")
+        "On Free, send a dated copy. Send a new copy if the list changes. Some U.S. Household trips also offer “Choose adult and rows.” The shopper can pick one adult with access to the trip and the items they’ll share. Both can check off those items live. Only the assigned shopper checks out.",
+        "Con el plan gratis, manda una copia con fecha. Si la lista cambia, envía otra copia. Algunas compras del plan Hogar de EE. UU. también ofrecen «Elegir la persona y los artículos». Quien lleva la compra elige a otra persona adulta con acceso y los productos que compartirán. Ambas pueden marcarlos en vivo. Solo paga quien tiene la compra a su cargo.")
 
 
 def metadata(locale):
@@ -32,14 +32,14 @@ def plan_choices(locale, *, household=False):
 
     roles = (
         (t("Purchasing adult", "Quien paga"),
-         t("Manages annual billing with Apple and assigns up to two named planning seats. They can keep one or give both to other adults.",
-           "Administra el cobro anual con Apple y asigna hasta dos lugares por nombre. Puede usar uno o dar ambos a otras personas adultas.")),
+         t("Pays Apple once a year. Can use one of the two planning seats or give both to other adults by name.",
+           "Paga a Apple una vez al año. Puede ocupar uno de los dos lugares para planear o asignar ambos a otras personas adultas por nombre.")),
         (t("Named planner", "Quien tiene un lugar asignado"),
-         t("Can save and reuse a week of dinners. Each planner needs permission for the shared trip and separate permission to see its budget.",
-           "Puede guardar y repetir un menú semanal. Cada persona necesita permiso para participar en la compra compartida y otro permiso para ver el presupuesto.")),
+         t("Can save and repeat a week of dinners. Needs permission to join a shared trip. Seeing its budget takes a separate permission.",
+           "Puede guardar y repetir el menú de una semana. Necesita permiso para participar en la compra y otro para ver su presupuesto.")),
         (t("Invited adult", "Persona adulta invitada"),
-         t("Can request groceries on an eligible shared trip with permission, without paying or using a planning seat. The assigned shopper decides what goes in the basket.",
-           "Con permiso, puede pedir productos en una compra compartida que admita solicitudes, sin pagar ni ocupar un lugar de planificación. Quien está a cargo del súper decide qué agregar al carrito.")),
+         t("Can ask for groceries if the trip allows requests and they have permission. They can do this without paying or taking a seat. The shopper decides what to buy.",
+           "Puede pedir productos si la compra admite solicitudes y tiene permiso. Puede hacerlo sin pagar ni ocupar un lugar. Quien hace el súper decide qué comprar.")),
     )
     roles_markup = "".join(f"<div><dt>{role}</dt><dd>{permissions}</dd></div>" for role, permissions in roles)
     return f'''<section class="plan-comparison {"hh-compare" if household else "free-change"}" id="{anchor}" aria-labelledby="compare-plans">
@@ -49,9 +49,9 @@ def plan_choices(locale, *, household=False):
 <label><input type="radio" name="plan-country" value="mx"> {t("Mexico", "México")}</label></fieldset>
 <div class="plan-market-result" role="status" aria-atomic="true">
 <p data-country="us"><strong>{t("Household Annual is planned at USD 49.99 per year in the U.S.", "En Estados Unidos, el precio previsto del plan Hogar es de USD 49.99 al año.")}</strong>
-{t("Free is planned for iPhone at launch. No release date yet.", "El plan gratis está previsto para el lanzamiento en iPhone. Aún no hay fecha.")}</p>
+{t("Free is also planned for iPhone. No release date yet.", "El plan gratis también está previsto para iPhone. Aún no hay fecha.")}</p>
 <p data-country="mx"><strong>{t("Paid subscriptions are unavailable in Mexico.", "En México todavía no se puede contratar el plan Hogar.")}</strong>
-{t("Only Free is planned for iPhone at launch. No release date yet.", "Solo está previsto el plan gratis para iPhone. Aún no hay fecha de lanzamiento.")}</p></div>
+{t("At launch, Mexico will have the Free iPhone plan only. No release date yet.", "En México, la app llegará solo con el plan gratis. Aún no hay fecha de lanzamiento.")}</p></div>
 <a href="{route("list", locale)}#worksheet">{t("Make a free list in your browser today", "Haz hoy tu lista gratis en la web")} <span aria-hidden="true">→</span></a></div></header>
 <section class="plan-choice-row"><p class="plan-choice-label">{t("Private planning", "Planificación privada")}</p>
 <h3>{t("Free", "Plan gratis")}</h3>
@@ -62,9 +62,9 @@ def plan_choices(locale, *, household=False):
 <a href="{free_target}">{t("See a private grocery trip", "Ve una compra con la lista privada")} <span aria-hidden="true">→</span></a></section>
 <section class="plan-choice-row plan-annual"><p class="plan-choice-label">{t("Shared planning · U.S. only", "Planificación compartida · solo en EE. UU.")}</p>
 <h3>{t("Household Annual", "Plan Hogar anual")}</h3>
-<p>{t("Up to two named adult planners can save a week of dinners. The plan renews yearly until the payer cancels. Apple shows the final price before purchase.",
-"Con hasta dos lugares a nombre de personas adultas, pueden guardar un menú semanal. Se renueva cada año hasta que quien paga lo cancele. Apple muestra el precio final antes de la compra.")}</p>
-<p>{t("On a connected trip in an eligible U.S. household, the assigned shopper chooses one other adult with trip access and the items both can mark live. Only the assigned shopper checks out.", "Para marcar productos en vivo, el hogar de EE. UU. necesita tener habilitada la lista compartida y contar con conexión. Quien lleva la compra elige a otra persona adulta con acceso y los productos que ambas pueden marcar. Solo quien lleva la compra paga en caja.")}</p>
+<p>{t("Up to two adults can save a week of dinners. Each seat belongs to one named adult. Apple shows the price before purchase. The plan renews each year until the payer cancels.",
+"Hasta dos personas adultas pueden guardar un menú semanal. Cada lugar lleva un nombre. Apple muestra el precio antes de la compra. El plan se renueva cada año hasta que quien paga lo cancele.")}</p>
+<p>{t("Some shared trips let two people check off items together online. The assigned shopper picks one other adult with trip access and the items both can mark live. Only the assigned shopper checks out.", "Algunas compras permiten marcar productos entre dos con conexión. Quien lleva la compra elige a otra persona adulta con acceso y los productos que ambas pueden marcar. Solo quien lleva la compra paga en caja.")}</p>
 <div class="plan-choice-links"><a href="{route("shared", locale)}#picking">{t("Try the live list with three bags of rice", "Prueba la lista en vivo con tres bolsas de arroz")} <span aria-hidden="true">→</span></a>
 <a href="{oats_target}">{t("See a shared request for oats", "Ve cómo se pide avena en una compra compartida")} <span aria-hidden="true">→</span></a></div></section>
 <section class="plan-roles"><h3>{t("Who needs a planning seat?", "¿Quién necesita un lugar para planear?")}</h3><dl>{roles_markup}</dl>
@@ -90,8 +90,8 @@ def render(locale):
 
     jobs = (
         (t("Save taco night", "Guarda la cena de tacos"),
-         t("Choose the date and servings. Add missing ingredients one dinner at a time. You can bookmark several ideas on your phone and keep one dinner as a shortcut.",
-           "Elige el día y las porciones. Agrega lo que falte, una cena a la vez. Puedes marcar varias ideas como favoritas y guardar una cena como acceso directo."),
+         t("Choose the night and servings. Add what’s missing, one dinner at a time. Bookmark several ideas and pick one dinner to repeat as a shortcut.",
+           "Elige la noche y las porciones. Agrega lo que falte, una cena a la vez. Puedes marcar varias ideas como favoritas y elegir una cena como acceso directo para repetirla."),
          link("library", t("Save a recipe on iPhone", "Guardar una receta en el iPhone"), "#recipe-review")),
         (t("Set lunch aside", "Aparta el almuerzo"),
          t("Count what’s in the pantry, fridge or freezer. If you have eight tortillas and save two for lunch, six are available for tacos.",
@@ -106,18 +106,18 @@ def render(locale):
                      "https://help.roominthecart.com/support?lang=es#offline-es")
     faqs = (
         ("free-offline-list", t("Can I use my list in a store with no signal?", "¿Puedo usar mi lista si no hay señal en el súper?"),
-         t("Yes. Open your private list in Shop, arrange the aisles and mark the quantities you picked. If someone else is shopping, you can send a dated copy of the remaining items when you have a way to send it.",
-           "Sí. Abre tu lista privada en Compras, acomoda los pasillos y marca cuánto llevas de cada producto. Si otra persona va al súper, puedes mandarle una copia con fecha de lo que falta cuando tengas cómo enviarla."),
+         t("Yes. In Shop, open your private list, put the aisles in walking order and mark how much you picked. When you can send a message again, share a dated copy of what’s left.",
+           "Sí. Abre tu lista privada en Compras, ordena los pasillos como los recorres y marca cuánto llevas. Cuando puedas enviar un mensaje, comparte una copia con fecha de lo que falta."),
          f'<nav class="guide-jumps" aria-label="{t("Offline list help", "Ayuda para usar la lista sin conexión")}">'
          f'<a href="{offline_help}">{t("See all offline tools and alternatives", "Consulta qué funciona sin conexión")}</a>'
          f'{link("shared", t("See what an iPhone list copy contains", "Ve qué incluye una copia enviada desde el iPhone"), "#copy")}</nav>'),
         ("free-confirm-putaway", t("Do picked groceries go straight into the pantry?", "¿Lo que marco en el carrito pasa a la despensa?"),
-         t("When you unpack, enter what arrived and what you still have. If you brought home two cans and used one for lunch, record two received and one for the pantry.",
-           "Al guardar la compra, anota lo que llegó y cuánto queda. Si trajiste dos latas y usaste una para la comida, registra dos recibidas y una para la despensa."),
+         t("You decide what goes into the pantry when you unpack. If two cans came home and you used one for lunch, record two received and one put away.",
+           "Al desempacar, tú eliges qué pasa a la despensa. Si trajiste dos latas y usaste una para el almuerzo, anota que recibiste dos y guardaste una."),
          link("receipt", t("Follow the receipt into the pantry", "Sigue el recorrido del ticket a la despensa"))),
         ("free-saved-prices", t("Can I check what I paid last time?", "¿Dónde consulto lo que pagué la vez pasada?"),
-         t("In History, search for a saved pack comparison by item. You can reopen it, enter the prices you see today and save the new version. Enter the chosen price separately on your grocery list.",
-           "En Historial, busca el producto en tus comparaciones guardadas. Abre la anterior, anota los precios de hoy y guarda la nueva versión. El precio elegido se anota por separado en tu lista del súper."),
+         t("In History, search for the item and open its saved pack comparison. Enter today’s prices and save a new version. If you want that price on your grocery list, enter it there too.",
+           "Busca el producto en Historial y abre la comparación guardada. Anota los precios de hoy y guarda la nueva versión. Si quieres que el precio aparezca en tu lista, anótalo también ahí."),
          link("features", t("Find a saved comparison", "Busca una comparación guardada"), "#saved-comparisons")),
     )
     faq_rows = "".join(f'<details id="{anchor}" data-language-detail><summary>{question}</summary><p>{answer}</p>{action}</details>' for anchor, question, answer, action in faqs)
@@ -126,10 +126,10 @@ def render(locale):
 <nav class="free-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}">{link("home", label("home", locale))}<span aria-hidden="true"> / </span><span aria-current="page">{label("free", locale)}</span></nav>
 <div class="free-intro">
 <header class="free-heading"><p class="free-kicker">{t("Free plan · iPhone preview", "Plan gratis · Vista previa para iPhone")}</p>
-<h1>{t("Take your private grocery list to the store", "Lleva tu lista privada al súper")}</h1>
-<p class="free-lead">{t("Plan one dinner on this iPhone and take the list to the store, even without a signal. Share a dated copy of what’s left to buy. It won’t update when you check things off.", "Planea una cena en este iPhone y usa tu lista en el súper aunque no haya señal. Puedes mandar una copia con fecha de lo que falta. Si marcas más productos, la copia sigue igual.")}</p>
-<p id="iphone-availability" class="free-release">{t("Free at launch in the U.S. and Mexico. No release date yet.", "Gratis al lanzamiento en México y Estados Unidos. Aún no hay fecha.")}</p>
-<div class="free-now">{list_button}<p>{t("This tool works today without an account. Your list stays in this browser.", "Esta herramienta ya funciona sin cuenta. Tu lista se guarda en este navegador.")}</p></div>
+<h1>{t("Plan dinner and shop offline", "Planea la cena y compra sin señal")}</h1>
+<p class="free-lead">{t("Plan one dinner at a time on your iPhone. Take your private list to the store and check off groceries without a signal. Send a dated copy of what’s left. It won’t update when you check off more items.", "Planea una cena a la vez en tu iPhone. En el súper, marca lo que llevas en tu lista privada aunque no haya señal. Manda una copia con fecha de lo que falta. Si marcas más productos, la copia sigue igual.")}</p>
+<p id="iphone-availability" class="free-release">{t("Free at launch in the U.S. and Mexico. No iPhone release date yet.", "El plan será gratis en México y EE. UU. Aún no hay fecha de lanzamiento para iPhone.")}</p>
+<div class="free-now">{list_button}<p>{t("Works today without an account. The list stays in this browser.", "Ya funciona sin cuenta. La lista se guarda en este navegador.")}</p></div>
 <nav class="guide-jumps" aria-label="{t("In this guide", "En esta guía")}">
 {link("free", t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar"), "#compare-plans")}
 {link("free", t("Using the list offline", "Usar la lista sin conexión"), "#free-offline-list")}</nav></header>
@@ -144,7 +144,7 @@ def render(locale):
 <p>{t("Send Ana a dated copy when you’re back online. If you find the last can and check it off, <strong>Ana’s copy still shows one can.</strong>", "Cuando vuelvas a tener señal, mándale a Ana una copia con fecha. Si luego encuentras la última lata y la marcas, <strong>en la copia de Ana sigue faltando una.</strong>")}</p>
 {link("shopping", t("Follow this shopping trip", "Seguir esta compra en el iPhone"), "#aisle-title")}</section>
 </div>
-{plan_choices(locale)}
 <section class="free-tools" id="free-tools" aria-labelledby="free-tools-title"><h2 id="free-tools-title">{t("What you can do with Free", "Qué puedes hacer con el plan gratis")}</h2><dl>{job_rows}</dl></section>
+{plan_choices(locale)}
 <section class="free-tools free-questions" id="free-questions" aria-labelledby="free-faq-title"><h2 id="free-faq-title">{t("Using Free on iPhone", "Cómo usar el plan gratis en el iPhone")}</h2><div>{faq_rows}</div></section>
 </article>'''

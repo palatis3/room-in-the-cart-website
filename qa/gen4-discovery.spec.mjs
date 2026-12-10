@@ -32,15 +32,16 @@ for (const market of markets) {
   });
 }
 
-for (const [home, plan, features, label, ingredient] of [
-  ['/', '/household/', '/features/', 'Make one grocery list for three dinners', /peppers/],
-  ['/es/', '/es/plan-hogar/', '/es/funciones/', 'Haz una sola lista del súper para tres cenas', /pimientos/],
+for (const [home, plan, features, label, ingredient, marketLabel] of [
+  ['/', '/household/', '/features/', 'Make one grocery list for three dinners', /peppers/, 'U.S. Household'],
+  ['/es/', '/es/plan-hogar/', '/es/funciones/', 'Haz una sola lista del súper para tres cenas', /pimientos/, 'Hogar de EE. UU.'],
 ]) {
   test('the three recipes lead to the same grocery-list example from ' + home, async ({page}) => {
     await page.goto(home);
     await page.locator(`.overview-more a[href="${features}"]`).click();
     const card = page.locator('#three-dinners-one-basket');
-    await expect(card.locator('summary')).toHaveText(label);
+    await expect(card.locator('summary h3')).toHaveText(label);
+    await expect(card.locator('summary .fl-access')).toContainText(marketLabel);
     await card.locator('summary').press('Enter');
     await card.getByRole('link').click();
     await expect(page).toHaveURL(url => url.pathname + url.hash === plan + '#hh-basket');

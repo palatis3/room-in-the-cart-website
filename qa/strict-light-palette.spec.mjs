@@ -11,12 +11,18 @@ for (const { lang, home, directory, calculator } of locales) {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const colorScheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme });
-      for (const [path, card] of [[home, '#app-features li'], [directory, '.fl-task'], [calculator, '.pack-calculator']]) {
+      for (const [path, card] of [[home, '#app-features .capability-pantry'], [directory, '.fl-task'], [calculator, '.pack-calculator']]) {
         await page.goto(path);
         await expect(page.locator('html')).toHaveCSS('background-color', white);
         await expect(page.locator('.site-header')).toHaveCSS('background-color', white);
         await expect(page.locator('.site-footer')).toHaveCSS('background-color', white);
-        await expect(page.locator(card).first()).toHaveCSS('background-color', white);
+        if (path === home) {
+          const pantryColor = await page.locator(card).first().evaluate(node => getComputedStyle(node).backgroundColor);
+          const shopColor = await page.locator('#app-features .capability-shop').evaluate(node => getComputedStyle(node).backgroundColor);
+          expect(new Set([white, pantryColor, shopColor]).size).toBe(3);
+        } else {
+          await expect(page.locator(card).first()).toHaveCSS('background-color', white);
+        }
       }
       const price = page.locator('#pack-priceA');
       await expect(price).toHaveCSS('color-scheme', /\blight\b/);

@@ -60,6 +60,8 @@ def navigation_groups(locale, current):
     in_plans = current in ("free", "household")
     in_directory = current in ROUTES and current not in ("home", "contact", "free", "household")
     feature_state = ' aria-current="location"' if in_directory else ""
+    if current == "list":
+        feature_state = ""
     if current == "features":
         feature_state = ' aria-current="page"'
     plan_state = ' aria-current="location"' if in_plans else ""
@@ -79,8 +81,7 @@ def header(key, locale, alternate):
     switch = t("Español", "English")
     menu = t("Menu", "Menú")
     active = ' aria-current="page"' if key == "list" else ""
-    shortcut = "" if key == "home" else (
-        f'<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>')
+    shortcut = f'<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>'
     return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
 <a class="floating-top" href="#page-top" hidden aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
 <header class="site-header"><div class="wrap header-row"><div class="header-identity">{brand(locale)}</div>
@@ -98,7 +99,8 @@ def footer(locale):
     return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
 <p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
 <nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Explore", "Explora")}</strong>
-<a href="{home_url}#{how_it_works}">{t("How it works", "Cómo funciona")}</a>
+<a href="{route("list", locale)}#worksheet">{label("list", locale)}</a>
+<a href="{home_url}#{how_it_works}">{t("See a dinner example", "Ver un ejemplo de cena")}</a>
 <a href="{route("features", locale)}">{t("App features, tools and guides", "Funciones, herramientas y guías")}</a>
 <a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Compara los planes")}</a></nav>
 <nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
@@ -275,20 +277,21 @@ def document(key, locale, body, indexing="prelaunch"):
 def contact(locale):
     t = lambda en, es: local(locale, en, es)
     return f'''<div class="wrap info-page contact-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<header class="contact-intro"><p>{t("Help and contact", "Ayuda y contacto")}</p><h1>{t("How can we help?", "¿En qué podemos ayudarte?")}</h1></header>
-<div class="info-grid"><section><h2>{t("Find an answer about the app", "Encuentra una respuesta sobre la app")}</h2>
-<p>{t("Look up a grocery list, an unreadable receipt or a sign-in question.", "Busca ayuda con tu lista del súper, un ticket que no se lee o el inicio de sesión.")}</p>
-<a class="button" href="{help_url("support",locale)}">{t("Get help with the app","Consultar la ayuda de la app")}</a>
+<header class="contact-intro"><h1>{t("Contact Room in the Cart", "Contacta al equipo de Room in the Cart")}</h1></header>
+<div class="info-grid"><section><h2>{t("Email us", "Escríbenos")}</h2>
+<a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a>
+<p>{t("For help with the app, tell us what you tapped and what happened. Leave out receipts, private notes and recovery keys.", "Si necesitas ayuda con la app, cuéntanos qué tocaste y qué pasó. Omite los tickets, las notas privadas y las claves de recuperación.")}</p>
+<p>{t("For a correction to a guide, include the page link and the words or numbers we should check.", "Para avisarnos de un error en una guía, incluye el enlace de la página y las palabras o cifras que debemos revisar.")}</p>
+<p>{t("Your message goes to", "Tu mensaje llega a")} {OPERATOR}.</p></section>
+<section><h2>{t("Get help on your iPhone", "Ayuda con la app para iPhone")}</h2>
+<p>{t("Find the steps to finish a receipt, share a grocery list or move records to a new iPhone.", "Consulta cómo terminar de revisar un ticket, compartir tu lista del súper o pasar tus registros a otro iPhone.")}</p>
+<a class="button" href="{help_url("support",locale)}">{t("Search app support","Buscar en la ayuda de la app")}</a>
 <details class="restore-help" id="restore" data-language-detail>
-<summary>{t("Already paid for Household?", "¿Ya pagaste el plan Hogar?")}</summary>
-<p>{t("In Household membership, choose <strong>Restore Purchases</strong> with the Apple Account you used to pay.", "En Membresía del hogar, elige <strong>Restaurar compras</strong> con la cuenta de Apple que usaste para pagar.")}</p>
-<a href="https://apps.apple.com/account/subscriptions/">{t("Manage renewal with Apple", "Administrar la renovación con Apple")} ↗</a></details></section>
-<section><h2>{t("Correct a guide","Corregir una guía")}</h2>
-<p>{t("Send us the page link and the words or numbers to correct. The address below opens your email app.", "Envíanos el enlace de la guía y la frase o el cálculo que debemos corregir. La dirección de abajo abre tu correo.")}</p>
-<p>{t("This site is published by", "El sitio lo publica")} {OPERATOR}.</p>
-<a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a></section></div>
-<section class="contact-policy"><h2>{t("Ask about your data", "Pregunta por tus datos")}</h2>
-<a class="text-link" href="https://help.roominthecart.com/privacy?lang={t('en','es')}#rights-{t('en','es')}">{t("Find the steps for a privacy request", "Ver cómo hacer una solicitud de privacidad")} →</a></section></div>'''
+<summary>{t("Restore a paid purchase", "Restaurar una compra")}</summary>
+<p>{t("Use the Apple Account you paid with. In Household membership, choose <strong>Restore Purchases</strong>.", "Usa la cuenta de Apple con la que pagaste. En Membresía del hogar, elige <strong>Restaurar compras</strong>.")}</p>
+<a href="https://apps.apple.com/account/subscriptions/">{t("Manage renewal with Apple", "Administrar la renovación con Apple")} ↗</a></details></section></div>
+<section class="contact-policy"><h2>{t("Ask to see or correct your data", "Solicita acceso a tus datos o pide una corrección")}</h2>
+<a class="text-link" href="https://help.roominthecart.com/privacy?lang={t('en','es')}#rights-{t('en','es')}">{t("See what to include in a privacy request", "Ver qué incluir en una solicitud de privacidad")} →</a></section></div>'''
 
 
 def calculator(locale):
@@ -303,10 +306,11 @@ def calculator(locale):
     )
     return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
 {kitchen_stories.pack_intro(locale)}
-{tool}{kitchen_stories.pack_example(locale)}<section class="tool-next"><h2>{t("Take the comparison shopping", "Lleva la comparación al súper")}</h2><p>{t("On iPhone, save the comparison to your history. Use it again when a pack size or a shelf price changes.", "En el iPhone puedes guardar la comparación en tu historial. Retómala si cambia el precio o el tamaño del paquete.")}</p>
+{tool}{kitchen_stories.pack_example(locale)}<section class="tool-next"><h2>{t("Plan the rest of your trip", "Prepara el resto de tu compra")}</h2>
+<p><a class="text-link" href="{route("estimate",locale)}">{t("Estimate the cost of your whole list","Calcula el costo de toda tu lista")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></p>
+<h3>{t("Save a comparison on iPhone", "Guarda una comparación en el iPhone")}</h3>
 <div class="calc-native-proof">{demo}</div>
-<p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare a basket using saved store prices", "Compara una compra con los precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tonight">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("free",locale)}#iphone-availability">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p>
-<a class="text-link" href="{route("estimate",locale)}">{t("Enter your prices to estimate the whole trip","Anota tus precios y calcula el total de la compra")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></section></div>'''
+<p><a class="text-link" href="{route("pricebook", locale)}#compare-basket">{t("Compare saved prices from two stores", "Compara precios guardados de dos tiendas")}</a> · <a class="text-link" href="{route("home",locale)}#tonight">{t("Preview the iPhone app", "Conoce la app para iPhone")}</a> · <a class="text-link" href="{route("free",locale)}#iphone-availability">{t("Check iPhone availability", "Consulta la disponibilidad de la app")}</a></p></section></div>'''
 
 
 def build(indexing="prelaunch"):
@@ -357,9 +361,12 @@ def build(indexing="prelaunch"):
         home_url = route("home", locale)
         body = f'''<div class="wrap info-page missing-page">
 <div class="utility-heading"><h1>{t("We couldn’t find that page", "Página no encontrada")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
-<p>{t("Looking for your grocery list, a dinner idea or a price calculator? You can find all three in the free tools.", "¿Buscas tu lista del súper, una idea para cenar o una calculadora de precios? Las tres están en las herramientas gratis.")}</p>
-<a class="button" href="{route("features", locale)}">{t("Browse tools", "Ver herramientas")}</a>
-<a class="text-link" href="{home_url}">{t("Go home", "Volver al inicio")}</a>
+<h2>{t("Which tool were you looking for?", "¿Qué herramienta buscabas?")}</h2>
+<ul><li><a class="text-link" href="{route("list", locale)}#worksheet">{t("Make a grocery list", "Hacer mi lista del súper")}</a></li>
+<li><a class="text-link" href="{route("meals", locale)}#weekly-menu">{t("Plan dinners for the week", "Planear las cenas de la semana")}</a></li>
+<li><a class="text-link" href="{route("calculator", locale)}#pack-calculator">{t("Compare two package prices", "Comparar el precio de dos paquetes")}</a></li></ul>
+<a class="button" href="{route("features", locale)}">{t("Browse all tools and guides", "Ver todas las herramientas y guías")}</a>
+<a class="text-link" href="{home_url}">{t("Go to the home page", "Volver al inicio")}</a>
 <p><a href="{help_url("support", locale)}">{t("Get help with the iPhone app", "Consultar la ayuda de la app para iPhone")}</a></p>
 </div>'''
         target = output / home_url.lstrip("/") / "404.html"

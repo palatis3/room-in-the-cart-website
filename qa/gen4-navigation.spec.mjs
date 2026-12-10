@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const markets = [
-  { home: '/', pack: '/tools/pack-calculator/', missing: '/missing-navigation-page/', top: 'Back to top', tour: 'How it works' },
-  { home: '/es/', pack: '/es/herramientas/comparar-paquetes/', missing: '/es/pagina-ausente/', top: 'Volver arriba', tour: 'Cómo funciona' },
+  { home: '/', pack: '/tools/pack-calculator/', missing: '/missing-navigation-page/', top: 'Back to top', tour: 'See a dinner example' },
+  { home: '/es/', pack: '/es/herramientas/comparar-paquetes/', missing: '/es/pagina-ausente/', top: 'Volver arriba', tour: 'Ver un ejemplo de cena' },
 ];
 
 async function expectClearOfHeader(page, target) {

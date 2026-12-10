@@ -3,6 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium, devices, webkit } from '@playwright/test';
 
+const config = JSON.parse(await readFile(new URL('./config.json', import.meta.url), 'utf8'));
+const fallback = config.routes[config.routes.findIndex(rule => rule.handle === 'filesystem') + 1];
+assert.equal(fallback.status, 404);
+
 // Serve ordinary URLs so browser navigation exercises the shipped relative links.
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
@@ -11,10 +15,40 @@ const server = createServer(async (request, response) => {
     const asset = new URL('./public' + path, import.meta.url);
     return response.writeHead(200, { 'Content-Type': path === '/icon.png' ? 'image/png' : 'font/woff2' }).end(await readFile(asset));
   }
-  if (!topic) return response.writeHead(404).end();
+  if (!topic) {
+    assert.match(path, new RegExp(fallback.src));
+    const document = await readFile(new URL('./public' + fallback.dest, import.meta.url));
+    return response.writeHead(fallback.status, { 'Content-Type': 'text/html; charset=utf-8' }).end(document);
+  }
   const source = new URL('./public/' + topic + '/index.html', import.meta.url);
   response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(await readFile(source));
 });
+
+async function verifyMissingLinks(browser, base, scripted) {
+  const page = await browser.newPage({ javaScriptEnabled: scripted, locale: 'es-MX', viewport: { width: 320, height: 640 } });
+  try {
+    for (const path of ['/', '/terms', '/missing/nested/page']) {
+      const response = await page.goto(base + path);
+      assert.equal(response.status(), 404);
+      assert.ok(await page.locator('#es h1').isVisible(), path + ' Spanish fallback');
+      for (const lang of ['en', 'es']) {
+        await page.getByRole('link', { name: lang === 'en' ? 'English' : 'Español', exact: true }).click();
+        const article = page.locator('article:visible');
+        assert.equal(await article.getAttribute('lang'), lang);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        for (const topic of ['support', 'privacy']) {
+          await article.locator('a[href^="/' + topic + '?"]').click();
+          assert.equal(page.url(), base + '/' + topic + '?lang=' + lang + '#' + lang);
+          assert.equal(await page.locator('article:visible').getAttribute('lang'), lang);
+          await page.goBack();
+        }
+      }
+    }
+  } finally {
+    await page.close();
+  }
+}
 
 function measure(locator) {
   return locator.evaluate(target => {
@@ -94,10 +128,16 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         assert.equal(await article.evaluate(el => el === document.activeElement), true, label + ' focus returns to the article');
 
         const peer = article.locator('.peer');
+        const hasSearch = scripted && topic === 'support';
+        const previous = hasSearch ? article.getByRole('searchbox') : article;
+        if (hasSearch) {
+          await page.keyboard.press('Tab');
+          assert.ok(await previous.evaluate(el => el === document.activeElement), label + ' search gets focus first');
+        }
         await page.keyboard.press('Tab');
         if (browser.browserType().name() === 'webkit' && !await peer.evaluate(el => el === document.activeElement)) {
           // With Safari's default keyboard preference, Option-Tab includes links.
-          await article.focus();
+          await previous.focus();
           await page.keyboard.press('Alt+Tab');
         }
         assert.equal(await peer.evaluate(el => el === document.activeElement), true, label + ' next keyboard stop');
@@ -209,6 +249,7 @@ export async function verifyMobileHelp() {
       try {
         await verifyTopicSearch(browser, base);
         for (const scripted of [true, false]) {
+          await verifyMissingLinks(browser, base, scripted);
           for (const magnified of [false, true]) await exerciseMobile(browser, base, scripted, magnified);
         }
       } finally {

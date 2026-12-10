@@ -751,3 +751,6 @@
 @media print {
   [data-use-dinner-total] { display: none !important; }
 }
+
+/* The sticky document already leaves room above the dinner finder. */
+html[data-sticky-header] .fg #ingredient-dinners { scroll-margin-top: 0; }
