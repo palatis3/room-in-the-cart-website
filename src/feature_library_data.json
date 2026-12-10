@@ -478,7 +478,7 @@
     "id": "records",
     "nav": ["History · find a saved record", "Historial · buscar un registro"],
     "title": ["Keep your records and use iPhone tools", "Conserva tus registros y usa las herramientas del iPhone"],
-    "intro": ["Open History to find a pack comparison by grocery name, revisit a receipt draft or check which groceries you picked last time.", "Abre Historial para buscar una comparación por nombre de producto, retomar un ticket pendiente o consultar qué llevaste la vez pasada."],
+    "intro": ["Open History to see what you picked on your last trip. You can also find a pack comparison by item name or reopen a receipt draft.", "Abre Historial para ver qué pusiste en el carrito la vez pasada. También puedes buscar una comparación de paquetes por producto o retomar un ticket pendiente."],
     "links": [],
     "location": ["History", "Historial"],
     "items": [

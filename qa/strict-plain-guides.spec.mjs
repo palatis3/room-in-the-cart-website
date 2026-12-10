@@ -10,6 +10,9 @@ for (const locale of ['en-US', 'es-MX']) {
   test(`shared rice count still fits after the phone gets narrower in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path('/iphone/shared-grocery-list/'));
+    const example = page.locator('.sl-jumps a').first();
+    await expect(example).toHaveAccessibleName(mx ? 'Probar el ejemplo de la lista' : 'Try the shared-list example');
+    await expect(example).toHaveAttribute('href', '#picking');
     await page.evaluate(() => document.fonts.ready);
     await page.locator('#request').scrollIntoViewIfNeeded();
     await page.setViewportSize({ width: 320, height: 680 });
