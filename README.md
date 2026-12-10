@@ -53,6 +53,16 @@ npm run verify
 
 The checks cover all 46 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The full Chromium suite is supplemented by a tablet layout check and an iPhone-sized WebKit touch check. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
 
+For a change to one shopper journey, build the current prelaunch site and exercise that journey before pushing. This command exercises the sticky header in English and Spanish.
+
+```sh
+npm run check:journey -- strict-free-tools-header
+```
+
+The argument selects Playwright spec files across their configured browsers and languages. You can supply several file names together. With no filter, the command runs the entire browser suite. Batch the fixes that pass locally into a single push. The required PR and independent merged-main checks still run every test.
+
+The four CI groups use observed seconds per case for each browser and spec file. Their initial weights come from green Actions runs 48620360568, 48621767839, 48622963226 and 48624217166. New files fall back to the browser average. To refresh the weights, download a few recent successful full workflow log ZIPs with `gh api repos/palatis3/room-in-the-cart-website/actions/runs/RUN_ID/logs > RUN_ID.zip` outside the checkout, then run `python3 tools/refresh-browser-timings.py /path/to/logs/*.zip`. Run `node --test tests/browser-shards.test.mjs` to verify that all discovered cases still run exactly once.
+
 ## Publish the marketing site
 
 Build from a clean checkout, review both languages, then run `python3 hosting/package.py release`. The packager checks each HTML robots directive and the matching robots.txt for the chosen mode, then adds the Cloudflare worker and fallback headers. It writes `hosting/release.zip` and a per-file SHA-256 inventory in `hosting/release-manifest.json`.

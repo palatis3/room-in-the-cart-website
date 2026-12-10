@@ -1,11 +1,13 @@
 // Playwright --list reporter. Weight whole project/file pairs so file-level
 // hooks and serial suites stay together; new projects and specs enter automatically.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+
+const fileTimings = JSON.parse(readFileSync(new URL('./browser-timings.json', import.meta.url), 'utf8'));
 
 export default class BrowserShards {
   onBegin(config, suite) {
-    // Rounded mean test seconds from main run 48618557994 (three workers).
+    // New or renamed files use the browser average until the next timing refresh.
     const secondsPerTest = new Map([
       ['chromium', 1.5], ['chromium-tablet', 2.5], ['webkit-iphone', 4],
     ]);
@@ -14,13 +16,14 @@ export default class BrowserShards {
       const project = test.parent.project().name;
       const file = relative(config.rootDir, test.location.file).split(sep).join('/');
       const selector = `[${project}] › ${file}`;
-      groups.set(selector, (groups.get(selector) ?? 0) + (secondsPerTest.get(project) ?? 2));
+      const seconds = fileTimings[project]?.[file] ?? secondsPerTest.get(project) ?? 2;
+      groups.set(selector, (groups.get(selector) ?? 0) + seconds);
     }
 
     // Shard 1 also runs the prelaunch and public checks before its browsers.
-    // Convert their roughly 35s of wall time into the same worker-seconds.
+    // Convert their roughly 45s of wall time into the same worker-seconds.
     const shards = Array.from({ length: 4 }, () => ({ seconds: 0, selectors: [] }));
-    shards[0].seconds = 35 * config.workers;
+    shards[0].seconds = 45 * config.workers;
     const longestFirst = [...groups].sort(([a, aSeconds], [b, bSeconds]) =>
       bSeconds - aSeconds || a.localeCompare(b, 'en'));
     for (const [selector, seconds] of longestFirst) {
