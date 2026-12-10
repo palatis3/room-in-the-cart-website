@@ -224,6 +224,9 @@ export function enhanceScaler(root) {
   }
 
   for (const [name, input] of Object.entries(fields)) input.id = 'rs-' + name;
+  const start = root.querySelector('[data-rs-start]');
+  start.href = '#rs-dinner';
+  start.textContent = c.start + ' ↓';
 
   function outputRow(item, calc, index) {
     const card = element('li');
@@ -246,6 +249,13 @@ export function enhanceScaler(root) {
   function refresh({ save = true, validate = false, changed } = {}) {
     const recipe = collect();
     const calc = scaleRecipe(recipe);
+    // Compare the visible amounts, since a restored or translated card can have different internal IDs.
+    const matchesStarter = ['name', 'original', 'dinner', 'lunch'].every(key => recipe[key] === starter[key])
+      && recipe.ingredients.length === starter.ingredients.length
+      && recipe.ingredients.every((item, i) => ['name', 'amount', 'unit', 'have', 'taste']
+        .every(key => item[key] === starter.ingredients[i][key]));
+    form.querySelector('[data-yield-heading]').textContent = matchesStarter
+      ? (fromCard ? c.cardYield : c.yieldHeading) : c.ownYield;
     const entries = new Map(Object.entries(fields));
     for (const [i, row] of Array.from(list.children).entries()) {
       row.querySelector('[data-number]').textContent = String(i + 1);

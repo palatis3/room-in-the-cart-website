@@ -20,11 +20,6 @@
   .footer-grid nav strong,.site-footer a,.site-footer .brand {color:var(--ov-accent)}
   .site-footer :focus-visible,.site-menu nav :focus-visible {outline-color:var(--focus)}
 }
-@container masthead (min-width:19rem) {
-  .header-row:not(:has(.list-shortcut)) .brand span {
-    position:static; width:auto; height:auto; max-width:none; clip-path:none; overflow:visible;
-  }
-}
 .overview {color:var(--ov-text);background:var(--ov-paper);overflow-wrap:break-word}
 .overview-width {width:min(90%,69rem);margin-inline:auto}
 .overview :is(h1,h2,h3,p,ol,ul,figure){margin:0}
@@ -47,16 +42,18 @@
 .overview-hero h1 {font-size:clamp(2.5rem,4.7vw,4.75rem);max-width:14ch;color:#23251f}
 .overview-hero h1 em {font:inherit;color:inherit}
 .hero-description {font-size:clamp(1.05rem,1.42vw,1.22rem);max-width:min(39ch,46%);margin-top:1rem!important}
-.overview .overview-action {
-  display:inline-flex;align-items:center;justify-content:center;gap:.85rem;min-height:46px;
-  margin-top:1.15rem;padding:.65rem 1.05rem;border:1px solid transparent;border-radius:.5rem;
-  background:#592549;color:white;text-decoration:none;
-}
-.overview-action:hover {text-decoration:underline}
+.hero-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.15rem 1.15rem;max-width:min(40rem,49%);margin-top:1rem}
+.hero-actions a {display:inline-flex;align-items:center;min-height:44px;gap:.4rem}
+.overview .dinner-action {padding:.65rem 1rem;border:1px solid transparent;border-radius:.55rem;background:var(--ov-accent);color:#fff;text-decoration:none}
+.overview .dinner-action:hover {text-decoration:underline}
+.hero-status {max-width:min(42ch,46%);margin-top:.45rem!important;color:#43473d;font-size:.95rem}
 .capabilities {padding-block:clamp(2.4rem,4.5vw,4rem)}
 .overview-cards,.stock-story,.overview-more ul {list-style:none;padding:0}
 .overview-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-top:1.25rem!important}
-.overview-cards li {padding:1.1rem 1.35rem 1.25rem;border:1px solid var(--ov-line);border-radius:.8rem;background:var(--ov-paper)}
+.overview-cards li {padding:1.1rem 1.35rem 1.25rem;border:1px solid var(--ov-line);border-radius:.8rem;background:var(--surface-food);position:relative}
+.overview-cards .capability-shop {background:var(--surface-money)}
+.overview-cards h3 a::after {content:"";position:absolute;inset:0;border-radius:.8rem}
+.overview-cards li:focus-within {outline:3px solid var(--focus);outline-offset:3px}
 .overview-cards h3 a {display:inline-flex;align-items:center;gap:.7rem;min-height:44px;text-decoration:none}
 .overview-cards h3 a:hover {text-decoration:underline}
 .overview-cards h3 a span {font-size:1rem}
@@ -78,6 +75,7 @@
 .overview-plans {padding:clamp(1.8rem,4vw,3rem) 0;background:var(--ov-bg);border-block-start:1px solid var(--ov-line)}
 .overview-plan-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-top:1rem}
 .overview-plan-pair article {background:var(--ov-paper);border:1px solid var(--ov-line);padding:1.25rem;border-radius:.8rem}
+.overview-plan-pair article:last-child {background:var(--surface-plan)}
 .overview-plan-pair h3 {margin-bottom:.45rem}
 .overview-plan-pair p {max-width:44ch;color:var(--ov-muted)}
 .overview-plan-pair small {display:block;color:var(--ov-muted)}
@@ -87,6 +85,7 @@
   .hero-inner {order:-1;padding:1.5rem 0 .2rem}
   .overview-hero h1 {font-size:clamp(2.3rem,8vw,3.5rem);max-width:16ch}
   .hero-description {max-width:40ch;margin-top:.75rem!important}
+  .hero-actions,.hero-status {max-width:100%}
   .overview-photo {display:block;position:relative;inset:auto;height:clamp(10.5rem,46vw,17rem);z-index:-1;overflow:hidden}
   .overview-photo img {object-position:60% 62%}
   .overview-photo::after {content:"";position:absolute;inset:0;background:linear-gradient(#f8f2e9 0%,#f8f2e900 22%)}
@@ -98,12 +97,14 @@
   .stock-story li {grid-template-columns:minmax(0,1fr);gap:.06rem}
   .overview-plan-pair,.overview-cards {grid-template-columns:minmax(0,1fr)}
 }
-@media(forced-colors:active){.overview .overview-action {border-color:ButtonText}.overview-hero::before {background:Canvas}.overview-photo{opacity:.18}}
+@media(forced-colors:active){.overview .dinner-action {border-color:ButtonText}.overview-hero::before {background:Canvas}.overview-photo{opacity:.18}}
 
-/* Paired, shoppable examples use the same white paper as the pantry cards. */
+/* Keep the screenshot on white paper. The two routine sections describe distinct jobs. */
 .overview .tonight-example {background:var(--ov-paper);border-block-start:4px solid var(--ov-tint)}
 .overview .routine-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;margin-block:1.25rem .4rem}
 .routine-panel {padding:clamp(1rem,2.5vw,1.8rem);border:1px solid var(--ov-line);border-radius:.8rem;background:var(--ov-paper)}
+.routine-panel:first-child {background:var(--surface-food)}
+.routine-panel:last-child {background:var(--surface-money)}
 .overview .routine-panel h3 {color:var(--ov-text);font-family:var(--headline-face);font-size:clamp(1.4rem,2vw,1.8rem)}
 .overview .routine-panel ul {display:block;margin:.6rem 0 0!important}
 .routine-panel li {padding:.45rem 0 .8rem;border-block-end:1px solid var(--ov-line)}

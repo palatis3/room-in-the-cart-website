@@ -42,6 +42,8 @@ def render(locale):
     ]
     equation = t("{shelf} on hand − {held} set aside + {incoming} on the way = {covered}. Goal · {minimum}",
                  "{shelf} en casa − {held} que apartaste + {incoming} en camino = {covered}. Meta · {minimum}")
+    receive = t("Received 1 {unit}", "Recibí 1 {unit}")
+    shelf_action = t("Move it to the shelf.", "Suma 1 a lo que hay en la alacena.")
     cards, summaries = [], []
     for index, (row, name) in enumerate(zip(SAMPLES, names), start=1):
         amounts = row[2:]
@@ -62,7 +64,7 @@ def render(locale):
 <input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
 <div class="restock-fields">{"".join(inputs)}</div>
 <div class="restock-count-result"><div class="restock-result-line"><p class="restock-row-answer" data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</p>
-<button type="button" data-restock-receive hidden aria-label="{t("Mark 1 received and move it to the shelf", "Recibí 1 paquete y lo paso a la alacena")}">{t("Mark 1 received", "Recibí 1")}</button></div>
+<button type="button" data-restock-receive hidden aria-label="{receive.format(unit=singular)}. {shelf_action}">{receive.format(unit=singular)}</button></div>
 <p data-restock-math>{equation.format(shelf=shelf, held=held, incoming=incoming, covered=available+incoming, minimum=minimum)}</p></div>
 <p id="restock-error-{index}" class="restock-error" data-row-error></p></fieldset>''')
         sums = [*amounts, available]
@@ -73,7 +75,11 @@ def render(locale):
 <span>{t("To buy", "Por comprar")} <b data-result-buy>{buy}</b> <span data-result-unit>{unit}</span></span></div><dl>{counts}</dl></li>''')
 
     copy = {
-        "equation": equation,
+        "equation": equation, "receive": receive, "shelfAction": shelf_action,
+        "exampleCounts": t("Example shelf counts", "Cantidades de ejemplo"),
+        "yourCounts": t("Your shelf counts", "Tus cantidades"),
+        "exampleList": t("What to buy in this example", "Qué comprar en este ejemplo"),
+        "yourList": t("What to buy", "Lo que falta comprar"),
         "received": t("Moved one pack to the shelf. {shelf} on hand, {incoming} on the way.", "Pasaste un paquete a la alacena. Hay {shelf} en casa y {incoming} en camino."),
         "whole": t("Use whole packs. Enter 0, 1, 2 or more.", "Cuenta paquetes enteros. Escribe 0, 1, 2 o más."),
         "edit": t("Edit my counts", "Cambiar mis cantidades"),
@@ -96,8 +102,8 @@ def render(locale):
     actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
     opening = stories.tool_intro(locale, title,
-        t("Choose how many packs you want free to use. Count every pack on the shelf, including any saved for a meal. Then mark what’s reserved and what’s on the way.",
-          "Elige cuántos paquetes quieres tener libres. Cuenta todos los que hay en la alacena, incluso los apartados. Luego marca lo que apartaste y lo que viene en camino."),
+        t("Count every pack on the shelf, including any saved for a meal. How many packs do you want left after you set some aside?",
+          "Cuenta todos los que hay en la alacena, incluso los apartados. ¿Cuántos paquetes quieres que queden después de apartar los de tus comidas?"),
         actions, css_class="restock-intro", heading_id="restock-title")
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
 <script>
@@ -114,18 +120,18 @@ def render(locale):
 </script>
 {crumb}{opening}
 <div class="restock-work">
-<section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{t("Count your own staples", "Cuenta lo que tienes en casa")}</h2>
-<p>{t("Use one pack size per row. Enter 0 for none.", "Usa un tamaño de paquete por renglón. Si no hay, escribe 0.")}</p>
-<div class="restock-rows">{"".join(cards)}</div><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
+<section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{copy["exampleCounts"]}</h2>
+<p>{t("Check all three rows. Use one pack size per row and enter 0 for none.", "Revisa los tres renglones. Usa un tamaño de paquete por renglón y escribe 0 si no hay.")}</p>
+<div class="restock-rows">{"".join(cards)}</div><p>{t("Under Still on the way, count only packs you’ve already ordered. When one arrives, mark it received to move it to the shelf.", "En «Viene en camino», cuenta solo los paquetes que ya pediste. Cuando llegue uno, márcalo como recibido para sumarlo a lo que hay en casa.")}</p><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
 <p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section>
-<section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{t("What to buy", "Lo que falta comprar")}</h2>
+<section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{copy["exampleList"]}</h2>
 <div class="restock-snapshot" hidden>
 <div class="k-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
 <p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<strong data-available-foods></strong></p>
 </div>
 <p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
 <ul class="restock-ledger">{"".join(summaries)}</ul>
-<p>{t("Count only confirmed orders. Move each delivery from “Still on the way” to “On the shelf now” when it arrives.", "Cuenta solo pedidos confirmados. Cuando llegue un paquete, pásalo de «Viene en camino» a «Hay en casa».")}</p>
+
 <div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{t("Add what I need to my list", "Agregar lo que falta a mi lista")} →</button>
 <p data-restock-feedback role="status"></p><a class="text-link" href="{route('list',locale)}#worksheet">{t("Enter an amount myself", "Anotar una cantidad a mano")}</a></div>
 <button type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>

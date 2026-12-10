@@ -10,7 +10,7 @@ for (const [url, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
     await expect(heading).toHaveCSS('font-family', /Bitter/);
     await expect(heading).toHaveCSS('font-weight', '800');
     await expect(page.locator('body')).toHaveCSS('font-family', /Figtree/);
-    const start = page.getByRole('link', {name:lang === 'es-MX' ? 'Conoce la app' : 'Explore the app', exact:true});
+    const start = page.getByRole('link', {name:lang === 'es-MX' ? 'Ver qué hace la app' : 'See what the app does', exact:true});
     await expect(start).toBeInViewport({ratio:1});
     await expect(start).toHaveAttribute('href', '#app-features');
     await start.click();

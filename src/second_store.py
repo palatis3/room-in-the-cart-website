@@ -35,16 +35,16 @@ def render(locale):
         "cashSave": t("The second stop saves {value} in cash.", "La segunda parada te ahorra {value} en gastos."),
         "cashLoss": t("One stop costs {value} less in cash.", "Una sola parada te cuesta {value} menos en gastos."),
         "cashTie": t("Both routes cost the same in cash.", "Las dos opciones cuestan lo mismo en gastos."),
-        "adjustedSave": t("Counting your extra time, the split still saves {value}.", "Al contar tu tiempo extra, repartir la compra todavía te ahorra {value}."),
+        "adjustedSave": t("With your time included, two stops save {value}.", "Si cuentas tu tiempo, comprar en dos tiendas te ahorra {value}."),
         "adjustedLoss": t("Counting your extra time, one stop comes out {value} ahead.", "Al contar tu tiempo extra, ahorras {value} si haces una sola parada."),
         "adjustedTie": t("Counting your extra time, the two options break even.", "Al contar tu tiempo extra, las dos opciones quedan a la par."),
         "start": t("Compare my totals", "Comparar mis totales"),
         "sampleWithWindow": t("Sample costs · Your time limit", "Gastos de ejemplo · Tu tiempo disponible"),
         "myResult": t("Your comparison", "Tu comparación"),
-        "example": t("Worked example · Sample prices", "Ejemplo con precios de muestra"),
+        "example": t("Two-store example", "Ejemplo con dos tiendas"),
         "pendingTitle": t("The cash difference is still unknown.", "Todavía falta calcular la diferencia de gastos."),
-        "incomplete": t("Finish pricing the same quantities in both plans. A partial basket cannot tell you whether the extra stop pays off.",
-                        "Completa los precios de las mismas cantidades en ambos planes. Con una compra incompleta todavía no se sabe si conviene la segunda parada."),
+        "incomplete": t("Check that each total covers the whole list. Use the same amounts for both options.",
+                        "Completa los precios de cada opción. Usa las mismas cantidades en los dos totales."),
         "pending": t("Check the grocery totals and the detour costs. Enter 0 for a known zero.", "Revisa los totales del súper y los datos del desvío. Escribe 0 cuando sepas que el costo o la distancia es cero."),
         "cashOnly": t("Turn on the hourly value to see what the extra minutes are worth.", "Activa el valor por hora si quieres calcular cuánto vale ese tiempo."),
         "timePending": t("Your cash comparison is ready. Enter the extra minutes and an hourly value to include time.", "Ya puedes comparar los gastos. Para incluir el tiempo, anota los minutos extra y un valor por hora."),
@@ -79,11 +79,11 @@ def render(locale):
     initial_note = copy["adjustedSave"].format(value=amount("net"))
     time_math = copy["timeMath"].format(minutes=e["minutes"], hourly=amount("hourly"), cost=amount("time")).replace("≈", "=")
 
-    action = f'<a class="text-link" data-ss-start href="#worked-example"><span>{t("See the worked example", "Ver el ejemplo de la vuelta")}</span> <span aria-hidden="true">↓</span></a>'
+    action = f'<a class="text-link" data-ss-start href="#worked-example"><span>{t("See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">↓</span></a>'
     opening = stories.tool_intro(locale,
         t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?"),
-        t("Enter the totals for the same groceries at one store and at two. Add the extra round-trip distance and cost to see what the detour leaves you.",
-          "Anota cuánto cuesta la misma lista en una tienda y en dos. Suma los kilómetros de ida y vuelta y el costo del traslado para ver cuánto ahorrarías."),
+        t("Price the same list at one store and at two. Add the extra drive and fees to see which trip costs less.",
+          "Compara el costo de la misma lista en una tienda y en dos. Suma la vuelta extra y las casetas para ver qué opción cuesta menos."),
         action, css_class="ss-hero")
     return f'''<article class="ss-page wrap">
 <nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
@@ -129,13 +129,15 @@ def render(locale):
 {result("time", t("Value of extra time", "Valor del tiempo extra"))}
 {result("net", t("Difference including time", "Diferencia al contar el tiempo"))}</dl>
 <div class="ss-allowance"><p>{t("Most you can spend on extra driving", "Lo máximo que puedes gastar en el recorrido extra")}</p><strong data-ss-result="allowance">{amount("allowance")}</strong>
-<small>{t("Start with what you save on groceries and take off the extra fees. That’s how much you can spend on driving and still break even.", "Resta los cargos extra del ahorro en el súper. Ese es tu margen para manejar sin gastar de más.")}</small></div>
+<small>{t("Subtract parking and other fees from the grocery savings. If the extra drive costs more than what’s left, one stop costs less.", "Resta el estacionamiento y otros cargos del ahorro en el súper. Si manejar cuesta más de lo que queda, conviene una sola parada.")}</small></div>
 <p class="ss-help">{t("Include tax the same way in both totals. Driving and time each round to the nearest cent.", "Cuenta los impuestos igual en ambos totales. El traslado y el tiempo se redondean por separado al centavo más cercano.")}</p></section></form>
 
 
 <section class="ss-example" id="worked-example" aria-labelledby="ss-example-title"><h3 id="ss-example-title">{t("A six-mile detour for groceries", "Un desvío de ocho kilómetros para el súper")}</h3>
-<p>{t("The whole list costs $62 at your usual store. If you buy $34 there and spend $20 at the second store, the same groceries come to $54. That frees up $8 for the detour.", "Toda la lista cuesta $780 en tu tienda habitual. Si compras $430 ahí y gastas $260 en la otra tienda, los mismos productos suman $690. Te quedan $90 de margen para el desvío.")}</p>
-<p>{t("Six extra miles at $0.50 per mile cost $3. Parking adds $1. You spend $58 altogether and keep $4 in cash. If the stop adds 15 minutes and you value an hour at $12, that time is worth $3. The split comes out $1 ahead.", "Ocho kilómetros extra a $3.50 por kilómetro cuestan $28. El estacionamiento cuesta $12 más. En total gastas $730 y ahorras $50. Si la parada te toma 15 minutos y valoras tu hora en $120, ese tiempo vale $30. Al contarlo, repartir la compra te ahorra $20.")}</p>
+<ol class="ss-example-steps">
+<li><strong>{t("Groceries.", "Compra.")}</strong> {t("The list costs $62 at one store. Split it between the two stores ($34 + $20) and it costs $54. You save $8 on groceries.", "La lista cuesta $780 en una tienda. Si compras $430 en una y $260 en la otra, gastas $690. Ahorras $90 en el súper.")}</li>
+<li><strong>{t("Travel.", "Traslado.")}</strong> {t("Six extra miles at $0.50 a mile cost $3. Add $1 for parking. The two-stop trip costs $58, so you save $4.", "Ocho kilómetros extra a $3.50 por kilómetro cuestan $28. Suma $12 de estacionamiento. En total pagas $730 y ahorras $50.")}</li>
+<li><strong>{t("Time.", "Tiempo.")}</strong> {t("At $12 an hour, 15 extra minutes are worth $3. Count that time and two stops save $1.", "Si tu hora vale $120, los 15 minutos extra valen $30. Al contar ese tiempo, comprar en dos tiendas te ahorra $20.")}</li></ol>
 <p>{t("If you have 10 minutes to spare, a 15-minute stop would run 5 minutes over.", "Si tienes 10 minutos disponibles y la parada te toma 15, te faltan 5 minutos.")} <a href="{route("pickup", locale)}#backup-dinner">{t("See the dinner-by-six example", "Ver el ejemplo de la cena a las seis")}</a></p>
 <p data-ss-fallback>{t("Use these steps with your own prices. Enable JavaScript to edit the comparison here.", "Puedes seguir los pasos con tus precios. Activa JavaScript para editar aquí la comparación.")}</p></section>
 

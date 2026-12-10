@@ -119,6 +119,15 @@ for (const [index, locale] of locales.entries()) {
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /\bnoindex\b/i);
     await checkReaderSettings(page);
+    const tools = index
+      ? ['/es/lista-del-super/#worksheet', '/es/plan-de-comidas/#weekly-menu', '/es/herramientas/comparar-paquetes/#pack-calculator']
+      : ['/grocery-list/#worksheet', '/meal-planner/#weekly-menu', '/tools/pack-calculator/#pack-calculator'];
+    for (const tool of tools) {
+      await page.getByRole('main').locator(`a[href="${tool}"]`).click();
+      await expect(page).toHaveURL(url => url.pathname + url.hash === tool);
+      await expect(page.locator(new URL(page.url()).hash)).toBeInViewport();
+      await page.goBack();
+    }
     const directory = index ? '/es/funciones/' : '/features/';
     await page.getByRole('main').locator(`a[href="${directory}"]`).click();
     await expect(page).toHaveURL(url => url.pathname === directory && !url.hash);

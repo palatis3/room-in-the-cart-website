@@ -41,7 +41,7 @@ def render(locale):
 <td data-month-total>{number} {total_unit}</td></tr>''')
     return f'''<section class="fg-month" id="{section}" data-month-planner data-language-anchor="#{paired}" aria-labelledby="month-heading">
 <header><h2 id="month-heading">{t("Plan a month of pantry groceries in Mexico", "Lista de despensa básica para un mes")}</h2>
-<p>{t("Start with this Mexican household’s sample foods and daily amounts. Enter how many people you’re feeding and how many days you’re planning for. Adjust each amount to fit your household.", "Elige cuántas personas comen en casa y por cuántos días. Ajusta el consumo diario de cada alimento para calcular el total.")}</p></header>
+<p>{t("The example feeds two people for 30 days. Enter your household size and number of days, then change the daily amounts to match what you eat.", "El ejemplo es para dos personas durante 30 días. Anota cuántas personas comen en casa, por cuántos días y cuánto suelen comer de cada alimento.")}</p></header>
 <form><div class="fg-month-controls" data-month-edit hidden>
 <label for="mes-personas">{t("People at home", "Personas en casa")} <input id="mes-personas" type="number" min="1" max="30" step="1" value="2" inputmode="numeric" required></label>
 <label for="mes-dias">{t("Days", "Días")} <input id="mes-dias" type="number" min="1" max="31" step="1" value="30" inputmode="numeric" required></label></div>
@@ -52,9 +52,9 @@ def render(locale):
 <button type="button" class="fg-month-print" data-month-review>{t("Review how much to buy", "Revisar cuánto comprar")}</button>
 <button type="button" class="fg-month-print" data-month-print>{t("Print monthly pantry plan", "Imprimir despensa mensual")}</button></div>
 <p data-month-status role="status" aria-atomic="true">{t("Quantities for 2 people over 30 days.", "Cantidades para 2 personas durante 30 días.")}</p></form>
-<p>{t("Subtract what you already have before shopping. If you need 3.5 more eggs, buy 4. You can spread milk, eggs and tortillas across several trips to fit your storage space.", "Antes de comprar, resta lo que ya tienes en casa. Si te faltan 3.5 huevos, compra 4. Puedes comprar la leche, los huevos y las tortillas en varias visitas al súper según el espacio que tengas.")}</p>
+<p>{t("You can split the month’s milk, eggs and tortillas across several trips to fit your fridge and shelves.", "Puedes comprar la leche, el huevo y las tortillas en varias vueltas al súper, según el espacio que tengas en casa.")}</p>
 <template data-month-shopping-template><form data-month-shopping><h3 tabindex="-1">{t("How much do you still need?", "¿Cuánto te falta comprar?")}</h3>
-<p>{t("Enter what you have at home. Leave 0 to buy the full amount. The list subtracts your stock and rounds the remaining eggs and tortillas up to whole pieces.", "Anota cuánto tienes en casa. Deja 0 si necesitas comprar todo. Restamos lo que tienes y redondeamos los huevos y las tortillas que falten a piezas enteras.")}</p>
+<p>{t("Enter what you have at home. We subtract it from the month’s total. If you still need 3½ eggs, the list shows 4. Tortillas also round up to whole pieces.", "Anota lo que tienes en casa para descontarlo del total del mes. Si te faltan 3½ huevos, la lista marca 4. Las tortillas también se compran por pieza entera.")}</p>
 <table><thead><tr><th scope="col">{t("Food", "Alimento")}</th><th scope="col">{t("Planned use", "Consumo previsto")}</th><th scope="col">{t("At home", "En casa")}</th><th scope="col">{t("To buy", "Por comprar")}</th></tr></thead><tbody>{"".join(shopping_rows)}</tbody></table>
 <button type="submit" class="button" data-month-to-list>{t("Add what’s missing to my list", "Agregar lo que falta a mi lista")}</button></form></template>
 <noscript><p>{t("The table shows the complete example. On paper, multiply each daily amount by the number of people and days in your plan.", "La tabla muestra el ejemplo completo. Multiplica el consumo diario por las personas y por los días para adaptarlo en papel.")}</p></noscript>

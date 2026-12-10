@@ -56,15 +56,20 @@ def render(locale):
         t("Did you get the milk you came for?", "¿Ya llevas la leche por la que viniste?"),
         t("Mark milk as the main reason for your trip. When you tap Done, your iPhone checks whether it’s in the cart. If the shelf is empty, leave it on the list for your next stop.",
           "Marca la leche como motivo principal de tu compra. Al terminar, el iPhone revisa si ya la llevas. Si no hay en el estante, déjala pendiente para tu siguiente parada."),
-        f'<a class="button" href="#aisle-title">{t("Record a partial pickup", "Anotar lo que sí encontré")} ↓</a>',
+        f'<a class="button" href="#shopping-count">{t("Try the can count", "Probar la cuenta de las latas")} ↓</a>',
         milk_reminder, fragment="trip-priority")
     return f'''<article class="fg fg-shopping"><div class="wrap">
 <nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 {opening}
+<section class="fg-workflow shop-route"><div class="fg-workflow-copy">
+<h2>{t("Make a list you can use in the aisles", "Prepara una lista para recorrer la tienda")}</h2><ol>{walk}</ol></div>{aisle}</section>
+
+{example("pantry-while-typing", locale)}
+
 <section class="fg-hero ks-follow-story"><div class="fg-hero-copy">
-<h2>{t("Two cans in the cart. One to go.", "Dos latas en el carrito. Falta una.")}</h2>
-<p>{t("You need three cans of black beans. What if the shelf only has two? Change the count here to see what stays on your list.", "Necesitas tres latas de frijoles negros. ¿Y si solo hay dos en el estante? Cambia la cantidad en este ejemplo para ver cuántas te faltan.")}</p>
+<h2 id="shopping-count">{t("Two cans in the cart. One to go.", "Dos latas en el carrito. Falta una.")}</h2>
+<p>{t("You need three cans of black beans. Try the count in your browser. If the shelf has only two, how many stay on the list?", "Necesitas tres latas de frijoles negros. Prueba la cuenta en tu navegador. Si solo hay dos en el estante, ¿cuántas quedan en la lista?")}</p>
 <div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
 <div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
@@ -93,18 +98,13 @@ def render(locale):
 <section class="fg-example" aria-labelledby="paid-title"><div class="fg-example-intro"><h2 id="paid-title">{t("What did you actually pay?", "¿Cuánto pagaste al final?")}</h2>
 <p>{t("At the register, the discount goes through. Your receipt shows $3.60 for the 16-pack you saw on the shelf for $4.00.", "En caja sí te aplican el descuento. Tu ticket marca 32 pesos por el paquete de 16 que viste a 36 en el estante.")}</p>
 {link("receipt", "See how to review a receipt", "Cómo revisar un ticket")}</div>
-<div><h3>{t("Match the two amounts", "Compara los dos importes")}</h3>
+<div class="guide-check guide-money"><h3>{t("Save the shelf tag and the receipt", "Guarda el precio del estante y el del ticket")}</h3>
 <p>{t("Enter the shelf price on the tortillas in your list. Save the dated receipt in Pantry. From your in-store list, choose that receipt and select the tortillas on it. You’ll see the $4.00 shelf price beside the $3.60 you paid.", "Anota en tu lista los 36 pesos que marca el estante para el paquete de tortillas. Guarda el ticket con fecha en Despensa. Desde tu lista en la tienda, abre ese ticket y elige el renglón de las tortillas. Verás los 36 pesos del estante junto a los 32 que pagaste.")}</p>
 <h3>{t("Look it up on your next trip", "Consulta el precio la próxima vez")}</h3>
-<p>{t("In your private price history, filter to paid prices to find the 16-pack, the store and the date. Next time you see an offer, open the pack comparison and choose “Compare with my last purchase.” Check the product, pack size and any promotion conditions to compare the price per tortilla.", "En tu historial privado, filtra por precios pagados para encontrar el paquete de 16, la tienda y la fecha. La próxima vez que veas una oferta, abre el comparador de paquetes y elige la opción para comparar con tu última compra. Revisa el producto, el tamaño del paquete y las condiciones de la promoción para comparar el precio por tortilla.")}</p>
+<p>{t("Filter your price history to what you paid. Find the 16-pack and check the store and date. For a new offer, choose “Compare with my last purchase.” Check the pack size and any offer rules before comparing the price per tortilla.", "En tu historial, filtra por lo que ya pagaste. Busca el paquete de 16, la tienda y la fecha. Para una oferta nueva, elige comparar con tu última compra. Revisa el tamaño del paquete y las reglas de la oferta antes de comparar el precio por tortilla.")}</p>
 {link("pricebook", "Compare a shelf price with the receipt in your price book", "Compara el precio del estante con el del ticket en tu historial")}</div></section>
 
-<section class="fg-workflow shop-route"><div class="fg-workflow-copy">
-<h2>{t("Carry the rest to the next store", "Lleva los pendientes a la siguiente tienda")}</h2><ol>{walk}</ol></div>{aisle}</section>
-
-{example("pantry-while-typing", locale)}
-<section class="fg-workflow"><div class="fg-workflow-copy"><p>{t("Free in the U.S. and Mexico", "Gratis en México y EE. UU.")}</p>
-<h2>{t("Make next week’s shop shorter", "Haz más fácil el súper de la próxima semana")}</h2>
+<section class="fg-workflow"><div class="fg-workflow-copy"><h2>{t("Reuse your school-lunch list", "Vuelve a usar la lista para el lunch")}</h2>
 <p>{t("Save a school-lunch list with bread, fruit and yogurt. Next week, choose just what you need. Put produce first if that’s where you enter the store, then arrange the other aisles in walking order.", "Guarda una lista para el lunch con pan, fruta y yogur. La próxima semana, elige solo lo que te falte. Si entras al súper por frutas y verduras, pon ese pasillo primero y acomoda los demás en el orden en que los recorres.")}</p>
 <p>{t("Considering another store? Enter both stores’ prices and fees. Include the drive and the time it takes to see whether the cheaper basket is worth a second stop.", "¿Te conviene ir a otra tienda? Anota los precios y cargos de las dos. Incluye el gasto y el tiempo de traslado para decidir si el ahorro vale otra parada.")}</p>
 {link("secondstore", "Check whether the extra stop pays off", "Calcula si te conviene la otra parada")}</div></section>
@@ -113,7 +113,8 @@ def render(locale):
 <p>{t("On a connected shop, the assigned shopper can share selected items with another eligible adult. One person can take the rice while the other finds tortillas. If a pack is missing, both can see how many still need to be picked once the change is confirmed.", "En EE. UU., algunas compras permiten compartir la lista en vivo. Si tu compra tiene esa opción, tú eliges qué productos puede marcar la otra persona adulta. Una puede ir por el arroz y la otra por las tortillas. Si falta una bolsa, las dos verán cuánto queda por recoger una vez confirmado el cambio.")}</p>
 {link("shared", "See how two adults pick from the same list", "Ve cómo surten dos personas la misma lista", "#picking")}</details>
 <details><summary>{t("Can I compare two stores on iPhone?", "¿Puedo comparar dos tiendas en el iPhone?")}</summary>
-<p>{t("Free includes comparing two store quotes you enter yourself. On a shared shop, an adult with budget access and an active Household planning seat can preview what it would cost to split the groceries between those stores, including the extra trip. You get the prices from the stores and place any order with the retailer.", "El plan gratuito te permite comparar dos cotizaciones que tú anotes. En una compra compartida, un adulto con acceso al presupuesto y un lugar activo de planificación en el plan Hogar puede calcular cuánto costaría repartir la compra entre esas tiendas, con el costo del traslado adicional. Tú consultas los precios y haces el pedido directamente con la tienda.")}</p>
+<dl class="guide-facts guide-money"><div><dt>{t("Free on iPhone", "Gratis en el iPhone")}</dt><dd>{t("Get a quote from each store. Enter both to compare them.", "Pide un precio a cada tienda y anota los dos para compararlos.")}</dd></div>
+<div><dt>{t("Household on iPhone", "Con Hogar en el iPhone")}</dt><dd>{t("See what it costs to split a shared shop, including the extra drive. You need an active adult planner seat and access to that shop’s budget. Place any order with the retailer.", "Calcula cuánto gastarías si repartes una compra entre las dos tiendas. Incluye el traslado. Necesitas un lugar activo como adulto en el plan y permiso para ver ese presupuesto. Haz el pedido directamente con la tienda.")}</dd></div></dl>
 {link("secondstore", "Try your two-store totals in the free trip calculator", "Compara tus dos tiendas en la calculadora gratuita")}
 {link("household", "See what Household includes", "Ver qué incluye el plan Hogar")}
 </details>

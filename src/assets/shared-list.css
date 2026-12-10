@@ -101,7 +101,7 @@
 .sl-hero h1 { max-width: 19ch; font-size: clamp(2.6rem,5.1vw,5.25rem); }
 .sl-availability { margin: .75rem 0 .6rem; }
 .sl-ticket { margin: 0; overflow-wrap: anywhere; }
-.sl-choose { display: grid; gap: .3rem; margin: .7rem 0; padding: 0; border: 0; min-inline-size: 0; }
+.sl-choose { display: block; margin: .7rem 0; padding: 0; border: 0; min-inline-size: 0; }
 .sl-choose legend { max-width: 100%; padding: 0; margin-bottom: .45rem; font-weight: 650; }
 .sl-choose label { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .6rem; border: 1px solid currentColor; }
 .sl-choose input { flex: none; margin: 0; accent-color: #58334e; }

@@ -31,6 +31,12 @@ for (const market of markets) {
     await expect(free.getByRole('heading', {level: 2})).toBeInViewport();
     await expect(free.locator('.plan-choice-row h3')).toHaveText(market.labels);
     await expect(free.locator('.plan-roles dt')).toHaveText(market.roles);
+    const cards = free.locator('.plan-choice-row');
+    const surfaces = await cards.evaluateAll(rows => rows.map(row => getComputedStyle(row).backgroundColor));
+    // Private planning and a paid U.S. household have different scope.
+    expect(new Set(surfaces).size).toBe(2);
+    const freeJobs = page.locator('#free-tools');
+    expect((await freeJobs.boundingBox()).y).toBeLessThan((await free.boundingBox()).y);
     await expect(free.locator('[data-country=us]')).toBeVisible();
     await expect(free.locator('[data-country=us]')).toContainText('USD 49.99');
     await free.locator('input[value=mx]').check();
@@ -45,6 +51,9 @@ for (const market of markets) {
     const initialAction = offer.locator('.hh-entry-actions a').first();
     expect((await offer.locator('.hh-region').boundingBox()).y).toBeLessThan((await initialAction.boundingBox()).y);
     await expect(initialAction).toHaveAttribute('href', '#oats-substitute');
+    const firstExample = page.locator('#oats-substitute');
+    expect((await offer.boundingBox()).y + (await offer.boundingBox()).height).toBeLessThanOrEqual((await firstExample.boundingBox()).y + 1);
+    expect((await firstExample.boundingBox()).y).toBeLessThan((await page.locator('#saved-week').boundingBox()).y);
     await expect(offer.locator('.hh-local-status')).toContainText('USD 49.99');
     await expect(offer.locator('.hh-local-status')).toContainText(market.paidClosed);
     await offer.locator('a[href="#hh-plans"]').press('Enter');

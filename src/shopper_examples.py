@@ -45,7 +45,7 @@ EXAMPLES = {
     "receipt-again": (
         "receipt",
         ("Have I already added this receipt?", "¿Ya guardé este ticket?"),
-        ("When a new scan looks like a receipt you confirmed before, open the earlier receipt and compare the lines. Link the ones that match, or identify a separate purchase before adding groceries to your pantry.", "Si el ticket que escaneas se parece a uno que ya confirmaste, abre el anterior y compara los renglones. Indica cuáles coinciden o si fue otra compra antes de agregar los alimentos a la despensa."),
+        ("If you scan a receipt that looks familiar, open the earlier receipt. Was it the same trip? Link the items that match. If you shopped twice, mark the new receipt as a separate trip before you add food.", "Si escaneas un ticket que te suena, abre el anterior. ¿Es la misma compra? Une los productos que coinciden. Si fuiste dos veces al súper, marca el nuevo ticket como otra compra antes de guardar los alimentos."),
         ("The iPhone compares a possible earlier receipt with the new lines from the same store.", "El iPhone compara un posible ticket anterior con los nuevos renglones de la misma tienda."),
     ),
 }

@@ -19,26 +19,30 @@ def evidence(locale, crop, full, size, alt, caption):
 <span>{enlarge} <span aria-hidden="true">↗</span></span></a><figcaption>{escape(caption)}</figcaption></figure>'''
 
 
+def household_launch(locale):
+    text = local(locale, "Household is planned for the U.S. only.", "El plan Hogar está previsto solo para EE. UU.")
+    return f'<a href="{route("household", locale)}">{text}</a>'
+
+
 def intro(locale, key, question, lead, actions, figure, *, access="free", fragment=""):
-    plan = {
-        "free": ("Free · U.S. and Mexico", "Gratis en México y EE. UU."),
-        "household": ("Household Annual planned for the U.S. App Store. New subscriptions are unavailable in Mexico.", "Hogar anual previsto para la App Store de EE. UU. En México no se ofrecen nuevas suscripciones."),
-        "shared": ("Free at launch in the U.S. and Mexico, with no announced release date. The live example needs an eligible U.S. household, a connection and permission for the trip.",
-                   "El plan gratis está previsto para México y EE. UU. En México aún no se pueden contratar nuevas suscripciones al plan Hogar. La lista en vivo requiere un hogar de EE. UU. que cumpla los requisitos, conexión y permiso para esa compra."),
-    }[access]
-    subscription = "household" if access == "household" else "free"
-    plan_label = local(locale, *plan)
-    if access == "free":
-        launch = local(locale, "at launch", "al lanzamiento")
-        plan_label = f'<span class="se-plan">{plan_label}</span> · {launch}'
-    access_class = "ks-access sl-availability" if access == "shared" else "ks-access"
+    access_note = ""
+    if access == "shared":
+        plan = local(locale,
+            "Free at launch in the U.S. and Mexico. Live lists need an eligible U.S. household, internet and permission for the trip. No launch date yet.",
+            "Gratis al salir en México y EE. UU. En México aún no se pueden contratar planes Hogar. La lista en vivo requiere un hogar de EE. UU. con acceso, internet y permiso para esa compra. Aún no hay fecha.")
+        availability = local(locale, "Check launch plans", "Consultar el lanzamiento")
+        access_note = f'<p class="ks-access sl-availability">{plan} <a href="{route("free",locale)}#iphone-availability">{availability}</a></p>'
+    elif access == "free":
+        plan = local(locale, "Free · U.S. and Mexico", "Gratis en México y EE. UU.")
+        launch = local(locale, "at iPhone launch", "cuando salga la app")
+        access_note = f'<p class="ks-access"><a href="{route("free",locale)}#iphone-availability"><span class="se-plan">{plan}</span> · {launch}</a></p>'
     section_id = f' id="{fragment}"' if fragment else ""
     heading_id = f' id="{fragment}-title"' if fragment else ""
     return f'''<header class="ks-hero"{section_id}><div class="ks-copy fg-hero-copy">
 <p class="ks-kicker">{escape(label(key, locale))} <span aria-hidden="true">/</span> iPhone</p>
 <h1{heading_id}>{escape(question)}</h1><p class="ks-lead">{lead}</p>
 <div class="ks-actions">{actions}</div>
-<p class="{access_class}"><a href="{route(subscription, locale)}">{plan_label}</a></p></div>{figure}</header>'''
+{access_note}</div>{figure}</header>'''
 
 
 def tool_intro(locale, heading, lead, actions="", *, css_class="", heading_id="", visual=""):
@@ -61,7 +65,7 @@ def pack_intro(locale):
 <img loading="lazy" src="/assets/screens/{locale}/egg-pack-result.png" width="{width}" height="{height}" alt="{t("Six eggs cost less at checkout in this example.", "En este ejemplo, el cartón de seis cuesta menos en caja.")}"></a></div>'''
     return tool_intro(locale,
         t("Which pack costs less?", "¿Qué paquete conviene?"),
-        t("See unit prices and checkout totals.", "Compara el precio unitario y el total."),
+        t("See what one egg costs and what you’d pay for enough eggs.", "Compara el precio por kilo y lo que pagarías en caja por el arroz que necesitas."),
         actions, css_class="tool-intro ks-pack-intro", visual=art)
 
 

@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 
 const locales = [
   { path: '/tools/grocery-cost-estimator/', currency: 'USD', known: '4.90', example: '5.10',
-    partial: 'Left for items that still need a price', partialOver: 'Over budget on priced items alone',
+    partial: 'Left to spend on items without a price', partialOver: 'Over budget on priced items alone',
     available: 'Left to spend', over: 'Over the limit' },
   { path: '/es/herramientas/calcular-gasto-del-super/', currency: 'MXN', known: '58.00', example: '42.00',
-    partial: 'Para los productos sin precio', partialOver: 'Exceso con los precios conocidos',
+    partial: 'Te queda para los productos sin precio', partialOver: 'Exceso con los precios conocidos',
     available: 'Te queda', over: 'Te pasas por' },
 ];
 

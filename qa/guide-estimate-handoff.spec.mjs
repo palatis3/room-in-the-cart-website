@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const samples = [
-  { path: '/tools/grocery-cost-estimator/', list: '/grocery-list/', price: '1.10', remaining: '4.00' },
-  { path: '/es/herramientas/calcular-gasto-del-super/', list: '/es/lista-del-super/', price: '12', remaining: '30.00' },
+  { path: '/tools/grocery-cost-estimator/', list: '/grocery-list/', price: '1.10', remaining: '4.00', incomplete: 'Left before items with missing amounts' },
+  { path: '/es/herramientas/calcular-gasto-del-super/', list: '/es/lista-del-super/', price: '12', remaining: '30.00', incomplete: 'Te queda antes de sumar las cantidades pendientes' },
 ];
 
 for (const sample of samples) {
@@ -34,7 +34,7 @@ for (const sample of samples) {
     await expect(first).toBeHidden();
     await main.locator('#trip-1-qty').fill('');
     await expect(first).toHaveAttribute('href', '#trip-1-qty');
-    await expect(main.locator('[data-balance-label]')).toContainText(/incomplete|completar/);
+    await expect(main.locator('[data-balance-label]')).toHaveText(sample.incomplete);
 
     await page.goto(sample.list);
     await page.locator('[data-sheet-estimate]').click();

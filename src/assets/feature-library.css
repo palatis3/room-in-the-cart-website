@@ -26,7 +26,7 @@
 .fl-copy { color:white; align-self:center; padding:clamp(1.3rem,3.6vw,3.4rem); }
 #main .fl-page .fl-hero .fl-directory-kicker { margin:0 0 .6rem; color:#d9e89f; }
 #main .fl-page .fl-hero h1 {
-  max-width:12ch;
+  max-width:15ch;
   margin:0 0 .8rem;
   color:white;
   font:450 clamp(2.6rem,6.35vw,6rem)/.97 var(--text-face);
@@ -176,12 +176,12 @@
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.fl-quick {
+#main .fl-page .fl-quick {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   column-gap: clamp(1.3rem, 3vw, 3.2rem);
-  background: var(--interior-answer, var(--pear));
+  background: var(--surface-food, #edf1de);
   padding: .75rem clamp(1rem, 2vw, 1.7rem);
   border-radius: .6rem;
 }
@@ -294,10 +294,10 @@
 .fl-feature { border-bottom: 1px solid var(--fl-rule); }
 .fl-feature:first-child { border-top: 1px solid var(--fl-rule); }
 .fl-feature summary {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .25rem 1rem;
   min-height: 48px;
   padding: .95rem .45rem .95rem 0;
   list-style: none;
@@ -308,7 +308,8 @@
 .fl-feature summary::marker { content: ""; }
 .fl-feature summary::after {
   content: "";
-  flex: 0 0 .52rem;
+  grid-column: 2;
+  grid-row: 1;
   width: .52rem;
   height: .52rem;
   border: solid var(--plum);
@@ -359,7 +360,9 @@
   font-weight: 650;
 }
 .fl-location { margin: 0 0 .4rem; }
-.fl-access { margin: .3rem 0; }
+.fl-access { margin: .45rem 0 0; font-size: .92rem; line-height: 1.35; }
+.fl-feature summary .fl-access { grid-column: 1; margin: 0; color: var(--shelf-plum); }
+.fl-featured { border-top: 1px solid var(--fl-rule); padding-top: 1.5rem; }
 .fl-screen-pantry img { object-position: center 25%; }
 .fl-screen-recipes img { object-position: center 27%; }
 

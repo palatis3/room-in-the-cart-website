@@ -60,8 +60,10 @@ def guide_offer(locale, en_feature, es_feature):
     offer = local(locale,
                   "Household is planned at USD 49.99 a year in the U.S. New subscriptions are unavailable in Mexico.",
                   "El plan Hogar está previsto en EE. UU. por USD 49.99 al año. En México aún no se puede contratar.")
-    return (f'<p class="guide-offer"><strong>{invitation}</strong> {feature} {offer} '
-            f'<a href="{route("free", locale)}#compare-plans">{local(locale, "Compare plans", "Compara los planes")}</a></p>')
+    region = local(locale, "U.S. only · USD 49.99/year", "Solo EE. UU. · USD 49.99 al año")
+    return (f'<div class="guide-offer"><p><strong>{invitation}</strong> {feature}</p>'
+            f'<details><summary>{region}</summary><p>{offer}</p></details>'
+            f'<a href="{route("free", locale)}#compare-plans">{local(locale, "Compare plans", "Compara los planes")}</a></div>')
 
 
 def local(locale, en, es):

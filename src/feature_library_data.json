@@ -3,7 +3,7 @@
     "id": "pantry",
     "nav": ["Pantry · count food", "Despensa · contar alimentos"],
     "title": ["What’s in my fridge?", "¿Qué tengo en el refri?"],
-    "intro": ["In Pantry, start with one shelf. Record each batch where you put it so you can see what is still available for dinner.", "En Despensa, empieza por una repisa. Anota dónde guardas cada lote para saber qué te queda para la cena."],
+    "intro": ["Count one shelf in Pantry. You can then check what’s available for dinner, including food in the freezer.", "Empieza por contar una repisa en Despensa. Después podrás revisar qué tienes para cenar, incluso en el congelador."],
     "links": [["food", "See how to update your iPhone inventory", "Cómo actualizar tu inventario en el iPhone"]],
     "location": ["Pantry", "Despensa"],
     "items": [
@@ -12,56 +12,56 @@
         "guide": ["food", "See how to count what’s on a shelf", "Ve cómo contar lo que guardas en una repisa"],
         "keywords": ["pantry grocery inventory food inventory freezer inventory list", "inventario de alimentos despensa lista del congelador"],
         "title": ["Find food by where you put it", "Busca los alimentos por lugar"],
-        "copy": ["Keep fridge, freezer and cupboard food in their own places. Name a shelf or bin to tell batches apart. You can also look up a package by name or barcode.", "Registra lo que guardas en el refrigerador, el congelador y la alacena. Ponle nombre a una repisa o a un cajón para distinguir los lotes. También puedes buscar un paquete por nombre o por código de barras."]
+        "copy": ["Record each food in the fridge, freezer or cupboard. Name a shelf or bin to tell batches apart. Find a package by name or barcode.", "Anota qué guardas en el refri, el congelador y la alacena. Ponle nombre a la repisa o al cajón para distinguir los lotes. Busca un paquete por nombre o código de barras."]
       },
       {
         "id": "talk-or-type",
         "keywords": ["dictation speech spoken microphone", "dictado dictar micrófono hablar"],
         "title": ["Talk or type about food you used", "Dicta o escribe lo que usaste"],
-        "copy": ["Type “I used two eggs,” or dictate it if your iPhone supports on-device dictation and you allow microphone access. Check the matching batch and the amount left before saving.", "Escribe «Usé dos huevos». También puedes dictarlo si tu iPhone admite el dictado en el dispositivo y das permiso para usar el micrófono. Revisa el lote y la cantidad que queda antes de guardar."]
+        "copy": ["Type “I used two eggs.” To dictate it, your iPhone needs on-device dictation and permission to use the microphone. Check the batch and the amount left before saving.", "Escribe «Usé dos huevos». Para dictarlo, tu iPhone necesita dictado sin conexión y permiso para usar el micrófono. Revisa el lote y cuánto queda antes de guardar."]
       },
       {
         "guide": ["restock", "Calculate how much to buy in your browser", "Revisa en el navegador qué necesitas reponer"],
         "fragment": "#restock-checklist",
         "id": "check-remaining-amount",
         "title": ["Ask how much is left", "Pregunta cuánto queda"],
-        "copy": ["Try “How much milk do I have left?” in Talk or type. It looks up the amounts you recorded. If you have more than one batch, you can check the location and usage history.", "Prueba con «¿Cuánta leche me queda?» en Dictar o escribir. La app consulta las cantidades que anotaste. Si hay más de un lote, puedes revisar dónde está cada uno y cuánto has usado."]
+        "copy": ["Ask “How much milk do I have left?” in Talk or type. The answer uses your recorded amounts. For each batch, you can see its location and usage history.", "Pregunta «¿Cuánta leche me queda?» en Dictar o escribir. La respuesta usa las cantidades que anotaste. Si tienes varios lotes, revisa dónde está cada uno y cuánto has usado."]
       },
       {
         "guide": ["pantry", "Print a pantry sheet in your browser", "Imprime una hoja de inventario desde el navegador"],
         "fragment": "#worksheet",
         "id": "count-one-shelf",
         "title": ["Count one shelf", "Cuenta lo que hay en una repisa"],
-        "copy": ["Take the phone to your shelf, mark food that’s still there, recount a package or add something you found. You can leave a count in progress and return later.", "Lleva el teléfono a la alacena, marca lo que sigue ahí, corrige la cantidad de un paquete o agrega algo que encontraste. Puedes retomar el conteo después."]
+        "copy": ["At the shelf, mark what’s still there, recount a package or add a food you found. You can pause the count and finish later.", "Frente a la alacena, marca lo que sigue ahí, corrige la cantidad de un paquete o agrega algo que encontraste. Puedes pausar el conteo y terminar después."]
       },
       {
         "id": "reserve-food",
         "title": ["Put food aside for someone", "Aparta comida para alguien"],
-        "copy": ["Reserve two tortillas for tomorrow’s lunch. When you check what’s free for dinner, those two already have a place in your plan.", "Aparta dos tortillas para el almuerzo de mañana. Cuando revises cuántas quedan para la cena, la app ya habrá tomado en cuenta esas dos."]
+        "copy": ["Reserve two tortillas for tomorrow’s lunch. The dinner count shows only the tortillas still free to use.", "Aparta dos tortillas para el almuerzo de mañana. Al planear la cena verás solo las que quedan disponibles."]
       },
       {
         "id": "check-a-food-date",
         "title": ["Choose a date to check food", "Elige cuándo revisar un alimento"],
-        "copy": ["Add your own quality-check date or consult the offline FoodKeeper storage guide. Use the date as a reminder to check that particular food.", "Anota una fecha para revisar el estado de un alimento o consulta la guía de conservación FoodKeeper sin conexión. Esa fecha te recuerda cuándo revisar el alimento que guardaste."]
+        "copy": ["Set a date to check the food you stored. For help choosing a date, open the FoodKeeper storage guide, even offline.", "Pon una fecha para revisar el alimento que guardaste. Si necesitas una referencia, consulta la guía de conservación FoodKeeper, incluso sin conexión."]
       },
       {
         "keywords": ["pantry restock checklist replenish staple foods", "qué falta en la despensa reponer básicos de la despensa"],
         "access": "free",
         "id": "restock-staples",
         "title": ["Keep staples above a minimum", "Fija un mínimo para los básicos"],
-        "copy": ["Set how much rice or milk you like to keep. Choose whether reserved food counts toward that minimum, then review the amount you might need on your next trip.", "Indica cuánto arroz o cuánta leche quieres tener en casa. Decide si lo que ya apartaste cuenta para ese mínimo y revisa cuánto conviene comprar la próxima vez."],
+        "copy": ["Set a minimum for rice or milk. Choose whether to count food reserved for another meal. Then check how much to buy on the next trip.", "Fija un mínimo de arroz o leche. Decide si cuenta lo que apartaste para otra comida y revisa cuánto conviene comprar en la próxima vuelta."],
         "guide": ["restock", "See how to set a pantry minimum on iPhone", "Ve cómo fijar un mínimo en la despensa del iPhone"],
         "fragment": "#restock-iphone"
       },
       {
         "id": "scan-package",
         "title": ["Count a package by barcode", "Cuenta un producto con el código de barras"],
-        "copy": ["Scan with camera permission or type the code. Confirm the package size, amount on hand and shelf. An optional online lookup can suggest a name for a matching code.", "Escanea con permiso para usar la cámara o escribe el código. Confirma el tamaño del paquete, cuánto tienes y en qué repisa está. Si hay conexión y se reconoce el código, puedes consultar el nombre del producto."]
+        "copy": ["Type the barcode or let the camera scan it. Check the pack size, shelf and amount on hand. If you’re online, you can look up a name for the code.", "Escribe el código de barras o permite que la cámara lo escanee. Revisa el tamaño del paquete, la repisa y cuánto tienes. Con conexión puedes buscar el nombre por código."]
       },
       {
         "id": "pantry-spreadsheet",
         "title": ["Bring in a pantry inventory from a spreadsheet", "Trae tu inventario de despensa desde una hoja de cálculo"],
-        "copy": ["Import a CSV, match the columns to food, quantity and location, and check each row before saving. Later, move just part of a batch to the freezer or record an amount you discarded.", "Importa un archivo CSV, indica qué columnas contienen el alimento, la cantidad y el lugar, y revisa los renglones antes de guardar. Después puedes pasar parte de un lote al congelador o anotar cuánto tiraste."]
+        "copy": ["Import a CSV. Choose the columns for food, amount and location, then check each row. Later you can move part of a batch to the freezer or record how much you threw away.", "Importa un CSV. Elige las columnas de alimento, cantidad y lugar. Revisa cada renglón antes de guardar. Después puedes pasar parte de un lote al congelador o anotar cuánto tiraste."]
       },
       {
         "example": "spinach-history",
@@ -71,13 +71,13 @@
         "id": "printed-package-date",
         "access": "free",
         "title": ["Keep the date exactly as the package says it", "Guarda la fecha tal como aparece en el envase"],
-        "copy": ["Record the wording and date on a particular package. If only a month and day are clear, check the year on the package. You can keep a separate reminder to check the food.", "Anota las palabras y la fecha que aparecen en ese envase. Si solo se distinguen el día y el mes, revisa el año en el paquete. También puedes poner un recordatorio aparte para revisar el alimento."]
+        "copy": ["Copy the words and date printed on the package. If you can read the month and day, check the year too. Set a separate reminder if you want to check the food later.", "Copia las palabras y la fecha del envase. Si solo distingues el día y el mes, revisa también el año. Puedes poner aparte un recordatorio para revisar el alimento."]
       },
       {
         "id": "what-can-i-make",
         "access": "free",
         "title": ["What can I make with what I have?", "¿Qué cocino con lo que tengo?"],
-        "copy": ["Open Pantry to see dinner ideas based on the food you recorded. Check the amounts, see what is missing and decide what to make. Food you set aside for another meal stays reserved.", "Abre Despensa para ver ideas de cenas con los alimentos que registraste. Elige una cena y revisa si te alcanzan los ingredientes o si necesitas comprar algo. Lo que apartaste para otra comida sigue reservado."],
+        "copy": ["Open Pantry for dinner ideas from the food you’ve counted. Check if you have enough and what you’d need to buy. Food for another meal stays reserved.", "Abre Despensa para ver ideas de cenas con lo que contaste. Revisa si alcanza y qué te falta comprar. Lo que apartaste para otra comida sigue reservado."],
         "guide": ["food", "Follow a pantry dinner on iPhone", "Ver una cena con lo que hay en la despensa"],
         "fragment": "#pantry-dinner"
       },
@@ -85,7 +85,7 @@
         "id": "shelf-reference",
         "access": "free",
         "title": ["Look at your cupboard photo from the store", "Consulta la foto de tu alacena desde el súper"],
-        "copy": ["Save a photo of the shelf before heading out. At the store, check the photo and when you took it to decide if you need more rice. You still choose which foods to count.", "Guarda una foto de la repisa antes de salir. En la tienda, consulta la foto y su fecha para decidir si necesitas más arroz. Tú eliges qué alimentos registrar."],
+        "copy": ["Photograph your shelf before you leave. In the store, check the photo and its date to decide if you need rice. You choose what to count.", "Toma una foto de la repisa antes de salir. En el súper, revisa la foto y su fecha para decidir si hace falta arroz. Tú eliges qué contar."],
         "guide": ["food", "Open the cupboard photo example", "Ver la foto de la alacena"],
         "fragment": "#check-the-shelf"
       }
@@ -102,26 +102,26 @@
       {
         "id": "message-to-shopping-list",
         "title": ["Turn a message into a grocery list", "Pasa un mensaje a tu lista"],
-        "copy": ["Paste the groceries someone texted you. Review the item names, amounts and possible duplicates, then choose which lines to add to this trip.", "Pega los productos que te mandaron por mensaje. Revisa los nombres, las cantidades y las posibles repeticiones antes de agregar los renglones que necesitas para esta compra."]
+        "copy": ["Paste the groceries someone texted you. Check names, amounts and duplicates. Add only what you need for this trip.", "Pega la lista que te mandaron por mensaje. Revisa nombres, cantidades y posibles repeticiones. Agrega solo lo que necesites para esta compra."]
       },
       {
         "access": "free",
         "id": "reuse-shopping-list",
         "title": ["Reuse a regular shopping list", "Vuelve a usar una lista frecuente"],
-        "copy": ["Pick items from a previous trip, or save a group of groceries you often buy together. Mark optional items and adjust quantities for the new trip.", "Elige productos de una compra anterior o guarda un grupo de cosas que sueles comprar juntas. Marca las opcionales y ajusta las cantidades en la lista nueva."]
+        "copy": ["Choose items from a previous trip or save a group you often buy together. Mark optional items and change the amounts for today.", "Elige productos de una compra anterior o guarda los que sueles comprar juntos. Marca los opcionales y ajusta las cantidades para hoy."]
       },
       {
         "keywords": ["unit price per ounce pound kilogram", "precio por kilo kilogramo litro pieza"],
         "id": "compare-pack-sizes",
         "title": ["Compare two package sizes", "Compara dos tamaños de paquete"],
-        "copy": ["Enter how much you need, each pack’s usable amount and its price. Compare how many whole packs you would buy, the checkout cost and how much would be left.", "Anota cuánto necesitas, cuánto sirve de cada paquete y su precio. Compara cuántos paquetes completos comprarías, cuánto pagarías en caja y cuánto te sobraría."],
+        "copy": ["Enter the amount you need, the usable amount in each pack and its price. Compare whole packs, checkout cost and leftovers.", "Anota cuánto necesitas, cuánto puedes usar de cada paquete y cuánto cuesta. Compara cuántos paquetes completos comprarías, cuánto pagarías en caja y cuánto sobraría."],
         "guide": ["calculator", "Use the unit price calculator", "Calcula el precio por kilo o por pieza"]
       },
       {
         "access": "free",
         "id": "compare-two-stores",
         "title": ["Compare two stores", "Compara dos tiendas"],
-        "copy": ["Enter two quotes for the same groceries. Include any fees, travel cost and time, and check when you last saw each price.", "Anota los precios de la misma compra en dos tiendas. Incluye los cargos, el costo y el tiempo del traslado, y revisa de cuándo es cada precio."],
+        "copy": ["Enter both stores’ quotes for the same groceries. Compare fees, travel time and travel cost. Check the date of each price.", "Anota cuánto cuestan los mismos productos en dos tiendas. Compara los cargos, el costo y el tiempo de traslado. Revisa de cuándo es cada precio."],
         "guide": ["secondstore", "Calculate the cost of adding a stop", "Calcula cuánto cuesta hacer otra parada"]
       },
       {
@@ -129,24 +129,24 @@
         "title": ["Check the spending cap", "Revisa el límite de gasto"],
         "keywords": ["grocery spending trip budget", "gastos del súper presupuesto de la compra"],
         "guide": ["estimate", "Estimate a grocery trip in your browser", "Calcula cuánto gastarás en el súper desde aquí"],
-        "copy": ["Set a maximum for the shop. As prices, taxes, fees and discounts come in, check the expected total alongside items still missing a price.", "Fija un máximo para la compra. Conforme anotes precios, impuestos, cargos y descuentos, revisa el total estimado y los productos que aún no tienen precio."]
+        "copy": ["Set a maximum for the trip. As you add prices, taxes, fees and discounts, check the estimated total and which items still need prices.", "Fija un máximo para la compra. Al anotar precios, impuestos, cargos y descuentos, revisa el total estimado y cuáles productos siguen sin precio."]
       },
       {
         "id": "partial-pick",
         "title": ["Check items as they go in the cart", "Marca lo que ya pusiste en el carrito"],
-        "copy": ["Enter the packs you picked or the measured weight for loose produce. If the subtotal climbs, preview what putting an item back would do before leaving it for another trip.", "Anota cuántos paquetes tomaste o cuánto pesó un producto a granel. Si sube el subtotal, revisa cuánto cambiaría al dejar algo para la próxima compra."]
+        "copy": ["Enter the packs you picked or the weight of loose produce. Before putting something back, check how much the subtotal would drop.", "Anota cuántos paquetes llevas o cuánto pesó lo que compraste a granel. Antes de regresar algo al estante, revisa cuánto bajaría el subtotal."]
       },
       {
         "id": "check-a-coupon",
         "title": ["Check a coupon against the receipt", "Comprueba un cupón en el ticket"],
         "keywords": ["coupons discounts", "cupones descuentos"],
-        "copy": ["Keep the coupon’s pack size, minimum count and expiry with the item. After shopping, compare the printed discount with the coupon you meant to use.", "Guarda junto al producto el tamaño que pide el cupón, el mínimo de paquetes y su vigencia. Al volver, compara el descuento impreso con el que esperabas."]
+        "copy": ["Save the coupon with the item. Note the pack size, how many you must buy and when the coupon expires. Check the discount on the receipt.", "Guarda el cupón con el producto. Anota el tamaño del paquete, cuántos debes comprar y cuándo vence. Revisa el descuento en el ticket."]
       },
       {
         "id": "weekly-budget",
         "title": ["Reserve part of the weekly grocery budget", "Aparta dinero del presupuesto semanal del súper"],
         "keywords": ["period budget monthly budget reservation grocery spending", "presupuesto por periodo apartado varias compras gastos del súper gasto semanal"],
-        "copy": ["With an active Household seat and access to the included shops’ finances, review what’s paid, planned and reserved. When the person who created the budget applies Saturday’s reservation to the shop, the updated basket amount counts once, even if it’s still an estimate.", "Con un lugar activo en el plan Hogar y acceso a los importes de las compras incluidas, revisa lo pagado, lo previsto y lo apartado. Cuando quien creó el presupuesto aplica el apartado a la compra del sábado, el importe actualizado cuenta una sola vez, aunque todavía sea una estimación."],
+        "copy": ["See what’s paid, planned and set aside. You need an active Household seat and budget access for each trip. When the budget’s creator uses Saturday’s reservation, the updated trip amount counts once, even while estimated.", "Revisa lo pagado, lo previsto y lo apartado. Necesitas un lugar activo en Hogar y permiso para ver el presupuesto de cada compra. Cuando quien creó el presupuesto usa el apartado del sábado, el importe actualizado cuenta una sola vez, aunque siga siendo estimado."],
         "guide": ["period", "Follow Saturday’s reservation through the week", "Ve qué pasa con el dinero apartado para el sábado"],
         "access": "household"
       },
@@ -154,39 +154,39 @@
         "id": "grocery-price-book",
         "title": ["Compare a basket using saved prices", "Compara una compra con precios guardados"],
         "keywords": ["grocery price book price history two stores", "historial de precios libreta de precios dos tiendas"],
-        "copy": ["Find a past receipt price in your private history on Free. With a Household planning seat and price access to both shops, compare the same products in the shared price history. Different offer terms can leave an item outside both subtotals.", "Consulta en tu historial privado lo que pagaste con el plan gratuito. Con un lugar en el plan Hogar y acceso a los precios de ambas compras, compara los mismos productos en el historial compartido. Si las condiciones de una oferta son distintas, ese producto puede quedar fuera de ambos subtotales."],
+        "copy": ["On Free, find a receipt price in your private history. With a Household seat and price access to both shops, compare the same groceries. Items with different offer terms can be left out of both subtotals.", "Con el plan gratis, busca un precio de ticket en tu historial privado. Con un lugar en Hogar y permiso para ver los precios de ambas compras, compara los mismos productos. Si las ofertas tienen condiciones distintas, el producto puede quedar fuera de ambos subtotales."],
         "guide": ["pricebook", "Compare the tortilla and bean prices at two stores", "Compara las tortillas y los frijoles de dos tiendas"],
-        "access": "household"
+        "access": "private_and_shared"
       },
       {
         "id": "list-by-aisle",
         "access": "free",
         "title": ["Arrange a grocery list by aisle", "Ordena tu lista de mandado por pasillo"],
-        "copy": ["Group the list by department, put the aisles in the order you walk them and open the current stop. Look up a grocery by its original wording or a note. If you spot an extra item, check whether it is already on the list before adding it.", "Agrupa los productos por departamento y acomoda los pasillos en el orden en que los recorres. Busca un producto por el nombre que anotaste o por una nota. Si encuentras algo más, revisa si ya estaba en la lista antes de agregarlo."],
+        "copy": ["Group groceries by department. Put the aisles in walking order and open your current stop. Search by the name or note you entered before adding an extra item.", "Agrupa la lista por departamento. Ordena los pasillos como los recorres y abre la parada actual. Antes de agregar un producto extra, búscalo por el nombre o la nota que anotaste."],
         "guide": ["shopping", "Follow the shopping list into the aisle", "Sigue la lista por el pasillo"],
         "fragment": "#aisle-title"
       },
       {
         "id": "send-list-copy",
         "title": ["Can I send the rest of my list to someone?", "¿Puedo mandar lo que falta de mi lista?"],
-        "copy": ["Yes. Select the groceries still needed and send a dated copy through iPhone sharing. The recipient can read it without the app. To include later changes, send a fresh copy.", "Sí. Elige los productos pendientes y manda una copia con fecha desde el menú Compartir del iPhone. La otra persona puede leerla sin tener la app. Si algo cambia, envía otra copia."],
+        "copy": ["Choose what’s left to buy. Use iPhone sharing to send a dated copy anyone can read without the app. Send a fresh copy if the list changes.", "Elige lo que falta comprar y manda una copia con fecha desde Compartir en el iPhone. La otra persona puede leerla sin la app. Si cambia la lista, envía otra copia."],
         "guide": ["shared", "How to send remaining items from iPhone", "Cómo mandar los pendientes desde el iPhone"],
         "fragment": "#copy"
       },
       {
         "id": "enter-list",
         "title": ["Import a shopping list or add several items at once", "Importa una lista o agrega varios productos a la vez"],
-        "copy": ["For a CSV, match the columns and review the rows you want. For a message, paste the original words and check for duplicates. Supported photos or on-device dictation can also supply text for you to review.", "Si tienes un CSV, asigna las columnas y revisa los renglones que quieres agregar. Si tienes un mensaje, pega el texto y revisa si hay repetidos. También puedes revisar texto de una foto compatible o usar el dictado en el dispositivo."]
+        "copy": ["For a CSV, choose the columns and rows to import. For a text message, paste it and check for duplicates. You can also review text from a supported photo or on-device dictation.", "Si tienes un CSV, elige las columnas y los renglones que quieres importar. Si es un mensaje, pégalo y busca repetidos. También puedes revisar texto de una foto compatible o dictado en el iPhone."]
       },
       {
         "id": "next-stop",
         "title": ["Set up the next stop and find your place again", "Organiza la siguiente parada y retoma la lista"],
-        "copy": ["Assign groceries to the stores where you want to buy them. At a stop, filter the list, flag the main reason for the trip and save your place in the aisle. Unassigned items remain available to review.", "Asigna los productos a las tiendas donde piensas comprarlos. En cada parada, filtra la lista, marca qué te llevó a esa tienda y guarda el punto donde te quedaste. También puedes revisar los productos que aún no tienen tienda asignada."]
+        "copy": ["Assign groceries to stores. At each stop, show just that store’s items, mark the reason for the trip and save your place in the aisle. You can review unassigned items later.", "Asigna los productos a sus tiendas. En cada parada, muestra solo los de esa tienda, marca por qué fuiste y guarda dónde quedaste en el pasillo. Puedes revisar después lo que no tenga tienda asignada."]
       },
       {
         "id": "picked-subtotal",
         "title": ["See the subtotal of the groceries in your cart", "Consulta el subtotal de lo que ya llevas en el carrito"],
-        "copy": ["In Store mode, enter the price for what you actually picked. Check the subtotal of priced items and see how many still need a price. Taxes and unknown fees are separate.", "En el modo Tienda, anota el precio de lo que ya llevas. Revisa el subtotal de los productos con precio y cuántos siguen sin precio. Los impuestos y los cargos que aún no conoces van por separado."],
+        "copy": ["In Store mode, price the groceries you’ve picked. See their subtotal and how many items still need a price. Taxes and unknown fees are separate.", "En el modo Tienda, anota el precio de lo que ya llevas. Verás el subtotal y cuántos productos siguen sin precio. Los impuestos y los cargos pendientes van aparte."],
         "guide": ["shopping", "See how the shopping list works in the aisle", "Ve cómo usar la lista en el súper"],
         "fragment": "#aisle-title"
       },
@@ -206,25 +206,25 @@
         "id": "package-photo",
         "access": "free",
         "title": ["Take a package photo into the aisle", "Lleva una foto del envase al pasillo"],
-        "copy": ["Save a package photo with a clue like “blue cap, unsweetened.” Show it beside the item on your shopping list. On a later trip, you can choose the same pack and reuse the clue.", "Guarda una foto del envase con una pista, como «tapa azul, sin azúcar». Puedes verla junto al producto en tu lista y volver a usarla cuando compres ese mismo paquete."]
+        "copy": ["Save a package photo and a clue, like “blue cap, unsweetened.” See both beside the item in the store. Reuse the clue next time you buy the same pack.", "Guarda una foto del envase y una pista, como «tapa azul, sin azúcar». Consúltalas junto al producto en la lista. Puedes volver a usar la pista cuando compres el mismo paquete."]
       },
       {
         "id": "awake-in-store",
         "access": "free",
         "title": ["Keep the list on screen for 15 minutes", "Mantén la lista en pantalla durante 15 minutos"],
-        "copy": ["In the store, turn this on when you need both hands. The iPhone goes back to its usual screen setting when the time is up or you leave the shopping view.", "En la tienda, activa esta opción si necesitas las dos manos. El iPhone vuelve a su ajuste habitual al pasar los 15 minutos o al salir de la vista de compras."]
+        "copy": ["Need both hands? Keep the list on screen for 15 minutes. Your usual screen setting returns when time runs out or you leave the shopping view.", "Si necesitas las dos manos, deja la lista en pantalla 15 minutos. El iPhone vuelve a su ajuste habitual al terminar el tiempo o al salir de la vista de compras."]
       },
       {
         "id": "find-at-this-stop",
         "access": "free",
         "title": ["Find the groceries for just one dinner at this stop", "Encuentra lo de una sola cena en esta tienda"],
-        "copy": ["Filter the current stop by dinner. You can also search a product name, department, list note or saved package clue to find the right row in a long list.", "En la parada actual, filtra la lista por cena. También puedes buscar por producto, departamento, nota o detalle guardado del envase para encontrarlo en una lista larga."]
+        "copy": ["At your current stop, filter the list by dinner. To find one item, search its name, department, list note or saved package clue.", "En la parada actual, filtra la lista por cena. Para encontrar un producto, busca su nombre, departamento, nota o alguna pista que guardaste sobre el envase."]
       },
       {
         "id": "one-checkout-change",
         "access": "free",
         "title": ["See what one change does to the checkout total", "Revisa cuánto cambia el total si cambias una sola cosa"],
-        "copy": ["Enter the totals the store shows before and after one change to the same pickup. Include fees and discounts in both so you can see how much switching a pack really saves.", "Anota los totales que muestra la tienda antes y después de un cambio en el mismo pedido. Incluye cargos y descuentos en ambos para ver cuánto ahorras al cambiar de paquete."]
+        "copy": ["Compare the store’s totals for the same pickup before and after switching one pack. Include fees and discounts in both totals to see what you’d save.", "Compara los totales que muestra la tienda antes y después de cambiar un paquete en el mismo pedido. Incluye cargos y descuentos en ambos para ver cuánto ahorras."]
       }
     ]
   },
@@ -232,7 +232,7 @@
     "id": "recipes",
     "nav": ["Dinners · plan a meal", "Cenas · planear el menú"],
     "title": ["What could I make for dinner?", "¿Qué preparo de cenar?"],
-    "intro": ["In Dinners, check a recipe against the food you counted. Choose how many people are eating and review just the ingredients you want on your list.", "En Cenas, compara una receta con lo que ya contaste en casa. Elige para cuántas personas vas a cocinar y revisa qué ingredientes quieres agregar a tu lista."],
+    "intro": ["Choose a recipe and the number of servings in Dinners. Check what you already have before adding ingredients to your list.", "En Cenas, elige una receta y cuántas porciones preparar. Revisa qué tienes en casa antes de agregar ingredientes a la lista."],
     "links": [["library", "Explore the iPhone recipe organizer", "Conoce el organizador de recetas para iPhone"]],
     "location": ["Dinners", "Cenas"],
     "items": [
@@ -240,50 +240,50 @@
         "keywords": ["recipe scanner scan printed handwritten card photograph", "escanear escanea escáner de recetas receta escrita tarjeta recetario"],
         "id": "save-recipe-from-photo",
         "title": ["Save a recipe from a photo or a message", "Guarda una receta de una foto o un mensaje"],
-        "copy": ["Type a family recipe, paste the text or review words read from a photo. Mark an unclear pasted line as an ingredient, a step or a note. Check servings and amounts before planning dinner.", "Escribe una receta de la familia, pega el texto o revisa lo que la app leyó de una foto. Si un renglón del texto pegado queda dudoso, indica si es un ingrediente, un paso o una nota. Revisa las porciones y cantidades antes de planear la cena."],
+        "copy": ["Type a family recipe, paste a message or read the text from a photo. For unclear pasted lines, choose ingredient, step or note. Check servings and amounts before planning dinner.", "Escribe una receta familiar, pega un mensaje o revisa el texto de una foto. Si un renglón pegado no se entiende, marca si es ingrediente, paso o nota. Revisa porciones y cantidades antes de planear la cena."],
         "guide": ["recipes", "See how to scan a recipe card on iPhone", "Ve cómo escanear una receta en el iPhone"],
         "fragment": "#recipe-imports"
       },
       {
         "id": "import-recipe-link",
         "title": ["Bring in a recipe from a website", "Guarda una receta de internet"],
-        "copy": ["Paste a recipe page link. Review the title, ingredients and instructions the app can read, and fill in missing details from the source.", "Pega el enlace de una receta. Revisa el título, los ingredientes y los pasos que la app pudo leer. Si falta algún dato, puedes consultarlo en la página original."]
+        "copy": ["Paste the recipe page link. Check the title, ingredients and steps the app found. Use the original recipe to fill in anything missing.", "Pega el enlace a la página de la receta. Revisa el título, los ingredientes y los pasos que encontró la app. Completa lo que falte con la receta original."]
       },
       {
         "id": "import-recipe-collection",
         "title": ["Import a recipe collection", "Importa tu colección de recetas"],
         "keywords": ["cookbook recipe files", "recetario archivos de recetas"],
-        "copy": ["Open a Paprika collection or a Recipe JSON-LD file. Review recipes individually and decide which versions to keep when two look alike. You can group saved imports by category.", "Abre una colección de Paprika o un archivo de recetas en formato JSON-LD. Revisa cada receta y, si dos se parecen, elige las versiones que quieres conservar. Puedes organizar las recetas importadas por categoría."]
+        "copy": ["Open a Paprika collection or Recipe JSON-LD file. Check each recipe, choose which versions to keep and organize the saved recipes by category.", "Abre una colección de Paprika o un archivo de recetas JSON-LD. Revisa cada receta, elige qué versiones conservar y organiza las guardadas por categoría."]
       },
       {
         "id": "match-pantry-ingredients",
         "title": ["Check a recipe against your pantry", "Ve qué ingredientes ya tienes"],
-        "copy": ["Match each ingredient with food at home. The review shows what’s covered, what needs a better count and what’s missing after you set food aside for other meals.", "Relaciona los ingredientes con lo que hay en casa. Verás cuáles tienes, cuáles necesitan un conteo y cuáles faltan después de descontar lo que apartaste para otras comidas."],
+        "copy": ["Match the recipe ingredients to food at home. After setting food aside for other meals, check what you have, what needs counting and what’s missing.", "Relaciona cada ingrediente con lo que tienes en casa. Después de apartar comida para otros días, revisa cuáles tienes, cuáles debes contar y cuáles faltan."],
         "guide": ["household", "With Household, plan two dinners around the zucchini in the fridge", "Con el plan Hogar, prepara dos cenas con las calabacitas del refri"],
         "fragment": "#hh-use-soon"
       },
       {
         "id": "recipe-preferences",
         "title": ["Review preferences and equipment", "Revisa preferencias y utensilios"],
-        "copy": ["Enter ingredients to avoid and the appliances you have available. Review incomplete ingredient or brand information yourself when a saved recipe needs a closer look.", "Anota los ingredientes que prefieres evitar y los aparatos de cocina que tienes. Si falta información sobre un ingrediente o una marca, revisa esos detalles antes de elegir la receta."]
+        "copy": ["List the ingredients you avoid and the appliances you have. If a saved recipe lacks ingredient or brand details, check them before you choose it.", "Anota qué ingredientes quieres evitar y qué aparatos de cocina tienes. Si una receta guardada tiene datos incompletos de un ingrediente o una marca, revísalos antes de elegirla."]
       },
       {
         "guide": ["meals", "Try the weekly menu in your browser", "Prueba el menú semanal en el navegador"],
         "fragment": "#weekly-menu",
         "id": "reschedule-dinner",
         "title": ["Change the night or number of servings", "Cambia el día o las porciones"],
-        "copy": ["Move a planned dinner to another night or adjust it for an extra person. Review the ingredient changes for this meal. The saved recipe keeps its original serving count.", "Pasa una cena a otra noche o ajusta las porciones si llega alguien más. Revisa las cantidades para esa comida. La receta guardada conserva su rendimiento original."]
+        "copy": ["Move dinner to another night or add a serving for a guest. Check what changes for this meal. Your saved recipe keeps its original servings.", "Cambia la cena de noche o agrega una porción si viene alguien más. Revisa las cantidades para esa comida. La receta guardada conserva sus porciones originales."]
       },
       {
         "id": "plan-three-dinners",
         "title": ["Can I plan three dinners on Free?", "¿Puedo planear tres cenas con el plan gratis?"],
-        "copy": ["Yes. Choose a date and servings for the first dinner, review its missing ingredients and add the ones you need. Repeat for each night using the same shopping list. You can bookmark several ideas and choose one dinner as your reusable shortcut.", "Sí. Elige día y porciones para la primera cena, revisa los ingredientes que faltan y agrega los que necesitas. Repite con cada cena en la misma lista del súper. Puedes marcar varias ideas como favoritas y elegir una cena para repetirla fácilmente."],
+        "copy": ["Yes. Choose a night and servings, then add that dinner’s missing ingredients to your list. Repeat for the other nights on the same list. Bookmark several ideas and save one dinner as a shortcut.", "Sí. Elige el día y las porciones, y agrega a la lista los ingredientes que falten. Repite para las demás noches en la misma lista. Puedes marcar varias ideas como favoritas y guardar una cena como acceso directo."],
         "guide": ["free", "See the Free plan", "Ve qué incluye el plan gratis"]
       },
       {
         "id": "covered-ingredients",
         "title": ["Keep the recipe and buy just what’s missing", "Conserva la receta y compra solo lo que falte"],
-        "copy": ["If you already have tortillas, keep them in the recipe. Check the matching batch, set aside the amount you need and review which tortilla purchases you can remove. Tortillas promised for tomorrow’s lunch stay reserved.", "Si ya tienes tortillas, déjalas en la receta. Revisa el lote, aparta las que necesitas y comprueba qué cantidad puedes quitar de la compra. Las tortillas del almuerzo de mañana siguen apartadas."],
+        "copy": ["Keep tortillas in the recipe. Check the batch at home and reserve what dinner needs. Then review which tortillas you can take off the shopping list. Tomorrow’s lunch stays set aside.", "Deja las tortillas en la receta. Revisa el lote en casa y aparta las que necesitas para cenar. Comprueba cuántas puedes quitar de la compra. Las del almuerzo de mañana siguen apartadas."],
         "guide": ["food", "Follow the pantry-to-dinner example", "Sigue el ejemplo de la despensa a la cena"],
         "fragment": "#pantry-dinner"
       },
@@ -293,13 +293,13 @@
         "guide": ["household", "See dinner at six", "Ver cómo servir la cena a las seis"],
         "fragment": "#serve-dinner",
         "title": ["Work back from the time you want to serve", "Calcula cuándo empezar para servir a tiempo"],
-        "copy": ["On Free, set a dated task such as soaking beans and choose whether to add a reminder. A named U.S. Household planner can also schedule several dishes around the oven, burners and time needed for each step.", "Con el plan gratis, programa una tarea, como remojar los frijoles, y elige si quieres un aviso. En el plan Hogar de Estados Unidos, quien tenga un lugar asignado también puede organizar varios platillos según el horno, las hornillas y la duración de cada paso."]
+        "copy": ["On Free, set a date to soak the beans and add a reminder if you like. A named U.S. Household planner can schedule several dishes around one oven or burner and the time each step takes.", "Con el plan gratis, elige cuándo remojar los frijoles y si quieres un aviso. En el plan Hogar de EE. UU., quien tiene un lugar asignado puede coordinar varios platillos según la duración de cada paso y el horno o las hornillas disponibles."]
       },
       {
         "id": "remember-ingredient",
         "access": "free",
         "title": ["Remember which product you use in a recipe", "Recuerda qué producto usas en una receta"],
-        "copy": ["If you always use the same beans for a soup, choose the matching product and save that choice for this recipe. Next time, check how much is left before you count it toward dinner.", "Si siempre usas los mismos frijoles para una sopa, elige el producto y guarda esa elección para la receta. La próxima vez, revisa cuánto queda antes de contarlo para la cena."]
+        "copy": ["Choose the beans you usually use in your soup. Save that choice for the recipe. Next time, check how much is left before counting it toward dinner.", "Elige los frijoles que usas para la sopa y guarda esa elección en la receta. La próxima vez, revisa cuánto queda antes de contarlo para la cena."]
       }
     ]
   },
@@ -314,47 +314,47 @@
       {
         "id": "follow-recipe-steps",
         "title": ["Follow one step at a time", "Consulta un paso a la vez"],
-        "copy": ["Move forward or back through the written steps. Read the ingredients linked to the current step, or open the full ingredient list when you need it.", "Avanza o regresa entre los pasos de la receta. Consulta los ingredientes vinculados al paso que tienes enfrente o abre la lista completa."]
+        "copy": ["Move forward or back one step at a time. Check the ingredients linked to that step, or open the full list.", "Avanza o retrocede un paso a la vez. Revisa los ingredientes vinculados a ese paso o abre la lista completa."]
       },
       {
         "id": "split-an-ingredient",
         "title": ["Split an ingredient across steps", "Reparte un ingrediente entre varios pasos"],
-        "copy": ["If half the oil goes in the pan and half in the dressing, review the amounts for each step. Change the cooking servings to scale the measured amounts.", "Si usas la mitad del aceite en el sartén y la otra mitad en el aderezo, anota cuánto lleva cada paso. Al ajustar las porciones, puedes ver las nuevas cantidades."]
+        "copy": ["If half the oil goes in the pan and half in the dressing, see how much goes in each step. Change the servings to adjust the amounts.", "Si la mitad del aceite va en el sartén y la otra mitad en el aderezo, revisa cuánto lleva cada paso. Cambia las porciones para ajustar las cantidades."]
       },
       {
         "id": "read-step-aloud",
         "title": ["Hear an instruction aloud", "Escucha una instrucción"],
-        "copy": ["Select the current step or choose cooking directions from a note. Review the words and use an available on-device voice to read them aloud.", "Elige el paso actual o selecciona una instrucción de tus notas. Revisa el texto y escúchalo con una voz disponible en tu iPhone."]
+        "copy": ["Choose a recipe step or directions from a cooking note. Check the text, then let an available iPhone voice read it aloud.", "Elige un paso de la receta o una indicación de tus notas. Revisa el texto y escúchalo con una voz disponible en tu iPhone."]
       },
       {
         "id": "cooking-timers",
         "title": ["Run timers as you cook", "Pon temporizadores mientras cocinas"],
-        "copy": ["Start a timer for a step and choose whether to receive an alert. You can pause or resume it and check which timers have finished during the cooking session.", "Inicia un temporizador para un paso y elige si quieres un aviso. Puedes pausarlo, reanudarlo y revisar cuáles ya terminaron sin salir de la sesión de cocina."],
+        "copy": ["Start a timer for a step. Choose whether you want an alert, pause or resume a timer, and see which ones have finished.", "Pon un temporizador para un paso. Elige si quieres un aviso. Puedes pausarlo, reanudarlo y revisar cuáles ya terminaron."],
         "guide": ["library", "Work backward from the time you want to serve dinner", "Calcula a qué hora empezar para servir la cena a tiempo"],
         "fragment": "#serve-time"
       },
       {
         "id": "record-ingredients-used",
         "title": ["Record what you actually used", "Anota lo que sí usaste"],
-        "copy": ["Changed an ingredient or used only part of a package? Choose the batch, enter the amount if you know it, and review the new pantry counts before confirming.", "¿Cambiaste un ingrediente o usaste solo parte del paquete? Elige el lote, anota la cantidad si la sabes y revisa cómo quedaría la despensa antes de confirmar."]
+        "copy": ["If you used only part of a pack or switched ingredients, choose the batch you used. Enter the amount if you know it. Review the new pantry counts before saving.", "Si usaste parte de un paquete o cambiaste de ingrediente, elige el lote que usaste. Anota la cantidad si la sabes. Revisa cuánto quedará en la despensa antes de confirmar."]
       },
       {
         "id": "count-leftovers",
         "title": ["Count leftovers for another meal", "Cuenta lo que sobró para otra comida"],
-        "copy": ["Record how many servings you made. Then name and count the leftovers you actually stored, and choose where you put them.", "Anota cuántas porciones preparaste. Después ponle nombre a lo que realmente sobró, indica la cantidad y registra dónde lo guardaste."]
+        "copy": ["Count the servings you made. Name the leftovers you stored, then enter the amount and where you put them.", "Cuenta las porciones que preparaste. Ponle nombre a lo que sobró, anota cuánto es y dónde lo guardaste."]
       },
       {
         "id": "batch-cooking",
         "title": ["Cook twice for a week of meals", "Cocina por tandas para toda la semana"],
         "keywords": ["batch cooking meal prep portion calendar", "cocina por lotes cocinar para varios días menú semanal"],
-        "copy": ["With a Household planning seat, choose two cooking days in a private draft shop. Count what each pot actually yielded. If Sunday’s lentil soup comes up short, see which packed lunches are covered and which dinners still need portions.", "Con un lugar de planificación en el plan Hogar, elige dos días para cocinar en el borrador de una compra privada. Cuenta cuántas porciones salieron de cada olla. Si la sopa de lentejas del domingo rindió menos de lo previsto, ve para qué almuerzos alcanza y qué cenas quedan incompletas."],
+        "copy": ["With a Household seat, choose two cooking days in a private draft shop. Record each pot’s actual yield. If the lentil soup comes up short, see which lunches it covers and which dinners still need food.", "Con un lugar en Hogar, elige dos días para cocinar en el borrador de una compra privada. Anota cuánto rindió cada olla. Si la sopa de lentejas no alcanzó, revisa qué almuerzos cubre y para qué cenas falta comida."],
         "guide": ["batch", "Try three different yields for Sunday’s pot", "Prueba con tres cantidades para la olla del domingo"],
         "access": "household"
       },
       {
         "id": "shared-leftover-portions",
         "title": ["Save a leftover portion for a particular day", "Aparta una porción para un día en particular"],
-        "copy": ["When recording a shared meal, a Household planner with permission to record cooking can reserve counted leftovers for a meal and group shown in the app. Reserve one of three portions for Monday lunch and two remain unassigned.", "Al registrar una comida compartida, quien tiene un lugar en el plan Hogar y permiso para registrar lo que se cocinó puede apartar sobrantes para una de las comidas y grupos que aparecen en la app. Si apartas una de tres porciones para el almuerzo del lunes, quedan dos sin asignar."],
+        "copy": ["When you record a shared meal, choose a meal and group for the leftovers. Reserve one of three portions for Monday lunch and two stay unassigned. You need a Household seat and permission to record cooking.", "Al registrar una comida compartida, elige una comida y un grupo para los sobrantes. Si apartas una de tres porciones para el almuerzo del lunes, quedan dos sin asignar. Necesitas un lugar en Hogar y permiso para registrar lo que cocinaste."],
         "guide": ["household", "See how to reserve one of three portions", "Ve cómo apartar una de tres porciones"],
         "fragment": "#hh-leftovers",
         "access": "household"
@@ -363,7 +363,7 @@
         "id": "offer-cooking-step",
         "title": ["Ask another cook to take one step", "Pídele a otra persona que se encargue de un paso"],
         "keywords": ["share a step hand off cooking handoff offer accept", "compartir un paso encargar tarea instrucción de cocina aceptar"],
-        "copy": ["With cooking access in a connected U.S. shop where handoffs are enabled, offer one named adult a step. They can accept, decline or give it back before expiry. Mark cooking progress separately.", "En una compra conectada de Estados Unidos con esta opción habilitada y permiso para cocinar, puedes ofrecerle un paso a otra persona adulta por nombre. Puede aceptarlo, rechazarlo o devolvértelo antes de que venza. El avance de la receta se marca por separado."],
+        "copy": ["If your connected U.S. shop allows it and you have cooking access, offer a recipe step to one adult by name. They can accept, decline or return it before the offer expires. Mark progress separately.", "Si tienes permiso para cocinar y tu compra conectada de EE. UU. admite esta opción, ofrece un paso a una persona adulta por nombre. Puede aceptarlo, rechazarlo o devolverlo antes de que venza. El avance se marca aparte."],
         "guide": ["library", "Try handing off a single cooking step", "Prueba encargarle un paso a otra persona"],
         "fragment": "#share-a-step",
         "access": "connected"
@@ -371,7 +371,7 @@
       {
         "id": "correct-cooking",
         "title": ["Correct an amount after cooking", "Corrige una cantidad después de cocinar"],
-        "copy": ["Reopen the recorded ingredient use, choose the batch and review the correction before saving. If you froze two portions of soup, record those counted leftovers and where you put them.", "Abre el registro de lo que usaste, elige el lote y revisa la corrección antes de guardarla. Si congelaste dos porciones de sopa, anota esas porciones y dónde las pusiste."]
+        "copy": ["Open your record of what you used. Choose the batch and check the correction before saving. If you froze two portions of soup, record the portions and where you put them.", "Abre el registro de lo que usaste, elige el lote y revisa la corrección antes de guardar. Si congelaste dos porciones de sopa, anota las porciones y dónde las pusiste."]
       },
       {
         "example": "smaller-dinner",
@@ -381,7 +381,7 @@
         "id": "cooking-step-note",
         "access": "free",
         "title": ["Leave a private note on one recipe step", "Deja una nota privada en un paso de la receta"],
-        "copy": ["When cooking a saved recipe in your private workspace, add a note to the step you want to remember. A note like “my oven needs two more minutes” stays with that instruction.", "Cuando cocines una receta guardada en tu espacio privado, anota lo que quieras recordar junto al paso correspondiente. Por ejemplo, «mi horno necesita dos minutos más»."]
+        "copy": ["In a private saved recipe, attach a note to one instruction, such as “My oven needs two more minutes.” You’ll find it there next time.", "Al cocinar una receta guardada en privado, agrega una nota al paso que corresponda. Por ejemplo, «mi horno necesita dos minutos más». La encontrarás ahí la próxima vez."]
       }
     ]
   },
@@ -396,40 +396,40 @@
       {
         "id": "prepare-retailer-order",
         "title": ["Prepare the list for your retailer", "Prepara la lista para tu tienda"],
-        "copy": ["Copy or share a dated version of your reviewed basket. Place the order with your retailer, then record that you placed it.", "Copia o comparte la lista revisada con su fecha. Haz el pedido directamente con tu tienda y después anota en la app que ya lo hiciste."]
+        "copy": ["Review your basket, then copy or share a dated list. Place the order with the retailer and mark it as placed in the app.", "Revisa la lista y envía una copia con fecha. Haz el pedido directamente con la tienda y márcalo como hecho en la app."]
       },
       {
         "id": "record-shortages",
         "title": ["Record substitutions and shortages", "Anota sustituciones y faltantes"],
-        "copy": ["Record the item you received, how many arrived and how many are usable. Open the meal breakdown to see which dinners still need food after lunch reservations.", "Anota qué producto te entregaron, cuántas piezas llegaron y cuántas puedes usar. Revisa qué falta para cada cena después de respetar lo que apartaste para el almuerzo."]
+        "copy": ["Enter the item you received, how many arrived and how many were usable. Open the dinner breakdown to see what’s missing after setting lunch aside.", "Anota qué producto te entregaron, cuántas piezas llegaron y cuántas sirven. Revisa qué falta para cada cena después de apartar el almuerzo."]
       },
       {
         "id": "review-receipt-photo",
         "keywords": ["scan receipt scanner photograph till grocery receipt digitize upload take a picture of my receipt", "escanear escanea escáner digitalizar fotografiar subir tomar foto de mi ticket de compra recibo del súper nota de compra"],
         "title": ["Scan a receipt and check what the app read", "Escanea tu ticket y revisa lo que leyó la app"],
-        "copy": ["Open a receipt photo or screenshot and review the lines. Correct the food name, quantity and currency, and choose the groceries that belong in your pantry.", "Abre una foto o captura de tu ticket y revisa cada renglón. Corrige el nombre, la cantidad y la moneda, y elige qué productos vas a guardar en la despensa."],
+        "copy": ["Open a receipt photo or screenshot. Check each line’s food, quantity and currency. Choose which groceries to put in the pantry.", "Abre una foto o captura del ticket. Revisa el producto, la cantidad y la moneda de cada renglón. Elige qué vas a guardar en la despensa."],
         "guide": ["receipt", "Review a receipt photo before updating the pantry", "Revisa la foto de un ticket antes de actualizar la despensa"]
       },
       {
         "id": "finish-receipt-draft",
         "title": ["Finish a receipt later", "Termina de revisar el ticket después"],
-        "copy": ["Save the receipt draft on your iPhone before taking a break. Open Receipts and drafts in History to pick up with your saved text and choices.", "Guarda el borrador del ticket en el iPhone antes de hacer una pausa. En el historial puedes volver a abrirlo con el texto y los cambios que guardaste."]
+        "copy": ["Save the receipt draft on your iPhone. When you’re ready, open Receipts and drafts in History to continue with the text and choices you saved.", "Guarda el borrador del ticket en tu iPhone. Cuando tengas tiempo, ábrelo en Historial para seguir con el texto y los cambios que guardaste."]
       },
       {
         "id": "track-a-refund",
         "title": ["Track a charge or refund", "Dale seguimiento a un cargo o reembolso"],
-        "copy": ["Keep a payment hold separate from the charge that posts. Leave a promised credit pending until it appears so you can tell what the purchase actually cost.", "Distingue la retención temporal del cargo que sí se aplicó. Deja el reembolso como pendiente hasta que aparezca para saber cuánto costó realmente la compra."]
+        "copy": ["Record a payment hold separately from the charge that posts. Keep a promised credit pending until it appears. Then you can see what the trip cost.", "Anota la retención temporal aparte del cargo que se aplicó. Deja el reembolso como pendiente hasta que aparezca. Así verás cuánto costó la compra."]
       },
       {
         "id": "share-cooking-notes",
         "title": ["Leave instructions for the cook", "Deja indicaciones para quien cocina"],
-        "copy": ["Prepare a dated note with the portions, food to set aside and anything still missing. Choose the recipient’s language and review the wording before you share it.", "Prepara una nota con fecha, las porciones, lo que hay que apartar y lo que todavía falta. Elige el idioma de quien va a cocinar y revisa el texto antes de compartirlo."]
+        "copy": ["Write a dated note for the cook. Include portions, food to set aside and anything missing. Choose the cook’s language and check the note before sending.", "Escribe una nota con fecha para quien cocina. Incluye las porciones, lo que hay que apartar y lo que falta. Elige su idioma y revisa la nota antes de enviarla."]
       },
       {
         "id": "compare-replacement-offers",
         "title": ["Compare two pickup substitutions", "Compara dos sustituciones de un pedido"],
         "keywords": ["replacement offer groceries pickup order budget", "sustituto reemplazo sustituciones pedido para recoger supermercado presupuesto"],
-        "copy": ["Before answering the store, compare what happens to dinner and the pickup budget if you accept one replacement or both.", "Antes de contestarle a la tienda, compara para qué cenas alcanza la comida y cuánto pagarías si eliges un sustituto o los dos."],
+        "copy": ["Before replying to the store, see which dinners you can make and what the pickup will cost if you take one replacement or both.", "Antes de contestar a la tienda, revisa para qué cenas alcanza y cuánto costaría el pedido si aceptas un sustituto o los dos."],
         "guide": ["pickup", "Compare the tortilla and bean offers", "Compara las opciones de tortillas y frijoles"],
         "fragment": "#competing-offers"
       },
@@ -437,7 +437,7 @@
         "id": "choose-backup-dinner",
         "title": ["Choose a backup dinner after a short pickup", "Elige una cena de respaldo si algo faltó en el pedido"],
         "keywords": ["backup dinner fallback pickup missing late", "cena alternativa de respaldo faltantes pedido incompleto pasar por pedido"],
-        "copy": ["When groceries are missing from a placed shared order, the assigned shopper with a Household seat can compare accepted backup dinners against the food that arrived, lunch portions already held and the time left to cook.", "Si faltan productos de un pedido compartido que ya hiciste, quien tiene la compra a su cargo y un lugar en el plan Hogar puede comparar cenas de respaldo ya aceptadas según lo que llegó, las porciones apartadas para el almuerzo y el tiempo para cocinar."],
+        "copy": ["If items are missing from a shared order you placed, compare the backup dinners you already approved. Check what arrived, what’s reserved for lunch and the time left to cook. The assigned shopper needs a Household seat.", "Si faltan productos de un pedido compartido que ya hiciste, compara las cenas de respaldo que aceptaste. Revisa qué llegó, lo apartado para el almuerzo y el tiempo para cocinar. Quien lleva la compra necesita un lugar en Hogar."],
         "guide": ["pickup", "Work out which dinner can be ready by six", "Revisa qué cena puedes servir a las seis"],
         "fragment": "#backup-dinner",
         "access": "household"
@@ -445,13 +445,13 @@
       {
         "id": "receipt-prices",
         "title": ["Save a price from a receipt", "Guarda un precio del ticket"],
-        "copy": ["Check the printed item, pack and amount before you save a suggested price. Keep the date, store and currency with it. If one pack was damaged, record how much arrived and how much you could put away.", "Comprueba el producto, el paquete y el importe impreso antes de guardar un precio sugerido. Conserva la fecha, la tienda y la moneda. Si un paquete llegó dañado, anota cuánto recibiste y cuánto pudiste guardar."],
+        "copy": ["Check the item, pack and amount printed on the receipt. Save the price with its date, store and currency. For a damaged pack, record both what arrived and what you could put away.", "Revisa el producto, la presentación y el importe del ticket. Guarda el precio con la fecha, la tienda y la moneda. Si un paquete llegó dañado, anota cuánto recibiste y cuánto pudiste guardar."],
         "guide": ["pricebook", "Read a dated price comparison", "Consulta una comparación de precios con fecha"]
       },
       {
         "id": "repeat-receipt",
         "title": ["Buy a few things from an earlier receipt", "Vuelve a comprar algunos productos de un ticket"],
-        "copy": ["Open a reviewed purchase, choose the items you need again and select the destination list. Check the matching lines already on that list before confirming.", "Abre una compra revisada, elige qué productos necesitas otra vez y selecciona la lista donde vas a ponerlos. Antes de confirmar, revisa cuáles ya estaban anotados."],
+        "copy": ["Open a reviewed purchase. Choose the groceries you want again and the destination list. Check which items are already there before you confirm.", "Abre una compra revisada. Elige qué productos quieres repetir y selecciona la lista. Revisa cuáles ya están en ella antes de confirmar."],
         "guide": ["receipt", "See how receipt lines are reviewed", "Revisa los productos que vienen en el ticket"]
       },
       {
@@ -462,13 +462,13 @@
         "id": "dinner-carryover",
         "access": "free",
         "title": ["Plans changed after pickup? Save the food for another night", "¿Cambió la cena después de recoger el pedido? Aparta la comida para otra noche"],
-        "copy": ["If you eat out after picking up groceries for a planned dinner, count what you actually have. Reserve that amount for a later dinner. Portions already set aside for lunch keep their place.", "Si sales a cenar después de recoger el súper, cuenta cuánto te queda de un ingrediente de la cena planeada. Aparta esa cantidad para otra noche. Lo que ya guardaste para el almuerzo sigue apartado."]
+        "copy": ["Eating out after pickup? Count the food you brought home for dinner and reserve it for a later night. Food already set aside for lunch stays there.", "¿Vas a cenar fuera después de recoger el pedido? Cuenta lo que trajiste para la cena y aparta esa cantidad para otra noche. Lo del almuerzo sigue reservado."]
       },
       {
         "id": "short-pickup-portions",
         "access": "free",
         "title": ["When fewer groceries arrive, see which dinners still work", "Si llega menos comida, revisa para qué cenas alcanza"],
-        "copy": ["If only six tortillas arrive and two are for lunch, see which dinner can use the other four and how many you still need.", "Si solo llegan seis tortillas y dos son para el almuerzo, revisa para qué cena alcanzan las otras cuatro y cuántas faltan."],
+        "copy": ["Six tortillas arrived. Two are for lunch. Check which dinner you can make with the other four and how many tortillas you still need.", "Llegaron seis tortillas y dos son para el almuerzo. Revisa qué cena puedes preparar con las otras cuatro y cuántas tortillas te faltan."],
         "guide": ["pickup", "See the six-tortilla example", "Ver el ejemplo de las seis tortillas"],
         "fragment": "#meal-count"
       }
@@ -485,46 +485,46 @@
       {
         "id": "export-records",
         "title": ["Export a readable record", "Exporta una copia fácil de leer"],
-        "copy": ["Select the records and preview the text, including any private details. Then choose where to save the copy or who should receive it.", "Elige los registros y revisa el texto, incluidos los detalles personales. Después decide dónde guardar la copia o con quién compartirla."]
+        "copy": ["Choose the records to export. Preview the text and any private details, then decide where to save it or who should receive it.", "Elige los registros que quieres exportar. Revisa el texto y sus detalles personales. Decide dónde guardar la copia o con quién compartirla."]
       },
       {
         "id": "recover-records",
         "title": ["Move saved records to another iPhone", "Lleva tus registros a otro iPhone"],
-        "copy": ["Create an encrypted recovery file and keep the key separately. On the other phone, open the file, enter the key and check the dates before importing separate copies.", "Crea un archivo de recuperación cifrado y guarda la clave por separado. En el otro teléfono, abre el archivo, escribe la clave y revisa las fechas antes de importar las copias."]
+        "copy": ["Save an encrypted recovery file and keep the key separately. On the other iPhone, open the file, enter the key and check the dates. Import the records as separate copies.", "Guarda un archivo de recuperación cifrado y conserva la clave por separado. En el otro iPhone, abre el archivo, escribe la clave y revisa las fechas. Importa los registros como copias separadas."]
       },
       {
         "id": "dinner-widget",
         "title": ["See tonight’s dinner on your Home Screen", "Consulta la cena en la pantalla de inicio"],
-        "copy": ["Choose whether the Tonight widget shows a dinner title or just a count. A separate Use soon widget can show how many foods are due for a check.", "Elige si el widget de la cena muestra su nombre o solo una cifra. Con el widget Usar pronto también puedes ver cuántos alimentos toca revisar."]
+        "copy": ["Choose a dinner title or a count for the Tonight widget. Add the Use soon widget to see how many foods are due for a check.", "Elige si el widget de la cena muestra su nombre o solo una cifra. Agrega el widget Usar pronto para ver cuántos alimentos toca revisar."]
       },
       {
         "id": "copy-reminders",
         "title": ["Copy groceries from Apple Reminders", "Trae productos de Recordatorios de Apple"],
-        "copy": ["Choose unfinished titles from one list, or paste titles yourself. Review duplicates and send the copies to a shopping list. The originals keep their completion status in Reminders.", "Selecciona pendientes de una lista o pega sus títulos. Revisa si hay repetidos y agrega las copias a tu lista del súper. Los originales conservan su estado en Recordatorios."]
+        "copy": ["Choose unfinished items from one Reminders list or paste their titles. Check for duplicates and copy what you need to your grocery list. Their completion status stays the same in Reminders.", "Elige los pendientes de una lista de Recordatorios o pega sus títulos. Busca repetidos y copia lo que necesites a la lista del súper. Cada pendiente conserva su estado en Recordatorios."]
       },
       {
         "id": "add-dinner-to-calendar",
         "title": ["Put dinner or prep time on Calendar", "Agrega al Calendario la cena o la hora de empezar"],
-        "copy": ["Review the title, time and calendar before saving an event. It’s a one-time copy, so if dinner moves, update the event in Calendar.", "Revisa el título, la hora y el calendario de destino antes de guardar el evento. Se crea una copia. Si cambias de día la cena, actualiza también el evento en Calendario."]
+        "copy": ["Check the title, time and calendar before saving the event. If you move dinner later, update this one-time copy in Calendar too.", "Revisa el título, la hora y el calendario antes de guardar el evento. Si después mueves la cena, actualiza también la copia en Calendario."]
       },
       {
         "id": "saved-comparisons",
         "title": ["Find last week’s pack comparison", "Busca la comparación de paquetes de la semana pasada"],
-        "copy": ["Search the saved comparisons by item name. Open the one for eggs, enter today’s pack sizes and prices and save a revision. Your earlier comparison stays in History.", "Busca por nombre de producto en las comparaciones guardadas. Abre la de huevos, anota los tamaños y precios de hoy y guarda la nueva versión. La comparación anterior sigue en Historial."],
+        "copy": ["Search your saved comparisons for eggs. Enter today’s pack sizes and prices, then save the revision. You can still open the earlier comparison in History.", "Busca «huevos» en tus comparaciones guardadas. Anota los tamaños y precios de hoy y guarda la nueva versión. La comparación anterior sigue en Historial."],
         "guide": ["calculator", "Compare two packs using your own prices", "Compara dos paquetes con tus precios"]
       },
       {
         "id": "pickup-history",
         "access": "private_and_shared",
         "title": ["Look up what happened to a pickup", "Consulta qué pasó con un pedido"],
-        "copy": ["In your private pickup history, reopen the decision you saved and record what actually happened. You can also revisit checked groceries, receipts and food-use records. In a connected U.S. shop, access to a saved household record and permission to search across shops are separate.", "En el historial privado de pedidos, abre la decisión que guardaste y anota qué pasó en realidad. También puedes volver a consultar los productos que llevaste, los tickets y lo que usaste. En una compra conectada de Estados Unidos, leer un registro del hogar y buscar entre varias compras requieren permisos distintos."],
+        "copy": ["In your private history, open a saved pickup decision and record what happened. You can also find groceries you picked, receipts and food you used. In a connected U.S. household, reading one record and searching other shops need separate permissions.", "Abre una decisión guardada en tu historial privado y anota qué pasó con el pedido. También puedes consultar los productos que llevaste, los tickets y lo que usaste. En un hogar conectado de EE. UU., ver un registro y buscar en otras compras requieren permisos distintos."],
         "guide": ["pickup", "Follow a pickup with missing food", "Revisa el caso de un pedido incompleto"]
       },
       {
         "id": "actual-price",
         "access": "free",
         "title": ["What did I actually pay last time?", "¿Cuánto pagué la última vez?"],
-        "copy": ["Filter the price history to purchases. A shelf tag might say one price and the receipt another. Pick the same pack and look up its recorded store, date and price.", "En el historial, filtra los precios que sí pagaste. El precio del estante puede ser distinto al del ticket. Busca el mismo paquete y revisa la tienda, la fecha y el precio registrado."],
+        "copy": ["Filter history to prices you paid. For the same pack, check the store, date and receipt price. The shelf tag may have shown a different price.", "Filtra el historial para ver los precios que pagaste. Busca el mismo paquete y revisa la tienda, la fecha y el precio del ticket. El estante pudo mostrar otro precio."],
         "guide": ["pricebook", "See the tortilla price example", "Ver el ejemplo de las tortillas"],
         "fragment": "#pb-paid"
       },
@@ -532,7 +532,7 @@
         "id": "confirmed-order-change",
         "access": "connected",
         "title": ["See what the store changed after you placed an order", "Consulta qué cambió la tienda después de hacer el pedido"],
-        "copy": ["When the retailer confirms a change to a shared order, the authorized shopper can record it and compare it with the original. The household can check what was ordered before recording what actually arrived.", "Si la tienda confirma un cambio en un pedido compartido, la persona autorizada puede registrarlo y compararlo con el original. Quienes tienen acceso pueden revisar qué se pidió antes de anotar lo que llegó."]
+        "copy": ["When the retailer confirms a change, the authorized shopper can record it beside the original shared order. Check what was ordered before recording what arrived.", "Si la tienda confirma un cambio, quien tiene permiso puede anotarlo junto al pedido compartido original. Revisa qué se pidió antes de registrar qué llegó."]
       }
     ]
   },
@@ -547,36 +547,36 @@
       {
         "id": "language-and-currency",
         "title": ["Change the app language or grocery currency", "Cambia el idioma de la app o la moneda de la compra"],
-        "copy": ["Choose light, dark or iPhone appearance. Open the app’s iOS language settings for English or Spanish. Choose dollars or pesos where a grocery amount has a currency picker. Changing the language preserves the currency of earlier purchases.", "Elige la apariencia clara, oscura o la del iPhone. Abre los ajustes de idioma de la app en iOS para elegir español o inglés. Donde aparezca el selector de moneda, puedes anotar pesos o dólares. Los importes anteriores conservan su moneda al cambiar de idioma."]
+        "copy": ["Choose English or Spanish in the app’s iOS language settings. Use dollars or pesos where a currency picker appears. Older purchases keep their currency. You can also choose light, dark or your iPhone’s current appearance.", "Elige español o inglés en los ajustes de idioma de la app en iOS. Donde puedas elegir la moneda, usa pesos o dólares. Las compras anteriores conservan su moneda. También puedes usar la apariencia clara, oscura o la del iPhone."]
       },
       {
         "id": "spelling",
         "title": ["Forget a spelling correction", "Borra una corrección de ortografía"],
-        "copy": ["If you choose to remember spelling corrections on this phone, open Settings to review or forget a saved correction. You can also turn off this option.", "Si elegiste recordar correcciones en este iPhone, entra a Configuración para revisarlas o borrar una. También puedes desactivar la opción."]
+        "copy": ["If your iPhone remembers spelling corrections, open Settings to review a correction, remove it or stop saving corrections.", "Si guardas correcciones de ortografía en tu iPhone, abre Configuración para revisar o borrar una. También puedes dejar de guardarlas."]
       },
       {
         "id": "lost-device",
         "access": "private_and_shared",
         "title": ["What if I lose my iPhone?", "¿Qué hago si pierdo el iPhone?"],
-        "copy": ["Help explains what you can recover with a saved backup file and its key. Signing in to your household gives you access to its permitted records. To bring back your private pantry, use its backup.", "La ayuda explica qué puedes recuperar con un archivo de respaldo y su clave. Al iniciar sesión en tu hogar puedes consultar los registros a los que tengas acceso. Para recuperar tu despensa privada, usa su respaldo."]
+        "copy": ["Use a saved backup file and its key to recover your private pantry. Help lists what the backup can restore. To see shared records you have permission to use, sign back in to your household.", "Recupera tu despensa privada con su archivo de respaldo y su clave. La ayuda explica qué puedes recuperar. Para ver los registros compartidos a los que tienes acceso, vuelve a iniciar sesión en tu hogar."]
       },
       {
         "id": "permission-help",
         "access": "private_and_shared",
         "title": ["Check who can see the list, pantry or budget", "Consulta quién puede ver la lista, la despensa o el presupuesto"],
-        "copy": ["Read the family permissions guide offline. To check your own access, open the selected household and shop. The shopper, planning seat and budget permissions each control a different action.", "Consulta sin conexión la guía de permisos del hogar. Para revisar tu acceso, abre el hogar y la compra correspondientes. Estar a cargo de la compra, tener un lugar de planificación y ver el presupuesto son permisos distintos."],
+        "copy": ["Read the household permissions guide offline. Open your household and the trip to check who can shop, who can plan and who can see the budget.", "Lee la guía de permisos del hogar sin conexión. Abre tu hogar y la compra para revisar quién lleva el súper, quién puede planear y quién puede ver el presupuesto."],
         "guide": ["household", "Read about roles and membership", "Consulta los permisos y la membresía"],
         "fragment": "#hh-billing"
       },
       {
         "id": "alerts-shortcuts",
         "title": ["Choose an alert or a shortcut", "Configura un aviso o un atajo"],
-        "copy": ["With notification permission, choose a time to check food or bring something on the next trip. Supported iPhone shortcuts can open grocery entry or stage a dictated item for review.", "Si permites las notificaciones, elige cuándo revisar un alimento o recordar algo para la próxima compra. Los atajos compatibles del iPhone pueden abrir la lista o dejar un producto dictado listo para revisar."]
+        "copy": ["Allow notifications to set a time to check food or bring something to the store. Supported iPhone shortcuts can open your list or prepare a dictated item for review.", "Permite las notificaciones para elegir cuándo revisar un alimento o recordar algo antes de ir al súper. Los atajos compatibles del iPhone te dejan abrir la lista o dictar un producto y revisarlo."]
       },
       {
         "id": "share-into-app",
         "title": ["Send a recipe link or grocery text into the app", "Abre en la app una receta o el texto de una lista"],
-        "copy": ["From a compatible app, choose Room in the Cart in the iPhone share menu. Open the staged text, supported receipt file or recipe link, then choose what to keep and where to save it.", "Desde una app compatible, elige Room in the Cart en el menú Compartir del iPhone. Abre el texto, el archivo de ticket compatible o el enlace a la receta. Revisa qué quieres conservar y dónde guardarlo."]
+        "copy": ["In a compatible app’s iPhone share menu, choose Room in the Cart. Review the staged grocery text, supported receipt file or recipe link. Choose what to keep and where to save it.", "En una app compatible, elige Room in the Cart en el menú Compartir del iPhone. Revisa el texto de la lista, el archivo de ticket compatible o el enlace de la receta. Elige qué guardar y dónde."]
       }
     ]
   },
@@ -584,39 +584,39 @@
     "id": "household",
     "nav": ["Free and Household plans", "Plan gratis y plan Hogar"],
     "title": ["Do we need the annual Household plan?", "¿Nos conviene el plan Hogar anual?"],
-    "intro": ["The private tools are free at launch in the U.S. and Mexico. Household Annual is planned for eligible adults in the U.S. App Store at $49.99 a year. Connected actions depend on the service and permissions for the selected shop.", "El lanzamiento en México incluye las herramientas privadas gratuitas. Las nuevas suscripciones al plan Hogar solo están previstas para la App Store de Estados Unidos. Los ejemplos de colaboración requieren el servicio habilitado y permisos para la compra."],
+    "intro": ["Free is planned for iPhone in the U.S. and Mexico. Household Annual is planned at USD 49.99 a year for eligible U.S. adults. What you can share depends on the trip and your permissions.", "El plan gratis está previsto para iPhone en México y EE. UU. Solo en EE. UU., una persona adulta que reúna los requisitos podrá contratar Hogar por un precio previsto de USD 49.99 al año. Lo que puedes compartir depende de la compra y de tus permisos."],
     "links": [["free", "See what you can do on Free", "Consulta qué incluye el plan gratis"], ["household", "Compare Free and Household on iPhone", "Compara el plan gratuito y el plan Hogar"]],
     "location": ["Settings · Household membership", "Configuración · Membresía del hogar"],
     "items": [
       {
         "id": "plan-privately",
         "title": ["Plan privately for free", "Planea tus compras gratis"],
-        "copy": ["Keep a private grocery list and pantry, plan dinners by hand, keep one dinner ready to reuse and compare two store quotes you enter. These tools work without an account.", "Lleva tu lista y tu despensa en privado, planea las cenas a mano, guarda una para volver a usarla y compara los precios que anotes de dos tiendas. Puedes hacerlo sin crear una cuenta."]
+        "copy": ["Keep a private list and pantry without an account. Plan dinners one at a time, save one to repeat and compare prices you enter for two stores.", "Lleva tu lista y despensa en privado sin crear una cuenta. Planea una cena a la vez, guarda una para repetirla y compara los precios que anotes de dos tiendas."]
       },
       {
         "id": "assign-planners",
         "title": ["Choose two adult planners", "Elige a las dos personas que planean"],
-        "copy": ["The payer assigns up to two named adult planning seats in total. They can use one seat or give both to other adults. A seat does not grant access to a shop’s budget.", "Quien paga asigna un máximo de dos lugares en total a personas adultas por nombre. Puede usar uno o dar ambos a otras personas adultas. Ver el presupuesto de una compra requiere un permiso aparte."],
+        "copy": ["The payer can give seats to two named adults, or keep one and give the other to someone else. Each adult needs separate permission to see a trip’s budget.", "Quien paga puede dar los dos lugares a otras personas adultas o usar uno y asignar el otro. Cada lugar lleva un nombre. Ver el presupuesto de una compra requiere un permiso aparte."],
         "access": "payer"
       },
       {
         "id": "repeat-dinner-rotation",
         "access": "private_and_shared",
         "title": ["Repeat a dinner rotation", "Repite un menú de varias cenas"],
-        "copy": ["On Free, select individual dinners from last week to repeat. A named Household planner can also save a rotation, pick the nights to reuse it and review staple suggestions from past shops when repeating a week.", "En el plan gratuito puedes elegir cenas de la semana pasada para repetirlas. Con un lugar en el plan Hogar también puedes guardar un menú de varias cenas, elegir las noches para repetirlo y ver sugerencias de básicos de compras anteriores al repetir una semana."]
+        "copy": ["On Free, pick last week’s dinners one at a time. With a named Household seat, save a rotation, choose nights to repeat it and check suggestions for staples from earlier trips.", "Con el plan gratis, repite las cenas de la semana pasada una a la vez. Con un lugar asignado en Hogar, guarda un menú, elige las noches para repetirlo y revisa los básicos sugeridos de compras anteriores."]
       },
       {
         "id": "compare-dinner-plans",
         "access": "private_and_shared",
         "title": ["Compare two dinner plans", "Compara dos planes de cenas"],
-        "copy": ["Preview a change in guests or dinners on Free. A named Household planner can apply an eligible proposal after reviewing the whole packs, protected portions and unknown prices. In a shared shop, the assigned shopper confirms the change.", "Con el plan gratis puedes ver qué pasaría si cambias los invitados o la cena. En el plan Hogar se puede aplicar una propuesta autorizada tras revisar los paquetes completos, las porciones apartadas y los precios pendientes. En una compra compartida, confirma quien hace el súper."],
+        "copy": ["On Free, preview a change of guests or dinners. A named Household planner can apply an eligible proposal after checking whole packs, food set aside and missing prices. In a shared shop, the assigned shopper confirms it.", "Con el plan gratis puedes ver qué cambiaría con otros invitados u otras cenas. Con un lugar en Hogar puedes revisar y aplicar una propuesta permitida tras comprobar paquetes completos, porciones apartadas y precios pendientes. En una compra compartida, confirma quien hace el súper."],
         "guide": ["household", "Compare two dinner pairs and the rest of the basket", "Compara dos pares de cenas y el resto de la compra"],
         "fragment": "#hh-dinner-pairings"
       },
       {
         "id": "request-groceries",
         "title": ["Send a grocery request", "Pide algo para el súper"],
-        "copy": ["An invited adult contributor in a connected household can request an item and see the outcome. Only the assigned shopper can approve a shared basket change. Viewing a shop’s budget requires separate permission, even for a paid planner.", "En un hogar conectado, una persona adulta invitada puede pedir un producto y ver la respuesta. Solo quien tiene la compra a su cargo puede aprobar cambios en la canasta compartida. Para ver el presupuesto se necesita un permiso aparte, incluso con un lugar en el plan Hogar."],
+        "copy": ["An invited adult with request permission can ask for a grocery and see the response. Only the assigned shopper can approve a basket change. Everyone needs separate permission to see this trip’s budget.", "Una persona adulta invitada con permiso puede pedir un producto y ver la respuesta. Solo quien lleva la compra puede aprobar un cambio en la lista. Cada persona necesita permiso aparte para ver el presupuesto."],
         "guide": ["shared", "See how the shopper reviews a request for cereal", "Ve cómo se revisa una solicitud de cereal"],
         "fragment": "#request",
         "access": "connected"
@@ -625,13 +625,13 @@
         "id": "choose-what-to-share",
         "access": "private_and_shared",
         "title": ["Choose what to share", "Elige qué compartes"],
-        "copy": ["Joining a household leaves your private pantry, dinners and lists on your phone. Choose the groceries to send to the household. Your own records and exports stay available on Free.", "Al unirte a un hogar, tus listas, cenas y despensa privadas siguen en tu teléfono. Tú eliges qué productos enviar al hogar. Con el plan gratuito conservas el acceso a tus registros y puedes exportarlos."]
+        "copy": ["When joining a household, choose which groceries to send. Your private pantry, dinners and lists stay on your iPhone. You can still read and export your records on Free.", "Al unirte a un hogar, tú eliges qué productos compartir. Tus listas, cenas y despensa privadas siguen en el iPhone. Con el plan gratis puedes seguir consultando y exportando tus registros."]
       },
       {
         "id": "shared-grocery-list",
         "title": ["Split the grocery list between two shoppers", "Repártanse la lista del súper"],
         "keywords": ["shared grocery list live picking", "lista compartida compras en tiempo real"],
-        "copy": ["For a U.S. shop with shared picking enabled, the assigned shopper chooses which rows to share with one named adult and when that access ends. Each can see who claimed a row and which quantities are still needed.", "En una compra de Estados Unidos que tenga habilitada esta opción, quien hace el súper elige qué renglones comparte con otra persona adulta y cuándo vence el permiso. Ambos pueden ver quién se encargó de cada producto y cuánto falta."],
+        "copy": ["If a U.S. trip offers shared picking, the assigned shopper chooses the rows to share with one named adult and when access ends. Both can see who claimed each item and how much is left to buy.", "Si la compra de EE. UU. permite marcar productos entre dos, quien lleva la compra elige qué renglones compartir con otra persona adulta y cuándo vence el permiso. Ambas ven quién tomó cada producto y cuánto falta."],
         "guide": ["shared", "Follow the two shoppers through the store", "Sigue a las dos personas por los pasillos"],
         "access": "connected"
       },
@@ -639,7 +639,7 @@
         "id": "ask-about-cupboard",
         "title": ["Ask another adult to check the cupboard", "Pídele a otra persona que revise la alacena"],
         "keywords": ["pantry cupboard check ask household adult", "preguntar despensa revisar alacena persona adulta hogar"],
-        "copy": ["On an eligible shared draft trip, two adults with Household planning seats can check one grocery before the shopper buys it. The shopper reviews the reply and decides whether to change the list.", "En el borrador de una compra compartida, dos personas adultas con lugares de planificación en el plan Hogar pueden consultar si queda un producto en casa. Quien hace la compra revisa la respuesta y decide si cambia la lista."],
+        "copy": ["While the shared trip is a draft, the shopper can ask the other adult to check one ingredient. Both need planning seats and access to the trip. The shopper reads the reply and decides whether to change the list.", "Mientras la compra compartida siga en borrador, quien hace el súper puede pedirle a otra persona que revise un ingrediente. Ambas necesitan un lugar para planear y acceso a esa compra. Quien lleva la compra lee la respuesta y decide si cambia la lista."],
         "guide": ["household", "Try the cupboard replies", "Prueba las respuestas sobre la alacena"],
         "fragment": "#cupboard-check",
         "access": "household"
@@ -648,7 +648,7 @@
         "id": "change-saved-week",
         "title": ["Take two dinners off a saved week", "Quita dos cenas de un menú guardado"],
         "keywords": ["change saved nights remove skip week rice packs", "quitar cancelar cenas semana guardada arroz bolsas"],
-        "copy": ["On a connected shared draft shop, see which saved dinners and lunches would stay if you removed two nights. The assigned shopper with a Household seat can review the bags before and after, then choose whether to confirm.", "En el borrador de una compra compartida y con conexión, revisa qué cenas y almuerzos quedarían si quitaras dos noches. Quien tiene la compra a su cargo y un lugar en el plan Hogar puede comparar cuántas bolsas se necesitan y decidir si confirma."],
+        "copy": ["While a shared draft is online, see which dinners and lunches would stay if two nights were removed. The assigned shopper with a Household seat reviews the old and new pack counts before confirming.", "Con conexión, abre la compra compartida en borrador. Revisa qué cenas y almuerzos quedarían si quitaras dos noches. Quien lleva la compra y tiene un lugar en Hogar compara los paquetes antes y después, y decide si confirma."],
         "guide": ["household", "Try taking Tuesday and Thursday off the plan", "Prueba quitar el martes y el jueves del menú"],
         "fragment": "#saved-week",
         "access": "household"
@@ -657,7 +657,7 @@
         "id": "cost-of-saved-week",
         "title": ["See how the cost of a shared week changed", "Revisa cómo cambió el costo del menú compartido"],
         "keywords": ["cost history budget repeat week pending hold price coverage", "historial presupuesto semana compartida cargos abonos retención"],
-        "copy": ["Compare the original grocery estimate for a repeated week with the changes you accepted. Check how many items had prices, then look separately at the reported charges and credits. A second Household planner needs this shop’s budget permission.", "Compara la estimación original de una semana que repetiste con los cambios que aceptaste. Revisa cuántos productos tenían precio y consulta por separado los cargos y abonos registrados. La otra persona del plan Hogar necesita permiso para ver el presupuesto de esa compra."],
+        "copy": ["Compare a saved week’s grocery estimate with the changes you accepted. Check how many items had prices. Look up charges and credits separately. The second planner needs this trip’s budget permission.", "Compara la estimación de una semana guardada con los cambios que aceptaste. Revisa cuántos productos tenían precio. Consulta por separado los cargos y abonos. La otra persona necesita permiso para ver el presupuesto de esa compra."],
         "guide": ["household", "See how the extra bag of rice changed the subtotal", "Ve cuánto subió el subtotal con otra bolsa de arroz"],
         "fragment": "#shared-week-costs",
         "access": "household"
@@ -665,7 +665,7 @@
       {
         "id": "three-dinners-one-basket",
         "title": ["Make one grocery list for three dinners", "Haz una sola lista del súper para tres cenas"],
-        "copy": ["Pick a saved recipe for each of three open nights. The app adds up the ingredients they share and shows how many packs to buy. In your private list, check the amounts and missing prices before you add anything. You need access to its budget.", "Elige una receta guardada para cada una de tres noches libres. La app suma los ingredientes que se repiten y muestra cuántos paquetes comprar. En tu lista privada, revisa las cantidades y los precios que falten antes de agregar nada. Necesitas permiso para ver el presupuesto."],
+        "copy": ["Choose recipes for three open nights. The app adds up shared ingredients and shows whole packs. Review quantities and missing prices before adding groceries to your private list. You need budget access.", "Elige recetas para tres noches libres. La app suma los ingredientes que se repiten y muestra cuántos paquetes comprar. Revisa cantidades y precios pendientes antes de agregar productos a tu lista privada. Necesitas permiso para ver el presupuesto."],
         "access": "household",
         "guide": ["household", "See how the iPhone combines ingredients", "Ve cómo el iPhone suma los ingredientes"],
         "fragment": "#hh-basket"
@@ -678,19 +678,19 @@
         "id": "matching-requests",
         "access": "connected",
         "title": ["Did two people ask for the same groceries?", "¿Dos personas pidieron el mismo producto?"],
-        "copy": ["In a shared shop, the assigned shopper can compare requests with matching names and read how much each person needs and why. They decide each request separately before counting extra packs.", "En una compra compartida, quien hace el súper puede comparar solicitudes con el mismo nombre y ver cuánto necesita cada persona y para qué. Decide por separado antes de contar paquetes de más."]
+        "copy": ["When two requests name the same grocery, the assigned shopper can read how much each person needs and why. Decide each request separately before adding extra packs.", "Si dos solicitudes piden el mismo producto, quien hace el súper puede revisar cuánto necesita cada persona y para qué. Decide cada solicitud por separado antes de agregar más paquetes."]
       },
       {
         "id": "last-call",
         "access": "pilot",
         "title": ["Give everyone one last chance to add groceries", "Da un último aviso para agregar algo al súper"],
-        "copy": ["When last call is enabled for a shared pickup, the assigned shopper sets a cutoff. Eligible adults see it in the app and can request an item or pass. Requests after the cutoff go to the next trip.", "Si la compra compartida admite el último aviso, quien recoge el pedido fija una hora límite. Las personas adultas con acceso ven el aviso en la app y pueden pedir algo o dejarlo pasar. Lo que pidan después queda para la siguiente compra."]
+        "copy": ["If a shared pickup offers last call, the shopper sets a cutoff. Eligible adults can request an item in the app or pass. Requests after the cutoff go to the next trip.", "Si el pedido compartido admite un último aviso, quien hace la compra pone una hora límite. Las personas adultas con acceso pueden pedir algo en la app o dejarlo pasar. Los pedidos posteriores quedan para la próxima compra."]
       },
       {
         "id": "propose-meal",
         "access": "connected",
         "title": ["Suggest a dinner before changing the shared basket", "Propón una cena antes de cambiar la lista compartida"],
-        "copy": ["Adults with meal-planning access can propose an approved household meal and suggest a night. The assigned shopper reviews changes to the shared groceries.", "Las personas adultas con permiso para planear comidas pueden proponer una cena aprobada por el hogar y sugerir una noche. Quien hace el súper revisa los cambios en los productos compartidos."]
+        "copy": ["With meal-planning access, an adult can propose a household-approved dinner and a night to make it. The assigned shopper reviews any changes to the groceries.", "Con permiso para planear, una persona adulta puede proponer una cena aprobada por el hogar y una noche para prepararla. Quien hace el súper revisa los cambios en la lista."]
       }
     ]
   }

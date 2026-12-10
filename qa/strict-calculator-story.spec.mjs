@@ -12,7 +12,7 @@ for (const es of [false, true]) {
       const first = page.locator('[data-restock-row]').first();
       const receive = first.locator('[data-restock-receive]');
       await expect(first.locator('[data-restock-math]')).toHaveText(/3 .* − 1 .* \+ 1 .* = 3/);
-      await expect(receive).toHaveAccessibleName(select(/Mark 1 received.*shelf/, /Recibí 1 paquete.*alacena/));
+      await expect(receive).toHaveAccessibleName(select(/Received 1 can.*shelf/, /Recibí 1 lata.*alacena/));
       await page.evaluate(() => document.fonts.ready);
       await receive.focus();
       const nextRow = page.locator('[data-restock-row]').nth(1);
