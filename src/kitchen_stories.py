@@ -65,7 +65,7 @@ def pack_intro(locale):
 <img loading="lazy" src="/assets/screens/{locale}/egg-pack-result.png" width="{width}" height="{height}" alt="{t("Six eggs cost less at checkout in this example.", "En este ejemplo, el cartón de seis cuesta menos en caja.")}"></a></div>'''
     return tool_intro(locale,
         t("Which pack costs less?", "¿Qué paquete conviene?"),
-        t("See what one egg costs and what you’d pay for enough eggs.", "Compara el precio por kilo y lo que pagarías en caja por el arroz que necesitas."),
+        t("See the price per egg and your total.", "Ve el precio por kilo y el total en caja."),
         actions, css_class="tool-intro ks-pack-intro", visual=art)
 
 

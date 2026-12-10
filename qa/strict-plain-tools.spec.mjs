@@ -4,6 +4,25 @@ for (const es of [false, true]) {
   const locale = es ? 'es-MX' : 'en-US';
   const tool = (en, mx) => es ? '/es/herramientas/' + mx + '/' : '/tools/' + en + '/';
 
+  test('shows the complete pack result on a small phone and keeps it readable at 200% in ' + locale, async ({page}) => {
+    await page.setViewportSize({width:320, height:568});
+    await page.goto(tool('pack-calculator', 'comparar-paquetes'));
+    await page.evaluate(() => document.fonts.ready);
+    const result = page.locator('.pc-result-summary');
+    await expect(result).toBeInViewport({ratio:1});
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const checkout = result.locator('[data-metric-value]');
+    const unitPrice = result.locator('[data-best-rate]');
+    await expect(checkout).toHaveText(es ? /MXN\s28\.00/ : /USD\s2\.40/);
+    await expect(unitPrice).toHaveText(es ? /MXN\s70\.00\/kg/ : /USD\s0\.30\/egg/);
+    for (const amount of [checkout, unitPrice]) {
+      await amount.scrollIntoViewIfNeeded();
+      await expect(amount).toBeInViewport({ratio:1});
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+
   test('distinguishes sample shelf counts from a restored checklist in ' + locale, async ({page}) => {
     const path = tool('pantry-restock-checklist', 'que-falta-en-la-despensa');
     await page.goto(path);
