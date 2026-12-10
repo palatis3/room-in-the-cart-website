@@ -72,13 +72,13 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .nav-tools-links a+a{border-top:1px solid var(--divider)}
 .nav-tools>summary::-webkit-details-marker{display:none}
 .site-menu .nav-tools>summary{width:100%;justify-content:space-between;padding:8px .25rem}
-.site-menu .nav-tools-links a{display:flex;justify-content:space-between;padding-inline-start:1rem}
+.site-header .site-menu .nav-tools-links a{display:flex;padding-inline-start:1rem}
 .site-menu nav>.nav-tools+a{border-top:1px solid var(--divider)}
 .site-menu>summary:hover,.site-menu[open]>summary{background:var(--canvas)}
 .site-menu summary::-webkit-details-marker{display:none}
 .site-menu:not([open]) path:last-child,.site-menu[open] path:first-child{display:none}
 .site-menu nav{display:grid;background:var(--paper);color:var(--ink);border-radius:0 0 1rem 1rem;box-shadow:0 10px 24px #210f2029;padding:8px clamp(12px,4vw,20px);overscroll-behavior:contain}
-.site-menu nav a{justify-content:space-between;padding:8px .25rem}
+.site-header .site-menu nav a{justify-content:space-between;padding:8px .25rem}
 .site-menu nav a+a{border-top:1px solid var(--divider)}
 .site-menu nav a::after{content:"";height:.5em;width:.5em;border:solid var(--plum);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .site-menu nav :focus-visible{outline-color:var(--focus)}
