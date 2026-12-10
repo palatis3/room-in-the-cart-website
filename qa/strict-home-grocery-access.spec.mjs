@@ -61,3 +61,50 @@ for (const [index, market] of markets.entries()) {
     }
   });
 }
+
+test.describe('the two homepage plan cards', () => {
+  test.use({hasTouch:true});
+  for (const [index, market] of markets.entries()) {
+    test('a shopper can tap the plan description in ' + market.home, async ({page}) => {
+      await page.setViewportSize({width:320, height:568});
+      const plans = index ? ['/es/plan-gratis/', '/es/plan-hogar/'] : ['/free/', '/household/'];
+      for (const [position, path] of plans.entries()) {
+        await page.goto(market.home);
+        const card = page.locator('.overview-plan-pair article').nth(position);
+        const link = card.getByRole('link');
+        await expect(link).toHaveCount(1);
+        await expect(link).toHaveAttribute('href', path);
+        await card.scrollIntoViewIfNeeded();
+        const body = await card.locator('p').boundingBox();
+        await page.touchscreen.tap(body.x + body.width / 2, body.y + body.height / 2);
+        await expect(page).toHaveURL(url => url.pathname === path);
+      }
+    });
+  }
+});
+
+test('loading the Spanish pantry photo preserves the position of the plans below it', async ({page}) => {
+  await page.setViewportSize({width:320, height:568});
+  let releasePhoto;
+  const gate = new Promise(resolve => { releasePhoto = resolve; });
+  await page.route('**/screens/es-MX/build14-pantry-*.webp', async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/es/', {waitUntil:'domcontentloaded'});
+    await page.evaluate(() => document.fonts.ready);
+    const photo = page.locator('.tonight-example img');
+    const plan = page.locator('#household');
+    await plan.scrollIntoViewIfNeeded();
+    await expect(photo).toHaveJSProperty('complete', false);
+    const top = () => plan.evaluate(el => el.getBoundingClientRect().top + scrollY);
+    const positionBeforeImage = await top();
+    releasePhoto();
+    await photo.evaluate(img => img.decode());
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(Math.abs(await top() - positionBeforeImage)).toBeLessThanOrEqual(1);
+  } finally {
+    releasePhoto();
+  }
+});
