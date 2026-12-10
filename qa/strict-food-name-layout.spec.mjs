@@ -1,9 +1,9 @@
 import {expect, test} from '@playwright/test';
 
 const markets = [
-  {path:'/meal-planner/', field:'Ingredient 1', id:'tomato', name:'Diced tomatoes (14.5 oz can)',
+  {path:'/meal-planner/', field:'Ingredient 1', sample:'Example', id:'tomato', name:'Diced tomatoes (14.5 oz can)',
     prefix:'fresh', typed:'Fresh tomatoes'},
-  {path:'/es/plan-de-comidas/', field:'Ingrediente 1', id:'frijol', name:'Frijoles cocidos y escurridos',
+  {path:'/es/plan-de-comidas/', field:'Ingrediente 1', sample:'Ejemplo', id:'frijol', name:'Frijoles cocidos y escurridos',
     prefix:'pech', typed:'Pechuga de pollo sin hueso'},
 ];
 
@@ -36,7 +36,8 @@ for (const market of markets) {
       await page.goto(market.path + '#ingredient-dinners');
       await page.addStyleTag({content:'html { font-size:' + percent + '% !important; }'});
       const row = page.locator('.wm-food').first();
-      const select = row.getByRole('combobox',{name:market.field,exact:true});
+      const select = row.getByRole('combobox');
+      await expect(select).toHaveAccessibleName(market.field + ' · ' + market.sample);
       await select.selectOption(market.id);
       await expectReadable(row,market.name,width,width === 320);
       const amount = row.locator('[name=available]');
@@ -46,6 +47,7 @@ for (const market of markets) {
       await page.reload();
       await page.addStyleTag({content:'html { font-size:' + percent + '% !important; }'});
       await expect(select).toHaveValue(market.id);
+      await expect(select).toHaveAccessibleName(market.field);
       await expect(amount).toHaveValue('12');
       await expectReadable(row,market.name,width,width === 320);
       await select.focus();
