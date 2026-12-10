@@ -98,6 +98,7 @@ test.describe('Storefront and shared shopping at the plan choice without JavaScr
         await expect(us).toBeVisible();
         await expect(us).toContainText('USD 49.99');
         await expect(us).toContainText(market.release);
+        await expect(status.locator('[data-country=mx]')).toContainText(path.startsWith('/es/') ? 'En México, la app llegará solo con el plan gratis.' : 'Mexico will have the Free iPhone plan only.');
         await plans.getByRole('radio').last().press('Space');
         const mexico = status.locator('[data-country=mx]');
         await expect(mexico).toContainText(market.paidClosed);

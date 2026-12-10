@@ -51,7 +51,7 @@ def plan_choices(locale, *, household=False):
 <p data-country="us"><strong>{t("Household Annual is planned at USD 49.99 per year in the U.S.", "En Estados Unidos, el precio previsto del plan Hogar es de USD 49.99 al año.")}</strong>
 {t("Free is also planned for iPhone. No release date yet.", "El plan gratis también está previsto para iPhone. Aún no hay fecha.")}</p>
 <p data-country="mx"><strong>{t("Paid subscriptions are unavailable in Mexico.", "En México todavía no se puede contratar el plan Hogar.")}</strong>
-{t("Free is the only iPhone plan at launch. No release date yet.", "La app llegará solo con el plan gratis. Aún no hay fecha de lanzamiento.")}</p></div>
+{t("At launch, Mexico will have the Free iPhone plan only. No release date yet.", "En México, la app llegará solo con el plan gratis. Aún no hay fecha de lanzamiento.")}</p></div>
 <a href="{route("list", locale)}#worksheet">{t("Make a free list in your browser today", "Haz hoy tu lista gratis en la web")} <span aria-hidden="true">→</span></a></div></header>
 <section class="plan-choice-row"><p class="plan-choice-label">{t("Private planning", "Planificación privada")}</p>
 <h3>{t("Free", "Plan gratis")}</h3>
