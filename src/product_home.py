@@ -97,7 +97,7 @@ def render(locale):
           <a class="overview-text" href="{route("food",locale)}#pantry-dinner">{t("See how pantry dinners work", "Así encuentras una cena con tu despensa")} →</a>
         </div>
         <a class="overview-screen" data-zoom data-zoom-alt="{escape(shot_alt)}" href="{native}-1000.webp">
-          <img src="{native}-360.webp" srcset="{native}-360.webp 360w, {native}-640.webp 640w" sizes="(max-width: 680px) 195px, 225px" width="360" height="780" loading="lazy" alt="{escape(shot_alt)}">
+          <img src="{native}-360.webp" srcset="{native}-360.webp 360w, {native}-640.webp 640w" sizes="(max-width: 680px) 195px, 225px" width="360" height="782" loading="lazy" alt="{escape(shot_alt)}">
           <span>{t("View the iPhone screen", "Ver la pantalla del iPhone")} ↗</span>
         </a>
       </section>

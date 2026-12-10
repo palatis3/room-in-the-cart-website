@@ -61,3 +61,24 @@ for (const [index, market] of markets.entries()) {
     }
   });
 }
+
+test.describe('the two homepage plan cards', () => {
+  test.use({hasTouch:true});
+  for (const [index, market] of markets.entries()) {
+    test('a shopper can tap the plan description in ' + market.home, async ({page}) => {
+      await page.setViewportSize({width:320, height:568});
+      const plans = index ? ['/es/plan-gratis/', '/es/plan-hogar/'] : ['/free/', '/household/'];
+      for (const [position, path] of plans.entries()) {
+        await page.goto(market.home);
+        const card = page.locator('.overview-plan-pair article').nth(position);
+        const link = card.getByRole('link');
+        await expect(link).toHaveCount(1);
+        await expect(link).toHaveAttribute('href', path);
+        await card.scrollIntoViewIfNeeded();
+        const body = await card.locator('p').boundingBox();
+        await page.touchscreen.tap(body.x + body.width / 2, body.y + body.height / 2);
+        await expect(page).toHaveURL(url => url.pathname === path);
+      }
+    });
+  }
+});
