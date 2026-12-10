@@ -82,3 +82,29 @@ test.describe('the two homepage plan cards', () => {
     });
   }
 });
+
+test('loading the Spanish pantry photo preserves the position of the plans below it', async ({page}) => {
+  await page.setViewportSize({width:320, height:568});
+  let releasePhoto;
+  const gate = new Promise(resolve => { releasePhoto = resolve; });
+  await page.route('**/screens/es-MX/build14-pantry-*.webp', async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/es/', {waitUntil:'domcontentloaded'});
+    await page.evaluate(() => document.fonts.ready);
+    const photo = page.locator('.tonight-example img');
+    const plan = page.locator('#household');
+    await plan.scrollIntoViewIfNeeded();
+    await expect(photo).toHaveJSProperty('complete', false);
+    const top = () => plan.evaluate(el => el.getBoundingClientRect().top + scrollY);
+    const positionBeforeImage = await top();
+    releasePhoto();
+    await photo.evaluate(img => img.decode());
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(Math.abs(await top() - positionBeforeImage)).toBeLessThanOrEqual(1);
+  } finally {
+    releasePhoto();
+  }
+});
