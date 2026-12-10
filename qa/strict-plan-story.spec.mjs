@@ -23,7 +23,7 @@ for (const m of [
     await plans.locator('input[value=mx]').check();
     await expect(plans.locator('[data-country=mx]')).toContainText(m.restriction);
     await expect(plans.locator('[data-country=us]')).toBeHidden();
-    await plans.locator('.plan-annual a').click();
+    await plans.locator('.plan-annual a[href$="#oats-substitute"]').click();
     await expect(page).toHaveURL(url => url.pathname + url.hash === m.household + '#oats-substitute');
     const oats = page.locator('#oats-substitute');
     await expect(oats.getByRole('listitem')).toHaveCount(3);

@@ -11,7 +11,7 @@ def render(locale):
         return local(locale, en, es)
 
     features = (
-        ("food", "", t("Track expiration dates", "Revisa las fechas de caducidad"),
+        ("food", "#package-date", t("Track expiration dates", "Revisa las fechas de caducidad"),
          t("See when a saved package date has passed. Set a reminder for the day you want to check the food.",
            "Revisa si ya pasó la fecha del envase. Puedes poner un recordatorio para el día que quieras revisar el alimento.")),
         ("features", "#review-receipt-photo", t("Add food with a scan", "Escanea tus compras"),

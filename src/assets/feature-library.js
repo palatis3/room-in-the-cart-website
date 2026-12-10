@@ -1,9 +1,12 @@
+import {catalogTerms, searchIntent} from './feature-library-search.js';
+
 (() => {
   const page = document.querySelector(".fl-page");
   if (!page) return;
   const form = page.querySelector(".fl-search");
   const input = form.querySelector("input");
   const clearButton = form.querySelector("[data-clear]");
+  const noResultsLinks = form.querySelector("[data-no-results-links]");
   const count = form.querySelector("[role=status]");
   const matchesLink = form.querySelector("[data-matches]");
   const topicNav = page.querySelector(".fl-topic-nav");
@@ -21,7 +24,6 @@
   ]) {
     for (const word of forms) aliases.set(word, forms);
   }
-  const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   function indexWords(text) {
     return [...new Set(text.split(" ").flatMap(word => aliases.get(word) || [word]))];
   }
@@ -30,11 +32,13 @@
     words: indexWords(detail.dataset.index), keywords: indexWords(detail.dataset.keywords),
   })));
   const tasks = [...directory.querySelectorAll("li")].map(row => ({
-    row, link: row.querySelector("a"), words: indexWords(row.dataset.index),
+    row, link: row.querySelector("a"), href: row.querySelector("a").getAttribute("href"),
+    title: row.querySelector("a span").textContent, words: indexWords(row.dataset.index),
   }));
   let topic = "";
   let beforeSearch;
   let firstResult;
+  let dinnerFoods;
 
   // Keep private queries out of URLs and request logs. Normal history traversal
   // restores its own entry. A deliberate language or guide link gets a one-use
@@ -81,7 +85,9 @@
   }
 
   function filter() {
-    const terms = normalize(input.value).match(/[\p{L}\p{N}]+/gu) || [];
+    const terms = catalogTerms(input.value);
+    const intent = searchIntent(input.value, document.documentElement.lang);
+    const candidates = new Map();
     const searching = terms.length > 0;
     const contains = words => terms.every(term => words.some(word => word.startsWith(term)));
     let matches = 0;
@@ -91,22 +97,27 @@
     if (searching && !beforeSearch) beforeSearch = new Set(page.querySelectorAll(".fl-feature[open]"));
 
     for (const {group, detail, link, words, keywords} of features) {
-      const matched = (!topic || topic === group.id) && contains(words);
+      const matched = (!topic || topic === group.id) && (contains(words) || intent.ids.includes(detail.id));
       detail.hidden = !matched;
       if (searching) detail.open = matched;
       else if (beforeSearch) detail.open = beforeSearch.has(detail);
       if (matched) {
         matches++;
+        candidates.set(detail.id, link);
         firstFeature ??= link;
         if (searching && contains(keywords)) firstKeyword ??= link;
       }
     }
     if (!searching) beforeSearch = undefined;
     for (const section of groups) section.hidden = !section.querySelector(".fl-feature:not([hidden])");
-    for (const {row, link, words} of tasks) {
-      row.hidden = Boolean(topic) || !contains(words);
+    for (const {row, link, words, title, href} of tasks) {
+      const selected = intent.action && intent.action === row.dataset.action;
+      link.href = selected ? row.dataset.actionUrl : href;
+      link.firstElementChild.textContent = selected ? (intent.title || row.dataset.actionTitle) : title;
+      row.hidden = Boolean(topic) || !(contains(words) || intent.ids.includes(link.id));
       if (!row.hidden) {
         matches++;
+        candidates.set(link.id, link);
         firstTask ??= link;
       }
     }
@@ -122,14 +133,18 @@
     page.classList.toggle("fl-filtered", searching);
     page.classList.toggle("fl-topic-selected", Boolean(topic));
     topicNav.hidden = searching && !topic && matches > 0;
-    firstResult = firstKeyword || firstFeature || firstTask;
+    firstResult = intent.ids.map(id => candidates.get(id)).find(Boolean) || firstKeyword || firstFeature || firstTask;
+    const direct = intent.action && firstResult?.closest("li")?.dataset.action === intent.action;
+    dinnerFoods = direct && intent.action === "dinner" ? intent.foods : null;
     matchesLink.hidden = !searching || !firstResult;
     if (!matchesLink.hidden) {
-      matchesLink.href = "#" + firstResult.id;
+      matchesLink.href = direct ? firstResult.href : "#" + firstResult.id;
+      matchesLink.lastElementChild.textContent = direct ? "→" : "↓";
       matchesLink.querySelector("[data-result-title]").textContent = firstResult.firstElementChild.textContent;
     }
     const message = !searching && !topic ? count.dataset.all
       : !matches ? count.dataset.none : matches === 1 ? count.dataset.one : count.dataset.some;
+    noResultsLinks.hidden = !searching || matches > 0;
     count.textContent = message.replace("{n}", matches).replace("{total}", features.length).replace("{tasks}", tasks.length);
   }
 
@@ -182,6 +197,16 @@
     const link = event.target.closest("a");
     if (!link || link.hasAttribute("data-zoom")) return;
     const destination = new URL(link.href);
+    if (dinnerFoods && (link === matchesLink || link === firstResult)) {
+      // Only fixed catalog IDs cross pages. Neither URLs nor requests contain the search text.
+      try {
+        sessionStorage.setItem("roominthecart:feature-directory:dinner", JSON.stringify({
+          path: destination.pathname, foods: dinnerFoods,
+        }));
+        destination.searchParams.set("from", "features");
+        link.href = destination.href;
+      } catch { /* The ingredient finder can also be used without browser storage. */ }
+    }
     if (destination.origin !== location.origin || destination.pathname === location.pathname) return;
     try {
       sessionStorage.setItem(returnKey, JSON.stringify({

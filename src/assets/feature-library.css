@@ -71,6 +71,8 @@
 .fl-feedback button:disabled { display:none; }
 .fl-hero .fl-shortcuts a, .fl-hero .fl-matches { color:white; }
 .fl-hero :is(a, input, button):focus-visible { outline:3px solid #bbdeff; box-shadow:0 0 0 3px #382136; }
+.fl-empty-links { display:flex; flex-wrap:wrap; gap:0 1.1rem; }
+.fl-hero .fl-empty-links a { display:inline-flex; align-items:center; min-height:44px; color:white; text-underline-offset:.2em; }
 .fl-hero .fl-count { color:#eee4ec; }
 .fl-count { margin:.45rem 0 0; font-size:.9rem; line-height:1.35; color:var(--shelf-muted); }
 .fl-matches, .fl-shortcuts a { display:inline-flex; gap:.35rem; align-items:center; min-height:44px; font-weight:650; }

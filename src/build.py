@@ -26,7 +26,7 @@ import pickup_story
 import recipe_scaler
 import second_store
 import restock
-from routes import LOCALES, ROUTES, label, local, route
+from routes import LOCALES, ROUTES, help_url, label, local, route
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -49,10 +49,6 @@ NATIVE_PAGES = {
     "period": period_budget,
     "shared": shared_list_guide,
 }
-
-
-def help_url(topic, locale):
-    return "https://help.roominthecart.com/" + topic + local(locale, "?lang=en#en", "?lang=es#es")
 
 
 def brand(locale):

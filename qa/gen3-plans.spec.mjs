@@ -5,11 +5,15 @@ const markets = [
     name: 'English', free: '/free/', household: '/household/', list: '/grocery-list/#worksheet',
     labels: ['Free', 'Household Annual'], roles: ['Purchasing adult', 'Named planner', 'Invited adult'],
     paidClosed: /unavailable in Mexico/i,
+    release: 'No release date yet', datedCopy: 'Later checkoffs stay on your list',
+    live: 'the items both can mark live', rice: '/iphone/shared-grocery-list/#picking',
   },
   {
     name: 'Mexican Spanish', free: '/es/plan-gratis/', household: '/es/plan-hogar/', list: '/es/lista-del-super/#worksheet',
     labels: ['Plan gratis', 'Plan Hogar anual'], roles: ['Quien paga', 'Quien tiene un lugar asignado', 'Persona adulta invitada'],
     paidClosed: /En México todavía no se puede contratar/,
+    release: 'Aún no hay fecha', datedCopy: 'su copia sigue igual',
+    live: 'los productos que ambas pueden marcar', rice: '/es/iphone/lista-del-super-compartida/#picking',
   },
 ];
 
@@ -71,6 +75,46 @@ for (const market of markets) {
     await expect(rice.locator('strong:visible')).toContainText('400 g');
   });
 }
+
+test.describe('Storefront and shared shopping at the plan choice without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const market of markets) {
+    test(market.name + ' shows the selected country and opens the free list and live rice example by keyboard', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      for (const path of [market.free, market.household]) {
+        await page.goto(path + '#compare-plans');
+        const plans = page.locator('.plan-comparison');
+        const status = plans.getByRole('status');
+        const us = status.locator('[data-country=us]');
+        await expect(us).toBeVisible();
+        await expect(us).toContainText('USD 49.99');
+        await expect(us).toContainText(market.release);
+        await plans.getByRole('radio').last().press('Space');
+        const mexico = status.locator('[data-country=mx]');
+        await expect(mexico).toContainText(market.paidClosed);
+        await expect(mexico).toContainText(market.release);
+        await expect(mexico).toBeInViewport({ ratio: 1 });
+        await expect(us).toBeHidden();
+        const browserList = plans.locator('.plan-storefront a');
+        await expect(browserList).toHaveAttribute('href', market.list);
+        await browserList.press('Enter');
+        await expect(page).toHaveURL(url => url.pathname + url.hash === market.list);
+        await page.goBack();
+        await expect(plans.locator('.plan-choice-row').first()).toContainText(market.datedCopy);
+        const annual = plans.locator('.plan-annual');
+        await expect(annual).toContainText(market.live);
+        await expect(annual.locator('a[href$="#oats-substitute"]')).toHaveCount(1);
+        await annual.locator('a[href$="#picking"]').press('Enter');
+        await expect(page).toHaveURL(url => url.pathname + url.hash === market.rice);
+        const example = page.locator('#picking');
+        const count = example.getByRole('status').locator('strong:visible');
+        await expect(count).toContainText(/2 (of|de) 3/);
+        await example.getByRole('checkbox').press('Space');
+        await expect(count).toContainText(/3 (of|de) 3/);
+      }
+    });
+  }
+});
 
 for (const market of markets) {
   test(market.name + ' preserves the App Store country across a language switch from the direct comparison', async ({ page }) => {

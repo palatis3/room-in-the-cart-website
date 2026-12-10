@@ -1,0 +1,116 @@
+import {expect, test} from '@playwright/test';
+
+const markets = [
+  {directory:'/features/', planner:'/meal-planner/', eggs:'eggs', rice:'rice', ingredient:'eggs', additional:'cheddar', replacement:'broccoli',
+    cook:'Cook with eggs', expression:'What can I cook with eggs and rice?',
+    generic:'What can I cook with eggplant and cooked rice?', private:'What can I cook without eggs and rice?',
+    cases:[
+      ['expiration date','printed-package-date'], ['expiry','printed-package-date'], ['use soon','check-a-food-date'],
+      ['coupon expiry','check-a-coupon'], ['draft','finish-receipt-draft'], ['phone locks','finish-receipt-draft'],
+      ['scan my grocery receipt','review-receipt-photo'], ["what’s in my pantry",'food-by-location'],
+      ['I used two eggs','talk-or-type'], ['family plan','task-free'], ['new phone','task-household'],
+      ['restore my records','recover-records'], ['share a live list','task-shared'],
+    ]},
+  {directory:'/es/funciones/', planner:'/es/plan-de-comidas/', eggs:'huevo', rice:'arroz', ingredient:'huevos', additional:'cebolla', replacement:'jitomate',
+    cook:'Ver qué cocinar con huevo', expression:'¿Qué puedo cocinar con cuatro huevos y arroz?',
+    generic:'¿Qué cocino con berenjena y arroz cocido?', private:'¿Qué puedo cocinar sin huevos y arroz?',
+    cases:[
+      ['fecha de caducidad','printed-package-date'], ['vencimiento','printed-package-date'], ['por caducar','check-a-food-date'],
+      ['vencimiento de un cupón','check-a-coupon'], ['borrador','finish-receipt-draft'], ['bloqueé la pantalla','finish-receipt-draft'],
+      ['solo comida','review-receipt-photo'], ['qué hay en mi despensa','food-by-location'],
+      ['usé dos huevos','talk-or-type'], ['plan familiar','task-free'], ['cambié de teléfono','task-household'],
+      ['recuperar mis registros','recover-records'], ['lista en tiempo real','task-shared'],
+    ]},
+];
+
+for (const m of markets) {
+  test('common questions land on the right action in ' + m.directory, async ({page}) => {
+    await page.goto(m.directory);
+    const input = page.getByRole('searchbox');
+    for (const [query, id] of m.cases) {
+      await input.fill(query);
+      await input.press('Enter');
+      const target = page.locator('#' + id + (id.startsWith('task-') ? '' : ' > summary'));
+      await expect(target, query).toBeFocused();
+    }
+    await input.fill(m.cases[0][0]);
+    await page.locator('#printed-package-date a').click();
+    await expect(page).toHaveURL(/#package-date$/);
+    await expect(page.locator('#package-date')).toHaveAttribute('open', '');
+  });
+
+  test('ingredient suggestions open local dinner tools and respect existing amounts in ' + m.directory, async ({page}) => {
+    const requests = [];
+    page.on('request', request => requests.push(request.url()));
+    await page.goto(m.directory);
+    const input = page.getByRole('searchbox');
+    await input.fill(m.ingredient);
+    await expect(page.locator('#talk-or-type')).toBeVisible();
+    await expect(page.locator('[data-matches]')).toContainText(m.cook);
+    await page.locator('[data-matches]').click();
+    await expect(page).toHaveURL(url => url.pathname === m.planner && url.hash === '#ingredient-dinners');
+    const finder = page.locator('.wm-match-form');
+    const foods = finder.locator('[name=food]');
+    const amounts = finder.locator('[name=available]');
+    await expect(foods).toHaveCount(1);
+    await expect(foods.first()).toHaveValue(m.eggs);
+    await expect(amounts.first()).toHaveValue('');
+    await expect(page.locator('[data-match-results] article')).toHaveCount(0);
+    await amounts.first().fill('4');
+    await expect(page.locator('[data-match-results] article').first()).toContainText(m.eggs === 'eggs' ? /egg/i : /huevo/i);
+    await finder.locator('[data-add-food]').click();
+    await foods.nth(1).selectOption(m.rice);
+    await amounts.nth(1).fill('7');
+    const draftKey = 'roominthecart:weekly-menu:v1:' + (m.eggs === 'eggs' ? 'en-US' : 'es-MX') + ':example';
+    const readDraft = () => page.evaluate(key => localStorage.getItem(key), draftKey);
+    const before = await readDraft();
+    expect(before).toBeTruthy();
+    await page.goBack();
+    await expect(input).toHaveValue(m.ingredient);
+    await input.fill(m.expression);
+    await input.press('Enter');
+    await expect(page.locator('#task-meals')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(foods).toHaveCount(2);
+    await expect(amounts.nth(0)).toHaveValue('4');
+    await expect(amounts.nth(1)).toHaveValue('7');
+    expect(await readDraft()).toBe(before);
+    await page.reload();
+    await expect(amounts.nth(0)).toHaveValue('4');
+    await expect(amounts.nth(1)).toHaveValue('7');
+    await page.goBack();
+    await input.fill(m.additional);
+    await page.locator('[data-matches]').click();
+    await expect(foods).toHaveCount(3);
+    await expect(foods.first()).toHaveValue(m.additional);
+    await expect(amounts.first()).toHaveValue('');
+    await expect(amounts.nth(1)).toHaveValue('4');
+    await expect(amounts.nth(2)).toHaveValue('7');
+    expect(await readDraft()).toBe(before);
+    await foods.first().selectOption(m.replacement);
+    await amounts.first().fill('2');
+    await page.reload();
+    await expect(foods).toHaveCount(3);
+    await expect(foods.first()).toHaveValue(m.replacement);
+    await expect(amounts.first()).toHaveValue('2');
+    const urls = requests.map(raw => new URL(raw));
+    const params = urls.flatMap(url => [...url.searchParams.values()]);
+    expect(params).not.toContain(m.ingredient);
+    expect(params).not.toContain(m.expression);
+    expect(urls.some(url => decodeURI(url.pathname).includes(m.expression))).toBe(false);
+    expect(urls.some(url => /\/assets\/v\/[a-f0-9]{24}\/feature-library-search\.js$/.test(url.pathname))).toBe(true);
+  });
+
+  test('unsupported or excluded foods leave quantities and the saved menu untouched in ' + m.directory, async ({page}) => {
+    await page.goto(m.directory);
+    for (const query of [m.generic, m.private]) {
+      await page.getByRole('searchbox').fill(query);
+      await page.locator('[data-matches]').click();
+      await expect(page).toHaveURL(url => url.pathname === m.planner);
+      await expect(page.locator('#weekly-menu')).toHaveAttribute('data-ready','true');
+      await expect(page.locator('.wm-match-form [name=food]')).toHaveCount(0);
+      await expect(page.locator('[data-match-results] article')).toHaveCount(0);
+      await page.goBack();
+    }
+  });
+}

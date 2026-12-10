@@ -1,0 +1,144 @@
+import {weeks} from './weekly-menu-food.js';
+
+const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const searchTerms = text => normalize(text).match(/[\p{L}\p{N}]+/gu) || [];
+
+// A search is a request to choose a food in the finder. Amounts and package
+// preparations still come from the shopper. Match whole names, including
+// modifiers, so "eggplant" or "cooked rice" cannot silently become eggs or dry rice.
+const foodNames = {
+  'en-US': {
+    eggs: ['egg', 'huevo', 'huevos'], rice: ['rice', 'arroz', 'dry rice'],
+    broccoli: ['broccoli', 'brócoli'], potato: ['potato', 'potatoes', 'russet potato'],
+    beans: ['black beans', 'canned black beans'], whitebeans: ['white beans', 'canned white beans'],
+    freshTomato: ['tomato', 'tomatoes', 'fresh tomato'], tomato: ['canned diced tomatoes'],
+    corn: ['frozen corn kernels'], chicken: ['chicken thighs'], tortilla: ['flour tortilla'],
+    cheddar: ['cheddar cheese'], pasta: ['pasta shells'],
+  },
+  'es-MX': {
+    huevo: ['huevos', 'egg', 'eggs'], arroz: ['arroz', 'rice', 'dry rice'],
+    tortilla: ['tortilla de maíz'], frijol: ['frijoles cocidos', 'cooked drained beans'],
+    cebolla: ['cebollas', 'onion', 'onions'], calabacita: ['calabacitas'], jitomate: ['jitomates'],
+    zanahoria: ['zanahorias', 'carrot', 'carrots'], nopales: ['nopal'],
+    lenteja: ['lenteja seca', 'dry lentils'], chipotle: ['chipotles adobados'],
+  },
+};
+const namesByLocale = new Map();
+function foodLookup(locale) {
+  if (!namesByLocale.has(locale)) {
+    const names = new Map();
+    for (const [id, label] of weeks[locale].groceries) {
+      for (const name of [label, ...(foodNames[locale][id] || [])]) names.set(searchTerms(name).join(' '), id);
+    }
+    namesByLocale.set(locale, names);
+  }
+  return namesByLocale.get(locale);
+}
+
+const questionWords = new Set('how do does can could would should i we my the a an to of in with is it que puedo podemos como mi mis me el la las los un una de del en con para se al'.split(' '));
+export function catalogTerms(query) {
+  const words = searchTerms(query);
+  const meaningful = words.filter(word => !questionWords.has(word));
+  return meaningful.length ? meaningful : words;
+}
+
+const mealWords = new Set(('what can could should i we have got do make cook for with using some a an the of my on hand left ' +
+  'meal meals recipe recipes ideas dinner tonight from ingredient ingredients find me only just ' +
+  'que puedo podemos hacer cocino cocinar preparo preparar con tengo tenemos para cenar cena hoy recetas receta ' +
+  'aprovechar ingredientes ingrediente mis unos unas los las un una solo solamente de quedan ' +
+  'one two three four five six seven eight nine ten uno dos tres cuatro cinco seis siete ocho nueve diez').split(' '));
+
+function mealSearch(text, locale) {
+  const names = foodLookup(locale);
+  const parts = text.split(/\s+(?:and|y|e)\s+|[,;+]/u);
+  const foods = [];
+  let allNamed = true;
+  for (const part of parts) {
+    const words = searchTerms(part.replace(/\buse up\b/g, ' '));
+    // Try the exact grocery label first. Some Spanish food names contain “de”.
+    const name = words.filter(word => !mealWords.has(word) && !/^\d+$/.test(word)).join(' ');
+    const id = names.get(words.join(' ')) || names.get(name);
+    if (id) foods.push(id);
+    else allNamed = false;
+  }
+  const asksForDinner = /\b(what (can|could|should) (i|we) (make|cook)|dinner ideas|meal ideas|recipes? (for|with|using)|dinner (with|from)|que (puedo |podemos )?(cocin\w*|prepar\w*|cenar)|que (puedo |podemos )?hacer con|recetas? (con|para)|cena con|que hay para cenar)\b/.test(text);
+  if ((allNamed && foods.length) || asksForDinner || /^(cena|cenar|dinner|aprovechar)$/.test(text)) {
+    // A food mentioned as an exclusion or an alternative is not confirmed stock.
+    const excludesOrOffers = /\b(no|not|without|except|allerg\w*|sin|menos|salvo|excepto|alerg\w*|or|o)\b/.test(text);
+    const ids = excludesOrOffers ? [] : [...new Set(foods)];
+    const labels = ids.map(id => weeks[locale].groceries.find(row => row[0] === id)[1].toLocaleLowerCase(locale));
+    const foodList = new Intl.ListFormat(locale).format(labels);
+    const title = !foodList ? null : locale === 'es-MX'
+      ? 'Ver qué cocinar con ' + foodList + ' · Herramienta web gratis'
+      : 'Cook with ' + foodList + ' · Free web tool';
+    return {ids: ['task-meals', 'what-can-i-make'], action: 'dinner', foods: ids, title};
+  }
+}
+
+// Specific jobs take precedence over incidental words in examples or plan badges.
+// All other queries continue to search the complete bilingual catalog.
+const intents = [
+  {
+    terms: /\b(restore|recover|recuperar|restaurar)\b.*\b(data|records|groceries|backup|pantry|recipes?|grocery list|datos|registros|inventario|respaldo|despensa|recetas?|lista)\b/,
+    ids: ['recover-records'],
+  },
+  {
+    terms: /\b(reinstall\w*|reinstal\w*|restore[ds]?|restoring|restaurar|restaura|restauro|new (phone|iphone)|nuevo (telefono|iphone)|(?:telefono|iphone) nuevo|cambie de (telefono|iphone))\b/,
+    ids: ['task-household', 'recover-records'], action: 'restore',
+  },
+  {
+    terms: /\b(drafts?|borrador\w*|unsaved|screen lock\w*|phone locks?|phone locked|lock(ed)? (my |the )?(screen|phone)|bloque\w*|ticket pendiente|receipt later|ticket despues)\b/,
+    ids: ['finish-receipt-draft'],
+  },
+  {
+    terms: /\b(coupon|cupon)\b.*\b(expir\w*|venc\w*|caduc\w*)\b|\b(expir\w*|venc\w*|caduc\w*)\b.*\b(coupon|cupon)\b/,
+    ids: ['check-a-coupon'],
+  },
+  {
+    terms: /\b(use soon|use first|food safety|safe to eat|still good|check date|revisar fecha|por (vencer|caducar)|todavia (sirve|se puede comer))\b/,
+    ids: ['check-a-food-date', 'printed-package-date'],
+  },
+  {
+    terms: /\b(expir\w*|caduc\w*|vencimiento|vence\w*|vencid\w*|use by|best (by|before)|sell by|shelf life|fecha del envase|consumo preferente|fecha limite)\b/,
+    ids: ['printed-package-date', 'check-a-food-date'],
+  },
+  {
+    terms: /\b(how long (do|does|are|is)|cuanto (dura|duran)|hasta cuando)\b.*\b(keep|last|good|safe|huevo\w*|comida|alimento\w*)\b/,
+    ids: ['check-a-food-date', 'printed-package-date'],
+  },
+  {
+    terms: /\b(unit price|price per (egg|pound|kilo|ounce)|precio (por (huevo|kilo|unidad)|unitario)|compare (pack|package) prices|comparar precios de (paquetes|dos paquetes))\b/,
+    ids: ['task-calculator', 'compare-pack-sizes'], action: 'packs',
+  },
+  {
+    terms: /\b(family|household) (plan|membership|subscription|price|cost)|\b(plan|precio|membresia|suscripcion) (del? (plan )?)?(hogar|familiar)|\b(plan (para )?(la )?familia|family sharing|cost for two adults|cuanto cuesta (el plan|para dos))\b/,
+    ids: ['task-free', 'assign-planners', 'task-shared'], action: 'plans',
+  },
+  {
+    terms: /\b(shared|live|share|joint) (grocery |shopping )?(list|shopping)|\b(shop together|shopping together|two shoppers|split the (aisles|list)|lista (del super )?(en (vivo|tiempo real)|compartida)|compartir (la |mi |una )?lista|marcar (los )?productos (juntos|en vivo))\b/,
+    ids: ['task-shared', 'shared-grocery-list', 'send-list-copy'], action: 'shared',
+  },
+  {
+    terms: /\b(what('s| s| is) (in|inside) (my |the )?(fridge|freezer|pantry|cupboard)|count (my |the )?pantry|que (me )?(queda|tengo|hay) en (mi |la |el )?(despensa|alacena|refri|congelador))\b/,
+    ids: ['food-by-location', 'count-one-shelf', 'task-pantry'],
+  },
+  {
+    terms: /\b(leftovers?|sobras?|sobrantes?)\b/,
+    ids: ['count-leftovers', 'shared-leftover-portions'],
+  },
+  {
+    terms: /^(?=.*\b(receipts?|tickets?|recibos?)\b)(?=.*\b(scan\w*|review|photo|picture|groceries|unpack\w*|escane\w*|revisar|foto|guardar|despensa)\b)/,
+    ids: ['review-receipt-photo', 'task-receipt'],
+  },
+  {
+    terms: /\b(only (the )?(food|groceries)|just (the )?(food|groceries)|solo (la )?comida|solo (los )?alimentos|solo (las )?compras)\b/,
+    ids: ['review-receipt-photo'],
+  },
+];
+
+export function searchIntent(query, locale) {
+  const text = normalize(query).trim().replace(/\s+/g, ' ');
+  const terms = searchTerms(text).join(' ');
+  const rule = intents.find(intent => intent.terms.test(terms));
+  return rule || mealSearch(text, locale) || {ids: []};
+}

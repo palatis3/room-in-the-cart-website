@@ -49,8 +49,8 @@ def render(locale):
     receipt_action = t("Open the full receipt line", "Ver el renglón completo")
     details = [
         detail("When should I check a package?", "¿Cuándo me toca revisar un paquete?",
-               "Copy the wording on the label or select it from a photo. If it gives only a month and year, keep it that way. Choose your own day to check the food and turn on daily notifications if you want a reminder.",
-               "Copia lo que dice la etiqueta o selecciona el texto de una foto. Si solo trae mes y año, guárdalo tal cual. Elige un día para revisar el alimento y activa las notificaciones diarias si quieres un recordatorio."),
+               "Copy the wording on the label or select it from a photo. If it gives only a month and year, keep it that way. FoodKeeper gives a storage estimate. It can’t tell whether this particular food is safe to eat. Choose a day to check it and turn on daily notifications if you want a reminder.",
+               "Copia lo que dice la etiqueta o selecciona el texto de una foto. Si solo trae mes y año, guárdalo tal cual. FoodKeeper estima cuánto tiempo se conserva un alimento. No puede decirte si el que tienes se puede comer sin riesgo. Elige un día para revisarlo y activa las notificaciones diarias si quieres un recordatorio.", "package-date"),
         detail("Can I find a particular drawer?", "¿Puedo buscar en un cajón en particular?",
                "Under Pantry tools, open Named pantry places. Give selected food a storage name like “Garage freezer” and a drawer or bin like “Top basket.” You can search by either name. In Shelf photos, you can also keep one dated photo of the cupboard, one of the fridge and one of the freezer.",
                "En Herramientas de la despensa, abre Ubicaciones con nombre. Elige los alimentos y escribe dónde están, por ejemplo «Congelador del garaje» y «Canasta de arriba». Puedes buscar cualquiera de los dos nombres. También puedes guardar una foto de referencia con fecha para cada uno de los tres lugares."),
