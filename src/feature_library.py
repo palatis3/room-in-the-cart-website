@@ -8,7 +8,7 @@ from pathlib import Path
 
 from shopper_examples import EXAMPLES
 from responsive_media import screen_sources
-from routes import label, local, route
+from routes import help_url, label, local, route
 
 
 ACCESS_LABELS = {
@@ -100,6 +100,25 @@ def search_words(*fields):
     return escape(" ".join(sorted(set(words))))
 
 
+# When a search resolves a specific job, the directory can link straight to it.
+# The unfiltered index keeps its canonical destinations.
+SEARCH_ACTIONS = {
+    "meals": ("dinner", "meals", "#ingredient-dinners", "Find dinner by ingredient · Free web tool", "Busca qué cenar por ingrediente · Herramienta web gratis"),
+    "calculator": ("packs", "calculator", "", "Compare unit prices and checkout costs · Free web tool", "Compara el precio por unidad y el total · Herramienta web gratis"),
+    "free": ("plans", "free", "#compare-plans", "Compare Free and Household plans", "Compara el plan gratis y el plan Hogar"),
+    "household": ("restore", "household", "#hh-restore", "Restore a Household purchase", "Restaura una compra del plan Hogar"),
+    "shared": ("shared", "shared", "#picking", "Send a copy or use a live grocery list", "Manda una copia o usa la lista del súper en vivo"),
+}
+
+
+def search_action(key, locale):
+    if key not in SEARCH_ACTIONS:
+        return ""
+    action, page, fragment, en, es = SEARCH_ACTIONS[key]
+    return (f' data-action="{action}" data-action-url="{route(page, locale)}{fragment}"'
+            f' data-action-title="{escape(local(locale, en, es))}"')
+
+
 def task_index(locale):
     columns = []
     for task, titles, sections in TASKS:
@@ -107,7 +126,7 @@ def task_index(locale):
         for kind, rows in sections:
             heading = escape(local(locale, *KINDS[kind]))
             links = "".join(
-                f'<li data-index="{search_words(titles, KINDS[kind], (en, es), (label(key, "en-US"), label(key, "es-MX")))}"><a href="{route(key, locale)}" id="task-{key}">'
+                f'<li{search_action(key, locale)} data-index="{search_words(titles, KINDS[kind], (en, es), (label(key, "en-US"), label(key, "es-MX")))}"><a href="{route(key, locale)}" id="task-{key}">'
                 f'<span>{escape(local(locale, en, es))}</span> <span aria-hidden="true">→</span></a></li>'
                 for key, en, es in rows
             )
@@ -170,6 +189,8 @@ GROUP_GUIDES = {
 
 # Deep links for features with an illustrated step or a dedicated Help topic.
 ACTION_GUIDES = {
+    "printed-package-date": ("food", "#package-date", "Check a package date on iPhone", "Revisa una fecha del envase en el iPhone"),
+    "check-a-food-date": ("food", "#package-date", "See the package and reminder example", "Consulta el ejemplo de la fecha y el recordatorio"),
     "talk-or-type": ("food", "#talk-or-type", "Review the tortillas you used", "Revisa las tortillas que usaste"),
     "finish-receipt-draft": ("help", "receipt-draft", "Resume a receipt draft", "Retoma un ticket pendiente"),
     "recover-records": ("help", "recovery", "Recover records on another iPhone", "Recupera tus registros en otro iPhone"),
@@ -290,8 +311,11 @@ def render(locale):
 <p class="fl-count" role="status" aria-atomic="true"
  data-all="{t("{total} iPhone tasks · {tasks} tools, guides and plans", "{total} tareas para iPhone · {tasks} herramientas, guías y planes")}"
  data-one="{t("1 result", "1 resultado")}" data-some="{t("{n} results", "{n} resultados")}"
- data-none="{t("No matching results. Try “receipt” or clear the search to see all tasks.", "No se encontraron resultados. Prueba con «ticket» o borra la búsqueda para ver todas las tareas.")}"></p>
+ data-none="{t("No matching results. Try fewer words or choose a link below.", "No se encontraron resultados. Prueba con menos palabras o elige un enlace.")}"></p>
 <button type="button" data-clear disabled>{t("Clear", "Borrar")}</button></div>
+<div class="fl-empty-links" data-no-results-links hidden>
+<a href="{route("meals", locale)}#ingredient-dinners">{t("Find dinner by ingredient", "Busca qué cenar por ingrediente")}</a>
+<a href="{help_url("support", locale)}">{t("Search iPhone Help", "Busca en Ayuda para iPhone")}</a></div>
 <a class="fl-matches" data-matches hidden><span data-result-title></span> <span aria-hidden="true">↓</span></a></form>
 <div class="fl-shortcuts"><a href="#iphone-features">{t("All iPhone tasks", "Todas las tareas")}</a>
 <a href="#web-tools">{t("Web tools", "Herramientas web")}</a></div></div>
@@ -313,4 +337,4 @@ def render(locale):
 <a href="#tasks-plan">{t("Plan together", "Planear en familia")} ↓</a><a href="#iphone-features">{t("iPhone features", "Funciones para iPhone")} ↑</a></nav>
 {task_index(locale)}</section>
 </article>
-<script src="/assets/feature-library.js" defer></script>'''
+<script type="module" src="/assets/feature-library.js"></script>'''

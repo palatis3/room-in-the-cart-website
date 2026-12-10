@@ -44,25 +44,29 @@ def plan_choices(locale, *, household=False):
     roles_markup = "".join(f"<div><dt>{role}</dt><dd>{permissions}</dd></div>" for role, permissions in roles)
     return f'''<section class="plan-comparison {"hh-compare" if household else "free-change"}" id="{anchor}" aria-labelledby="compare-plans">
 <header class="plan-compare-head" id="{anchor}-title"><h2 id="compare-plans">{t("Compare Free and Household", "Compara el plan gratis y el plan Hogar")}</h2>
-<fieldset class="plan-market"><legend>{t("App Store country", "País de la App Store")}</legend>
+<div class="plan-storefront"><fieldset class="plan-market"><legend>{t("App Store country", "País de la App Store")}</legend>
 <label><input type="radio" name="plan-country" value="us" checked> {t("United States", "Estados Unidos")}</label>
-<label><input type="radio" name="plan-country" value="mx"> {t("Mexico", "México")}</label></fieldset></header>
+<label><input type="radio" name="plan-country" value="mx"> {t("Mexico", "México")}</label></fieldset>
+<div class="plan-market-result" role="status" aria-atomic="true">
+<p data-country="us"><strong>{t("Household Annual is planned at USD 49.99 per year in the U.S.", "En Estados Unidos, el precio previsto del plan Hogar es de USD 49.99 al año.")}</strong>
+{t("Free is planned for iPhone at launch. No release date yet.", "El plan gratis está previsto para el lanzamiento en iPhone. Aún no hay fecha.")}</p>
+<p data-country="mx"><strong>{t("Paid subscriptions are unavailable in Mexico.", "En México todavía no se puede contratar el plan Hogar.")}</strong>
+{t("Only Free is planned for iPhone at launch. No release date yet.", "Solo está previsto el plan gratis para iPhone. Aún no hay fecha de lanzamiento.")}</p></div>
+<a href="{route("list", locale)}#worksheet">{t("Make a free list in your browser today", "Haz hoy tu lista gratis en la web")} <span aria-hidden="true">→</span></a></div></header>
 <section class="plan-choice-row"><p class="plan-choice-label">{t("Private planning", "Planificación privada")}</p>
 <h3>{t("Free", "Plan gratis")}</h3>
 <p class="plan-limit">{t("Free at launch on iPhone in the U.S. and Mexico. No subscription needed.", "Gratis al lanzamiento para iPhone en México y Estados Unidos. Sin suscripción.")}</p>
 <ul><li>{t("Use your private grocery list offline.", "Usa tu lista privada sin conexión.")}</li>
 <li>{t("Plan one dinner at a time and save one to repeat.", "Planea una cena a la vez y guarda una para repetirla.")}</li>
-<li>{t("Send a dated copy of what’s left to buy.", "Manda una copia con fecha de lo que falta comprar.")}</li></ul>
+<li>{t("Send a dated copy of what’s left to buy. The other person can read it without the app. Later checkoffs stay on your list.", "Manda una copia con fecha de lo que falta comprar. La otra persona puede leerla sin la app. Si después marcas algo, su copia sigue igual.")}</li></ul>
 <a href="{free_target}">{t("See a private grocery trip", "Ve una compra con la lista privada")} <span aria-hidden="true">→</span></a></section>
-<section class="plan-choice-row plan-annual"><p class="plan-choice-label">{t("Shared planning", "Planificación compartida")}</p>
+<section class="plan-choice-row plan-annual"><p class="plan-choice-label">{t("Shared planning · U.S. only", "Planificación compartida · solo en EE. UU.")}</p>
 <h3>{t("Household Annual", "Plan Hogar anual")}</h3>
-<div class="plan-market-result" aria-live="polite" aria-atomic="true">
-<div data-country="us"><p class="plan-limit">{t("Planned U.S. App Store price · USD 49.99 per year", "Precio previsto en la App Store de Estados Unidos · USD 49.99 al año")}</p>
 <p>{t("Up to two named adult planners can save a week of dinners. The plan renews yearly until the payer cancels. Apple shows the final price before purchase.",
-"Con hasta dos lugares a nombre de personas adultas, pueden guardar un menú semanal. Se renueva cada año hasta que quien paga lo cancele. Apple muestra el precio final antes de la compra.")}</p></div>
-<div data-country="mx"><p class="plan-limit">{t("Paid subscriptions are unavailable in Mexico.", "En México todavía no se puede contratar el plan Hogar.")}</p>
-<p>{t("Only Free is planned for the Mexican App Store at launch. Household Annual is planned for the U.S. App Store.", "En la App Store de México, el lanzamiento incluye solo el plan gratis. El plan Hogar anual está previsto para la App Store de Estados Unidos.")}</p></div></div>
-<a href="{oats_target}">{t("See a shared request for oats", "Ve cómo se pide avena en una compra compartida")} <span aria-hidden="true">→</span></a></section>
+"Con hasta dos lugares a nombre de personas adultas, pueden guardar un menú semanal. Se renueva cada año hasta que quien paga lo cancele. Apple muestra el precio final antes de la compra.")}</p>
+<p>{t("On a connected trip in an eligible U.S. household, the assigned shopper chooses one other adult with trip access and the items both can mark live. Only the assigned shopper checks out.", "Para marcar productos en vivo, el hogar de EE. UU. necesita tener habilitada la lista compartida y contar con conexión. Quien lleva la compra elige a otra persona adulta con acceso y los productos que ambas pueden marcar. Solo quien lleva la compra paga en caja.")}</p>
+<div class="plan-choice-links"><a href="{route("shared", locale)}#picking">{t("Try the live list with three bags of rice", "Prueba la lista en vivo con tres bolsas de arroz")} <span aria-hidden="true">→</span></a>
+<a href="{oats_target}">{t("See a shared request for oats", "Ve cómo se pide avena en una compra compartida")} <span aria-hidden="true">→</span></a></div></section>
 <section class="plan-roles"><h3>{t("Who needs a planning seat?", "¿Quién necesita un lugar para planear?")}</h3><dl>{roles_markup}</dl>
 <a href="{restore_help}">{t("Already paid? Get help restoring access", "¿Ya pagaste? Consulta cómo recuperar el acceso")} <span aria-hidden="true">↗</span></a></section>
 <details id="{sharing}" data-language-detail><summary>{t("Can two people check off items with Free?", "¿Dos personas pueden marcar productos con el plan gratis?")}</summary>

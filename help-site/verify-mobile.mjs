@@ -137,11 +137,35 @@ async function verifyTopicSearch(browser, base) {
         ['receipt', ['receipt-photo', 'receipt-draft']], ['ticket', ['receipt-photo', 'receipt-draft']],
         ['recibo', ['receipt-photo', 'receipt-draft']], ['pantry', ['receipt-photo', 'offline', 'receipt-draft', 'recovery']],
         ['despensa', ['receipt-photo', 'offline', 'receipt-draft', 'recovery']], ['offline', ['offline']],
-        ['sin conexión', ['offline']], ['restore purchases', ['restore']], ['cancel renewal', ['renewal']]
+        ['sin conexión', ['offline']], ['restore purchases', ['restore']], ['cancel renewal', ['renewal']],
+        ['reinstall', ['restore']], ['I reinstalled the app', ['restore']], ['reinstalé la app', ['restore']],
+        ['new phone', ['restore', 'recovery']], ['iPhone nuevo', ['restore', 'recovery']],
+        ['cambié de teléfono', ['restore', 'recovery']],
+        ['phone locks', ['receipt-draft']], ['screen locked', ['receipt-draft']],
+        ['bloquear', ['receipt-draft']], ['bloqueé la pantalla', ['receipt-draft']],
+        ['my partner', ['household', 'share-list']], ['mi pareja', ['household', 'share-list']],
+        ['share with my partner', ['share-list']], ['compartir con mi pareja', ['share-list']]
       ]) {
         await search.fill(word);
         assert.deepEqual(await matches(), expected, word + ' at ' + width);
       }
+      // Follow a situation in each language, from the Help home screen to the instructions.
+      for (const [lang, query, update] of [
+        ['en', 'my phone locked', 'Update saved draft'],
+        ['es', 'se bloqueó mi teléfono', 'Actualizar el borrador guardado'],
+      ]) {
+        await page.goto(base + '/support/?lang=' + lang + '#' + lang);
+        await search.fill(query);
+        const draft = visible.locator('#receipt-draft-' + lang);
+        await draft.locator('summary').click();
+        assert.ok(await draft.getByText(update, { exact: true }).isVisible());
+        await search.fill(lang === 'es' ? 'cambie de telefono' : 'new phone');
+        const restore = visible.locator('#restore-' + lang);
+        await restore.locator('summary').click();
+        await restore.getByRole('link', { name: lang === 'es' ? 'pasos para trasladar los registros' : 'steps for moving records' }).click();
+        assert.ok(await visible.locator('#recovery-' + lang + ' .answer-copy').isVisible());
+      }
+      await page.goto(base + '/support/?lang=en#en');
       await search.fill('ticket');
       await visible.locator('#receipt-draft-en .answer > summary').focus();
       await page.keyboard.press('Enter');

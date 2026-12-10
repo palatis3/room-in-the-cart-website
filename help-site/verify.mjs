@@ -53,6 +53,14 @@ try {
         assert.deepEqual(nativeLabels, lang === 'es'
           ? ['Mi despensa → Añadir un recibo', 'Archivo o texto', 'Escribe o pega las líneas del recibo', 'Revisar líneas impresas']
           : ['My Pantry → Add a receipt', 'File or text', 'Type or paste receipt lines', 'Review printed lines']);
+        await article.locator('.topics a[href="#receipt-draft-' + lang + '"]').click();
+        const draft = article.locator('#receipt-draft-' + lang + ' .answer-copy');
+        assert.deepEqual(await draft.locator('b').allTextContents(), lang === 'es'
+          ? ['Guardar borrador en este iPhone', 'Actualizar el borrador guardado', 'Historial → Recibos y borradores']
+          : ['Save draft on this iPhone', 'Update saved draft', 'History → Receipts and drafts']);
+        const draftText = await draft.innerText();
+        assert.match(draftText, lang === 'es' ? /Al salir de la app se borra la revisión sin guardar/ : /Leaving the app clears an unsaved review/);
+        assert.match(draftText, lang === 'es' ? /Solo se conserva la última versión que guardaste/ : /Only the last saved version is kept/);
       }
       if (topic === 'privacy') {
         const date = article.locator('time');

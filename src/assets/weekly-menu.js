@@ -425,6 +425,26 @@ function restoreWork(locale, state) {
   return work;
 }
 
+// Only a deliberate directory link offers a one-use list of catalog IDs. A
+// reload can replay its own history entry without consuming a later search.
+function directoryFoods(knownIds) {
+  if (new URL(location.href).searchParams.get('from') !== 'features') return null;
+  const key = 'roominthecart:feature-directory:dinner';
+  let foods = history.state?.featureDinnerFoods;
+  if (!Array.isArray(foods)) {
+    try {
+      const offer = JSON.parse(sessionStorage.getItem(key));
+      if (offer?.path !== location.pathname || !Array.isArray(offer.foods)) return null;
+      foods = offer.foods;
+      sessionStorage.removeItem(key);
+    } catch { return null; }
+    foods = [...new Set(foods.filter(id => knownIds.has(id)))];
+    try { history.replaceState({...history.state, featureDinnerFoods: foods}, ''); }
+    catch { /* The first visit still opens the selected ingredients. */ }
+  }
+  return foods.filter(id => knownIds.has(id));
+}
+
 function mount(root) {
   const locale = root.dataset.locale;
   const base = 'roominthecart:weekly-menu:v1:' + locale;
@@ -584,7 +604,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     finder.querySelector('[data-add-food]').disabled = new Set(foods.map(([id]) => id)).size >= weeks[locale].groceries.length;
     const day = Number(finder.elements.matchDay.value) || 0;
     const servings = state.nights[day].servings;
-    root.querySelector('[data-finder-example]').hidden = mode === 'personal' || pantryEntry || servings !== 2 ||
+    root.querySelector('[data-finder-example]').hidden = mode === 'personal' || pantryEntry || searchedFoods || servings !== 2 ||
       !!finder.querySelector('.wm-food:not([data-food-source="example"])');
     matchServings.value = String(servings);
     const sheet = readDraft(worksheetKey('list'));
@@ -615,6 +635,11 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     else if (form === extraForm) work.extra = values;
     else if (form === finder) {
       work.finder = values;
+      if (history.state?.featureDinnerFoods) {
+        // Once edited, reload the shopper’s current choices, including a changed food.
+        try { history.replaceState({...history.state, featureDinnerFoods: null}, ''); }
+        catch { /* Saving the finder still works without history storage. */ }
+      }
       work.finderSources = Array.from(finder.querySelectorAll('.wm-food'), row => row.dataset.foodSource);
     }
     else return;
@@ -698,6 +723,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     ['example','pantry'].includes(work.finderSources[i]) ? work.finderSources[i] : 'manual'
   ]).filter(([id]) => knownIds.has(id));
   let pairs = savedPairs;
+  const searchedFoods = initialVisit ? directoryFoods(knownIds) : null;
   const pantry = pantryEntry || savedPairs.some(([, ,source]) => source === 'pantry') ? savedPantry(locale) : null;
   if (pantryEntry) {
     const manualPairs = savedPairs.filter(([, ,origin]) => origin === 'manual');
@@ -716,7 +742,21 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     }
     source.hidden = false;
   }
-  if (pairs.length) {
+  if (searchedFoods) {
+    // Keep deliberate entries, including duplicate rows and unfinished counts.
+    // Blank counts make the shopper, rather than the example menu, supply amounts.
+    const entered = savedPairs.filter(([, , origin]) => origin !== 'example');
+    const existing = new Set(entered.map(([id]) => id));
+    pairs = [
+      ...searchedFoods.filter(id => !existing.has(id)).map(id => [id, '', 'manual']),
+      ...entered,
+    ];
+    source.textContent = searchedFoods.length
+      ? t('Check the amounts you have for the foods you searched for.', 'Revisa cuánto tienes de los alimentos que buscaste.')
+      : t('Choose the foods you have and enter their amounts.', 'Elige los alimentos que tienes y anota sus cantidades.');
+    source.hidden = false;
+  }
+  if (pairs.length || searchedFoods) {
     finder.querySelectorAll('.wm-food').forEach(row => row.remove());
     finder.insertAdjacentHTML('afterbegin', foodFields(locale, pairs));
   }

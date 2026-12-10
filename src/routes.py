@@ -74,3 +74,7 @@ def route(key, locale):
 
 def label(key, locale):
     return local(locale, *NAMES[key])
+
+
+def help_url(topic, locale):
+    return "https://help.roominthecart.com/" + topic + local(locale, "?lang=en#en", "?lang=es#es")

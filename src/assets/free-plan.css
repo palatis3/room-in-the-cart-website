@@ -32,6 +32,7 @@
   color: inherit;
 }
 #main .plan-choice-row p { margin: 0; line-height: 1.45; }
+#main .plan-choice-row p + p { margin-top: .8rem; }
 #main .plan-choice-row .plan-choice-label, #main .free-plan .free-kicker {
   font: 700 .83rem/1.35 var(--text-face);
   letter-spacing: .095em;
@@ -46,15 +47,15 @@
 }
 .plan-comparison a { display: inline-flex; align-items: center; min-height: 44px; gap: .45rem; font-weight: 650; }
 #main .plan-comparison .plan-choice-row a { width: 100%; margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--divider); color: #492443; }
+.plan-choice-links { width: 100%; margin-top: auto; padding-top: 1rem; }
 .plan-comparison details { border-top: 1px solid var(--interior-rule); }
 .plan-comparison details p { max-width: 66ch; margin: 0; }
 .plan-comparison summary, .free-questions summary { min-height: 44px; padding: .8rem 0; font-weight: 650; line-height: 1.35; }
 
 .plan-compare-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
+  align-items: start;
   gap: 1rem 2rem;
 }
 .plan-compare-head h2 { max-width: 19ch; }
@@ -81,7 +82,9 @@
   .plan-comparison:has([value=mx]:checked) [data-country=us] { display: none; }
 }
 #main .plan-comparison .plan-choice-label { color: #594d56; }
-.plan-market-result { margin-bottom: 1rem; }
+.plan-market-result { margin-top: .65rem; }
+#main .plan-market-result p { margin: 0; max-width: 55ch; line-height: 1.45; }
+.plan-market-result strong { color: var(--interior-ink); }
 .plan-choice-row ul { margin: 0 0 1rem; padding-inline-start: 1.2rem; }
 .plan-choice-row li + li { margin-top: .35rem; }
 .plan-roles { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: .5rem 2rem; padding-top: 1.1rem; }
@@ -92,7 +95,7 @@
 .plan-roles a { grid-column: 2; }
 .free-screen figcaption { margin-top: .25rem; font-size: 1rem; line-height: 1.4; }
 @media (max-width: 48rem) {
-  .plan-roles { grid-template-columns: minmax(0,1fr); }
+  .plan-roles, .plan-compare-head { grid-template-columns: minmax(0,1fr); }
   .plan-roles a { grid-column: 1; }
 }
 .free-plan { padding-block: .8rem 4rem; overflow-wrap: anywhere; }

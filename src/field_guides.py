@@ -541,7 +541,12 @@ def receipt_sorting_example(page, locale):
 <p class="fg-takeaway" data-receipt-static>{escape(page.takeaway)}</p>
 <div hidden data-receipt-input class="fg-receipt-review"><button type="button" class="button" data-receipt-confirm>{t("Check my pantry amounts", "Revisar cuánto guardar")}</button>
 <p role="status" data-receipt-message></p></div>
-<p class="fg-receipt-outcome">{t("The bag fee and the sandwich stay on the receipt. Neither adds food to the pantry.", "El cargo por bolsa y el sándwich quedan en el ticket. Ninguno suma alimentos a la despensa.")}</p></div>
+<p class="fg-receipt-outcome">{t("The bag fee and the sandwich stay on the receipt. Neither adds food to the pantry.", "El cargo por bolsa y el sándwich quedan en el ticket. Ninguno suma alimentos a la despensa.")}</p>
+<section id="receipt-interruption" aria-labelledby="receipt-interruption-title">
+<h3 id="receipt-interruption-title">{t("Need to lock your iPhone mid-receipt?", "¿Necesitas bloquear el iPhone a la mitad de la revisión?")}</h3>
+<p>{t("Before locking the screen or leaving the app, tap <b>Save draft on this iPhone</b> if it appears. Leaving clears an unsaved review. If you come back and have no draft, reopen or rescan the receipt.", "Antes de bloquear la pantalla o salir de la app, toca <b>Guardar borrador en este iPhone</b> si aparece. Al salir se borra la revisión sin guardar. Si vuelves y no tienes un borrador, abre o escanea el ticket otra vez.")}</p>
+<p>{t("Say you saved two cans, then corrected the amount to one. Tap <b>Update saved draft</b> to keep that correction. On the same iPhone, open <b>History → Receipts and drafts</b> to resume the last version you saved.", "Supón que guardaste dos latas en el borrador y luego corregiste la cantidad a una. Toca <b>Actualizar el borrador guardado</b> para conservar la corrección. En el mismo iPhone, abre <b>Historial → Recibos y borradores</b> para retomar la última versión que guardaste.")}</p>
+</section></div>
 <script type="module" src="/assets/grocery-guide-examples.mjs"></script></section>'''
 
 

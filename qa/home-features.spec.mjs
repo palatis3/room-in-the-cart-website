@@ -19,7 +19,7 @@ for (const m of markets) {
   test('the localized feature guides can be reached without JavaScript in ' + m.lang, async ({ page }) => {
     await page.goto(m.home);
     const features = page.locator('#app-features');
-    const destinations = [m.food, m.features + '#review-receipt-photo', m.food + '#talk-or-type', m.shopping + '#pack-title'];
+    const destinations = [m.food + '#package-date', m.features + '#review-receipt-photo', m.food + '#talk-or-type', m.shopping + '#pack-title'];
     await expect(features.getByRole('link')).toHaveCount(m.titles.length);
     for (const [index, name] of m.titles.entries()) {
       const link = features.getByRole('link', { name, exact: true });
@@ -37,6 +37,16 @@ for (const m of markets) {
     for (const [index, path] of routes.entries()) {
       await expect(related.nth(index)).toHaveAttribute('href', path);
     }
+
+    await features.getByRole('link', { name: m.titles[0], exact: true }).click();
+    await expect(page).toHaveURL(url => url.pathname + url.hash === m.food + '#package-date');
+    const packageDate = page.locator('#package-date');
+    const summary = packageDate.locator('summary');
+    await expect(summary).toBeVisible();
+    if (!(await packageDate.evaluate(detail => detail.open))) await summary.click();
+    await expect(packageDate.locator('p')).toContainText(m.lang === 'es-MX' ? 'mes y año' : 'month and year');
+    await expect(packageDate.locator('p')).toContainText(m.lang === 'es-MX' ? 'FoodKeeper estima' : 'FoodKeeper gives a storage estimate');
+    await page.goBack();
 
     const guide = features.getByRole('link', { name: m.titles[2], exact: true });
     await guide.focus();

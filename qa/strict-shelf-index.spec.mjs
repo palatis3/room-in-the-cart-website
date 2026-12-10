@@ -106,3 +106,24 @@ test.describe('Shelf browsing without JavaScript', () => {
     });
   }
 });
+
+for (const [index, path] of pages.entries()) {
+  test('an unmatched search offers localized next steps and clears on recovery at ' + path, async ({page}) => {
+    await page.goto(path);
+    const search = page.getByRole('search');
+    const input = search.getByRole('searchbox');
+    const fallback = search.locator('[data-no-results-links]');
+    await expect(fallback).toBeHidden();
+    await input.fill('zzqx998');
+    await expect(fallback).toBeVisible();
+    const dinner = fallback.getByRole('link', {name: index ? /cenar por ingrediente/ : /dinner by ingredient/});
+    const help = fallback.getByRole('link', {name: index ? /Ayuda/ : /Help/});
+    await expect(help).toHaveAttribute('href', 'https://help.roominthecart.com/support?lang=' + (index ? 'es#es' : 'en#en'));
+    await dinner.click();
+    await expect(page).toHaveURL(url => url.pathname === (index ? '/es/plan-de-comidas/' : '/meal-planner/') && url.hash === '#ingredient-dinners' && !url.search);
+    await page.goBack();
+    await expect(input).toHaveValue('zzqx998');
+    await input.fill(index ? 'ticket' : 'receipt');
+    await expect(fallback).toBeHidden();
+  });
+}
