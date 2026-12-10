@@ -48,6 +48,20 @@ NAMES = {
 }
 
 
+# The first four are the shortcuts in the header. All nine appear in the directory.
+WEB_TOOLS = (
+    ("meals", "?from=pantry#ingredient-dinners", "Find dinner by ingredient", "Buscar cena por ingredientes"),
+    ("pantry", "#worksheet", "Edit my pantry inventory", "Editar mi despensa"),
+    ("calculator", "#pack-calculator", "Compare pack prices", "Comparar precios de paquetes"),
+    ("estimate", "#trip-estimator", "Estimate grocery cost", "Calcular el gasto del súper"),
+    ("list", "#worksheet", "Make a grocery list", "Hacer mi lista del súper"),
+    ("restock", "#restock-checklist", "Check what to restock", "Revisar qué hace falta"),
+    ("secondstore", "#second-store-calculator", "Compare two stores", "Comparar dos tiendas"),
+    ("scaler", "#card-servings", "Adjust recipe servings", "Ajustar las porciones"),
+    ("recipes", "#recipe-card", "Try a recipe", "Probar una receta"),
+)
+
+
 HOUSEHOLD_STOREFRONT_NOTE = (
     "Household Annual is planned for the U.S. App Store. New annual subscriptions are currently unavailable in Mexico.",
     "El plan Hogar anual está previsto para el App Store de EE. UU. Por ahora no se pueden contratar nuevas suscripciones anuales en México.",

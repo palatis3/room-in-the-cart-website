@@ -26,7 +26,7 @@ import pickup_story
 import recipe_scaler
 import second_store
 import restock
-from routes import LOCALES, ROUTES, help_url, label, local, route
+from routes import WEB_TOOLS, LOCALES, ROUTES, help_url, label, local, route
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -58,16 +58,24 @@ def brand(locale):
 def navigation_groups(locale, current):
     t = lambda en, es: local(locale, en, es)
     in_plans = current in ("free", "household")
-    in_directory = current in ROUTES and current not in ("home", "contact", "free", "household")
-    feature_state = ' aria-current="location"' if in_directory else ""
-    if current == "list":
-        feature_state = ""
+    tool_pages = {key for key, *_ in WEB_TOOLS}
+    feature_state = ""
     if current == "features":
         feature_state = ' aria-current="page"'
+    elif current in ROUTES and current not in tool_pages | {"home", "free", "household", "contact"}:
+        feature_state = ' aria-current="location"'
+    shortcuts = []
+    for key, fragment, en, es in WEB_TOOLS[:4]:
+        state = ' aria-current="page"' if current == key else ""
+        shortcuts.append(f'<a href="{route(key, locale)}{fragment}"{state}>{t(en, es)}</a>')
+    shortcuts.append(f'<a href="{route("features", locale)}#web-tools">{t("All free tools", "Todas las herramientas gratis")}</a>')
+    tools_state = ' class="in-section"' if current in tool_pages - {"list"} else ""
     plan_state = ' aria-current="location"' if in_plans else ""
     help_state = ' aria-current="location"' if current == "contact" else ""
     return (
-        f'<a href="{route("features", locale)}"{feature_state}>{t("App features", "Funciones")}</a>'
+        f'<details class="nav-tools"><summary{tools_state}>{t("Free tools", "Herramientas gratis")}</summary>'
+        f'<div class="nav-tools-links">{"".join(shortcuts)}</div></details>'
+        f'<a href="{route("features", locale)}#iphone-features"{feature_state}>{label("features", locale)}</a>'
         f'<a href="{route("free", locale)}#compare-plans"{plan_state}>{t("Plans", "Planes")}</a>'
         f'<a href="{help_url("support", locale)}"{help_state}>{t("Help", "Ayuda")}</a>'
     )

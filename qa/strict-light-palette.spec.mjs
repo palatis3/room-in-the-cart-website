@@ -28,7 +28,7 @@ for (const { lang, home, directory, calculator } of locales) {
       await expect(price).toHaveCSS('color-scheme', /\blight\b/);
       await expect(price).toHaveCSS('background-color', white);
       const menu = page.locator('.site-menu');
-      await menu.locator('summary').click();
+      await menu.locator(':scope > summary').click();
       await expect(menu.locator('nav')).toBeVisible();
       await expect(menu.locator('nav')).toHaveCSS('background-color', white);
     }

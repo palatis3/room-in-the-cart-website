@@ -84,23 +84,33 @@ if (dialog && typeof dialog.showModal === 'function') {
   if (history.state?.screenViewer) syncViewer();
 }
 
-const menu = document.querySelector('.site-menu');
-if (menu) {
-  menu.addEventListener('focusout', event => {
-    // WebKit blurs the summary without focusing a tapped link. Let its click finish.
-    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
-  });
+const headerMenu = document.querySelector('.site-menu');
+const headerDrawers = [...document.querySelectorAll('.site-header details')];
+if (headerMenu) {
+  function closeDrawersOutside(target) {
+    for (const drawer of headerDrawers) {
+      if (!drawer.contains(target)) drawer.open = false;
+    }
+  }
+  document.addEventListener('focusin', event => closeDrawersOutside(event.target));
   document.addEventListener('click', event => {
-    if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+    closeDrawersOutside(event.target.closest('a') ? null : event.target);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.open && menu.contains(document.activeElement)) {
-      menu.open = false;
-      menu.querySelector('summary').focus();
+    if (event.key !== 'Escape') return;
+    // Close the nearest open disclosure first so a second Escape can leave the menu.
+    const drawer = document.activeElement.closest('.site-header details[open]');
+    if (drawer) {
+      drawer.open = false;
+      drawer.querySelector(':scope > summary').focus();
     }
   });
-  matchMedia('(max-width: 54rem)').addEventListener('change', () => { menu.open = false; });
-  menu.dataset.menuReady = '';
+  headerMenu.addEventListener('toggle', () => {
+    if (!headerMenu.open) headerMenu.querySelector('.nav-tools').open = false;
+  });
+  matchMedia('(max-width: 71.99rem)').addEventListener('change', () => closeDrawersOutside(null));
+  window.addEventListener('pageshow', () => closeDrawersOutside(null));
+  headerMenu.dataset.menuReady = '';
 }
 
 const languageLink = document.querySelector('.switch-lang');

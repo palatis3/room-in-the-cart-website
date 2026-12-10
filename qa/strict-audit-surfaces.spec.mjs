@@ -22,7 +22,7 @@ for (const [url, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
     await page.goto(url + 'no-such-dinner/');
     await page.locator('.missing-page .button').click();
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
-    await expect(page.locator('.fl-quick li a')).toHaveCount(3);
+    await expect(page.locator('.fl-quick li a')).toHaveCount(9);
     await expect(page.locator('.fl-quick a[href*="ingredient-dinners"]')).toBeVisible();
   });
 }

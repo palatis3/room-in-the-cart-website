@@ -8,7 +8,7 @@ from pathlib import Path
 
 from shopper_examples import EXAMPLES
 from responsive_media import screen_sources
-from routes import help_url, label, local, route
+from routes import WEB_TOOLS, help_url, label, local, route
 
 
 ACCESS_LABELS = {
@@ -54,7 +54,7 @@ KINDS = {
 TASKS = (
     ("cook", ("Cook", "Cocinar"), (
         ("web", (
-            ("pantry", "Print a pantry inventory", "Imprime el inventario de tu despensa"),
+            ("pantry", "Edit my pantry inventory", "Editar mi despensa"),
             ("meals", "Plan meals with what’s on hand", "Planea comidas con lo que tienes"),
             ("recipes", "Try a recipe and build its list", "Prueba una receta y arma la lista"),
             ("scaler", "Scale a recipe for extra servings", "Ajusta las porciones de una receta"),
@@ -103,6 +103,7 @@ def search_words(*fields):
 # When a search resolves a specific job, the directory can link straight to it.
 # The unfiltered index keeps its canonical destinations.
 SEARCH_ACTIONS = {
+    "pantry": ("inventory", "pantry", "#worksheet", "Edit my pantry inventory · Free web tool", "Editar mi despensa · Herramienta web gratis"),
     "meals": ("dinner", "meals", "#ingredient-dinners", "Find dinner by ingredient · Free web tool", "Busca qué cenar por ingrediente · Herramienta web gratis"),
     "calculator": ("packs", "calculator", "", "Compare unit prices and checkout costs · Free web tool", "Compara el precio por unidad y el total · Herramienta web gratis"),
     "free": ("plans", "free", "#compare-plans", "Compare Free and Household plans", "Compara el plan gratis y el plan Hogar"),
@@ -151,6 +152,12 @@ def feature_links(group, locale):
         (route(key, locale), local(locale, en, es))
         for key, en, es in group["links"]
     ]
+    if group["id"] == "shopping":
+        links.append((
+            route("shared", locale) + "#request",
+            local(locale, "Ask someone to pick up groceries · U.S. Household",
+                  "Pide que te compren algo · Hogar en EE. UU."),
+        ))
     if group["id"] == "household":
         links.append((
             local(locale, "https://help.roominthecart.com/support?lang=en#household-en", "https://help.roominthecart.com/support?lang=es#household-es"),
@@ -290,14 +297,9 @@ def render(locale):
         f'<span class="fl-topic-count">{len(group["items"])}</span></a></li>'
         for group in GROUPS
     )
-    examples = (
-        ("meals", "#ingredient-dinners", t("Find dinner by ingredient", "Busca qué cenar por ingrediente")),
-        ("list", "#worksheet", t("Make a grocery list", "Haz tu lista del súper")),
-        ("calculator", "", t("Compare two packs", "Compara dos paquetes")),
-    )
     example_links = "".join(
-        f'<li><a href="{route(key, locale)}{fragment}">{title} <span aria-hidden="true">→</span></a></li>'
-        for key, fragment, title in examples
+        f'<li><a href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a></li>'
+        for key, fragment, en, es in WEB_TOOLS
     )
     screen = f"/assets/screens/{locale}/01-pantry"
     caption = t("The shelf count shows two units of black beans, three limes and eight tortillas.",
@@ -330,7 +332,7 @@ def render(locale):
 <img src="{screen}-guide-detail.webp" width="1136" height="720" alt="{caption}" fetchpriority="high"></a></div>
 <figcaption><a href="{route("food", locale)}#count-one-shelf">{t("Count one shelf", "Cuenta una repisa")} <span aria-hidden="true">→</span></a> {caption}</figcaption></figure></header>
 <section class="fl-other" aria-labelledby="fl-other-title"><h2 id="fl-other-title">{t("Browser tools, guides and plans", "Herramientas web, guías y planes")}</h2>
-<nav class="fl-quick" id="web-tools" aria-labelledby="fl-example-title"><h3 id="fl-example-title"><span id="fl-web-title">{web_label}</span></h3><ul>{example_links}</ul></nav>
+<nav class="fl-quick" id="web-tools" tabindex="-1" aria-labelledby="fl-example-title"><h3 id="fl-example-title"><span id="fl-web-title">{web_label}</span></h3><ul>{example_links}</ul></nav>
 <nav class="fl-jumps" aria-label="{t("Browse tools and guides by task", "Herramientas y guías por tarea")}">
 <a href="#tasks-cook">{t("Cook", "Cocinar")} ↓</a><a href="#tasks-shop">{t("Shop", "Comprar")} ↓</a>
 <a href="#tasks-plan">{t("Budget and sharing", "Presupuesto y compras compartidas")} ↓</a><a href="#iphone-features">{t("iPhone features", "Funciones para iPhone")} ↓</a></nav>
@@ -339,6 +341,7 @@ def render(locale):
 <ul>{featured_guides(locale)}</ul></section>
 <nav class="fl-topic-nav" id="iphone-features" tabindex="-1" aria-labelledby="fl-menu-title">
 <h2 id="fl-menu-title">{t("iPhone features by topic", "Funciones para iPhone por tema")}</h2>
+<a class="fl-topic-search" hidden href="#fl-search-input">{t("Search tools and iPhone features", "Buscar herramientas y funciones para iPhone")}</a>
 <ul><li><a href="#iphone-features" data-topic-filter="">{t("All topics", "Todos los temas")}</a></li>{topic_links}</ul></nav>
 {"".join(feature_group(group, locale) for group in GROUPS)}
 </article>

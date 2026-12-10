@@ -23,9 +23,9 @@ for (const market of [
     for (const path of [market.guide, market.free, market.household, market.contact]) {
       await page.goto(path);
       const menu = page.locator('.site-menu');
-      await menu.locator('summary').click();
+      await menu.locator(':scope > summary').click();
       const nav = menu.getByRole('navigation');
-      const current = path === market.guide ? market.features
+      const current = path === market.guide ? market.features + '#iphone-features'
         : path === market.contact ? `https://help.roominthecart.com/support?lang=${market.lang}#${market.lang}`
         : market.free + '#compare-plans';
       await expect(nav.locator('[aria-current]')).toHaveAttribute('href', current);

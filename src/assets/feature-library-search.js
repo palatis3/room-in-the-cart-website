@@ -123,6 +123,10 @@ const intents = [
     ids: ['food-by-location', 'count-one-shelf', 'task-pantry'],
   },
   {
+    terms: /\b(edit|update|print) (my |the |a )?pantry( inventory)?\b|\bpantry (inventory|worksheet)\b|\b(editar|actualizar|imprimir) (mi |la |el )?(despensa|inventario)\b|\binventario de (mi |la )?despensa\b/,
+    ids: ['task-pantry'], action: 'inventory',
+  },
+  {
     terms: /\b(leftovers?|sobras?|sobrantes?)\b/,
     ids: ['count-leftovers', 'shared-leftover-portions'],
   },

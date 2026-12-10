@@ -200,15 +200,15 @@ for (const [index, locale] of locales.entries()) {
     const nav = menu.getByRole('navigation');
     await expect(nav).toBeVisible();
     await page.keyboard.press('Tab');
-    await expect(nav.getByRole('link').first()).toBeFocused();
+    await expect(nav.locator('.nav-tools > summary')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(nav).toBeHidden();
     await expect(trigger).toBeFocused();
     await page.keyboard.press('Space');
-    for (const path of [pages.features[index], pages.free[index] + '#compare-plans', index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en']) {
+    for (const path of [pages.features[index] + '#iphone-features', pages.free[index] + '#compare-plans', index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en']) {
       await expect(nav.locator(`a[href="${path}"]`)).toBeVisible();
     }
-    await nav.locator(`a[href="${pages.features[index]}"]`).press('Enter');
+    await nav.locator(`a[href="${pages.features[index]}#iphone-features"]`).press('Enter');
     await expect(page).toHaveURL(url => url.pathname === pages.features[index]);
     const directory = page.locator('.fl-directory');
     const calculatorLink = directory.locator(`a[href^="${pages.packs[index]}"]`);
@@ -224,10 +224,10 @@ for (const [index, locale] of locales.entries()) {
     const bar = page.getByRole('banner');
     await expect(bar.locator('.list-shortcut')).toHaveAttribute('href', pages.shop[index] + '#worksheet');
     await expect(bar.locator('.list-shortcut')).toBeInViewport({ratio:1});
-    for (const path of [pages.features[index], pages.free[index] + '#compare-plans', index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en']) {
+    for (const path of [pages.features[index] + '#iphone-features', pages.free[index] + '#compare-plans', index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en']) {
       await expect(bar.locator(`a[href="${path}"]:visible`)).toBeInViewport();
     }
-    const trigger = bar.getByRole('link', { name: index ? 'Funciones' : 'App features', exact: true });
+    const trigger = bar.getByRole('link', { name: index ? 'Funciones para iPhone' : 'iPhone features', exact: true });
     await trigger.press('Enter');
     await expect(page).toHaveURL(url => url.pathname === pages.features[index]);
     const tools = page.locator('.fl-directory');
