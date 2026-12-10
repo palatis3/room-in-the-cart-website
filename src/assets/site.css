@@ -83,6 +83,8 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .site-menu nav a::after{content:"";height:.5em;width:.5em;border:solid var(--plum);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .site-menu nav :focus-visible{outline-color:var(--focus)}
 .site-menu[data-menu-ready] nav{position:absolute;top:100%;inset-inline:0;max-height:min(70dvh,calc(100dvh - var(--site-header-height, 0px) - 8px));overflow:auto}
+/* When the header scrolls with the page, let the reader scroll the whole menu too. */
+html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;overflow:visible}
 .site-menu[open]:not([data-menu-ready]){flex-basis:100%}
 .site-menu[open]:not([data-menu-ready])>summary{display:flex;width:fit-content;margin-left:auto}
 .skip{position:fixed;z-index:90;top:0;left:1rem;padding:.65rem 1rem;background:var(--paper);transform:translateY(-160%)}

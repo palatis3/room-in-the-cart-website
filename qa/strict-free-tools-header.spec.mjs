@@ -85,5 +85,11 @@ for (const m of markets) {
       const box = a.getBoundingClientRect();
       return a.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
     })).toBe(true);
+    await page.setViewportSize({ width: 320, height: 256 });
+    await expect(page.getByRole('banner')).toHaveCSS('position', 'relative');
+    await nav.locator('.nav-tools > summary').click();
+    await expect(nav).toHaveCSS('max-height', 'none');
+    await help.scrollIntoViewIfNeeded();
+    await expect(help).toBeInViewport({ ratio: 1 });
   });
 }
