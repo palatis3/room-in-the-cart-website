@@ -183,15 +183,26 @@ def main():
             if part.fragment and target in entries:
                 check(unquote(part.fragment) in entries[target][0],url+' fragment '+href)
     local_assets=sorted(a for a in assets if urlsplit(a).hostname==urlsplit(origin).hostname)
+    # Scope evidence to this origin, manifest and invocation. Keep only the digest.
+    immutable_digests = {}
     def verify_asset(url):
-        status,_,head,body=get(url)
-        return url,status,head,len(body)
+        status, final, head, body = get(url)
+        versioned = urlsplit(url).path.startswith('/assets/v/')
+        cache = head.get('Cache-Control', '')
+        immutable = versioned and 'immutable' in cache and 'max-age=31536000' in cache
+        robots_ok = policy_matches(head.get('X-Robots-Tag', ''))
+        ok = status == 200 and bool(body)
+        digest = None
+        if args.manifest and ok and final == url and immutable and robots_ok:
+            digest = sha256(body).hexdigest()
+        return url, ok, robots_ok, immutable, digest
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for url,status,head,size in pool.map(verify_asset,local_assets):
-            check(status==200 and size>0,url+' asset response')
-            check(policy_matches(head.get('X-Robots-Tag','')),url+' asset indexing policy')
-            check('/assets/v/' in urlsplit(url).path and 'immutable' in head.get('Cache-Control','')
-                  and 'max-age=31536000' in head.get('Cache-Control',''), url+' versioned, immutable asset')
+        for url, ok, robots_ok, immutable, digest in pool.map(verify_asset, local_assets):
+            check(ok, url + ' asset response')
+            check(robots_ok, url + ' asset indexing policy')
+            check(immutable, url + ' versioned, immutable asset')
+            if digest is not None:
+                immutable_digests[url] = digest
     status, _, head, body = get(origin + '/robots.txt')
     robots = body.decode('utf8').lower()
     check(status == 200 and policy_matches(head.get('X-Robots-Tag', '')), 'robots.txt status and indexing header')
@@ -263,15 +274,20 @@ def main():
             if args.require_http_single_hop:
                 check(direct, source + ' upstream HTTP normalization')
     matched_files = 0
+    reused_assets = 0
     if args.manifest:
         manifest = json.loads(args.manifest.read_text())
         files = [(name, data['sha256']) for name, data in manifest.items() if name not in {'_headers', '_worker.js'}]
+        reused_assets = sum(origin + '/' + name in immutable_digests for name, _ in files)
         def verify_file(item):
             name, expected_hash = item
             if name in missing_documents:
                 return sha256(missing_documents[name]).hexdigest() == expected_hash, name
             path = '/' + name.removesuffix('index.html') if name.endswith('index.html') else '/' + name
-            status, _, head, data = get(origin + path)
+            url = origin + path
+            if url in immutable_digests:
+                return immutable_digests[url] == expected_hash, path
+            status, _, head, data = get(url)
             # The public artifact serves stricter HTML/robots bytes on its preview hostname.
             if args.preview_origin and args.indexing == 'public':
                 if name.endswith('index.html'):
@@ -288,7 +304,7 @@ def main():
                 check(ok, path + ' packaged file SHA-256 and indexing policy')
                 matched_files += int(ok)
     result={'checkedAt':datetime.now(timezone.utc).isoformat(),'pages':checks,'checkedAssets':len(local_assets),
-            'indexingMode':args.indexing, 'upstreamHttpRedirects':http_probes, 'redirectChecks':len(probes),'matchedManifestFiles':matched_files,'issues':failures}
+            'indexingMode':args.indexing, 'upstreamHttpRedirects':http_probes, 'redirectChecks':len(probes),'matchedManifestFiles':matched_files,'reusedImmutableAssets':reused_assets,'issues':failures}
     args.output.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
     print(len(pages),'pages;',len(local_assets),'assets;',len(failures),'issues')
     for failure in failures:
