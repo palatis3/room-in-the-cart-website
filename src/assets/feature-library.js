@@ -71,7 +71,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       }
       address.searchParams.delete("continue");
       try { history.replaceState(history.state, "", address); } catch { /* URL cleanup is optional. */ }
-    } else if (!state && document.referrer) {
+    } else if (!state && !["#web-tools", "#iphone-features"].includes(address.hash) && document.referrer) {
       const transfer = readTransfer(returnKey);
       const from = new URL(document.referrer);
       if (transfer?.directory === location.pathname && from.origin === location.origin && from.pathname === transfer.guide) {
@@ -189,6 +189,19 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     target.focus({preventScroll: true});
     target.scrollIntoView();
   });
+  // A direct header jump must also work when a search has hidden its destination.
+  document.querySelector(".site-header").addEventListener("click", event => {
+    if (!isOrdinaryClick(event)) return;
+    const link = event.target.closest("a");
+    if (!link || link.pathname !== location.pathname || !["#web-tools", "#iphone-features"].includes(link.hash)) return;
+    if (!input.value && !topic) return;
+    event.preventDefault();
+    history.pushState({...history.state}, "", link.hash);
+    reset();
+    const target = document.querySelector(link.hash);
+    target.focus({preventScroll: true});
+    target.scrollIntoView();
+  });
   page.querySelector(".fl-shortcuts").addEventListener("click", event => {
     if (isOrdinaryClick(event) && event.target.closest("a")) reset();
   });
@@ -231,6 +244,14 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (feature && !feature.hidden) feature.open = true;
   }
   window.addEventListener("hashchange", () => {
+    // A fresh bookmark within the current document can point outside the active filter.
+    // On Back or Forward the saved entry already describes the shopper's search.
+    const target = document.getElementById(location.hash.slice(1));
+    if (!history.state?.featureDirectory && (input.value || topic) &&
+        target?.closest(".fl-group, .fl-other, .fl-topic-nav") && !target.getClientRects().length) {
+      reset();
+      target.scrollIntoView();
+    }
     remember();
     openTarget();
   });
@@ -246,4 +267,5 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   filter();
   openTarget();
   form.hidden = false;
+  page.querySelector(".fl-topic-search").hidden = false;
 })();

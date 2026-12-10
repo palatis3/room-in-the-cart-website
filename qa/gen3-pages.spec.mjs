@@ -134,7 +134,7 @@ for (const [index, locale] of locales.entries()) {
     await checkReaderSettings(page);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await checkDestination(page, page.locator('main h1'));
-    await expect(page.locator('.fl-quick li a')).toHaveCount(3);
+    await expect(page.locator('.fl-quick li a')).toHaveCount(9);
 
     // Direct links to the homepage features also work at enlarged text.
     const shared = await page.context().newPage();

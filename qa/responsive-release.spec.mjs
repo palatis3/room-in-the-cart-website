@@ -27,7 +27,7 @@ for (const [index, market] of markets.entries()) {
     const header = page.getByRole('banner');
     const menu = header.locator('.site-menu > summary');
     if (await menu.isVisible()) await activate(menu);
-    await activate(header.locator(`a[href="${market.features}"]:visible`));
+    await activate(header.locator(`a[href="${market.features}#iphone-features"]:visible`));
     await checkPage(page, market.features, market.locale);
 
     await activate(page.locator('.fl-directory').locator(`a[href="${market.packs}"]`));

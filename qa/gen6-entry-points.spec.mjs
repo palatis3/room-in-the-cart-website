@@ -5,7 +5,7 @@ const markets = [
     locale: 'en-US', home: '/', pickup: '/grocery-pickup-shortages/', meals: '/meal-planner/',
     shared: '/iphone/shared-grocery-list/', household: '/household/', list: '/grocery-list/',
     packs: '/tools/pack-calculator/', trip: '/tools/grocery-cost-estimator/', restock: '/tools/pantry-restock-checklist/',
-    featuresLabel: 'App features', packLabel: /unit prices and checkout totals/i, tripLabel: /estimate one grocery trip/i,
+    featuresLabel: 'iPhone features', packLabel: /unit prices and checkout totals/i, tripLabel: /estimate one grocery trip/i,
     finder: /ingredients that arrived/i, copy: /how to text a copy on iPhone/i,
     localList: /my list in this browser/i, availability: /U.S. and Mexico.*eligible U.S. household.*permission for the trip/i,
     packDescription: /whole packs.*checkout/i, tripDescription: /one grocery trip.*your store prices/i,
@@ -14,7 +14,7 @@ const markets = [
     locale: 'es-MX', home: '/es/', pickup: '/es/compra-del-super-incompleta/', meals: '/es/plan-de-comidas/',
     shared: '/es/iphone/lista-del-super-compartida/', household: '/es/plan-hogar/', list: '/es/lista-del-super/',
     packs: '/es/herramientas/comparar-paquetes/', trip: '/es/herramientas/calcular-gasto-del-super/', restock: '/es/herramientas/que-falta-en-la-despensa/',
-    featuresLabel: 'Funciones', packLabel: /precio unitario y el total/i, tripLabel: /gasto de una compra/i,
+    featuresLabel: 'Funciones para iPhone', packLabel: /precio unitario y el total/i, tripLabel: /gasto de una compra/i,
     finder: /ingredientes que sí llegaron/i, copy: /cómo mandar una copia desde el iPhone/i,
     localList: /mi lista en este navegador/i, availability: /México y EE. UU.*En México aún no se pueden contratar.*hogar de EE. UU.*permiso para esa compra/i,
     packDescription: /por kilo.*menos en caja/i, tripDescription: /una ida al súper.*precios de tu tienda/i,
@@ -29,7 +29,7 @@ for (const m of markets) {
     for (const [path, label, snippet] of [
       [m.packs, m.packLabel, m.packDescription], [m.trip, m.tripLabel, m.tripDescription],
     ]) {
-      const menu = header.locator('.site-menu summary');
+      const menu = header.locator('.site-menu > summary');
       if (await menu.isVisible()) await menu.click();
       await header.getByRole('link', { name: m.featuresLabel, exact: true }).click();
       const action = nav.locator(`a[href="${path}"]`);

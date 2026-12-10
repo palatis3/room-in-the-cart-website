@@ -114,16 +114,18 @@ for (const locale of locales) {
       await page.goto(locale.home);
       const header = page.getByRole('banner');
       if (width === 320) {
-        const trigger = header.locator('.site-menu summary');
+        const trigger = header.locator('.site-menu > summary');
         await trigger.press('Enter');
         await page.keyboard.press('Tab');
-        await expect(header.getByRole('link', { name: mx ? 'Funciones' : 'App features' })).toBeFocused();
+        await expect(header.locator('.site-menu .nav-tools > summary')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(header.getByRole('link', { name: mx ? 'Funciones para iPhone' : 'iPhone features' })).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(header.locator('.site-menu')).not.toHaveAttribute('open');
         await expect(trigger).toBeFocused();
         await trigger.press('Enter');
       }
-      const features = header.getByRole('link', { name: mx ? 'Funciones' : 'App features' });
+      const features = header.getByRole('link', { name: mx ? 'Funciones para iPhone' : 'iPhone features' });
       await features.press('Enter');
       await expect(page).toHaveURL(url => url.pathname === (mx ? '/es/funciones/' : '/features/'));
       const directory = page.locator('.fl-directory');

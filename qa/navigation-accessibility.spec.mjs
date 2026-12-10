@@ -8,7 +8,7 @@ const locales = [
 for (const [index, locale] of locales.entries()) {
   const other = locales[1 - index];
   const help = index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en';
-  const paths = [locale.features, (index ? '/es/plan-gratis/' : '/free/') + '#compare-plans', help];
+  const paths = [locale.features + '#iphone-features', (index ? '/es/plan-gratis/' : '/free/') + '#compare-plans', help];
   for (const width of [320, 1280]) {
     test(`list shortcut and keyboard access to tools, plans and help at ${width}px in ${locale.name}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 660 });
@@ -18,7 +18,7 @@ for (const [index, locale] of locales.entries()) {
       await expect(list).toHaveAttribute('href', locale.list + '#worksheet');
       await expect(list).toBeInViewport({ ratio: 1 });
       const menu = header.locator('.site-menu');
-      const trigger = menu.locator('summary');
+      const trigger = menu.locator(':scope > summary');
       await list.focus();
       if (width === 320) {
         await page.keyboard.press('Tab');
@@ -28,7 +28,9 @@ for (const [index, locale] of locales.entries()) {
         await page.keyboard.press('Enter');
       }
       const nav = header.getByRole('navigation');
-      await expect(nav.getByRole('link')).toHaveText(index ? ['Funciones', 'Planes', 'Ayuda'] : ['App features', 'Plans', 'Help']);
+      await expect(nav.getByRole('link')).toHaveText(index ? ['Funciones para iPhone', 'Planes', 'Ayuda'] : ['iPhone features', 'Plans', 'Help']);
+      await page.keyboard.press('Tab');
+      await expect(nav.locator('.nav-tools > summary')).toBeFocused();
       for (const path of paths) {
         await page.keyboard.press('Tab');
         await expect(nav.locator(`a[href="${path}"]`)).toBeFocused();
@@ -54,7 +56,7 @@ for (const [index, locale] of locales.entries()) {
       await expect(page).toHaveURL(url => url.pathname === locale.list && url.hash === '#worksheet');
       await expect(page.locator('#worksheet')).toBeInViewport();
       if (width === 320) await trigger.press('Enter');
-      await nav.locator(`a[href="${locale.features}"]`).press('Enter');
+      await nav.locator(`a[href="${locale.features}#iphone-features"]`).press('Enter');
       const directory = page.locator('.fl-directory');
       for (const path of [locale.meal, locale.pantry, locale.list]) {
         await expect(directory.locator(`a[href="${path}"]`)).toBeVisible();
@@ -65,7 +67,7 @@ for (const [index, locale] of locales.entries()) {
   test(`compact header stays on one line and keeps the list visible in ${locale.name}`, async ({ page }) => {
     await page.goto(locale.recipe);
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [320, 340, 360, 368, 369, 374, 375, 376, 390, 400, 401, 449, 480, 496, 497, 768, 864, 865]) {
+    for (const width of [320, 340, 360, 368, 369, 374, 375, 376, 390, 400, 401, 449, 480, 496, 497, 768, 864, 865, 1024, 1120, 1152, 1280]) {
       await page.setViewportSize({ width, height: 740 });
       const bar = page.getByRole('banner');
       const direct = bar.locator('.list-shortcut');
@@ -170,7 +172,7 @@ for (const mode of ['enabled', 'disabled', 'shared script failed']) {
           const header = page.getByRole('banner');
           const menu = header.locator('.site-menu');
           if (await menu.isVisible()) {
-            await menu.locator('summary').press('Enter');
+            await menu.locator(':scope > summary').press('Enter');
             await expect(menu.locator('nav')).toBeVisible();
           }
           await header.getByRole('navigation').getByRole('link').last().focus();

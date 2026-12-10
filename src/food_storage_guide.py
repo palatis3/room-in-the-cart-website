@@ -69,7 +69,8 @@ def render(locale):
         t("Is there already spinach in the fridge?", "¿Todavía hay espinacas en el refri?"),
         t("Type spinach on your list. You last counted one bag in the fridge on December 9. If you’ve cooked with it since then, check what’s left before you buy more.",
           "Escribe «espinacas» en tu lista. El 9 de diciembre contaste una bolsa en el refri. Si ya cocinaste con ella, revisa cuánto queda antes de comprar más."),
-        f'<a class="button" href="#talk-or-type">{t("Try counting food for dinner", "Prueba la cuenta para la cena")} ↓</a>', fridge_hint)
+        f'<a class="button" href="#talk-or-type">{t("See the tortilla example", "Ver el ejemplo de las tortillas")} ↓</a> '
+        f'<a class="text-link" href="{route("pantry", locale)}#worksheet">{t("Edit my pantry inventory", "Editar mi despensa")}</a>', fridge_hint)
     return f'''<article class="pickup food-guide wrap">
 <nav class="pickup-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features",locale)}">{t("iPhone features","Funciones para iPhone")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Food inventory","Inventario de alimentos")}</span></nav>
 {opening}

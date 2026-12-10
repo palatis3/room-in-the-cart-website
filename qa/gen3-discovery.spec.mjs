@@ -3,13 +3,13 @@ import { expect, test } from '@playwright/test';
 const markets = [
   {
     locale: 'en-US', home: '/', features: '/features/',
-    dinner: '/meal-planner/#ingredient-dinners', list: '/grocery-list/#worksheet',
+    dinner: '/meal-planner/?from=pantry#ingredient-dinners', list: '/grocery-list/#worksheet',
     packs: '/tools/pack-calculator/', free: '/free/', food: '/iphone/food-inventory/',
     receipt: '/receipt-to-pantry/',
   },
   {
     locale: 'es-MX', home: '/es/', features: '/es/funciones/',
-    dinner: '/es/plan-de-comidas/#ingredient-dinners', list: '/es/lista-del-super/#worksheet',
+    dinner: '/es/plan-de-comidas/?from=pantry#ingredient-dinners', list: '/es/lista-del-super/#worksheet',
     packs: '/es/herramientas/comparar-paquetes/', free: '/es/plan-gratis/', food: '/es/iphone/inventario-de-alimentos/',
     receipt: '/es/del-ticket-a-la-despensa/',
   },
@@ -24,15 +24,15 @@ for (const market of markets) {
       await expect(start).toBeInViewport({ ratio: 1 });
       await start.click();
       await expect(page.locator('#overview-feature-title')).toBeInViewport();
-      const paths = [market.dinner, market.list, market.packs];
-      for (const [index, path] of paths.entries()) {
+      const paths = [market.dinner, market.list, market.packs + '#pack-calculator'];
+      for (const path of paths) {
         await page.locator(`.overview-more a[href="${market.features}"]`).click();
-        const link = page.locator('.fl-quick a').nth(index);
+        const link = page.locator(`.fl-quick a[href="${path}"]`);
         await expect(link).toHaveAttribute('href', path);
         await link.click();
-        await expect(page).toHaveURL(url => url.pathname + url.hash === path);
+        await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === path);
         await expect(page.locator(path.includes('#') ? '#' + path.split('#')[1] : '#pack-calculator')).toBeVisible();
-        if (path === market.packs) {
+        if (path.startsWith(market.packs)) {
           await page.locator('#pack-calculator a[href="#pack-challenge"]').first().click();
           await expect(page.locator('#pack-challenge')).toBeInViewport();
         }
