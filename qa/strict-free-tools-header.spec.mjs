@@ -93,3 +93,25 @@ for (const m of markets) {
     await expect(help).toBeInViewport({ ratio: 1 });
   });
 }
+
+test('an early menu tap survives the first page load', async ({ page }) => {
+  await page.setViewportSize({width: 320, height: 640});
+  let finishLoading;
+  const pendingFonts = new Promise(resolve => { finishLoading = resolve; });
+  await page.route('**/fonts/*.woff2', async route => {
+    await pendingFonts;
+    await route.continue();
+  });
+  const menu = page.locator('.site-menu');
+  try {
+    await page.goto('/tools/pack-calculator/#pack-calculator', {waitUntil: 'domcontentloaded'});
+    await menu.locator(':scope > summary').click();
+    await expect(menu).toHaveAttribute('open');
+    expect(await page.evaluate(() => document.readyState)).not.toBe('complete');
+  } finally {
+    finishLoading();
+  }
+  await page.waitForLoadState('load');
+  await menu.locator('.nav-tools > summary').click();
+  await expect(menu.locator('.nav-tools-links a').first()).toBeVisible();
+});

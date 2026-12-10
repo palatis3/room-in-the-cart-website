@@ -109,7 +109,10 @@ if (headerMenu) {
     if (!headerMenu.open) headerMenu.querySelector('.nav-tools').open = false;
   });
   matchMedia('(max-width: 71.99rem)').addEventListener('change', () => closeDrawersOutside(null));
-  window.addEventListener('pageshow', () => closeDrawersOutside(null));
+  window.addEventListener('pageshow', event => {
+    // A first visit can finish loading after the shopper has already opened the menu.
+    if (event.persisted) closeDrawersOutside(null);
+  });
   headerMenu.dataset.menuReady = '';
 }
 
