@@ -89,6 +89,13 @@ for (const lang of ['en','es']) {
       return before.y + before.height - (await header.boundingBox()).height;
     }).toBeLessThanOrEqual(1);
     expect((await current.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // When the browser paints a keyboard ring on a deep link, keep it around the
+    // heading and away from the first letter of each line in the answer body.
+    await current.focus();
+    await page.keyboard.press('Tab');
+    await page.locator(id('receipt-draft')).focus();
+    await expect(current).toHaveCSS('outline-style', 'solid');
+    await expect(current).toHaveCSS('outline-offset', '3px');
     await current.focus();
     await page.keyboard.press('Shift+Tab');
     await expect(previous).toBeFocused();

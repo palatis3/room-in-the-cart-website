@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, follow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-h2ZTeqTJVZ3qvMK3PWfo2R4tlGxnxGr0XQ11G/8AR/s=' 'self'; font-src 'self'; script-src 'sha256-ZRymau7CMH8M88D+0k+89QR3CbToSCCBU0kb/SlRMWg='; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-1NwM/f4qvibqRNejDcNPRjhgs+WI98do/7+ouGa1Srs=' 'self'; font-src 'self'; script-src 'sha256-ZRymau7CMH8M88D+0k+89QR3CbToSCCBU0kb/SlRMWg='; img-src 'self' data:">
 <link rel="preload" href="../fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../app-icon.png">
 <meta property="og:title" content="Room in the Cart · Help center · Centro de ayuda">
@@ -84,7 +84,9 @@ h1 em { color: var(--plum); font-style: normal; }
    Give the row its own gutter and retain a full 44px summary target. */
 .answers > section { border-top: 1px solid var(--line); }
 html[data-sticky-header] .answers > section { scroll-margin-top: -8px; }
-.answers > section:focus-visible { outline-offset: -2px; border-radius: .45rem; }
+/* A deep link focuses the section. Frame its title clear of the article text. */
+.answers > section:focus-visible { outline: none; }
+.answers > section:focus-visible > .answer > summary { outline: 3px solid #215a85; outline-offset: 3px; border-radius: .45rem; }
 .answer { padding-block: .5rem; }
 .answer > summary { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .5rem .1rem; min-height: 44px; list-style: none; }
 .answer > summary::-webkit-details-marker { display: none; }
