@@ -155,7 +155,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (nativeMatch) iphoneMatch.href = "#" + nativeMatch.id;
     const webAlternative = !direct && candidates.get(intent.webId);
     webMatch.hidden = !webAlternative;
-    if (webAlternative) webMatch.href = webAlternative.closest("li").dataset.actionUrl || webAlternative.href;
+    if (webAlternative) webMatch.href = webAlternative.closest("li").dataset.actionUrl || webAlternative.getAttribute("href");
     dinnerFoods = direct && intent.action === "dinner" ? intent.foods : null;
     matchesLink.hidden = !searching || !firstResult;
     if (!matchesLink.hidden) {
@@ -200,20 +200,28 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     reset();
     input.focus();
   });
+  function scrollToHeading(heading) {
+    if (!heading) return;
+    const back = heading.closest(".fl-group-intro")?.querySelector(".fl-chapter-top");
+    let start = heading;
+    if (back) {
+      const padding = getComputedStyle(document.documentElement);
+      const available = document.documentElement.clientHeight - (parseFloat(padding.scrollPaddingTop) || 0)
+        - (parseFloat(padding.scrollPaddingBottom) || 0) - (parseFloat(getComputedStyle(back).scrollMarginTop) || 0);
+      if (heading.getBoundingClientRect().bottom - back.getBoundingClientRect().top <= available) start = back;
+    }
+    start.scrollIntoView({block: "start", behavior: "instant"});
+  }
   function focusDestination(target) {
     const heading = target?.matches(".fl-group, .fl-task") ? target.querySelector("h2") : target;
     heading?.focus({preventScroll: true});
-    const start = target?.matches(".fl-group") ? target.querySelector(".fl-chapter-top") : heading;
-    (heading === input ? input.labels[0] : start)?.scrollIntoView({block: "start", behavior: "instant"});
+    scrollToHeading(heading === input ? input.labels[0] : heading);
   }
   // Keep the heading in view when the reader enlarges text after arriving.
   // Once they start reading elsewhere, their scroll position takes priority.
   const anchors = "#iphone-features, #web-tools, .fl-group h2, .fl-task h2";
   const reflow = new ResizeObserver(([entry]) => {
-    if (entry.target === document.activeElement) {
-      const start = entry.target.closest(".fl-group-intro")?.querySelector(".fl-chapter-top") || entry.target;
-      start.scrollIntoView({block: "start", behavior: "instant"});
-    }
+    if (entry.target === document.activeElement) scrollToHeading(entry.target);
   });
   document.addEventListener("focusin", ({target}) => {
     reflow.disconnect();
