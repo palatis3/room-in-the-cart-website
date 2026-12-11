@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { verifyHelpAnswers } from './verify-answers.mjs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { chromium, devices, webkit } from '@playwright/test';
+import { chromium, devices, expect, webkit } from '@playwright/test';
 
 const config = JSON.parse(await readFile(new URL('./config.json', import.meta.url), 'utf8'));
 const fallback = config.routes[config.routes.findIndex(rule => rule.handle === 'filesystem') + 1];
@@ -37,13 +37,13 @@ async function verifyMissingLinks(browser, base, scripted) {
       for (const lang of ['en', 'es']) {
         await page.getByRole('link', { name: lang === 'en' ? 'English' : 'Español', exact: true }).click();
         const article = page.locator('article:visible');
-        assert.equal(await article.getAttribute('lang'), lang);
+        await expect(article).toHaveAttribute('lang', lang);
         await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         for (const topic of ['support', 'privacy']) {
           await article.locator('a[href^="/' + topic + '?"]').click();
-          assert.equal(page.url(), base + '/' + topic + '?lang=' + lang + '#' + lang);
-          assert.equal(await page.locator('article:visible').getAttribute('lang'), lang);
+          await page.waitForURL(base + '/' + topic + '?lang=' + lang + '#' + lang, {waitUntil: 'load'});
+          await expect(page.locator('article:visible'), [path, topic, lang, scripted].join(' ')).toHaveAttribute('lang', lang);
           await page.goBack();
         }
       }
