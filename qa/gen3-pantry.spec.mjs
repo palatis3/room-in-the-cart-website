@@ -55,7 +55,11 @@ test('uncertain reservations and mismatched units never become usable counts', a
   await eggs.nth(3).fill('some for lunch');
   const beans = page.locator('#worksheet tbody tr').nth(1).locator('input');
   await beans.nth(1).fill('2 cups');
-  await page.locator('.fg-pantry-dinner').click();
+  await beans.nth(1).blur();
+  const review = page.getByRole('link', {name:'Review dinner quantities'});
+  await review.scrollIntoViewIfNeeded();
+  await expect(review).toBeInViewport();
+  await review.click();
   await expect(page.locator('[data-finder-source]')).toContainText('Black beans');
   await expect(page.locator('[data-finder-source]')).toContainText('Eggs');
   await expect(page.locator('[data-match-id]')).toHaveCount(0);
@@ -161,6 +165,7 @@ for (const plan of plans) {
     const summary = row.locator('[data-row-dinner]');
     await expect(summary).toContainText(es ? '6 en total − 2 para el almuerzo = 4 para la cena.' : '6 counted − 2 set aside for lunch = 4 for dinner.');
     await summary.getByRole('link').click();
+    await expect(page.locator('#weekly-menu')).toHaveAttribute('data-ready','true');
     await expect(page.locator('.wm-food [name=available]')).toHaveValue('4');
     await expect(page.locator('[data-match-id="' + meal + '"] li')).toHaveText(gaps.map(([name, amount]) => name + ' · ' + amount));
   });

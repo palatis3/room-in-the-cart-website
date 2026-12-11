@@ -173,13 +173,13 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     input.focus();
   });
   function focusDestination(target) {
-    const heading = target?.matches(".fl-group") ? target.querySelector("h2") : target;
+    const heading = target?.matches(".fl-group, .fl-task") ? target.querySelector("h2") : target;
     heading?.focus({preventScroll: true});
     (heading === input ? input.labels[0] : heading)?.scrollIntoView({block: "start", behavior: "instant"});
   }
   // Keep the heading in view when the reader enlarges text after arriving.
   // Once they start reading elsewhere, their scroll position takes priority.
-  const anchors = "#iphone-features, #web-tools, .fl-group h2";
+  const anchors = "#iphone-features, #web-tools, .fl-group h2, .fl-task h2";
   const reflow = new ResizeObserver(([entry]) => {
     if (entry.target === document.activeElement) entry.target.scrollIntoView({block: "start", behavior: "instant"});
   });
@@ -277,7 +277,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     }
     remember();
     openTarget();
-    if (target === input) focusDestination(input);
+    if (target === input || target?.matches(".fl-group, .fl-task")) focusDestination(target);
   });
   // Browser history records the state for each topic, search and dialog entry.
   window.addEventListener("popstate", event => {

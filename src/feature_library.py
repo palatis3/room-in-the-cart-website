@@ -134,7 +134,7 @@ def task_index(locale):
             groups.append(f'<div class="fl-kind"><h3>{heading}</h3><ul>{links}</ul></div>')
         columns.append(
             f'<section class="fl-task" id="tasks-{task}" aria-labelledby="tasks-{task}-title">'
-            f'<h2 id="tasks-{task}-title">{escape(local(locale, *titles))}</h2>{"".join(groups)}</section>'
+            f'<h2 id="tasks-{task}-title" tabindex="-1">{escape(local(locale, *titles))}</h2>{"".join(groups)}</section>'
         )
     return f'<div class="fl-directory">{"".join(columns)}</div>'
 

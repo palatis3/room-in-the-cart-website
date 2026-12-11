@@ -248,7 +248,7 @@ if (landingTarget?.closest('main') && performance.getEntriesByType('navigation')
       if (!pendingJump.signal.aborted && location.hash === landingHash) {
         // Tool startup may have replaced the original field or result.
         const target = landingElement();
-        if (fromDirectory && target) {
+        if (target && (fromDirectory || target.matches('.fl-group, .fl-task'))) {
           const focusable = 'h1, h2, h3, h4, input, select, button, summary, a[href]';
           const heading = target.matches(focusable) ? target :
             document.getElementById(target.getAttribute('aria-labelledby')) || target.querySelector(focusable);

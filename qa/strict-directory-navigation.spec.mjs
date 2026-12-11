@@ -79,6 +79,9 @@ for (const market of markets) {
       await expect(page.locator('#web-tools')).toBeFocused();
       await expectReadable(page.locator('#web-tools'));
       await expectReadable(page.locator('.fl-quick a').first());
+      await page.goto(market.directory + '#records');
+      await expect(page.locator('#heading-records')).toBeFocused();
+      await expectReadable(page.locator('#heading-records'));
     });
   }
 

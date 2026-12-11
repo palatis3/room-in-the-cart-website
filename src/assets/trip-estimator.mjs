@@ -40,11 +40,12 @@ function markError(input, message) {
 export function mergeWorksheet(previous, worksheetRows) {
   const prior = new Map(previous.map(row => [row.id, row]));
   const retained = [];
-  const separate = new Set(worksheetRows.filter(row => row.id.startsWith('estimate:')).map(row => row.id.slice(9)));
+  const reservedIds = new Set(worksheetRows.filter(row => row.id.startsWith('estimate:')).map(row => row.id.slice(9)));
   const transferred = worksheetRows.filter(row => !row.checked && row.values[0].trim()).map(row => {
     const pricing = sheetPricing(row);
     const packId = pricing?.purchase?.entryId;
-    const id = row.id.startsWith('estimate:') ? row.id.slice(9) : packId && !separate.has(packId) ? packId : 'sheet:' + row.id;
+    const id = row.id.startsWith('estimate:') ? row.id.slice(9) : packId && !reservedIds.has(packId) ? packId : 'sheet:' + row.id;
+    reservedIds.add(id);
     const name = row.values[0].trim();
     const originalQty = row.values[1].trim();
     const dinnerNeed = row.recipeSource?.recipeKey?.startsWith('dinner:') === true;
@@ -156,8 +157,10 @@ export function enhanceEstimate(section) {
       const options = packTargets(reviewedSheet && !reviewedSheet.sampleOnly ? reviewedSheet.rows : [], entry);
       if (!options.length) continue;
       candidates.set(entry.id,options);
-      if (!packChoices.has(entry.id) && options.length === 1 && ![...packChoices.values()].includes(options[0].id))
-        packChoices.set(entry.id, options[0].id);
+      const prior = options.find(row => row.id === entry.listReturn?.rowId);
+      const suggested = prior || (options.length === 1 && options[0]);
+      if (!packChoices.has(entry.id) && suggested && ![...packChoices.values()].includes(suggested.id))
+        packChoices.set(entry.id, suggested.id);
     }
     const result = reviewedSheet === undefined ? null : returnEstimate(reviewedSheet, draft, c.each, packChoices);
     const lines = result?.included || [];
