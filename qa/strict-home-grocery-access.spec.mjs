@@ -96,7 +96,7 @@ test('loading the Spanish pantry photo preserves the position of the plans below
   try {
     await page.goto('/es/', {waitUntil:'domcontentloaded'});
     await page.evaluate(() => document.fonts.ready);
-    const photo = page.locator('.tonight-example img');
+    const photo = page.locator('.tonight-example .overview-screen img');
     const plan = page.locator('#household');
     // The real-life examples now sit between this lazy image and the plans.
     // Bring the photo near the viewport so WebKit actually requests it.

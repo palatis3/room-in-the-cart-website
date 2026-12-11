@@ -22,7 +22,7 @@ const [figtree, bitter, icon, pear] = await Promise.all([
   dataURL('fonts/figtree-latin-wght-normal.woff2', 'font/woff2'),
   dataURL('fonts/bitter-latin-800.woff2', 'font/woff2'),
   dataURL('app-icon.png', 'image/png'),
-  dataURL('kitchen/pear-chef.webp', 'image/webp'),
+  dataURL('pear-hello.webp', 'image/webp'),
 ]);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BINARY });
@@ -38,32 +38,32 @@ try {
     header { height: 94px; padding-inline: 54px; display: flex; align-items: center; gap: 13px;
       border-bottom: 1px solid #d6d9cf; color: #592549; font-size: 37px; font-weight: 680; letter-spacing: -.043em; }
     header img { width: 48px; height: 48px; border-radius: 11px; }
-    header, h1 { font-family:Bitter,serif; font-weight:800; }
+    header { font-family:Bitter,serif; font-weight:800; }
     main { position:relative; border-radius:25px; margin:24px; display:grid; align-items:center;
-      height:484px; background:#f3f5ec; border:1px solid #dce2cf; overflow:hidden; }
-    .photo { position:absolute; right:24px; width:47%; height:90%; border-radius:20px; object-fit:cover; object-position:76% center; }
-    .chef { position:absolute; right:34px; bottom:24px; width:94px; height:auto; transform:rotate(8deg); }
+      height:484px; background:white; overflow:hidden; }
+    .photo { position:absolute; right:24px; width:47%; height:90%; border-radius:36px; object-fit:cover; object-position:76% center; }
+    .chef { position:absolute; right:34px; bottom:5px; width:136px; height:auto; transform:rotate(8deg); }
     section { margin-left:34px; width:495px; color:#44233c; }
     p, h1 { margin: 0; }
-    .hero-product { color: #4f573d; font-size: 24px; font-weight: 700; }
-    h1 { margin-block: 18px; font-size: 64px; font-weight: 800; line-height: 1.02;
-      letter-spacing: -.045em; text-wrap: balance; }
-    h1 em { display: block; font-style: normal; }
+    .context-label { color: #395c25; font-size: 24px; font-weight: 700; }
+    h1 { margin-block: 18px; font-size: 63px; font-weight: 800; line-height: 1.02;
+      letter-spacing: -.035em; text-wrap: balance; }
+    h1 em { color:#762460; font-style: normal; }
     .hero-description { font-size: 26px; line-height: 1.3; }
   </style></head><body>
     <header><img src="${icon}" alt="">Room in the Cart</header>
-    <main><img class="photo" alt=""><img class="chef" src="${pear}" alt=""><section><p class="hero-product"></p><h1></h1><p class="hero-description"></p></section></main>
+    <main><img class="photo" alt=""><img class="chef" src="${pear}" alt=""><section><p class="context-label"></p><h1></h1><p class="hero-description"></p></section></main>
   </body></html>`);
   for (const [index, locale] of locales.entries()) {
-    const stem = locale === 'en-US' ? 'quesadilla-plate' : 'enfrijoladas-plate';
-    const photo = await dataURL(stem + '-1440.avif', 'image/avif');
+    const stem = locale === 'en-US' ? 'rice-bowl' : 'egg-quesadillas';
+    const photo = await dataURL(stem + '-1200.avif', 'image/avif');
     await page.evaluate(async ({ locale, lead, photo }) => {
       document.querySelector('.photo').src = photo;
       document.documentElement.lang = locale;
       const template = document.createElement('template');
       template.innerHTML = lead;
       const hero = template.content.querySelector('.overview-hero');
-      for (const selector of ['.hero-product', 'h1', '.hero-description']) {
+      for (const selector of ['.context-label', 'h1', '.hero-description']) {
         document.querySelector('section ' + selector).replaceChildren(...hero.querySelector(selector).childNodes);
       }
       await document.fonts.ready;

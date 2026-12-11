@@ -20,6 +20,7 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     const gallery = page.locator('[data-kitchen-gallery]');
     const group = gallery.getByRole('group');
     await expect(group.getByRole('button')).toHaveText(topics);
+    await group.scrollIntoViewIfNeeded();
     for (const button of await group.getByRole('button').all()) {
       await expect(button).toBeInViewport({ratio:1});
       const box = await button.boundingBox();
@@ -62,7 +63,7 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     await expect(tools).toHaveAttribute('href', es ? '/es/funciones/#web-tools' : '/features/#web-tools');
     const dinner = page.locator('#story-dinner');
     await expect(dinner.getByRole('heading')).toHaveText(dish);
-    await expect(dinner.locator('p')).toContainText(shortage);
+    await expect(dinner.locator('p:not(.context-label)')).toContainText(shortage);
     await dinner.getByRole('link').click();
     const finder = page.locator('#ingredient-dinners');
     const first = finder.locator('[data-match-results] article').first();
@@ -96,7 +97,11 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     await page.clock.install();
     await page.goto(home);
     const gallery = page.locator('[data-kitchen-gallery]');
-    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery).not.toHaveAttribute('data-rotating');
+    await page.clock.runFor(10000);
+    await expect(gallery.getByRole('article')).toHaveAttribute('id','story-dinner');
+    await gallery.locator('.gallery-stage').scrollIntoViewIfNeeded();
+    await expect(gallery).toHaveAttribute('data-rotating', '');
     const active = gallery.getByRole('article');
     await expect(gallery.getByRole('button',{name:pause})).toBeVisible();
     await page.clock.runFor(9500);

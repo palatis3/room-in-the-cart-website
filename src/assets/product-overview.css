@@ -1,3 +1,10 @@
+@font-face {
+  font-family: Bitter;
+  src: url("/assets/fonts/bitter-latin-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
 /* The shared masthead and footer use the same white surface as the overview cards. */
 :root {
   --ov-paper:var(--surface-paper); --ov-bg:#f7f7f2; --ov-text:#252821; --ov-muted:#4f554e;
@@ -11,7 +18,7 @@
   }
   .site-header {border-bottom:1px solid var(--ov-line)}
   .header-row {border:0}
-  .site-header .brand,.site-footer .brand {color:var(--ov-accent)}
+  .site-header .brand,.site-footer .brand {color:var(--ov-accent);font-family:Bitter,Georgia,serif;font-weight:800;letter-spacing:-.045em}
   .site-menu nav {color:var(--ov-text); background:var(--ov-paper); border:1px solid var(--ov-line)}
   .site-menu nav a+a,.switch-lang,.footer-base {border-color:var(--ov-line)}
   .site-menu nav a::after {border-color:var(--ov-accent)}
@@ -20,91 +27,7 @@
   .footer-grid nav strong,.site-footer a,.site-footer .brand {color:var(--ov-accent)}
   .site-footer :focus-visible,.site-menu nav :focus-visible {outline-color:var(--focus)}
 }
-.overview {color:var(--ov-text);background:var(--ov-paper);overflow-wrap:break-word}
-.overview-width {width:min(90%,69rem);margin-inline:auto}
-.overview :is(h1,h2,h3,p,ol,ul,figure){margin:0}
-.overview :is(h1,h2){font-family:var(--headline-face);font-weight:800;line-height:1.06;letter-spacing:-.042em;text-wrap:balance}
-.overview h2 {font-size:clamp(1.65rem,3.35vw,2.8rem)}
-.overview h3 {font:720 clamp(1.2rem,1.7vw,1.5rem)/1.16 var(--text-face);letter-spacing:-.022em}
-.overview p {line-height:1.48}
-.overview a {color:var(--ov-accent);font-weight:700;text-underline-offset:.22em}
-.overview a:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
-.capabilities {padding-block:clamp(2.4rem,4.5vw,4rem)}
-.overview-cards,.stock-story,.overview-more ul {list-style:none;padding:0}
-.overview-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-top:1.25rem!important}
-.overview-cards li {padding:1.1rem 1.35rem 1.25rem;border:1px solid var(--ov-line);border-radius:.8rem;background:var(--surface-food);position:relative}
-.overview-cards .capability-shop {background:var(--surface-money)}
-.overview-cards h3 a::after {content:"";position:absolute;inset:0;border-radius:.8rem}
-.overview-cards li:focus-within {outline:3px solid var(--focus);outline-offset:3px}
-.overview-cards h3 a {display:block;align-content:center;min-height:44px;overflow-wrap:anywhere;hyphens:auto;text-decoration:none}
-.overview-cards h3 a:hover {text-decoration:underline}
-.overview-cards h3 a span {font-size:1rem}
-.overview-cards p {max-width:46ch;color:var(--ov-muted)}
-.tonight-example {
-  background:var(--ov-tint);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(12rem,1fr);
-  align-items:center;gap:clamp(1.4rem,5vw,5rem);padding:clamp(1.35rem,4.5vw,3.5rem);
-  border-radius:1rem;color:var(--ov-text);border:1px solid var(--ov-line);
-}
-.stock-story {margin:1.2rem 0 .65rem!important}
-.stock-story li {padding:.75rem 0;display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.5rem;border-bottom:1px solid var(--ov-line)}
-.stock-story strong {color:var(--ov-selected)}
-.overview-screen {width:min(100%,14rem);display:flex;flex-direction:column;align-items:center;gap:.7rem;font-size:.9rem;justify-self:center}
-.overview-screen img {width:100%;height:auto;aspect-ratio:360/782;object-fit:contain;border:.24rem solid #353b30;border-radius:1.25rem;box-shadow:0 .45rem 1rem #212a1819}
-.overview-text,.overview-more li a,.overview-plan-pair a {display:inline-flex;align-items:center;min-height:44px}
-.overview-more {padding-block:clamp(1.9rem,3.6vw,3rem)}
-.overview-more ul {display:flex;flex-wrap:wrap;gap:0 2rem;margin:.65rem 0!important}
-.overview-more li a {font-size:1.1rem}
-.overview-plans {padding:clamp(1.8rem,4vw,3rem) 0;background:var(--ov-bg);border-block-start:1px solid var(--ov-line)}
-.overview-plan-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-top:1rem}
-.overview-plan-pair article {position:relative;background:var(--ov-paper);border:1px solid var(--ov-line);padding:1.25rem;border-radius:.8rem}
-.overview-plan-pair a::after {content:"";position:absolute;inset:0;border-radius:.8rem}
-.overview-plan-pair a:focus-visible {outline:none;box-shadow:none}
-.overview-plan-pair a:focus-visible::after {outline:3px solid var(--focus);outline-offset:2px}
-.overview-plan-pair article:last-child {background:var(--surface-plan)}
-.overview-plan-pair h3 {margin-bottom:.45rem}
-.overview-plan-pair p {max-width:44ch;color:var(--ov-muted)}
-.overview-plan-pair small {display:block;color:var(--ov-muted)}
-@media(max-width:740px){
-  .capabilities {padding-block:1.65rem 2rem}
-  .overview-cards {gap:.55rem}
-  .overview-cards li {padding:.6rem 1rem .88rem}
-  .tonight-example {grid-template-columns:minmax(0,1fr);gap:1.3rem}
-  .overview-screen {width:min(100%,12.2rem)}
-  .stock-story li {grid-template-columns:minmax(0,1fr);gap:.06rem}
-  .overview-plan-pair,.overview-cards {grid-template-columns:minmax(0,1fr)}
-}
-@media(forced-colors:active){.overview .dinner-action {border-color:ButtonText}}
-
-/* Keep the screenshot on white paper. The two routine sections describe distinct jobs. */
-.overview .tonight-example {background:var(--ov-paper);border-block-start:4px solid var(--ov-tint)}
-.overview .routine-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;margin-block:1.25rem .4rem}
-.routine-panel {padding:clamp(1rem,2.5vw,1.8rem);border:1px solid var(--ov-line);border-radius:.8rem;background:var(--ov-paper)}
-.routine-panel:first-child {background:var(--surface-food)}
-.routine-panel:last-child {background:var(--surface-money)}
-.overview .routine-panel h3 {color:var(--ov-text);font-family:var(--headline-face);font-size:clamp(1.4rem,2vw,1.8rem)}
-.overview .routine-panel ul {display:block;margin:.6rem 0 0!important}
-.routine-panel li {padding:.45rem 0 .8rem;border-block-end:1px solid var(--ov-line)}
-.routine-panel li:last-child {border:0;padding-bottom:0}
-.routine-panel li p {color:var(--ov-muted);max-width:46ch}
-.overview .routine-panel a {text-decoration:none;gap:.35rem;line-height:1.3}
-.overview .routine-panel a:hover {text-decoration:underline}
-.routine-links {display:flex;flex-wrap:wrap;column-gap:1.5rem}
-
-.shopper-moments { padding-block: clamp(2rem, 5vw, 4.5rem); }
-.shopper-moments h2 { max-width: 22ch; margin: 0 0 1.3rem; }
-.moments-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.8rem,2vw,1.5rem); }
-.moment { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #ded8d3; border-radius: 1.25rem; background: #fff; }
-.moment-copy { flex: 1; padding: clamp(1rem,2vw,1.5rem); }
-.moment-copy h3 { margin: .65rem 0; font-size: clamp(1.3rem,2vw,1.75rem); line-height: 1.12; text-wrap: balance; }
-.moment-copy p { margin: 0 0 .8rem; }
-.moment-copy .moment-plan { color: #435336; font-size: .9rem; font-weight: 700; }
-.moment-timing .moment-plan { color: #682e59; }
-.moment-screen { display: grid; justify-items: center; gap: .65rem; padding: 1rem; background: #f1f3e9; color: #48233d; font-size: .9rem; font-weight: 650; }
-.moment-pickup .moment-screen { background: #faf0e5; }
-.moment-timing .moment-screen { background: #f2ebf2; }
-.moment-screen img { width: 100%; height: auto; border: 1px solid #bfb7b4; border-radius: .75rem; }
-@media(max-width: 760px) { .moments-grid { grid-template-columns: 1fr; } .moment { display: grid; grid-template-columns: 1fr 40%; align-items: center; } .moment-screen { align-self: stretch; align-content: center; } }
-@media(max-width: 450px) { .moment { display:flex; }  }
+.overview-text {display:inline-flex;align-items:center;min-height:44px}
 
 /* Examples use cropped native details with links to the complete screenshots. */
 .shopper-example{margin:clamp(1.5rem,4vw,3rem) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:clamp(1rem,4vw,3rem);padding:clamp(1.1rem,4vw,2.75rem);border:1px solid #dedbd5;border-radius:1.35rem;background:#fff;color:#292229;scroll-margin-top:7rem}
@@ -122,107 +45,3 @@
 .se-spinach-history .se-screen,.se-pantry-while-typing .se-screen{background:#ecf1e6}
 .se-oats-substitute .se-screen,.se-smaller-dinner .se-screen{background:#f5ecf1}
 @media(max-width:680px){.se-home-pair,.shopper-example{grid-template-columns:minmax(0,1fr)}.shopper-example{gap:1rem}}
-
-/* The opener pairs a stationary introduction with a set of kitchen stories. */
-.overview-hero {
-  width:min(94%,78rem); margin:clamp(.75rem,2vw,1.8rem) auto 0; padding:clamp(1rem,3.4vw,3.25rem);
-  display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); gap:clamp(1.6rem,4vw,4.2rem);
-  align-items:center; background:#f3f5ec; border:1px solid #dce2cf; border-radius:clamp(1rem,2.3vw,2rem);
-}
-.hero-intro {min-width:0}
-.overview .hero-product {color:#38543e; font-size:.9rem; font-weight:750; margin-bottom:.85rem}
-.overview-hero h1 {font-size:clamp(2.6rem,4.65vw,4.65rem); max-width:14ch; line-height:1.01; color:#3d2037}
-.overview-hero h1 em {font:inherit; color:#643456}
-.overview .hero-description {max-width:35ch; margin-top:1.12rem; font-size:clamp(1.04rem,1.45vw,1.24rem);color:#424a40}
-.hero-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.2rem;margin-top:1.35rem}
-.hero-actions a {display:inline-flex;align-items:center;min-height:44px;gap:.4rem}
-.overview .dinner-action {padding:.64rem 1.04rem;border:1px solid transparent;border-radius:.72rem;background:#582546;color:white;text-decoration:none}
-.overview .dinner-action:hover {background:#402037}
-.overview .hero-status {max-width:40ch;margin-top:.8rem;font-size:.84rem;color:#525b4c}
-.kitchen-gallery {position:relative;min-width:0;background:#fff;border:1px solid #d9dfd2;border-radius:1.1rem;box-shadow:0 .5rem 1.25rem #3039220b;--art-height:clamp(10.5rem,19vw,17rem)}
-.gallery-stage {display:grid;grid-template-columns:minmax(0,1fr);position:relative;isolation:isolate}
-.gallery-slide {grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--art-height) 1fr;min-width:0}
-.gallery-slide[hidden] {display:none}
-.kitchen-gallery:has(.gallery-choices:not([hidden])) .gallery-slide[hidden] {display:grid;visibility:hidden;pointer-events:none}
-.gallery-art {overflow:hidden;border-radius:1.04rem 1.04rem 0 0;background:#ede5d7}
-.gallery-art :is(picture,img) {width:100%;height:100%;display:block}
-.gallery-art img {object-fit:cover}
-#story-dinner .gallery-art img {object-position:center}
-#story-shopping {grid-template-rows:minmax(var(--art-height),auto) 1fr}
-#story-shopping .gallery-art {background:#e4ecdf;display:grid;place-items:center;padding:.65rem 1rem}
-.gallery-list {width:min(100%,21rem);padding:.5rem .95rem;background:#fffdf6;color:#293a2d;border:1px solid #c4c8b8;border-radius:.4rem;box-shadow:0 3px 9px #273e2514}
-.overview .gallery-list strong {display:block;font-family:var(--headline-face);font-size:1.06rem;line-height:1.3}
-.overview .gallery-list ul {list-style:none;padding:0;margin:.25rem 0 0}
-.gallery-list li {display:grid;grid-template-columns:.85em 1fr auto;align-items:baseline;column-gap:.4rem;padding:.14rem 0;border-top:1px solid #dbded3;font-size:.9rem;line-height:1.22}
-.gallery-list li::before {content:"";width:.7em;height:.7em;border:1px solid currentColor;border-radius:.12em}
-.kitchen-gallery:has(#story-shopping:not([hidden])) .kitchen-chef {visibility:hidden}
-.overview .hero-status a {display:inline-flex;align-items:center;min-height:44px;font-weight:700;gap:.3em;margin-inline-end:.4em}
-#story-shopping .gallery-art {padding-top:3.35rem}
-.gallery-caption {padding:1rem clamp(1rem,2vw,1.55rem) .65rem}
-.overview .gallery-caption h2 {font-family:var(--headline-face);font-size:clamp(1.45rem,2.05vw,2rem);line-height:1.13;max-width:29ch;text-wrap:pretty;letter-spacing:-.035em}
-.overview .gallery-caption p {margin:.45rem 0 .1rem;max-width:48ch;color:#475045;font-size:1rem}
-.gallery-caption a,.overview-directory,.gallery-direct a {display:inline-flex;align-items:center;min-height:44px;gap:.35em}
-.kitchen-chef {position:absolute;z-index:1;top:calc(var(--art-height) - 3.85rem);right:.8rem;width:3.7rem;height:auto;pointer-events:none;transform:rotate(9deg);transform-origin:50% 90%;filter:drop-shadow(0 .18rem .15rem #44213724)}
-@media(prefers-reduced-motion:no-preference){.kitchen-gallery:hover .kitchen-chef,.kitchen-gallery:focus-within .kitchen-chef {animation:chef-salute .64s ease-out 1}
-@keyframes chef-salute {0%,100%{transform:rotate(9deg)}42%{transform:translateY(-.2rem) rotate(-10deg)}70%{transform:rotate(13deg)}}}
-.gallery-play {position:absolute;top:.6rem;left:.6rem;z-index:2}
-.gallery-play button,.gallery-choices button {font:inherit;font-weight:720;line-height:1.12;cursor:pointer;min-height:44px;border:1px solid #b8c0ac}
-.gallery-play button {color:#32382c;background:#fff;border-radius:.65rem;padding:.25rem .65rem;box-shadow:0 2px 6px #23231a19}
-.gallery-play [data-rotation-icon] {font-weight:900}
-.gallery-choices,.gallery-direct {border-top:1px solid #e0e3db;padding:.65rem clamp(.65rem,1.5vw,1.05rem);gap:.35rem}
-.gallery-choices {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.gallery-choices[hidden],.gallery-play[hidden] {display:none}
-.gallery-choices button {border-radius:.6rem;background:#fff;color:#474d42;padding:.35rem .23rem;font-size:.88rem}
-.gallery-choices button[aria-pressed=true] {color:#fff;background:#552642;border-color:#552642}
-.kitchen-gallery button:focus-visible {outline:3px solid var(--focus);outline-offset:2px}
-.gallery-direct {display:flex;flex-wrap:wrap;align-items:center}
-.overview .capabilities {display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:1rem;padding-block:clamp(2.3rem,5vw,4.6rem)}
-.overview-directory {justify-self:end}
-.overview .overview-cards {grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
-.overview .overview-cards li {border-radius:1rem;border-color:#e1e4d6;background:#f1f4e9;padding:1.05rem 1.1rem}
-.overview .overview-cards li:nth-child(2) {background:#fbf0e9;border-color:#ebdbd1}
-.overview .overview-cards li:nth-child(3) {background:#f3edf4;border-color:#e5d9e6}
-.overview .overview-cards li:nth-child(4) {background:#eaf2f1;border-color:#d4e1dc}
-.overview .overview-cards a {font-family:var(--headline-face);font-size:clamp(1.1rem,1.45vw,1.38rem);line-height:1.18}
-.overview .overview-cards li p {font-size:.97rem}
-.overview .tonight-example {background:linear-gradient(110deg,#f1f4e9,#fbfcf8);border:1px solid #dce3cf;border-radius:1.4rem}
-.overview .overview-plans {background:#f6f1f5;border-block:1px solid #e8dee5;margin-top:clamp(2rem,5vw,4rem)}
-.overview .overview-plan-pair article {padding:clamp(1.25rem,2.5vw,2rem);border-radius:1rem}
-.overview .overview-plan-pair article:last-child {background:white;border-top:3px solid #6b405e}
-.overview .overview-more {padding-block:clamp(2.5rem,6vw,5rem)}
-@media(max-width:920px){.overview .overview-cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:799px){
-  .overview-hero {grid-template-columns:minmax(0,1fr);width:min(94%,37rem);gap:1.05rem;padding:clamp(.8rem,3.5vw,1.5rem)}
-  .overview-hero h1 {font-size:clamp(2.2rem,8.7vw,3.6rem);max-width:18ch}
-  .overview .hero-product {margin-bottom:.55rem}
-  .overview .hero-description {margin-top:.7rem}
-  .hero-actions {margin-top:.68rem;gap:.05rem 1rem}
-  .overview .hero-status {margin-top:.3rem}
-  .kitchen-gallery {--art-height:clamp(8.5rem,35vw,13rem)}
-  .overview .gallery-caption h2 {font-size:1.45rem}
-}
-@media(max-width:500px){
-  .overview .capabilities {grid-template-columns:1fr;align-items:start}
-  .overview-directory {justify-self:start}
-  .overview .overview-cards {margin-top:.6rem!important}
-  .gallery-choices {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .overview .hero-actions a {font-size:.94rem}
-}
-@media(max-width:370px){.overview .overview-cards {grid-template-columns:1fr}}
-@media(forced-colors:active){.gallery-choices button[aria-pressed=true]{border:3px solid Highlight}.overview .dinner-action {border-color:ButtonText}}
-/* Put named stories before the visual on phones. The caption follows the controls
-   in keyboard order on every screen, so a new selection can be explored directly. */
-.kitchen-gallery {display:flex;flex-direction:column}
-.gallery-stage {order:1}
-.gallery-choices,.gallery-direct {order:2}
-.gallery-stage,.gallery-art {min-width:0}
-.hero-actions a,.overview-directory,.gallery-caption a {min-width:0;max-width:100%;overflow-wrap:anywhere}
-.gallery-choices button {min-width:0;overflow-wrap:anywhere}
-@media(max-width:799px){
-  .gallery-choices {order:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.2rem),1fr));border-top:0;border-bottom:1px solid #e0e3db}
-  .kitchen-gallery:has(.gallery-choices:not([hidden])) .gallery-art {border-radius:0}
-  .gallery-play {order:1;position:static;height:0;z-index:2}
-  .gallery-play button {margin:.5rem}
-}
-.gallery-caption {min-width:0;overflow-wrap:anywhere}
-@media(max-width:500px){.gallery-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}

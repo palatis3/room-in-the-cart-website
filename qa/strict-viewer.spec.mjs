@@ -4,7 +4,7 @@ for (const [home, previous] of [['/', '/grocery-list/'], ['/es/', '/es/lista-del
   test('Back, Forward and explicit dismissal share one screenshot step on ' + home, async ({page}) => {
     await page.goto(previous);
     await page.goto(home + '#tonight');
-    const opener = page.locator('#tonight a[data-zoom]');
+    const opener = page.locator('#tonight .overview-screen[data-zoom]');
     await opener.scrollIntoViewIfNeeded();
     await opener.focus();
     const position = await page.evaluate(() => ({y:scrollY, count:history.length}));

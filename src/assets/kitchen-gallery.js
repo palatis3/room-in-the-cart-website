@@ -26,7 +26,9 @@
 
   function schedule() {
     clearTimeout(timer);
-    if (!playing || !inView || hovering || document.hidden) return;
+    const running = playing && inView && !hovering && !document.hidden;
+    gallery.toggleAttribute('data-rotating', running);
+    if (!running) return;
     timer = setTimeout(() => {
       show((current + 1) % slides.length);
       schedule();
@@ -64,10 +66,11 @@
   document.addEventListener('visibilitychange', schedule);
   reduced.addEventListener('change', () => setPlaying(false));
   new IntersectionObserver(entries => {
-    inView = entries[0].isIntersecting;
+    inView = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.6;
     schedule();
-  }).observe(gallery);
+  }, { threshold: 0.6 }).observe(gallery.querySelector('.gallery-stage'));
   gallery.querySelector('.gallery-play').hidden = false;
   gallery.querySelector('.gallery-choices').hidden = false;
   setPlaying(playing);
+  gallery.querySelector('.gallery-direct').hidden = true;
 })();
