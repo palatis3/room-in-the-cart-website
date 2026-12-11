@@ -1,3 +1,4 @@
+import { helpAssets } from './assets.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -42,8 +43,8 @@ try {
       const indexIds = await article.locator('.topics a').evaluateAll(links => links.map(link => link.hash.slice(1)));
       if (topic === 'privacy') assert.deepEqual([...sectionIds].sort(), [...indexIds].sort(), lang + ' privacy topic index');
       if (topic === 'support') {
-        assert.deepEqual(indexIds, ['restore', 'receipt-photo', 'offline', 'receipt-draft', 'signin-code', 'message-safety'].map(id => id + '-' + lang));
-        assert.equal(sectionIds.length, 14);
+        assert.deepEqual(indexIds, ['restore', 'signin-code', 'receipt-photo', 'receipt-draft', 'offline', 'message-safety'].map(id => id + '-' + lang));
+        assert.equal(sectionIds.length, 20);
         await article.locator('.topics a[href="#receipt-photo-' + lang + '"]').click();
         const fallback = article.locator('#receipt-photo-' + lang + ' ol');
         assert.equal(await fallback.locator('li').count(), 3);
@@ -56,8 +57,8 @@ try {
         await article.locator('.topics a[href="#receipt-draft-' + lang + '"]').click();
         const draft = article.locator('#receipt-draft-' + lang + ' .answer-copy');
         assert.deepEqual(await draft.locator('b').allTextContents(), lang === 'es'
-          ? ['Guardar borrador en este iPhone', 'Actualizar el borrador guardado', 'Historial → Recibos y borradores']
-          : ['Save draft on this iPhone', 'Update saved draft', 'History → Receipts and drafts']);
+          ? ['Historial → Recibos y borradores', 'Guardar borrador en este iPhone', 'Actualizar el borrador guardado']
+          : ['History → Receipts and drafts', 'Save draft on this iPhone', 'Update saved draft']);
         const draftText = await draft.innerText();
         assert.match(draftText, lang === 'es' ? /Al salir de la app se borra la revisión sin guardar/ : /Leaving the app clears an unsaved review/);
         assert.match(draftText, lang === 'es' ? /Solo se conserva la última versión que guardaste/ : /Only the last saved version is kept/);
@@ -93,7 +94,7 @@ try {
       await page.locator('header a[hreflang="' + alternate + '"]').click();
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
-    const relevant = topic === 'support' ? ['signin-code', 'message-safety', 'food-reminder', 'household-invite', 'restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary'] :
+    const relevant = topic === 'support' ? ['signin-code', 'message-safety', 'food-reminder', 'household-invite', 'restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary', 'language', 'invite-adult', 'lost-phone', 'refund', 'delete-account', 'backup'] :
       ['private', 'household', 'rights', 'guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
     for (const lang of ['en', 'es']) {
       const other = lang === 'en' ? 'es' : 'en';
@@ -198,7 +199,7 @@ try {
       await response.body?.cancel();
     }
     for (const host of helpHosts) {
-      for (const file of ['icon.png', 'app-icon.png', 'shell.css', 'fonts/figtree-latin-wght-normal.woff2', 'fonts/figtree-OFL.txt', 'fonts/bitter-latin-800.woff2', 'fonts/bitter-OFL.txt']) {
+      for (const file of Object.keys(helpAssets).map(path => path.slice(1))) {
         const url = 'https://' + host + '/' + file;
         const response = await fetch(url, { redirect: 'manual' });
         assert.equal(response.status, 200, url);

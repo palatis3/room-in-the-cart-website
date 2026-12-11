@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, follow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-+pvkQiOs8JfGxVjBrvDmhdaDsQC7jOCAJ+YQF1QKSb0=' 'self'; font-src 'self'; script-src 'sha256-eHea+tvPo0MAQGQL7LS7ei5x03VICSOdfnBjDYLCFIY='; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-7932RDvmSt4BECLmC84u31KxqyLSmCT6/YyojYsZGGQ=' 'self'; font-src 'self'; script-src 'sha256-eHea+tvPo0MAQGQL7LS7ei5x03VICSOdfnBjDYLCFIY='; img-src 'self' data:">
 <link rel="preload" href="../fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:,"><title>Privacy policy | Room in the Cart</title>
 <style>@font-face {
@@ -14,62 +14,122 @@
 }
 :root {
   color-scheme: only light;
-  --ink: #29262a; --muted: #615a60; --plum: #492443; --line: #ddd7dc; --tint: #f7f3f7;
+  --ink: #332934; --muted: #645866; --plum: #762460; --night: #2c192d;
+  --line: #e6dfe6; --mist: #f6eef8; --leaf: #395c25;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; font: 1.0625rem/1.55 Figtree, system-ui, sans-serif; background: white; color: var(--ink); overflow-wrap: anywhere; }
-.wrap { width: min(calc(100% - clamp(32px, 8vw, 8rem)), 70rem); margin-inline: auto; }
+.wrap { container-type: inline-size; width: min(calc(100% - clamp(32px, 8vw, 8rem)), 70rem); margin-inline: auto; }
 a { color: var(--plum); text-underline-offset: .18em; }
-button, input { font: inherit; }
 :focus-visible { outline: 3px solid #713463; outline-offset: 3px; }
-.topics a:hover, .peer:hover { text-decoration: underline; }
 main:not(:has(article[hidden])) article[lang=es]:not(:target):not(:has(:target)),
 main:not(:has(article[hidden])):has(#es:target, #es :target) article[lang=en] { display: none; }
 article { display: flow-root; }
 article:focus { outline: none; }
-.page-intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .6rem 2rem; margin-block: clamp(1.25rem, 3.5vw, 3rem) 0; padding: clamp(1.2rem, 3.5vw, 3rem); background: var(--tint); border-radius: 1rem; }
-.page-intro > div:first-child { flex: 1 1 24rem; }
-h1, h2 { color: var(--plum); font-weight: 620; line-height: 1.13; letter-spacing: -.04em; hyphens: auto; }
-h1 { font-size: clamp(2.25rem, 1.57rem + 3.3vw, 4.4rem); margin: 0; text-wrap: balance; }
-h2 { margin: 0 0 .55em; font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); }
-p { margin: 0 0 .85rem; }
-.page-intro p { max-width: 57ch; margin: .45rem 0 0; }
-.page-intro .kicker { margin: 0 0 .5rem; color: var(--plum); font-weight: 700; font-size: .9rem; }
-.page-intro small { color: var(--muted); font-size: .9rem; }
-.intro { font-size: clamp(1.08rem, 1rem + .5vw, 1.3rem); line-height: 1.42; }
-.peer { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; color: var(--plum); font-weight: 670; }
-.reading { display: grid; grid-template-columns: minmax(12rem, .8fr) minmax(0, 1.75fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; padding-block: clamp(1.6rem, 4vw, 3rem); }
+article a { font-weight: 675; text-decoration-thickness: .075em; text-underline-offset: .2em; }
+article a:hover { color: var(--night); text-decoration-thickness: .12em; }
+h1, h2, h3 { color: var(--night); margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+
+.page-intro {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 1.15rem 3rem;
+  padding-block: clamp(2rem, 4.6vw, 4.5rem) clamp(1.75rem, 3.6vw, 3.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.page-intro > div { flex: 1 1 32rem; min-width: 0; }
+h1 { color: var(--plum); font: 800 clamp(2.7rem, 6vw, 4.85rem)/1.04 Figtree, system-ui, sans-serif; letter-spacing: -.037em; }
+.page-intro p:first-of-type { margin-top: .7rem; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+.page-intro small { font: inherit; }
+time { font-weight: 690; color: var(--night); }
+.intro { max-width: 58ch; margin-top: 1.15rem; font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.43; letter-spacing: -.012em; }
+.peer {
+  display: inline-flex; align-items: center; justify-content: center; gap: .65em;
+  min-height: 48px; padding: .75rem 1.35rem; border-radius: 2rem; background: var(--mist);
+  font-weight: 730; text-decoration: none; line-height: 1.3;
+}
+.peer:is(:focus-visible, :hover) { background: var(--plum); color: white; }
+
+.reading {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem); align-items: start;
+  padding-block: clamp(2rem, 4vw, 3.75rem) clamp(3rem, 5vw, 5rem);
+}
 .index, .answers { min-width: 0; background: white; }
-.index h2, .answer-count { margin: 0 0 .7rem; font-weight: 680; font-size: 1.06rem; letter-spacing: -.01em; color: var(--muted); }
-.topics a, .topics summary { display: flex; align-items: center; justify-content: space-between; gap: .45rem; min-height: 44px; border-top: 1px solid var(--line); padding-block: .55rem; color: var(--plum); font-size: 1rem; line-height: 1.35; text-decoration: none; }
-.topics summary { display: list-item; cursor: pointer; font-weight: 650; }
-.topics a::after { content: "↓" / ""; flex: none; }
-.answers { max-width: 72ch; }
-.answers h3 { font-size: 1.1rem; line-height: 1.35; margin: 1.3rem 0 .4rem; }
-.topics details a { padding-inline-start: .85rem; }
-.answers section + section { border-top: 1px solid var(--line); padding-top: 1.5rem; margin-top: 1.5rem; }
-.answers section p:last-child, .answers section ol:last-child { margin-bottom: 0; }
-.answers ol, .answers ul { padding-inline-start: 1.55rem; }
-.answers li { margin-bottom: .5rem; }
-.answers ol li::marker { font-weight: 700; color: var(--plum); }
-.answers :is(h2,section):target h2, .answers h2:target { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .2em; }
-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem clamp(.8rem, 2vw, 1.8rem); border-top: 1px solid var(--line); padding-block: 1rem; font-size: .94rem; }
+.index h2 { margin-bottom: 1rem; font-size: 1.4rem; font-weight: 760; letter-spacing: -.026em; line-height: 1.2; }
+.topics :is(a, summary) {
+  display: flex; align-items: center; justify-content: space-between; gap: .7rem;
+  border-top: 1px solid var(--line); min-height: 48px; padding-block: .8rem;
+  font-size: 1.04rem; font-weight: 660; line-height: 1.32; text-decoration: none;
+}
+.topics summary { cursor: pointer; color: var(--night); list-style: none; }
+.topics summary::-webkit-details-marker { display: none; }
+.topics a::after { content: "↓" / ""; flex: none; color: var(--plum); }
+.topics summary::after {
+  content: ""; flex: none; width: .85rem; height: .85rem; color: var(--plum);
+  background: linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
+}
+.topics [open] summary::after { background-size: 100% 2px, 0 0; }
+.topics details a { margin-inline-start: .9rem; font-size: 1rem; font-weight: 575; }
+.topics :is(a, summary):hover { text-decoration: underline; text-underline-offset: .2em; }
+@media screen and (min-height: 37em) {
+  @container (min-width: 49rem) {
+    .index {
+      position: sticky; top: calc(var(--site-header-height, 0px) + 1.5rem);
+      max-height: calc(100dvh - var(--site-header-height, 0px) - 3rem);
+      overflow-y: auto; padding: 7px; margin: -7px; scrollbar-width: thin;
+    }
+  }
+}
+
+.answers { font-size: 1.125rem; line-height: 1.63; }
+.answers h2 { font-size: clamp(1.8rem, 2.8vw, 2.45rem); line-height: 1.1; letter-spacing: -.028em; font-weight: 775; margin-bottom: .55em; }
+.answers h3 { margin: 1.5em 0 .55em; font-size: 1.32rem; font-weight: 750; line-height: 1.22; letter-spacing: -.018em; color: var(--plum); }
+.answers b { font-weight: 710; }
+.answers p + p { margin-top: .95em; }
+.answers ul { margin-block: .9em; padding-inline-start: 1.4em; }
+.answers li + li { margin-top: .75em; }
+.answers li::marker { color: var(--leaf); }
+.answers section + section { border-top: 1px solid var(--line); padding-top: 2.1rem; margin-top: 2.1rem; }
+.answers :target > h2, .answers h2:target { color: var(--plum); border-inline-start: .15em solid; padding-inline-start: .42em; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; border-top: 1px solid var(--line); padding-block: 1.25rem; font-size: 1rem; }
 footer span { margin-inline-end: auto; color: var(--muted); }
 footer a { display: inline-flex; align-items: center; min-height: 44px; }
-@media (max-width: 48em) {
-  .reading { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0 1rem; }
+@container (max-width: 48.99rem) {
+  .reading { grid-template-columns: minmax(0, 1fr); gap: 2.1rem; }
+  .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0 1.5rem; }
   .topics details { grid-column: 1 / -1; }
+  .topics :is(a, summary) { padding-block: .7rem; }
+  .answers { border-top: 1px solid var(--line); padding-top: 2rem; }
+  footer span { flex-basis: 100%; }
+}
+@media (max-width: 32em) {
+  h1 { font-size: clamp(1.85rem, 1rem + 7vw, 2.7rem); }
+  .page-intro { gap: 1rem; }
+  .intro { margin-top: .9rem; }
+  .answers { font-size: 1.0625rem; line-height: 1.58; }
+  .peer { min-height: 44px; padding: .65rem 1.1rem; }
+  .reading { padding-top: 1.7rem; }
+  .index h2 { margin-bottom: .75rem; }
+}
+@media (forced-colors: active) {
+  .peer { border: 1px solid LinkText; }
+  .topics summary::after { forced-color-adjust: none; color: ButtonText; }
 }
 @media print {
-  .index, .peer, footer, [role=search] { display: none; }
-  .page-intro { margin: 0; padding: 0; }
-  .wrap { width: 100%; }
-  .reading { display: block; }
-  .answers { max-width: none; }
-}</style><link rel="stylesheet" href="../shell.css"></head><body>
+  .index, .peer, footer { display: none; }
+  .page-intro { padding: 0 0 1rem; }
+  .wrap { width: 100%; container-type: normal; }
+  .reading { display: block; padding-block: 1rem; }
+  h1 { font-size: 2.3rem; }
+  .answers { font-size: 11pt; line-height: 1.45; }
+  .answers h2 { font-size: 17pt; }
+  .answers h3 { font-size: 13pt; }
+  h2, h3 { break-after: avoid; }
+}
+</style><link rel="stylesheet" href="../shell.css"></head><body>
 <a class="skip" lang="en" href="#en">Skip to content</a>
 <a class="floating-top" lang="en" href="#en" aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></a>
 <a class="skip" lang="es" href="#es">Saltar al contenido</a>
@@ -119,7 +179,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 <p>In Mexico you can request access, correction, cancellation or opposition (ARCO), withdraw consent, or ask to limit use or disclosure. For a correction, identify the change and its supporting evidence. We communicate the ARCO decision within 20 business days and implement a granted request within 15 business days after our response. Each period may be extended once by the same length when circumstances justify it.</p></section>
 <section><h2 id="deletion-en" tabindex="-1">Connected account deletion</h2>
 <p>When connected accounts are available, open Household requests in Settings and choose account deletion to review its scope and status. Leaving a household or signing out does not request deletion. For household receipt lines submitted by the deleted account, the service retains duplicate-prevention codes and erased line positions without the printed wording. A limited code derived from the original Apple transaction can prevent a deleted purchase being reused.</p>
-<p>Our policy provides for 30 days for completed deletion receipts, 90 days after completion for minimal live records that help prevent a deleted account from returning, and a 30-day maximum for restorable backups containing account or report data. These periods apply to the named records. Separate purchase, recovery, guardian-review and support records serve different purposes. Contact us to ask which records concern you and how long they are kept.</p></section>
+<p>Our policy provides for 30 days for completed deletion receipts, 90 days after completion for minimal live records that help prevent a deleted account from returning, and a 30-day maximum for restorable backups containing account or report data. These periods apply to the named records. Separate purchase, recovery, guardian-review and support records serve different purposes. <a href="#rights-en">Contact us</a> to ask which records concern you and how long they are kept.</p></section>
 <section><h2 id="household-en" tabindex="-1">When you use a connected household</h2>
 <p>If account access is available to you, Supabase processes your sign-in email and account identifier and hosts connected records in the United States. When Resend delivers a code, it receives the destination email and the message. Vercel hosts the household service. Authentication and service providers receive connection information, including your IP address, to deliver and protect the service.</p>
 <p>Joining a household does not upload your private lists. When you send a grocery request, reply, share instructions or record a household shop, we receive the member and household identifiers, your display name and the details you submit. The household members who can see each item depend on their role and the shop. If you choose to record a household receipt, adults with pantry access can see the store, date, any reference, the original wording of selected lines, food, quantities, storage locations and any prices you entered. A code derived from all recognized lines, including skipped lines, helps prevent duplicate entries. The original receipt file stays on your iPhone for this action.</p></section>
@@ -136,7 +196,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 <h3>How long we keep consent records</h3>
 <p>We keep evidence of active guardian consent while it is in force. Ended, incomplete setups become eligible for scheduled cleanup 72 hours after their scheduled expiry. After a guardian withdraws consent, the enrollment evidence becomes eligible for cleanup after 30 days. For a private request to review the authority to delete a child’s account, a case matched to a child’s enrollment becomes eligible for cleanup after 30 days. An unmatched case becomes eligible after 7 days. These are eligibility periods for our scheduled cleanup. They do not set the timing of deletion from provider systems or backups.</p></section>
 <section><h2 id="receipt-draft-en" tabindex="-1">Saving a private receipt draft</h2>
-<p>If your app offers <b>Save draft on this iPhone</b>, you can choose to keep an unfinished receipt in your private workspace. At line selection, it keeps all recognized text, your edits and selections. At putaway review, it keeps the lines in that review, including skipped ones, and the store, date, amounts and storage choices you entered. The protected draft is excluded from device backups and contains no original photo or file. You can reopen or discard it. Saving a draft does not add food to your pantry. You review and confirm that separately.</p></section>
+<p>If your app offers <a href="../support/?lang=en#receipt-draft-en"><b>Save draft on this iPhone</b></a>, you can choose to keep an unfinished receipt in your private workspace. At line selection, it keeps all recognized text, your edits and selections. At putaway review, it keeps the lines in that review, including skipped ones, and the store, date, amounts and storage choices you entered. The protected draft is excluded from device backups and contains no original photo or file. You can reopen or discard it. Saving a draft does not add food to your pantry. You review and confirm that separately.</p></section>
 <section><h2 id="permissions-en" tabindex="-1">Camera, photos and voice</h2><p>The app uses the camera or photos you choose to recognize text and barcodes on your iPhone. Apple may download a selected photo from iCloud. Ordinary dictation uses the microphone and on-device speech recognition where supported. You review the result before saving it. You can type instead and change camera, speech or microphone permissions in iPhone Settings.</p></section>
 <section><h2 id="barcode-en" tabindex="-1">When you look up a barcode</h2><p>Scanning works on the iPhone. If you tap <b>Look up this barcode</b>, Open Food Facts receives the selected product number, the app version and our app contact address. Its server also sees your connection’s IP address. It returns product wording and package size for you to review. You can enter those details yourself. Your receipt, photos, spending limit and pantry list are excluded from the request.</p><p>Open Food Facts may keep the barcode you looked up together with your IP address in its request logs. Its privacy policy gives a three-year retention period for visitor logs used for security, technical analysis and measuring visits. It does not give a separate retention period for barcode lookups made by other apps. For questions about records it holds, contact Open Food Facts at privacy@openfoodfacts.org.</p></section>
 <section><h2 id="websites-en" tabindex="-1">When you open a recipe or retailer website</h2><p>If you choose <b>Read recipe</b> for a web address, the iPhone requests the page directly and extracts the recipe on your device. Each website contacted, including a site reached by a redirect, receives its requested page address, any query parameters in that address, your IP address and an identifier for the app’s recipe reader. Each publisher manages its own request logs. You can paste or type a recipe instead.</p><p>Opening a retailer website opens the address you chose in your browser. You choose what to share with that retailer and place orders directly with it. The app uses prices you enter or review.</p></section>
@@ -189,7 +249,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 <p>En México puedes ejercer tus derechos de acceso, rectificación, cancelación u oposición (ARCO), revocar tu consentimiento o solicitar que se limite el uso o la divulgación de tus datos. Para una rectificación, identifica el cambio y qué documentos lo respaldan. Comunicamos la decisión sobre la solicitud ARCO en un plazo de 20 días hábiles. Si procede, la hacemos efectiva dentro de los 15 días hábiles siguientes a nuestra respuesta. Cada plazo puede ampliarse una sola vez por el mismo periodo cuando las circunstancias lo justifiquen.</p></section>
 <section><h2 id="deletion-es" tabindex="-1">Eliminar una cuenta conectada</h2>
 <p>Cuando haya cuentas conectadas disponibles, abre las solicitudes del hogar en Configuración y elige la opción de eliminación de cuenta para revisar su alcance y estado. Salir de un hogar o cerrar sesión no solicita la eliminación. En el caso de los renglones de recibos del hogar enviados por la cuenta eliminada, el servicio conserva códigos para detectar duplicados y la posición de los renglones eliminados, sin el texto impreso. Un código derivado de la transacción original de Apple puede impedir que se vuelva a usar una compra eliminada.</p>
-<p>Nuestra política establece 30 días para los comprobantes de eliminación completada, 90 días después de completarla para los registros mínimos que ayudan a evitar que reaparezca una cuenta eliminada y un máximo de 30 días para los respaldos recuperables con datos de cuentas o reportes. Estos plazos corresponden a los registros indicados. Los registros de compras, recuperación, revisión de tutores y soporte tienen otras finalidades. Puedes preguntarnos qué registros te corresponden y cuánto tiempo se conservan.</p></section>
+<p>Nuestra política establece 30 días para los comprobantes de eliminación completada, 90 días después de completarla para los registros mínimos que ayudan a evitar que reaparezca una cuenta eliminada y un máximo de 30 días para los respaldos recuperables con datos de cuentas o reportes. Estos plazos corresponden a los registros indicados. Los registros de compras, recuperación, revisión de tutores y soporte tienen otras finalidades. <a href="#rights-es">Puedes preguntarnos</a> qué registros te corresponden y cuánto tiempo se conservan.</p></section>
 <section><h2 id="household-es" tabindex="-1">Cuando usas un hogar conectado</h2>
 <p>Si tienes acceso a una cuenta, Supabase procesa tu correo de acceso y el identificador de tu cuenta, y aloja los registros conectados en Estados Unidos. Cuando Resend entrega un código, recibe la dirección de correo de destino y el mensaje. Vercel aloja el servicio del hogar. Para prestar y proteger el servicio, estos proveedores reciben información de la conexión, incluida tu dirección IP.</p>
 <p>Unirte a un hogar no sube tus listas privadas. Si envías una solicitud de productos, respondes, compartes instrucciones o registras una compra del hogar, recibimos tu nombre visible, los identificadores del miembro y del hogar, y los detalles que envías. Cada integrante puede ver la información que le corresponde según su función y la compra. Si confirmas un recibo del hogar, las personas adultas con acceso a la despensa pueden ver la tienda, la fecha, la referencia que indiques, el texto original de los renglones seleccionados, los alimentos, las cantidades, los lugares de almacenamiento y los precios que ingreses. Un código derivado de todos los renglones reconocidos, incluso los omitidos, ayuda a detectar duplicados. El archivo original del recibo permanece en tu iPhone durante este proceso.</p></section>
@@ -206,7 +266,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 <h3>Cuánto tiempo conservamos las constancias</h3>
 <p>Conservamos la constancia del consentimiento del tutor mientras siga vigente. Una inscripción que terminó sin completarse puede incluirse en la limpieza programada 72 horas después de su fecha prevista de vencimiento. Si el tutor retira su permiso, la constancia de inscripción puede eliminarse a partir de los 30 días siguientes. En la revisión privada de las facultades para eliminar la cuenta de un menor, un caso vinculado a su inscripción puede eliminarse después de 30 días. Si no se pudo vincular el caso a una inscripción, el plazo es de 7 días. Estos plazos indican cuándo nuestros registros pueden incluirse en la limpieza programada. No establecen cuándo se borran los datos de los sistemas de los proveedores ni de los respaldos.</p></section>
 <section><h2 id="receipt-draft-es" tabindex="-1">Guardar el borrador de un recibo privado</h2>
-<p>Si tu app ofrece <b>Guardar borrador en este iPhone</b>, puedes conservar un recibo pendiente en tu espacio privado. Al seleccionar los renglones, se guardan todo el texto reconocido, tus correcciones y tu selección. Al revisar lo que vas a guardar en la despensa, se conservan todos los renglones de esa revisión, incluso los que omitiste, así como la tienda, la fecha, las cantidades y los lugares de almacenamiento que indicaste. El borrador está protegido, se excluye de los respaldos del dispositivo y no contiene la foto ni el archivo original. Puedes retomarlo o descartarlo. Para agregar los alimentos a tu despensa, revisa y confirma lo que vas a guardar.</p></section>
+<p>Si tu app ofrece <a href="../support/?lang=es#receipt-draft-es"><b>Guardar borrador en este iPhone</b></a>, puedes conservar un recibo pendiente en tu espacio privado. Al seleccionar los renglones, se guardan todo el texto reconocido, tus correcciones y tu selección. Al revisar lo que vas a guardar en la despensa, se conservan todos los renglones de esa revisión, incluso los que omitiste, así como la tienda, la fecha, las cantidades y los lugares de almacenamiento que indicaste. El borrador está protegido, se excluye de los respaldos del dispositivo y no contiene la foto ni el archivo original. Puedes retomarlo o descartarlo. Para agregar los alimentos a tu despensa, revisa y confirma lo que vas a guardar.</p></section>
 <section><h2 id="permissions-es" tabindex="-1">Cámara, fotos y voz</h2><p>La app usa la cámara o las fotos que eliges para reconocer texto y códigos de barras en el iPhone. Apple puede descargar una foto seleccionada desde iCloud. Cuando el dispositivo lo permite, el dictado utiliza el micrófono y reconoce la voz en el propio iPhone. Puedes revisar el resultado antes de guardarlo, escribir en su lugar o cambiar los permisos de cámara, reconocimiento de voz y micrófono en la configuración del iPhone.</p></section>
 <section><h2 id="barcode-es" tabindex="-1">Cuando consultas un código de barras</h2><p>El escaneo se realiza en el iPhone. Si tocas <b>Consultar este código de barras</b>, Open Food Facts recibe el número de producto seleccionado, la versión de la app y nuestra dirección de contacto. Su servidor también recibe la dirección IP de tu conexión. Devuelve el nombre y el tamaño del envase para que los revises. También puedes introducirlos a mano. La consulta excluye los recibos, las fotos, el límite de gasto y la lista de la despensa.</p><p>Open Food Facts puede guardar el código de barras que consultaste junto con tu dirección IP en sus registros. Su política de privacidad indica que conserva durante tres años los registros de visitas que usa para seguridad, análisis técnico y medición de visitas. No especifica un plazo para las consultas de códigos de barras hechas desde otras apps. Si tienes preguntas sobre los datos que conserva, escribe a Open Food Facts a privacy@openfoodfacts.org.</p></section>
 <section><h2 id="websites-es" tabindex="-1">Cuando abres un sitio de recetas o una tienda</h2><p>Si eliges <b>Leer receta</b> para una dirección web, el iPhone solicita la página directamente y extrae la receta en el dispositivo. Cada sitio al que se conecta, incluidos los sitios a los que se redirige la solicitud, recibe la dirección solicitada, los parámetros incluidos en ella, la dirección IP de tu conexión y un identificador del lector de recetas de la app. Cada sitio administra sus propios registros de solicitudes. También puedes pegar o escribir una receta.</p><p>Al abrir el sitio web de una tienda, la dirección que eliges se abre en tu navegador. Tú decides qué compartir con la tienda y realizas el pedido directamente con ella. La app usa los precios que introduces o revisas.</p></section>
