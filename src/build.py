@@ -151,8 +151,8 @@ def social_card(key, locale):
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
     return f"{ORIGIN}/assets/share-{locale}.jpg", local(locale,
-        "“What can I make with what I have?” A plate of toasted black bean quesadillas with cheddar.",
-        "¿Qué cocino con lo que tengo? Un plato de enfrijoladas con queso fresco y cebolla.")
+        "“What can I make with what I have?” A bowl of rice with beans and corn beside a waving pear.",
+        "¿Qué cocino con lo que tengo? Un plato de quesadillas de huevo junto a una pera que saluda.")
 
 
 def metadata(key, locale):
@@ -259,10 +259,12 @@ def document(key, locale, body, indexing="prelaunch"):
         style += '<link rel="stylesheet" href="/assets/interior-design.css">'
     if (key in NATIVE_PAGES and key != "features") or key == "pickup":
         style += '<link rel="stylesheet" href="/assets/guide-finish.css">'
-    style += '<link rel="stylesheet" href="/assets/market-print.css">'
     if key != "home":
+        style += '<link rel="stylesheet" href="/assets/market-print.css">'
         style += '<link rel="stylesheet" href="/assets/market-interiors.css">'
     style += '<link rel="stylesheet" href="/assets/product-overview.css">'
+    if key == "home":
+        style += '<link rel="stylesheet" href="/assets/homepage.css">'
     if key == "contact":
         style += '<link rel="stylesheet" href="/assets/contact.css">'
     if key == "features":

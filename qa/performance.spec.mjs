@@ -27,7 +27,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     await expect(heroArt).toHaveAttribute('fetchpriority', 'high');
     await expect(heroArt).toBeInViewport();
     await expect(screen).toHaveAttribute('loading', 'lazy');
-    expect(await heroArt.evaluate(image => new URL(image.currentSrc).pathname)).toMatch(locale === 'mx' ? /\/enfrijoladas-plate-560\.avif$/ : /\/quesadilla-plate-560\.avif$/);
+    expect(await heroArt.evaluate(image => new URL(image.currentSrc).pathname)).toMatch(locale === 'mx' ? /\/egg-quesadillas-480\.avif$/ : /\/rice-bowl-480\.avif$/);
     const bytes = await heroArt.evaluate(async image => {
       await image.decode();
       return performance.getEntriesByName(image.currentSrc).at(-1).encodedBodySize;

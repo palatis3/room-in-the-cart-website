@@ -255,7 +255,7 @@ for (const [index, locale] of locales.entries()) {
     await expect(tonight.getByRole('listitem')).toHaveCount(3);
     await expect(tonight.getByRole('link', { name: index ? /Así encuentras/ : /See how pantry dinners/ }))
       .toHaveAttribute('href', pages.food[index] + '#pantry-dinner');
-    const phone = tonight.getByRole('img');
+    const phone = tonight.locator('.overview-screen').getByRole('img');
     await expect(phone).toBeVisible();
     await expect(phone).toHaveAttribute('src', new RegExp(`/screens/${locale}/build14-pantry-360\\.webp$`));
     await expect(phone).toHaveAccessibleName(index ? /huevos.*tortillas/i : /beans.*rice.*corn/i);
@@ -618,7 +618,9 @@ test.describe('progressive enhancement', () => {
       const dinner = page.locator('#tonight');
       await expect(dinner.getByRole('listitem')).toHaveCount(3);
       await expect(dinner).toContainText(index ? /quesadillas/ : /rice bowls/);
-      await expect(dinner.getByRole('img')).toBeVisible();
+      for (const name of ['.overview-screen','.recipe-screen']) {
+        await expect(dinner.locator(name).getByRole('img')).toBeVisible();
+      }
       await openPage(page, pages.packs[index]);
       const calculator = page.locator('#pack-calculator');
       await expect(calculator.getByRole('table')).toBeVisible();

@@ -1,10 +1,3 @@
-@font-face {
-  font-family: Bitter;
-  src: url("/assets/fonts/bitter-latin-800.woff2") format("woff2");
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
 :root {
   --headline-face: Bitter, Georgia, serif;
   --headline-weight: 800;
@@ -22,8 +15,6 @@
 @media screen {
   .site-header {background: var(--paper); color: var(--ink); border-block-start: 3px solid var(--plum)}
   .header-row {border-color: var(--market-line)}
-  .site-header .brand, .site-footer .brand {font-family: var(--headline-face); font-weight: 800; letter-spacing: -.045em}
-  .site-header .brand {color: var(--plum)}
   .hp {
     --hp-paper: var(--paper);
     --hp-canvas: var(--canvas);

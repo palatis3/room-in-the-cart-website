@@ -110,6 +110,26 @@
         640,
         1000
       ]
+    },
+    {
+      "locale": "en-US",
+      "screen": "recipe",
+      "png_sha256": "1236f354e6815404403269cbda49dfd232f8a404f2e8df17dbdc2efd28c3e791",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
+    },
+    {
+      "locale": "es-MX",
+      "screen": "recipe",
+      "png_sha256": "53e165a4a745a68efcb7466c2a7ae3d3d9a1ab5dd2e2890e7d02c0e2fc3c3134",
+      "webp_widths": [
+        360,
+        640,
+        1000
+      ]
     }
   ]
 }
