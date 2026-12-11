@@ -71,15 +71,21 @@ function mealSearch(text, locale) {
     const title = !foodList ? null : locale === 'es-MX'
       ? 'Ver qué cocinar con ' + foodList + ' · Herramienta web gratis'
       : 'Cook with ' + foodList + ' · Free web tool';
-    return {ids: ['task-meals', 'what-can-i-make'], action: 'dinner', foods: ids, title};
+    return {ids: ['task-meals', 'what-can-i-make'], action: 'dinner', nativeId: 'what-can-i-make', foods: ids, title};
   }
 }
 
 // Specific jobs take precedence over incidental words in examples or plan badges.
 // All other queries continue to search the complete bilingual catalog.
 const intents = [
+  {
+    terms: /^(?=.*\b(mexico|us|u s|usa|united states|ee uu|estados unidos)\b)(?=.*\b(free|paid|plans?|household|gratis|gratuito|planes|hogar|suscripcion|precio de la app|app pric(?:e|ing))\b)/,
+    ids: ['task-free', 'plan-privately', 'assign-planners'], action: 'plans',
+  },
+  {terms: /^(?:grocery list|shopping list|make (?:a |my )?grocery list|lista (?:del super|de compras)|hacer (?:mi |la )?lista)$/,
+    ids: ['enter-list', 'task-list'], webId: 'task-list'},
   {terms: /^(receipts?|tickets?|recibos?)$/, ids: ['review-receipt-photo', 'task-receipt']},
-  {terms: /^(pantr(y|ies)|despensas?|alacenas?)$/, ids: ['food-by-location', 'task-pantry']},
+  {terms: /^(pantr(y|ies)|despensas?|alacenas?)$/, ids: ['food-by-location', 'task-pantry'], webId: 'task-pantry'},
   {
     terms: /\b(restore|recover|recuperar|restaurar)\b.*\b(data|records|groceries|backup|pantry|recipes?|grocery list|datos|registros|inventario|respaldo|despensa|recetas?|lista)\b/,
     ids: ['recover-records'],
@@ -110,7 +116,7 @@ const intents = [
   },
   {
     terms: /\b(unit price|price per (egg|pound|kilo|ounce)|precio (por (huevo|kilo|unidad)|unitario)|compare (pack|package) prices|comparar precios de (paquetes|dos paquetes))\b/,
-    ids: ['task-calculator', 'compare-pack-sizes'], action: 'packs',
+    ids: ['task-calculator', 'compare-pack-sizes'], action: 'packs', nativeId: 'compare-pack-sizes',
   },
   {
     terms: /\b(family|household) (plan|membership|subscription|price|cost)|\b(plan|precio|membresia|suscripcion) (del? (plan )?)?(hogar|familiar)|\b(plan (para )?(la )?familia|family sharing|cost for two adults|cuanto cuesta (el plan|para dos))\b/,
@@ -122,11 +128,11 @@ const intents = [
   },
   {
     terms: /\b(what('s| s| is) (in|inside) (my |the )?(fridge|freezer|pantry|cupboard)|count (my |the )?pantry|que (me )?(queda|tengo|hay) en (mi |la |el )?(despensa|alacena|refri|congelador))\b/,
-    ids: ['food-by-location', 'count-one-shelf', 'task-pantry'],
+    ids: ['food-by-location', 'count-one-shelf', 'task-pantry'], webId: 'task-pantry',
   },
   {
     terms: /\b(edit|update|print) (my |the |a )?pantry( inventory)?\b|\bpantry (inventory|worksheet)\b|\b(editar|actualizar|imprimir) (mi |la |el )?(despensa|inventario)\b|\binventario de (mi |la )?despensa\b/,
-    ids: ['task-pantry'], action: 'inventory',
+    ids: ['task-pantry', 'food-by-location'], action: 'inventory', nativeId: 'food-by-location',
   },
   {
     terms: /\b(leftovers?|sobras?|sobrantes?)\b/,

@@ -9,6 +9,10 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   const noResultsLinks = form.querySelector("[data-no-results-links]");
   const count = form.querySelector("[role=status]");
   const matchesLink = form.querySelector("[data-matches]");
+  const iphoneMatch = form.querySelector("[data-iphone-match]");
+  const webMatch = form.querySelector("[data-web-match]");
+  const planAnswer = form.querySelector("[data-plan-answer]");
+  const scopeButton = form.querySelector("[data-search-scope]");
   const topicNav = page.querySelector(".fl-topic-nav");
   const topicLinks = [...topicNav.querySelectorAll("[data-topic-filter]")];
   const directory = page.querySelector(".fl-directory");
@@ -36,6 +40,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     title: row.querySelector("a span").textContent, words: indexWords(row.dataset.index),
   }));
   let topic = "";
+  let scoped = false;
   let beforeSearch;
   let firstResult;
   let dinnerFoods;
@@ -44,12 +49,12 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   // restores its own entry. A deliberate language or guide link gets a one-use
   // handoff even if the browser discarded the previous document.
   function currentState() {
-    return {query: input.value, topic};
+    return {query: input.value, topic, scoped};
   }
   function remember() {
     const state = currentState();
     const previous = history.state?.featureDirectory;
-    if (previous?.query === state.query && previous.topic === state.topic) return;
+    if (previous?.query === state.query && previous.topic === state.topic && previous.scoped === scoped) return;
     try { history.replaceState({...history.state, featureDirectory: state}, ""); }
     catch { /* The current page still filters when history storage is unavailable. */ }
   }
@@ -81,6 +86,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     }
     input.value = state?.query ?? history.state?.featureSearch ?? "";
     topic = groups.some(group => group.id === state?.topic) ? state.topic : "";
+    scoped = Boolean(topic && state?.scoped);
     remember();
   }
 
@@ -89,6 +95,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     const intent = searchIntent(input.value, document.documentElement.lang);
     const candidates = new Map();
     const searching = terms.length > 0;
+    const activeTopic = searching && !scoped ? "" : topic;
     const contains = words => terms.every(term => words.some(word => word.startsWith(term)));
     let matches = 0;
     let firstKeyword;
@@ -97,7 +104,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (searching && !beforeSearch) beforeSearch = new Set(page.querySelectorAll(".fl-feature[open]"));
 
     for (const {group, detail, link, words, keywords} of features) {
-      const matched = (!topic || topic === group.id) && (contains(words) || intent.ids.includes(detail.id));
+      const matched = (!activeTopic || activeTopic === group.id) && (contains(words) || intent.ids.includes(detail.id));
       detail.hidden = !matched;
       if (searching) detail.open = matched;
       else if (beforeSearch) detail.open = beforeSearch.has(detail);
@@ -114,7 +121,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       const selected = intent.action && intent.action === row.dataset.action;
       link.href = selected ? row.dataset.actionUrl : href;
       link.firstElementChild.textContent = selected ? (intent.title || row.dataset.actionTitle) : title;
-      row.hidden = Boolean(topic) || !(contains(words) || intent.ids.includes(link.id));
+      row.hidden = Boolean(activeTopic) || !(contains(words) || intent.ids.includes(link.id));
       if (!row.hidden) {
         matches++;
         candidates.set(link.id, link);
@@ -129,12 +136,26 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       if (link.dataset.topicFilter === topic) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     }
+    scopeButton.hidden = !topic;
+    scopeButton.setAttribute("aria-pressed", String(scoped));
+    if (topic) {
+      const name = topicLinks.find(link => link.dataset.topicFilter === topic).querySelector("strong").textContent;
+      scopeButton.textContent = scoped ? name + " ×" : scopeButton.dataset.only + " · " + name;
+      scopeButton.setAttribute("aria-label", (scoped ? scopeButton.dataset.remove : scopeButton.dataset.only) + " · " + name);
+    }
     clearButton.disabled = !input.value && !topic;
     page.classList.toggle("fl-filtered", searching);
     page.classList.toggle("fl-topic-selected", Boolean(topic));
-    topicNav.hidden = searching && !topic && matches > 0;
+    topicNav.hidden = searching && matches > 0;
     firstResult = intent.ids.map(id => candidates.get(id)).find(Boolean) || firstKeyword || firstFeature || firstTask;
     const direct = intent.action && firstResult?.closest("li")?.dataset.action === intent.action;
+    planAnswer.hidden = !(direct && intent.action === "plans");
+    const nativeMatch = direct && candidates.get(intent.nativeId);
+    iphoneMatch.hidden = !nativeMatch;
+    if (nativeMatch) iphoneMatch.href = "#" + nativeMatch.id;
+    const webAlternative = !direct && candidates.get(intent.webId);
+    webMatch.hidden = !webAlternative;
+    if (webAlternative) webMatch.href = webAlternative.closest("li").dataset.actionUrl || webAlternative.getAttribute("href");
     dinnerFoods = direct && intent.action === "dinner" ? intent.foods : null;
     matchesLink.hidden = !searching || !firstResult;
     if (!matchesLink.hidden) {
@@ -151,6 +172,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   function reset() {
     input.value = "";
     topic = "";
+    scoped = false;
     filter();
     remember();
   }
@@ -168,20 +190,38 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     filter();
     remember();
   });
+  scopeButton.addEventListener("click", () => {
+    scoped = !scoped;
+    filter();
+    remember();
+    input.focus();
+  });
   clearButton.addEventListener("click", () => {
     reset();
     input.focus();
   });
+  function scrollToHeading(heading) {
+    if (!heading) return;
+    const back = heading.closest(".fl-group-intro")?.querySelector(".fl-chapter-top");
+    let start = heading;
+    if (back) {
+      const padding = getComputedStyle(document.documentElement);
+      const available = document.documentElement.clientHeight - (parseFloat(padding.scrollPaddingTop) || 0)
+        - (parseFloat(padding.scrollPaddingBottom) || 0) - (parseFloat(getComputedStyle(back).scrollMarginTop) || 0);
+      if (heading.getBoundingClientRect().bottom - back.getBoundingClientRect().top <= available) start = back;
+    }
+    start.scrollIntoView({block: "start", behavior: "instant"});
+  }
   function focusDestination(target) {
     const heading = target?.matches(".fl-group, .fl-task") ? target.querySelector("h2") : target;
     heading?.focus({preventScroll: true});
-    (heading === input ? input.labels[0] : heading)?.scrollIntoView({block: "start", behavior: "instant"});
+    scrollToHeading(heading === input ? input.labels[0] : heading);
   }
   // Keep the heading in view when the reader enlarges text after arriving.
   // Once they start reading elsewhere, their scroll position takes priority.
   const anchors = "#iphone-features, #web-tools, .fl-group h2, .fl-task h2";
   const reflow = new ResizeObserver(([entry]) => {
-    if (entry.target === document.activeElement) entry.target.scrollIntoView({block: "start", behavior: "instant"});
+    if (entry.target === document.activeElement) scrollToHeading(entry.target);
   });
   document.addEventListener("focusin", ({target}) => {
     reflow.disconnect();
@@ -191,10 +231,12 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     window.addEventListener(event, () => reflow.disconnect(), {passive: true});
   }
   if (document.activeElement.matches(anchors)) reflow.observe(document.activeElement);
-  topicNav.addEventListener("click", event => {
-    const link = event.target.closest("[data-topic-filter]");
+  page.addEventListener("click", event => {
+    const link = event.target.closest("[data-topic-filter], .fl-start-actions a");
     if (!link || !isOrdinaryClick(event)) return;
-    topic = link.dataset.topicFilter;
+    const target = document.getElementById(link.hash.slice(1));
+    topic = link.dataset.topicFilter ?? target.closest(".fl-group").id;
+    scoped = false;
     input.value = "";
     filter();
     // Publish the fragment and its filter together. A reload can interrupt the
@@ -204,8 +246,10 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       else history.pushState({...history.state, featureDirectory: currentState()}, "", link.hash);
     } catch { return; } // Fall back to the normal anchor when history is unavailable.
     event.preventDefault();
-    const target = document.getElementById(link.hash.slice(1));
-    focusDestination(target);
+    if (target.matches("details")) {
+      target.open = true;
+      focusDestination(target.querySelector("summary"));
+    } else focusDestination(target);
   });
   page.addEventListener("click", event => {
     if (!event.target.closest("[data-topic-reset]") || !isOrdinaryClick(event)) return;
@@ -230,7 +274,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     focusDestination(target);
   });
   page.querySelector(".fl-shortcuts").addEventListener("click", event => {
-    if (isOrdinaryClick(event) && event.target.closest("a")) reset();
+    if (isOrdinaryClick(event) && event.target.closest(".fl-start-links a")) reset();
   });
   document.addEventListener("click", event => {
     if (!isOrdinaryClick(event)) return;
@@ -304,6 +348,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (!event.state?.featureDirectory) return;
     input.value = event.state.featureDirectory.query;
     topic = event.state.featureDirectory.topic;
+    scoped = Boolean(topic && event.state.featureDirectory.scoped);
     filter();
     openTarget();
   });

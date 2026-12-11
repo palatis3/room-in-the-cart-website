@@ -21,7 +21,10 @@ for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/
       await expect(page.locator('.fl-group:visible')).toHaveCount(1);
       const rowIDs = await section.locator('.fl-division:visible .fl-feature:visible').evaluateAll(nodes => nodes.map(node => node.id));
       expect(rowIDs.sort()).toEqual(group.items.map(item => item.example || item.id).sort());
-      await section.locator('[data-topic-reset]').click();
+      const returns = section.locator('[data-topic-reset]');
+      await expect(returns).toHaveCount(2);
+      await expect(returns.first()).toBeInViewport();
+      await returns.first().click();
       await expect(page.locator('#iphone-features')).toBeFocused();
       await expect(page.locator('.fl-group:visible')).toHaveCount(chapters.length);
     }
