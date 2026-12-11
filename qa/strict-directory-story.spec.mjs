@@ -83,3 +83,29 @@ for (const {locale, path} of markets) {
     await expect(quantity).toHaveValue('3');
   });
 }
+
+for (const {locale, path} of markets) {
+  test('switching the directory dinner finder keeps each language’s own amounts from ' + locale, async ({page}) => {
+    const paired = locale === 'es-MX' ? 'en-US' : 'es-MX';
+    await page.goto(path + '#web-tools');
+    await page.locator('.fl-quick a[href*="ingredient-dinners"]').click();
+    const amounts = page.locator('#ingredient-dinners [name=available]');
+    const toggle = page.locator('.switch-lang');
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('');
+    await amounts.fill('3');
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', paired);
+    await expect(page).toHaveURL(url => url.search === '?from=tools' && url.hash === '#ingredient-dinners');
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('');
+    await amounts.fill('7');
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('3');
+    await toggle.click();
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('7');
+  });
+}
