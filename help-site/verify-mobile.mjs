@@ -245,10 +245,16 @@ async function exerciseMobile(browser, base, scripted, magnified) {
     for (const lang of ['en', 'es']) await verifyMenuPosition(browser, base, options, lang, magnified);
     await page.setViewportSize({ width: 740, height: 320 });
     await page.goto(base + '/privacy/?lang=es#rights-es');
-    const landscape = await measure(page.locator('#rights-es'));
-    if (scripted) assert.ok(landscape.sticky && landscape.headerBottom < 80 && landscape.headerTop === 0, 'compact landscape masthead');
-    const readingTop = landscape.sticky ? landscape.headerBottom : 0;
-    assert.ok(landscape.top >= readingTop - 1 && landscape.top < readingTop + 32, 'landscape anchor');
+    // Wait for the actual browser fragment landing and its final font geometry.
+    // Do not move the page in the test: a covered or misplaced heading must fail.
+    await page.evaluate(() => document.fonts.ready);
+    await expect(async () => {
+      const landscape = await measure(page.locator('#rights-es'));
+      const context = [browser.browserType().name(), scripted, magnified, JSON.stringify(landscape)].join(' ');
+      if (scripted) assert.ok(landscape.sticky && landscape.headerBottom < 80 && landscape.headerTop === 0, 'compact landscape masthead ' + context);
+      const readingTop = landscape.sticky ? landscape.headerBottom : 0;
+      assert.ok(landscape.top >= readingTop - 1 && landscape.top < readingTop + 32, 'landscape anchor ' + context);
+    }).toPass({timeout: 5000});
   } finally {
     await context.close();
   }
