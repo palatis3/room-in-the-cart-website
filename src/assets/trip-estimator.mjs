@@ -460,6 +460,7 @@ export function enhanceEstimate(section) {
     setSummaryAmount(section.querySelector('[data-summary-limit]'), shownLimit);
     setSummaryAmount(section.querySelector('[data-subtotal]'), format(result.subtotal));
     setSummaryAmount(section.querySelector('[data-editor-subtotal]'), format(result.subtotal));
+    setSummaryAmount(section.querySelector('[data-entry-subtotal]'), format(result.subtotal));
     setText(section.querySelector('#trip-summary-heading'), result.cap === null ? c.costHeading : c.summaryHeading);
     section.querySelector('[data-budget-balance]').hidden = result.balance === null;
     setText(section.querySelector('[data-balance-label]'), label);
