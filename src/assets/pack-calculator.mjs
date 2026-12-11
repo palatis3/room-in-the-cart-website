@@ -27,7 +27,7 @@ function unitPriceSample(locale, currency) {
 
 export const copy = {
   'en-US': {
-    heading: 'Your comparison',
+    heading: 'Pack result',
     tryExamples: 'Try an example',
     riceButton: 'Rice by weight',
     unitPriceButton: 'Oats by weight ounce',
@@ -118,7 +118,7 @@ export const copy = {
     tryExamples: 'Prueba un ejemplo',
     riceButton: 'Arroz por kilo',
     unitPriceButton: 'Leche por litro',
-    bestRate: 'Mejor precio por unidad',
+    bestRate: 'Mejor precio unitario',
     both: 'Ambos paquetes',
     riceExample: 'Ejemplo con 400\u00a0g de arroz.',
     checkout: (n, cost) => 'Compra ' + n + (n === '1' ? ' paquete' : ' paquetes') + ' por ' + cost + '.',
