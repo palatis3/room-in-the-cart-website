@@ -134,9 +134,9 @@
   #main .fg-list .ks-workspace-intro :is(h1, .ks-kicker) { padding-inline-end: 0; }
 }
 @container grocery-sheet (max-width: 13rem) {
-  .fg-quick-fields { flex-wrap: wrap; }
-  #main .fg-quick-fields input { flex: 1 1 8.5rem; }
-  #main .fg-quick-fields button { flex: 1 0 auto; }
+  .fg-quick-fields { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #main .fg-quick-fields :is(input, button) { width: 100%; min-width: 0; }
+  #main .fg-quick-fields button { white-space: normal; overflow-wrap: anywhere; }
 }
 @media (forced-colors: active) {
   #main .fg-list .fg-view-switch button[aria-pressed="true"] { outline: 2px solid ButtonText; outline-offset: -3px; }
