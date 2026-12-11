@@ -110,3 +110,76 @@ for (const market of markets) {
     await expect(page.locator('#task-free')).toBeFocused();
   });
 }
+
+async function settledPage(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  });
+}
+
+async function tapVisibleLink(page, link) {
+  const point = await link.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    return element.contains(document.elementFromPoint(x, y)) ? {x, y} : null;
+  });
+  expect(point, 'the link must already be visible and receive the tap').not.toBeNull();
+  await page.touchscreen.tap(point.x, point.y);
+}
+
+for (const market of markets) {
+  test('desktop keyboard arrival exposes all nine free tools, ' + market.directory, async ({page}) => {
+    await page.setViewportSize({width: 1280, height: 800});
+    await page.goto(market.home);
+    await page.locator('.site-header .nav-tools:visible > summary').press('Enter');
+    await page.locator(`.site-header a[href="${market.directory}#web-tools"]:visible`).press('Enter');
+    await expect(page.locator('#web-tools')).toBeFocused();
+    await settledPage(page);
+    const links = page.locator('.fl-quick a');
+    await expect(links).toHaveCount(9);
+    for (const link of await links.all()) await expectReadable(link);
+  });
+}
+
+test.describe('mobile guide history', () => {
+  test.use({hasTouch: true, viewport: {width: 390, height: 844}});
+  for (const market of markets) {
+    test('two Back actions restore the tapped link at its reading position, ' + market.directory, async ({page}) => {
+      await page.goto(market.directory + '#web-tools');
+      await settledPage(page);
+      const food = page.locator('#task-food');
+      const start = await page.evaluate(() => scrollY);
+      await page.keyboard.press('PageDown');
+      // Wait for the native page scroll to stop before tapping at screen coordinates.
+      let previous = start;
+      await expect.poll(async () => {
+        const y = await page.evaluate(() => scrollY);
+        const stopped = y > start + 300 && y === previous;
+        previous = y;
+        return stopped;
+      }).toBe(true);
+      const before = await food.boundingBox();
+      await tapVisibleLink(page, food);
+      await expect(page.locator('main h1')).toBeFocused();
+      await tapVisibleLink(page, page.locator('.button[href="#talk-or-type"]').first());
+      await expect(page).toHaveURL(/#talk-or-type$/);
+      await page.goBack();
+      await expect(page).toHaveURL(url => !url.hash);
+      await page.goBack();
+      await settledPage(page);
+      await expect(food).toBeFocused();
+      await expectReadable(food);
+      expect(Math.abs((await food.boundingBox()).y - before.y)).toBeLessThanOrEqual(2);
+
+      // Leaving from the sticky header creates no new directory-card origin.
+      const list = page.locator('.site-header .list-shortcut');
+      await tapVisibleLink(page, list);
+      await expect(page).toHaveURL(/#worksheet$/);
+      await page.goBack();
+      await settledPage(page);
+      await expect(food).not.toBeFocused();
+    });
+  }
+});

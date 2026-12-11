@@ -222,7 +222,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   page.querySelector(".fl-shortcuts").addEventListener("click", event => {
     if (isOrdinaryClick(event) && event.target.closest("a")) reset();
   });
-  page.addEventListener("click", event => {
+  document.addEventListener("click", event => {
     if (!isOrdinaryClick(event)) return;
     const link = event.target.closest("a");
     if (!link || link.hasAttribute("data-zoom")) return;
@@ -240,10 +240,14 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (destination.origin === location.origin && destination.pathname === location.pathname) return;
     // The same guide may appear in several sections. Remember this particular
     // link in the history entry even if Back has to reconstruct the document.
-    const origin = {index: [...page.querySelectorAll("a")].indexOf(link), path: destination.pathname};
+    const origin = page.contains(link) ? {
+      index: [...page.querySelectorAll("a")].indexOf(link),
+      path: destination.pathname,
+      top: link.getBoundingClientRect().top,
+    } : null;
     try { history.replaceState({...history.state, directoryOrigin: origin}, ""); }
     catch { /* Native keyboard navigation remains available. */ }
-    if (destination.origin !== location.origin) return;
+    if (!origin || destination.origin !== location.origin) return;
     try {
       sessionStorage.setItem(returnKey, JSON.stringify({
         ...currentState(), directory: location.pathname, guide: destination.pathname,
@@ -296,7 +300,27 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     const detail = link.closest("details");
     if (detail) detail.open = true;
     link.focus({preventScroll: true});
-    link.scrollIntoView({block: "nearest", behavior: "instant"});
+    // WebKit can reapply the entry fragment after pageshow and the first paint.
+    // Keep the tap's position on screen unless the reader starts a new action.
+    const pending = new AbortController();
+    for (const name of ["keydown", "pointerdown", "touchstart", "wheel", "pagehide", "hashchange"]) {
+      window.addEventListener(name, () => pending.abort(), {passive: true, signal: pending.signal});
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!pending.signal.aborted && document.activeElement === link) {
+        const box = link.getBoundingClientRect();
+        const padding = getComputedStyle(document.documentElement);
+        const first = parseFloat(padding.scrollPaddingTop) || 0;
+        const last = innerHeight - (parseFloat(padding.scrollPaddingBottom) || 0) - box.height;
+        if (Number.isFinite(origin.top)) {
+          const top = Math.max(first, Math.min(origin.top, last));
+          window.scrollBy({top: box.top - top, behavior: "instant"});
+        } else {
+          link.scrollIntoView({block: "nearest", behavior: "instant"});
+        }
+      }
+      pending.abort();
+    }));
   });
   restore();
   filter();

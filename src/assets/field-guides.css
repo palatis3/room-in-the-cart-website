@@ -390,6 +390,9 @@
   [data-receipt-demo] tbody tr { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 1rem; padding-block: .8rem; border-bottom: 1px solid var(--divider); }
   [data-receipt-demo] table :is(th, td) { display: block; padding: 0; border: 0; }
   [data-receipt-demo] tbody th { grid-column: 1 / -1; margin-bottom: .45rem; }
+  @container reading-page (max-width: 14em) {
+    [data-receipt-demo] tbody tr { grid-template-columns: minmax(0, 1fr); row-gap: .35rem; }
+  }
   .fg-receipt-output-label { display: block; font-size: .9rem; font-weight: 500; color: var(--muted); }
 }
 
