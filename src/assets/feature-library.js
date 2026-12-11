@@ -6,21 +6,83 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   // One example at a time. The first remains a normal link without JS.
   const steps = page.querySelector('.fl-steps');
   const samples = [...page.querySelectorAll('[data-sample]')];
+  const stage = page.querySelector('.fl-samples');
   let shown = 0;
+  let requested = 0;
+  let revision = 0;
+
+  // A hidden lazy image can have a source but still have no pixels in WebKit.
+  // Load only the chosen scene. Keep the current one usable until both images settle.
+  async function prepareImage(image) {
+    image.loading = "eager";
+    if (!image.complete) {
+      await new Promise(resolve => {
+        function settle() {
+          image.removeEventListener("load", settle);
+          image.removeEventListener("error", settle);
+          resolve();
+        }
+        image.addEventListener("load", settle);
+        image.addEventListener("error", settle);
+      });
+    }
+    // Decode after load. A resize may select another responsive source meanwhile.
+    if (image.naturalWidth) {
+      try { await image.decode(); }
+      catch { /* Selecting another responsive source aborts the previous decode. */ }
+    }
+  }
+
+  // History and language restores must activate the correct guide immediately.
+  // Keep its localized description visible while the preview loads or if it fails.
+  function reflectImage(sample) {
+    const ready = sample.querySelector('.fl-phone img').naturalWidth > 0;
+    sample.querySelector('.fl-art').hidden = !ready;
+    sample.querySelector('.fl-image-description').hidden = ready;
+  }
+  for (const sample of samples) {
+    const picture = sample.querySelector('.fl-phone img');
+    const fallback = document.createElement('p');
+    fallback.className = 'fl-image-description';
+    fallback.textContent = picture.alt;
+    fallback.hidden = true;
+    sample.querySelector('.fl-art').after(fallback);
+    picture.addEventListener('error', () => reflectImage(sample));
+    picture.addEventListener('load', () => reflectImage(sample));
+    if (picture.complete) reflectImage(sample);
+  }
+
   function showSample(index) {
-    const next = Number.isInteger(index) && samples[index] ? index : 0;
-    if (next === shown) return;
+    revision++;
+    requested = Number.isInteger(index) && samples[index] ? index : 0;
+    stage.removeAttribute("aria-busy");
+    const sample = samples[requested];
+    // A lazy thumbnail inside a hidden scene cannot start loading on its own.
+    const phone = sample.querySelector('.fl-phone img');
+    if (!phone.naturalWidth) phone.loading = "eager";
+    reflectImage(sample);
+    if (requested === shown) return;
     samples[shown].hidden = true;
-    shown = next;
+    shown = requested;
     samples[shown].hidden = false;
     steps.querySelector('b').textContent = String(shown + 1);
   }
-  steps.addEventListener('click', event => {
+  steps.addEventListener('click', async event => {
     const button = event.target.closest('[data-step]');
     if (!button) return;
-    showSample((shown + Number(button.dataset.step) + samples.length) % samples.length);
+    const next = (requested + Number(button.dataset.step) + samples.length) % samples.length;
+    const ticket = ++revision;
+    requested = next;
+    if (next !== shown) {
+      stage.setAttribute("aria-busy", "true");
+      await Promise.all([...samples[next].querySelectorAll("img")].map(prepareImage));
+      // Back, another tap, or the language switch can supersede this request.
+      if (revision !== ticket) return;
+    }
+    showSample(next);
     remember();
   });
+  window.addEventListener("pagehide", () => showSample(shown));
   steps.hidden = false;
 
   const form = page.querySelector(".fl-search");
