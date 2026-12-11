@@ -69,4 +69,33 @@ for (const [lang, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']
     await search.fill(es ? 'compartir' : 'sharing');
     await expect(page.locator('[data-matches]')).toContainText(es ? 'Hogar de EE. UU.' : 'U.S. Household');
   });
+
+  test('recipe review and confirmation stay paired and zoomable in ' + lang, async ({page}) => {
+    await page.setViewportSize({width:320, height:568});
+    await page.goto(path);
+    const pair = page.locator('#recipes .fl-review-pair');
+    await expect(pair).toBeVisible();
+    await expect(pair.locator('figcaption')).toContainText(es ? 'quesadillas' : 'rice bowls');
+    await expect(pair.locator('[data-zoom]')).toHaveCount(2);
+    for (const step of ['review','confirm']) {
+      const base = '/screens/' + lang + '/shopping-' + step + '-';
+      const proof = pair.locator('a[href$="' + base + '1000.webp"]');
+      await proof.scrollIntoViewIfNeeded();
+      const img = proof.locator('img');
+      await expect(img).toHaveAttribute('alt', es ? /½ taza de queso/ : /¼ cup of corn/);
+      await img.evaluate(image => image.decode());
+      const bounds = await img.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+      await proof.click();
+      const zoom = page.locator('#screen-dialog img');
+      await expect(zoom).toBeVisible();
+      expect(await zoom.evaluate(async image => { await image.decode(); return image.naturalWidth; })).toBe(1000);
+      expect((await zoom.getAttribute('src')).endsWith(base + '1000.webp')).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(proof).toBeFocused();
+    }
+    await page.getByRole('searchbox').fill(es ? 'queso' : 'corn');
+    await expect(pair).toBeHidden();
+  });
 }

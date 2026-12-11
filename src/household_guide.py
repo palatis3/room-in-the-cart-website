@@ -2,7 +2,7 @@
 
 from html import escape
 
-from free_plan import plan_choices, plan_scene
+from free_plan import plan_choices, plan_detail, plan_scene
 from responsive_media import screen_sources
 from routes import local, route
 
@@ -102,16 +102,16 @@ def render(locale):
     stem = "09-three-dinners"
     capture = f"/assets/screens/{locale}/{stem}.webp"
     lunch_capture = f"/assets/screens/{locale}/10-reserved-lunch.webp"
-    alt = t("Shopping list for three dinners. Arroz, Tacos and Bean soup on December 2–4. Known grocery subtotal USD 7.20. One grocery has no price.",
+    alt = t("Shopping list for three dinners. Arroz (rice), Tacos and Bean soup on December 2–4. Known grocery subtotal USD 7.20. One grocery has no price.",
             "Lista del súper para tres cenas. Arroz, Tacos y Bean soup (sopa de frijoles) del 2 al 4 de diciembre. Subtotal conocido de USD 7.20. Falta un precio.")
-    lunch_alt = t("The planner shows three saved recipes selected and one serving of Arroz reserved for lunch.",
+    lunch_alt = t("Three recipes are selected. Under Existing holds, one serving of Arroz (rice) is reserved for Almuerzo (lunch).",
                   "El planificador muestra tres recetas seleccionadas y una porción de arroz apartada para el almuerzo.")
     terms_url = f"/assets/screens/{locale}/household-membership"
     terms_alt = t("iPhone membership screen. The payer can assign both seats to other adults. Shop access and budgets are separate. The pantry stays private and the screen lists the Free tools.",
                   "Membresía del hogar en el iPhone. Quien paga puede asignar ambos lugares a otras personas adultas. El acceso a las compras y los presupuestos se administra por separado. La despensa sigue privada. Debajo se muestran las herramientas gratuitas.")
     time_screen = f"/assets/screens/{locale}/serve-schedule"
-    time_alt = t("The iPhone schedule gives beans and rice ten minutes each on the same burner.",
-                 "El horario del iPhone asigna diez minutos a los frijoles y diez al arroz en la misma hornilla.")
+    time_alt = t("Warm the beans from 5:40 to 5:50 p.m. Finish the rice on the same burner from 5:50 to 6 p.m.",
+                 "Calienta los frijoles de 5:40 a 5:50 p. m. Termina de cocer el arroz en la misma hornilla de 5:50 a 6 p. m.")
     rice_price = t("USD 2.00", "MXN 32.00")
     two_bags = t("USD 4.00", "MXN 64.00")
     cooking = (
@@ -126,6 +126,32 @@ def render(locale):
     oat_screen = f"/assets/screens/{locale}/oats-substitute"
     oat_alt = t("The iPhone shows Ana’s choice of plain store-brand oats and confirms the household received it.",
                 "El iPhone muestra que Ana acepta avena natural de la marca del súper y que el hogar recibió su respuesta.")
+    oats = plan_detail(
+        f"{oat_screen}.webp", f'src="{oat_screen}-detail.webp" width="720" height="480"',
+        oat_alt, t("Enlarge Ana’s request", "Ampliar la solicitud de Ana"), style="se-screen",
+    )
+    lunch = plan_detail(
+        lunch_capture, screen_sources(locale, "10-reserved-lunch",
+            "(max-width: 768px) 83vw, 475px", (360, 720)) + ' width="1206" height="2622"',
+        t("One serving of rice is set aside for lunch.", "Una porción de arroz apartada para el almuerzo."),
+        t("Enlarge the lunch reservation", "Ampliar la reserva del almuerzo"),
+        style="hh-held-rice", zoom_alt=lunch_alt,
+    )
+    subtotal = plan_detail(
+        capture, screen_sources(locale, stem, "(max-width: 768px) 83vw, 475px") + ' width="1206" height="2622"',
+        t("Known grocery subtotal USD 7.20. One price is missing.", "Subtotal de USD 7.20. Falta un precio."),
+        t("Enlarge the dinner list", "Ampliar la lista de cenas"),
+        style="hh-subtotal", zoom_alt=alt,
+    )
+    schedule = plan_detail(
+        f"{time_screen}.webp", screen_sources(locale, "serve-schedule-detail",
+            "(max-width: 768px) 83vw, 400px", (360, 720)) + ' width="720" height="660"',
+        time_alt, t("Enlarge the schedule", "Ampliar el horario"), style="hh-time-screen",
+    )
+    membership = plan_detail(
+        f"{terms_url}.webp", f'src="{terms_url}-detail.webp" width="850" height="{t(550,635)}"',
+        terms_alt, t("Enlarge the membership screen", "Ampliar la pantalla de membresía"),
+    )
     return f'''<article class="plan-page hh-guide wrap">
 <nav class="hh-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}">{t("Home", "Inicio")}</a> / {t("Household Annual", "Plan Hogar anual")}</nav>
 <header class="hh-offer">
@@ -148,9 +174,8 @@ def render(locale):
 <li><strong>{t("She names a backup.", "Elige un sustituto.")}</strong> {t("The usual oats are sold out. This trip allows substitutes, so Ana picks plain store-brand oats. She could also skip them.", "Se acabó la avena de siempre. Como la compra admite sustituciones, Ana elige avena natural de la marca del súper. También puede pedir que no compren avena.")}</li>
 <li><strong>{t("Mar decides in the aisle.", "Mar decide en el pasillo.")}</strong> {t("Mar can read Ana’s choice before buying. As the assigned shopper, Mar confirms any change to the cart.", "Mar puede leer la respuesta antes de elegir la avena. Como tiene la compra a su cargo, Mar confirma cualquier cambio en el carrito.")}</li></ol>
 <a class="text-link" href="#saved-week">{t("Try skipping two dinners", "Prueba quitar dos cenas del menú")} <span aria-hidden="true">↓</span></a></div>
-<figure class="hh-oats-proof"><a class="se-screen" href="{oat_screen}.webp" data-zoom data-zoom-alt="{escape(oat_alt)}">
-<img src="{oat_screen}-detail.webp" width="720" height="480" loading="lazy" decoding="async" alt="{escape(oat_alt)}"><span>{t("See the full iPhone request", "Ver la solicitud completa en el iPhone")} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("The household received Ana’s choice. The screen still shows that Mar’s read status is unknown.", "El hogar recibió la opción que eligió Ana. La pantalla indica que aún no se sabe si Mar la leyó.")}</figcaption></figure></section>
+<figure class="hh-oats-proof">{oats}
+<figcaption>{t("The household received Ana’s choice of store-brand oats. It’s still unclear whether Mar has read it.", "El hogar recibió la respuesta de Ana. Acepta avena natural de marca propia. Aún no se sabe si Mar leyó el mensaje.")}</figcaption></figure></section>
 {saved_week(locale)}
 <section class="hh-proof" id="hh-basket" aria-labelledby="hh-proof-title">
 <div><p class="hh-eyebrow">{t("Inside the iPhone app", "Dentro de la app para iPhone")}</p>
@@ -158,7 +183,6 @@ def render(locale):
 <p>{t("Choose a saved recipe for each of three nights. The app adds up the ingredients for dinner and any extra lunch portions. Use a private list you’re still planning. You need an active U.S. Household seat and access to its budget.", "Elige una receta guardada para cada una de tres noches. La app suma lo que necesitas para la cena y las porciones extra del almuerzo. Usa una lista privada que sigas preparando. Necesitas un lugar activo en Hogar de EE. UU. y permiso para ver el presupuesto.")}</p>
 <p>{t("Here the list already has 8 peppers. Dinner needs 12 more. To buy 20 peppers, you need three packs of eight. The groceries with prices add up to USD 7.20. Beans still need a price.", "Ya hay 8 pimientos en la lista. Las cenas llevan otros 12. Para comprar 20 necesitas tres paquetes de ocho. Lo que tiene precio suma USD 7.20. Todavía falta el precio de los frijoles.")}</p>
 <p>{t("Try another dinner, or check what would go on your list before you confirm. The estimate leaves out tax and fees. It also counts ingredients you may already have at home.", "Prueba otra cena o revisa qué se agregará a la lista antes de confirmar. La estimación no incluye impuestos ni cargos. Todavía cuenta los ingredientes que podrías tener en casa.")}</p>
-<a class="text-link" data-zoom data-zoom-alt="{escape(lunch_alt)}" href="{lunch_capture}">{t("See the serving saved for lunch", "Ver la porción apartada para el almuerzo")} <span aria-hidden="true">↗</span></a>
 <details class="hh-rice-example"><summary>{t("Try the rice example with food from home", "Prueba el ejemplo con el arroz que tienes en casa")}</summary>
 <div class="hh-ledger">
 <h3>{t("Rice for three dinners", "Arroz para tres cenas")}</h3>
@@ -171,9 +195,12 @@ def render(locale):
 {t("The two dinners need 700 g. You can use 300 g from home, leaving 400 g to buy. Lunch keeps its full 200 g.", "Las dos cenas llevan 700 g. Puedes usar 300 g de casa, así que te faltan 400 g. Los 200 g del almuerzo siguen apartados.")}</p></details>
 <p class="hh-small">{t("Example shelf price per bag", "Precio de ejemplo por bolsa")} · {rice_price}. {t("Coffee on the list still needs a price.", "Todavía falta el precio del café en la lista.")}</p>
 </div></details></div>
-<figure class="hh-capture"><a data-zoom data-zoom-alt="{escape(alt)}" href="{capture}"><span class="hh-screen"><img {screen_sources(locale, stem, "(max-width: 720px) 85vw, 360px")} width="1206" height="2622" loading="lazy" decoding="async" alt="{escape(alt)}"></span>
-<span>{t("Enlarge the iPhone screen", "Ampliar la pantalla del iPhone")} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("US example with sample grocery prices.", "Ejemplo en dólares de Estados Unidos. Las recetas conservan sus nombres guardados.")}</figcaption></figure>
+<div class="hh-basket-details">
+<figure>{lunch}
+<figcaption>{t("The menu shows “Arroz” for rice and “Almuerzo” for lunch. One serving is set aside.", "En «Reservas existentes» puedes ver la porción de arroz que apartaste para el almuerzo.")}</figcaption></figure>
+<figure>{subtotal}
+<figcaption>{t("The U.S. subtotal covers only the groceries with prices. Open the dinner list to see all three saved recipes.", "El subtotal está en dólares de EE. UU. En la lista de cenas, «Bean soup» es el nombre guardado de la sopa de frijoles.")}</figcaption></figure>
+</div>
 </section>
 <details class="hh-costs"><summary>{t("What did the saved week cost?", "¿Cuánto costó el menú que guardamos?")}</summary>
 <div id="shared-week-costs"><h3>{t("The shopper’s cost history", "El historial de costos de quien hace la compra")}</h3>
@@ -186,9 +213,7 @@ def render(locale):
 <p>{t("Warm the beans at 5:40. At 5:50, switch to the rice. Both dishes are ready at six.", "Calienta los frijoles a las 5:40. A las 5:50, pon el arroz en la misma hornilla. Los dos platillos están listos a las seis.")}</p>
 <p>{t("Choose a date and serving time, then enter each step, how long it takes and which appliance it uses. Review the schedule before saving and turn on reminders on your iPhone if you like.", "Elige el día y la hora de la cena. Anota cada paso, cuánto tarda y qué equipo necesita. Revisa el horario antes de guardarlo. Si quieres, activa los avisos en tu iPhone.")}</p>
 <p>{t("An adult with a Household seat can create or edit this schedule. Setting a single prep reminder is free in both the U.S. and Mexico.", "Una persona adulta con un lugar en el plan Hogar puede crear o editar este horario. Programar un recordatorio de preparación es gratis tanto en México como en EE. UU.")}</p></div>
-<a class="hh-time-screen" href="{time_screen}.webp" data-zoom data-zoom-alt="{escape(time_alt)}">
-<img {screen_sources(locale, "serve-schedule-detail", "(max-width: 760px) 80vw, 360px", (360, 720))} width="720" height="660" alt="{escape(time_alt)}" loading="lazy" decoding="async">
-<span>{t("See the full schedule on iPhone", "Ver el horario completo en el iPhone")} <span aria-hidden="true">↗</span></span></a></section>
+{schedule}</section>
 <section class="hh-cooking" aria-labelledby="hh-kitchen-title"><h2 id="hh-kitchen-title">{t("Choose, cook and save dinners", "Elige las cenas, cocina y guarda lo que sobre")}</h2><div>
 <details><summary>{t("Which pair of dinners needs another pack?", "¿Para qué par de cenas hace falta otro paquete?")}</summary><div id="hh-dinner-pairings">
 <p>{t("Monday is quesadillas for two. Tuesday is tacos for two. In Dinners, compare Tuesday with tortilla soup, a recipe you’ve approved but haven’t picked for this trip. Check that the tortillas match, then review the rest of the list.", "El lunes hay quesadillas para dos y el martes, tacos para dos. En Cenas, compara la cena del martes con la sopa de tortilla. Es una receta que ya aceptaste y todavía no elegiste para esta compra. Revisa si usan las mismas tortillas y qué más hace falta.")}</p>
@@ -223,9 +248,7 @@ def render(locale):
 <details id="hh-restore" data-language-detail><summary>{t("How do renewal and restore work?", "¿Cómo renuevo o restauro la compra?")}</summary>
 <p>{t("The plan renews each year until the payer cancels in Apple Subscriptions. To restore it, the payer opens the original household with the Apple Account that paid and chooses Restore Purchases. Another seated adult can refresh their own planning access. When paid access ends, you keep your private Free work and personal exports.", "El plan se renueva cada año hasta que quien paga lo cancele en Suscripciones de Apple. Para restaurarlo, esa persona abre el hogar original con la cuenta de Apple que pagó y elige Restaurar compras. La otra persona con un lugar puede actualizar su propio acceso. Al terminar el plan, conservas tus datos privados del plan gratis y puedes exportarlos.")}</p>
 <nav class="guide-jumps" aria-label="{t("Purchase help", "Ayuda con la compra")}"><a href="{restore_help}">{t("Restore access to Household", "Recupera el acceso al plan Hogar")}</a><a href="{renewal_help}">{t("Manage or cancel renewal", "Administra o cancela la renovación")}</a></nav></details></div>
-<details class="hh-membership-screen"><summary>{t("See the membership screen on iPhone", "Ver la pantalla de membresía en el iPhone")}</summary><figure class="hh-terms-screen"><a href="{terms_url}.webp" data-zoom data-zoom-alt="{escape(terms_alt)}">
-<img src="{terms_url}-detail.webp" width="850" height="{t(550,635)}" alt="{escape(terms_alt)}" loading="lazy" decoding="async">
-<span>{t("Enlarge the membership screen", "Ampliar la pantalla de membresía")} <span aria-hidden="true">↗</span></span></a>
+<details class="hh-membership-screen"><summary>{t("See the membership screen on iPhone", "Ver la pantalla de membresía en el iPhone")}</summary><figure class="hh-terms-screen">{membership}
 <figcaption><strong>{t("Before you sign in", "Antes de iniciar sesión")}</strong>
 {t("Here’s the membership screen on iPhone. It explains who can use the two seats and which tools you can use for free. The App Store price was unavailable on this device.", "Así se ve la membresía en el iPhone. La pantalla explica quién puede usar los dos lugares y qué herramientas puedes usar gratis. El precio de la App Store no estaba disponible en este dispositivo.")}</figcaption></figure></details>
 </section>

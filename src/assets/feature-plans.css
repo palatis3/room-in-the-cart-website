@@ -83,19 +83,18 @@
   .plan-meal { position: absolute; inset: 1% 0 auto auto; width: 87%; height: 93%; object-fit: cover; border-radius: clamp(2rem, 3.5vw, 3.5rem); }
   .plan-enlarge { position: absolute; inset: 0; border-radius: var(--radius); }
   .plan-device {
-    position: absolute; bottom: 1%; left: 3%; width: 40%; aspect-ratio: 360/782;
+    position: absolute; bottom: 1%; left: 3%; width: 40%;
     overflow: hidden; border-radius: 15% / 7%; transform: rotate(-4deg);
     background: #221d24; border: clamp(4px, .5vw, 8px) solid #221d24;
     box-shadow: 0 0 0 2px #a198a4, 0 0 0 3px #302936, 0 19px 35px -10px #31133154;
   }
-  .plan-device img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .plan-device img { width: 100%; height: auto; }
   .plan-magnify {
     position: absolute; top: 6%; right: 4%; width: 44px; height: 44px;
     display: grid; place-items: center; color: var(--night); background: white;
     border-radius: 50%; box-shadow: 0 3px 14px #33173126; font-size: 1.45rem;
   }
-  .plan-pear { position: absolute; right: 1%; bottom: -2%; width: 26%; filter: drop-shadow(0 8px 8px #36251425); pointer-events: none; }
-  .hh-offer .plan-pear { width: 34%; }
+  .plan-pear { position: absolute; right: 1%; bottom: -2%; width: 34%; filter: drop-shadow(0 8px 8px #36251425); pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) {
     .plan-device { transition: transform .22s ease; }
     .plan-enlarge:is(:hover, :focus-visible) .plan-device { transform: rotate(-1deg) translateY(-1%); }
@@ -181,19 +180,52 @@
     background: var(--apricot); border-radius: var(--radius); border: none;
   }
   #main .plan-page :is(.free-screen, .hh-time-screen, .hh-week-panel) { background: var(--lilac); }
-  #main .plan-page :is(.free-screen a, .hh-oats-proof .se-screen, .hh-time-screen) {
-    display: grid; justify-items: center; color: var(--berry); font-size: 1rem; text-align: center;
+  /* Each detail is a single link to the original native screen. */
+  #main .plan-page .plan-inspect {
+    display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1rem;
+    color: var(--berry); text-decoration: none; text-align: center; font-size: 1rem;
   }
-  #main .plan-page :is(.free-screen a, .hh-oats-proof .se-screen) { background: transparent; padding: 0; gap: 0; }
-  .plan-page :is(.free-screen, .se-screen, .hh-time-screen) img {
-    width: 100%; border: 1px solid #3b1d3520; border-radius: 1rem; box-shadow: 0 10px 24px -15px #2b103655;
+  #main .plan-page .plan-inspect.se-screen { background: transparent; padding: 0; }
+  #main .plan-page .plan-inspect .plan-snippet {
+    display: block; width: 100%; min-height: 0; overflow: hidden;
+    border-radius: 1rem; box-shadow: 0 1px 3px #38112b0d, 0 10px 24px -15px #2b103655;
   }
-  .hh-time-screen img { max-width: 23rem; }
-  .plan-page :is(.free-screen, .se-screen, .hh-time-screen) > span,
+  #main .plan-page .plan-snippet img { width: 100%; margin: 0; border: 0; border-radius: 0; }
+  #main .plan-page .plan-zoom-label {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .65rem 1rem; min-height: 44px; max-width: 100%; border-radius: 1.6rem;
+    background: white; color: var(--berry); line-height: 1.25; text-wrap: balance;
+  }
+  .plan-zoom-label svg { flex: none; }
+  #main .plan-page .plan-inspect:is(:hover, :focus-visible) .plan-zoom-label { background: var(--berry); color: white; }
   .plan-page :is(.free-example, .se-copy, .hh-cupboard-choice, .hh-proof) .text-link {
     display: inline-flex; align-items: center; min-height: 44px; gap: .45rem;
   }
-  .plan-page :is(.free-screen, .hh-oats-proof, .hh-capture) figcaption { text-align: center; margin: .35rem auto 0; font-size: 1rem; max-width: 42ch; }
+  .plan-page :is(.free-screen, .hh-oats-proof, .hh-basket-details) figcaption {
+    text-align: center; margin: .85rem auto 0; font-size: 1rem; line-height: 1.4; max-width: 42ch;
+  }
+  /* Show the complete answer, without either neighboring half-row. */
+  .hh-oats-proof .plan-snippet { aspect-ratio: 720 / 368; }
+  .hh-oats-proof .plan-snippet img { transform: translateY(-10%); }
+  .hh-time-screen .plan-snippet { max-width: 25rem; }
+  #main .plan-page .hh-terms-screen {
+    grid-template-columns: minmax(0, 1fr); gap: 1.2rem; justify-items: center;
+    padding: clamp(.85rem, 3vw, 2rem); background: var(--lilac); border: 0;
+  }
+  .hh-terms-screen .plan-inspect { max-width: 32rem; }
+  .hh-terms-screen figcaption { text-align: center; max-width: 46ch; }
+  .hh-terms-screen figcaption strong { font-size: clamp(1.4rem, 2vw, 1.7rem); }
+  .hh-basket-details { display: grid; gap: 1.1rem; }
+  .hh-basket-details figure {
+    margin: 0; background: var(--mint); padding: clamp(1rem, 2.2vw, 2rem); border-radius: var(--radius);
+  }
+  .hh-basket-details figure + figure { background: var(--apricot); }
+  /* These rows occupy different heights in the two localized captures. */
+  .hh-held-rice .plan-snippet { aspect-ratio: 322 / 96; }
+  .hh-held-rice img { transform: translateY(-36.6%); }
+  :lang(es) .hh-held-rice img { transform: translateY(-34.7%); }
+  .hh-subtotal .plan-snippet { aspect-ratio: 322 / 128; }
+  .hh-subtotal img { transform: translateY(-65.35%); }
   #main .plan-page #free-tools { display: block; padding-block: var(--space); }
   #main .plan-page #free-tools h2 { max-width: none; margin-bottom: 1.75rem; }
   #free-tools dl > div {
@@ -226,8 +258,6 @@
   #main .plan-page .hh-week-result .hh-eyebrow { margin-bottom: .45rem; }
   .hh-cupboard-choice > a { margin-top: .6rem; }
   .hh-week-permissions { max-width: none; border-top: 1px solid var(--line); }
-  .hh-proof .hh-capture { padding: 1rem; background: var(--mint); border-radius: var(--radius); text-align: center; }
-  .hh-proof .hh-screen { margin: .8rem auto 1.55rem; width: min(86%, 16.8rem); border: 6px solid #221d24; border-radius: 15% / 7%; box-shadow: 0 0 0 2px #a198a4, 0 0 0 3px #302936, 0 14px 25px -10px #31133154; }
   .hh-guide .hh-rice-example { border-top: 1px solid var(--line); }
   #main .plan-page .hh-ledger { padding: clamp(.75rem, 1.5vw, 1.35rem); background: var(--apricot); border: 0; }
   #main .plan-page .hh-tally strong { font-family: var(--text-face); font-size: 3rem; }
@@ -282,14 +312,15 @@
   #main .plan-page :is(.plan-start, .hh-entry-actions) { gap: .15rem .9rem; font-size: 1rem; margin: .9rem 0 0; }
   #main .plan-page :is(.hh-region .hh-entry-actions .button, .plan-start a:first-child) { min-height: 48px; padding: .65rem 1.1rem; }
   #main .plan-page .hh-region .hh-offer-links { gap: 0 .95rem; margin-top: .2rem; }
-  .plan-scene { aspect-ratio: 2.2; overflow: hidden; border-radius: var(--radius); }
-  .plan-meal { width: 100%; height: 100%; inset: 0; border-radius: inherit; }
+  .plan-scene { aspect-ratio: 2.2; overflow: hidden; border-radius: var(--radius); background: var(--lilac); }
+  .plan-meal { width: 79%; height: 100%; inset: 0 0 0 auto; object-position: 50% 74%; border-radius: 0; }
   .plan-enlarge { border-radius: inherit; }
-  .plan-enlarge:focus-visible { outline-offset: -4px; }
-  .plan-device { top: 10%; bottom: auto; left: 6%; width: 45%; transform: rotate(-4deg); }
+  .plan-enlarge:focus-visible { outline-offset: -4px; box-shadow: inset 0 0 0 7px white; }
+  /* Bring the actual item and dinner rows into view on the shorter mobile scene. */
+  .plan-device { top: 50%; bottom: auto; left: 2%; width: 56%; translate: 0 -38%; transform: rotate(-3deg); }
+  .hh-offer .plan-device { width: 60%; translate: 0 -37.5%; }
   .plan-magnify { top: .6rem; right: .6rem; }
-  .plan-pear { right: 0; bottom: 0; width: 23%; }
-  .hh-offer .plan-pear { width: 30%; }
+  .plan-pear { right: 1%; bottom: 0; width: 26%; }
   #main .plan-page .plan-comparison { padding-top: 1.7rem; }
   #main .plan-page .plan-compare-head { margin-bottom: 1.1rem; }
   #main .plan-page :is(.plan-market-result, .free-now) { grid-area: auto; }
@@ -303,6 +334,9 @@
   #free-tools dl img { width: 4.7rem; height: 4.7rem; margin: 0; }
   .hh-guide .hh-questions > :not(h2) { grid-column: 1; }
   .plan-page .hh-costs { margin-top: 0; }
+  #main .plan-page :is(.free-screen, .hh-oats-proof, .hh-time-screen, .hh-terms-screen, .hh-basket-details figure) {
+    padding: .9rem;
+  }
   .plan-page .hh-more .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media screen and (max-width: 768px) and (max-height: 740px) {
@@ -311,7 +345,7 @@
   .free-heading > div:first-child { display: contents; }
   .free-heading .free-kicker { grid-column: 1 / -1; }
   #main .plan-page .free-heading h1 { grid-area: 2 / 1; font-size: clamp(2rem, 10vw, 3.35rem); }
-  .free-heading .plan-scene { grid-area: 2 / 2; aspect-ratio: 1; overflow: visible; }
+  .free-heading .plan-scene { grid-area: 2 / 2; aspect-ratio: 1; overflow: visible; background: transparent; }
   .free-heading .plan-pear { width: 100%; }
   .free-heading :is(.plan-meal, .plan-enlarge) { display: none; }
   #main .plan-page .free-heading > div .free-lead { margin-bottom: 0; }
@@ -326,10 +360,11 @@
   .plan-card-head img { width: 20%; }
 }
 @media (forced-colors: active) {
+  .plan-zoom-label { border: 1px solid LinkText; }
   #main .plan-page :is(.plan-choice-row, .hh-week-panel, .hh-cupboard-choice, .hh-entry-actions .button, .plan-start a:first-child, .plan-next a:last-child) {
     border: 1px solid CanvasText;
   }
 }
 @media print {
-  .plan-scene, .plan-next, .hh-time-screen, #free-tools img { display: none; }
+  .plan-scene, .plan-next, .hh-time-screen, #free-tools img, .hh-basket-details { display: none; }
 }

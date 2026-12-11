@@ -241,3 +241,14 @@
             .pb-quantities label:has(:checked), .sc-ticket[aria-pressed=true],
             .sl-ticket .sl-choose label:has(:checked)) { border: 3px double Highlight; }
 }
+
+/* A quiet surround makes the full, unedited iPhone screen easy to inspect. */
+@media screen and (forced-colors:none) {
+  #screen-dialog {background:#fff;box-shadow:0 1.4rem 5rem #23112340}
+  #screen-dialog::backdrop {background:rgb(31 17 32 / .76)}
+  #screen-dialog .screen-toolbar {align-items:center;justify-content:space-between}
+  #screen-dialog [data-toggle-zoom][aria-pressed=true] {background:#eaf4d1}
+  #screen-dialog:not([data-full-size]) #screen-viewport {
+    border-radius:.85rem;background:linear-gradient(140deg,#f4effb,#faf5ef 55%,#edf5dd);
+  }
+}

@@ -41,8 +41,8 @@
   "webPath": "src/media/screens/es-MX/backup-dinner-comparison.webp",
   "webpSHA256": "e20cf439216a80aa5b56efbaced48a12a72a36c027628cbe5b45d5e5bf3ac813",
   "responsiveWebPSHA256": {
-    "src/media/screens/es-MX/backup-dinner-comparison-320.webp": "ab9197358c7aa6e8eb042674bcb11dbc8276034799e63dc471d5f435e5cf972d",
-    "src/media/screens/es-MX/backup-dinner-comparison-560.webp": "e1c0f508104ae1493dace5c1de797fcd6d94948121d560797fb815a9e9679248",
-    "src/media/screens/es-MX/backup-dinner-comparison-720.webp": "db16935c1636dd47d9f4271228dab237694f8ba7dcc383a73b0db2c3c7037819"
+    "src/media/screens/es-MX/backup-dinner-comparison-320.webp": "708442c74839c79dbc3e1a8231bcd11d76412354bf4be81a4bdef42d744c466f",
+    "src/media/screens/es-MX/backup-dinner-comparison-560.webp": "21284892d33838e44ed0f464f767316067021afc3716556d72fdf36e7504bf2c",
+    "src/media/screens/es-MX/backup-dinner-comparison-720.webp": "acfc73efa600313774ed04e64e2d601b0e8530cc7b912e87b181874e59ea9db1"
   }
 }

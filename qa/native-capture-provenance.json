@@ -144,7 +144,7 @@
         "webPath": "src/media/screens/en-US/pantry-use-review.webp",
         "webpSHA256": "4ec42922f29d8df29eca9d277d3d4dd82a34be2d863764f43010e04985e52986",
         "detailPath": "src/media/screens/en-US/pantry-use-review-detail.webp",
-        "detailSHA256": "03516d0f2e46b6a98367007e9f968dddcc29b546e5d3aba8a2871259bab5ff08"
+        "detailSHA256": "518131be06b2c5db0df3332b7cafa306f597259013abfea1a7bd1f161d4c221d"
       },
       {
         "locale": "es-MX",
@@ -154,7 +154,7 @@
         "webPath": "src/media/screens/es-MX/pantry-use-review.webp",
         "webpSHA256": "d1107a04fe2eb733e85463ead0fb132b66ebd735e17e8d45de64c359875fe02f",
         "detailPath": "src/media/screens/es-MX/pantry-use-review-detail.webp",
-        "detailSHA256": "7c394bc5c47789ec2d20da6cecc9057e3832af5b1991e8d483ec5d3c4fd9308f"
+        "detailSHA256": "4477439133dfaefbbbcc0fddf988a601514bfaa4ee9c8ea5e69ef32245e1f53b"
       }
     ]
   },
@@ -171,7 +171,7 @@
         "webPath": "src/media/screens/en-US/household-membership.webp",
         "webpSHA256": "be17951b1ce291830378147731e1a47ec27c796823f4dfa46ca53bfb028de1a4",
         "detailPath": "src/media/screens/en-US/household-membership-detail.webp",
-        "detailSHA256": "6c26935955c75a11600a8205929bedf1b850ca4a0eadf1d964302fe895c15174"
+        "detailSHA256": "1e765fcdb1458f18b18e78d728b1bf6235324b5c41329e025cfe0a80a5928529"
       },
       {
         "locale": "es-MX",
@@ -181,7 +181,7 @@
         "webPath": "src/media/screens/es-MX/household-membership.webp",
         "webpSHA256": "8d68c7ea1b3e6238c9f9687b7ea514e70f984d473295d4b9039c7911610f3ca0",
         "detailPath": "src/media/screens/es-MX/household-membership-detail.webp",
-        "detailSHA256": "fc3bba5385ff1908ab7adbf03594d4dc52fd0401a2d26ddf3bc7bc8beebf9c1c"
+        "detailSHA256": "2db1ed44313d98cf0568505866af3d496f44071ee90f254396fe0c2db08443aa"
       }
     ]
   },
@@ -196,7 +196,7 @@
       2622
     ],
     "webPath": "src/media/screens/en-US/backup-dinner-comparison.webp",
-    "webpSHA256": "11d613c8ac714b3dbae70fbbacbf115a2713e460d3283219a4f6b505210df8c0",
+    "webpSHA256": "920727f9e8023f76a74e6b83087f1bd8ccb44e58e1a52552ffd3fc01ef848ffd",
     "use": "Full simulator screen from the passing fallback UI test on the English page. The Spanish page has its own MXN capture, documented in qa/pickup-es-MX-capture.json."
   },
   "localizedGuideCaptures": {
@@ -255,10 +255,10 @@
         ],
         "assetsSHA256": {
           "batch-reserved-rice-full.webp": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1",
-          "batch-reserved-rice.webp": "435bd1e202755c82e442b73101f326ad75e55afffe0f160c36e213c5be6996a9",
-          "batch-reserved-rice-320.webp": "577b89382135bcbec46342c73bb7823538e81139b74f7683d45d273dde180675",
-          "batch-reserved-rice-560.webp": "f90184d34bc36d1028d1505d5d43c6ae1f014f0fbaf0bd8667b8be6446c4956f",
-          "batch-reserved-rice-720.webp": "42973ec2c0e151e645633c5759987dc9f40d49be8cdea41f887f5986ac140b9d"
+          "batch-reserved-rice.webp": "db05264a8405abcd83b4a9fd28eab0108a549c2d7f158e5716a784133de01543",
+          "batch-reserved-rice-320.webp": "c518e1c76a48fa5fd343942685926d31d87b67adeca1b6b175d462d4716d7885",
+          "batch-reserved-rice-560.webp": "692d8e393c63de1f95f64233f983e915ed8c79a303b7181645704389d7c0ac1b",
+          "batch-reserved-rice-720.webp": "69935b32248ccfc19f2c44732f0b3eff211dec2d41f7b3a098195363a74d160e"
         },
         "locale": "en-US",
         "screen": "batch-reserved-rice-full"
@@ -274,9 +274,9 @@
         "detailCropLTRB": null,
         "assetsSHA256": {
           "pickup-arrival.webp": "70cd9126ddfa4c4a151a95f8ccf9241ecab77796c1c87f10965b21df02fc0066",
-          "pickup-arrival-320.webp": "e9fcab5e9605961581df68e0490779a028878894134afed7ba79b561f31d4167",
-          "pickup-arrival-560.webp": "b57410d50953c075ca53a51c671088e93ad4e119b085a9ee729a7a98f5f9d2e4",
-          "pickup-arrival-720.webp": "0a1543d50cf93a290bea575889140046a170d3e5cb05060367a7b96ae2d45ae6"
+          "pickup-arrival-320.webp": "c9b84be86e0d0dcb96c486f4d19ab16b686040eab861b061796be93d2b5de424",
+          "pickup-arrival-560.webp": "7ac78eaf8fec770c53be13d1d32008ccc709e93b2c6337471a8fd4302ee57189",
+          "pickup-arrival-720.webp": "fe66f523fe841119d9c2155353a3e6373544355b87103af1130c0408f470e119"
         },
         "locale": "es-MX",
         "screen": "pickup-arrival"
@@ -297,11 +297,11 @@
         ],
         "assetsSHA256": {
           "pickup-allocation.webp": "fc2bff1601a0f77afa5ff423bc26260535b941753c788bbd5a88954cd45d9789",
-          "pickup-allocation-detail-360.webp": "81b9acb6cb88e9018dedbd30b1b7d262e0563382ccd63f3094f6cc7ffdb130fe",
-          "pickup-allocation-detail-720.webp": "21802eba8641822941fa3126ebc29f9bab0dd218ec50fad31010bbf3ec44811e",
-          "pickup-allocation-320.webp": "9c4660d8e6ade6f9b6063655bcea3184ea2d7be8fe5a763585a7d88672c59e51",
-          "pickup-allocation-560.webp": "79e6c904bd26c7730fb913795c45bd8f7c1afd38eee6df7afc1428e987574f62",
-          "pickup-allocation-720.webp": "46bcc2bf1bea8d0fd18e51a1cbf17aa0d64816325697a7504a2b2e3372206b94"
+          "pickup-allocation-detail-360.webp": "37bfe20376af6113d7e6b75210799fb0700c7cf8033e927f130f7e857629490a",
+          "pickup-allocation-detail-720.webp": "a4854e480b16954526fe420c4474ce7e6eec8f02358ad1c1a9a21120a5ad95a4",
+          "pickup-allocation-320.webp": "eaaf4ae7a4b653cc9aa37dd4d9b61c6efd7483f6046a6aa4760913466b2769c5",
+          "pickup-allocation-560.webp": "254eea68958b2622823a8d450019edcd2b8105ce89cc266f00b9041133e17420",
+          "pickup-allocation-720.webp": "285f582babdf4038e29d08e11ac4d7f6c7acbe9d08107795db0ff66ad39d0798"
         },
         "locale": "es-MX",
         "screen": "pickup-allocation"

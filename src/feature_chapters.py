@@ -14,13 +14,13 @@ class Chapter(NamedTuple):
 # what they'll find before they choose a chapter.
 CHAPTERS = {
     "pantry": Chapter(("Pantry", "Despensa"), ("Food, amounts and dates", "Alimentos, cantidades y fechas"), "pear", "guide-pantry-square.webp"),
-    "recipes": Chapter(("Dinner ideas", "Cenas"), ("Ideas from ingredients you have", "Ideas con lo que ya tienes"), "apricot", "taco-table-mobile-200.avif"),
-    "shopping": Chapter(("Shopping", "Compras"), ("Lists, prices and the checkout total", "Listas, precios y total en caja"), "plum", "chapter-grocery-packs-400.webp"),
+    "recipes": Chapter(("Dinner ideas", "Cenas"), ("Ideas from ingredients you have", "Ideas con lo que ya tienes"), "apricot", "feature-tacos-480.avif"),
+    "shopping": Chapter(("Shopping", "Compras"), ("Lists, prices and the checkout total", "Listas, precios y total en caja"), "plum", "feature-groceries-small.webp"),
     "cooking": Chapter(("Cooking", "Cocina"), ("Recipe steps, timers and portions", "Pasos, tiempos y porciones"), "pear", "feature-pear-dinner.webp"),
     "pickup": Chapter(("Receipts", "Tickets"), ("Receipts and missing groceries", "Tickets y productos que faltaron"), "apricot", "guide-receipt-480.webp"),
-    "records": Chapter(("History", "Historial"), ("Saved prices, orders and records", "Precios, pedidos y registros"), "blue", "guide-budget-480.webp"),
+    "records": Chapter(("History", "Historial"), ("Saved prices, orders and records", "Precios, pedidos y registros"), "blue", "feature-spinach-small.webp"),
     "household": Chapter(("Sharing", "Compartir"), ("Shared dinners, lists and requests", "Cenas, listas y pedidos compartidos"), "plum", "feature-pear-share.webp"),
-    "settings": Chapter(("Settings", "Ajustes"), ("Language, currency and help", "Idioma, moneda y ayuda"), "blue", "app-icon.png"),
+    "settings": Chapter(("Settings", "Ajustes"), ("Language, currency and help", "Idioma, moneda y ayuda"), "blue", "feature-pear-detective.webp"),
 }
 
 # Display order can differ from the original numerical bookmarks. An error in

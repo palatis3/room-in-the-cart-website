@@ -20,7 +20,7 @@ def _capture(locale, stem, alt, action, caption):
         detail, width, height = "05-dinners-guide-detail", 1126, (604 if locale == "es-MX" else 580)
     else:
         detail, width, height = "batch-reserved-rice", 780, 415
-    return f'''<figure class="rg-capture"><a data-zoom href="{original}" data-zoom-alt="{escape(alt)}">
+    return f'''<figure class="rg-capture guide-detail"><a data-zoom href="{original}" data-zoom-alt="{escape(alt)}">
 <div class="rg-screen rg-screen-{stem}"><img src="/assets/screens/{locale}/{detail}.webp" width="{width}" height="{height}" loading="lazy" decoding="async" alt="{escape(alt)}"></div>
 <span>{action} <span aria-hidden="true">↗</span></span></a><figcaption>{caption}</figcaption></figure>'''
 
@@ -65,7 +65,13 @@ def render(locale):
     def link(key, en, es):
         return f'<a class="text-link" href="{route(key, locale)}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
-    dinner_screen = stories.evidence(locale, "05-dinners-guide-detail.webp", "05-dinners.webp", (1126, t(580, 604)),
+    schedule = stories.guide_detail(locale, "serve-schedule",
+        t("The iPhone assigns one burner to beans from 5:40 to 5:50, then to rice until 6.",
+          "El iPhone asigna la misma hornilla a los frijoles de 5:40 a 5:50 y al arroz de 5:50 a 6."),
+        t("Another dinner at six, with one burner. Warm the beans first, then finish the rice.",
+          "Otra cena para las seis, con una sola hornilla. Calienta primero los frijoles y luego termina el arroz."),
+        t("View the one-burner schedule", "Ver el horario con una hornilla"))
+    dinner_screen = stories.guide_preview(locale, "05-dinners-guide-detail.webp", "05-dinners.webp", (1126, t(580, 604)),
         t("Dinners has a Dinner library for saved recipes and a This week view for planned meals.", "En Cenas puedes elegir Biblioteca de cenas para buscar tus recetas o Esta semana para ver qué vas a preparar."),
         t("Open Dinner library to find a recipe you saved. Choose This week after you’ve picked a night to cook it.", "Abre Biblioteca de cenas para buscar una receta guardada. Elige Esta semana cuando ya tenga fecha en el menú."))
     reserved_screen = _capture(locale, t("batch-reserved-rice-full", "batch-reserved-rice-zoom"),
@@ -138,10 +144,10 @@ def render(locale):
 <p class="guide-check guide-access"><strong>{t("Free example schedule.", "Horario de ejemplo gratis.")}</strong> {t("To save one on iPhone, open Sunday’s dinner in your private plan with an active Household planner seat.", "Para guardar uno en el iPhone, abre la cena del domingo en tu menú privado. Necesitas un lugar activo para planear en Hogar.")} {stories.household_launch(locale)}</p>
 <p>{t("To serve at 6 p.m., start at 5:25. Rinsing the lentils and heating the broth takes 10 minutes. The soup then simmers for 25 minutes.", "Para servir a las 6 p. m., empieza a las 5:25. Necesitas 10 minutos para enjuagar las lentejas y calentar el caldo. Después, la sopa se cuece otros 25 minutos.")}</p>
 <p>{t("Review the cooking times before saving. If you enter only 30 minutes of available time, the app shows that you need five more. Starting at 5:30? Set the serving time to 6:05 and the available time to 35 minutes, then review the new schedule.", "Revisa el horario antes de guardarlo. Si indicas que solo tienes 30 minutos, la app te avisa que necesitas cinco más. Si vas a empezar a las 5:30, cambia la hora de servir a las 6:05 y el tiempo disponible a 35 minutos. Luego revisa el nuevo horario.")}</p></div>
-<ol class="rg-clock" aria-label="{t("Sunday cooking schedule", "Horario de cocina del domingo")}">
+<div class="rg-timing"><ol class="rg-clock" aria-label="{t("Sunday cooking schedule", "Horario de cocina del domingo")}">
 <li><time datetime="17:25">{t("5:25 p.m.", "5:25 p. m.")}</time><span>{t("Rinse the lentils and heat the broth.", "Enjuaga las lentejas y calienta el caldo.")}</span></li>
 <li><time datetime="17:35">{t("5:35 p.m.", "5:35 p. m.")}</time><span>{t("Add the lentils and simmer for 25 minutes.", "Agrega las lentejas y cuece a fuego lento durante 25 minutos.")}</span></li>
-<li><time datetime="18:00">{t("6 p.m.", "6 p. m.")}</time><span>{t("Taste the soup and serve.", "Prueba la sopa y sirve.")}</span></li></ol></section>
+<li><time datetime="18:00">{t("6 p.m.", "6 p. m.")}</time><span>{t("Taste the soup and serve.", "Prueba la sopa y sirve.")}</span></li></ol>{schedule}</div></section>
 
 {share_step(locale)}
 

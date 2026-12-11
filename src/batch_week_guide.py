@@ -99,7 +99,7 @@ def render(locale):
         return f'<a class="text-link" href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
     lunch_zoom = t("batch-reserved-rice-full.webp", "batch-reserved-rice-zoom.webp")
-    screen = stories.evidence(locale, "batch-reserved-rice-560.webp", lunch_zoom, (560, 298),
+    screen = stories.guide_preview(locale, "batch-reserved-rice.webp", lunch_zoom, (780, 415),
         t("The iPhone lists one serving of rice already set aside for lunch.", "Reservas existentes muestra una porción de arroz para el almuerzo."),
         t("The same rule applies to rice. In this three-dinner plan, one serving is already set aside for lunch.", "Con el arroz pasa lo mismo. En este plan de tres cenas ya hay una porción apartada para el almuerzo."))
     opening = stories.intro(locale, "batch",

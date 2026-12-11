@@ -86,7 +86,7 @@ def render(locale):
           "Compara el costo de la misma lista en una tienda y en dos. Suma la vuelta extra y las casetas para ver qué opción cuesta menos."),
         action, css_class="ss-hero")
     return f'''<article class="ss-page wrap">
-<nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
+<nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Features", "Funciones")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
 {opening}
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
 <span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>

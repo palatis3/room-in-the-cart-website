@@ -96,7 +96,7 @@ def render(locale):
 <fieldset class="pb-quantities" aria-labelledby="pb-work-title">{"".join(choices)}</fieldset>
 <div role="status" aria-atomic="true">{"".join(previews)}</div><a href="#pb-store-totals">{t("See the calculation", "Ver el cálculo")}</a></div>'''
 
-    history = stories.evidence(locale, "item-prices-detail.jpg", "build14-history-1000.webp", (640, 350),
+    history = stories.guide_preview(locale, "item-prices-detail.jpg", "build14-history-1000.webp", (640, 350),
         t("History lists receipts and drafts, item prices and saved comparisons.", "En Historial puedes consultar los recibos, precios por producto y comparaciones guardadas."),
         t("Open Item prices to see whether a saved amount came from the shelf, a quote or a purchase.", "Abre Precios por producto para ver si el importe viene del estante, de una cotización o de una compra."))
     opening = stories.intro(locale, "pricebook",
@@ -129,7 +129,7 @@ def render(locale):
 <div class="pb-unit"><h3>{t("Check the smaller bag", "Revisa la bolsa chica")}</h3>
 <p>{t("In the pack comparison, choose <strong>Compare with my last purchase</strong>. Check that both bags are the same brand and kind of tortilla, with the same tax and offer terms. Elm’s $2.80 bag has 10 tortillas. That’s 28¢ each, down from the 30¢ each you paid at Park.",
        "En el comparador de paquetes, elige <strong>Comparar con mi última compra</strong>. Revisa que las tortillas sean del mismo tipo y marca, con los mismos impuestos y condiciones de oferta. La bolsa de 400 g del Olmo cuesta $14. El kilo sale en $35, un peso menos de lo que pagaste en el Parque.")}</p></div></div>
-<figure class="pb-screen"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img {screen_sources(locale, "build14-history", "(max-width: 760px) min(84vw, 288px), 288px", (360, 640, 1000))} width="1320" height="2868" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
+<figure class="pb-screen guide-handset"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img {screen_sources(locale, "build14-history", "(max-width: 400px) 82vw, 316px", (360, 640, 1000))} width="1320" height="2868" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{enlarge_history} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("History has a separate entry for the prices you keep on this iPhone.", "Desde Historial puedes abrir los precios que guardas en este iPhone.")}</figcaption></figure></section>
 
@@ -147,7 +147,7 @@ def render(locale):
 <details class="pb-filter"><summary>{t("Looking for a particular branch or pickup price?", "¿Buscas una sucursal o un precio de compra para recoger?")}</summary>
 <p>{t("Looking for the November 4 pickup quote? Choose Elm Market, Station Road, November 4, retailer app and pickup. Load more prices if you need to. For this basket, clear those filters and use the November 7 and 8 shelf tags.",
        "¿Buscas el precio del pedido del 4 de noviembre? Elige Súper del Olmo, sucursal Estación, 4 de noviembre, app de la tienda y pedido para recoger. Si hace falta, carga más precios. Para esta compra, quita los filtros y usa los precios del estante del 7 y 8 de noviembre.")}</p></details></div>
-<img class="guide-photo" src="/assets/guide-pantry-720.webp" width="720" height="450" loading="lazy" decoding="async" alt=""></section>
+{stories.guide_photo("guide-pantry", t("Tortillas, black beans and a lime.", "Tortillas, frijoles negros y un limón."))}</section>
 <nav class="pb-related" aria-labelledby="pb-next"><h2 id="pb-next">{t("For your next shop", "Para tu próxima compra")}</h2><div>
 {link("secondstore", "Would a second stop save you money?", "¿Cuánto ahorrarías con otra parada?")}
 

@@ -442,3 +442,16 @@
   .fl-feature summary::after { display: none; }
   .fl-feature, .fl-kind { break-inside: avoid; }
 }
+
+/* Keep review and confirmation together, including on a narrow phone. */
+.fl-review-pair {
+  color:var(--night);background:linear-gradient(140deg,#fff1da,#f8edf6);
+  border-radius:1.3rem;margin:1.25rem 0 0;padding:clamp(.75rem,3vw,1.6rem);
+}
+.fl-filtered .fl-review-pair {display:none}
+.fl-review-pair figcaption {max-width:40ch;margin:auto;line-height:1.45}
+.fl-review-pair strong {display:block;margin-bottom:.35rem;font-size:1.16em}
+.fl-review-pair > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.7rem,3vw,2rem);margin:1rem auto 0;max-width:24rem}
+.fl-review-pair a {display:flex;align-items:center;flex-direction:column;gap:.8rem;color:#57224e;font-weight:750;text-align:center;line-height:1.3;text-underline-offset:.18em;overflow-wrap:anywhere}
+.fl-review-pair img {width:min(100%,160px);height:auto;border-radius:12% / 5.6%;outline:2px solid #402738;box-shadow:0 .55rem 1rem #51254e1a}
+.fl-review-pair a:hover img {outline:3px solid var(--chapter-ink)}

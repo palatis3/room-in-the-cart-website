@@ -87,9 +87,9 @@ def render(locale):
 
 
     screen = f'''<figure class="ks-evidence period-proof">
-<a data-zoom href="{proof_url}"><img {screen_sources(locale, "period-planning-actions", "(max-width: 832px) min(72vw, 448px), min(30vw, 392px)")} {proof_size} decoding="async"
+<a data-zoom href="{proof_url}"><img {screen_sources(locale, "period-planning-actions", "(max-width: 832px) min(78vw, 488px), min(34vw, 452px)")} {proof_size} decoding="async"
 alt="{t('History offers Refresh saved periods and Plan a new period, and describes planning access.', 'Historial del iPhone con las opciones «Actualizar períodos guardados» y «Planificar un período nuevo».')}">
-<span>{t("Enlarge iPhone screen", "Ampliar la pantalla del iPhone")} <span aria-hidden="true">↗</span></span></a>
+<span>{t("Enlarge screen", "Ampliar captura")} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("In History, choose “Plan a new period” to set the dates for a week of shared trips.", "En Historial, elige «Planificar un período nuevo» para indicar qué días cubre el presupuesto.")}</figcaption></figure>'''
     actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try the Saturday shop", "Probar la compra del sábado")} ↓</a>
 <a class="text-link" href="{route("estimate", locale)}">{t("Estimate one trip here", "Calcular una sola compra aquí")} →</a></div>"""

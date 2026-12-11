@@ -80,7 +80,7 @@ GUIDES = {
             "Make a pantry or freezer inventory sheet. Choose a shelf or drawer, record food and portions set aside, then print that location or the whole kitchen.",
             "Pantry inventory", ("What’s in my", "pantry?"),
             "Count one shelf. Under Amount left, include the food you’ve saved for later. Put that part under Set aside.",
-            "Edit my pantry inventory", "A paper bag of rolled oats sits near a scoop and breakfast fruit.",
+            "Edit my pantry inventory", "Rolled oats spill from one of two paper bags beside a scoop of flour.",
             "What’s left after breakfast?",
             "Use a count when you know it. If you only know about how much is left, write that instead.",
             ("Food", "What you know", "What to record"),
@@ -99,7 +99,7 @@ GUIDES = {
             "Haz un inventario de la alacena, el refri o el congelador. Anota cuánto queda y qué apartaste. Imprime un solo lugar o la lista completa.",
             "Inventario de despensa", ("¿Qué tengo en", "la alacena?"),
             "Cuenta lo que hay en una repisa. En «Cuánto queda», incluye lo que guardaste para después. Anota esa parte en «Apartado».",
-            "Empezar mi inventario", "Una bolsa de avena junto a una cuchara para servir y fruta.",
+            "Empezar mi inventario", "Dos bolsas de papel con avena y una cuchara con harina.",
             "¿Qué quedó después del desayuno?",
             "Anota la cantidad si la sabes. Si solo sabes más o menos cuánto queda, escribe eso.",
             ("Alimento", "Lo que sabes", "Qué anotar"),
@@ -160,7 +160,7 @@ GUIDES = {
             "Make scrambled eggs with tomato and oregano for two. Check what is already at home, scale the recipe and make a list of just the missing groceries.",
             "Recipes", ("Scrambled eggs with tomatoes", "for two"),
             "Four eggs and one tomato make dinner for two. Cooking again tomorrow? Check how many more eggs and tomatoes to buy.",
-            "Copy the recipe link", "Corn tortillas beside black beans, cilantro and a cut lime.",
+            "Copy the recipe link", "Corn tortillas beside black beans and sliced limes.",
             "A shopping list with just one tomato",
             "Your family’s tomato eggs serve two. Read the whole recipe, then choose what goes on today’s list.",
             ("Recipe ingredient", "At home", "Add to the list"),
@@ -179,7 +179,7 @@ GUIDES = {
             "Prepara huevos con jitomate y orégano para dos. Revisa qué tienes en el refri, ajusta las porciones y arma la lista del súper con los ingredientes que faltan.",
             "Recetas", ("Huevos con jitomate", "para dos"),
             "Con cuatro huevos y un jitomate cenan dos personas. Si vas a repetir mañana, revisa cuántos huevos y jitomates más necesitas.",
-            "Copiar el enlace de la receta", "Tortillas de maíz junto a frijoles negros, cilantro y medio limón.",
+            "Copiar el enlace de la receta", "Tortillas de maíz junto a frijoles negros y limones partidos.",
             "Un solo jitomate en la lista",
             "Los huevos con jitomate de tu recetario rinden dos porciones. Revisa la receta y elige qué hace falta para hoy.",
             ("Ingrediente", "En casa", "Para la lista"),
@@ -298,7 +298,7 @@ def device_figure(stem, locale, alt, caption, *, eager=False):
 
 def receipt_figure(page, locale):
     source = f"/assets/screens/{locale}/receipt-line-review"
-    label = local(locale, "View the full iPhone screen", "Ver la pantalla completa del iPhone")
+    label = local(locale, "Enlarge screen", "Ampliar captura")
     return f'''<figure class="ks-evidence fg-device fg-receipt-proof">
 <a class="fg-receipt-zoom" data-zoom href="{source}.webp" aria-label="{label}" data-zoom-alt="{escape(page.screen_alt)}">
 <img src="{source}-detail.webp" width="1110" height="1140" fetchpriority="high" decoding="async" alt="{escape(page.screen_alt)}">
@@ -486,7 +486,7 @@ def recipe_card(locale):
     return f'''<div class="fg-recipe-card" id="recipe-card"><div class="fg-recipe-heading"><h2>{name}</h2><p class="fg-yield">{t("Serves 2", "Rinde 2 porciones")}</p></div>
 <a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings and see what to buy", "Ajustar porciones y ver qué comprar")}&nbsp;<span aria-hidden="true">→</span></a>
 <figure class="fg-serving"><picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">
-<img class="fg-finished-dish" src="{image}" srcset="{webp}, {image} 1280w" sizes="{sizes}" width="1280" height="853" fetchpriority="high" decoding="async" alt="{t("Scrambled eggs with pieces of tomato and oregano.", "Huevos revueltos con trocitos de jitomate y orégano.")}"></picture>
+<img class="fg-finished-dish" src="{image}" srcset="{webp}, {image} 1280w" sizes="{sizes}" width="1280" height="853" fetchpriority="high" decoding="async" alt="{t("A bowl of scrambled eggs with tomato on a yellow checkered cloth.", "Un tazón de huevos revueltos con jitomate sobre un mantel de cuadros amarillos.")}"></picture>
 <figcaption>{t("Serving illustration · Tomato eggs for two", "Sugerencia de presentación · Huevos con jitomate para dos")}</figcaption></figure>
 <h3>{t("Ingredients", "Ingredientes")}</h3><ul>{items}</ul>
 <h3>{t("Method", "Preparación")}</h3><ol>{steps}</ol>
@@ -633,7 +633,9 @@ def render(key, locale):
         example = receipt_sorting_example(page, locale)
         sheet = f'{example}<a class="text-link fg-receipt-next" href="{pantry}">{next_label} <span aria-hidden="true">→</span></a>'
         example = ""
-    if key in ("pantry", "receipt"):
+    if key == "receipt":
+        workflow_art = stories.guide_photo(MEDIA[key][0], page.hero_alt)
+    elif key == "pantry":
         workflow_art = photo_figure(MEDIA[key][0], page.hero_alt)
     else:
         workflow_art = device_figure(MEDIA[key][1], locale, page.screen_alt, page.screen_caption)
@@ -684,10 +686,10 @@ def render(key, locale):
             escape(page.intro), action, receipt_figure(page, locale))
     else:
         if key == "list":
-            hero_visual = '<img class="grocery-cart-art" src="/assets/market-cart.webp" width="260" height="238" alt="">'
+            hero_visual = '<img class="grocery-cart-art" src="/assets/feature-pear-shop.webp" width="520" height="520" alt="">'
         opening = stories.tool_intro(locale, " ".join(page.headline).strip(), page.intro, action,
             css_class="fg-hero" + (" fg-compact" if key != "recipes" else ""), visual=hero_visual)
-    breadcrumb = '' if key == 'receipt' else f'''<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a>
+    breadcrumb = '' if key == 'receipt' else f'''<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Features", "Funciones")}</a>
 <span aria-hidden="true">/</span><span aria-current="page">{escape(page.topic)}</span></nav>'''
     return f'''<article class="fg fg-{key}"><div class="wrap">
 {breadcrumb}

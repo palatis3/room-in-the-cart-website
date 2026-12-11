@@ -92,9 +92,9 @@ def backup_dinner(locale):
 <ol class="guide-instructions"><li>{t("As the shopper in charge, use your active Household planner seat to open the shared order you placed.", "Si tienes la compra a tu cargo y un lugar activo a tu nombre en Hogar, abre el pedido compartido que ya hiciste.")}</li>
 <li>{t("Open “What came home”, then “Repair a scheduled meal” and “Household fallback recipes”. Pick two recipes you agreed on. Check the food, prep time and when you want to eat.", "Abre «Lo que llegó», luego «Resolver una comida programada» y «Recetas alternativas del hogar». Elige dos recetas que ya aceptaron. Revisa los alimentos, el tiempo de preparación y la hora de servir.")}</li>
 <li>{t("For a store stop, check what’s in stock, how much you can use and what you’d spend. Review any repeated dinner, extra trip or food still missing. Count new wraps when they arrive.", "Si vas a la tienda, revisa qué hay, cuánto puedes usar y qué gastarías. Confirma si aceptas repetir cena, hacer otro viaje o dejar algo pendiente. Cuenta las tortillas nuevas cuando lleguen.")}</li></ol></div>
-<figure class="pickup-capture pickup-backup-screen"><a data-zoom href="/assets/screens/{locale}/backup-dinner-comparison.webp" aria-label="{t("See the comparison on iPhone", "Ver la comparación en el iPhone")}" data-zoom-alt="{alt}">
-<div class="pickup-frame"><img {screen_sources(locale, "backup-dinner-comparison", "(max-width: 720px) 84vw, 360px")} width="1206" height="2622" alt="{alt}" loading="lazy" decoding="async"></div>
-{t("See the comparison on iPhone", "Ver la comparación en el iPhone")} <span aria-hidden="true">↗</span></a>
+<figure class="pickup-capture pickup-backup-screen guide-handset"><a data-zoom href="/assets/screens/{locale}/backup-dinner-comparison.webp" aria-label="{t("See the comparison on iPhone", "Ver la comparación en el iPhone")}" data-zoom-alt="{alt}">
+<div class="pickup-frame"><img {screen_sources(locale, "backup-dinner-comparison", "(max-width: 400px) 78vw, 316px")} width="1206" height="2622" alt="{alt}" loading="lazy" decoding="async"></div>
+<span>{t("See the comparison on iPhone", "Ver la comparación en el iPhone")} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("U.S. iPhone example. The extra packs appear as a proposed purchase.", "En el iPhone, los dos paquetes cuestan 40 pesos. Con 5 pesos de traslado y cargos, la compra propuesta suma 45 pesos.")}</figcaption></figure>
 <div class="pickup-manual"><strong>{t("Free on iPhone", "Gratis en el iPhone")}</strong><p>{t("For an open private pickup linked to a dinner, enter a replacement meal yourself, check the portions and confirm the change.", "Si tu pedido privado sigue abierto y está vinculado a una cena, escribe el reemplazo, revisa las porciones y confirma el cambio.")}</p></div></section>'''
 
@@ -117,8 +117,8 @@ def render(locale):
     counts = "".join(f'<div><dt>{name}</dt><dd>{n}</dd></div>' for n, name in stock)
     def capture(stem, action, alt, caption):
         url = f"/assets/screens/{locale}/{stem}"
-        return f'''<figure class="pickup-capture"><a data-zoom href="{url}.webp" aria-label="{escape(action)}" data-zoom-alt="{escape(alt)}">
-<div class="pickup-frame {stem}"><img {screen_sources(locale, stem, "(max-width: 680px) 84vw, 390px")} width="1206" height="2622" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
+        return f'''<figure class="pickup-capture guide-handset"><a data-zoom href="{url}.webp" aria-label="{escape(action)}" data-zoom-alt="{escape(alt)}">
+<div class="pickup-frame {stem}"><img {screen_sources(locale, stem, "(max-width: 400px) 82vw, 316px")} width="1206" height="2622" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{action} <span aria-hidden="true">↗</span></span></a><figcaption>{caption}</figcaption></figure>'''
     arrival = capture("pickup-arrival", t("Open the iPhone pickup record", "Abrir el registro de la compra en el iPhone"),
         t("The saved Wraps pickup row shows 8 received, partial, and 6 usable.", "El registro de las tortillas muestra una entrega parcial de 8 unidades, de las cuales se pueden usar 6."),
@@ -127,7 +127,7 @@ def render(locale):
         t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
 
-    allocation = stories.evidence(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, 660),
+    allocation = stories.guide_preview(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, 660),
         t("Tuesday’s tacos have four wraps and need two more. Wednesday needs four. Lunch has both its wraps.", "Hay cuatro tortillas para los tacos del martes y faltan dos. Para el miércoles faltan cuatro. El almuerzo ya tiene sus dos tortillas."),
         t("Tuesday’s tacos need two more wraps. Wednesday’s quesadillas need four. Lunch is covered.", "Faltan dos tortillas para los tacos del martes y cuatro para las quesadillas del miércoles. El almuerzo ya está cubierto."))
     opening = stories.intro(locale, "pickup",

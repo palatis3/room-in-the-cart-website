@@ -21,21 +21,29 @@ def metadata(locale):
 
 def plan_scene(locale, stem, alt, *, household=False):
     """Pair a local iPhone screen with the meal it helps plan."""
-    photo = "rice-bowl" if household else "taco-table-mobile"
-    widths = (480, 680, 800) if household else (440, 832, 1120)
-    sources = ", ".join(f"/assets/{photo}-{w}.avif {w}w" for w in widths)
-    pear = "feature-pear-share" if household else "pear-hello"
+    photo = "feature-rice" if household else "feature-tacos"
+    sources = ", ".join(f"/assets/{photo}-{w}.avif {w}w" for w in (480, 800, 1200))
+    pear = "feature-pear-share" if household else "feature-pear-shop"
     zoom = local(locale, "Enlarge the three-dinner list", "Ampliar la lista para tres cenas") if household else local(
         locale, "Enlarge the black beans on the list", "Ampliar los frijoles negros de la lista")
     return f'''<div class="plan-scene">
-<picture><source type="image/avif" srcset="{sources}" sizes="(max-width: 768px) 90vw, (max-width: 1350px) 42vw, 555px">
-<img class="plan-meal" src="/assets/{photo}-{800 if household else 832}.webp" width="560" height="{560 if household else 420}" alt=""></picture>
+<picture><source type="image/avif" srcset="{sources}" sizes="(max-width: 768px) 72vw, (max-width: 1350px) 42vw, 555px">
+<img class="plan-meal" src="/assets/{photo}-800.webp" width="800" height="800" fetchpriority="high" alt=""></picture>
 <a class="plan-enlarge" href="/assets/screens/{locale}/{stem}.webp" data-zoom data-zoom-alt="{escape(alt)}" aria-label="{zoom}">
-<span class="plan-device"><img {screen_sources(locale, stem, "(max-width: 768px) 43vw, 260px")} width="1206" height="2622" alt="{escape(alt)}"></span>
+<span class="plan-device"><img {screen_sources(locale, stem, "(max-width: 768px) 52vw, 260px")} width="1206" height="2622" alt="{escape(alt)}"></span>
 <span class="plan-magnify" aria-hidden="true">
 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/></svg></span></a>
-<img class="plan-pear" src="/assets/{pear}.webp" width="184" height="{184 if household else 207}" alt=""></div>'''
+<img class="plan-pear" src="/assets/{pear}.webp" width="520" height="520" alt=""></div>'''
+
+
+def plan_detail(url, source, alt, label, *, style="", zoom_alt=None):
+    """A focused preview links directly to the original if the viewer is unavailable."""
+    classes = f"plan-inspect {style}".strip()
+    return f'''<a class="{classes}" data-zoom href="{url}" data-zoom-alt="{escape(zoom_alt or alt)}">
+<span class="plan-snippet"><img {source} loading="lazy" decoding="async" alt="{escape(alt)}"></span>
+<span class="plan-zoom-label"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>{escape(label)}</span></a>'''
 
 
 def plan_choices(locale, *, household=False):
@@ -77,7 +85,7 @@ def plan_choices(locale, *, household=False):
 <div class="free-now"><a class="button" href="{route("list", locale)}#worksheet">{t("Try a free list in your browser", "Prueba la lista gratis en la web")} <span aria-hidden="true">→</span></a></div></div></header>
 <label class="plan-show-example"><input type="checkbox" aria-controls="plan-us-example plan-us-roles"> {t("Show the U.S. Household example", "Ver el ejemplo del plan Hogar en Estados Unidos")}</label>
 <section class="plan-choice-row"><header class="plan-card-head"><div><p class="plan-choice-label">{t("Private list", "Lista privada")}</p>
-<h3>{t("Free", "Plan gratis")}</h3></div><img src="/assets/kitchen/basket.webp" alt="" width="72" height="72" loading="lazy"></header>
+<h3>{t("Free", "Plan gratis")}</h3></div><img src="/assets/feature-pear-shop.webp" alt="" width="72" height="72" loading="lazy"></header>
 <p class="plan-price"><small>{t("U.S. and Mexico", "México y EE. UU.")}</small> {t("No subscription", "Sin suscripción")}</p>
 <p class="plan-purpose">{t("Use what’s in your pantry and buy just what’s missing.", "Usa lo que tienes en la despensa y compra solo lo que falta.")}</p>
 <ul><li>{t("Save package dates and set reminders.", "Guarda las fechas de los envases y programa avisos.")}</li>
@@ -86,7 +94,7 @@ def plan_choices(locale, *, household=False):
 <div class="plan-choice-links"><a class="plan-story-link" href="{free_target}">{t("See how the list handles a shortage", "Deja en la lista lo que falta")} <span aria-hidden="true">→</span></a>
 <a href="{route("free", locale)}#free-offline-list">{t("Shop offline", "Haz el súper sin conexión")} <span aria-hidden="true">→</span></a></div></section>
 <section id="plan-us-example" class="plan-choice-row plan-annual"><header class="plan-card-head"><div><p class="plan-choice-label">{t("Two adult planners", "Dos adultos para planear")}</p>
-<h3>{t("Household Annual", "Plan Hogar anual")}</h3></div><img src="/assets/pear-date.webp" alt="" width="72" height="72" loading="lazy"></header>
+<h3>{t("Household Annual", "Plan Hogar anual")}</h3></div><img src="/assets/feature-pear-share.webp" alt="" width="72" height="72" loading="lazy"></header>
 <p class="plan-price plan-example-price"><small>{t("Planned U.S. price", "Precio previsto en EE. UU.")}</small> USD 49.99 <span>{t("per year", "al año")}</span></p>
 <p class="plan-purpose">{t("You can pay for two other adults to plan. If you want to plan too, use one of the two spots.", "Puedes pagar para que otras dos personas adultas planeen. Si tú también quieres planear, ocupa uno de los dos lugares.")}</p>
 <ul><li>{t("Plan a week of dinners together and reuse it next week.", "Planeen las cenas de la semana y guarden el menú para usarlo de nuevo.")}</li>
@@ -119,17 +127,21 @@ def render(locale):
             "Frijoles negros en la lista del iPhone. Hay dos de tres latas en el carrito y falta una.")
     stem = "08-beans-partial"
     screen = f"/assets/screens/{locale}/{stem}"
+    bean_detail = plan_detail(
+        f"{screen}.webp", f'src="{screen}-guide-detail.webp" width="1122" height="{t(335,377)}"', alt,
+        t("Enlarge the item details", "Ampliar los detalles del producto"),
+    )
 
     jobs = (
-        ("pear-date", t("Save taco night", "Guarda la cena de tacos"),
+        ("feature-pear-dinner", t("Save taco night", "Guarda la cena de tacos"),
          t("Choose the night and servings. Add what’s missing, one dinner at a time. Bookmark several ideas and pick one dinner to repeat as a shortcut.",
            "Elige la noche y las porciones. Agrega lo que falte, una cena a la vez. Puedes marcar varias ideas como favoritas y elegir una cena como acceso directo para repetirla."),
          link("library", t("Save a recipe on iPhone", "Guardar una receta en el iPhone"), "#recipe-review")),
-        ("kitchen/plate", t("Set lunch aside", "Aparta el almuerzo"),
+        ("feature-pear-share", t("Set lunch aside", "Aparta el almuerzo"),
          t("Count what’s in the pantry, fridge or freezer. If you have eight tortillas and save two for lunch, six are available for tacos.",
            "Cuenta lo que hay en la alacena, el refri o el congelador. Si tienes ocho tortillas y apartas dos para el almuerzo, te quedan seis para los tacos."),
          link("food", t("Set food aside on iPhone", "Apartar alimentos en el iPhone"), "#pantry-dinner")),
-        ("pear-packs", t("Compare packs in the aisle", "Compara paquetes en el súper"),
+        ("feature-pear-detective", t("Compare packs in the aisle", "Compara paquetes en el súper"),
          t("Enter two shelf prices to see which size costs less for the number of tortillas you need.",
            "Anota dos precios del estante para ver con qué paquete pagas menos por las tortillas que necesitas."),
          link("calculator", t("Compare packs in my browser", "Comparar paquetes en la web"))),
@@ -176,9 +188,7 @@ def render(locale):
 <p>{t("Only two cans of black beans are on the shelf. Choose <strong>Pick part</strong> and enter two. The can for tomorrow’s soup stays on the list.", "Solo quedan dos latas de frijoles negros en el estante. Toca <strong>Agregar una parte</strong> y anota dos. La lata para la sopa de mañana sigue en la lista.")}</p>
 <p>{t("Send Ana a dated copy when you’re back online. If you find the last can and check it off, <strong>Ana’s copy still shows one can.</strong>", "Cuando vuelvas a tener señal, mándale a Ana una copia con fecha. Si luego encuentras la última lata y la marcas, <strong>en la copia de Ana sigue faltando una.</strong>")}</p>
 {link("shopping", t("Follow this shopping trip", "Seguir esta compra en el iPhone"), "#aisle-title")}</div>
-<figure class="free-screen"><a data-zoom href="{screen}.webp" data-zoom-alt="{escape(alt)}">
-<img src="{screen}-guide-detail.webp" width="1122" height="{t(335,377)}" loading="lazy" decoding="async" alt="{escape(alt)}">
-<span>{t("See the full iPhone list", "Ver la lista completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
+<figure class="free-screen">{bean_detail}
 <figcaption>{t("Two cans are in the cart. The list still calls for one more.", "Hay dos latas en el carrito. La lista indica que falta una.")}</figcaption></figure>
 </section>
 <section class="free-tools" id="free-tools" aria-labelledby="free-tools-title"><h2 id="free-tools-title">{t("What you can do with Free", "Qué puedes hacer con el plan gratis")}</h2><dl>{job_rows}</dl></section>

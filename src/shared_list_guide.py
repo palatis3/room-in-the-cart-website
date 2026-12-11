@@ -29,7 +29,7 @@ def render(locale):
     time = t("6:00 pm", "6:00 p. m.")
     review_width, review_height = t((840, 689), (1120, 869))
 
-    screen = stories.evidence(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
+    screen = stories.guide_preview(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
         t("A shared request for oats shows that the requester accepted plain store-brand oats as a substitute.", "En la solicitud compartida, la persona que pidió avena aceptó avena natural de la marca del súper como sustituto."),
         t("A live trip also helps with substitutions. Here the person who asked for oats approved the store brand.", "En una compra compartida también puedes ver las sustituciones. Aquí, quien pidió la avena aceptó la marca del súper."))
     actions = f"""<nav class="sl-jumps" aria-label="{t("Live list", "Lista en vivo")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a></nav>"""
@@ -78,9 +78,9 @@ def render(locale):
 <li><h3>{t("Price the box before adding it", "Revisa el precio antes de agregarla")}</h3>
 <p>{t("The shopper opens <strong>Family requests</strong>. If they can see this trip’s budget, they tap <strong>Add packs to this shop</strong> and enter the price for one box. Then they tap <strong>Review decision</strong> to see the new checkout total.", "Mar abre <strong>Solicitudes de la familia</strong>. Si tiene permiso para ver el presupuesto de esta compra, toca <strong>Agregar paquetes a esta compra</strong> y anota el precio de una caja. Después toca <strong>Revisar decisión</strong> para ver cuánto pagaría en caja.")}</p></li>
 </ol>
-<figure class="sl-proof"><figcaption><span>{t("iPhone · Family requests", "iPhone · Solicitudes de la familia")}</span>
+<figure class="sl-proof guide-detail"><figcaption><span>{t("iPhone · Family requests", "iPhone · Solicitudes de la familia")}</span>
 <strong>{t("The cereal puts the trip over budget.", "Con el cereal, la compra rebasa el límite.")}</strong></figcaption>
-<a data-zoom href="/assets/screens/{locale}/shared-cereal-review.webp"><img {screen_sources(locale, "shared-cereal-review", "(max-width: 720px) min(78vw, 368px), 368px")} loading="lazy" width="{review_width}" height="{review_height}" decoding="async" alt="{t('The native checkout preview shows a $40.69 total, $2.69 over a $38 cap after adding $3.49 cereal.', 'En esta compra en dólares estadounidenses, el cereal de 3.49 sube el total de 37.20 a 40.69. La compra rebasa el límite de 38.00 por 2.69 dólares.')}"><span>{t("Enlarge the checkout review", "Ampliar el detalle de la compra")} <span aria-hidden="true">↗</span></span></a>
+<a data-zoom href="/assets/screens/{locale}/shared-cereal-review.webp"><img {screen_sources(locale, "shared-cereal-review", "(max-width: 720px) 78vw, min(35vw, 460px)")} loading="lazy" width="{review_width}" height="{review_height}" decoding="async" alt="{t('The native checkout preview shows a $40.69 total, $2.69 over a $38 cap after adding $3.49 cereal.', 'En esta compra en dólares estadounidenses, el cereal de 3.49 sube el total de 37.20 a 40.69. La compra rebasa el límite de 38.00 por 2.69 dólares.')}"><span>{t("Enlarge the checkout review", "Ampliar el detalle de la compra")} <span aria-hidden="true">↗</span></span></a>
 <p>{t("US example in USD. The shopper sees the new total before deciding whether to add the box.", "En esta compra de ejemplo, la app muestra los precios en dólares estadounidenses. Abajo puedes tomar la misma decisión con un presupuesto en pesos mexicanos.")}</p></figure></div>
 <div class="sl-case-grid"><div class="sl-budget">
 <h3>{t("Would it fit this trip?", "¿Alcanza para el cereal?")}</h3>

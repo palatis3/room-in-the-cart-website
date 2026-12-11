@@ -2,6 +2,7 @@
 from html import escape
 
 from feature_chapters import CHAPTERS
+from responsive_media import screen_sources
 from routes import label, local, route
 
 
@@ -59,14 +60,36 @@ TOOLS = {"pantry", "meals", "list", "recipes", "calculator", "estimate", "second
 PAGES = GUIDES | TOOLS
 
 
-def evidence(locale, crop, full, size, alt, caption):
+def evidence(locale, crop, full, size, alt, caption, *, action=None):
     """A legible app detail with the original-language capture one tap away."""
     base = f"/assets/screens/{locale}/"
     width, height = size
-    enlarge = local(locale, "Enlarge iPhone screen", "Ampliar la pantalla del iPhone")
+    enlarge = action or local(locale, "Enlarge iPhone screen", "Ampliar la pantalla del iPhone")
     return f'''<figure class="ks-evidence"><a data-zoom href="{base}{full}" data-zoom-alt="{escape(alt)}">
 <img src="{base}{crop}" width="{width}" height="{height}" alt="{escape(alt)}" decoding="async">
 <span>{enlarge} <span aria-hidden="true">↗</span></span></a><figcaption>{escape(caption)}</figcaption></figure>'''
+
+
+def guide_preview(locale, crop, full, size, alt, caption):
+    return evidence(locale, crop, full, size, alt, caption,
+                    action=local(locale, "Enlarge screen", "Ampliar captura"))
+
+
+def guide_photo(stem, alt):
+    """Use the original 8:5 framing, including the full 960px variant on dense screens."""
+    path = f"/assets/{stem}"
+    return f'''<figure class="guide-photo"><img src="{path}-720.webp"
+srcset="{path}-480.webp 480w, {path}-720.webp 720w, {path}.webp 960w"
+sizes="(max-width: 832px) 90vw, min(43vw, 560px)" width="960" height="600"
+loading="lazy" decoding="async" alt="{escape(alt)}"></figure>'''
+
+
+def guide_detail(locale, stem, alt, caption, action):
+    """Localized detail from the same iPhone evidence as the home example."""
+    sources = screen_sources(locale, stem + "-detail", "(max-width: 720px) 82vw, min(36vw, 460px)", (360, 720))
+    return f'''<figure class="guide-detail"><a data-zoom href="/assets/screens/{locale}/{stem}.webp" data-zoom-alt="{escape(alt)}">
+<img {sources} width="720" height="660" loading="lazy" decoding="async" alt="{escape(alt)}">
+<span>{escape(action)} <span aria-hidden="true">↗</span></span></a><figcaption>{escape(caption)}</figcaption></figure>'''
 
 
 def household_launch(locale):

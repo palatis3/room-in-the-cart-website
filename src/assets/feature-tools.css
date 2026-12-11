@@ -68,9 +68,13 @@
   }
   #main :is(.te-result, .rs-yield, .ss-result, .pc-result-summary:not([data-stale=true])) { border-color: transparent; }
   #main .ks-workspace-intro.ks-pack-intro .ks-pack-art > a.ks-pack-sticker {
-    width: min(65%, 22rem);
-    border-radius: .8rem;
+    position: static;
+    width: min(62%, 22rem);
+    border: 4px solid white;
+    border-radius: 1rem;
     transform: none;
+    padding: .45rem;
+    box-shadow: 0 0 0 1px var(--divider), 0 13px 25px -15px #36233852;
   }
   @container (min-width: 22rem) {
     #main .pack-calculator .pc-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -142,7 +146,6 @@
   /* The recipe and serving controls are a single destination. */
   #main .fg-recipes .ks-workspace-intro { display: block; }
   #main .fg-recipe-card { margin-top: 1.25rem; padding: clamp(1rem,2.5vw,2rem); }
-  #main .fg-recipe-card .fg-finished-dish { border-radius: 1rem; }
   #main .fg-recipe-card h3 { color: var(--ink); font-size: 1.35rem; }
   #main .fg-recipe-card [data-recipe-servings] { display: inline-block; align-content: center; min-height: 44px; }
   #main .fg-recipe-shortage {
@@ -164,7 +167,21 @@
     grid-template-columns: minmax(0,1.18fr) minmax(0,.9fr);
     gap: 1.5rem;
   }
-  #main .ks-pack-art { max-width: 35rem; aspect-ratio: 2.25; background-position: left center; }
+  #main .ks-pack-art {
+    display: grid;
+    place-items: center end;
+    max-width: 35rem;
+    min-height: clamp(8rem, 13vw, 12rem);
+    aspect-ratio: auto;
+    background-position: left center;
+    background-size: 41% auto;
+  }
+  #main .ks-pack-sticker > span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .9rem;
+    color: var(--selection-ink);
+  }
 }
 @media screen and (min-width: 55rem) {
   #main .fg-recipe-card {
@@ -231,6 +248,9 @@
   #main .fg-list .ks-workspace-intro .ks-copy h1 { font-size: clamp(2rem,8vw,3.35rem); }
 }
 @media screen and (max-width: 22.49rem) {
+  /* Keep both destinations on one line above the grocery entry on short phones. */
+  #main .fg-list .fg-list-choices a > [aria-hidden] { display: none; }
+  #main .fg-list .fg-list-choices a:first-child { padding-inline: .75rem; }
   #main .fg-list .ks-workspace-intro .grocery-cart-art { display: none; }
   #main .fg-list .ks-workspace-intro :is(h1, .ks-kicker) { padding-inline-end: 0; }
   #main .fg-list .ks-workspace-intro { padding-block: .65rem .45rem; }
@@ -249,4 +269,149 @@
     .fg-list .fg-quick-fields { display: grid; grid-template-columns: minmax(0, 1fr); }
     #main .fg-list .fg-quick-fields input { width: 100%; }
   }
+}
+
+/* Full iPhone captures share a frame. The expand control sits alongside
+   the caption, outside the app's navigation and totals. */
+@media screen {
+  #main .fg-device {
+    width: min(100%, 31rem);
+    min-width: 0;
+    margin-inline: auto;
+    --preview-mat: #e6f2cf;
+  }
+  #main .fg-meals .fg-device { --preview-mat: #f0e3fa; }
+  #main .fg-list .fg-device .fg-device-stage { background: #dff4ec; }
+  #main .calc-native-proof .fg-device { --preview-mat: var(--surface-money); }
+  #main .fg-device .fg-device-stage {
+    position: relative;
+    padding: clamp(1.15rem, 2.3vw, 2.25rem) clamp(.8rem, 2vw, 1.4rem);
+    border: 0;
+    background: var(--preview-mat);
+    border-radius: clamp(1.45rem, 2.5vw, 2.3rem);
+  }
+  #main .fg-device .fg-screen-link {
+    position: static;
+    display: block;
+    width: min(100%, 18rem);
+    min-width: 0;
+    border-radius: 11.5% / 5.3%;
+  }
+  #main .fg-screen-link img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    border: clamp(4px, .48vw, 7px) solid #211924;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px #b7b2ba, 0 0 0 3px #382e3b, 0 18px 32px -16px #31133763;
+  }
+  #main .fg-device .fg-expand {
+    position: absolute;
+    inset: calc(100% + .8rem) 0 auto auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--plum);
+    border-radius: 50%;
+    padding: 0;
+    background: white;
+    color: var(--plum);
+    font-size: min(1.45rem, 28px);
+    line-height: 1;
+  }
+  #main a[data-zoom] { cursor: zoom-in; }
+  #main .fg-device figcaption {
+    margin: .8rem 0 0;
+    padding-inline-end: calc(44px + .9rem);
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  #main .calc-native-proof { width: min(100%, 30rem); margin-inline: auto; }
+  #main .calc-page .tool-next h3 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); margin-block: 1.5rem .75rem; }
+
+  /* A native detail keeps its proportions and links to the complete screen. */
+  #main .ks-pack-story { align-items: center; border-color: var(--divider); }
+  #main .ks-pack-story .ks-evidence,
+  #main .se-smaller-dinner .se-screen {
+    width: 100%;
+    padding: clamp(1rem, 2.2vw, 1.9rem);
+    border-radius: var(--surface-radius);
+    background: var(--surface-money);
+  }
+  #main .se-smaller-dinner .se-screen {
+    gap: 0;
+    text-decoration: none;
+    background: #dff4ec;
+  }
+  #main .ks-evidence > a[data-zoom] > img, #main .se-screen[data-zoom] img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border: 4px solid white;
+    border-radius: .85rem;
+    box-shadow: 0 13px 25px -15px #36233852;
+  }
+  #main :is(.ks-evidence > a[data-zoom], .se-screen[data-zoom]) > span {
+    display: inline-flex;
+    align-self: start;
+    justify-self: start;
+    align-items: center;
+    justify-content: center;
+    gap: .45em;
+    min-height: 44px;
+    max-width: 100%;
+    margin-block: 1rem .5rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--divider);
+    border-radius: 2rem;
+    background: white;
+    color: var(--plum);
+    font: 740 .98rem/1.3 var(--text-face);
+    text-align: center;
+    text-decoration: none;
+    text-wrap: balance;
+  }
+  #main :is(.fg-device, .ks-evidence, .shopper-example) a[data-zoom]:is(:hover, :focus-visible) > span {
+    background: var(--plum);
+    color: white;
+  }
+  #main .ks-evidence figcaption { font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+
+  #main .fg-pantry .fg-hero-photo, #main .fg-recipe-card .fg-finished-dish {
+    aspect-ratio: auto;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--surface-radius);
+    box-shadow: 0 14px 25px -20px #36233852;
+  }
+  #main .fg-pantry .fg-hero-photo { align-self: center; }
+  #main .fg-pantry .fg-hero-photo img { height: auto; object-fit: contain; }
+  #main .fg-serving figcaption { margin-top: .6rem; font-size: 1rem; }
+  #main .grocery-cart-art { transform: none; }
+  #main .restock-snapshot { padding: 1rem; background: var(--surface-money); }
+  #main .restock-snapshot strong { font-size: clamp(1.8rem, 3vw, 2.55rem); letter-spacing: -.035em; }
+  #main .restock-snapshot .k-shelf { width: min(48%, 13rem); }
+  #main .ss-result .savings-basket { width: clamp(3.5rem, 12vw, 7.5rem); }
+}
+@media screen and (min-width: 52rem) {
+  #main .calc-page .tool-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+    column-gap: clamp(1.5rem, 5vw, 4rem);
+    grid-template-rows: 1fr auto auto 1fr;
+    padding-block: 1rem;
+  }
+  #main .calc-page .tool-next > :is(h2,h3,p) { grid-column: 1; }
+  #main .calc-page .tool-next h2 { align-self: end; }
+  #main .calc-native-proof { grid-area: 1 / 2 / 5; }
+  #main .calc-page .tool-next a { min-height: 44px; align-content: center; }
+  #main .calc-page .tool-next p:last-child a { margin: 0; }
+  #main .fg-list .grocery-cart-art { width: min(100%, 14rem); }
 }

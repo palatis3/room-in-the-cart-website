@@ -296,11 +296,11 @@ def action_link(item, group_id, locale):
 # comes from the original localized iPhone screen inside the zoom link.
 CHAPTER_ART = {
     "pantry": "guide-pantry-480.webp",
-    "recipes": ("rice-bowl-480.avif", "egg-quesadillas-480.avif"),
-    "shopping": "chapter-grocery-packs-400.avif",
-    "cooking": "kitchen-tortillas-400.webp",
+    "recipes": ("feature-rice-480.avif", "feature-quesadilla.avif"),
+    "shopping": "feature-groceries.avif",
+    "cooking": "feature-tacos-480.avif",
     "pickup": "guide-receipt-480.webp",
-    "records": "guide-budget-480.webp",
+    "records": "feature-spinach.avif",
 }
 
 
@@ -312,6 +312,33 @@ def still(group_id, locale, markup):
         art = local(locale, *art)
     return (f'<div class="fl-still"><img class="fl-scene" src="/assets/{art}" alt="" '
             f'loading="lazy" decoding="async">{markup}</div>')
+
+
+def missing_ingredient(locale):
+    def t(en, es):
+        return escape(local(locale, en, es))
+
+    base = f"/assets/screens/{locale}/shopping-"
+    title = t("From dinner to your list", "De la cena a tu lista")
+    intro = t("For these rice bowls, you only need corn. Check the amount before you add it.",
+              "Solo te falta el queso para las quesadillas. Revisa la cantidad antes de agregarlo.")
+    steps = (
+        ("review", t("Check ¼ cup of corn", "Revisa la ½ taza de queso"),
+         t("Grocery review for two rice bowls. Only ¼ cup of corn is selected.",
+           "Revisar compras para dos porciones de quesadillas. Solo se seleccionó ½ taza de queso rallado.")),
+        ("confirm", t("See what you added", "Ve lo que agregaste"),
+         t("The shopping list now has ¼ cup of corn. You can undo this change.",
+           "Se agregó ½ taza de queso rallado a la lista. Puedes deshacer el cambio.")),
+    )
+    links = []
+    for stem, label, alt in steps:
+        image = base + stem
+        zoom = t("Enlarge", "Ampliar")
+        links.append(f'''<a href="{image}-1000.webp" data-zoom data-zoom-alt="{alt}" aria-label="{label} · {zoom}">
+<img src="{image}-360.webp" srcset="{image}-360.webp 360w, {image}-720.webp 720w" sizes="(max-width: 410px) 33vw, 160px" width="360" height="{local(locale, 782, 783)}" loading="lazy" decoding="async" alt="{alt}">
+<span>{label} <span aria-hidden="true">↗</span></span></a>''')
+    return f'''<figure class="fl-review-pair"><figcaption><strong>{title}</strong>{intro}</figcaption>
+<div>{"".join(links)}</div></figure>'''
 
 
 def feature_group(group, locale):
@@ -345,6 +372,8 @@ def feature_group(group, locale):
         ids = members.split()
         placed.extend(ids)
         list_example = screen_preview("shopping", locale) if group_id == "shopping" and "enter-list" in ids else ""
+        if group_id == "recipes" and "covered-ingredients" in ids:
+            list_example = missing_ingredient(locale)
         shelves.append(f'''<div class="fl-division" role="group" aria-label="{escape(local(locale, en, es))}">
 <p class="fl-division-title">{escape(local(locale, en, es))}</p>{"".join(cards[key] for key in ids)}{list_example}</div>''')
     if sorted(placed) != sorted(cards):
@@ -415,6 +444,7 @@ def showcase(locale):
     scenes = []
     for i, (pear, image, width, suffix, route_key, anchor, label_text, description) in enumerate(examples):
         initial = i == 0
+        wide = "640" if width == "360" else "560"
         zoom = t("Enlarge the iPhone screen", "Ampliar la pantalla del iPhone")
         dest = route(route_key, locale) + anchor
         visibility = "" if initial else " hidden"
@@ -422,7 +452,7 @@ def showcase(locale):
         scenes.append(f'''<div data-sample="{pear}"{visibility}>
 <div class="fl-art">
 <a class="fl-phone{' fl-proof' if initial else ''}" href="{base}{image}{suffix}.webp" data-zoom data-zoom-alt="{description}" aria-label="{zoom} · {label_text}">
-<img src="{base}{image}-{width}.webp" width="{width}" height="{round(int(width)*2.175)}" alt="{description}" {loading}>
+<img src="{base}{image}-{width}.webp" srcset="{base}{image}-{width}.webp {width}w, {base}{image}-{wide}.webp {wide}w" sizes="(max-width: 600px) 32vw, 192px" width="{width}" height="{round(int(width)*2.175)}" alt="{description}" {loading}>
 <span aria-hidden="true">↗</span></a>
 <img class="fl-pear-friend" src="/assets/feature-pear-{pear}.webp" width="520" height="520" alt="" {loading}>
 </div><a class="fl-lesson" href="{dest}">{label_text} <span aria-hidden="true">→</span></a></div>''')

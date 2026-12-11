@@ -99,7 +99,7 @@ def render(locale):
         "unsaved": t("This browser can’t save these edits. Print a copy to keep them.", "Este navegador no puede guardar los cambios. Imprime una copia para conservarlos."),
     }
     config = json.dumps(copy, ensure_ascii=False).replace("<", "\\u003c")
-    crumb = f'<a class="back-link" href="{route("features", locale)}">{t("← iPhone features", "← Funciones para iPhone")}</a>'
+    crumb = f'<a class="back-link" href="{route("features", locale)}">{t("← Features", "← Funciones")}</a>'
 
     actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
