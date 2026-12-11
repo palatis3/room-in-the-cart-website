@@ -464,14 +464,13 @@
   #main .copy-proof {display:flex;flex-direction:column;justify-self:center;width:min(100%,22rem);
     background:white;border-radius:1.55rem;overflow:hidden;padding-bottom:.7rem}
   .copy-proof img {width:100%;height:auto}
-  #main .copy-proof span {padding-inline:1rem;line-height:1.4}
+  #main .copy-proof > span {padding-inline:1rem;line-height:1.4}
   .bean-count {display:flex;flex-wrap:wrap;gap:.45rem;width:100%;margin-bottom:1rem}
   .bean-count span {background:white;display:flex;align-items:center;gap:.58rem;border-radius:1rem;padding:.6rem 1rem;font-weight:700;line-height:1.16}
   .bean-count b {color:#355727;font-size:2rem}
   .bean-count span+span b {color:var(--berry)}
   .plan-page .plan-pear {height:auto}
   #main .plan-page .free-heading h1 {text-wrap:balance}
-  #main .plan-page .free-heading h1 em {display:inline-block;font:inherit;color:var(--berry)}
   #main .plan-page .free-heading .plan-pear {transition:none}
   #main .plan-page .plan-pick-paid .plan-pick-cta {color:white}
   #main .plan-pick > .plan-pick-cta, #main .plan-page .plan-storefront.free-now .plan-pick-cta {min-height:46px}

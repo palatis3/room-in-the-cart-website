@@ -116,7 +116,7 @@ def copy_story(locale):
 <a href="{route("shared", locale)}#copy">{t("Compare a copy with a live list", "Compara la copia con una lista en vivo")} <span aria-hidden="true">→</span></a></div>
 <a href="{base}.webp" class="copy-proof" data-zoom data-zoom-alt="{escape(alt)}">
 <img {screen_sources(locale, "plan-copy", "(max-width: 700px) 86vw, 390px")} width="{t(1206,1320)}" height="{t(1229,1362)}" alt="{escape(alt)}" loading="lazy">
-<span>{t("Enlarge the message", "Ampliar el mensaje")}&nbsp;↗</span></a></section>'''
+<span>{t("Enlarge the message", "Ampliar el mensaje")}<span aria-hidden="true">&nbsp;↗</span></span></a></section>'''
 
 
 def plan_choices(locale, *, household=False):
@@ -253,7 +253,7 @@ def render(locale):
 <nav class="free-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}">{link("home", label("home", locale))}<span aria-hidden="true"> / </span><span aria-current="page">{label("free", locale)}</span></nav>
 <header class="free-heading">
 <div><p class="free-kicker">{t("iPhone preview · No date yet", "iPhone en preparación · Sin fecha")}</p>
-<h1>{t("A grocery list <em>your way.</em>", "Tu lista, <em>a tu manera.</em>")}</h1>
+<h1>{t("A grocery list your way.", "Tu lista, a tu manera.")}</h1>
 <p class="free-lead">{t("With Free, send a copy of your grocery list. With U.S. Household, two adults can plan dinners and share live updates on eligible trips.", "Con el plan gratis, manda una copia de tu lista. Con Hogar en EE. UU., dos adultos pueden planear cenas y ver cambios al instante en compras compatibles.")}</p>
 <nav class="plan-start" aria-label="{t("Explore the plans", "Conoce los planes")}">
 <a href="#compare-plans">{t("Compare plans", "Ver planes")}</a>
