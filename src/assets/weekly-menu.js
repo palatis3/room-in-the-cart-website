@@ -756,7 +756,9 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const manualIds = new Set(manualPairs.map(([id]) => id));
     pairs = [...manualPairs, ...pantry.foods.filter(([id]) => !manualIds.has(id)).map(([id,n]) => [id,n,'pantry'])];
     source.textContent = pantrySummary(locale, pantry);
-    const examples = savedPairs.filter(([,amount,origin]) => origin === 'example' && Number(amount) > 0).map(([id, amount]) => {
+    const includedIds = new Set(pairs.map(([id]) => id));
+    const examples = savedPairs.filter(([id, amount, origin]) =>
+      origin === 'example' && Number(amount) > 0 && !includedIds.has(id)).map(([id, amount]) => {
       const [,name,unit] = weeks[locale].groceries.find(food => food[0] === id);
       return name + ' · ' + quantity(locale, Number(amount), unit);
     });
