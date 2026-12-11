@@ -45,6 +45,7 @@ for (const [index, path] of pages.entries()) {
     const input = page.getByRole('searchbox');
     const visible = page.locator('.fl-feature:visible');
     await page.goto(path);
+    const total = await visible.count();
     await topic.click();
     await expect(topic).toHaveAttribute('aria-current', 'true');
     await expect(visible).toHaveCount(13);
@@ -67,7 +68,7 @@ for (const [index, path] of pages.entries()) {
     await expect(topic).toHaveAttribute('aria-current', 'true');
     expect(await resultIds(page)).toEqual(entries);
     await page.locator('[data-clear]').click();
-    await expect(visible).toHaveCount(99);
+    await expect(visible).toHaveCount(total);
     await expect(page.locator('.fl-directory a:visible')).toHaveCount(20);
   });
 

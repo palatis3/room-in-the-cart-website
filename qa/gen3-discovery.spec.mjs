@@ -42,7 +42,7 @@ for (const market of markets) {
       await page.goto(market.features);
       const quickBox = await page.locator('.fl-quick').boundingBox();
       const topicBox = await page.locator('.fl-topic-nav').boundingBox();
-      expect(quickBox.y + quickBox.height).toBeLessThanOrEqual(topicBox.y);
+      expect(topicBox.y + topicBox.height).toBeLessThanOrEqual(quickBox.y);
       const browseTopics = page.locator('.fl-shortcuts a[href="#iphone-features"]');
       await expect(browseTopics).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.fl-shortcuts a[href="#web-tools"]')).toBeInViewport({ ratio: 1 });
@@ -73,7 +73,7 @@ for (const market of markets) {
         if (previous) expect(matches).toEqual(previous);
         previous = matches;
         if (market.locale === 'es-MX' && path === market.receipt) {
-          await expect(page.getByRole('heading', { name: 'Termina de revisar el ticket después' })).toBeVisible();
+          await expect(page.locator('#finish-receipt-draft').getByRole('heading', { name: 'Retoma el ticket de ayer' })).toBeVisible();
         }
         const summary = page.locator(result + ' summary');
         await expect(page.locator('[data-matches]')).toHaveAccessibleName(await summary.innerText());

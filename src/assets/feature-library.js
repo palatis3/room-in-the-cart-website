@@ -161,7 +161,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     event.preventDefault();
     if (!matchesLink.hidden) firstResult.focus();
     else if (!input.value.trim()) {
-      topicNav.querySelector('[aria-current="true"]').focus();
+      focusDestination(document.getElementById("iphone-features"));
     } else input.focus();
   });
   input.addEventListener("input", () => {
@@ -206,6 +206,16 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     event.preventDefault();
     const target = document.getElementById(link.hash.slice(1));
     focusDestination(target);
+  });
+  page.addEventListener("click", event => {
+    if (!event.target.closest("[data-topic-reset]") || !isOrdinaryClick(event)) return;
+    // Keep the original filtered chapter as a separate Back destination.
+    if (input.value || topic) {
+      event.preventDefault();
+      history.pushState({...history.state, featureDirectory: {query: "", topic: ""}}, "", "#iphone-features");
+      reset();
+      focusDestination(document.getElementById("iphone-features"));
+    }
   });
   // A direct header jump must also work when a search has hidden its destination.
   document.querySelector(".site-header").addEventListener("click", event => {

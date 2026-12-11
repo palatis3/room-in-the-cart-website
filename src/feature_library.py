@@ -6,6 +6,7 @@ import unicodedata
 from html import escape
 from pathlib import Path
 
+from feature_chapters import CHAPTERS, SECTIONS
 from shopper_examples import EXAMPLES
 from responsive_media import screen_sources
 from routes import WEB_TOOLS, help_url, label, local, route
@@ -142,8 +143,8 @@ def task_index(locale):
 def metadata(locale):
     return (
         local(locale, "iPhone features and free grocery tools", "Funciones para iPhone y herramientas gratis para el súper"),
-        local(locale, "Plan dinner, print a grocery list or compare prices in your browser. Search iPhone features and see what’s included in Free and Household.",
-              "Planea la cena, imprime tu lista del súper o compara precios en el navegador. Busca funciones para iPhone y compara el plan gratis con el plan Hogar."),
+        local(locale, "Explore the iPhone pantry, grocery list, dinner ideas, receipt review and shared planning. Compare Free and Household or try the free web tools.",
+              "Conoce la despensa, la lista del súper, las ideas para cenar y la revisión de tickets en el iPhone. Compara los planes o prueba las herramientas web gratis."),
     )
 
 
@@ -152,6 +153,9 @@ def feature_links(group, locale):
         (route(key, locale), local(locale, en, es))
         for key, en, es in group["links"]
     ]
+    if group["id"] == "recipes":
+        links.append((route("library", locale) + "#recipe-review",
+                      local(locale, "See how to save a family recipe", "Ve cómo guardar una receta de familia")))
     if group["id"] == "records":
         links.append((
             route("receipt", locale) + "#receipt-interruption",
@@ -233,7 +237,7 @@ def action_link(item, group_id, locale):
 
 def feature_group(group, locale):
     group_id = group["id"]
-    cards = []
+    cards = {}
     for position, item in enumerate(group["items"]):
         if "example" in item:
             stem = item["example"]
@@ -252,45 +256,57 @@ def feature_group(group, locale):
         scope = f'<span class="fl-access">{escape(local(locale, *access))}</span>'
         summary_scope = scope if restricted else ""
         body_scope = "" if restricted else scope
-        cards.append(f'''<details class="fl-feature" id="{item["id"]}" data-index="{vocabulary}" data-keywords="{search_words(keywords)}"{expanded}>
+        cards[item["id"]] = f'''<details class="fl-feature" id="{item["id"]}" data-index="{vocabulary}" data-keywords="{search_words(keywords)}"{expanded}>
 <summary id="feature-{group_id}-{position + 1}"><h3>{escape(local(locale, *item["title"]))}</h3>{summary_scope}</summary>
 <p>{escape(local(locale, *item["copy"]))}{body_scope}</p>
-{action_link(item, group_id, locale)}</details>''')
-    back = local(locale, "Back to topics", "Volver a los temas")
-    return f'''<section class="fl-group" id="{group_id}" tabindex="-1" aria-labelledby="heading-{group_id}">
+{action_link(item, group_id, locale)}</details>'''
+    shelves = []
+    placed = []
+    for en, es, members in SECTIONS[group_id]:
+        ids = members.split()
+        placed.extend(ids)
+        shelves.append(f'''<div class="fl-division" role="group" aria-label="{escape(local(locale, en, es))}">
+<p class="fl-division-title">{escape(local(locale, en, es))}</p>{"".join(cards[key] for key in ids)}</div>''')
+    if sorted(placed) != sorted(cards):
+        raise ValueError(f"Check directory assignments for {group_id}")
+    back = local(locale, "Browse other topics", "Ver otros temas")
+    return f'''<section class="fl-group fl-{CHAPTERS[group_id].tone}" id="{group_id}" tabindex="-1" aria-labelledby="heading-{group_id}">
 <div class="fl-group-intro"><span class="fl-location">{escape(local(locale, *group["location"]))} · {len(cards)} {local(locale, "tasks", "tareas")}</span><h2 id="heading-{group_id}" tabindex="-1">{escape(local(locale, *group["title"]))}</h2>
-<p>{escape(local(locale, *group["intro"]))}</p>{feature_links(group, locale)}{screen_preview(group_id, locale)}</div>
-<div class="fl-group-list">{"".join(cards)}<a class="fl-back" href="#iphone-features">{back} <span aria-hidden="true">↑</span></a></div></section>'''
+<p>{escape(local(locale, *group["intro"]))}</p>{chapter_example(group_id, locale)}{feature_links(group, locale)}{screen_preview(group_id, locale)}</div>
+<div class="fl-group-list">{"".join(shelves)}<a class="fl-back" data-topic-reset href="#iphone-features">{back} <span aria-hidden="true">↑</span></a></div></section>'''
 
 
-# Six shortcuts into the native guides, kept separate from the 119 indexed rows.
-FEATURED = (
-    ("food", "#count-one-shelf", "guide-pantry-square.webp",
-     ("Count one shelf", "Cuenta una repisa"), ("Check what’s in the cupboard before you shop.", "Revisa qué hay en la alacena antes de ir al súper.")),
-    ("library", "#recipe-review", "tomato-eggs-720.webp",
-     ("Save a family recipe", "Guarda una receta de familia"), ("Keep the ingredients, steps and kitchen notes together.", "Guarda los ingredientes, los pasos y las notas de cocina en un solo lugar.")),
-    ("shopping", "#aisle-title", "screens/{locale}/08-beans-partial-guide-detail.webp",
-     ("Mark what you picked", "Anota cuánto llevas"), ("Two cans are in the cart. Keep the third on the list.", "Ya llevas dos latas. Deja la tercera en la lista.")),
-    ("food", "#talk-or-type", "kitchen-tortillas-400.webp",
-     ("Record what you used", "Anota lo que usaste"), ("Check how many tortillas are left after dinner.", "Revisa cuántas tortillas quedan después de cenar.")),
-    ("receipt", "", "guide-receipt-480.webp",
-     ("Check a receipt line", "Revisa un renglón del ticket"), ("Put away only the groceries that came home.", "Registra solo los productos que llegaron a casa.")),
-    ("household", "#hh-seats", "hero-eggs-540.webp",
-     ("Choose your planners", "Elige quién planea"), ("See who can use the two adult planning seats.", "Consulta quién puede ocupar los dos lugares para planear.")),
-)
+# Pair the specific outcome with its actual localized iPhone capture.
+EXAMPLE_SCREENS = {
+    "shopping": ("08-beans-partial", "08-beans-partial-guide-detail", 1122, (335, 377),
+                 ("Two in the cart. One still to find.", "Dos en el carrito. Falta una."),
+                 ("Two of three cans of black beans are picked. One stays on the list.", "Ya llevas dos de las tres latas de frijoles negros. Una sigue en la lista.")),
+    "cooking": ("pantry-use-review", "pantry-use-review-detail-560", 560, (587, 587),
+                ("Dinner’s done. What did you use?", "Ya cenaste. ¿Qué usaste?"),
+                ("Review the amount of food used before changing the pantry count.", "Revisa la cantidad que usaste antes de cambiar lo que queda en la despensa.")),
+    "pickup": ("receipt-line-review", "receipt-line-review-detail", 1110, (1140, 1140),
+               ("Only put away what came home.", "Guarda solo lo que llegó."),
+               ("The iPhone shows a receipt line for review before it goes into the pantry.", "El iPhone muestra un renglón del ticket para revisarlo antes de agregar comida a la despensa.")),
+    "records": ("spinach-history", "spinach-history-detail", 720, (480, 480),
+                ("What happened to the spinach?", "¿Qué pasó con las espinacas?"),
+                ("The saved record shows when spinach was discarded and how much.", "El registro muestra cuándo se desecharon las espinacas y qué cantidad.")),
+    "household": ("oats-substitute", "oats-substitute-detail", 720, (480, 480),
+                  ("Out of oats? Check the backup.", "¿Se acabó la avena? Revisa la alternativa."),
+                  ("An adult approves a named substitute on a participating U.S. Household trip.", "Una persona adulta acepta un sustituto específico en una compra compartida del plan Hogar de EE. UU. que admite esta opción.")),
+}
 
 
-def featured_guides(locale):
-    cards = []
-    for key, fragment, image, title, copy in FEATURED:
-        scope = local(locale, "iPhone preview · Free", "Vista previa para iPhone · Gratis")
-        if key == "household":
-            scope = local(locale, "Planned U.S. Household membership", "Plan Hogar previsto en EE. UU.")
-        cards.append(f'''<li><a href="{route(key, locale)}{fragment}">
-<img src="/assets/{image.format(locale=locale)}" alt="" loading="lazy" decoding="async" width="480" height="250">
-<div><span class="fl-guide-scope">{scope}</span><h3>{local(locale, *title)} <span aria-hidden="true">→</span></h3>
-<p>{local(locale, *copy)}</p></div></a></li>''')
-    return "".join(cards)
+def chapter_example(group_id, locale):
+    if group_id not in EXAMPLE_SCREENS:
+        return ""
+    original, crop, width, heights, title, meaning = EXAMPLE_SCREENS[group_id]
+    base = f"/assets/screens/{locale}/"
+    caption = escape(local(locale, *meaning))
+    zoom = local(locale, "Enlarge iPhone screen", "Ampliar pantalla del iPhone")
+    return f'''<figure class="fl-case"><figcaption><strong>{escape(local(locale, *title))}</strong> {caption}</figcaption>
+<a href="{base}{original}.webp" data-zoom data-zoom-alt="{caption}" aria-label="{zoom} · {escape(local(locale, *title))}">
+<img src="{base}{crop}.webp" width="{width}" height="{local(locale, *heights)}" loading="lazy" decoding="async" alt="{caption}">
+<span aria-hidden="true">↗</span></a></figure>'''
 
 
 def render(locale):
@@ -298,10 +314,18 @@ def render(locale):
         return local(locale, en, es)
 
     web_label = t(*KINDS["web"])
+    groups = {group["id"]: group for group in GROUPS}
+    if groups.keys() != CHAPTERS.keys():
+        raise ValueError("Every iPhone chapter needs a place in the topic index")
     topic_links = "".join(
-        f'<li><a href="#{group["id"]}" data-topic-filter="{group["id"]}">{escape(t(*group["nav"]))} '
-        f'<span class="fl-topic-count">{len(group["items"])}</span></a></li>'
-        for group in GROUPS
+        f'<li class="fl-{chapter.tone}"><a href="#{key}" data-topic-filter="{key}" '
+        f'aria-label="{escape(t(*chapter.title))} · {escape(t(*groups[key]["location"]))} · {escape(t(*chapter.hint))} · '
+        f'{len(groups[key]["items"])} {t("tasks", "tareas")}">'
+        f'<img src="/assets/{chapter.image}" alt="" width="72" height="72" loading="lazy" decoding="async">'
+        f'<strong>{escape(t(*chapter.title))}</strong>'
+        f'<span class="fl-topic-count">{len(groups[key]["items"])} {t("tasks", "tareas")}</span>'
+        f'<span class="fl-topic-example">{escape(t(*chapter.hint))}</span></a></li>'
+        for key, chapter in CHAPTERS.items()
     )
     example_links = "".join(
         f'<li><a href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a></li>'
@@ -313,9 +337,16 @@ def render(locale):
     return f'''<article class="fl-page wrap">
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Features", "Funciones")}</span></nav>
 <header class="fl-hero" id="topics">
-<div class="fl-copy"><p class="fl-directory-kicker">{t("iPhone preview and free web tools", "Vista previa para iPhone y herramientas web gratis")}</p>
-<h1>{t("What do you want to do?", "¿Qué quieres hacer?")}</h1>
-<p class="fl-deck">{t("Make a list or compare prices in your browser today. Explore what’s planned for iPhone.", "Hoy puedes hacer la lista o comparar precios en el navegador. Consulta qué podrás hacer en el iPhone.")}</p>
+<div class="fl-copy"><p class="fl-directory-kicker">{t("iPhone features · Preview", "Funciones para iPhone · Vista previa")}</p>
+<h1>{t("What’s in your pantry?", "¿Qué tienes en la despensa?")}</h1>
+<p class="fl-deck">{t("Check what you have, find a dinner and shop for what’s missing.", "Revisa lo que tienes, elige la cena y compra lo que te falta.")}</p>
+<div class="fl-shortcuts"><a href="#iphone-features">{t("Browse iPhone features", "Ver funciones del iPhone")} <span aria-hidden="true">↓</span></a>
+<a href="#web-tools">{t("Free web tools", "Herramientas web gratis")}</a></div></div>
+<figure class="fl-evidence"><div class="fl-art"><img src="/assets/guide-pantry-square.webp" width="600" height="600" alt="">
+<a class="fl-proof" href="{screen}.webp" data-zoom data-zoom-alt="{caption}" aria-label="{t("Enlarge the cupboard count on iPhone", "Amplía el recuento de la alacena en el iPhone")}">
+<span>{t("On the shelf", "En la alacena")} <b aria-hidden="true">↗</b></span>
+<img src="{screen}-guide-detail.webp" width="1136" height="720" alt="{caption}" fetchpriority="high"></a></div>
+<figcaption><a href="{route("food", locale)}#count-one-shelf">{t("See the shelf count on iPhone", "Ver el conteo de una repisa en el iPhone")} <span aria-hidden="true">→</span></a></figcaption></figure>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
 <label id="fl-search-label" for="fl-search-input">{t("Search tools and features", "Buscar herramientas y funciones")}</label>
 <div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Receipt, freezer, budget…", "Ticket, congelador, presupuesto…")}">
@@ -330,25 +361,20 @@ def render(locale):
 <a href="{route("meals", locale)}#ingredient-dinners">{t("Find dinner by ingredient", "Busca qué cenar por ingrediente")}</a>
 <a href="{help_url("support", locale)}">{t("Search iPhone Help", "Busca en Ayuda para iPhone")}</a></div>
 <a class="fl-matches" data-matches hidden><span data-result-title></span> <span aria-hidden="true">↓</span></a></form>
-<div class="fl-shortcuts"><a href="#web-tools">{t("Free browser tools", "Herramientas web gratis")}</a>
-<a href="#iphone-features">{t("iPhone features by topic", "Funciones para iPhone por tema")}</a></div></div>
-<figure class="fl-evidence"><div class="fl-art"><img src="/assets/guide-pantry-square.webp" width="600" height="600" alt="">
-<a class="fl-proof" href="{screen}.webp" data-zoom data-zoom-alt="{caption}" aria-label="{t("Enlarge the cupboard count on iPhone", "Amplía el recuento de la alacena en el iPhone")}">
-<span>{t("iPhone · Count one shelf", "iPhone · Cuenta una repisa")} <b aria-hidden="true">↗</b></span>
-<img src="{screen}-guide-detail.webp" width="1136" height="720" alt="{caption}" fetchpriority="high"></a></div>
-<figcaption><a href="{route("food", locale)}#count-one-shelf">{t("Count one shelf", "Cuenta una repisa")} <span aria-hidden="true">→</span></a> {caption}</figcaption></figure></header>
-<section class="fl-other" aria-labelledby="fl-other-title"><h2 id="fl-other-title">{t("Browser tools, guides and plans", "Herramientas web, guías y planes")}</h2>
+</header>
+<nav class="fl-topic-nav" aria-labelledby="iphone-features">
+<div class="fl-index-heading" id="fl-featured-title"><h2 id="iphone-features" tabindex="-1"><span id="fl-menu-title">{t("Explore by task", "Elige qué quieres hacer")}</span></h2>
+<a class="fl-topic-search" hidden href="#fl-search-input">{t("Search this directory", "Buscar en el directorio")}</a></div>
+<ul><li class="fl-all"><a href="#iphone-features" data-topic-filter="">{t("All topics", "Todos los temas")}</a></li>{topic_links}</ul>
+<p class="fl-access-guide">{t("At launch, the Free plan covers one iPhone in the U.S. and Mexico. U.S. Household adds shared planning for two adults.", "Desde el lanzamiento, el plan gratis se podrá usar en un iPhone en México y EE. UU. En EE. UU., el plan Hogar permite que dos adultos planeen juntos.")}
+<a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Comparar planes")}</a></p></nav>
+{"".join(feature_group(groups[key], locale) for key in CHAPTERS)}
+<section class="fl-other" aria-labelledby="fl-other-title"><h2 id="fl-other-title">{t("Try it in your browser", "Pruébalo en el navegador")}</h2>
+<p class="fl-web-intro">{t("These free tools work here today. The guides below show how the iPhone app handles the same jobs.", "Estas herramientas gratis ya funcionan aquí. Las guías muestran cómo hacer esas mismas tareas en el iPhone.")}</p>
 <nav class="fl-quick" id="fl-example-title" aria-labelledby="web-tools"><h3 id="web-tools" tabindex="-1"><span id="fl-web-title">{web_label}</span></h3><ul>{example_links}</ul></nav>
 <nav class="fl-jumps" aria-label="{t("Browse tools and guides by task", "Herramientas y guías por tarea")}">
 <a href="#tasks-cook">{t("Cook", "Cocinar")} ↓</a><a href="#tasks-shop">{t("Shop", "Comprar")} ↓</a>
 <a href="#tasks-plan">{t("Budget and sharing", "Presupuesto y compras compartidas")} ↓</a><a href="#iphone-features">{t("iPhone features", "Funciones para iPhone")} ↓</a></nav>
 {task_index(locale)}</section>
-<section class="fl-featured" aria-labelledby="fl-featured-title"><h2 id="fl-featured-title">{t("Try an iPhone task", "Explora una tarea para iPhone")}</h2>
-<ul>{featured_guides(locale)}</ul></section>
-<nav class="fl-topic-nav" aria-labelledby="iphone-features">
-<h2 id="iphone-features" tabindex="-1"><span id="fl-menu-title">{t("iPhone features by topic", "Funciones para iPhone por tema")}</span></h2>
-<a class="fl-topic-search" hidden href="#fl-search-input">{t("Search this directory", "Buscar en el directorio")}</a>
-<ul><li><a href="#iphone-features" data-topic-filter="">{t("All topics", "Todos los temas")}</a></li>{topic_links}</ul></nav>
-{"".join(feature_group(group, locale) for group in GROUPS)}
 </article>
 <script type="module" src="/assets/feature-library.js"></script>'''
