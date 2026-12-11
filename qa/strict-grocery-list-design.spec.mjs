@@ -21,6 +21,7 @@ for (const market of markets) {
         await expect(page).toHaveURL(url => url.pathname === market.list && url.hash === '#worksheet');
       }
       await expect(form).toBeVisible();
+      await expect(textbox).toHaveAccessibleDescription(market.home === '/' ? /one item at a time/ : /un producto a la vez/);
       await page.evaluate(() => document.fonts.ready);
       const masthead = await banner.boundingBox();
       for (const control of [textbox, submit]) {

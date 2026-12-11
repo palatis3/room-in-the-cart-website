@@ -409,6 +409,7 @@ def worksheet(key, locale):
 <p data-pantry-location-count role="status"></p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
+<a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners with my counts", "Buscar cenas con lo que conté")} →</a>
 <p class="fg-pantry-print-heading" data-pantry-print-heading></p>'''
         toolbar_start += f'<div class="fg-sheet-toolbar fg-pantry-print"><div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Check what to restock", "Revisar qué falta comprar")} →</a></div>{draft_note}</div>'
     else:
@@ -417,7 +418,7 @@ def worksheet(key, locale):
 <button type="button" data-list-view="store" aria-pressed="false">{t("Store mode", "En la tienda")}</button></div>'''
         quick_entry = f'''<form class="fg-quick-grocery fg-print-actions" hidden data-quick-grocery>
 <label for="fg-grocery-name">{t("What do you need?", "¿Qué necesitas comprar?")}</label>
-<div class="fg-quick-fields"><input id="fg-grocery-name" name="grocery" type="text" autocomplete="off" required enterkeyhint="done" placeholder="{t("e.g. Apples", "Ej. manzanas")}">
+<div class="fg-quick-fields"><input id="fg-grocery-name" name="grocery" type="text" autocomplete="off" required enterkeyhint="done" placeholder="{t("One item, e.g. apples", "Un producto, p. ej. manzanas")}" aria-description="{t("Add one item at a time. You can set the quantity in your list.", "Agrega un producto a la vez. Puedes anotar la cantidad en tu lista.")}">
 <button type="submit">{t("Start my list", "Empezar mi lista")}</button></div></form>'''
         blank_label = t("Blank list", "Lista en blanco")
         blank_sheet = "".join(worksheet_row(key, fields, ("", "", ""), n, locale) for n in range(1, len(records) + 1))

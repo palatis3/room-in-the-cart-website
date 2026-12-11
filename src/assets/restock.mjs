@@ -112,6 +112,15 @@ function initRestock(root) {
   display(validDraft(saved) ? saved : defaults);
   delete root.dataset.restoring;
   editor.hidden = false;
+  const breakdown = root.querySelector('[data-restock-breakdown]');
+  const ledger = root.querySelector('#restock-ledger');
+  ledger.dataset.compact = '';
+  breakdown.hidden = false;
+  breakdown.addEventListener('click', () => {
+    const compact = ledger.toggleAttribute('data-compact');
+    breakdown.setAttribute('aria-expanded', String(!compact));
+    setText(breakdown, compact ? copy.showCounts : copy.hideCounts);
+  });
   print.hidden = false;
   add.hidden = false;
   add.addEventListener('click', async () => {

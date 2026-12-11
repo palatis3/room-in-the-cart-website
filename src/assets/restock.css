@@ -84,3 +84,12 @@
 .restock-work .restock-snapshot p { margin:0; font-weight:630; line-height:1.25 }
 .restock-snapshot strong { display:block; margin-top:.24rem; font-size:1.65rem; font-variant-numeric:tabular-nums }
 @media print { .restock-snapshot { display:none } }
+
+@media screen {
+  .restock-ledger[data-compact] dl { display: none; }
+  .restock-breakdown {
+    min-height: 44px; padding: .25rem 0; border: 0; background: transparent;
+    color: var(--plum); font: inherit; text-decoration: underline; text-underline-offset: .18em;
+  }
+  .restock-work a.restock-row-answer { display: inline-flex; gap: .25em; align-items: center; min-height: 44px; }
+}
