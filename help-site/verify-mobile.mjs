@@ -205,13 +205,11 @@ async function exerciseMobile(browser, base, scripted, magnified) {
             assert.ok(m.left < 16 && m.topEdge + m.height <= m.screenHeight && m.topEdge >= m.screenHeight - 72, label + ' return link below the reading column');
           }
         }).toPass({timeout: 5000});
-        // The scroll event can follow the fragment change. Keep the intended
-        // control even when the footer link is the first visible match.
-        const up = scripted ? page.locator('.floating-top[lang="' + lang + '"]') :
-          article.locator('footer a[href="#' + lang + '"]');
-        await up.waitFor({ state: 'visible' });
+        const returnName = lang === 'es' ? 'Volver arriba' : 'Back to top';
+        const up = page.getByRole('link', {name: returnName, exact: true});
+        await expect(up).toHaveCount(1);
+        await expect(up).toHaveClass('floating-top');
         assert.equal(await up.getAttribute('href'), '#' + lang);
-        if (scripted) assert.equal(await up.getAttribute('aria-label'), lang === 'es' ? 'Volver arriba' : 'Back to top');
         await up.focus();
         assert.equal(await up.evaluate(link => link === document.activeElement), true, label + ' keyboard focus');
         await page.keyboard.press('Enter');
@@ -239,8 +237,10 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         await page.locator('.switch-lang[hreflang="' + otherLang + '"]').tap();
         await page.waitForURL(base + '/' + otherTopic + '/?lang=' + otherLang + '#' + otherLang);
         await expect(page.locator('article:visible'), label + ' language change').toHaveAttribute('lang', otherLang);
-        const footerTop = page.locator('article:visible footer a[href="#' + otherLang + '"]');
-        await footerTop.tap();
+        await page.locator('article:visible footer').scrollIntoViewIfNeeded();
+        const translatedReturn = page.getByRole('link', {name: otherLang === 'es' ? 'Volver arriba' : 'Back to top', exact: true});
+        await expect(translatedReturn).toHaveCount(1);
+        await translatedReturn.tap();
         await page.waitForFunction(() => scrollY < 2);
       }
     }

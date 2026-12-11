@@ -213,6 +213,11 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
 }
 .floating-top:hover { color: var(--paper); background: var(--plum); }
 @media print { .floating-top { display: none !important; } }
+@media screen and (scripting: none) and (max-width: 420px) {
+  /* A fixed HTML return still leaves room below the last footer link without JS. */
+  html { scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
 /* Keep the return target outside the reading and form columns even on narrow screens.
    The original centered layout already has this space on wide monitors. */
 @media screen and (scripting: enabled) and (min-width: 421px) and (min-width: 16em) and (max-width: 90rem) {
@@ -240,7 +245,6 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   }
   html[data-return-strip] .floating-top { bottom: calc(6px + env(safe-area-inset-bottom)); }
 }
-.footer-base a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; }
 @media screen {
   html[data-sticky-header] { scroll-padding-top: calc(var(--site-header-height) + 8px); }
   html[data-sticky-header] .site-header { position: sticky; top: 0; }
@@ -278,9 +282,9 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
 :is(.restock-snapshot,[data-painted]) .k-shelf i:first-child { background-image:url("/assets/kitchen/jar-1.webp") }
 :is(.restock-snapshot,[data-painted]) .k-shelf i:nth-child(2) { background-image:url("/assets/kitchen/jar-2.webp") }
 :is(.restock-snapshot,[data-painted]) .k-shelf i:last-child { background-image:url("/assets/kitchen/jar-3.webp") }
-.pear-return img { width:2.8rem; height:auto; transform-origin:50% 90% }
+.footer-pear img { width:2.8rem; height:auto; transform-origin:50% 90% }
 @media(prefers-reduced-motion:no-preference) {
-  .pear-return:is(:hover,:focus,:active) img { animation:pear-wave .54s ease-in-out }
+  .footer-pear:is([data-wave],:hover,:active) img { animation:pear-wave .54s ease-in-out }
   .k-shelf i { animation:kitchen-settle .31s ease-out both }
   @keyframes pear-wave {
     30% { transform:translateY(-13%) rotate(-14deg) }
@@ -293,4 +297,4 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
     to { opacity:1; transform:none }
   }
 }
-@media print { .pear-return img,.k-shelf { display:none } }
+@media print { .footer-pear img,.k-shelf { display:none } }

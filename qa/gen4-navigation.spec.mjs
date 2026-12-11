@@ -83,8 +83,10 @@ for (const market of markets) {
     await expect(page.getByRole('banner')).toHaveCSS('position', 'relative');
     await field.scrollIntoViewIfNeeded();
     await expectClearOfHeader(page, field);
-    const footerLink = page.getByRole('contentinfo').getByRole('link', { name: market.top });
-    await footerLink.click();
+    await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+    const returnLink = page.getByRole('link', { name: market.top, exact: true });
+    await expect(returnLink).toHaveCount(1);
+    await returnLink.click();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(page.getByRole('banner').locator('.switch-lang')).toBeInViewport({ ratio: 1 });
   });
@@ -111,12 +113,13 @@ test.describe('Touch navigation', () => {
 
 test.describe('Script-free navigation', () => {
   test.use({ javaScriptEnabled: false });
-  test('footer links return to the top in both languages', async ({ page }) => {
+  test('a single arrow returns to the top without scripts in both languages', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     for (const market of markets) {
       await page.goto(market.home + '#tonight');
       await expectClearOfHeader(page, page.locator('#tonight'));
-      const top = page.getByRole('contentinfo').getByRole('link', { name: market.top });
+      const top = page.getByRole('link', { name: market.top, exact: true });
+      await expect(top).toHaveCount(1);
       await top.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(url => url.hash === '#page-top');

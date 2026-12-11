@@ -18,10 +18,12 @@ async function dataURL(name, type) {
   return 'data:' + type + ';base64,' + data.toString('base64');
 }
 
-const [figtree, icon, photo] = await Promise.all([
+const [figtree, bitter, icon, photo, pear] = await Promise.all([
   dataURL('fonts/figtree-latin-wght-normal.woff2', 'font/woff2'),
+  dataURL('fonts/bitter-latin-800.woff2', 'font/woff2'),
   dataURL('app-icon.png', 'image/png'),
   dataURL('skillet-counter-1440.avif', 'image/avif'),
+  dataURL('kitchen/pear-chef.webp', 'image/webp'),
 ]);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BINARY });
@@ -31,17 +33,18 @@ try {
   });
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
     @font-face { font-family: Figtree; src: url("${figtree}"); font-weight: 300 900; }
+    @font-face { font-family: Bitter; src: url("${bitter}"); font-weight: 800; }
     * { box-sizing: border-box; }
     body { margin: 0; background: white; color: #23251f; font-family: Figtree, sans-serif; }
     header { height: 94px; padding-inline: 54px; display: flex; align-items: center; gap: 13px;
       border-bottom: 1px solid #d6d9cf; color: #592549; font-size: 37px; font-weight: 680; letter-spacing: -.043em; }
     header img { width: 48px; height: 48px; border-radius: 11px; }
-    main { position: relative; isolation: isolate; display: grid; align-items: center; height: 536px; }
-    main > img, main::before { position: absolute; inset: 0; width: 100%; height: 100%; }
-    main > img { z-index: -2; object-fit: cover; object-position: center 53%; }
-    main::before { content: ""; z-index: -1;
-      background: linear-gradient(90deg, #faf5ecf0 0%, #faf5ecf0 36%, #faf5ece0 45%, #faf5ec00 62%); }
-    section { margin-left: 54px; width: 520px; }
+    header, h1 { font-family:Bitter,serif; font-weight:800; }
+    main { position:relative; border-radius:25px; margin:24px; display:grid; align-items:center;
+      height:484px; background:#f3f5ec; border:1px solid #dce2cf; overflow:hidden; }
+    .photo { position:absolute; right:24px; width:47%; height:90%; border-radius:20px; object-fit:cover; object-position:76% center; }
+    .chef { position:absolute; right:34px; bottom:24px; width:94px; height:auto; transform:rotate(8deg); }
+    section { margin-left:34px; width:495px; color:#44233c; }
     p, h1 { margin: 0; }
     .hero-product { color: #4f573d; font-size: 24px; font-weight: 700; }
     h1 { margin-block: 18px; font-size: 64px; font-weight: 800; line-height: 1.02;
@@ -50,7 +53,7 @@ try {
     .hero-description { font-size: 26px; line-height: 1.3; }
   </style></head><body>
     <header><img src="${icon}" alt="">Room in the Cart</header>
-    <main><img src="${photo}" alt=""><section><p class="hero-product"></p><h1></h1><p class="hero-description"></p></section></main>
+    <main><img class="photo" src="${photo}" alt=""><img class="chef" src="${pear}" alt=""><section><p class="hero-product"></p><h1></h1><p class="hero-description"></p></section></main>
   </body></html>`);
   for (const [index, locale] of locales.entries()) {
     await page.evaluate(async ({ locale, lead }) => {

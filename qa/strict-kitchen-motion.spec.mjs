@@ -89,17 +89,23 @@ for (const market of markets) {
   test('the footer return respects reduced motion and supports the keyboard in ' + market.lang, async ({page}) => {
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto(market.home);
-    const pear = page.locator('.pear-return');
-    await expect(pear).toHaveAccessibleName(market.back);
-    await pear.focus();
+    const pear = page.locator('.footer-pear');
+    await pear.scrollIntoViewIfNeeded();
+    await expect(pear).toHaveAttribute('aria-hidden','true');
+    await expect(pear.locator('a,button,[tabindex]')).toHaveCount(0);
     const image = pear.locator('img');
     await image.evaluate(img => img.decode());
+    await pear.hover();
     await expect(image).toHaveCSS('animation-name','pear-wave');
     await expect(image).toHaveCSS('animation-iteration-count','1');
     await page.emulateMedia({reducedMotion:'reduce'});
     await expect(image).toHaveCSS('animation-name','none');
     await noMotion(pear);
-    await pear.press('Enter');
+    const up = page.getByRole('link', {name:market.back, exact:true});
+    await expect(up).toHaveCount(1);
+    await expect(up).toHaveClass('floating-top');
+    await expect(up).toHaveText('↑');
+    await up.press('Enter');
     await expect(page.locator('#page-top')).toBeFocused();
   });
 }

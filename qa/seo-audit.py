@@ -99,6 +99,7 @@ def run(indexing="prelaunch"):
     assert robots.splitlines() == ['user-agent: *', 'allow: /'] + ([f'sitemap: {ORIGIN}/sitemap.xml'] if public else [])
     result = []
     for path, p in sorted(pages.items()):
+        assert p.anchors.count('#page-top') == 1, (path, 'one return-to-top action')
         assert p.h1 == 1 and len(set(p.identifiers)) == len(p.identifiers), path
         assert p.meta.get('color-scheme') == 'only light' and p.meta.get('theme-color') == '#ffffff', path
         assert set(p.meta['robots'].replace(' ', '').lower().split(',')) == {'index' if public and path not in error_pages else 'noindex', 'follow'}, path

@@ -18,7 +18,8 @@ test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 568 } });
 for (const m of markets) {
   test('the localized feature guides can be reached without JavaScript in ' + m.lang, async ({ page }) => {
     await page.goto(m.home);
-    const features = page.locator('#app-features');
+    const features = page.locator('#app-features .overview-cards');
+    await expect(page.locator('#app-features .overview-directory')).toHaveAttribute('href', m.features);
     const destinations = [m.food + '#package-date', m.features + '#review-receipt-photo', m.food + '#talk-or-type', m.shopping + '#pack-title'];
     await expect(features.getByRole('link')).toHaveCount(m.titles.length);
     for (const [index, name] of m.titles.entries()) {

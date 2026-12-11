@@ -86,8 +86,10 @@ test.describe('the two homepage plan cards', () => {
 test('loading the Spanish pantry photo preserves the position of the plans below it', async ({page}) => {
   await page.setViewportSize({width:320, height:568});
   let releasePhoto;
+  let requestSeen = false;
   const gate = new Promise(resolve => { releasePhoto = resolve; });
   await page.route('**/screens/es-MX/build14-pantry-*.webp', async route => {
+    requestSeen = true;
     await gate;
     await route.continue();
   });
@@ -96,11 +98,15 @@ test('loading the Spanish pantry photo preserves the position of the plans below
     await page.evaluate(() => document.fonts.ready);
     const photo = page.locator('.tonight-example img');
     const plan = page.locator('#household');
-    await plan.scrollIntoViewIfNeeded();
+    // The real-life examples now sit between this lazy image and the plans.
+    // Bring the photo near the viewport so WebKit actually requests it.
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => requestSeen).toBe(true);
     await expect(photo).toHaveJSProperty('complete', false);
     const top = () => plan.evaluate(el => el.getBoundingClientRect().top + scrollY);
     const positionBeforeImage = await top();
     releasePhoto();
+    await expect.poll(() => photo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     await photo.evaluate(img => img.decode());
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(Math.abs(await top() - positionBeforeImage)).toBeLessThanOrEqual(1);

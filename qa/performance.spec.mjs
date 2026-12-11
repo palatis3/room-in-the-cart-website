@@ -53,7 +53,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
       await image.decode();
       return new URL(image.currentSrc).pathname;
     });
-    expect(thumbnail.endsWith(pantryCapture + '-360.webp')).toBe(true);
+    expect(thumbnail.endsWith(pantryCapture + '-240.webp')).toBe(true);
     expect(await page.evaluate(url => performance.getEntriesByName(url).length, original)).toBe(0);
     await zoom.click();
     const full = page.locator('#screen-dialog img');
