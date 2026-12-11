@@ -262,6 +262,33 @@ async function exerciseMobile(browser, base, scripted, magnified) {
   }
 }
 
+// Slow fonts and different installed fallbacks must not move a fragment the reader
+// already reached. Both desktop CI and a phone can encounter different font metrics.
+async function verifyColdLandscape(browser, base) {
+  const page = await browser.newPage({...devices['iPhone 16'], javaScriptEnabled: false, viewport: {width: 740, height: 320}});
+  let releaseFont;
+  const reading = new Promise(resolve => { releaseFont = resolve; });
+  try {
+    await page.route('**/shell.css', async route => {
+      const response = await route.fetch();
+      const css = await response.text();
+      await route.fulfill({response, body: css + '\nbody { font-family: Figtree, monospace; }'});
+    });
+    await page.route('**/figtree-*.woff2', async route => { await reading; await route.continue(); });
+    await page.goto(base + '/privacy/?lang=es#rights-es', {waitUntil: 'domcontentloaded'});
+    const heading = page.locator('#rights-es');
+    const offset = () => heading.evaluate(el => Math.abs(el.getBoundingClientRect().top));
+    await expect.poll(offset, {message: 'Spanish rights heading reached with the fallback font'}).toBeLessThanOrEqual(2);
+    releaseFont();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForLoadState('load');
+    await expect.poll(offset, {message: 'late font preserves the rights heading position'}).toBeLessThanOrEqual(2);
+  } finally {
+    releaseFont();
+    await page.close();
+  }
+}
+
 async function verifyTopicSearch(browser, base) {
   const page = await browser.newPage();
   try {
@@ -355,6 +382,7 @@ export async function verifyMobileHelp() {
       try {
         await verifyHelpAnswers(browser, base);
         await verifyTopicSearch(browser, base);
+        await verifyColdLandscape(browser, base);
         for (const scripted of [true, false]) {
           await verifyMissingLinks(browser, base, scripted);
           for (const magnified of [false, true]) await exerciseMobile(browser, base, scripted, magnified);
