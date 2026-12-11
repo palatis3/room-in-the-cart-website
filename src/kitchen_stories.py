@@ -57,6 +57,7 @@ def pack_intro(locale):
         return local(locale, en, es)
 
     actions = f'''<nav class="ks-actions" aria-label="{t("Pack comparison", "Comparación de paquetes")}">
+<a class="button" data-resume-comparison hidden href="#pack-heading">{t("Continue my comparison", "Continuar mi comparación")}</a>
 <a class="button" href="#pack-priceA">{t("Enter prices", "Anotar precios")}</a>
 <a href="#egg-cartons">{t("Egg carton example", "Ejemplo con huevos")}</a></nav>'''
     # The result link exposes the full authentic screen; only desktop loads the illustration.
@@ -65,7 +66,7 @@ def pack_intro(locale):
 <img loading="lazy" src="/assets/screens/{locale}/egg-pack-result.png" width="{width}" height="{height}" alt="{t("Six eggs cost less at checkout in this example.", "En este ejemplo, el cartón de seis cuesta menos en caja.")}"></a></div>'''
     return tool_intro(locale,
         t("Which pack costs less?", "¿Qué paquete conviene?"),
-        t("See the price per egg and your total.", "Ve el precio por kilo y el total en caja."),
+        t("Unit price and checkout total.", "Precio por unidad y total en caja."),
         actions, css_class="tool-intro ks-pack-intro", visual=art)
 
 

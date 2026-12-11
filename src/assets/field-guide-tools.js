@@ -1,4 +1,5 @@
 import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
+import {purchaseText} from './pack-amounts.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
 import { affectedGroceryIds, clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
@@ -143,6 +144,11 @@ if (worksheet) {
       code + ' ' + (value.split('.')[0] || '0') + '.' + (value.split('.')[1] || '').padEnd(2, '0'));
     const unit = pricing.checkoutPack ? t('pack', 'paquete') : pricing.basisLabel || t('unit', 'unidad');
     const price = (prices.length ? prices.join(' · ') : t('Price needed', 'Falta el precio')) + ' / ' + unit;
+    if (pricing.purchase) {
+      const currency = pricing.purchase.currency;
+      const decision = purchaseText(pricing.purchase,pricing.count,pricing.prices[currency],currency,document.documentElement.lang);
+      if (decision) return pricing.count + ' × ' + pricing.basisLabel + '\n' + decision;
+    }
     if (!dinner) return price;
     const count = t('Checkout quantity', 'Cantidad a comprar') + ' · ' + (pricing.count || '—');
     const size = pricing.checkoutPack && (pricing.basisLabel !== 'pack' && pricing.basisLabel
@@ -239,7 +245,16 @@ if (worksheet) {
     receiptHost.hidden = true;
     sheetTitle.parentElement.after(receiptHost);
   }
+  let renderedReceipt;
+  let lastImport;
   function refreshReceipt() {
+    if (renderedReceipt !== importReceipt?.id) {
+      renderedReceipt = importReceipt?.id;
+      const seenKey = key + ':last-viewed-import';
+      lastImport = !!renderedReceipt && readDraft(seenKey) === renderedReceipt;
+      if (renderedReceipt && !lastImport) saveDraft(seenKey,renderedReceipt);
+    }
+    receiptHost.toggleAttribute('data-last-import', !!lastImport);
     showImportReceipt(receiptHost, importReceipt, result => {
       memoryDraft = null;
       restore();
@@ -248,7 +263,7 @@ if (worksheet) {
         : t('Import undone.', 'Se deshizo la importación.');
       status.tabIndex = -1;
       status.focus();
-    }, receiptLink);
+    }, receiptLink, lastImport);
     refreshReceiptLink();
     placeListActions();
   }

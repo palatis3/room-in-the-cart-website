@@ -5,8 +5,8 @@ const markets = [
     cook:'Cook with eggs', expression:'What can I cook with eggs and rice?',
     generic:'What can I cook with eggplant and cooked rice?', private:'What can I cook without eggs and rice?',
     cases:[
-      ['expiration date','printed-package-date'], ['expiry','printed-package-date'], ['use soon','check-a-food-date'],
-      ['coupon expiry','check-a-coupon'], ['draft','finish-receipt-draft'], ['phone locks','finish-receipt-draft'],
+      ['expiration date','printed-package-date'], ['expiry','printed-package-date'], ['what should I use first','check-a-food-date'], ['use soon','check-a-food-date'],
+      ['coupon expiry','check-a-coupon'], ['draft','finish-receipt-draft'], ['phone locks','finish-receipt-draft'], ["yesterday’s receipt",'finish-receipt-draft'],
       ['scan my grocery receipt','review-receipt-photo'], ["what’s in my pantry",'food-by-location'],
       ['I used two eggs','talk-or-type'], ['family plan','task-free'], ['new phone','task-household'],
       ['restore my records','recover-records'], ['share a live list','task-shared'],
@@ -16,7 +16,8 @@ const markets = [
     generic:'¿Qué cocino con berenjena y arroz cocido?', private:'¿Qué puedo cocinar sin huevos y arroz?',
     cases:[
       ['fecha de caducidad','printed-package-date'], ['vencimiento','printed-package-date'], ['por caducar','check-a-food-date'],
-      ['vencimiento de un cupón','check-a-coupon'], ['borrador','finish-receipt-draft'], ['bloqueé la pantalla','finish-receipt-draft'],
+      ['usar primero','check-a-food-date'], ['primero','check-a-food-date'], ['¿qué uso primero?','check-a-food-date'],
+      ['vencimiento de un cupón','check-a-coupon'], ['borrador','finish-receipt-draft'], ['bloqueé la pantalla','finish-receipt-draft'], ['ticket de ayer','finish-receipt-draft'],
       ['solo comida','review-receipt-photo'], ['qué hay en mi despensa','food-by-location'],
       ['usé dos huevos','talk-or-type'], ['plan familiar','task-free'], ['cambié de teléfono','task-household'],
       ['recuperar mis registros','recover-records'], ['lista en tiempo real','task-shared'],

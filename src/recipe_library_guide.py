@@ -68,8 +68,8 @@ def render(locale):
     dinner_screen = stories.evidence(locale, "05-dinners-guide-detail.webp", "05-dinners.webp", (1126, t(580, 604)),
         t("Dinners has a Dinner library for saved recipes and a This week view for planned meals.", "En Cenas puedes elegir Biblioteca de cenas para buscar tus recetas o Esta semana para ver qué vas a preparar."),
         t("Open Dinner library to find a recipe you saved. Choose This week after you’ve picked a night to cook it.", "Abre Biblioteca de cenas para buscar una receta guardada. Elige Esta semana cuando ya tenga fecha en el menú."))
-    reserved_screen = _capture(locale, "10-reserved-lunch",
-        t("The shared planning screen shows a serving of Arroz set aside for lunch.",
+    reserved_screen = _capture(locale, t("batch-reserved-rice-full", "batch-reserved-rice-zoom"),
+        t("The shared planning screen shows one serving of rice set aside for lunch.",
           "El plan de tres noches muestra una porción de Arroz apartada para el almuerzo."),
         t("Enlarge the lunch hold", "Ampliar la reserva para el almuerzo"),
         t("In this separate Household example, one serving of rice is already set aside for lunch when the shopper reviews three recipes.",

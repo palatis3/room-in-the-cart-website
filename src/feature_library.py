@@ -134,7 +134,7 @@ def task_index(locale):
             groups.append(f'<div class="fl-kind"><h3>{heading}</h3><ul>{links}</ul></div>')
         columns.append(
             f'<section class="fl-task" id="tasks-{task}" aria-labelledby="tasks-{task}-title">'
-            f'<h2 id="tasks-{task}-title">{escape(local(locale, *titles))}</h2>{"".join(groups)}</section>'
+            f'<h2 id="tasks-{task}-title" tabindex="-1">{escape(local(locale, *titles))}</h2>{"".join(groups)}</section>'
         )
     return f'<div class="fl-directory">{"".join(columns)}</div>'
 
@@ -152,6 +152,12 @@ def feature_links(group, locale):
         (route(key, locale), local(locale, en, es))
         for key, en, es in group["links"]
     ]
+    if group["id"] == "records":
+        links.append((
+            route("receipt", locale) + "#receipt-interruption",
+            local(locale, "Find yesterday’s receipt or draft on iPhone",
+                  "Encuentra el ticket o borrador de ayer en el iPhone"),
+        ))
     if group["id"] == "shopping":
         links.append((
             route("shared", locale) + "#request",
@@ -252,7 +258,7 @@ def feature_group(group, locale):
 {action_link(item, group_id, locale)}</details>''')
     back = local(locale, "Back to topics", "Volver a los temas")
     return f'''<section class="fl-group" id="{group_id}" tabindex="-1" aria-labelledby="heading-{group_id}">
-<div class="fl-group-intro"><span class="fl-location">{escape(local(locale, *group["location"]))} · {len(cards)} {local(locale, "tasks", "tareas")}</span><h2 id="heading-{group_id}">{escape(local(locale, *group["title"]))}</h2>
+<div class="fl-group-intro"><span class="fl-location">{escape(local(locale, *group["location"]))} · {len(cards)} {local(locale, "tasks", "tareas")}</span><h2 id="heading-{group_id}" tabindex="-1">{escape(local(locale, *group["title"]))}</h2>
 <p>{escape(local(locale, *group["intro"]))}</p>{feature_links(group, locale)}{screen_preview(group_id, locale)}</div>
 <div class="fl-group-list">{"".join(cards)}<a class="fl-back" href="#iphone-features">{back} <span aria-hidden="true">↑</span></a></div></section>'''
 
@@ -332,16 +338,16 @@ def render(locale):
 <img src="{screen}-guide-detail.webp" width="1136" height="720" alt="{caption}" fetchpriority="high"></a></div>
 <figcaption><a href="{route("food", locale)}#count-one-shelf">{t("Count one shelf", "Cuenta una repisa")} <span aria-hidden="true">→</span></a> {caption}</figcaption></figure></header>
 <section class="fl-other" aria-labelledby="fl-other-title"><h2 id="fl-other-title">{t("Browser tools, guides and plans", "Herramientas web, guías y planes")}</h2>
-<nav class="fl-quick" id="web-tools" tabindex="-1" aria-labelledby="fl-example-title"><h3 id="fl-example-title"><span id="fl-web-title">{web_label}</span></h3><ul>{example_links}</ul></nav>
+<nav class="fl-quick" id="fl-example-title" aria-labelledby="web-tools"><h3 id="web-tools" tabindex="-1"><span id="fl-web-title">{web_label}</span></h3><ul>{example_links}</ul></nav>
 <nav class="fl-jumps" aria-label="{t("Browse tools and guides by task", "Herramientas y guías por tarea")}">
 <a href="#tasks-cook">{t("Cook", "Cocinar")} ↓</a><a href="#tasks-shop">{t("Shop", "Comprar")} ↓</a>
 <a href="#tasks-plan">{t("Budget and sharing", "Presupuesto y compras compartidas")} ↓</a><a href="#iphone-features">{t("iPhone features", "Funciones para iPhone")} ↓</a></nav>
 {task_index(locale)}</section>
 <section class="fl-featured" aria-labelledby="fl-featured-title"><h2 id="fl-featured-title">{t("Try an iPhone task", "Explora una tarea para iPhone")}</h2>
 <ul>{featured_guides(locale)}</ul></section>
-<nav class="fl-topic-nav" id="iphone-features" tabindex="-1" aria-labelledby="fl-menu-title">
-<h2 id="fl-menu-title">{t("iPhone features by topic", "Funciones para iPhone por tema")}</h2>
-<a class="fl-topic-search" hidden href="#fl-search-input">{t("Search tools and iPhone features", "Buscar herramientas y funciones para iPhone")}</a>
+<nav class="fl-topic-nav" aria-labelledby="iphone-features">
+<h2 id="iphone-features" tabindex="-1"><span id="fl-menu-title">{t("iPhone features by topic", "Funciones para iPhone por tema")}</span></h2>
+<a class="fl-topic-search" hidden href="#fl-search-input">{t("Search this directory", "Buscar en el directorio")}</a>
 <ul><li><a href="#iphone-features" data-topic-filter="">{t("All topics", "Todos los temas")}</a></li>{topic_links}</ul></nav>
 {"".join(feature_group(group, locale) for group in GROUPS)}
 </article>

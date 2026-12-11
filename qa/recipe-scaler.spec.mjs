@@ -43,7 +43,7 @@ for (const market of markets) {
     await expect(form.locator('[name="original"]')).toHaveAttribute('aria-invalid', 'true');
     await form.locator('[name="original"]').fill('2');
     await form.locator('[type="submit"]').click();
-    await expect(tool.locator('[data-result-name]')).toBeFocused();
+    await expect(tool.locator('#rs-result-heading')).toBeFocused();
     await page.evaluate(() => { window.print = () => { document.body.dataset.didPrint = 'yes'; }; });
     await tool.locator('[data-print]').click();
     await expect(page.locator('body')).toHaveAttribute('data-did-print', 'yes');

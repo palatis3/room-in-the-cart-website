@@ -276,8 +276,14 @@
 @media screen and (max-width: 23rem) {
   /* Leave room for both pack totals, including the arithmetic, on short phones. */
   #main .calc-page .tool-intro { margin-block-end: .3rem; }
-  #main .calc-page .pack-calculator { padding-block-start: .5rem; }
-  #main .calc-page .pc-result-summary { padding-block: .6rem; }
+  #main .calc-page .pack-calculator {
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+    padding: .5rem .45rem .9rem;
+  }
+  #main .calc-page .pc-result-summary { padding: .5rem .55rem; }
+  #main .calc-page .pc-result-summary [data-status] { margin-top: .35rem; padding-top: .3rem; }
+  #main .calc-page .pc-result-summary [data-pack-quantities] { font-size: 1rem; line-height: 1.25; }
 }
 @media screen {
   /* Keep each price and unit together when large text leaves little room. */

@@ -220,7 +220,15 @@ document.addEventListener('focusin', ({ target }) => {
 // Opening a disclosure, loading fonts or rendering the home panels can move
 // a fragment after the browser has scrolled. Respect history and user input.
 const landingHash = location.hash;
-const landingTarget = document.getElementById(landingHash.slice(1));
+const directoryPath = siteHeader.querySelector('a[href$="#iphone-features"]')?.pathname;
+const referrer = document.referrer && new URL(document.referrer);
+const fromDirectory = referrer?.origin === location.origin &&
+  referrer.pathname === directoryPath && directoryPath !== location.pathname;
+function landingElement() {
+  if (landingHash) return document.getElementById(landingHash.slice(1));
+  return fromDirectory ? document.querySelector('main h1') : null;
+}
+const landingTarget = landingElement();
 const disclosure = landingTarget?.closest('main details');
 const homeIntro = {
   '#taco-night': '.hp-demo-intro',
@@ -239,7 +247,19 @@ if (landingTarget?.closest('main') && performance.getEntriesByType('navigation')
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (!pendingJump.signal.aborted && location.hash === landingHash) {
         // Tool startup may have replaced the original field or result.
-        const target = document.getElementById(landingHash.slice(1));
+        const target = landingElement();
+        if (target && (fromDirectory || target.matches('.fl-group, .fl-task'))) {
+          const focusable = 'h1, h2, h3, h4, input, select, button, summary, a[href]';
+          const heading = target.matches(focusable) ? target :
+            document.getElementById(target.getAttribute('aria-labelledby')) || target.querySelector(focusable);
+          if (heading?.getClientRects().length) {
+            if (heading.tabIndex < 0) heading.tabIndex = -1;
+            heading.focus({preventScroll: true});
+            heading.scrollIntoView({block: 'start', behavior: 'instant'});
+            pendingJump.abort();
+            return;
+          }
+        }
         const intro = homeIntro ? target?.querySelector(homeIntro) : target;
         if (intro?.getClientRects().length) {
           const box = intro.getBoundingClientRect();

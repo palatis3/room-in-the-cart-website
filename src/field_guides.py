@@ -361,8 +361,13 @@ def worksheet_row(key, fields, record, number, locale):
         cells.append(f'''<td class="fg-picked"><label><input type="checkbox" aria-label="{label}, {row_label}">
 <span class="fg-cell-name" aria-hidden="true">{label}</span></label></td>''')
     for label, value in zip(fields[-len(record):], record):
+        result = ""
+        if key == "pantry" and label == fields[-1]:
+            dinner = route("meals", locale) + "?from=pantry#ingredient-dinners"
+            link = local(locale, "Find dinner with the available amount", "Buscar una cena con lo disponible")
+            result = f'<div class="fg-row-dinner" data-row-dinner hidden><span></span> <a href="{dinner}">{link}</a></div>'
         cells.append(f'''<td><span class="fg-cell-name" aria-hidden="true">{label}</span>
-<input type="text" value="{escape(value)}" aria-label="{label}, {row_label}" autocomplete="off"><span class="fg-print-value"></span></td>''')
+<input type="text" value="{escape(value)}" aria-label="{label}, {row_label}" autocomplete="off"><span class="fg-print-value"></span>{result}</td>''')
     return "<tr>" + "".join(cells) + "</tr>"
 
 
@@ -398,7 +403,7 @@ def worksheet(key, locale):
         toolbar_start = f'''<div id="freezer-sheet" class="fg-pantry-location">
 <div hidden data-pantry-location-controls>
 <label for="pantry-place">{t("Where are you counting?", "¿Qué lugar vas a revisar?")}</label>
-<select id="pantry-place"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select>
+<span class="fg-place-picker"><select id="pantry-place"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select><span data-place-label aria-hidden="true"></span></span>
 <p>{t("Choose a place to see or print just those rows. For a single shelf or drawer, enter its name under Location.", "Elige un lugar para ver o imprimir solo esos renglones. Si cuentas una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
 <p data-pantry-location-count role="status"></p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
@@ -545,10 +550,10 @@ def receipt_sorting_example(page, locale):
 <p class="fg-receipt-outcome">{t("Leave the bag fee on the receipt. The sandwich stays there too. You ate it on the way home, so there’s nothing to put away.", "Deja el cargo por bolsa en el ticket. El sándwich también queda ahí. Ya te lo comiste y no hay nada que guardar.")}</p>
 </div>
 <section class="guide-check guide-access" id="receipt-interruption" aria-labelledby="receipt-interruption-title">
-<h3 id="receipt-interruption-title">{t("Pause a receipt on iPhone", "Deja un ticket a medias en el iPhone")}</h3>
+<h3 id="receipt-interruption-title">{t("Find a saved receipt or draft on iPhone", "Encuentra un ticket o borrador guardado en el iPhone")}</h3>
+<p>{t("On the same iPhone, open <b>History → Receipts and drafts</b>. Pick your receipt. For a draft, you’ll see the last version you saved.", "En el mismo iPhone, abre <b>Historial → Recibos y borradores</b>. Elige tu ticket. Si es un borrador, verás la última versión que guardaste.")}</p>
 <ol class="guide-instructions"><li>{t("Before you leave the app or lock your screen, tap <b>Save draft on this iPhone</b> if it appears. If you leave without saving, reopen or rescan the receipt.", "Antes de salir de la app o bloquear la pantalla, toca <b>Guardar borrador en este iPhone</b> si aparece. Si saliste sin guardar, abre o escanea el ticket otra vez.")}</li>
-<li>{t("Changed two cans to one? Tap <b>Update saved draft</b> to keep the change.", "¿Cambiaste dos latas por una? Toca <b>Actualizar el borrador guardado</b> para conservar el cambio.")}</li>
-<li>{t("On the same iPhone, open <b>History → Receipts and drafts</b> to finish the last version you saved.", "En el mismo iPhone, abre <b>Historial → Recibos y borradores</b> para terminar la última versión que guardaste.")}</li></ol>
+<li>{t("Changed two cans to one? Tap <b>Update saved draft</b> to keep the change.", "¿Cambiaste dos latas por una? Toca <b>Actualizar el borrador guardado</b> para conservar el cambio.")}</li></ol>
 </section>
 <script type="module" src="/assets/grocery-guide-examples.mjs"></script></section>'''
 
@@ -596,7 +601,7 @@ def render(key, locale):
                                     "Toca las quesadillas para revisar qué ingredientes tienes y cuánto necesitas antes de cocinar."))
             dinner_link = route("meals", locale) + "?from=pantry#ingredient-dinners"
             dinner_label = t("Find dinner with my food", "Buscar una cena con lo que tengo")
-            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p data-pantry-for-dinner aria-live="polite">{t("The dinner finder checks all the places you counted and leaves out the food you set aside.", "Para buscar una cena usamos los alimentos de todos los lugares que contaste y descontamos lo que apartaste.")}</p><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#weekly-menu"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
+            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p data-pantry-for-dinner aria-live="polite">{t("The dinner finder checks all the places you counted and leaves out the food you set aside.", "Para buscar una cena usamos los alimentos de todos los lugares que contaste y descontamos lo que apartaste.")}</p><section data-pantry-date-help hidden></section><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#weekly-menu"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
             example = ""
         else:
             side = device_figure("08-beans-partial", locale,

@@ -1,6 +1,6 @@
 import {reviewPlanImport} from './list-import.mjs';
 import {readDraft, saveDraft, worksheetKey} from './shopping-drafts.mjs';
-import {savedPantry, pantrySummary} from './weekly-menu-pantry.js';
+import {savedPantry, pantrySummary, dateHelp} from './weekly-menu-pantry.js';
 import { weeks } from './weekly-menu-food.js';
 import {starterFoods, matchDinners, foodAmounts} from './weekly-menu-matches.js';
 
@@ -239,7 +239,7 @@ function quickSummary(label, missing) {
   return [label, ...missing.map(line => line.replace(/ (\S+)$/, '\u00a0$1'))].join(' · ');
 }
 
-function matchResults(locale, foods, day, servings, priorImports = new Set()) {
+function matchResults(locale, foods, day, servings, priorImports = new Set(), sample = false) {
   const t = (en, es) => tr(locale, en, es);
   const {days} = weeks[locale];
   const matches = matchDinners(locale, foods, servings);
@@ -253,6 +253,7 @@ function matchResults(locale, foods, day, servings, priorImports = new Set()) {
       : t('Update this dinner’s list', 'Actualizar la lista de esta cena');
     const hasList = priorImports.has('dinner:' + meal.id + ':' + locale);
     return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 id="wm-result-${h(meal.id)}" tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
+      ${sample ? '<small>' + t('Uses example ingredients', 'Incluye ingredientes de ejemplo') + '</small>' : ''}
       <strong data-match-shortage>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
       ${missing ? '<ul>' + missing + '</ul>' : ''}
       <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button>
@@ -291,11 +292,14 @@ function ingredientFinder(locale, state, personal) {
       <button type="button" class="wm-action" data-use-counts>${t('Use the pantry counts saved here', 'Usar las cantidades que guardé aquí en la despensa')}</button>
       <button type="button" class="wm-text" data-keep-counts>${t('Keep the amounts I entered for dinner', 'Conservar lo que anoté para la cena')}</button>
     </div>
+    <div class="wm-finder-head"><h2 id="wm-match-heading">${personal ? t('Your dinner ingredients', 'Tus ingredientes para la cena') : t('Dinner with example ingredients', 'Cena con ingredientes de ejemplo')}</h2>
+    <button type="button" class="wm-action wm-interactive" data-personal-ingredients ${personal ? 'hidden' : ''}>${t('Use my ingredients', 'Usar mis ingredientes')}</button></div>
     <div class="wm-quick-match" ${first ? '' : 'hidden'} data-quick-match><strong>${h(first?.title || '')}</strong><span>${first ? h(summary) : ''}</span></div>
-    <div class="wm-finder-head"><h2 id="wm-match-heading">${t('Food you can use', 'Lo que tienes a la mano')}</h2>
+    <div class="wm-finder-head">
     <p>${t('Leave out anything you’ve set aside.', 'Descuenta lo que ya apartaste.')} <span data-finder-example>${t('Example for two · 1 can of beans and 4 tortillas leave just the cheddar to buy.', 'Ejemplo para dos · Con tortillas, queso y cebolla solo faltan los frijoles para las enfrijoladas.')}</span></p>
     <p class="wm-locale-note">${t('Menus and dinner amounts are saved separately for each language in this browser.', 'Este navegador guarda el menú y las cantidades de cada idioma por separado.')}</p></div>
     <p class="wm-pantry-source" data-finder-source hidden></p>
+    <section data-finder-date-help hidden></section>
     <a class="wm-results-jump" data-jump-matches tabindex="0" ${first ? 'href="#wm-result-' + h(first.id) + '"' : 'hidden'}>${t('See dinner suggestions', 'Ver las cenas sugeridas')} <span aria-hidden="true">↓</span></a>
     <fieldset class="wm-static wm-finder-lock" disabled>
     <form class="wm-match-form">${foodFields(locale,foods)}
@@ -308,7 +312,7 @@ function ingredientFinder(locale, state, personal) {
     <div class="wm-match-options">
     <div class="wm-draw wm-interactive"><button type="button" class="wm-action" data-draw-dinner aria-controls="wm-match-results">${t('Pick a dinner for me', 'Elige una cena por mí')}</button>
     <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
-    <div class="wm-results" id="wm-match-results" data-match-results data-language-anchor="#ingredient-dinners">${matchResults(locale, foods, 0, state.nights[0].servings)}</div>
+    <div class="wm-results" id="wm-match-results" data-match-results data-language-anchor="#ingredient-dinners">${matchResults(locale, foods, 0, state.nights[0].servings, new Set(), !personal)}</div>
     </fieldset>
     <p class="wm-finder-foot">${t('Add a dinner to the menu to include it in the weekly list. We use the amounts already on that list first, then your dinner counts.', 'Agrega una cena al menú para incluirla en la lista semanal. Primero usamos lo que ya anotaste en esa lista. Para los demás alimentos, usamos lo que contaste para la cena.')}</p>
     </section>`;
@@ -604,12 +608,17 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     finder.querySelector('[data-add-food]').disabled = new Set(foods.map(([id]) => id)).size >= weeks[locale].groceries.length;
     const day = Number(finder.elements.matchDay.value) || 0;
     const servings = state.nights[day].servings;
-    root.querySelector('[data-finder-example]').hidden = mode === 'personal' || pantryEntry || searchedFoods || servings !== 2 ||
+    const sample = !!finder.querySelector('.wm-food[data-food-source="example"] [data-example-amount]');
+    root.querySelector('#wm-match-heading').textContent = sample
+      ? t('Dinner with example ingredients', 'Cena con ingredientes de ejemplo')
+      : t('Your dinner ingredients', 'Tus ingredientes para la cena');
+    root.querySelector('[data-personal-ingredients]').hidden = !sample;
+    root.querySelector('[data-finder-example]').hidden = !sample || mode === 'personal' || pantryEntry || searchedFoods || servings !== 2 ||
       !!finder.querySelector('.wm-food:not([data-food-source="example"])');
     matchServings.value = String(servings);
     const sheet = readDraft(worksheetKey('list'));
     const priorImports = new Set(Array.isArray(sheet?.rows) ? sheet.rows.map(row => row?.recipeSource?.recipeKey) : []);
-    matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings, priorImports)
+    matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings, priorImports, sample)
       : '<p>' + t('Enter a quantity of zero or more for each ingredient.', 'Anota una cantidad de cero o más para cada ingrediente.') + '</p>';
     const cook = root.querySelector('.wm-cook');
     if (Number(cook.dataset.servings) !== servings) cook.outerHTML = featuredRecipe(locale, servings);
@@ -724,8 +733,14 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
   ]).filter(([id]) => knownIds.has(id));
   let pairs = savedPairs;
   const searchedFoods = initialVisit ? directoryFoods(knownIds) : null;
-  const pantry = pantryEntry || savedPairs.some(([, ,source]) => source === 'pantry') ? savedPantry(locale) : null;
+  let pantry = pantryEntry || savedPairs.some(([, ,source]) => source === 'pantry') ? savedPantry(locale) : null;
+  function showPantryDateHelp(counts) {
+    const help = root.querySelector('[data-finder-date-help]');
+    help.hidden = !counts.skipped.some(row => row.reason === 'food');
+    if (!help.hidden) help.innerHTML = dateHelp(locale);
+  }
   if (pantryEntry) {
+    showPantryDateHelp(pantry);
     const manualPairs = savedPairs.filter(([, ,origin]) => origin === 'manual');
     const manualIds = new Set(manualPairs.map(([id]) => id));
     pairs = [...manualPairs, ...pantry.foods.filter(([id]) => !manualIds.has(id)).map(([id,n]) => [id,n,'pantry'])];
@@ -890,6 +905,29 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       if (pantryEntry && !work.finder) remember(finder);
       open(btn.dataset.openWeek, true);
       return;
+    }
+    if (btn.matches('[data-personal-ingredients]')) {
+      const rows = [...finder.querySelectorAll('.wm-food')];
+      const entered = rows.filter(row => row.dataset.foodSource !== 'example').map(row =>
+        [row.querySelector('select').value, row.querySelector('input').value, row.dataset.foodSource]);
+      const counts = savedPantry(locale);
+      const enteredIds = new Set(entered.map(([id]) => id));
+      for (const [id, amount] of counts.foods) {
+        if (!enteredIds.has(id)) entered.push([id, amount, 'pantry']);
+      }
+      pantry = counts;
+      if (counts.foods.length || counts.skipped.length) {
+        source.textContent = pantrySummary(locale, counts);
+        source.hidden = false;
+        showPantryDateHelp(counts);
+      }
+      if (!entered.length) entered.push(['tortilla', '', 'manual']);
+      for (const row of rows) row.remove();
+      finder.insertAdjacentHTML('afterbegin', foodFields(locale, entered));
+      updateFinder();
+      remember(finder);
+      finder.querySelector('select').focus();
+      announce(t('Using your ingredients for dinner.', 'Ya puedes planear la cena con tus ingredientes.'));
     }
     if (btn.matches('[data-use-counts]')) {
       const replace = new Set(differences);

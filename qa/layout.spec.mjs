@@ -556,8 +556,9 @@ test('compatible pack sizes convert and the draft follows an intentional languag
 
   const fresh = await context.newPage();
   await openPage(fresh, pages.packs[1] + '#pack-calculator');
-  await expect(fresh.locator('#pack-currency')).toHaveValue('MXN');
-  await expect(fresh.locator('#pack-need')).not.toHaveValue('750');
+  await expect(fresh.locator('[data-resume-comparison]')).toBeVisible();
+  await expect(fresh.locator('#pack-currency')).toHaveValue('USD');
+  await expect(fresh.locator('#pack-need')).toHaveValue('750');
 });
 
 test.describe('touch and display preferences', () => {

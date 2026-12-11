@@ -63,13 +63,13 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 .wm-actions small { font-size: .94rem; color: var(--muted); }
 .wm-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 .weekly-menu[data-ready] .wm-static,
-.weekly-menu:not([data-ready]) .wm-interactive:not(.wm-week-controls, .wm-week-choices, .wm-finder-lock *) { display: none; }
+.weekly-menu:not([data-ready]) .wm-interactive:not(.wm-week-controls, .wm-week-choices, [data-personal-ingredients], .wm-finder-lock *) { display: none; }
 .wm-finder-lock { min-width: 0; padding: 0; margin: 0; border: 0; }
 .wm-finder-lock:disabled :is(button, select, input) { cursor: default; }
 .wm-finder-lock:disabled button { opacity: .55; }
-.weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices, .wm-finder-lock .wm-interactive) { visibility: hidden; }
+.weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices, [data-personal-ingredients], .wm-finder-lock .wm-interactive) { visibility: hidden; }
 @media not (scripting: enabled) {
-  .weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices, .wm-finder-lock .wm-interactive) { display: none; }
+  .weekly-menu:not([data-ready]) :is(.wm-week-controls, .wm-week-choices, [data-personal-ingredients], .wm-finder-lock .wm-interactive) { display: none; }
 }
 @media (max-width: 64rem) {
   .wm-layout { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }

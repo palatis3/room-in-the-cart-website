@@ -141,7 +141,8 @@ export function enhanceScaler(root) {
   const printButton = root.querySelector('[data-print]');
   const transferStatus = root.querySelector('[data-transfer-status]');
   const openList = root.querySelector('[data-open-list]');
-  const resultHeading = root.querySelector('[data-result-name]');
+  const resultHeading = root.querySelector('#rs-result-heading');
+  const resultName = root.querySelector('[data-result-name]');
   let lastRowId = 0;
   let recipeKey;
   let ingredientLocale = locale;
@@ -268,7 +269,7 @@ export function enhanceScaler(root) {
         showField(input, message ? c[message] : '');
       }
     }
-    resultHeading.textContent = recipe.name.trim() || c.result;
+    resultName.textContent = recipe.name.trim();
     const servings = count => count.n === count.d ? c.oneServing : c.manyServings;
     root.querySelector('[data-original]').textContent = calc.original?.n ? fill(c.originalLine, {
       original: formatQuantity(calc.original) + ' ' + servings(calc.original),

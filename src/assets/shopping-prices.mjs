@@ -1,3 +1,6 @@
+import {itemKey} from './list-quantities.mjs';
+import {listPackNeed, purchaseAmounts} from './pack-amounts.mjs';
+
 // Keep the checkout quantity separate from the ingredient amount (e.g. 2 × 12 oz).
 const currencyCodes = ['USD', 'MXN'];
 const validCount = value => typeof value === 'string' && value.length <= 24 && /^(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(value) && Number(value) > 0;
@@ -44,7 +47,7 @@ export function mergePackEstimate(previous, lines) {
     sources.has(row.id) || isEditedPack(row)));
   for (const s of lines) {
     const id = 'pack:' + s.id;
-    const next = {name:s.name.trim(), count:String(s.count), price:String(s.price), basisLabel:s.basisLabel, currency, basisKey:s.basisKey || s.basisLabel, comparisonId:s.comparisonId};
+    const next = {name:s.name.trim(), count:String(s.count), price:String(s.price), basisLabel:s.basisLabel, currency, basisKey:s.basisKey || s.basisLabel, comparisonId:s.comparisonId, purchase:s.purchase};
     const index = rows.findIndex(row => row.id === id);
     const old = rows[index];
     const sameBasis = old?.packSource?.basisKey === next.basisKey;
@@ -68,21 +71,41 @@ function isEditedPack(row) {
     Object.entries(row.prices).some(([code, price]) => price !== row.packPrices?.[code]);
 }
 
-export function returnEstimate(existing, trip, eachLabel) {
+// Only suggest unpicked groceries with an explicit, compatible quantity.
+export function packTargets(rows, entry) {
+  const purchase = entry.packSource?.purchase;
+  if (!purchase?.product || entry.name !== entry.packSource.name || entry.listReturn && !entry.listReturn.rowId) return [];
+  return rows.filter(row => !row.checked && !row.picked && !row.partial &&
+    itemKey(row.values[0]) === itemKey(purchase.product) &&
+    listPackNeed(row.values[1], purchase));
+}
+
+export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
   const draft = existing && (existing.sampleOnly !== true || trip.rows.some(entry => entry.id.startsWith('sheet:'))) ? structuredClone(existing) :
     {...existing, rows:[], sampleOnly:false, lastPick:null};
   const included = [], skipped = [];
+  const assigned = new Set(targets.values());
   for (const entry of trip.rows) {
     if (entry.example || !entry.name.trim() || entry.reviewHold) continue;
     const fromSheet = entry.id.startsWith('sheet:');
-    const id = fromSheet ? entry.id.slice(6) : 'estimate:' + entry.id;
+    const separateId = fromSheet ? entry.id.slice(6) : 'estimate:' + entry.id;
+    if (fromSheet && assigned.has(separateId)) continue;
+    const target = targets.get(entry.id);
+    const matched = target && packTargets(draft.rows, entry).find(item => item.id === target);
+    if (target && !matched) {
+      skipped.push(entry.name.trim());
+      continue;
+    }
+    const priorTarget = targets.has(entry.id) ? undefined : entry.listReturn?.rowId;
+    const id = matched?.id || priorTarget || separateId;
     const row = draft.rows.find(item => item.id === id);
-    const name = entry.name.trim();
+    const keepRequest = Boolean(matched || priorTarget);
+    const name = keepRequest && row ? row.values[0].trim() : entry.name.trim();
     // The last imported or deliberately returned values survive even when an edit
     // invalidates the pack price. An unrelated worksheet change always wins.
     const baseline = entry.listReturn || (entry.sourceName !== undefined
       ? {name:entry.sourceName, quantity:entry.sourceQty} : row?.estimateSource || row?.pricing);
-    const independent = row && (!baseline || row.values[0].trim() !== baseline.name ||
+    const independent = row && !matched && (!baseline || row.values[0].trim() !== baseline.name ||
       row.values[1].trim() !== baseline.quantity);
     const currentPrice = row && sheetPricing(row);
     const priorPrice = entry.listReturn || entry.sheetPricing;
@@ -90,7 +113,7 @@ export function returnEstimate(existing, trip, eachLabel) {
     const changedPrice = currentPrice && priorPrice?.prices && (
       priorPrice.basisLabel !== currentPrice.basisLabel || priorPrice.count !== currentPrice.count ||
       (currentPrice.prices[code] !== priorPrice.prices[code] && currentPrice.prices[code] !== entry.prices[code]));
-    if (row?.checked || independent || changedPrice || (!row && (fromSheet || entry.listReturn))) {
+    if (row?.checked || independent || changedPrice || (!row && (fromSheet || entry.listReturn && !targets.has(entry.id)))) {
       skipped.push([name, row?.values[0], row?.values[1]].filter(Boolean).filter((v,i,a) => a.indexOf(v) === i).join(' · '));
       continue;
     }
@@ -106,13 +129,16 @@ export function returnEstimate(existing, trip, eachLabel) {
     const unchangedCount = entry.sheetPricing ? qty === entry.sheetPricing.count :
       fromSheet && (qty === entry.sourceQty || qty === '' || entry.sourceCount === qty);
     const dinnerNeed = row?.recipeSource?.recipeKey?.startsWith('dinner:') === true;
-    const quantity = dinnerNeed ? row.values[1].trim() : fromSheet && unchangedCount ? entry.sourceQty : basisLabel && qty ? qty + ' × ' + basisLabel : qty;
+    const quantity = (dinnerNeed || keepRequest) ? row.values[1].trim() : fromSheet && unchangedCount ? entry.sourceQty : basisLabel && qty ? qty + ' × ' + basisLabel : qty;
     if (!row && draft.rows.some(item => item.values[0].trim().toLowerCase() === name.toLowerCase())) {
       skipped.push(name);
       continue;
     }
     const next = row || {id, values:[name, quantity, ''], checked:false};
-    if (!row) draft.rows.push(next);
+    if (!row) {
+      const blank = draft.rows.findIndex(item => !item.checked && !item.picked && item.values.every(value => !value.trim()));
+      draft.rows.splice(blank < 0 ? draft.rows.length : blank, 0, next);
+    }
     if ((next.partial || next.picked) && (next.values[0] !== name || next.values[1] !== quantity)) {
       skipped.push(name + ' · ' + next.values[1]);
       continue;
@@ -121,10 +147,16 @@ export function returnEstimate(existing, trip, eachLabel) {
     next.values[1] = quantity;
     const sameBasis = old?.basisLabel === basisLabel;
     next.pricing = {name, quantity, count:qty, basisLabel, prices:{...(sameBasis ? old.prices : {}), [currency]:price}};
+    const source = entry.packSource?.purchase || entry.sheetPricing?.purchase;
+    if (source && (!entry.packSource || entry.name === entry.packSource.name || entry.sheetPricing?.purchase && entry.name === entry.sourceName)) {
+      const need = keepRequest && listPackNeed(quantity,source);
+      const purchase = {...source,...need,entryId:entry.id,currency};
+      if (purchaseAmounts(purchase,qty,'en-US')) next.pricing.purchase = purchase;
+    }
     if (entry.checkoutPack && dinnerNeed) next.pricing.checkoutPack = true;
     if (sameBasis && old.planSource) next.pricing.planSource = old.planSource;
     next.estimateSource = {name, quantity};
-    included.push({id:entry.id, name, quantity, count:qty, dinnerNeed, checkoutPack:entry.checkoutPack, basisLabel:basisLabel || eachLabel, price, currency, baseline:{...next.pricing}});
+    included.push({id:entry.id, name, quantity, count:qty, dinnerNeed, checkoutPack:entry.checkoutPack, basisLabel:basisLabel || eachLabel, price, currency, purchase:next.pricing.purchase, baseline:{...next.pricing,...(keepRequest ? {rowId:id} : {})}});
   }
   if (included.length) draft.sampleOnly = false;
   return {draft, included, skipped};

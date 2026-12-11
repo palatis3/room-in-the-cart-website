@@ -33,8 +33,8 @@ for (const market of markets) {
     await page.goForward();
     await expectComparison(page, market);
     await page.goto(market.path);
-    await expect(page.locator('#pack-need')).toHaveValue(market.directNeed);
-    await expect(page.locator('[data-metric-value]')).toHaveText(market.currency + '\u00a0' + market.directTotal);
+    await expectComparison(page, market);
+    await expect(page.locator('[data-resume-comparison]')).toBeVisible();
   });
 
   test('unit prices and checkout totals explain different winners in ' + market.locale, async ({ page }) => {

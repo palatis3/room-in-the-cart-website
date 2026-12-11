@@ -1,8 +1,8 @@
 [
   {
     "image": "en-US/batch-reserved-rice.webp",
-    "source": "Website Research/Visuals/Originals/en-US/10-reserved-lunch.png",
-    "source_sha256": "7e9051f174609b2d326b9ebf0a4f9db3ecd799cc2a86f31fad95f3e823453a60",
+    "source": "Website Research/Localized guide captures 2026-12-10/batch-reserved-rice-full.png",
+    "source_sha256": "baf9ce39d2d31efa9bc262d093780683258413b9d630c4ff0921fd810d36113f",
     "source_size": [
       1206,
       2622
@@ -17,9 +17,9 @@
       780,
       415
     ],
-    "bytes": 28132,
-    "sha256": "b7c90a407549e261fbad7c19e839195a9d0c508a6e33aa22a656182028e153a7",
-    "evidence": "Named three-dinner Household Debug fixture, source and original digests in qa/native-capture-provenance.json. Full native screen also published previously."
+    "bytes": 11030,
+    "sha256": "435bd1e202755c82e442b73101f326ad75e55afffe0f160c36e213c5be6996a9",
+    "evidence": "Localized fictional recipe and lunch names in the dinner-planning Debug fixture. Complete native capture and responsive hashes in qa/native-capture-provenance.json under localizedGuideCaptures."
   },
   {
     "image": "es-MX/batch-reserved-rice.webp",
@@ -41,7 +41,13 @@
     ],
     "bytes": 36460,
     "sha256": "985d1f1573af0d11fd580baf01cd381b44cb50958ba2ffcf12ba10f4b3d1c212",
-    "evidence": "Named three-dinner Household Debug fixture, source and original digests in qa/native-capture-provenance.json. Full native screen also published previously."
+    "evidence": "The batch and recipe guides enlarge the original Spanish rice reservation at native resolution. The review screen elsewhere retains the complete original screenshot.",
+    "zoom": "es-MX/batch-reserved-rice-zoom.webp",
+    "zoom_size": [
+      1136,
+      604
+    ],
+    "zoom_sha256": "4e0dc3d6940be8dd14e70bcf7c4dc0aa7f972ac6d25f2535ff9870a8448fbbb9"
   },
   {
     "image": "en-US/shared-cereal-review.webp",
