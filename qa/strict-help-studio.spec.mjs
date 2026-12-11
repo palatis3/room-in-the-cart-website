@@ -76,6 +76,26 @@ for (const lang of ['en','es']) {
     await expect(search).toHaveValue('');
   });
 
+  test('Help keeps the preceding action clear of a linked answer in ' + lang, async ({page}) => {
+    await useLocalHelp(page);
+    await page.setViewportSize({width:390, height:844});
+    await page.goto(url + 'receipt-draft-' + lang);
+    await page.evaluate(() => document.fonts.ready);
+    const current = page.locator(id('receipt-draft') + ' summary').first();
+    const previous = page.locator(id('receipt-photo') + ' summary').first();
+    const header = page.locator('.site-header');
+    await expect.poll(async () => {
+      const before = await previous.boundingBox();
+      return before.y + before.height - (await header.boundingBox()).height;
+    }).toBeLessThanOrEqual(1);
+    expect((await current.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await current.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(previous).toBeFocused();
+    await expect(previous).toBeInViewport({ratio:1});
+    await expect.poll(async () => (await previous.boundingBox()).y - (await header.boundingBox()).height).toBeGreaterThanOrEqual(-1);
+  });
+
   test('Help supports screenshot zoom, escape and keyboard return in ' + lang, async ({page}) => {
     await useLocalHelp(page);
     await page.setViewportSize({width: 320, height: 568});
