@@ -25,8 +25,9 @@
       if (!choice) continue;
       choice.checked = true;
       remember(country);
+      example.checked = country === 'mx' && url.searchParams.get('preview') === 'us';
       if (returning && linked && country !== linked) {
-        url.searchParams.set('market', country);
+        setMarket(url);
         history.replaceState(history.state, '', url);
       }
       break;
@@ -34,17 +35,25 @@
   }
 
   function updateLanguageLink() {
-    if (!languageLink || !selected) return;
+    if (!languageLink) return;
     const target = new URL(languageLink.href);
-    target.searchParams.set('market', selected);
+    if (selected) setMarket(target);
+    if (milk?.getAttribute('aria-pressed') === 'true') target.searchParams.set('demo', 'milk');
+    else target.searchParams.delete('demo');
     languageLink.href = target.href;
   }
 
-  function saveCountry(event) {
-    if (!choices.includes(event.target)) return;
-    remember(event.target.value);
-    const url = new URL(location.href);
+  function setMarket(url) {
     url.searchParams.set('market', selected);
+    if (selected === 'mx' && example.checked) url.searchParams.set('preview', 'us');
+    else url.searchParams.delete('preview');
+  }
+
+  function saveCountry(event) {
+    if (!choices.includes(event.target) && event.target !== example) return;
+    remember(choices.find(option => option.checked).value);
+    const url = new URL(location.href);
+    setMarket(url);
     history.replaceState(history.state, '', url);
     updateLanguageLink();
   }
@@ -52,6 +61,7 @@
   const traversed = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   restoreCountry(traversed);
   // Click also captures an explicit choice of the initially selected country.
+  example.addEventListener('change', saveCountry);
   chooser.addEventListener('click', saveCountry);
   chooser.addEventListener('change', event => {
     example.checked = false;
@@ -61,6 +71,21 @@
     // Browsers can restore form controls after dispatching pageshow.
     if (event.persisted || traversed) requestAnimationFrame(() => restoreCountry(true));
   });
+  const milk = document.querySelector('[data-check-milk]');
+  if (milk) {
+    const outcome = document.getElementById('milk-outcome');
+    const toggle = checked => {
+      milk.setAttribute('aria-pressed', String(checked));
+      outcome.querySelector('[data-before]').hidden = checked;
+      outcome.querySelector('[data-after]').hidden = !checked;
+    };
+    toggle(new URL(location.href).searchParams.get('demo') === 'milk');
+    milk.hidden = false;
+    milk.addEventListener('click', () => {
+      toggle(milk.getAttribute('aria-pressed') !== 'true');
+      updateLanguageLink();
+    });
+  }
   for (const event of ['focusin', 'pointerdown', 'click', 'contextmenu', 'auxclick']) {
     document.addEventListener(event, e => {
       if (languageLink?.contains(e.target)) updateLanguageLink();

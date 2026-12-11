@@ -199,7 +199,7 @@ GUIDES = {
             "How to add groceries to your pantry from a receipt",
             "See how to review a grocery receipt on iPhone. Keep the receipt as printed, count what came home and add only the food you can put away.",
             "Receipt to pantry", ("What goes in", "the pantry?"),
-            "Two cans on the receipt. One in the bag. Keep the receipt as printed and put one can in the cupboard. Saving a receipt to your pantry requires the iPhone app.",
+            "Two cans on the receipt. One in the bag. With Free on iPhone, keep both on the receipt and confirm just the one you put away.",
             "Review the example receipt", "A strip of receipt paper beside fresh tomatoes and a paper grocery bag.",
             "What did you unpack?",
             "Count what arrived, then subtract anything you ate. Try the amounts here. Your own pantry stays the same.",
@@ -218,7 +218,7 @@ GUIDES = {
             "Actualiza tu despensa con el ticket del súper",
             "Ve cómo revisar un ticket del súper en el iPhone. Conserva lo que dice el ticket y anota en tu despensa solo los alimentos que puedes guardar.",
             "Del ticket a la despensa", ("¿Qué guardo en", "la despensa?"),
-            "El ticket marca dos latas y llegó una. Conserva las dos en el ticket y anota una en la alacena. Para guardar la compra desde el ticket necesitas la app para iPhone.",
+            "El ticket marca dos latas y solo llegó una. Con el plan gratis para iPhone, conserva las dos en el ticket y confirma solo la que guardaste en la alacena.",
             "Revisar el ticket de ejemplo", "Una tira de papel de ticket junto a jitomates y una bolsa de papel.",
             "¿Qué llegó a casa?",
             "Cuenta lo que llegó y descuenta lo que ya te comiste. Prueba con las cantidades aquí. Tu despensa sigue igual.",
@@ -549,7 +549,8 @@ def receipt_sorting_example(page, locale):
 <td><span class="fg-receipt-output-label">{t("For the pantry", "Para la despensa")}</span>{t("Nothing left to store", "No queda nada por guardar")}</td></tr>''')
     return f'''<section id="example" class="fg-example" aria-labelledby="case-heading" data-receipt-demo>
 <div class="fg-example-intro"><p class="fg-proof-label">{t("Your browser · Sample receipt", "En tu navegador · Ticket de ejemplo")}</p><h2 id="case-heading">{escape(page.example_heading)}</h2>
-<p>{escape(page.example_intro)}</p></div>
+<p>{escape(page.example_intro)}</p>
+<p><a class="guide-plan-link" href="{route('free', locale)}#free-confirm-putaway">{t("What if both cans arrived and you used one for lunch?", "¿Y si llegaron las dos latas y usaste una para el almuerzo?")}</a></p></div>
 <div class="fg-example-ledger"><table aria-labelledby="case-heading"><thead><tr>{columns}</tr></thead><tbody>{"".join(rows)}</tbody></table>
 <p class="fg-takeaway" data-receipt-static>{escape(page.takeaway)}</p>
 <div hidden data-receipt-input class="fg-receipt-review"><button type="button" class="button" data-receipt-confirm>{t("Check my pantry amounts", "Revisar cuánto guardar")}</button>
@@ -581,6 +582,7 @@ def render(key, locale):
     home = route("home", locale)
     sheet = ""
     hero_visual = ""
+    week_note = ""
     example = example_table(page)
     preview_label = t("iPhone app preview", "Vista previa de la app para iPhone")
     targets = {"list": "#worksheet", "pantry": "#worksheet", "receipt": "#example"}
@@ -591,6 +593,9 @@ def render(key, locale):
     if key == "meals":
         from weekly_menu import render as render_weekly_menu
         sheet = render_weekly_menu(locale)
+        week_note = stories.tool_plan_note(locale, "household", t(
+            "Your web menu stays in this browser. Moving a dinner here won’t change a shared menu on iPhone.",
+            "El menú web se queda en este navegador. Si cambias una cena de día aquí, el menú compartido en el iPhone sigue igual."))
         cook_id = t("black-bean-quesadillas", "enfrijoladas")
         cook_label = t("Cook black bean quesadillas", "Preparar enfrijoladas con queso fresco")
         action = f'''<nav class="wm-entry" aria-label="{t("Plan or cook", "Planear o cocinar")}"><a class="text-link" href="#ingredient-dinners">{t("Check my ingredients", "Revisar mis ingredientes")} <span aria-hidden="true">↓</span></a>
@@ -616,7 +621,10 @@ def render(key, locale):
                         "Anota las dos que llevas. La lata que falta se queda en tu lista para la siguiente tienda.")
             crop = stories.evidence(locale, "08-beans-partial-guide-detail.webp", "08-beans-partial.webp",
                                     (1122, 377 if locale == "es-MX" else 335), t("The black bean entry on the iPhone grocery list.", "Los frijoles negros en la lista del iPhone."), caption)
-            side = f'<aside class="grocery-proof" aria-labelledby="grocery-proof-heading"><p class="fg-proof-label">{preview_label}</p><h2 id="grocery-proof-heading">{heading}</h2>{crop}</aside>'
+            list_note = stories.tool_plan_note(locale, "free", t(
+                "Your web list stays in this browser. It doesn’t sync with private or shared lists on iPhone.",
+                "Tu lista web se queda en este navegador. No se sincroniza con las listas privadas ni compartidas del iPhone."))
+            side = f'<aside class="grocery-proof" aria-labelledby="grocery-proof-heading"><p class="fg-proof-label">{preview_label}</p><h2 id="grocery-proof-heading">{heading}</h2>{crop}{list_note}</aside>'
         sheet = f'<div class="fg-tool-grid" data-trip-worksheet>{editable}{side}</div>'
         if key == "list":
             month_id = t("mexico-monthly-pantry", "despensa-mensual")
@@ -667,7 +675,7 @@ def render(key, locale):
     help_link = ""
     if key == "list":
         help_link = f'''<details><summary>{t("Can two people use the same list?", "¿Dos personas pueden usar la misma lista?")}</summary>
-<p>{t("This free web list stays in this browser. On iPhone, you’ll be able to send a dated copy for free. Shopping together on a live list requires an eligible U.S. Household plan. Household sales are planned for the U.S. first.", "Esta lista web gratis se queda en este navegador. En el iPhone podrás enviar gratis una copia con fecha. Para comprar juntos con una lista en vivo se necesita un plan Hogar de EE. UU. Por ahora, el plan solo está previsto para ese país.")}</p>
+<p>{t("On iPhone, Free will let you send a dated copy. If you check off milk later, the other person’s copy will still show milk to buy. For live updates, both adults need internet and permission to edit those items on an eligible U.S. Household trip.", "En el iPhone podrás enviar gratis una copia con fecha. Si después marcas la leche, en la copia seguirá pendiente. Para ver los cambios en vivo, ambas personas necesitan internet y permiso para editar esos productos en una compra compartida del plan Hogar de EE. UU.")}</p>
 <a class="text-link" href="{route('shared', locale)}#copy">{t("See how sharing works on iPhone", "Ver cómo compartir una lista en el iPhone")} →</a></details>'''
     if key == "receipt":
         lang = t("en", "es")
@@ -696,7 +704,7 @@ def render(key, locale):
 {opening}
 {sheet}{example}{recipe_imports(locale) if key == "recipes" else ""}
 <section class="fg-workflow" aria-labelledby="workflow-title"><div class="fg-workflow-copy">
-<p class="fg-proof-label">{preview_label}</p><h2 id="workflow-title">{escape(page.steps_heading)}</h2><ol>{steps}</ol></div>
+<p class="fg-proof-label">{preview_label}</p><h2 id="workflow-title">{escape(page.steps_heading)}</h2><ol>{steps}</ol>{week_note}</div>
 {workflow_art}</section>
 {example_card("smaller-dinner", locale) if key == "meals" else example_card("receipt-again", locale) if key == "receipt" else ""}{receipt_next_trip(locale) if key == "receipt" else ""}
 <section class="fg-faq" aria-labelledby="followup-title"><h2 id="followup-title">{t("Common questions", "Dudas frecuentes")}</h2>

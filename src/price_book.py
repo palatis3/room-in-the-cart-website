@@ -20,8 +20,8 @@ def render(locale):
     def t(en, es):
         return local(locale, en, es)
 
-    def link(key, en, es):
-        return f'<a class="text-link" href="{route(key, locale)}">{t(en, es)} <span aria-hidden="true">→</span></a>'
+    def link(key, en, es, fragment=""):
+        return f'<a class="text-link" href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
     def money(cents):
         if locale == "es-MX" and cents % 100 == 0:
@@ -89,8 +89,8 @@ def render(locale):
         if locale == "es-MX" else ""
     )
     choices, previews, answers = zip(basket_choice(1), basket_choice(4))
-    offer = guide_offer(locale, "On iPhone, private price history is free. Shared prices need Household.",
-                        "En el iPhone el historial privado es gratis. Para comparar precios compartidos necesitas Hogar.")
+    offer = guide_offer(locale, "On iPhone, save private prices for free. Compare shared baskets with Household.",
+                        "En el iPhone, guarda tus precios gratis. Con Hogar, compara canastas compartidas.")
     picker = f'''<div class="pb-picker">{offer}
 <h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
 <fieldset class="pb-quantities" aria-labelledby="pb-work-title">{"".join(choices)}</fieldset>
@@ -121,7 +121,7 @@ def render(locale):
 <p class="pb-method">{link("contact", "Report a correction to this calculation", "Avisar de un error en este cálculo")}</p></section></div></section>
 <section class="pb-private pb-section" aria-labelledby="pb-paid"><div class="pb-instructions">
 <h2 id="pb-paid">{t("What did you actually pay?", "¿Cuánto pagaste de verdad?")}</h2>
-<p class="pb-label">{t("Free at iPhone launch in the U.S. and Mexico", "Gratis cuando salga la app en México y EE. UU.")}</p>
+<p class="pb-label"><a class="guide-plan-link" href="{route('free', locale)}#free-saved-prices">{t("Free at iPhone launch in the U.S. and Mexico", "Gratis cuando salga la app en México y EE. UU.")}</a></p>
 <p>{t("In History, open <strong>Item prices</strong>. Add the store, date and pack size. Mark where you saw the price — on the shelf, in a checkout quote or on your receipt.",
        "En Historial, abre <strong>Precios por producto</strong>. Anota la tienda, la fecha y el tamaño del paquete. Indica dónde viste el precio: en el estante, en el total previsto en caja o en tu ticket.")}</p>
 <p>{t("On October 30, Park’s shelf tag read $3.75 for 12 corn tortillas. Your November 1 receipt shows $3.60 for that same pack. Turn on <strong>Show paid prices only</strong> to find the $3.60 purchase.",
@@ -138,8 +138,10 @@ def render(locale):
 <section class="pb-section pb-shared" aria-labelledby="pb-basket-title"><div class="pb-instructions">
 <p class="pb-label">{t("Household · Shared price history", "Plan Hogar · Historial compartido")}</p>
 <h2 id="pb-basket-title">{t("Compare dated shelf prices on iPhone", "Compara en el iPhone los precios que viste en el estante")}</h2>
-<p>{t("You also need two cans of black beans and a tub of plain yogurt. This time, use the household’s saved shelf prices. If you’re an adult with an active Household planning seat, check that you have permission to see the prices from both shops. Then open <strong>Compare the same basket</strong>.",
-       "También necesitas dos latas de frijoles negros y un bote de yogur natural. Usa los precios del estante que guardaron en casa. Si eres mayor de edad y tienes un lugar activo para planear en el plan Hogar, revisa que tengas permiso para ver los precios de las dos compras. Después abre <strong>Comparar la misma canasta</strong>.")}</p>
+<p>{t("On an eligible U.S. trip, adults with permission can look up a saved price. Only the assigned shopper can record a new shelf price.",
+       "En una compra compartida de EE. UU., las personas adultas con permiso pueden consultar un precio guardado. Solo quien lleva la compra puede anotar un nuevo precio del estante.")}</p>
+<p>{t("To compare the tortillas, beans and yogurt across trips, you need an active", "Para comparar las tortillas, los frijoles y el yogur entre compras, necesitas un lugar activo en")} <a class="guide-plan-link" href="{route('household', locale)}#hh-seats">{t("Household planning seat", "el plan Hogar")}</a> {t("and permission to see both budgets. Open <strong>Compare the same basket</strong>.",
+       "y permiso para ver ambos presupuestos. Abre <strong>Comparar la misma canasta</strong>.")}</p>
 <ol><li>{t("Pick one currency and the two store locations. Here the family checked Park’s shelf on November 7 and Elm’s on November 8. Both visits were in store.",
             "Elige una moneda y las dos sucursales. La familia anotó los precios del estante del Parque el 7 de noviembre y los del Olmo el día 8. En ambos casos visitaron la sucursal.")}</li>
 <li>{t("Choose the packs you’d buy at Park. At Elm, select the same corn tortillas and 15 oz cans of beans. Check both dates. Does each offer apply to the number of packs you need?",
@@ -152,6 +154,6 @@ def render(locale):
 {link("secondstore", "Would a second stop save you money?", "¿Cuánto ahorrarías con otra parada?")}
 
 {link("shopping", "Take your list through the store", "Lleva tu lista al súper")}
-{link("household", "Compare Free and Household", "Compara el plan gratuito y el plan Hogar")}</div></nav>
+{link("household", "Compare Free and Household", "Compara el plan gratuito y el plan Hogar", "#hh-plans")}</div></nav>
 {stories.guide_end(locale, "pricebook")}
 </article>'''

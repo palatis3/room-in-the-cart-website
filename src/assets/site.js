@@ -125,6 +125,8 @@ if (languageLink) {
   }
   let recentDetail;
   function openLinkedDetail() {
+    // On Plans a new jump supersedes the last answer the reader opened.
+    if (document.querySelector('.plan-page')) recentDetail = undefined;
     const detail = document.getElementById(location.hash.slice(1));
     if (detail?.matches('details[data-language-detail]')) detail.open = true;
   }
@@ -269,9 +271,14 @@ if (landingTarget?.closest('main') && performance.getEntriesByType('navigation')
           const heading = target.matches(focusable) ? target :
             document.getElementById(target.getAttribute('aria-labelledby')) || target.querySelector(focusable);
           if (heading?.getClientRects().length) {
-            if (heading.tabIndex < 0) heading.tabIndex = -1;
-            heading.focus({preventScroll: true});
-            heading.scrollIntoView({block: 'start', behavior: 'instant'});
+            // Focus can reach a field before the first keystroke, while fonts load.
+            // Moving it now would send that keystroke to the heading instead.
+            const active = document.activeElement;
+            if (active === heading || !active?.matches('input, select, textarea, [contenteditable]')) {
+              if (heading.tabIndex < 0) heading.tabIndex = -1;
+              heading.focus({preventScroll: true});
+              heading.scrollIntoView({block: 'start', behavior: 'instant'});
+            }
             pendingJump.abort();
             return;
           }

@@ -35,27 +35,29 @@ def render(locale):
     actions = f"""<nav class="sl-jumps" aria-label="{t("Live list", "Lista en vivo")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a></nav>"""
     opening = stories.intro(locale, "shared",
         t("Text a copy or shop together?", "¿Mandas una copia o comparten la lista?"),
-        t("Luis has two bags of rice. He texts Mar for a third. With a live list, they both see when all three are in the cart. Mar handles checkout.",
-          "Luis lleva dos bolsas de arroz y le pide a Mar la tercera por mensaje. Con la lista en vivo, ambos ven cuándo ya están las tres en el carrito. Mar paga."),
+        t("Luis has two bags of rice in the cart and needs a third. He can text Mar what’s missing for free. On a live Household list, both see when the last bag is in the cart.",
+          "Luis lleva dos bolsas de arroz y le falta una. Puede mandarle a Mar una copia gratis con lo que falta. En la lista en vivo del plan Hogar, los dos ven cuándo ya están las tres."),
         actions, screen, access="shared")
     return f'''<article class="sl-guide wrap">
 {opening}
 <div class="ks-shared-choices">
 <section class="sl-copy" id="copy" aria-labelledby="sl-copy-title">
-<p class="sl-kicker">{t("Free on iPhone · Dated copy", "Gratis en iPhone · Copia con fecha")}</p>
-<h2 id="sl-copy-title">{t("Send just what’s missing", "Manda solo lo que falta")}</h2>
+<p class="sl-kicker"><a class="guide-plan-link" href="{route('free', locale)}#free-offline-list">{t("Free on iPhone", "Gratis en el iPhone")}</a> · {t("Dated copy", "Copia con fecha")}</p>
+<h2 id="sl-copy-title">{t("Text Mar what’s missing", "Mándale a Mar lo que falta")}</h2>
+<p>{t("Luis marks two bags on his private list, even without a signal. When he’s back online, he selects the one he still needs, checks the copy and sends it.", "Luis marca dos bolsas en su lista privada, aunque no tenga señal. Cuando recupera la conexión, selecciona la que le falta, revisa la copia y la manda.")}</p>
 <blockquote><time datetime="2026-11-08T17:20">{t("Nov 8 · 5:20 p.m.", "8 nov · 5:20 p. m.")}</time>
 {t("“Mar, can you grab one bag of rice?”", "«Mar, ¿puedes traer una bolsa de arroz?»")}</blockquote>
-<p>{t("Luis selects the missing bag on his private list, previews the dated copy and sends it. Mar can read it without the app. The message stays the same when she picks up the rice, so she texts Luis to let him know.", "Luis selecciona la bolsa pendiente en su lista privada, revisa la copia con fecha y la manda. Mar puede leerla sin la app. El mensaje no cambia cuando recoge el arroz, así que le avisa a Luis.")}</p>
+<p>{t("Mar reads it without the app. The message won’t update, so she texts back “Got it!” and Luis checks off the last bag.", "Mar lo lee sin la app. Como el mensaje no se actualiza, le contesta «¡Ya la tengo!» y Luis marca la última bolsa.")}</p>
 {link("list", "Make my list in this browser", "Hacer mi lista en este navegador", "#worksheet")}</section>
 <section class="sl-ticket" id="picking" aria-labelledby="sl-ticket-title">
-<p class="sl-kicker">{t("Web example · Live shared list", "Ejemplo en el navegador · Lista en vivo")}</p>
-<h2 id="sl-ticket-title">{t("Pick the last bag together", "Marquen la última bolsa")}</h2>
-<fieldset class="sl-choose"><legend>{t("Luis marked two of the three bags. Mar can take the last one once he releases it.", "Luis marcó dos de las tres bolsas. Mar puede encargarse de la última cuando él la deje libre.")}</legend>
+<p class="sl-kicker"><a class="guide-plan-link" href="{route('household', locale)}#hh-free-picking">{t("Household", "Plan Hogar")}</a> · {t("Live list", "Lista en vivo")}</p>
+<h2 id="sl-ticket-title">{t("Check off the rice together", "Marquen el arroz entre los dos")}</h2>
+<p>{t("Try it here for free. On iPhone, live updates need an eligible U.S. Household plan, internet and permission for this trip.", "Pruébalo aquí gratis. En el iPhone se necesita un plan Hogar de EE. UU. con acceso a la lista en vivo, conexión y permiso para esta compra.")}</p>
+<fieldset class="sl-choose"><legend>{t("Luis marked two bags of rice. Mar found the third, so Luis releases it.", "Luis marcó dos bolsas de arroz. Mar encontró la tercera y Luis la dejó libre.")}</legend>
 <label><input id="sl-last" type="checkbox" aria-controls="sl-bag-result">{t("Let Mar pick the last bag", "Encargarle la última bolsa a Mar")}</label></fieldset>
 <div id="sl-bag-result" role="status" aria-atomic="true"><div class="sl-bag-outcome sl-two"><strong>{t("2 of 3 picked", "2 de 3 en el carrito")}</strong>
-<p>{t("Luis marked the first two bags. He still has the last one on his list.", "Luis marcó las dos primeras bolsas. En su lista todavía queda una por recoger.")}</p></div>
-<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Luis releases the last bag. Mar puts it in the cart and marks it picked. Both see all three bags, and Mar handles checkout.", "Luis deja libre la última bolsa. Mar la pone en el carrito y marca que ya la recogió. Ambos ven las tres bolsas y Mar se encarga de pagar.")}</p></div></div></section></div>
+<p>{t("Both lists show one bag left. Mar can mark it as soon as it’s in the cart.", "En ambas listas falta una bolsa. Mar puede marcarla en cuanto la ponga en el carrito.")}</p></div>
+<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Both lists update when Mar marks the bag. Mar handles checkout. A texted copy would still show one bag to buy.", "Cuando Mar marca la bolsa, las dos listas se actualizan. Mar se encarga de pagar. Una copia por mensaje todavía mostraría una bolsa pendiente.")}</p></div></div></section></div>
 
 <section class="sl-case" id="sl-picking-steps" aria-labelledby="sl-picking-title">
 <div class="sl-section-head"><p class="sl-kicker">{t("Two adults at the store", "Dos personas en la tienda")}</p>
@@ -70,13 +72,13 @@ def render(locale):
 </section>
 
 <section class="sl-case" id="request" aria-labelledby="sl-request-title">
-<div class="sl-section-head"><p class="sl-kicker">{t("A request from home", "Una solicitud desde casa")}</p>
+<div class="sl-section-head"><p class="sl-kicker"><a class="guide-plan-link" href="{route('free', locale)}#cross-border-invite">{t("Free with an invitation", "Gratis con invitación")}</a> · {t("A request from home", "Una solicitud desde casa")}</p>
 <h2 id="sl-request-title">{t("“Can you get a box of cereal?”", "«¿Me traes una caja de cereal?»")}</h2></div>
 <div class="sl-request-proof"><ol class="sl-steps">
 <li><h3>{t("Send the request to this trip", "Pide el cereal para esta compra")}</h3>
-<p>{t("Luis has permission to contribute. He enters one box of cereal, checks the item, quantity and trip, then chooses <strong>Send reviewed request</strong>. Once the household receives it, the requester sees <strong>Received, waiting for review</strong>.", "Luis tiene permiso para colaborar. Pide una caja de cereal, revisa el producto, la cantidad y la compra, y toca <strong>Enviar la solicitud revisada</strong>. Cuando el hogar la recibe, aparece <strong>Recibido, pendiente de revisión</strong>.")}</p></li>
+<p>{t("Mar’s trip accepts requests. Luis has permission to ask without taking a planning seat. He checks the item, quantity and trip, then chooses <strong>Send reviewed request</strong>. Once the household receives it, the requester sees <strong>Received, waiting for review</strong>.", "La compra de Mar admite solicitudes. Luis tiene permiso para pedir sin ocupar un lugar para planear. Revisa el producto, la cantidad y la compra, y toca <strong>Enviar la solicitud revisada</strong>. Cuando el hogar la recibe, aparece <strong>Recibido, pendiente de revisión</strong>.")}</p></li>
 <li><h3>{t("Price the box before adding it", "Revisa el precio antes de agregarla")}</h3>
-<p>{t("The shopper opens <strong>Family requests</strong>. If they can see this trip’s budget, they tap <strong>Add packs to this shop</strong> and enter the price for one box. Then they tap <strong>Review decision</strong> to see the new checkout total.", "Mar abre <strong>Solicitudes de la familia</strong>. Si tiene permiso para ver el presupuesto de esta compra, toca <strong>Agregar paquetes a esta compra</strong> y anota el precio de una caja. Después toca <strong>Revisar decisión</strong> para ver cuánto pagaría en caja.")}</p></li>
+<p>{t("Mar opens <strong>Family requests</strong>. With access to this trip’s budget, she taps <strong>Add packs to this shop</strong> and enters the price for one box. Then she taps <strong>Review decision</strong> to see the new checkout total.", "Mar abre <strong>Solicitudes de la familia</strong>. Si tiene permiso para ver el presupuesto de esta compra, toca <strong>Agregar paquetes a esta compra</strong> y anota el precio de una caja. Después toca <strong>Revisar decisión</strong> para ver cuánto pagaría en caja.")}</p></li>
 </ol>
 <figure class="sl-proof guide-detail"><figcaption><span>{t("iPhone · Family requests", "iPhone · Solicitudes de la familia")}</span>
 <strong>{t("The cereal puts the trip over budget.", "Con el cereal, la compra rebasa el límite.")}</strong></figcaption>
@@ -97,9 +99,11 @@ def render(locale):
 <details><summary>{t("Save the cereal for next time", "Dejar el cereal para la próxima")}</summary><p>{t(f"Mar selects <strong>Save for next shop</strong>, reviews that choice and applies it. This trip still comes to an estimated {before}. Luis sees <strong>Saved for next shop</strong>.", f"Mar elige <strong>Guardar para la próxima compra</strong>, revisa la decisión y la aplica. El total estimado de hoy sigue en {before}. Luis ve <strong>Guardado para la próxima compra</strong>.")}</p></details></div></div></div>
 </section>
 
-<aside class="sl-access" aria-labelledby="sl-access-title"><h2 id="sl-access-title">{t("Who needs a paid plan?", "¿Quién necesita el plan de pago?")}</h2><div><dl class="guide-facts guide-access"><div><dt>{t("Ask for groceries", "Pedir productos")}</dt><dd>{t("An invited person with permission to ask can use Free.", "Una persona invitada con permiso para pedir productos puede usar el plan gratis.")}</dd></div>
-<div><dt>{t("Pick together", "Llenar el carrito")}</dt><dd>{t("On a connected household trip, the shopper chooses which items another eligible adult can mark. Only the shopper in charge can approve changes or check out.", "En una compra en línea del hogar, quien está a cargo elige qué productos puede marcar otra persona adulta con acceso. Solo quien lleva la compra puede aprobar cambios o pagar.")}</dd></div>
-<div><dt>{t("Plan or see costs", "Planear o ver los gastos")}</dt><dd>{t("Household Annual offers planning tools for up to two named adults. Seeing the trip budget needs a separate permission.", "Hogar anual incluye herramientas para planear para hasta dos adultos registrados por nombre. Para ver el presupuesto de la compra necesitas otro permiso.")} {stories.household_launch(locale)}</dd></div></dl>
+<aside class="sl-access" aria-labelledby="sl-access-title"><h2 id="sl-access-title">{t("Who needs a paid plan?", "¿Quién necesita el plan de pago?")}</h2><div><dl class="guide-facts guide-access">
+<div><dt>{t("Send a copy", "Mandar una copia")}</dt><dd>{t("With Free, only Luis edits his private list. He can send Mar a fresh copy whenever it changes.", "Con el plan gratis, solo Luis edita su lista privada. Puede mandarle otra copia a Mar cuando algo cambie.")}</dd></div>
+<div><dt>{t("Ask for groceries", "Pedir productos")}</dt><dd>{t("Luis can request cereal without a paid seat if the trip allows requests and he has permission.", "Luis puede pedir cereal sin ocupar un lugar de pago si la compra admite solicitudes y tiene permiso.")} <a class="guide-plan-link" href="{route('free', locale)}#cross-border-invite">{t("Joining a U.S. household from Mexico?", "¿Te invitaron desde EE. UU. y estás en México?")}</a></dd></div>
+<div><dt>{t("Pick together", "Llenar el carrito")}</dt><dd>{t("On an eligible U.S. Household trip, Mar chooses what Luis can mark. Both need internet. Only Mar can approve requests or check out because she’s the assigned shopper.", "Si la compra del plan Hogar de EE. UU. admite una lista en vivo, Mar elige qué puede marcar Luis. Ambos necesitan conexión. Solo Mar puede aprobar solicitudes o pagar porque está a cargo de la compra.")}</dd></div>
+<div><dt>{t("Plan dinners", "Planear las cenas")}</dt><dd><a class="guide-plan-link" href="{route('household', locale)}#hh-seats">{t("Household Annual", "El plan Hogar anual")}</a> {t("is planned for the U.S. only. The payer can name up to two adults to plan dinners. Each needs separate permission to see the trip budget.", "está previsto solo para EE. UU. Quien paga puede asignar hasta dos lugares para planear a personas adultas. Para ver el presupuesto de la compra se necesita otro permiso.")}</dd></div></dl>
 <div class="sl-related">{link("household", "Ask another adult to check what’s in the cupboard", "Pídele a otra persona que revise la alacena", "#cupboard-check")}{link("free", "Compare Free and Household Annual", "Compara el plan gratuito y el plan Hogar anual", "#compare-plans")}{link("shopping", "See how to record a partial shop on iPhone", "Ver cómo anotar una compra incompleta en el iPhone")}</div></div></aside>
 
 {stories.guide_end(locale, "shared")}

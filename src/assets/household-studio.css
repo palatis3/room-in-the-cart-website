@@ -1,0 +1,282 @@
+/* Household examples. Keep the hero and plan comparison on the shared system. */
+@media screen {
+  #main .hh-guide {
+    --hh-gap: clamp(2rem, 5.6vw, 5.4rem);
+    --hh-pad: clamp(1.1rem, 3vw, 2.65rem);
+    --hh-lime: #dcf4a7;
+    --hh-plum: #46183c;
+    --hh-pale: #f6effa;
+  }
+  #main .hh-guide :is(#oats-substitute, #saved-week, #hh-basket, #cupboard-check, #serve-dinner, #hh-invitation) {
+    display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.45rem var(--hh-gap);
+    background: white; border: 0; margin: 0; padding: var(--space) 0; scroll-margin-block-start: 1rem;
+  }
+  #main .hh-guide :is(#oats-substitute, #saved-week, #hh-basket, #cupboard-check, #serve-dinner, #hh-invitation) :is(.se-plan, .hh-eyebrow) {
+    margin: 0 0 .9rem; color: var(--leaf); letter-spacing: 0;
+    font: 740 .98rem/1.3 var(--text-face); text-transform: none;
+  }
+  #main .hh-guide :is(#oats-substitute, #saved-week, #hh-basket, #cupboard-check, #serve-dinner, #hh-invitation) p:not(.se-plan, .hh-eyebrow) {
+    max-width: 54ch; margin-block: .6rem 1rem; font-size: clamp(1.06rem, 1.36vw, 1.22rem); line-height: 1.48;
+  }
+  #main .hh-guide :is(#hh-billing, #hh-invitation, #cupboard-check, .hh-cooking, #oats-substitute) a:not(.plan-inspect) {
+    display: inline-flex; gap: .46rem; align-items: center; min-height: 44px; line-height: 1.3;
+  }
+  #main .hh-guide :is(#hh-billing, #hh-basket, #cupboard-check, .hh-cooking, #saved-week) details {
+    margin: 0; border: none; border-top: 1px solid var(--line);
+    scroll-margin-block-start: 1.25rem;
+  }
+  #main .hh-guide :is(#hh-billing, #hh-basket, #cupboard-check, .hh-cooking, #saved-week) details[open] > summary { color: var(--berry); }
+  #main .hh-guide :is(#hh-billing, #hh-basket, #cupboard-check, .hh-cooking, #saved-week) details p {
+    font-size: 1.05rem; margin: 0 0 .65rem; max-width: 64ch;
+  }
+  #main .hh-guide .plan-inspect .plan-snippet {
+    border-radius: clamp(.7rem, 1.5vw, 1.35rem);
+    box-shadow: 0 1px 2px #4423400f, 0 18px 36px -22px #48213f4d;
+  }
+
+  /* A request has a sender, an alternative and a decision in the aisle. */
+  #main .hh-guide #oats-substitute { border-top: 1px solid var(--line); }
+  #main .hh-guide #oats-substitute .hh-oats-steps { margin: 1.5rem 0 .25rem; }
+  #main .hh-guide #oats-substitute li { padding: 0 0 1.16rem 3.35rem; }
+  #main .hh-guide #oats-substitute li::before {
+    top: .12rem; width: 2.35rem; font-size: 1.1rem;
+    color: var(--hh-plum); background: var(--lilac);
+  }
+  #main .hh-guide #oats-substitute li:nth-child(2)::before { background: var(--apricot); }
+  #main .hh-guide #oats-substitute li:last-child::before { background: var(--hh-lime); }
+  .hh-guide .hh-oats-steps li:not(:last-child)::after {
+    content: ""; position: absolute; inset: 2.72rem auto .25rem 1.16rem; border-left: 2px dotted #d7c4d9;
+  }
+  .hh-guide .hh-oats-steps strong {
+    display: block; margin-bottom: .2rem; font-size: 1.17rem; line-height: 1.26;
+    font-weight: 760; letter-spacing: -.018em;
+  }
+  #main .hh-guide #oats-substitute .hh-oats-proof {
+    position: relative; padding: var(--hh-pad); background: #fdf0dd; border-radius: var(--radius);
+  }
+  #main .hh-guide #oats-substitute figcaption {
+    margin: 0 0 1.35rem; padding-inline-end: 23%; text-align: start; max-width: none;
+    line-height: 1.38; font-weight: 520; color: var(--copy);
+  }
+  #main .hh-guide #oats-substitute figcaption::before {
+    content: ""; position: absolute; right: 3%; top: 4%; width: 24%; aspect-ratio: 1;
+    background: url("/assets/feature-pear-shop.webp") center / contain no-repeat;
+    transform: rotate(5deg);
+  }
+  #main .hh-guide #oats-substitute figcaption strong, .hh-guide .hh-basket-details figcaption strong {
+    display: block; margin-bottom: .4rem;
+    font-size: clamp(1.4rem, 2.1vw, 1.85rem); font-weight: 760; letter-spacing: -.03em; line-height: 1.12;
+  }
+
+  /* Checkboxes control the live total and the two physical 500 g packs. */
+  #main .hh-guide #saved-week {
+    background: var(--hh-pale); border-radius: var(--radius);
+    padding: clamp(1.2rem, 4vw, 3.65rem); gap: 1.6rem clamp(1.6rem, 4.4vw, 4rem);
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  }
+  #main .hh-guide #saved-week .hh-week-setup > .hh-eyebrow { color: var(--berry); }
+  #main .hh-guide #saved-week .hh-keep { margin-top: 1.45rem; max-width: 26rem; }
+  #main .hh-guide #saved-week .hh-keep > p {
+    font-size: 1rem; font-weight: 730; margin: 0 0 .4rem; color: var(--night);
+  }
+  .hh-guide .hh-keep :is(dl,dd) { margin: 0; }
+  .hh-guide .hh-keep dl > div {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: .15rem .8rem;
+    border-top: 1px solid #481e4626; padding: .45rem 0;
+  }
+  .hh-guide .hh-keep dd, .hh-week-choices small { font-variant-numeric: tabular-nums; font-weight: 740; }
+  #main .hh-guide #saved-week .hh-week-panel {
+    background: white; padding: clamp(1rem, 2.2vw, 2rem);
+    border: 0; border-radius: calc(.8 * var(--radius)); box-shadow: 0 13px 30px -19px #3c1b4130;
+  }
+  #main .hh-guide #saved-week .hh-week-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-block: 1.2rem; }
+  #main .hh-guide #saved-week .hh-week-choices label {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .35rem .72rem;
+    border: 1px solid #c5b5c7; padding: .78rem .95rem; border-radius: .85rem;
+  }
+  #main .hh-guide #saved-week .hh-week-choices label:has(:checked) {
+    border-color: var(--berry); color: var(--berry); background: var(--lilac);
+  }
+  #main .hh-guide #saved-week .hh-week-choices label:has(:checked) span { text-decoration: line-through; text-decoration-thickness: 2px; }
+  #main .hh-guide #saved-week .hh-week-choices span { font-weight: 650; }
+  #main .hh-guide #saved-week .hh-week-choices small { margin-inline-start: auto; color: inherit; }
+  #main .hh-guide #saved-week .hh-week-choices input { width: 1.25rem; height: 1.25rem; accent-color: var(--berry); }
+  #main .hh-guide #saved-week .hh-week-result {
+    background: var(--hh-plum); color: white; padding: clamp(1rem, 2vw, 1.55rem); border-radius: 1rem;
+  }
+  #main .hh-guide #saved-week .hh-week-result .hh-eyebrow { color: var(--hh-lime); margin: 0 0 .45rem; }
+  #main .hh-guide #saved-week .hh-week-result strong { color: white; font-size: clamp(1.75rem, 2.55vw, 2.4rem); }
+  #main .hh-guide #saved-week .hh-week-result .hh-week-outcome p {
+    clear: both; padding-top: .68rem; margin: 0; color: white; font-size: 1.02rem; line-height: 1.4;
+  }
+  .hh-rice-art { float: right; display: flex; align-items: end; margin-inline-start: .25rem; width: 24%; max-width: 7rem; }
+  .hh-rice-art svg { display: block; width: 54%; flex: none; color: #7e2f70; transform: rotate(-5deg); }
+  .hh-rice-art svg + svg { color: #426628; transform: rotate(7deg); margin: 0 0 -.35rem -10%; }
+  .hh-week-panel:has(#saved-tuesday:checked):has(#saved-thursday:checked) .hh-rice-art svg:first-child { transform: translateX(43%) rotate(1deg); }
+  .hh-week-panel:has(#saved-tuesday:checked):has(#saved-thursday:checked) .hh-rice-art svg + svg { opacity: 0; transform: translateY(-20%) rotate(14deg); }
+  #main .hh-guide #saved-week .hh-week-permissions { border-color: #481e4626; }
+  #main .hh-guide #saved-week .hh-week-permissions summary { padding-bottom: 0; }
+  #main .hh-guide #saved-week .hh-week-permissions[open] summary { padding-bottom: .8rem; }
+
+  /* Show the pack arithmetic next to the two saved iPhone decisions. */
+  .hh-peppers { margin: 1.4rem 0; }
+  .hh-peppers dl {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0; gap: .35rem; font-variant-numeric: tabular-nums;
+  }
+  .hh-peppers dl > div {
+    display: flex; flex-direction: column-reverse; justify-content: end;
+    background: #f7f4f7; border-radius: 1rem; padding: 1rem;
+  }
+  .hh-peppers dl > div:last-child { background: var(--hh-lime); }
+  #main .hh-guide .hh-peppers dd {
+    margin: 0; font-weight: 790; font-size: clamp(1.65rem, 2.65vw, 2.6rem);
+    color: var(--night); letter-spacing: -.03em; line-height: 1.18;
+  }
+  .hh-peppers dt { font-size: 1rem; font-weight: 600; }
+  #main .hh-guide #hh-basket .hh-peppers p { font-size: 1.02rem; margin: .6rem 0 0; }
+  #main .hh-guide #hh-basket .hh-basket-details {
+    padding: var(--hh-pad); border-radius: var(--radius); background: var(--mint); gap: 1.55rem;
+  }
+  #main .hh-guide #hh-basket figure { background: transparent; padding: 0; border-radius: 0; }
+  #main .hh-guide #hh-basket figure + figure { border-top: 1px solid #2d5d472b; padding-top: 1.5rem; }
+  #main .hh-guide #hh-basket figcaption { margin: 0 0 .92rem; text-align: start; max-width: none; }
+  #main .hh-guide #hh-basket .hh-basket-details > p { margin: -.25rem 0 0; font-size: 1rem; }
+  #main .hh-guide #hh-basket .hh-ledger { background: var(--hh-pale); }
+  #main .hh-guide #hh-basket .hh-what-if { padding-inline: .7rem; border: 0; }
+  #main .hh-guide #hh-basket .hh-what-if p { padding-bottom: .2rem; border: 0; }
+
+  /* Label the simulated reply and leave the shopper in charge of any change. */
+  #main .hh-guide #cupboard-check { border-block: 1px solid var(--line); }
+  #main .hh-guide #cupboard-check .hh-cupboard-choice { background: var(--hh-pale); }
+  #main .hh-guide #cupboard-check .hh-reply-options { margin-block: 1.1rem 1.2rem; gap: .48rem; }
+  #main .hh-guide #cupboard-check .hh-reply-options label {
+    border-radius: 2rem; gap: .5rem; padding: .65rem .9rem; font-size: 1.03rem; font-weight: 650;
+  }
+  #main .hh-guide #cupboard-check .hh-reply-options label:has(:checked) { background: var(--hh-plum); border-color: var(--hh-plum); }
+  #main .hh-guide #cupboard-check .hh-reply-outcome {
+    padding: clamp(1.15rem, 2vw, 1.6rem); border-radius: 1.1rem; color: var(--night); background: white;
+  }
+  #main .hh-guide #cupboard-check .hh-reply-outcome h3 { font-size: 1.38rem; line-height: 1.17; letter-spacing: -.02em; }
+  #main .hh-guide #cupboard-check .hh-reply-outcome p { margin: .55rem 0 0; font-size: 1.04rem; }
+  #main .hh-guide #cupboard-check .hh-cupboard-choice > a { margin-top: .9rem; }
+
+  /* Native serve-time preview and one-burner timeline. */
+  .hh-clock { list-style: none; padding: 0; margin: 1.55rem 0; }
+  .hh-clock li {
+    position: relative; padding: .63rem 0 .63rem 1.85rem;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .15rem 1.15rem; font-weight: 630;
+  }
+  .hh-clock li::before {
+    content: ""; position: absolute; left: .08rem; top: 1.24rem; width: .76rem; aspect-ratio: 1;
+    border-radius: 50%; background: var(--berry);
+  }
+  .hh-clock li:not(:last-child)::after {
+    content: ""; position: absolute; left: .405rem; top: 1.98rem; height: calc(100% - .72rem);
+    border-left: 2px solid #dfc5dd;
+  }
+  .hh-clock li:last-child::before { background: #6e9e25; }
+  .hh-clock time { font-size: 1.3rem; color: var(--night); font-weight: 775; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  #main .hh-guide #serve-dinner .hh-time-screen { background: #fdf0dd; }
+
+  /* Membership questions are useful landing pages, including on a direct link. */
+  #main .hh-guide #hh-invitation {
+    padding: clamp(1.1rem, 3.6vw, 3.25rem); gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+    background: var(--hh-pale); border-radius: var(--radius); margin-bottom: var(--space);
+  }
+  #main .hh-guide #hh-invitation .hh-eyebrow { color: var(--berry); }
+  #main .hh-guide #hh-invitation .plan-snippet img { padding: .75rem; background: #f1ebe3; }
+  #main .hh-guide:lang(es) #hh-invitation .plan-snippet img { background: #1f1922; }
+  #main .hh-guide :is(.hh-cooking, #hh-billing) {
+    display: grid; grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
+    gap: 1.1rem var(--hh-gap); align-items: start;
+    border-top: 1px solid var(--line); padding: var(--space) 0;
+  }
+  #main .hh-guide #hh-billing .hh-help-intro { grid-column: 1; }
+  #main .hh-guide #hh-billing .hh-faq { grid-column: 2; }
+  #main .hh-guide #hh-billing h3 {
+    color: var(--berry); margin: 0 0 1.1rem; font-size: clamp(1.35rem, 2vw, 1.7rem);
+    font-weight: 750; letter-spacing: -.025em;
+  }
+  #main .hh-guide #hh-billing details + h3 { margin-top: 2.5rem; }
+  #main .hh-guide #hh-billing details:target {
+    padding-inline: 1.1rem; background: var(--hh-pale); border-radius: 1.15rem; border-color: transparent;
+  }
+  #main .hh-guide #hh-billing .hh-help-intro p { max-width: 36ch; margin-bottom: .65rem; }
+  #main .hh-guide :is(#hh-billing, .hh-cooking) details:last-child { border-bottom: 1px solid var(--line); }
+  .hh-guide .hh-kitchen-intro::after {
+    content: ""; display: block; width: 9rem; aspect-ratio: 1; margin-top: 1rem;
+    background: url("/assets/feature-pear-dinner.webp") left center / contain no-repeat;
+  }
+  .hh-pair { display: grid; gap: .85rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hh-pair > div { background: var(--hh-pale); padding: 1rem; border-radius: 1rem; }
+  .hh-pair > div:last-child { background: var(--mint); }
+  .hh-pair dt { font-weight: 750; }
+  .hh-pair dd { margin: .35rem 0 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hh-rice-art svg { transition: transform .35s ease, opacity .25s ease; }
+    #main .hh-guide #cupboard-check .hh-reply-outcome { animation: reply-in .22s ease; }
+    @keyframes reply-in {
+      from { transform: translateY(.3rem); opacity: .6; }
+      to { transform: none; opacity: 1; }
+    }
+  }
+}
+
+@media screen and (max-width: 850px) {
+  #main .hh-guide :is(#oats-substitute, #saved-week, #hh-basket, #cupboard-check, #serve-dinner, #hh-invitation, #hh-billing, .hh-cooking) {
+    grid-template-columns: minmax(0, 1fr); gap: 1.2rem;
+  }
+  #main .hh-guide #oats-substitute .hh-oats-proof, #main .hh-guide #cupboard-check .hh-cupboard-choice,
+  #main .hh-guide #hh-billing .hh-faq { grid-column: 1; grid-row: auto; }
+  #main .hh-guide #saved-week { padding: 1.3rem; }
+  #main .hh-guide #saved-week .hh-keep { margin-top: .9rem; max-width: 100%; }
+  #main .hh-guide #saved-week .hh-keep dl > div { padding-block: .32rem; font-size: 1rem; }
+  #main .hh-guide #saved-week .hh-week-panel { padding: 1rem; }
+  #main .hh-guide #saved-week .hh-week-choices label { padding: .65rem .72rem; font-size: 1rem; }
+  #main .hh-guide #saved-week .hh-week-outcome strong { font-size: 1.62rem; }
+  #main .hh-guide #saved-week .hh-week-choices { margin-block: .8rem; }
+  .hh-rice-art { width: 21%; }
+  .hh-guide .hh-kitchen-intro::after { display: none; }
+  #main .hh-guide #hh-billing .hh-help-intro p { max-width: none; }
+  #main .hh-guide #oats-substitute .hh-oats-proof,
+  #main .hh-guide #hh-basket .hh-basket-details { padding: 1rem; }
+  #main .hh-guide #oats-substitute figcaption { padding-inline-end: 26%; }
+  #main .hh-guide #oats-substitute figcaption::before { max-width: 6.5rem; }
+  .hh-peppers dl > div { padding: .85rem .6rem; }
+  .hh-peppers dt { font-size: .94rem; }
+}
+@media screen and (max-width: 520px) {
+  #main .hh-guide #saved-week { padding: 1.25rem 1rem 1rem; }
+  #main .hh-guide #saved-week .hh-week-panel { margin-inline: -.28rem; padding: .95rem; }
+  #main .hh-guide #saved-week .hh-week-result { padding: .95rem; }
+  #main .hh-guide #saved-week .hh-week-result .hh-eyebrow { margin-bottom: .35rem; }
+  #main .hh-guide #oats-substitute li { padding-left: 2.7rem; }
+  #main .hh-guide #oats-substitute li::before { width: 1.98rem; }
+  .hh-guide .hh-oats-steps li:not(:last-child)::after { left: .94rem; top: 2.3rem; }
+  #main .hh-guide #cupboard-check .hh-reply-options label { font-size: 1rem; padding: .65rem .72rem; }
+  .hh-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 369px) {
+  #main .hh-guide #saved-week .hh-week-choices label { gap: .4rem; padding-inline: .55rem; }
+  #main .hh-guide #saved-week .hh-week-result strong { display: block; clear: both; font-size: 1.4rem; }
+  #main .hh-guide #saved-week .hh-week-result .hh-eyebrow { padding-block: .45rem; }
+}
+@container reading-page (max-width: 18em) {
+  .hh-rice-art { display: none; }
+  #main .hh-guide #saved-week .hh-week-choices label { grid-template-columns: auto minmax(0, 1fr); }
+  #main .hh-guide #saved-week .hh-week-choices small { grid-column: 2; margin-inline-start: 0; }
+  .hh-peppers dl { grid-template-columns: minmax(0, 1fr); }
+  .hh-peppers dl > div { flex-flow: row wrap; align-items: center; justify-content: space-between; }
+  #main .hh-guide :is(#saved-week, #cupboard-check, #hh-invitation, #hh-basket .hh-basket-details) { padding-inline: .5rem; }
+  #main .hh-guide #oats-substitute figcaption { padding-inline-end: 0; }
+  #main .hh-guide #oats-substitute figcaption::before { display: none; }
+}
+@media (forced-colors: active) {
+  #main .hh-guide :is(#saved-week, #cupboard-check) label { border: 1px solid CanvasText; }
+  .hh-rice-art { display: none; }
+}
+@media print {
+  .hh-rice-art, .hh-invite-proof, .hh-kitchen-intro::after { display: none; }
+}

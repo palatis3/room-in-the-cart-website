@@ -120,8 +120,8 @@ def render(locale):
 <figcaption>{t("The iPhone preview shows six tortillas left. You can edit the amount before saving.", "La vista previa muestra que quedarán seis tortillas. Puedes corregir la cantidad antes de guardar.")}</figcaption></figure></section>
 
 <section class="pickup-block food-dinner" id="pantry-dinner"><div><h2>{t("What quick meal can you make from pantry staples?", "¿Qué puedes cenar con lo que hay en la despensa?")}</h2>
-<p>{t("Open the batch of tortillas to see which saved meals use them. Name the two you set aside “Tomorrow’s lunch.” All six are still in the cupboard. Four are free for tonight.",
-        "Abre el lote de tortillas para ver qué comidas de tu recetario las llevan. A las dos que apartaste puedes ponerles «Almuerzo de mañana». Tienes seis en la alacena y puedes usar cuatro hoy.")}</p>
+<p>{t("With", "Con")} <a class="guide-plan-link" href="{route('free', locale)}#free-tools">{t("Free on iPhone", "el plan gratis para iPhone")}</a>{t(", open the batch of eight tortillas in My Pantry to see which recipes use them. Set two aside for “Tomorrow’s lunch.” Six are available. If you use two for a snack, you still have four for dinner.",
+        ", abre el lote de ocho tortillas en Mi despensa para ver qué recetas las llevan. Aparta dos para el «Almuerzo de mañana». Te quedan seis disponibles. Si usas dos para una quesadilla, todavía tienes cuatro para cenar.")}</p>
 <div class="food-supper"><p><strong>{t("Tonight, bean tacos for two.", "Para hoy, tacos de frijol para dos.")}</strong>
 {t("Warm the four available tortillas. Mash a cup of cooked beans in a skillet with a spoonful of water. Fill the tortillas and finish with lime. Tomorrow’s two tortillas stay set aside.", "Calienta las cuatro tortillas disponibles. Machaca una taza de frijoles cocidos en el sartén con un chorrito de agua. Rellena las tortillas y sírvelas con limón. Las dos del almuerzo de mañana siguen apartadas.")}</p>
 {link("meals", "Find a dinner with three ingredients", "Busca una cena con tres ingredientes", "#ingredient-dinners")}</div>
@@ -160,7 +160,7 @@ def render(locale):
 <div>{''.join(details)}
 {link("restock", "Try a restock list with your own foods", "Haz tu lista de lo que falta reponer")}</div></section>
 <section class="pickup-choice food-next"><h2>{t("Where to start", "Por dónde empezar")}</h2>
-<div><h3>{t("On your iPhone", "En tu iPhone")}</h3><p>{t("Start with one food in your private pantry. For groceries that several people manage, the Household guide explains shared pantry access.", "Empieza con un alimento en tu despensa privada. Si varias personas se encargan de la compra, consulta en la guía del plan Hogar quién puede usar la despensa compartida.")}</p>
+<div><h3>{t("On your iPhone", "En tu iPhone")}</h3><p>{t("Your private pantry is free. With Household in the U.S., one planner can ask the other to check the rice at home. You choose which counts to share.", "Tu despensa privada es gratis. Con Hogar en EE. UU., una de las dos personas que planean puede pedirle a la otra que revise cuánto arroz queda en casa. Tú eliges qué cantidades compartes.")}</p>
 {link("free", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#iphone-availability")}<br>{link("household", "See how two planners check the cupboard", "Ve cómo revisar la alacena entre dos", "#cupboard-check")}</div>
 <div><h3>{t("On paper", "En papel")}</h3><p>{t("Print a sheet for the freezer. Write down what’s in each drawer, how much is left and what you set aside.", "Lleva una hoja de inventario al congelador. Tiene espacio para anotar el alimento, cuánto queda, dónde está y qué porciones apartaste.")}</p>
 {link("pantry", "Open the printable pantry worksheet", "Abrir la hoja imprimible de inventario", "#worksheet")}</div></section>

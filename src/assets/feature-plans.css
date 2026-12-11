@@ -106,7 +106,7 @@
     border-top: 1px solid var(--line);
   }
   .plan-compare-head { display: block; margin-bottom: 1.65rem; }
-  .plan-storefront {
+  .plan-controls {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 2rem;
     align-items: start; padding: 0; border: 0; scroll-margin-top: 1.35rem;
   }
@@ -122,12 +122,6 @@
   .plan-market input:checked { accent-color: white; }
   #main .plan-page .plan-market-result { margin: 0; padding: 0; border: 0; grid-area: 2 / 2; }
   #main .plan-page .plan-market-result p { max-width: 53ch; }
-  #main .plan-page .free-now { margin: 0; grid-area: 2 / 1; }
-  #main .plan-page .plan-storefront .free-now .button {
-    min-height: 48px; border-radius: 2rem; font-size: 1rem; padding: .6rem 1.2rem;
-    background: var(--berry); color: white; border: 0; text-decoration: none;
-  }
-  #main .plan-page .plan-storefront .free-now .button:hover { background: var(--night); }
   #main .plan-page .plan-show-example { margin-bottom: 1rem; gap: .75rem; }
   .plan-show-example input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--berry); }
   #main .plan-page .plan-comparison .plan-choice-row {
@@ -297,7 +291,7 @@
 }
 @media screen and (max-width: 768px) {
   #main .plan-page { padding-top: 0; }
-  #main .plan-page :is(.free-heading, .hh-offer, .plan-comparison, .plan-storefront, .free-example,
+  #main .plan-page :is(.free-heading, .hh-offer, .plan-comparison, .plan-controls, .free-example,
     .se-oats-substitute, .hh-week, .hh-proof, .hh-cupboard, .free-questions, .hh-cooking, .hh-questions),
   .plan-page .plan-roles dl, #free-tools dl {
     grid-template-columns: minmax(0, 1fr);
@@ -367,4 +361,172 @@
 }
 @media print {
   .plan-scene, .plan-next, .hh-time-screen, #free-tools img, .hh-basket-details { display: none; }
+}
+
+/* The sticky Plans link lands at the comparison. The first two choices
+   have to tell the story even when the reader has skipped the hero. */
+@media screen {
+  .plan-page [hidden] { display:none !important }
+  #main .plan-page .plan-comparison {padding-block:clamp(1.5rem,3vw,2.8rem);align-items:stretch}
+  #main .plan-page .plan-compare-head {margin:0 0 1rem}
+  #main .plan-page .plan-controls {grid-template-columns:minmax(0,1fr) minmax(18rem,.66fr);gap:.6rem 2rem;align-items:center}
+  #main .plan-page h2#compare-plans {font-size:clamp(2.1rem,4.25vw,4.05rem);line-height:1;max-width:16ch;text-wrap:balance}
+  #main .plan-page h2#compare-plans em {color:var(--berry);font-style:normal}
+  .plan-page .plan-market {display:grid;grid-template-columns:1fr 1fr;gap:.2rem;padding:.27rem;border-radius:2rem;background:#f3e9f1}
+  .plan-page .plan-market legend {padding:0;position:relative;bottom:.46rem;line-height:1.2;margin:0}
+  .plan-page .plan-market label {position:relative;cursor:pointer;text-align:center;justify-content:center;display:flex;
+    align-items:center;min-height:44px;padding:.4rem;border-radius:1.6rem;border:0;
+    line-height:1.17;font-size:1rem;color:#562747;font-weight:730;background:transparent}
+  .plan-page .plan-market input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .plan-page .plan-market label:has(input:checked) {color:white;background:#722258;box-shadow:0 2px 6px #51234720}
+  .plan-page .plan-market label:has(input:checked)::before {content:"✓";font-size:.94em}
+  .plan-page .plan-market label:focus-within {outline:3px solid #552147;outline-offset:3px}
+  #main .plan-page .plan-market-result {grid-area:2/1}
+  #main .plan-page .plan-market-result p {margin:0;line-height:1.33;font-size:1rem}
+  #main .plan-page .plan-storefront.free-now {display:block;margin:0;padding:0;border:0;background:none;grid-area:auto / 1 / auto / -1;align-self:end}
+  #main .plan-page .plan-storefront.free-now .plan-pick-cta {display:flex;min-height:44px;width:100%;color:white;background:var(--accent);padding:.55rem 1rem;border:0;
+    border-radius:2rem;font-size:1rem;line-height:1.25;font-weight:730;box-shadow:none;text-decoration:none;text-align:center;justify-content:center}
+  #main .plan-page .plan-storefront.free-now .plan-pick-cta:hover {text-decoration:underline}
+  .plan-preview-hint {grid-column:1/-1;margin-bottom:.9rem;color:#722258;font-weight:650}
+  .plan-comparison:not(:has([value=mx]:checked):has(.plan-show-example input:checked)) .plan-preview-hint {display:none}
+  #main .plan-page .plan-controls .plan-market-result {grid-column:1/-1}
+  #main .plan-page .plan-controls .plan-market-result p {max-width:none}
+  #main .plan-page .plan-pick > span:nth-of-type(2) {font-weight:525}
+  #main .plan-page .plan-pick > span:first-of-type {line-height:1.16}
+  @media (min-width: 48.01rem) {
+    #main .plan-pick > span:first-of-type {min-height:8rem;display:flex;flex-direction:column;justify-content:center}
+  }
+  #main .plan-page .plan-pick .plan-pick-cta {font-size:1.02rem}
+  #main .plan-page .plan-show-example {justify-self:start;max-width:100%;padding:.35rem .65rem;cursor:pointer;line-height:1.23;
+    background:#f5eef9;border-radius:1rem;margin:0 0 .8rem}
+  .plan-show-example input {height:1.3rem;width:1.3rem}
+  .plan-picks,.plan-milk,.plan-paths,.plan-fine {grid-column:1/-1}
+  .plan-picks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.8rem,2vw,1.5rem)}
+  #main .plan-pick {isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;
+    grid-template-rows:auto 1fr auto;position:relative;align-items:start;
+    border-radius:1.85rem;text-decoration:none;color:var(--night);background:#e9f2da;
+    padding:clamp(1.25rem,2.4vw,2rem);--pick:#345526;--accent:#74255d}
+  #main .plan-pick-paid {background:#f1e7f6;--pick:#70245b;--accent:#351d33}
+  .plan-pick img {grid-area:1/2;align-self:center;justify-self:end;width:100%;height:auto;max-height:8rem;object-fit:contain;object-position:right center;pointer-events:none}
+  #main .plan-pick {grid-template-columns:minmax(0,1fr) 32%;column-gap:.28rem}
+  .plan-pick > span:first-of-type {grid-area:1/1;align-self:center}
+  .plan-pick > span:nth-of-type(n+2) {grid-column:1/-1}
+  #main .plan-pick :is(strong,b,small) {display:block;color:var(--pick);font-weight:740;line-height:1.19}
+  #main .plan-pick strong {font-size:clamp(1.8rem,3.45vw,3.45rem);letter-spacing:-.044em;color:var(--night);margin:.32rem 0}
+  .plan-pick b {font-size:1.14rem}
+  .plan-pick small {font-size:1rem}
+  .plan-pick > span:nth-of-type(2) {align-self:start;line-height:1.39;font-size:1.17rem;max-width:40ch;color:#382b37}
+  .plan-pick-cta {align-self:end;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;
+    border-radius:2rem;background:var(--accent);color:#fff;padding:.6rem .9rem;font-weight:730;text-align:center;line-height:1.22}
+  .plan-pick:hover .plan-pick-cta {text-decoration:underline;text-underline-offset:.23rem}
+  #main .plan-invite {flex-direction:column;align-items:start;justify-content:center;gap:.5rem;border:1px solid #decbe1;
+    padding:clamp(1rem,2.4vw,2rem);border-radius:1.9rem;line-height:1.4;text-decoration:none}
+  #main .plan-invite strong {font-size:clamp(1.4rem,2.2vw,2.2rem);line-height:1.1;letter-spacing:-.025em}
+  #main .plan-invite span {font-weight:600}
+  .plan-invite:hover strong {text-decoration:underline}
+  .plan-comparison:has([value=us]:checked) .plan-invite,
+  .plan-comparison:has([value=mx]:checked):has(.plan-show-example input:not(:checked)) :is(.plan-pick-paid,.plan-fine) {display:none !important}
+  .plan-comparison:has([value=mx]:checked):has(.plan-show-example input:checked) .plan-invite {grid-column:1/-1;padding:1rem 1.5rem}
+  .plan-comparison:has([value=mx]:checked):has(.plan-show-example input:checked) .plan-invite strong {font-size:1.25rem}
+  #main .plan-page .plan-fine {margin:.72rem 0 0;font-weight:560;max-width:none;font-size:1rem;text-align:center;line-height:1.32}
+  .plan-paths {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0 1.6rem;margin:.75rem 0 1.75rem}
+  #main .plan-paths a {line-height:1.22}
+  .plan-milk {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.6rem;align-items:center;
+    margin:0 0 2rem;padding:clamp(1.3rem,3.3vw,3rem);border-radius:var(--radius);background:#fff3e4}
+  #main .plan-milk h3 {font-size:clamp(1.9rem,3.25vw,3.5rem);line-height:1.04;max-width:15ch;margin:0 0 .75rem;
+    font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+  #main .plan-milk p {margin:.6rem 0;line-height:1.4}
+  .plan-milk button {display:flex;gap:.55rem;align-items:center;font:inherit;font-weight:720;cursor:pointer;padding:.58rem 1rem;
+    margin-top:1.15rem;background:var(--berry);color:white;border:0;border-radius:2rem;min-height:48px;line-height:1.24}
+  .plan-milk button span,.milk-row i {display:grid;place-content:center;width:1.3rem;height:1.3rem;flex:none;border:2px solid;
+    border-radius:50%;font-style:normal;font-size:.92rem}
+  .plan-milk button[aria-pressed=false] span {color:transparent;border-color:white}
+  .plan-milk button[aria-pressed=true] {background:#315520}
+  #milk-outcome {display:grid;gap:.65rem}
+  #milk-outcome > div {padding:1rem 1.25rem;border-radius:1.25rem;line-height:1.3;background:white}
+  #main #milk-outcome strong {color:#3b5c26}
+  #main #milk-outcome > div+div strong {color:var(--berry)}
+  #milk-outcome small {display:block;color:#51464f;font-size:1rem}
+  .milk-row {display:flex;gap:.6rem;margin:.5rem 0;align-items:center;font-weight:700}
+  #milk-outcome > div:has([data-before][hidden]) .milk-row span {text-decoration:line-through}
+  #milk-outcome > div:has([data-before][hidden]) .milk-row i {display:inline-grid;text-decoration:none}
+  #milk-outcome > div:has([data-before][hidden]) i {background:#325723;color:white;border-color:#325723}
+  #milk-outcome > div:has([data-before][hidden]) i::before {content:"✓"}
+  #main .plan-page .plan-comparison .plan-choice-row {border-radius:1.5rem;background:#f4f8eb;padding:clamp(1.25rem,2vw,1.7rem)}
+  #main .plan-page .plan-comparison .plan-annual {background:#f9f2fb}
+  #main .plan-page .plan-choice-row h3 {font-size:clamp(1.72rem,2.6vw,2.6rem)}
+  #main .plan-page .plan-choice-row .plan-price {font-size:1.25rem}
+  .plan-choice-row .plan-price span {font-size:1rem}
+  #main .plan-page .plan-roles {margin-top:1.65rem}
+  #main .plan-copy-example {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;
+    background:var(--mint);padding:clamp(1.2rem,4vw,3.5rem);gap:1.4rem;border-radius:var(--radius);margin-top:1.75rem}
+  #main .plan-copy-example a {display:inline-flex;min-height:44px;align-items:center;gap:.45rem}
+  #main .copy-proof {display:flex;flex-direction:column;justify-self:center;width:min(100%,22rem);
+    background:white;border-radius:1.55rem;overflow:hidden;padding-bottom:.7rem}
+  .copy-proof img {width:100%;height:auto}
+  #main .copy-proof > span {padding-inline:1rem;line-height:1.4}
+  .bean-count {display:flex;flex-wrap:wrap;gap:.45rem;width:100%;margin-bottom:1rem}
+  .bean-count span {background:white;display:flex;align-items:center;gap:.58rem;border-radius:1rem;padding:.6rem 1rem;font-weight:700;line-height:1.16}
+  .bean-count b {color:#355727;font-size:2rem}
+  .bean-count span+span b {color:var(--berry)}
+  .plan-page .plan-pear {height:auto}
+  #main .plan-page .free-heading h1 {text-wrap:balance}
+  #main .plan-page .free-heading .plan-pear {transition:none}
+  #main .plan-page .plan-pick-paid .plan-pick-cta {color:white}
+  #main .plan-pick > .plan-pick-cta, #main .plan-page .plan-storefront.free-now .plan-pick-cta {min-height:46px}
+  .plan-page .hh-offer .plan-pear {width:48%}
+  #main .plan-page .plan-milk button:focus-visible {outline:3px solid #302231;outline-offset:4px}
+}
+@media screen and (max-width: 48rem) {
+  #main .plan-page .plan-controls, .plan-picks, .plan-milk, #main .plan-copy-example {grid-template-columns:minmax(0,1fr)}
+  #main .plan-page .plan-market-result, #main .plan-page .free-now {grid-area:auto}
+  #main .plan-page .plan-compare-head {margin-bottom:.6rem}
+  #main .plan-page .plan-controls {gap:.65rem}
+  #main .plan-page h2#compare-plans {font-size:clamp(2.05rem,8.7vw,3rem);margin-bottom:.2rem}
+  .plan-page .plan-market legend {bottom:.55rem}
+  .plan-page .plan-market {margin-top:.35rem}
+  .plan-page .plan-market label {font-size:.966rem;gap:.22rem;padding:.42rem .24rem}
+  #main .plan-page .free-now .button {font-size:1rem}
+  #main .plan-page .plan-market-result p {line-height:1.29}
+  #main .plan-pick {gap:.58rem;padding:1.07rem 1.2rem;border-radius:1.42rem}
+  .plan-pick > span:nth-of-type(2) {font-size:1.04rem;line-height:1.28}
+  .plan-pick b, .plan-pick small {font-size:.975rem}
+  #main .plan-pick {align-items:center}
+  .plan-pick img {max-height:5.2rem}
+  .plan-pick-paid img {width:108%;max-width:108%}
+  #main .plan-page .plan-pick-paid small {max-width:19ch}
+  #main .plan-page .hh-offer .plan-pear {width:37%;bottom:0;right:.25rem}
+  #main .plan-page .hh-offer .plan-device {width:53%;translate:0 -51%}
+  #main .plan-page .free-heading .plan-device {width:51%;translate:0 -34%}
+  #main .plan-page .free-heading .plan-device img {width:100%}
+  #main .plan-page .plan-scene .plan-pear {bottom:1%}
+  #main .plan-page .plan-magnify {top:.5rem;right:.5rem}
+  #main .plan-page h2#compare-plans {scroll-margin-top:.55rem}
+  #main .plan-page .plan-fine {margin:.6rem auto;font-size:.95rem}
+  #main .plan-pick strong {margin:.14rem 0;font-size:1.74rem}
+  .plan-pick-cta {min-height:44px;padding:.48rem .75rem}
+  .plan-paths {justify-content:flex-start;margin-bottom:1.15rem;gap:0 1rem}
+  .plan-milk {gap:.9rem;padding:1.3rem 1rem}
+  .plan-page .plan-milk button {margin-top:.68rem}
+  #main .plan-invite {border-radius:1.42rem}
+}
+@media screen and (max-width: 25rem) {
+  #main .plan-page .free-heading {padding-bottom:.6rem}
+  #main .plan-page .free-heading .free-lead {font-size:1rem;line-height:1.3}
+  #main .plan-page .plan-start {margin:.5rem 0 0;gap:.2rem .75rem}
+  #main .plan-page .plan-start a:first-child {min-height:44px;padding:.6rem .9rem}
+  #main .plan-page .plan-comparison {padding-top:1.08rem}
+}
+@media (forced-colors:active) {
+  .plan-page .plan-market input {position:static;opacity:1;width:1.1rem;height:1.1rem}
+  .plan-page :is(.plan-pick,.plan-invite,.plan-milk) {border:1px solid CanvasText}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .plan-pick img {transition:transform .21s ease-out}
+  .plan-pick:is(:hover,:focus-visible) img {transform:translateY(-4px) rotate(3deg)}
+  #milk-outcome > div:has([data-before][hidden]) i {animation:milk-tick .22s ease-out}
+  @keyframes milk-tick {from {transform:scale(.75)} 70% {transform:scale(1.1)}}
+}
+@media print {
+  .plan-picks,.plan-paths,.plan-milk button,.plan-copy-example .copy-proof {display:none}
 }

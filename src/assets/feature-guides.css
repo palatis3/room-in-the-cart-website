@@ -430,9 +430,42 @@
     border: none;
     border-radius: var(--surface-radius);
   }
-  #main .ks-shared-choices .sl-copy { background: var(--surface-plan); }
-  #main .ks-shared-choices .sl-ticket { background: #e5f7f0; }
+  #main article .guide-plan-link {
+    color: var(--leaf);
+    font-weight: 730;
+    text-decoration: underline;
+  }
+  #main :is(.guide-access, .sl-ticket, .pb-shared) .guide-plan-link { color: var(--plum); }
+  #main .ks-shared-choices .sl-copy { background: var(--screen-mat); }
+  #main .ks-shared-choices .sl-ticket { background: var(--surface-plan); }
   #main .ks-shared-choices :is(.sl-kicker, h2) { margin: 0 0 .68rem; }
+  #main .ks-shared-choices .sl-ticket :is(h2, .sl-kicker, .sl-bag-outcome strong),
+  #main .pb-shared .pb-label { color: var(--plum); }
+  #main .sl-ticket .sl-choose label {
+    color: var(--plum);
+    font-weight: 715;
+    background: white;
+    border-color: var(--plum);
+  }
+  #main .sl-ticket .sl-choose label:has(:checked) {
+    color: white;
+    background: var(--plum);
+    box-shadow: none;
+  }
+  #main .sl-ticket .sl-choose label:has(:checked) input { accent-color: white; }
+  #main .sl-ticket .sl-bag-outcome { border: 0; padding-top: .4rem; }
+  #main .sl-ticket .sl-bag-outcome strong { padding: 0; background: transparent; }
+  /* Three segments mirror the three bags in the text of the live status. */
+  #main .sl-bag-outcome::before {
+    content: "";
+    display: block;
+    height: .4rem;
+    margin-bottom: .65rem;
+    border-radius: 1rem;
+    background: linear-gradient(to right, var(--plum) 32%, transparent 32% 34%, var(--plum) 34% 66%,
+                transparent 66% 68%, var(--last-bag, #dac7e7) 68%);
+  }
+  #main .sl-last { --last-bag: var(--plum); }
   #main .ks-hero .period-proof { padding: 0; border: 0; }
   #main .ks-hero .period-proof img { max-width: none; }
   #main .period-next { align-items: center; padding-bottom: 0; }

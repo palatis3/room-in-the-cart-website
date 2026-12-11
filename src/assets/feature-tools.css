@@ -415,3 +415,33 @@
   #main .calc-page .tool-next p:last-child a { margin: 0; }
   #main .fg-list .grocery-cart-art { width: min(100%, 14rem); }
 }
+
+/* A single link beside the example leaves the worksheet and its printout alone. */
+@media screen {
+  #main .tool-plan-note {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--divider);
+  }
+  #main .tool-plan-note p {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  #main .tool-plan-note a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    min-height: 44px;
+    max-width: 100%;
+    font-weight: 710;
+    text-underline-offset: .2em;
+  }
+  #main .ks-pack-story .tool-plan-note { max-width: 28rem; margin-inline: auto; }
+}
+@media print {
+  .tool-plan-note { display: none; }
+}
