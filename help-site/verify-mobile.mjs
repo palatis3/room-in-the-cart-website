@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { verifyHelpAnswers } from './verify-answers.mjs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { chromium, devices, webkit } from '@playwright/test';
+import { chromium, devices, expect, webkit } from '@playwright/test';
 
 const config = JSON.parse(await readFile(new URL('./config.json', import.meta.url), 'utf8'));
 const fallback = config.routes[config.routes.findIndex(rule => rule.handle === 'filesystem') + 1];
@@ -11,9 +12,11 @@ assert.equal(fallback.status, 404);
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
   const topic = /^\/(privacy|support)\/?$/.exec(path)?.[1];
-  if (path === '/fonts/figtree-latin-wght-normal.woff2' || path === '/icon.png') {
+  const types = { '/icon.png': 'image/png', '/app-icon.png': 'image/png', '/shell.css': 'text/css',
+    '/fonts/figtree-latin-wght-normal.woff2': 'font/woff2', '/fonts/bitter-latin-800.woff2': 'font/woff2' };
+  if (Object.hasOwn(types, path)) {
     const asset = new URL('./public' + path, import.meta.url);
-    return response.writeHead(200, { 'Content-Type': path === '/icon.png' ? 'image/png' : 'font/woff2' }).end(await readFile(asset));
+    return response.writeHead(200, { 'Content-Type': types[path] }).end(await readFile(asset));
   }
   if (!topic) {
     assert.match(path, new RegExp(fallback.src));
@@ -34,13 +37,13 @@ async function verifyMissingLinks(browser, base, scripted) {
       for (const lang of ['en', 'es']) {
         await page.getByRole('link', { name: lang === 'en' ? 'English' : 'Español', exact: true }).click();
         const article = page.locator('article:visible');
-        assert.equal(await article.getAttribute('lang'), lang);
+        await expect(article).toHaveAttribute('lang', lang);
         await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         for (const topic of ['support', 'privacy']) {
           await article.locator('a[href^="/' + topic + '?"]').click();
-          assert.equal(page.url(), base + '/' + topic + '?lang=' + lang + '#' + lang);
-          assert.equal(await page.locator('article:visible').getAttribute('lang'), lang);
+          await page.waitForURL(base + '/' + topic + '?lang=' + lang + '#' + lang, {waitUntil: 'load'});
+          await expect(page.locator('article:visible'), [path, topic, lang, scripted].join(' ')).toHaveAttribute('lang', lang);
           await page.goBack();
         }
       }
@@ -52,11 +55,11 @@ async function verifyMissingLinks(browser, base, scripted) {
 
 function measure(locator) {
   return locator.evaluate(target => {
-    const bar = document.querySelector('.masthead').getBoundingClientRect();
-    const up = document.querySelector('.to-top[href="#' + target.closest('article').lang + '"]').getBoundingClientRect();
+    const bar = document.querySelector('.site-header').getBoundingClientRect();
+    const up = document.querySelector('.floating-top[href="#' + target.closest('article').lang + '"]').getBoundingClientRect();
     const bounds = target.getBoundingClientRect();
     return {
-      headerTop: bar.top, headerBottom: bar.bottom, top: bounds.top,
+      sticky: document.documentElement.hasAttribute('data-sticky-header'), headerTop: bar.top, headerBottom: bar.bottom, top: bounds.top,
       left: up.left, topEdge: up.top, width: up.width, height: up.height,
       articleLeft: target.closest('article').getBoundingClientRect().left,
       viewport: document.documentElement.clientWidth,
@@ -65,12 +68,97 @@ function measure(locator) {
   });
 }
 
+// Record the painted layout after fragment scrolling, native disclosures and ResizeObserver.
+function readingPosition(heading, scripted) {
+  return heading.evaluate(async (target, hasScript) => {
+    if (hasScript) await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    return {
+      scroll: scrollY, headingTop: target.getBoundingClientRect().top,
+      headerTop: header.top, headerHeight: header.height,
+      sticky: document.documentElement.hasAttribute('data-sticky-header'),
+      fonts: document.fonts.status, scale: window.visualViewport?.scale,
+    };
+  }, scripted);
+}
+
+// Hold the fresh font responses through the first layout, including enlarged text.
+// This makes the fallback-to-webfont transition explicit without a timed delay.
+async function loadMenuPage(page, url, magnified) {
+  let release;
+  const firstLayout = new Promise(resolve => { release = resolve; });
+  const fonts = '**/fonts/*.woff2';
+  const holdFont = async route => { await firstLayout; await route.continue(); };
+  await page.route(fonts, holdFont);
+  try {
+    const requested = page.waitForRequest(request => request.url().endsWith('/fonts/figtree-latin-wght-normal.woff2'));
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.locator('.site-header').boundingBox();
+    await requested;
+  } finally {
+    release();
+  }
+  await page.evaluate(() => document.fonts.ready);
+  await page.unroute(fonts, holdFont);
+}
+
+// A fresh browser context for each language keeps prior article journeys and browser
+// font caches out of the cold start. Coordinate taps keep the viewport in place.
+async function verifyMenuPosition(browser, base, options, lang, magnified) {
+  const page = await browser.newPage(options);
+  const scripted = options.javaScriptEnabled;
+  try {
+    const url = base + '/support/?lang=' + lang;
+    const fragment = '#receipt-draft-' + lang;
+    await loadMenuPage(page, url + '#' + lang, magnified);
+    const heading = page.locator(fragment + ' h2');
+    const layout = await readingPosition(heading, scripted);
+    // Start at the menu for a native scrolling header. For a sticky header, navigate
+    // through the shopper's shortcut so an initial page-load fragment cannot move it later.
+    if (layout.sticky) {
+      await page.locator('article:visible .topics a[href="' + fragment + '"]').tap();
+      await page.waitForURL(url + fragment);
+    }
+    const before = await readingPosition(heading, scripted);
+    const label = [browser.browserType().name(), lang, 'scripted=' + scripted, 'magnified=' + magnified].join(' ');
+    const menu = page.locator('.site-menu:visible');
+    const trigger = menu.locator(':scope > summary');
+    const box = await trigger.boundingBox();
+    assert.ok((before.sticky ? before.scroll > 240 : before.scroll < 2) && box && box.y >= 0 && box.y + box.height <= 170,
+      label + ' menu stays in reach ' + JSON.stringify({ before, box }));
+    await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
+    await page.waitForFunction(() => !!document.querySelector('.site-menu[open]'));
+    const path = lang === 'es' ? '/es/plan-gratis/#compare-plans' : '/free/#compare-plans';
+    assert.ok(await menu.locator('a[href="https://roominthecart.com' + path + '"]').isVisible(), 'plans reachable');
+    const grocery = page.locator('.site-header .list-shortcut:visible').first();
+    assert.equal(await grocery.getAttribute('href'), 'https://roominthecart.com' +
+      (lang === 'es' ? '/es/lista-del-super/#worksheet' : '/grocery-list/#worksheet'));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+      'menu fits without horizontal scrolling');
+    const opened = await readingPosition(heading, scripted);
+    const openBox = await trigger.boundingBox();
+    await page.touchscreen.tap(openBox.x + openBox.width/2, openBox.y + openBox.height/2);
+    await page.waitForFunction(() => !document.querySelector('.site-menu[open]'));
+    const after = await readingPosition(heading, scripted);
+    const diagnostic = label + ' reading position ' + JSON.stringify({ before, opened, after });
+    assert.ok(Math.abs(after.scroll - before.scroll) <= 2, diagnostic);
+    assert.ok(Math.abs(after.headingTop - before.headingTop) <= 2, diagnostic);
+    if (before.sticky) {
+      assert.ok(Math.abs(opened.scroll - before.scroll) <= 2 && Math.abs(opened.headingTop - before.headingTop) <= 2, diagnostic);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseMobile(browser, base, scripted, magnified) {
-  const context = await browser.newContext({
+  const options = {
     ...devices['iPhone 16'], javaScriptEnabled: scripted, reducedMotion: 'reduce',
     colorScheme: magnified ? 'dark' : 'light',
     viewport: { width: magnified ? 320 : 390, height: magnified ? 640 : 844 }
-  });
+  };
+  const context = await browser.newContext(options);
   try {
     const page = await context.newPage();
     for (const topic of ['support', 'privacy']) {
@@ -82,9 +170,9 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         await page.goto(url + '#' + lang);
         if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         const article = page.locator('article:visible');
-        assert.equal(await article.getAttribute('id'), lang);
+        await expect(article).toHaveAttribute('id', lang);
         const surfaces = await article.evaluate(current => [
-          document.body, document.querySelector('.masthead'), current.querySelector('.index'), current.querySelector('.answers')
+          document.body, document.querySelector('.site-header'), current.querySelector('.index'), current.querySelector('.answers')
         ].map(element => getComputedStyle(element).backgroundColor));
         assert.deepEqual(surfaces, Array(4).fill('rgb(255, 255, 255)'), 'white reading surfaces in both system themes');
         const heading = article.locator('h1');
@@ -103,19 +191,23 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         await article.locator('.topics a[href="#' + fragment + '"]').tap();
         await page.waitForURL(url + '#' + fragment);
         const target = article.locator('#' + fragment);
-        const m = await measure(target);
+        if (scripted) await page.locator('.floating-top[lang="' + lang + '"]').waitFor({ state: 'visible' });
         const label = [browser.browserType().name(), scripted, magnified, topic, lang].join(' ');
-        assert.equal(m.content, m.viewport, label + ' horizontal fit');
-        assert.ok(Math.abs(m.headerTop) <= 1 && m.headerBottom <= m.screenHeight / 4, label + ' sticky masthead ' + JSON.stringify(m));
-        assert.ok(m.top >= m.headerBottom && m.top < m.headerBottom + 32, label + ' uncovered anchor ' + JSON.stringify(m));
-        if (scripted) {
-          assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
-          assert.ok(m.articleLeft < 32, label + ' full-width reading column');
-          assert.ok(m.topEdge >= m.headerTop && m.topEdge + m.height <= m.headerBottom, label + ' return link in the masthead');
-        }
+        await expect(async () => {
+          const m = await measure(target);
+          assert.equal(m.content, m.viewport, label + ' horizontal fit');
+          if (m.sticky) assert.ok(Math.abs(m.headerTop) <= 1 && m.headerBottom <= m.screenHeight / 4, label + ' sticky masthead');
+          const readingTop = m.sticky ? m.headerBottom : 0;
+          assert.ok(m.top >= readingTop - 1 && m.top < readingTop + 32, label + ' uncovered anchor ' + JSON.stringify(m));
+          if (scripted) {
+            assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
+            assert.ok(m.articleLeft < 32, label + ' full-width reading column');
+            assert.ok(m.left < 16 && m.topEdge + m.height <= m.screenHeight && m.topEdge >= m.screenHeight - 72, label + ' return link below the reading column');
+          }
+        }).toPass({timeout: 5000});
         // The scroll event can follow the fragment change. Keep the intended
         // control even when the footer link is the first visible match.
-        const up = scripted ? page.locator('.to-top[lang="' + lang + '"]') :
+        const up = scripted ? page.locator('.floating-top[lang="' + lang + '"]') :
           article.locator('footer a[href="#' + lang + '"]');
         await up.waitFor({ state: 'visible' });
         assert.equal(await up.getAttribute('href'), '#' + lang);
@@ -124,7 +216,7 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         assert.equal(await up.evaluate(link => link === document.activeElement), true, label + ' keyboard focus');
         await page.keyboard.press('Enter');
         await page.waitForURL(url + '#' + lang);
-        assert.ok(await page.evaluate(() => scrollY < 2), label + ' returns to document start');
+        await expect.poll(() => page.evaluate(() => scrollY), {message: label + ' returns to document start'}).toBeLessThan(2);
         assert.equal(await article.evaluate(el => el === document.activeElement), true, label + ' focus returns to the article');
 
         const peer = article.locator('.peer');
@@ -143,44 +235,28 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         assert.equal(await peer.evaluate(el => el === document.activeElement), true, label + ' next keyboard stop');
         await peer.tap();
         await page.waitForURL(base + '/' + otherTopic + '/?lang=' + lang + '#' + lang);
-        assert.equal(await page.locator('article:visible').getAttribute('lang'), lang, label + ' translated policy link');
-        await page.locator('.languages a[hreflang="' + otherLang + '"]').tap();
+        await expect(page.locator('article:visible'), label + ' translated policy link').toHaveAttribute('lang', lang);
+        await page.locator('.switch-lang[hreflang="' + otherLang + '"]').tap();
         await page.waitForURL(base + '/' + otherTopic + '/?lang=' + otherLang + '#' + otherLang);
-        assert.equal(await page.locator('article:visible').getAttribute('lang'), otherLang, label + ' language change');
+        await expect(page.locator('article:visible'), label + ' language change').toHaveAttribute('lang', otherLang);
         const footerTop = page.locator('article:visible footer a[href="#' + otherLang + '"]');
         await footerTop.tap();
         await page.waitForFunction(() => scrollY < 2);
       }
     }
-    // Tap at the visible sticky control just as a finger would. A locator click
-    // may scroll the document itself before clicking and mask a misplaced header.
-    for (const lang of ['en', 'es']) {
-      await page.goto(base + '/support/?lang=' + lang + '#receipt-draft-' + lang);
-      if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-      await page.locator('#receipt-draft-' + lang).evaluate(el => el.scrollIntoView());
-      const before = await page.evaluate(() => scrollY);
-      const menu = page.locator('.help-menu:visible');
-      const trigger = menu.locator(':scope > summary');
-      const box = await trigger.boundingBox();
-      assert.ok(before > 240 && box && box.y >= 0 && box.y + box.height < 150, 'menu stays in reach');
-      await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
-      await page.waitForFunction(() => !!document.querySelector('.help-menu[open]'));
-      const path = lang === 'es' ? '/es/plan-gratis/#compare-plans' : '/free/#compare-plans';
-      assert.ok(await menu.locator('a[href="https://roominthecart.com' + path + '"]').isVisible(), 'plans reachable');
-      const grocery = page.locator('.masthead .list-shortcut:visible').first();
-      assert.equal(await grocery.getAttribute('href'), 'https://roominthecart.com' +
-        (lang === 'es' ? '/es/lista-del-super/#worksheet' : '/grocery-list/#worksheet'));
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
-        'menu fits without horizontal scrolling');
-      await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
-      await page.waitForFunction(() => !document.querySelector('.help-menu[open]'));
-      assert.ok(Math.abs(await page.evaluate(() => scrollY) - before) <= 2, 'reading position preserved');
-    }
+    for (const lang of ['en', 'es']) await verifyMenuPosition(browser, base, options, lang, magnified);
     await page.setViewportSize({ width: 740, height: 320 });
     await page.goto(base + '/privacy/?lang=es#rights-es');
-    const landscape = await measure(page.locator('#rights-es'));
-    assert.ok(landscape.headerBottom < 80 && landscape.headerTop === 0, 'compact landscape masthead');
-    assert.ok(landscape.top >= landscape.headerBottom && landscape.top < landscape.headerBottom + 32, 'landscape anchor');
+    // Wait for the actual browser fragment landing and its final font geometry.
+    // Do not move the page in the test: a covered or misplaced heading must fail.
+    await page.evaluate(() => document.fonts.ready);
+    await expect(async () => {
+      const landscape = await measure(page.locator('#rights-es'));
+      const context = [browser.browserType().name(), scripted, magnified, JSON.stringify(landscape)].join(' ');
+      if (scripted) assert.ok(landscape.sticky && landscape.headerBottom < 80 && landscape.headerTop === 0, 'compact landscape masthead ' + context);
+      const readingTop = landscape.sticky ? landscape.headerBottom : 0;
+      assert.ok(landscape.top >= readingTop - 1 && landscape.top < readingTop + 32, 'landscape anchor ' + context);
+    }).toPass({timeout: 5000});
   } finally {
     await context.close();
   }
@@ -196,18 +272,18 @@ async function verifyTopicSearch(browser, base) {
       const search = visible.getByRole('searchbox');
       const matches = () => visible.locator('.answers > section:visible').evaluateAll(sections =>
         sections.map(section => section.id.slice(0, -3)));
-      const language = lang => page.locator('header .languages a[hreflang="' + lang + '"]');
+      const language = lang => page.locator('header .switch-lang[hreflang="' + lang + '"]');
       for (const [word, expected] of [
-        ['receipt', ['receipt-photo', 'receipt-draft']], ['ticket', ['receipt-photo', 'receipt-draft']],
-        ['recibo', ['receipt-photo', 'receipt-draft']], ['pantry', ['receipt-photo', 'offline', 'receipt-draft', 'recovery']],
-        ['despensa', ['receipt-photo', 'offline', 'receipt-draft', 'recovery']], ['offline', ['offline']],
+        ['receipt', ['receipt-photo', 'receipt-draft', 'recovery']], ['ticket', ['receipt-photo', 'receipt-draft', 'recovery']],
+        ['recibo', ['receipt-photo', 'receipt-draft', 'recovery']], ['pantry', ['food-reminder', 'receipt-photo', 'offline', 'receipt-draft', 'recovery']],
+        ['despensa', ['food-reminder', 'receipt-photo', 'offline', 'receipt-draft', 'recovery']], ['offline', ['offline']],
         ['sin conexión', ['offline']], ['restore purchases', ['restore']], ['cancel renewal', ['renewal']],
         ['reinstall', ['restore']], ['I reinstalled the app', ['restore']], ['reinstalé la app', ['restore']],
         ['new phone', ['restore', 'recovery']], ['iPhone nuevo', ['restore', 'recovery']],
         ['cambié de teléfono', ['restore', 'recovery']],
         ['phone locks', ['receipt-draft']], ['screen locked', ['receipt-draft']],
-        ['bloquear', ['receipt-draft']], ['bloqueé la pantalla', ['receipt-draft']],
-        ['my partner', ['household', 'share-list']], ['mi pareja', ['household', 'share-list']],
+        ['bloquear', ['message-safety', 'receipt-draft']], ['bloqueé la pantalla', ['receipt-draft']],
+        ['my partner', ['household-invite', 'household', 'share-list']], ['mi pareja', ['household-invite', 'household', 'share-list']],
         ['share with my partner', ['share-list']], ['compartir con mi pareja', ['share-list']]
       ]) {
         await search.fill(word);
@@ -236,13 +312,14 @@ async function verifyTopicSearch(browser, base) {
       assert.equal(await visible.locator('#receipt-draft-en .answer-copy').isVisible(), true);
       await language('es').click();
       assert.equal(new URL(page.url()).hash, '#receipt-draft-es');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'receipt-draft-es');
       assert.equal(await search.inputValue(), 'ticket');
-      assert.deepEqual(await matches(), ['receipt-photo', 'receipt-draft']);
+      assert.deepEqual(await matches(), ['receipt-photo', 'receipt-draft', 'recovery']);
       assert.equal(await visible.locator('#receipt-draft-es .answer-copy').isVisible(), true);
-      assert.equal(await visible.locator('.answer-count').innerText(), '2 temas de ayuda');
+      assert.equal(await visible.locator('.answer-count').innerText(), '3 temas de ayuda');
       assert.equal(await page.locator('.brand:visible').getAttribute('href'), 'https://roominthecart.com/es/');
       await page.goBack();
-      assert.equal(await visible.getAttribute('lang'), 'en');
+      await expect(visible).toHaveAttribute('lang', 'en');
       assert.equal(await search.inputValue(), 'ticket');
       await search.fill('zzzz');
       assert.equal(await visible.locator('.answer-count').innerText(), '0 help topics');
@@ -250,13 +327,18 @@ async function verifyTopicSearch(browser, base) {
       assert.ok(await visible.locator('.empty').isVisible());
       await visible.locator('.empty button').click();
       assert.ok(await search.evaluate(input => input === document.activeElement));
-      assert.equal((await matches()).length, 10);
+      assert.equal((await matches()).length, 14);
       await search.fill('zzzz');
       await visible.locator('.empty a').click();
       assert.equal(await search.inputValue(), '');
       assert.ok(await visible.locator('#contact-es .answer-copy').isVisible());
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-      assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::after').position), 'static');
+      const returnStrip = await page.evaluate(() => ({
+        actual: getComputedStyle(document.body, '::after').position,
+        expected: document.documentElement.hasAttribute('data-return-strip') && !document.querySelector('.floating-top').hidden
+          ? 'fixed' : 'static',
+      }));
+      assert.equal(returnStrip.actual, returnStrip.expected);
       assert.equal(await page.evaluate(() => [...document.images].filter(img => img.getBoundingClientRect().width > 0).every(img => img.complete && img.naturalWidth > 0)), true);
     }
   } finally {
@@ -271,6 +353,7 @@ export async function verifyMobileHelp() {
     for (const engine of [chromium, webkit]) {
       const browser = await engine.launch(engine === chromium ? { executablePath: process.env.CHROMIUM_BINARY } : {});
       try {
+        await verifyHelpAnswers(browser, base);
         await verifyTopicSearch(browser, base);
         for (const scripted of [true, false]) {
           await verifyMissingLinks(browser, base, scripted);

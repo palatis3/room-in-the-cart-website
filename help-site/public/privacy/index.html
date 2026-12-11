@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, follow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-WJdiY2C0qF57DyUnN7Ew3vl+eN4fwQik1/DHw2npI9g='; font-src 'self'; script-src 'sha256-16XS8Lj+NS0GrzjVp/zRdAsQlnxujNBc57Dtv6ImmOw='; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-7RxrghU7znxCPb+QUw2EtitjAAD2h0pyY59UFgxa2rA=' 'self'; font-src 'self'; script-src 'sha256-eHea+tvPo0MAQGQL7LS7ei5x03VICSOdfnBjDYLCFIY='; img-src 'self' data:">
 <link rel="icon" href="data:,"><title>Privacy policy | Room in the Cart</title>
 <style>@font-face {
   font-family: Figtree;
@@ -14,8 +14,6 @@
 :root {
   color-scheme: only light;
   --ink: #29262a; --muted: #615a60; --plum: #492443; --line: #ddd7dc; --tint: #f7f3f7;
-  --head-pad: .375rem; --control: max(44px, 1.8rem);
-  scroll-padding-top: calc(max(44px, 1.8em) + .75em + 9px);
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
@@ -25,32 +23,7 @@ body { margin: 0; font: 1.0625rem/1.55 Figtree, system-ui, sans-serif; backgroun
 a { color: var(--plum); text-underline-offset: .18em; }
 button, input { font: inherit; }
 :focus-visible { outline: 3px solid #713463; outline-offset: 3px; }
-.masthead { position: sticky; top: 0; z-index: 2; background: white; border-bottom: 1px solid var(--line); }
-.masthead .wrap { container-type: inline-size; }
-.bar { display: flex; align-items: center; gap: .5rem; padding-block: var(--head-pad); }
-.brand, .to-top, .languages a { display: inline-flex; align-items: center; min-height: var(--control); color: var(--plum); text-decoration: none; }
-.brand { gap: .5rem; font-size: clamp(1.03rem, 2vw, 1.35rem); font-weight: 750; letter-spacing: -.045em; line-height: 1.1; }
-.brand img { width: 1.75rem; height: 1.75rem; border-radius: 22%; }
-.brand:hover span, .languages a:hover, .topics a:hover, .peer:hover { text-decoration: underline; }
-.return-slot { width: var(--control); margin-inline-start: auto; flex: none; }
-.to-top { width: 100%; justify-content: center; border: 1px solid var(--line); border-radius: 50%; line-height: 1; }
-body:not(.show-return) .to-top { visibility: hidden; }
-.languages { display: flex; border-radius: 2rem; box-shadow: inset 0 0 0 1px #bcb2ba; }
-.languages a { justify-content: center; min-width: 44px; padding: .1rem .72rem; font-size: .94rem; font-weight: 650; line-height: 1.1; border-radius: 2rem; }
-.languages .short, .brand[lang=es], .to-top[lang=es] { display: none; }
-body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) :is(.brand,.to-top)[lang=en] { display: none; }
-body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) :is(.brand,.to-top)[lang=es] { display: inline-flex; }
-.languages a[aria-current=true],
-body:not(:has(article[hidden])):has(#es:target, #es :target) .languages a[hreflang=es],
-body:not(:has(article[hidden], #es:target, #es :target)) .languages a[hreflang=en] { color: white; background: var(--plum); }
-@container (max-width: 32rem) {
-  .languages .full { display: none; }
-  .languages .short { display: inline; }
-  .languages a { padding-inline: .25rem; }
-}
-@container (max-width: 17.5rem) {
-  .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
+.topics a:hover, .peer:hover { text-decoration: underline; }
 main:not(:has(article[hidden])) article[lang=es]:not(:target):not(:has(:target)),
 main:not(:has(article[hidden])):has(#es:target, #es :target) article[lang=en] { display: none; }
 article { display: flow-root; }
@@ -89,75 +62,31 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0 1rem; }
   .topics details { grid-column: 1 / -1; }
 }
-@media (max-height: 24rem) { :root { --head-pad: .125rem; scroll-padding-top: calc(max(44px, 1.8em) + .25em + 9px); } }
-@media (forced-colors: active) { .languages a[aria-current=true] { outline: 2px solid Highlight; } }
 @media print {
-  .masthead, .index, .peer, footer, [role=search] { display: none; }
+  .index, .peer, footer, [role=search] { display: none; }
   .page-intro { margin: 0; padding: 0; }
   .wrap { width: 100%; }
   .reading { display: block; }
   .answers { max-width: none; }
-}/* Website destinations stay within reach on the standalone support host. */
-.bar { gap: .4rem; }
-.help-quick { margin-inline-start: auto; display: flex; align-items: center; gap: 1rem; }
-.return-slot { margin-inline-start: 0; }
-.bar .list-shortcut, .help-wide a, .help-menu > summary, .help-menu nav a {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: var(--control); color: var(--plum); text-decoration: none; font-weight: 650;
-}
-.bar .list-shortcut { border: 1px solid var(--line); border-radius: 2rem; padding-inline: .7rem; line-height: 1.15; }
-.help-tools { position: relative; }
-.help-tools summary { min-height: var(--control); align-content: center; cursor: pointer; color: var(--plum); font-weight: 650; }
-.help-tools div { padding: .3rem .8rem; background: white; }
-.help-wide .help-tools div { position: absolute; inset-inline-start: 0; top: 100%; width: 17rem; border: 1px solid var(--line); border-radius: .6rem; }
-.help-tools div a { display: flex; justify-content: flex-start; }
-.help-wide { display: flex; align-items: center; gap: 1rem; }
-.help-menu, .help-quick[lang=es] { display: none; }
-body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .help-quick[lang=en] { display: none; }
-body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .help-quick[lang=es] { display: flex; }
-.bar :is(.help-wide,.help-menu) a:is([aria-current],:hover), .bar .list-shortcut:hover { text-decoration: underline; }
-@container (max-width: 54rem) {
-  .help-wide { display: none; }
-  .help-menu[lang=en], body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .help-menu[lang=es] { display: block; }
-  body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .help-menu[lang=en] { display: none; }
-  .help-menu > summary { min-width: var(--control); cursor: pointer; list-style: none; }
-  .help-menu > summary::-webkit-details-marker { display: none; }
-  .help-menu[open] > summary { background: var(--tint); border-radius: .5rem; }
-  .help-menu nav { position: absolute; z-index: 1; inset-inline-end: 0; top: 100%; display: grid; gap: .15rem;
-    width: min(18rem, 100%); max-height: 64vh; max-height: 64dvh; overflow-y: auto; overscroll-behavior: contain;
-    padding: .45rem .85rem; border: 1px solid var(--line); border-radius: 0 0 .75rem .75rem; background: white; }
-  .help-menu nav a { justify-content: flex-start; }
-  .help-menu nav .list-shortcut { display: none; }
-}
-@container (max-width: 32rem) {
-  .bar { gap: .2rem; }
-  .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .languages { box-shadow: none; }
-  .languages a[aria-current=true],
-  body:not(:has(article[hidden])):has(#es:target, #es :target) .languages a[hreflang=es],
-  body:not(:has(article[hidden], #es:target, #es :target)) .languages a[hreflang=en] { display: none; }
-  .languages .full { display: inline; }
-  .languages .short { display: none; }
-}
-@container (max-width: 19rem) {
-  .languages .full { display: none; }
-  .languages .short { display: inline; }
-}
-@container (max-width: 15rem) {
-  .help-quick .list-shortcut { display: none; }
-  .help-menu nav .list-shortcut { display: flex; border: 0; padding-inline: 0; }
-}
-</style></head><body>
-<header class="masthead"><div class="wrap"><div class="bar">
-<a class="brand" lang="en" href="https://roominthecart.com/" aria-label="Room in the Cart website"><img src="../icon.png" width="64" height="64" alt=""><span>Room in the Cart</span></a>
-<a class="brand" lang="es" href="https://roominthecart.com/es/" aria-label="Sitio web de Room in the Cart"><img src="../icon.png" width="64" height="64" alt=""><span>Room in the Cart</span></a>
-
-<div class="help-quick" lang="en"><a class="list-shortcut" href="https://roominthecart.com/grocery-list/#worksheet">Grocery list</a><nav class="help-wide" aria-label="Main navigation"><details class="help-tools"><summary>Free tools</summary><div><a href="https://roominthecart.com/meal-planner/?from=pantry#ingredient-dinners">Find dinner by ingredient</a><a href="https://roominthecart.com/pantry-inventory/#worksheet">Edit my pantry inventory</a><a href="https://roominthecart.com/tools/pack-calculator/#pack-calculator">Compare pack prices</a><a href="https://roominthecart.com/tools/grocery-cost-estimator/#trip-estimator">Estimate grocery cost</a><a href="https://roominthecart.com/features/#web-tools">All free tools</a></div></details><a href="https://roominthecart.com/features/#iphone-features">iPhone features</a><a href="https://roominthecart.com/free/#compare-plans">Plans</a><a href="../support/?lang=en#en">Help</a></nav></div>
-<div class="help-quick" lang="es"><a class="list-shortcut" href="https://roominthecart.com/es/lista-del-super/#worksheet">Lista del súper</a><nav class="help-wide" aria-label="Navegación principal"><details class="help-tools"><summary>Herramientas gratis</summary><div><a href="https://roominthecart.com/es/plan-de-comidas/?from=pantry#ingredient-dinners">Buscar cena por ingredientes</a><a href="https://roominthecart.com/es/inventario-de-despensa/#worksheet">Editar mi despensa</a><a href="https://roominthecart.com/es/herramientas/comparar-paquetes/#pack-calculator">Comparar precios de paquetes</a><a href="https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator">Calcular el gasto del súper</a><a href="https://roominthecart.com/es/funciones/#web-tools">Todas las herramientas gratis</a></div></details><a href="https://roominthecart.com/es/funciones/#iphone-features">Funciones para iPhone</a><a href="https://roominthecart.com/es/plan-gratis/#compare-plans">Planes</a><a href="../support/?lang=es#es">Ayuda</a></nav></div>
-<div class="return-slot"><a class="to-top" href="#en" lang="en" aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></a><a class="to-top" href="#es" lang="es" aria-label="Volver arriba" title="Volver arriba"><span aria-hidden="true">↑</span></a></div><nav class="languages" aria-label="Language / Idioma"><a href="?lang=en#en" lang="en" hreflang="en" aria-label="English"><span class="full">English</span><span class="short" aria-hidden="true">EN</span></a><a href="?lang=es#es" lang="es" hreflang="es" aria-label="Español"><span class="full">Español</span><span class="short" aria-hidden="true">ES</span></a></nav>
-<details class="help-menu" lang="en"><summary aria-label="Menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/></svg></summary><nav aria-label="Main navigation"><a class="list-shortcut" href="https://roominthecart.com/grocery-list/#worksheet">Grocery list</a><details class="help-tools"><summary>Free tools</summary><div><a href="https://roominthecart.com/meal-planner/?from=pantry#ingredient-dinners">Find dinner by ingredient</a><a href="https://roominthecart.com/pantry-inventory/#worksheet">Edit my pantry inventory</a><a href="https://roominthecart.com/tools/pack-calculator/#pack-calculator">Compare pack prices</a><a href="https://roominthecart.com/tools/grocery-cost-estimator/#trip-estimator">Estimate grocery cost</a><a href="https://roominthecart.com/features/#web-tools">All free tools</a></div></details><a href="https://roominthecart.com/features/#iphone-features">iPhone features</a><a href="https://roominthecart.com/free/#compare-plans">Plans</a><a href="../support/?lang=en#en">Help</a></nav></details>
-<details class="help-menu" lang="es"><summary aria-label="Menú"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/></svg></summary><nav aria-label="Navegación principal"><a class="list-shortcut" href="https://roominthecart.com/es/lista-del-super/#worksheet">Lista del súper</a><details class="help-tools"><summary>Herramientas gratis</summary><div><a href="https://roominthecart.com/es/plan-de-comidas/?from=pantry#ingredient-dinners">Buscar cena por ingredientes</a><a href="https://roominthecart.com/es/inventario-de-despensa/#worksheet">Editar mi despensa</a><a href="https://roominthecart.com/es/herramientas/comparar-paquetes/#pack-calculator">Comparar precios de paquetes</a><a href="https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator">Calcular el gasto del súper</a><a href="https://roominthecart.com/es/funciones/#web-tools">Todas las herramientas gratis</a></div></details><a href="https://roominthecart.com/es/funciones/#iphone-features">Funciones para iPhone</a><a href="https://roominthecart.com/es/plan-gratis/#compare-plans">Planes</a><a href="../support/?lang=es#es">Ayuda</a></nav></details>
-</div></div></header>
+}</style><link rel="stylesheet" href="../shell.css"></head><body>
+<a class="skip" lang="en" href="#en">Skip to content</a>
+<a class="floating-top" lang="en" href="#en" hidden aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></a>
+<a class="skip" lang="es" href="#es">Saltar al contenido</a>
+<a class="floating-top" lang="es" href="#es" hidden aria-label="Volver arriba" title="Volver arriba"><span aria-hidden="true">↑</span></a>
+<header class="site-header">
+<div class="header-row" lang="en"><div class="header-identity"><a class="brand" href="https://roominthecart.com/"><img src="../app-icon.png" alt="" width="40" height="40"><span>Room in the Cart</span></a></div>
+<a class="list-shortcut" href="https://roominthecart.com/grocery-list/#worksheet">Grocery list</a>
+<nav class="desktop-links" aria-label="Main navigation"><details class="nav-tools"><summary>Free tools</summary><div class="nav-tools-links"><a href="https://roominthecart.com/meal-planner/?from=pantry#ingredient-dinners">Find dinner by ingredient</a><a href="https://roominthecart.com/pantry-inventory/#worksheet">Edit my pantry inventory</a><a href="https://roominthecart.com/tools/pack-calculator/#pack-calculator">Compare pack prices</a><a href="https://roominthecart.com/tools/grocery-cost-estimator/#trip-estimator">Estimate grocery cost</a><a href="https://roominthecart.com/features/#web-tools">All free tools</a></div></details><a href="https://roominthecart.com/features/#iphone-features">iPhone features</a><a href="https://roominthecart.com/free/#compare-plans">Plans</a><a href="../support/?lang=en#en">Help</a></nav>
+<a class="switch-lang" href="?lang=es#es" lang="es" hreflang="es">Español</a>
+<details class="site-menu"><summary aria-label="Menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg></summary>
+<nav aria-label="Main navigation"><details class="nav-tools"><summary>Free tools</summary><div class="nav-tools-links"><a href="https://roominthecart.com/meal-planner/?from=pantry#ingredient-dinners">Find dinner by ingredient</a><a href="https://roominthecart.com/pantry-inventory/#worksheet">Edit my pantry inventory</a><a href="https://roominthecart.com/tools/pack-calculator/#pack-calculator">Compare pack prices</a><a href="https://roominthecart.com/tools/grocery-cost-estimator/#trip-estimator">Estimate grocery cost</a><a href="https://roominthecart.com/features/#web-tools">All free tools</a></div></details><a href="https://roominthecart.com/features/#iphone-features">iPhone features</a><a href="https://roominthecart.com/free/#compare-plans">Plans</a><a href="../support/?lang=en#en">Help</a></nav></details></div>
+<div class="header-row" lang="es"><div class="header-identity"><a class="brand" href="https://roominthecart.com/es/"><img src="../app-icon.png" alt="" width="40" height="40"><span>Room in the Cart</span></a></div>
+<a class="list-shortcut" href="https://roominthecart.com/es/lista-del-super/#worksheet">Lista del súper</a>
+<nav class="desktop-links" aria-label="Navegación principal"><details class="nav-tools"><summary>Herramientas gratis</summary><div class="nav-tools-links"><a href="https://roominthecart.com/es/plan-de-comidas/?from=pantry#ingredient-dinners">Buscar cena por ingredientes</a><a href="https://roominthecart.com/es/inventario-de-despensa/#worksheet">Editar mi despensa</a><a href="https://roominthecart.com/es/herramientas/comparar-paquetes/#pack-calculator">Comparar precios de paquetes</a><a href="https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator">Calcular el gasto del súper</a><a href="https://roominthecart.com/es/funciones/#web-tools">Todas las herramientas gratis</a></div></details><a href="https://roominthecart.com/es/funciones/#iphone-features">Funciones para iPhone</a><a href="https://roominthecart.com/es/plan-gratis/#compare-plans">Planes</a><a href="../support/?lang=es#es">Ayuda</a></nav>
+<a class="switch-lang" href="?lang=en#en" lang="en" hreflang="en">English</a>
+<details class="site-menu"><summary aria-label="Menú"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg></summary>
+<nav aria-label="Navegación principal"><details class="nav-tools"><summary>Herramientas gratis</summary><div class="nav-tools-links"><a href="https://roominthecart.com/es/plan-de-comidas/?from=pantry#ingredient-dinners">Buscar cena por ingredientes</a><a href="https://roominthecart.com/es/inventario-de-despensa/#worksheet">Editar mi despensa</a><a href="https://roominthecart.com/es/herramientas/comparar-paquetes/#pack-calculator">Comparar precios de paquetes</a><a href="https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator">Calcular el gasto del súper</a><a href="https://roominthecart.com/es/funciones/#web-tools">Todas las herramientas gratis</a></div></details><a href="https://roominthecart.com/es/funciones/#iphone-features">Funciones para iPhone</a><a href="https://roominthecart.com/es/plan-gratis/#compare-plans">Planes</a><a href="../support/?lang=es#es">Ayuda</a></nav></details></div>
+</header>
 <main class="wrap"><article lang="en" id="en" tabindex="-1"><header class="page-intro"><div><h1>Privacy policy</h1><p><small>Policy for the iPhone app and these help pages · <time datetime="2026-11-28">November 28, 2026</time></small></p><p class="intro">Your private grocery list stays on your iPhone. Your iCloud backup may include it. When you share a copy, you choose who gets it.</p></div><a class="peer" href="../support/?lang=en#en">iPhone support <span aria-hidden="true">→</span></a></header>
 <div class="reading"><div class="index"><h2>Your data and your choices</h2><nav class="topics" aria-label="Your data and your choices">
 <a href="#private-en">What stays on my iPhone?</a>
@@ -319,31 +248,68 @@ function keepTopic() {
     link.hash = translated && document.getElementById(translated)?.closest('article')?.lang === link.hreflang ? translated : link.hreflang;
   }
 }
-document.querySelector('header [hreflang="' + selected + '"]').setAttribute('aria-current', 'true');
 keepTopic();
 window.addEventListener('hashchange', keepTopic);
-function showReturn() {
-  document.body.classList.toggle('show-return', scrollY >= Math.min(240, innerHeight / 2));
+// The standalone host contains both localized headers in one document.
+const siteHeader = document.querySelector('.site-header');
+const menus = [...siteHeader.querySelectorAll('.site-menu')];
+const drawers = [...siteHeader.querySelectorAll('details')];
+function closeOutside(target) {
+  for (const drawer of drawers) if (!drawer.contains(target)) drawer.open = false;
 }
-showReturn();
-window.addEventListener('scroll', showReturn, { passive: true });
-window.addEventListener('pageshow', showReturn);
+document.addEventListener('focusin', event => closeOutside(event.target));
+document.addEventListener('click', event => closeOutside(event.target.closest('a') ? null : event.target));
+document.addEventListener('keydown', event => {
+  const drawer = document.activeElement.closest('.site-header details[open]');
+  if (event.key === 'Escape' && drawer) {
+    drawer.open = false;
+    drawer.querySelector(':scope > summary').focus();
+  }
+});
+for (const menu of menus) {
+  menu.dataset.menuReady = '';
+  menu.addEventListener('toggle', () => {
+    if (!menu.open) menu.querySelector('.nav-tools').open = false;
+  });
+}
+matchMedia('(max-width: 71.99rem)').addEventListener('change', () => closeOutside(null));
+window.addEventListener('pageshow', event => { if (event.persisted) closeOutside(null); });
 
-// Native details also provides a menu when scripts are unavailable.
-for (const menu of document.querySelectorAll('.help-tools, .help-menu')) {
-  const summary = menu.querySelector('summary');
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.open && menu.contains(document.activeElement) && !menu.querySelector('details[open]')) {
-      menu.open = false;
-      summary.focus();
-    }
-  });
-  document.addEventListener('click', event => {
-    if (menu.open && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false;
-  });
-  menu.addEventListener('focusout', event => {
-    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
-  });
-  window.addEventListener('pageshow', () => { menu.open = false; });
+const root = document.documentElement;
+const returns = [...document.querySelectorAll('.floating-top')];
+function updateReturn() {
+  if (scrollY > 0 && document.activeElement.matches('.floating-top:not([hidden]), .site-header .brand') &&
+      returns.some(link => !link.hidden)) return;
+  for (const link of returns) link.hidden = scrollY < Math.min(240, root.clientHeight / 2);
 }
+function measureHeader() {
+  const height = siteHeader.offsetHeight;
+  root.toggleAttribute('data-sticky-header', height <= (window.visualViewport?.height ?? root.clientHeight) / 4);
+  const largeText = root.clientWidth < 16 * parseFloat(getComputedStyle(root).fontSize);
+  if (largeText || root.clientWidth <= 420) root.dataset.returnStrip = largeText ? 'large-text' : 'phone';
+  else delete root.dataset.returnStrip;
+  root.style.setProperty('--site-header-height', height + 'px');
+  updateReturn();
+}
+measureHeader();
+new ResizeObserver(measureHeader).observe(siteHeader);
+window.addEventListener('resize', measureHeader);
+window.visualViewport?.addEventListener('resize', measureHeader);
+window.addEventListener('pageshow', measureHeader);
+window.addEventListener('scroll', updateReturn, { passive: true });
+for (const link of [...returns, ...siteHeader.querySelectorAll('.brand')]) {
+  link.addEventListener('blur', () => requestAnimationFrame(updateReturn));
+}
+document.addEventListener('focusin', ({ target }) => {
+  if (!target.matches(':focus-visible') || !target.closest('main')) return;
+  const box = target.getBoundingClientRect();
+  if (root.hasAttribute('data-sticky-header') && box.top < siteHeader.offsetHeight && box.bottom > 0) {
+    target.scrollIntoView({ block: 'start' });
+  } else if (root.hasAttribute('data-return-strip') && !returns[0].hidden) {
+    const bottom = root.clientHeight - parseFloat(getComputedStyle(root).scrollPaddingBottom);
+    if (box.height <= bottom - Math.max(0, siteHeader.getBoundingClientRect().bottom) && box.top < root.clientHeight && box.bottom > bottom) {
+      target.scrollIntoView({ block: 'end' });
+    }
+  }
+});
 </script></body></html>
