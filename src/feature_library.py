@@ -247,7 +247,7 @@ def screen_preview(group_id, locale):
     zoom = f"/assets/screens/{locale}/{stem}-1000.webp"
     return f'''<a class="fl-screen fl-screen-{group_id}" data-zoom data-zoom-alt="{alt}" href="{zoom}" aria-label="{label}">
 <span class="fl-screen-crop"><img {sources} alt="{alt}" width="1000" height="2172" loading="lazy" decoding="async"></span>
-<span class="fl-screen-label">{label} <span aria-hidden="true">↗</span></span></a>'''
+<span class="fl-screen-label">{label}&nbsp;<span aria-hidden="true">↗</span></span></a>'''
 
 
 # Some catalog rows describe a private action and others span both plans. Only
@@ -336,7 +336,7 @@ def missing_ingredient(locale):
         zoom = t("Enlarge", "Ampliar")
         links.append(f'''<a href="{image}-1000.webp" data-zoom data-zoom-alt="{alt}" aria-label="{label} · {zoom}">
 <img src="{image}-360.webp" srcset="{image}-360.webp 360w, {image}-720.webp 720w" sizes="(max-width: 410px) 33vw, 160px" width="360" height="{local(locale, 782, 783)}" loading="lazy" decoding="async" alt="{alt}">
-<span>{label} <span aria-hidden="true">↗</span></span></a>''')
+<span>{label}&nbsp;<span aria-hidden="true">↗</span></span></a>''')
     return f'''<figure class="fl-review-pair"><figcaption><strong>{title}</strong>{intro}</figcaption>
 <div>{"".join(links)}</div></figure>'''
 

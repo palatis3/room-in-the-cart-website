@@ -87,6 +87,16 @@ for (const [lang, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']
       const bounds = await img.boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+      const caption = proof.locator(':scope > span');
+      // The last word and its zoom arrow must share a line.
+      expect(await caption.evaluate(node => {
+        const text = node.firstChild;
+        const last = text.textContent.trimEnd().length;
+        const word = document.createRange();
+        word.setStart(text, last - 1);
+        word.setEnd(text, last);
+        return Math.abs(word.getBoundingClientRect().top - node.lastElementChild.getBoundingClientRect().top);
+      })).toBeLessThan(3);
       await proof.click();
       const zoom = page.locator('#screen-dialog img');
       await expect(zoom).toBeVisible();

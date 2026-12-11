@@ -14,6 +14,7 @@
       "screen": "pantry",
       "png_sha256": "820a7d55bd3962dd377b79c3818ac4eff1c4a2d7c4e82c80b8292d7f5573874d",
       "webp_widths": [
+        240,
         360,
         640,
         1000
@@ -65,6 +66,7 @@
       "screen": "pantry",
       "png_sha256": "d0204ac6610dfa64c9742ac1931d90a76dd3e4a133ae2ac2f9f9c42193a227f5",
       "webp_widths": [
+        240,
         360,
         640,
         1000
