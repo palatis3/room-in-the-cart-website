@@ -109,7 +109,8 @@ def footer(locale):
 <nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Explore", "Explora")}</strong>
 <a href="{route("list", locale)}#worksheet">{label("list", locale)}</a>
 <a href="{home_url}#{how_it_works}">{t("See a dinner example", "Ver un ejemplo de cena")}</a>
-<a href="{route("features", locale)}">{t("App features, tools and guides", "Funciones, herramientas y guías")}</a>
+<a href="{route("features", locale)}#web-tools">{t("All free tools", "Todas las herramientas gratis")}</a>
+<a href="{route("features", locale)}#iphone-features">{label("features", locale)}</a>
 <a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Compara los planes")}</a></nav>
 <nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
 <a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a><a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>

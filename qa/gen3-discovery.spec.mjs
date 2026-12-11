@@ -3,13 +3,13 @@ import { expect, test } from '@playwright/test';
 const markets = [
   {
     locale: 'en-US', home: '/', features: '/features/',
-    dinner: '/meal-planner/?from=pantry#ingredient-dinners', list: '/grocery-list/#worksheet',
+    dinner: '/meal-planner/?from=tools#ingredient-dinners', list: '/grocery-list/#worksheet',
     packs: '/tools/pack-calculator/', free: '/free/', food: '/iphone/food-inventory/',
     receipt: '/receipt-to-pantry/',
   },
   {
     locale: 'es-MX', home: '/es/', features: '/es/funciones/',
-    dinner: '/es/plan-de-comidas/?from=pantry#ingredient-dinners', list: '/es/lista-del-super/#worksheet',
+    dinner: '/es/plan-de-comidas/?from=tools#ingredient-dinners', list: '/es/lista-del-super/#worksheet',
     packs: '/es/herramientas/comparar-paquetes/', free: '/es/plan-gratis/', food: '/es/iphone/inventario-de-alimentos/',
     receipt: '/es/del-ticket-a-la-despensa/',
   },
