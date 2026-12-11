@@ -18,11 +18,10 @@ async function dataURL(name, type) {
   return 'data:' + type + ';base64,' + data.toString('base64');
 }
 
-const [figtree, bitter, icon, photo, pear] = await Promise.all([
+const [figtree, bitter, icon, pear] = await Promise.all([
   dataURL('fonts/figtree-latin-wght-normal.woff2', 'font/woff2'),
   dataURL('fonts/bitter-latin-800.woff2', 'font/woff2'),
   dataURL('app-icon.png', 'image/png'),
-  dataURL('skillet-counter-1440.avif', 'image/avif'),
   dataURL('kitchen/pear-chef.webp', 'image/webp'),
 ]);
 
@@ -53,10 +52,13 @@ try {
     .hero-description { font-size: 26px; line-height: 1.3; }
   </style></head><body>
     <header><img src="${icon}" alt="">Room in the Cart</header>
-    <main><img class="photo" src="${photo}" alt=""><img class="chef" src="${pear}" alt=""><section><p class="hero-product"></p><h1></h1><p class="hero-description"></p></section></main>
+    <main><img class="photo" alt=""><img class="chef" src="${pear}" alt=""><section><p class="hero-product"></p><h1></h1><p class="hero-description"></p></section></main>
   </body></html>`);
   for (const [index, locale] of locales.entries()) {
-    await page.evaluate(async ({ locale, lead }) => {
+    const stem = locale === 'en-US' ? 'quesadilla-plate' : 'enfrijoladas-plate';
+    const photo = await dataURL(stem + '-1440.avif', 'image/avif');
+    await page.evaluate(async ({ locale, lead, photo }) => {
+      document.querySelector('.photo').src = photo;
       document.documentElement.lang = locale;
       const template = document.createElement('template');
       template.innerHTML = lead;
@@ -71,7 +73,7 @@ try {
       if (copy.top < frame.top || copy.bottom > frame.bottom || document.documentElement.scrollWidth > innerWidth) {
         throw Error(locale + ' card copy exceeds its frame');
       }
-    }, { locale, lead: leads[index] });
+    }, { locale, lead: leads[index], photo });
     await page.screenshot({ path: fileURLToPath(new URL('share-' + locale + '.jpg', media)), type: 'jpeg', quality: 90 });
   }
 } finally {

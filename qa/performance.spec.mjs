@@ -20,14 +20,14 @@ async function waitForStyledLayout(page) {
 }
 
 for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
-  test(`mobile hero loads a responsive skillet photo and defers the full pantry screen in ${locale}`, async ({ page }) => {
+  test(`mobile hero loads a responsive local dinner photo and defers the full pantry screen in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'mx' ? '/es/' : '/', { waitUntil: 'networkidle' });
     const heroArt = page.locator('.overview-photo img');
     const screen = page.locator('.overview-screen img');
     await expect(heroArt).toHaveAttribute('fetchpriority', 'high');
     await expect(heroArt).toBeInViewport();
     await expect(screen).toHaveAttribute('loading', 'lazy');
-    expect(await heroArt.evaluate(image => new URL(image.currentSrc).pathname)).toMatch(/\/skillet-counter-560\.avif$/);
+    expect(await heroArt.evaluate(image => new URL(image.currentSrc).pathname)).toMatch(locale === 'mx' ? /\/enfrijoladas-plate-560\.avif$/ : /\/quesadilla-plate-560\.avif$/);
     const bytes = await heroArt.evaluate(async image => {
       await image.decode();
       return performance.getEntriesByName(image.currentSrc).at(-1).encodedBodySize;

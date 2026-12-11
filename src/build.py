@@ -151,8 +151,8 @@ def social_card(key, locale):
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
     return f"{ORIGIN}/assets/share-{locale}.jpg", local(locale,
-        "“What can I make with what I have?” A skillet of ground beef, peas and corn sits on a kitchen counter.",
-        "¿Qué cocino con lo que tengo? Una sartén con carne molida, chícharos y elote sobre la cubierta de la cocina.")
+        "“What can I make with what I have?” A plate of toasted black bean quesadillas with cheddar.",
+        "¿Qué cocino con lo que tengo? Un plato de enfrijoladas con queso fresco y cebolla.")
 
 
 def metadata(key, locale):
