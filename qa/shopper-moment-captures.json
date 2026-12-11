@@ -5,7 +5,7 @@
       "locale": "en-US",
       "screen": "cupboard-reference",
       "sourceSHA256": "f3f3d63ce7aa0f77b1b986e97b95ac9edd283cd5eff554e9e5706978b374d503",
-      "fullSHA256": "f6e639f9967b1307d0947b804ee07455229a48027bea215a70de7f2a62ef8004",
+      "fullSHA256": "35fc5e6270be407208d032887a31e1e4e1f9fbb169d63d1f05a7d15301eb2de0",
       "detailCrop": [
         39,
         435,
@@ -16,7 +16,7 @@
     {
       "locale": "en-US",
       "screen": "pickup-allocation",
-      "sourceSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c",
+      "sourceSHA256": "16d8e3ef281d376bfa83ebd8c1b0f7a865d0489127df051fd25851e520a68c23",
       "fullSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c",
       "detailCrop": [
         39,
@@ -29,7 +29,7 @@
       "locale": "en-US",
       "screen": "serve-schedule",
       "sourceSHA256": "5b01a37ad78416b53827b06cb5682007c7871e5e19c6cf18a3e07dca598f4311",
-      "fullSHA256": "a52d5bfe03d995cbdf267fbd4c94c591e658ad20bf6b93522838698a8d3ad294",
+      "fullSHA256": "99869669e951da006ccf59ddc24fc0c6af21feb01f325038f3fd9804ecab9d40",
       "detailCrop": [
         39,
         958,
@@ -41,7 +41,7 @@
       "locale": "es-MX",
       "screen": "cupboard-reference",
       "sourceSHA256": "b8e204731468522c18c25bab912e1d1c0fcad56b7839bc620731578e96523622",
-      "fullSHA256": "0da347df9fb53a90fd48f6df7936c228e50b3df65b326400247982bc8847f896",
+      "fullSHA256": "25accd8386768ca887d86509d824392b3fb947031599dba9467af3be99c102c5",
       "detailCrop": [
         39,
         435,
@@ -65,7 +65,7 @@
       "locale": "es-MX",
       "screen": "serve-schedule",
       "sourceSHA256": "57863bd220d4d2b38f88a57609ddbceaaf2d2c8d1af293b547915e11dc26c4bd",
-      "fullSHA256": "e4a500276bccf39cc9fd2594419a4ac749a701722c991c1f748fc8cac654bc24",
+      "fullSHA256": "8dcfa649a4f032c4b23ceb86607d573729652220f4411ba59ffdcbf3a06e3c87",
       "detailCrop": [
         39,
         601,

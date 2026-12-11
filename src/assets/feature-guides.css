@@ -1,0 +1,579 @@
+/* The nine iPhone guides share the homepage type, colors and reading width.
+   The underlying worksheets still own their state, reflow and print rules. */
+@media screen {
+  #main {
+    --ink: #2c192d;
+    --headline-face: var(--text-face);
+    --muted: #554b55;
+    --plum: #762460;
+    --pear: #eff6d8;
+    --leaf: #395c25;
+    --divider: #e6dfe6;
+    --story-ink: var(--ink);
+    --story-rule: var(--divider);
+    --story-plum: var(--plum);
+    --story-face: var(--text-face);
+    --selection-ink: var(--leaf);
+    --surface-food: var(--pear);
+    --screen-mat: #e1f5ed;
+    --surface-money: #fff0dc;
+    --surface-plan: #f4ebfb;
+    --surface-edge: var(--divider);
+    --surface-radius: clamp(1.15rem, 2vw, 1.85rem);
+    --section-gap: clamp(2.35rem, 5.4vw, 5.5rem);
+    color: var(--ink);
+  }
+  #main article.wrap, #main article.fg > .wrap { width: min(90%, 76rem); max-width: none; margin-inline: auto; }
+  #main > article {
+    padding-block: 0;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    --edge: var(--divider);
+    --pb-rule: var(--divider);
+    --sl-rule: var(--divider);
+  }
+  #main article p { text-wrap: pretty; }
+  #main article[class] :is(section, nav, footer, aside, .pickup-ticket) h2 {
+    color: var(--ink);
+    font: 765 clamp(1.9rem, 3.15vw, 2.95rem)/1.08 var(--text-face);
+    letter-spacing: -.036em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  #main article :is(section, aside) h3 {
+    font: 735 clamp(1.24rem, 1.9vw, 1.55rem)/1.16 var(--text-face);
+    color: var(--ink);
+    letter-spacing: -.023em;
+  }
+  #main article :is(a, summary) { text-underline-offset: .22em; }
+  #main article :is(a, summary):hover { text-decoration-thickness: .115em; }
+  #main article summary { min-height: 44px; align-content: center; }
+  #main article :is(select, input) { --edge: #88768a; accent-color: var(--plum); }
+  #main article :is(.pickup-kicker, .se-plan, .fg-proof-label, .bw-kicker, .rg-eyebrow, .sl-kicker, .pb-label) {
+    font: 735 .96rem/1.35 var(--text-face);
+    color: var(--leaf);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  #main article[class] .button:not([hidden]), #main article .ks-hero .ks-actions .button:not([hidden]),
+  #main .ks-hero .ks-actions .sl-jumps a:first-child {
+    min-height: 3.18rem;
+    padding: .75rem 1.32rem;
+    justify-content: center;
+    text-align: center;
+    max-width: 100%;
+    border: 1px solid transparent;
+    border-radius: 2.5rem;
+    box-shadow: 0 5px 12px #4a063017;
+    font: 735 1.05rem/1.24 var(--text-face);
+    white-space: normal;
+    text-decoration: none;
+    color: white;
+    background: var(--plum);
+  }
+  #main article .ks-hero .ks-actions .button:hover, #main article[class] .button:not([hidden]):hover, #main .ks-hero .ks-actions .sl-jumps a:first-child:hover {
+    background: var(--ink);
+  }
+
+  /* A single opening question pairs with one zoomable, unaltered iPhone detail. */
+  #main .ks-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr);
+    align-items: center;
+    gap: 5%;
+    padding: clamp(2.5rem, 4.7vw, 5rem) 0;
+    border: 0;
+  }
+  #main .ks-hero .ks-kicker {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 .75rem;
+    margin: 0 0 1.1rem;
+    font: 735 .99rem/1.35 var(--text-face);
+    color: var(--plum);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  #main .ks-hero .ks-kicker a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; text-decoration: none; }
+  #main .ks-hero .ks-kicker a:hover { text-decoration: underline; }
+  #main .ks-hero .ks-kicker > span {
+    color: var(--leaf);
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: .75rem;
+  }
+  #main .ks-hero .ks-kicker > span::before {
+    content: "";
+    height: .7em;
+    width: 1em;
+    flex: none;
+    border-radius: 85% 7%;
+    background: #a4cd43;
+    transform: rotate(-9deg);
+  }
+  #main .ks-hero h1 {
+    font: 800 clamp(2.85rem, 5.12vw, 4.95rem)/1.015 var(--text-face);
+    max-inline-size: 17ch;
+    letter-spacing: -.041em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    color: var(--plum);
+    margin: 0;
+  }
+  #main .ks-hero h1::first-line { color: var(--ink); }
+  #main .ks-copy > .ks-lead {
+    color: var(--muted);
+    font: 450 clamp(1.1rem, 1.52vw, 1.37rem)/1.47 var(--text-face);
+    letter-spacing: -.012em;
+    max-width: 46ch;
+    margin: 1.25rem 0 1.55rem;
+  }
+  #main .ks-copy > .ks-access { color: var(--muted); font-size: .94rem; margin: .9rem 0 0; }
+  #main .ks-access a { color: inherit; }
+  #main .ks-actions :is(.text-link, .pb-picker a) { color: var(--plum); font-weight: 730; gap: .45em; }
+  #main .ks-actions > * { min-width: 0; }
+  #main .ks-hero .ks-evidence {
+    --stage: #e8f4ce;
+    --pear-art: url("/assets/feature-pear-detective.webp");
+    width: 100%;
+    max-width: 35rem;
+    margin: 0 auto;
+    text-align: start;
+  }
+  #main :is(.ks-library, .ks-batch) .ks-evidence {
+    --stage: #ffe9cd;
+    --pear-art: url("/assets/feature-pear-dinner.webp");
+  }
+  #main :is(.ks-shopping, .ks-pickup) .ks-evidence {
+    --stage: #d7f4e9;
+    --pear-art: url("/assets/feature-pear-shop.webp");
+  }
+  #main :is(.ks-period, .ks-receipt) .ks-evidence { --stage: #efdefa; }
+  #main .ks-shared .ks-evidence {
+    --stage: #efdefa;
+    --pear-art: url("/assets/feature-pear-share.webp");
+  }
+  /* The entire surface opens the reviewed capture. Keep its control and mascot
+     in a separate row so neither can cover a value on the native screen. */
+  #main .ks-hero .ks-evidence > a {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding: 7% 7% 5%;
+    gap: clamp(1rem, 2.2vw, 1.7rem);
+    border: 0;
+    border-radius: clamp(1.65rem, 3.3vw, 3.3rem);
+    background: var(--stage);
+    overflow: visible;
+    cursor: zoom-in;
+  }
+  #main .ks-hero .ks-evidence a > img,
+  #main .guide-detail a img,
+  #main .shopper-example .se-screen img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border: clamp(3px, .42vw, 6px) solid white;
+    border-radius: clamp(.85rem, 1.5vw, 1.4rem);
+    background: white;
+    box-shadow: 0 14px 30px -16px #36233845, 0 2px 4px #36233812;
+  }
+  /* The source crops also include fragments of the adjacent row. Leave those
+     out of the preview only. The full screenshot is available on activation. */
+  #main :is(.ks-food, .ks-shared) .ks-evidence a > img,
+  #main .se-pantry-while-typing .se-screen img {
+    aspect-ratio: 1.8;
+    object-position: center;
+    object-fit: cover;
+  }
+  #main .ks-shopping .ks-evidence a > img { aspect-ratio: 1.19; object-fit: cover; }
+  #main .ks-pickup .ks-evidence a > img { aspect-ratio: 1.17; object-fit: cover; }
+  #main .ks-hero .ks-evidence a::after {
+    content: "";
+    position: absolute;
+    width: 20%;
+    aspect-ratio: 1;
+    bottom: -2%;
+    right: 3%;
+    background: var(--pear-art) center / contain no-repeat;
+    filter: drop-shadow(0 6px 5px #3421411c);
+    pointer-events: none;
+  }
+  #main .ks-hero .ks-evidence figcaption {
+    color: var(--muted);
+    max-width: 52ch;
+    margin: 1rem 4% 0;
+    font: 480 1rem/1.44 var(--text-face);
+  }
+  #main .ks-pricebook .ks-lead { margin-bottom: .9rem; }
+  #main article .ks-hero .pb-picker h2 { font-size: clamp(1.5rem, 2.15vw, 2rem); margin: 0 0 .6rem; }
+  #main .pb-picker .guide-offer { border-color: #c1a2d8; margin: 0 0 .8rem; }
+  #main .pb-picker .guide-offer p { margin: 0; font: inherit; color: var(--muted); }
+  #main .pb-picker .pb-preview { margin: .7rem 0 0; font-size: 1.15rem; color: var(--leaf); }
+
+  /* Each stop goes straight to an example and has the same fragment in Spanish. */
+  #main .guide-sections, #main .guide-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .3rem 1rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--divider);
+  }
+  #main .guide-sections a, #main .guide-end a {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    font-size: 1.03rem;
+    line-height: 1.3;
+    font-weight: 710;
+    color: var(--plum);
+    text-decoration: none;
+    min-height: 44px;
+  }
+  #main .guide-sections a:hover, #main .guide-end a:hover { text-decoration: underline; }
+  #main .guide-sections a span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--pear);
+    color: var(--leaf);
+    font-size: .92rem;
+    font-weight: 790;
+  }
+  #main .guide-end { border-bottom: 0; margin-block: 2.4rem 1.6rem; }
+
+  /* Photo, close-up and complete handset are different reading tasks.
+     In particular, a tall phone must never inherit a landscape crop. */
+  #main .guide-photo {
+    width: 100%;
+    margin: 0;
+    align-self: center;
+    border-radius: var(--surface-radius);
+    overflow: hidden;
+    box-shadow: 0 16px 35px -26px #35162a66;
+  }
+  #main .guide-photo img { width: 100%; height: auto; }
+  #main .guide-handset.food-frozen:lang(es) img { border-radius: 5% / 2.8%; }
+  #main .shopper-example {
+    gap: clamp(1.4rem, 5vw, 4rem);
+    padding: var(--section-gap) 0;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--divider);
+    border-radius: 0;
+  }
+  #main article[class] :is(.guide-handset, .guide-detail) {
+    min-width: 0;
+    width: 100%;
+    max-width: 33rem;
+    justify-self: center;
+    align-self: center;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  #main .guide-detail :is(.rg-screen, .pickup-frame),
+  #main .guide-handset :is(.pickup-frame, .pb-screen-view) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border: none;
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  #main :is(.guide-handset, .guide-detail) > a,
+  #main .shopper-example .se-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    padding: clamp(1rem, 2vw, 1.65rem) clamp(1rem, 2vw, 1.65rem) 1.05rem;
+    border-radius: var(--surface-radius);
+    color: var(--plum);
+    background: var(--screen-mat);
+    text-align: center;
+    text-decoration: none;
+    cursor: zoom-in;
+  }
+  #main .guide-handset > a {
+    padding: 0;
+    border-radius: 0;
+    position: relative;
+    isolation: isolate;
+    background: none;
+    gap: 1.1rem;
+  }
+  #main .guide-handset > a::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 6% 0 13%;
+    border-radius: var(--surface-radius);
+    background: var(--screen-mat);
+  }
+  #main .guide-handset > a img {
+    width: min(91%, 20.25rem);
+    margin-inline: auto;
+    max-width: none;
+    max-height: none;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    object-position: center;
+    background: #211924;
+    border: clamp(4px, .48vw, 7px) solid #211924;
+    border-radius: 11.5% / 5.3%;
+    box-shadow: 0 0 0 2px #b7b2ba, 0 0 0 3px #382e3b, 0 18px 32px -16px #31133763;
+  }
+  #main .guide-detail > a img { aspect-ratio: auto; object-fit: contain; }
+  #main .food-voice .guide-detail > a { background: #fff; }
+  #main .food-dinner .guide-handset > a::before,
+  #main .pickup-backup .guide-handset > a::before { background: #fff; }
+  #main .guide-handset:is(.food-frozen, .pb-screen),
+  #main .shop-route .guide-handset, #main .rg-capture.guide-detail,
+  #main .food-record .guide-detail { --screen-mat: #f0e6fb; }
+  #main .shop-native-detail.guide-handset, #main .se-same-pack { --screen-mat: var(--pear); }
+  #main .food-putaway .guide-detail, #main .se-receipt-again { --screen-mat: var(--surface-money); }
+  #main .rg-timing { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  #main #check-the-shelf .text-link { display: block; width: fit-content; padding-block: .55rem; }
+  #main :is(.guide-handset, .guide-detail) figcaption, #main .sl-proof > p {
+    color: var(--muted);
+    font: 480 1rem/1.44 var(--text-face);
+    text-align: left;
+    margin: 1rem 4% 0;
+    max-width: 50ch;
+  }
+  #main .guide-handset figcaption { margin-inline: auto; max-width: 38ch; text-align: center; }
+  #main :is(.shop-native-detail, .sl-proof) figcaption { margin: 0 auto 1rem; font-weight: 720; color: var(--ink); }
+  #main .sl-proof figcaption strong { max-width: none; }
+  #main .pickup-order-evidence { min-width: 0; }
+  #main .pickup-order-evidence details { margin-top: 1.25rem; }
+  #main .pickup-order-evidence details[open] summary { margin-bottom: 1rem; }
+
+  /* Repeated zoom affordance sits outside the native image, including at
+     200% text sizes and in the Spanish receipt and shared-list examples. */
+  #main .ks-hero .ks-evidence a > span,
+  #main :is(.guide-handset, .guide-detail, .shopper-example) a[data-zoom] > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55em;
+    min-height: 44px;
+    max-width: 100%;
+    padding: .55rem 1.05rem;
+    border: 1px solid #e7dce6;
+    border-radius: 1.65rem;
+    background: white;
+    color: var(--plum);
+    box-shadow: 0 3px 8px #3113370d;
+    font: 745 .98rem/1.25 var(--text-face);
+    text-align: center;
+    text-decoration: none;
+    text-wrap: balance;
+  }
+  #main .ks-hero .ks-evidence a > span { max-width: 75%; }
+  #main article a[data-zoom] > span > span[aria-hidden] { display: none; }
+  #main article a[data-zoom] > span::before {
+    content: "";
+    background: linear-gradient(currentColor, currentColor) center / 56% 1.5px no-repeat,
+                linear-gradient(currentColor, currentColor) center / 1.5px 56% no-repeat;
+    flex: 0 0 1.17em;
+    height: 1.17em;
+    border: 1.6px solid;
+    border-radius: 50%;
+  }
+  #main article a[data-zoom]:is(:hover, :focus-visible) > span { color: white; background: var(--plum); }
+  #main .food-voice, #main .food-dinner, #main .shop-lunch, #main .pb-shared {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5.5vw, 5rem);
+  }
+  #main .food-voice, #main .food-dinner, #main .ks-shared-choices { margin-block: var(--section-gap); }
+  #main .food-voice, #main .food-dinner, #main .rg-stove, #main .pickup-backup, #main .bw-after {
+    background: #f1f8e6;
+    border: 0;
+    border-radius: var(--surface-radius);
+    padding: clamp(1.3rem, 4vw, 3.3rem);
+  }
+  #main .food-dinner, #main .rg-stove { background: #fff1e0; }
+  #main .food-supper, #main .food-drawers { border: 0; border-radius: 1.15rem; background: white; }
+  #main .food-drawers { background: #e7f7f1; }
+  #main .shop-pick { margin-top: 1.1rem; padding: 1.4rem; background: #e4f6ef; border-radius: var(--surface-radius); }
+  #main .ks-follow-story .shop-pick h2 { font-size: 1.65rem; }
+  #main :is(.food-counts, .shop-counts, .rg-portions) dd,
+  #main :is(.period-balance b, .pb-notebook dd strong, .pickup-answer strong, .sl-bag-outcome strong) {
+    font-family: var(--text-face);
+    font-weight: 780;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  #main :is(.guide-facts, .guide-check, .rg-handoff, .sl-proof) { border-radius: 1rem; }
+  #main .guide-facts > div:last-child { border: 0; }
+  #main article .rg-handoff { background: var(--surface-plan); border: none; }
+  #main article .ks-shared-choices > section {
+    padding: clamp(1.2rem, 3vw, 2.5rem);
+    border: none;
+    border-radius: var(--surface-radius);
+  }
+  #main .ks-shared-choices .sl-copy { background: var(--surface-plan); }
+  #main .ks-shared-choices .sl-ticket { background: #e5f7f0; }
+  #main .ks-shared-choices :is(.sl-kicker, h2) { margin: 0 0 .68rem; }
+  #main .ks-hero .period-proof { padding: 0; border: 0; }
+  #main .ks-hero .period-proof img { max-width: none; }
+  #main .period-next { align-items: center; padding-bottom: 0; }
+  #main .period-split .period-sheet { background: #edf9f4; border: none; }
+  #main .bw-calendars .bw-first-pot { background: #edf9f4; border: none; }
+  #main .bw-calendars .bw-second-pot { background: var(--surface-money); border: none; }
+  #main .bw-list { align-items: center; }
+  #main .bw-list h2 { margin-bottom: .9rem; }
+  #main .bw-amounts { margin: 0; padding: 1.25rem; border-radius: var(--surface-radius); background: var(--pear); }
+  #main .bw-amounts > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25em 1em;
+    padding: .65rem;
+    font-weight: 580;
+  }
+  #main .bw-amounts dd { margin: 0; color: var(--ink); font-weight: 740; font-variant-numeric: tabular-nums; }
+  #main .bw-amounts > div:last-child { color: var(--leaf); border-top: 1px solid #c0cea0; font-weight: 730; }
+  #main .bw-amounts > div:last-child dd { color: var(--leaf); font-size: 1.55rem; }
+  #main .bw-kitchen { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  #main .bw-kitchen > div { align-self: start; }
+  #main .bw-steps { padding-left: 1.3rem; }
+  #main .bw-steps li + li { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--divider); }
+  #main .pb-basket .pb-notebook { background: var(--surface-money); border: none; }
+  #main .period-reading .guide-money:nth-child(3) { background: #edf9f4; }
+  #main .pb-verdict strong { display: block; margin-bottom: .85rem; background: #e9f6db; }
+  #main .pb-notebook dd strong { font-size: clamp(2rem, 3.5vw, 3rem); }
+  #main .sl-proof figcaption strong {
+    font: 745 clamp(1.6rem, 2.4vw, 2.25rem)/1.1 var(--text-face);
+    letter-spacing: -.035em;
+    color: var(--ink);
+  }
+  #main .rg-example .rg-letter { padding: clamp(1.3rem, 3vw, 2.4rem); border: none; background: #ffe9cd; margin: 0 0 1.15rem; }
+  #main .rg-letter-title { font: 775 clamp(1.75rem, 2.6vw, 2.4rem)/1.1 var(--text-face); letter-spacing: -.035em; }
+  #main .rg-letter .rg-yield, #main .rg-clock time { font: 730 1.2rem/1.24 var(--text-face); }
+  #main .rg-sources { margin-inline: auto; }
+  #main .pickup .pickup-ticket {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1fr) minmax(0, .95fr);
+    align-items: center;
+    gap: clamp(1.2rem, 4vw, 3rem);
+    border: 0;
+    padding: clamp(1rem, 3.5vw, 2.5rem);
+    background: #f6f3f6;
+    margin-top: var(--section-gap);
+  }
+  #main .pickup-ticket dl, #main .pickup-ticket p { margin: 0; }
+  #main .pickup-answer { align-items: center; flex-wrap: wrap; gap: .6rem; padding: 1.2rem; border-radius: 1rem; }
+  #main .pickup-answer strong { font-size: clamp(2.5rem, 4.5vw, 4.5rem); }
+  #main .pickup-order-evidence { align-self: center; }
+  #main .pickup-choice .pickup-region, #main .pickup-choice > .text-link { grid-column: 1/-1; }
+  #main .pickup-choice:not(.food-next), #main .sl-guide .sl-access {
+    border: 0;
+    border-radius: var(--surface-radius);
+    padding: clamp(1.35rem, 3vw, 2.7rem);
+    background: var(--pear);
+  }
+  #main .pickup-choice:not(.food-next) p { margin-block: 0 .5rem; }
+  #main .sl-access .guide-facts { background: white; }
+  #main .fg-receipt #receipt-interruption {
+    display: grid;
+    max-width: none;
+    align-items: start;
+    gap: 0 5%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    padding: clamp(1.3rem, 3.5vw, 2.5rem);
+  }
+  #main #receipt-interruption ol { grid-area: 1 / 2 / 3; margin-block: 0; }
+  #main #receipt-interruption p { margin: 0; }
+  #main .fg-receipt-next { margin: .5rem 0; }
+  #main :is(.bw-next, .rg-next, .fg-related, .pb-related, .food-next, .period-try) {
+    margin-top: 1.2rem;
+    background: var(--pear);
+    padding: clamp(1.4rem, 3.7vw, 3rem);
+    border-radius: var(--surface-radius);
+    border: none;
+  }
+  #main article[class] :is(.bw-next, .rg-next, .fg-related, .pb-related, .food-next, .period-try) h2 {
+    font-size: clamp(1.7rem, 2.65vw, 2.5rem);
+    margin-block: 0 .65rem;
+  }
+}
+@media screen and (min-width: 52rem) {
+  #main :is(.food-record, .food-freezer, .shop-route) > figure { grid-area: 1 / 1; }
+  #main :is(.food-record, .food-freezer, .shop-route) { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); }
+  #main .rg-sources { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); column-gap: 6%; max-width: none; }
+  #main .rg-sources h2 { grid-row: span 3; }
+  #main .guide-sections { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); column-gap: 3%; }
+}
+@media screen and (max-width: 52rem) {
+  #main .ks-hero, #main .food-voice, #main .food-dinner, #main .pb-shared, #main .shop-lunch, #main .bw-kitchen,
+  #main .pickup .pickup-ticket { grid-template-columns: minmax(0, 1fr); gap: 1.45rem; }
+  #main .ks-hero { padding: .65rem 0 1.9rem; margin-inline: auto; max-width: 36rem; }
+  #main .ks-hero .ks-kicker { margin-bottom: .85rem; font-size: .94rem; }
+  #main .ks-hero h1 { font-size: clamp(2.15rem, 10.2vw, 3.8rem); }
+  #main .ks-copy > .ks-lead { margin: .9rem 0 1.1rem; font-size: 1.1rem; line-height: 1.4; }
+  #main .ks-copy > .ks-access { margin-top: .65rem; font-size: .92rem; }
+  #main .ks-hero .ks-evidence > a { padding: 5% 5% 4%; gap: 1rem; }
+  #main .ks-hero .ks-evidence a > img { border-width: .23rem; }
+  #main .ks-hero .ks-evidence a > span { padding-inline: .75rem; font-size: .94rem; max-width: 76%; }
+  #main :is(.guide-detail, .shopper-example) a[data-zoom] { padding: 5%; gap: 1rem; }
+  #main .guide-handset > a img { width: min(92%, 19rem); }
+  #main .ks-hero .ks-evidence figcaption { margin: .7rem 1% 0; }
+  #main .ks-hero .ks-evidence a::after { width: min(21%, 4.6rem); right: 2%; bottom: -.5%; }
+  #main .guide-sections { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #main .guide-sections strong { margin-bottom: .25rem; }
+  #main .fg-receipt #receipt-interruption { display: block; }
+}
+@media screen and (max-width: 30rem) {
+  #main .ks-actions, #main .ks-actions > :is(.rg-entry-links, .period-actions, .sl-jumps) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  #main .ks-hero .ks-actions .text-link { justify-content: center; text-align: center; padding-block: .5rem; }
+  #main article .ks-hero .ks-actions .button:not([hidden]) { min-height: 48px; padding-inline: .85rem; }
+  #main .ks-hero .ks-kicker { row-gap: 0; }
+  #main .ks-hero .ks-kicker > span { flex-basis: 100%; }
+  #main .ks-access:not(.sl-availability) { text-align: center; }
+  #main .ks-pricebook .ks-lead { margin-bottom: .65rem; }
+  #main .ks-pricebook .pb-quantities { gap: .45rem; }
+  #main .ks-pricebook .pb-quantities label { padding-inline: .6rem; }
+  #main .ks-hero .ks-actions .sl-jumps a:first-child { width: 100%; }
+  #main .food-voice, #main .food-dinner { background: transparent; padding: 0; }
+  #main .food-supper { background: #fff1e0; }
+}
+@container reading-page (min-width: 20em) {
+  #main .pickup-allocation thead th:not(:first-child) { white-space: nowrap; }
+}
+@container reading-page (max-width: 13em) {
+  #main .ks-hero h1 { font-size: 1.65rem; hyphens: auto; }
+  #main article[class] :is(section, nav, footer, aside, .pickup-ticket) h2 { font-size: 1.4rem; hyphens: auto; }
+  #main .ks-hero .ks-evidence > a { padding: 6%; }
+  #main .ks-hero .ks-evidence a::after { display: none; }
+  #main .ks-hero .ks-evidence a > span { max-width: 100%; }
+  #main article a[data-zoom] > span::before { display: none; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #main .ks-evidence a::after { transition: transform .24s ease; transform-origin: center bottom; }
+  #main .ks-evidence a:is(:hover, :focus-visible)::after { transform: translateY(-4%) rotate(4deg); }
+}
+@media print { .guide-sections, .guide-end, .guide-photo, .ks-hero .ks-kicker { display: none; } }

@@ -1,0 +1,53 @@
+{
+  "source": "Original iPhone simulator screens with fictional groceries. Full frame, resized from each PNG. English shows corn for rice bowls. Mexican Spanish shows cheese for quesadillas.",
+  "captures": [
+    {
+      "locale": "en-US",
+      "screen": "shopping-review",
+      "originalSHA256": "c3f38cd316ed9eee78ba256e624434ae7217d697d2e968a86a3dab485d97a77e",
+      "width": 1320,
+      "height": 2868,
+      "variants": {
+        "360": "65521a09322fc7aea5d180d5186ad026df018dbf745c2e0fb36e757ab406f949",
+        "720": "69103eea94150a0622d3b0c16315954725240183be9ec811228f3362a38ba758",
+        "1000": "d16fdbceeaa89ba8e605edf05e4c6cc78e6d537cb4ea0d175105cafd72ad8403"
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "shopping-confirm",
+      "originalSHA256": "a63b0e6194515b952c8e91388b491d29e91ee0d7aedf92dcb46927c4282562da",
+      "width": 1320,
+      "height": 2868,
+      "variants": {
+        "360": "93fe748553446dbf40e7b93fd017bb6ffca4d2b37a06e69562805528add0a8ec",
+        "720": "ded0521f8bc3a156b5cc978028132ca7ae789787513a516145ef02dd49b3fe36",
+        "1000": "d1cad34b6c9d345ac002c65215136fea519923ce7d1f29f22ad4c7124f6074c4"
+      }
+    },
+    {
+      "locale": "es-MX",
+      "screen": "shopping-review",
+      "originalSHA256": "0e4bdaa052f8e2399417809ad60e0ffd50b286331e6ee552787f7b4b120ad6ae",
+      "width": 1206,
+      "height": 2622,
+      "variants": {
+        "360": "7dba7fa25c949a291614ac9b7decdd35efdc5eb5e742324b680dfd05b7197d4e",
+        "720": "6b1501dc45f25dc5e38b308572821a807d7390cd9cdf8d7ca576e59369fcd6f5",
+        "1000": "3c3feaaeffea06a5501edea4440c4fcdd4cb06afc026e04e24e5c95e0ce72525"
+      }
+    },
+    {
+      "locale": "es-MX",
+      "screen": "shopping-confirm",
+      "originalSHA256": "c77f007666c3b4cfd718b39a179d3aa210439504802de48f985def4f5f3e1630",
+      "width": 1206,
+      "height": 2622,
+      "variants": {
+        "360": "6fd214056f8c8edc8c4f7570064e9e7e789684ca32f74a0facf974e26b459d3b",
+        "720": "c9af85f833e35e7c8f201274092f5943bfe40c0e537f11c7c1e78f3e5bd9aaa6",
+        "1000": "a65df8b7192d6e8612a74332a9393c24aeae4e4bdccad2d069c992add31a4f90"
+      }
+    }
+  ]
+}

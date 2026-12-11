@@ -1,0 +1,417 @@
+/* Shared reading and editing surfaces for the nine browser tools.
+   Paper worksheets keep the print layout of each individual tool. */
+@media screen {
+  #main {
+    --ink: #2c192d;
+    --muted: #524952;
+    --plum: #762460;
+    --pear: #edf6d9;
+    --selection-ink: #325323;
+    --edge: #8b7d8a;
+    --divider: #e3dce3;
+    --canvas: #faf8fa;
+    --surface-money: #fff1df;
+    --surface-plan: #f4edfc;
+    --surface-radius: 1.35rem;
+    --headline-face: var(--text-face);
+    --headline-weight: 760;
+    --story-plum: var(--plum);
+    --story-ink: var(--ink);
+    --story-rule: var(--divider);
+    --story-face: var(--text-face);
+  }
+  #main :is(.trip-page, .ss-page, .fg-list > .wrap) { max-width: 76rem; }
+  #main .ks-workspace-intro { border: 0; padding-bottom: clamp(1rem, 2vw, 1.75rem); }
+  html[data-sticky-header] #main :is(.fg-pantry #worksheet, #pack-calculator) { scroll-margin-top: 0; }
+  #main .ks-workspace-intro .ks-copy { display: block; }
+  #main .ks-workspace-intro .ks-kicker, #main .ks-pack-story .ks-kicker {
+    color: var(--selection-ink);
+    font: 740 .95rem/1.3 var(--text-face);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  #main .ks-workspace-intro .ks-copy h1 {
+    color: var(--ink);
+    font: 800 clamp(2rem, 4.5vw, 4.15rem)/1.04 var(--text-face);
+    letter-spacing: -.036em;
+    max-inline-size: 34ch;
+    overflow-wrap: anywhere;
+  }
+  #main .ks-copy .ks-lead {
+    color: var(--muted);
+    font-weight: 460;
+    line-height: 1.44;
+    text-wrap: pretty;
+  }
+  #main .ks-workspace-intro .ks-copy a { font-weight: 735; gap: .35em; }
+  #main .ks-copy :is(.button, .ks-actions .button, .rs-jump, [data-ss-start],
+    [data-restock-start], .wm-entry a:first-child, .fg-list-choices a) { border-radius: 3rem; }
+  #main :is(.button, .wm-action, .pc-submit, .fg-quick-fields button, #trip-estimator [data-add]) {
+    border-radius: 3rem;
+    font-weight: 735;
+  }
+
+  /* A shared treatment for amounts to edit and the answer that changes. */
+  #main :is(.pack-calculator, .te-workspace, .restock-work, .rs-layout, .ss-layout) { --tool-radius: 1rem; }
+  #main :is(.pc-heading, .te-result, .rs-layout, .restock-work, .ss-layout, .ss-topline,
+    .fg-worksheet, .wm-panel-head, .wm-finder-head, .fg-recipe-card, .ks-steps) :is(h2,h3),
+  #main #trip-heading, #main .ks-pack-story h2 { font-weight: 760; letter-spacing: -.032em; }
+  #main :is(.pc-metric strong, .te-result dd, .rs-yield strong, .ss-result h3, .ss-ledger dd) {
+    font-weight: 760;
+    letter-spacing: -.025em;
+  }
+  #main :is(.pc-work .pc-result-summary:not([data-stale=true]), .ss-layout .ss-result,
+    .fg-inventory-notes .fg-pantry-result, .rs-editor .rs-shopping-summary,
+    .restock-rows fieldset:not(:has([aria-invalid=true])) .restock-count-result) {
+    box-shadow: none;
+    border-radius: 1rem;
+  }
+  #main :is(.te-result, .rs-yield, .ss-result, .pc-result-summary:not([data-stale=true])) { border-color: transparent; }
+  #main .ks-workspace-intro.ks-pack-intro .ks-pack-art > a.ks-pack-sticker {
+    position: static;
+    width: min(62%, 22rem);
+    border: 4px solid white;
+    border-radius: 1rem;
+    transform: none;
+    padding: .45rem;
+    box-shadow: 0 0 0 1px var(--divider), 0 13px 25px -15px #36233852;
+  }
+  @container (min-width: 22rem) {
+    #main .pack-calculator .pc-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #main .pack-calculator .pc-need-quantity { grid-column: 1 / -1; align-items: end; gap: .85rem; }
+  }
+  #main .pack-calculator .pc-offer { border-color: transparent; border-radius: 1rem; }
+  #main .pack-calculator .pc-work { row-gap: clamp(.9rem,1.6vw,1.35rem); }
+  #main .pc-work .pc-outcome { padding-inline-start: 0; border: 0; }
+  #main .te-scope { margin: .4rem 0 1rem; }
+  #main .te-settings { margin: 0; }
+  #main .restock-ledger .restock-line > span { padding: .25em .65em; border-radius: .65rem; }
+  #main :is([data-restock-print], .restock-breakdown) {
+    min-height: 44px;
+    padding: .35rem 0;
+    color: var(--plum);
+    font: 680 1rem/1.35 var(--text-face);
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  #main .rs-presets button { border-radius: .75rem; }
+  #main .rs-layout .rs-edit-title { margin-top: 1.5rem; }
+  #main .rs-shopping-summary b { font-size: 1.18rem; }
+  #main .rs-ledger dt { font-size: .95rem; }
+  #main .rs-result [data-transfer] { border-radius: 3rem; }
+
+  /* Keep the pantry example and the dinner suggestions close to their inputs. */
+  #main .fg-inventory-notes .fg-example-intro h2, #main .fg-list .grocery-proof h2 {
+    font: 760 clamp(1.6rem,2.6vw,2.4rem)/1.09 var(--text-face);
+    letter-spacing: -.033em;
+  }
+  #main .fg-list {
+    --list-ink: var(--ink);
+    --list-sage: var(--pear);
+    --list-lilac: var(--surface-plan);
+    --list-line: var(--divider);
+  }
+  #main .fg-inventory-notes .fg-example thead th:first-child { width: 26%; }
+  #main .fg-inventory-notes .fg-example thead th:last-child { width: 41%; }
+  #main .fg-inventory-notes .fg-example :is(td, th) { padding-inline: 0 .5rem; hyphens: auto; hyphenate-limit-chars: 10 4 3; }
+  #main .fg-pantry-result h3 { font-size: 1.5rem; }
+  #main .fg-pantry-result a { font-weight: 720; }
+  #main .fg-list .fg-view-switch { background: var(--canvas); border-color: var(--divider); }
+  #main .weekly-menu .wm-finder { border: 0; }
+  #main :is(.wm-finder .wm-finder-inputs, .fg-list .grocery-proof) { border-radius: var(--surface-radius); }
+  #main .wm-match-options { margin-bottom: 1rem; }
+  #main .wm-match .wm-draw-label { margin-bottom: .8rem; }
+  #main .wm-finder-head h2 { font-size: clamp(1.65rem,2.55vw,2.35rem); }
+  #main .wm-quick-match { margin-top: .75rem; background: var(--paper); }
+  #main .wm-results-jump { font-weight: 700; }
+  #main .wm-results .wm-match {
+    border: 0;
+    border-radius: var(--surface-radius);
+    background: var(--canvas);
+    padding: clamp(1rem,1.7vw,1.5rem);
+  }
+  #main .wm-results .wm-match:first-child { background: var(--pear); }
+  #main .wm-results > p:only-child {
+    grid-column: 1 / -1;
+    color: var(--ink);
+    font-size: 1.15rem;
+    font-weight: 630;
+    text-wrap: balance;
+  }
+  #main .wm-match [data-shop-match] { background: transparent; }
+  #main .wm-match > a { min-block-size: 44px; align-content: center; margin: 0; font-weight: 660; }
+
+  /* The recipe and serving controls are a single destination. */
+  #main .fg-recipes .ks-workspace-intro { display: block; }
+  #main .fg-recipe-card { margin-top: 1.25rem; padding: clamp(1rem,2.5vw,2rem); }
+  #main .fg-recipe-card h3 { color: var(--ink); font-size: 1.35rem; }
+  #main .fg-recipe-card [data-recipe-servings] { display: inline-block; align-content: center; min-height: 44px; }
+  #main .fg-recipe-shortage {
+    background: var(--surface-money);
+    padding: .85rem 1rem;
+    border: none;
+    border-radius: 1rem;
+  }
+  #main .fg-recipe-source { border: 0; padding: 0; }
+}
+/* Let the detour begin just below the two prices, even with a long verdict. */
+@media screen and (min-width: 731px) {
+  .ss-layout .ss-entry { grid-row: 2 / 4; }
+  .ss-layout .ss-result { grid-row: 1 / 3; }
+  .ss-layout .ss-breakdown { grid-row: 3; }
+}
+@media screen and (min-width: 768px) {
+  #main .ks-workspace-intro.ks-pack-intro {
+    grid-template-columns: minmax(0,1.18fr) minmax(0,.9fr);
+    gap: 1.5rem;
+  }
+  #main .ks-pack-art {
+    display: grid;
+    place-items: center end;
+    max-width: 35rem;
+    min-height: clamp(8rem, 13vw, 12rem);
+    aspect-ratio: auto;
+    background-position: left center;
+    background-size: 41% auto;
+  }
+  #main .ks-pack-sticker > span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .9rem;
+    color: var(--selection-ink);
+  }
+}
+@media screen and (min-width: 55rem) {
+  #main .fg-recipe-card {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    column-gap: clamp(1.5rem,3vw,3rem);
+  }
+  #main .fg-recipe-card > * { grid-column: 2; }
+  #main .fg-recipe-card .fg-serving { grid-area: 1 / 1 / 7; margin: 0; align-self: center; }
+  #main .fg-recipe-card .fg-recipe-shortage { grid-area: 7 / 1 / 8; align-self: start; }
+}
+@media screen and (min-width: 62rem) {
+  #main .ks-copy :is(.button, .ks-actions .button, .rs-jump, [data-ss-start], [data-restock-start],
+    .wm-entry a:first-child, .fg-list-choices a) { min-height: 3.1rem; }
+  #main :is(.fg-pantry, .fg-meals, .rs, .restock, .ss-page, .trip-page) .ks-workspace-intro .ks-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: clamp(2rem,5vw,4.5rem);
+    align-content: start;
+    align-items: start;
+    justify-items: start;
+  }
+  #main .ks-copy > .ks-kicker { grid-area: 1 / 1; }
+  #main .ks-copy > h1 { grid-area: 2 / 1 / 4; align-self: start; }
+  #main .ks-copy > .ks-lead { grid-area: 1 / 2 / 3; margin-top: 0; align-self: end; }
+  #main .ks-copy > :is(a, nav, .restock-links) { grid-area: 3 / 2; }
+  #main .wm-suggestions:has(.wm-results > p:only-child) {
+    align-self: stretch;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 1.25rem;
+    background: var(--pear);
+    border-radius: var(--surface-radius);
+  }
+  #main .wm-suggestions:has(.wm-results > p:only-child) .wm-match-options {
+    grid-row: 2;
+    justify-content: center;
+    margin-bottom: 0;
+  }
+  #main .wm-suggestions:has(.wm-results > p:only-child) .wm-draw { justify-content: center; }
+  /* The finder only needs an illustration while its recipe slots are empty. */
+  #main .wm-results > p:only-child::before {
+    content: "";
+    display: block;
+    width: clamp(8rem,14vw,12rem);
+    aspect-ratio: 1;
+    margin: 0 auto .85rem;
+    background: center / contain no-repeat url("/assets/feature-pear-dinner.webp");
+  }
+  #main .wm-results > p:only-child {
+    max-width: 30ch;
+    justify-self: center;
+    margin-block: 0 1.25rem;
+    font-size: clamp(1.35rem, 2vw, 1.8rem);
+    font-weight: 740;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+  }
+}
+@media screen and (max-width: 47.99rem) {
+  #main .ks-workspace-intro .ks-copy h1 { font-size: clamp(2rem,9.7vw,3.35rem); }
+  #main .ks-workspace-intro.ks-pack-intro h1 { font-size: clamp(2rem,8vw,3.35rem); }
+  #main .fg-list .ks-workspace-intro .ks-copy h1 { font-size: clamp(2rem,8vw,3.35rem); }
+}
+@media screen and (max-width: 22.49rem) {
+  /* Keep both destinations on one line above the grocery entry on short phones. */
+  #main .fg-list .fg-list-choices a > [aria-hidden] { display: none; }
+  #main .fg-list .fg-list-choices a:first-child { padding-inline: .75rem; }
+  #main .fg-list .ks-workspace-intro .grocery-cart-art { display: none; }
+  #main .fg-list .ks-workspace-intro :is(h1, .ks-kicker) { padding-inline-end: 0; }
+  #main .fg-list .ks-workspace-intro { padding-block: .65rem .45rem; }
+}
+@media screen and (min-width: 20rem) and (max-width: 23rem) {
+  /* Share the first line so the localized checkout math still fits a short phone. */
+  #main .calc-page { padding-top: .45rem; }
+  #main .calc-page .back-link { float: left; margin-right: .5rem; }
+  #main .calc-page .ks-pack-intro { display: block; padding-top: 0; }
+  #main .ks-pack-intro .ks-kicker { text-align: right; font-size: .85rem; line-height: 1.56; }
+  #main .ks-pack-intro h1 { clear: both; }
+  #main .calc-page .pack-calculator { padding-top: .25rem; }
+}
+@media screen {
+  @container grocery-sheet (max-width: 24rem) {
+    .fg-list .fg-quick-fields { display: grid; grid-template-columns: minmax(0, 1fr); }
+    #main .fg-list .fg-quick-fields input { width: 100%; }
+  }
+}
+
+/* Full iPhone captures share a frame. The expand control sits alongside
+   the caption, outside the app's navigation and totals. */
+@media screen {
+  #main .fg-device {
+    width: min(100%, 31rem);
+    min-width: 0;
+    margin-inline: auto;
+    --preview-mat: #e6f2cf;
+  }
+  #main .fg-meals .fg-device { --preview-mat: #f0e3fa; }
+  #main .fg-list .fg-device .fg-device-stage { background: #dff4ec; }
+  #main .calc-native-proof .fg-device { --preview-mat: var(--surface-money); }
+  #main .fg-device .fg-device-stage {
+    position: relative;
+    padding: clamp(1.15rem, 2.3vw, 2.25rem) clamp(.8rem, 2vw, 1.4rem);
+    border: 0;
+    background: var(--preview-mat);
+    border-radius: clamp(1.45rem, 2.5vw, 2.3rem);
+  }
+  #main .fg-device .fg-screen-link {
+    position: static;
+    display: block;
+    width: min(100%, 18rem);
+    min-width: 0;
+    border-radius: 11.5% / 5.3%;
+  }
+  #main .fg-screen-link img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    border: clamp(4px, .48vw, 7px) solid #211924;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px #b7b2ba, 0 0 0 3px #382e3b, 0 18px 32px -16px #31133763;
+  }
+  #main .fg-device .fg-expand {
+    position: absolute;
+    inset: calc(100% + .8rem) 0 auto auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--plum);
+    border-radius: 50%;
+    padding: 0;
+    background: white;
+    color: var(--plum);
+    font-size: min(1.45rem, 28px);
+    line-height: 1;
+  }
+  #main a[data-zoom] { cursor: zoom-in; }
+  #main .fg-device figcaption {
+    margin: .8rem 0 0;
+    padding-inline-end: calc(44px + .9rem);
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  #main .calc-native-proof { width: min(100%, 30rem); margin-inline: auto; }
+  #main .calc-page .tool-next h3 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); margin-block: 1.5rem .75rem; }
+
+  /* A native detail keeps its proportions and links to the complete screen. */
+  #main .ks-pack-story { align-items: center; border-color: var(--divider); }
+  #main .ks-pack-story .ks-evidence,
+  #main .se-smaller-dinner .se-screen {
+    width: 100%;
+    padding: clamp(1rem, 2.2vw, 1.9rem);
+    border-radius: var(--surface-radius);
+    background: var(--surface-money);
+  }
+  #main .se-smaller-dinner .se-screen {
+    gap: 0;
+    text-decoration: none;
+    background: #dff4ec;
+  }
+  #main .ks-evidence > a[data-zoom] > img, #main .se-screen[data-zoom] img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border: 4px solid white;
+    border-radius: .85rem;
+    box-shadow: 0 13px 25px -15px #36233852;
+  }
+  #main :is(.ks-evidence > a[data-zoom], .se-screen[data-zoom]) > span {
+    display: inline-flex;
+    align-self: start;
+    justify-self: start;
+    align-items: center;
+    justify-content: center;
+    gap: .45em;
+    min-height: 44px;
+    max-width: 100%;
+    margin-block: 1rem .5rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--divider);
+    border-radius: 2rem;
+    background: white;
+    color: var(--plum);
+    font: 740 .98rem/1.3 var(--text-face);
+    text-align: center;
+    text-decoration: none;
+    text-wrap: balance;
+  }
+  #main :is(.fg-device, .ks-evidence, .shopper-example) a[data-zoom]:is(:hover, :focus-visible) > span {
+    background: var(--plum);
+    color: white;
+  }
+  #main .ks-evidence figcaption { font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+
+  #main .fg-pantry .fg-hero-photo, #main .fg-recipe-card .fg-finished-dish {
+    aspect-ratio: auto;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--surface-radius);
+    box-shadow: 0 14px 25px -20px #36233852;
+  }
+  #main .fg-pantry .fg-hero-photo { align-self: center; }
+  #main .fg-pantry .fg-hero-photo img { height: auto; object-fit: contain; }
+  #main .fg-serving figcaption { margin-top: .6rem; font-size: 1rem; }
+  #main .grocery-cart-art { transform: none; }
+  #main .restock-snapshot { padding: 1rem; background: var(--surface-money); }
+  #main .restock-snapshot strong { font-size: clamp(1.8rem, 3vw, 2.55rem); letter-spacing: -.035em; }
+  #main .restock-snapshot .k-shelf { width: min(48%, 13rem); }
+  #main .ss-result .savings-basket { width: clamp(3.5rem, 12vw, 7.5rem); }
+}
+@media screen and (min-width: 52rem) {
+  #main .calc-page .tool-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+    column-gap: clamp(1.5rem, 5vw, 4rem);
+    grid-template-rows: 1fr auto auto 1fr;
+    padding-block: 1rem;
+  }
+  #main .calc-page .tool-next > :is(h2,h3,p) { grid-column: 1; }
+  #main .calc-page .tool-next h2 { align-self: end; }
+  #main .calc-native-proof { grid-area: 1 / 2 / 5; }
+  #main .calc-page .tool-next a { min-height: 44px; align-content: center; }
+  #main .calc-page .tool-next p:last-child a { margin: 0; }
+  #main .fg-list .grocery-cart-art { width: min(100%, 14rem); }
+}

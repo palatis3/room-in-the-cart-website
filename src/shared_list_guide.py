@@ -29,17 +29,16 @@ def render(locale):
     time = t("6:00 pm", "6:00 p. m.")
     review_width, review_height = t((840, 689), (1120, 869))
 
-    screen = stories.evidence(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
+    screen = stories.guide_preview(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
         t("A shared request for oats shows that the requester accepted plain store-brand oats as a substitute.", "En la solicitud compartida, la persona que pidió avena aceptó avena natural de la marca del súper como sustituto."),
-        t("On an eligible U.S. Household trip, the shopper can see which substitute the requester approved.", "En una compra que cumple los requisitos del plan Hogar de EE. UU., quien compra puede ver qué sustituto aceptó quien lo pidió."))
-    actions = f"""<nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a><a href="#copy">{t("How to text a copy on iPhone", "Cómo mandar una copia desde el iPhone")}</a><a href="#request">{t("Review the cereal", "Revisar el cereal")}</a></nav>"""
+        t("A live trip also helps with substitutions. Here the person who asked for oats approved the store brand.", "En una compra compartida también puedes ver las sustituciones. Aquí, quien pidió la avena aceptó la marca del súper."))
+    actions = f"""<nav class="sl-jumps" aria-label="{t("Live list", "Lista en vivo")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a></nav>"""
     opening = stories.intro(locale, "shared",
-        t("Send a copy or shop from one live list?", "¿Mandas una copia o comparten la lista en vivo?"),
-        t("Luis has two bags of rice. He can text Mar to pick up the third. With a live list, they can both see when all three are in the cart. Mar handles checkout.",
-          "Luis lleva dos bolsas de arroz. Puede pedirle a Mar la tercera por mensaje. Con la lista en vivo, los dos ven cuándo las tres bolsas están en el carrito. Mar se encarga de pagar."),
+        t("Text a copy or shop together?", "¿Mandas una copia o comparten la lista?"),
+        t("Luis has two bags of rice. He texts Mar for a third. With a live list, they both see when all three are in the cart. Mar handles checkout.",
+          "Luis lleva dos bolsas de arroz y le pide a Mar la tercera por mensaje. Con la lista en vivo, ambos ven cuándo ya están las tres en el carrito. Mar paga."),
         actions, screen, access="shared")
     return f'''<article class="sl-guide wrap">
-<nav class="sl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a><span aria-hidden="true"> / </span><span aria-current="page">{t("Shared grocery list", "Lista del súper compartida")}</span></nav>
 {opening}
 <div class="ks-shared-choices">
 <section class="sl-copy" id="copy" aria-labelledby="sl-copy-title">
@@ -79,9 +78,9 @@ def render(locale):
 <li><h3>{t("Price the box before adding it", "Revisa el precio antes de agregarla")}</h3>
 <p>{t("The shopper opens <strong>Family requests</strong>. If they can see this trip’s budget, they tap <strong>Add packs to this shop</strong> and enter the price for one box. Then they tap <strong>Review decision</strong> to see the new checkout total.", "Mar abre <strong>Solicitudes de la familia</strong>. Si tiene permiso para ver el presupuesto de esta compra, toca <strong>Agregar paquetes a esta compra</strong> y anota el precio de una caja. Después toca <strong>Revisar decisión</strong> para ver cuánto pagaría en caja.")}</p></li>
 </ol>
-<figure class="sl-proof"><figcaption><span>{t("iPhone · Family requests", "iPhone · Solicitudes de la familia")}</span>
+<figure class="sl-proof guide-detail"><figcaption><span>{t("iPhone · Family requests", "iPhone · Solicitudes de la familia")}</span>
 <strong>{t("The cereal puts the trip over budget.", "Con el cereal, la compra rebasa el límite.")}</strong></figcaption>
-<a data-zoom href="/assets/screens/{locale}/shared-cereal-review.webp"><img {screen_sources(locale, "shared-cereal-review", "(max-width: 720px) min(78vw, 368px), 368px")} loading="lazy" width="{review_width}" height="{review_height}" decoding="async" alt="{t('The native checkout preview shows a $40.69 total, $2.69 over a $38 cap after adding $3.49 cereal.', 'En esta compra en dólares estadounidenses, el cereal de 3.49 sube el total de 37.20 a 40.69. La compra rebasa el límite de 38.00 por 2.69 dólares.')}"><span>{t("Enlarge the checkout review", "Ampliar el detalle de la compra")} <span aria-hidden="true">↗</span></span></a>
+<a data-zoom href="/assets/screens/{locale}/shared-cereal-review.webp"><img {screen_sources(locale, "shared-cereal-review", "(max-width: 720px) 78vw, min(35vw, 460px)")} loading="lazy" width="{review_width}" height="{review_height}" decoding="async" alt="{t('The native checkout preview shows a $40.69 total, $2.69 over a $38 cap after adding $3.49 cereal.', 'En esta compra en dólares estadounidenses, el cereal de 3.49 sube el total de 37.20 a 40.69. La compra rebasa el límite de 38.00 por 2.69 dólares.')}"><span>{t("Enlarge the checkout review", "Ampliar el detalle de la compra")} <span aria-hidden="true">↗</span></span></a>
 <p>{t("US example in USD. The shopper sees the new total before deciding whether to add the box.", "En esta compra de ejemplo, la app muestra los precios en dólares estadounidenses. Abajo puedes tomar la misma decisión con un presupuesto en pesos mexicanos.")}</p></figure></div>
 <div class="sl-case-grid"><div class="sl-budget">
 <h3>{t("Would it fit this trip?", "¿Alcanza para el cereal?")}</h3>
@@ -102,4 +101,6 @@ def render(locale):
 <div><dt>{t("Pick together", "Llenar el carrito")}</dt><dd>{t("On a connected household trip, the shopper chooses which items another eligible adult can mark. Only the shopper in charge can approve changes or check out.", "En una compra en línea del hogar, quien está a cargo elige qué productos puede marcar otra persona adulta con acceso. Solo quien lleva la compra puede aprobar cambios o pagar.")}</dd></div>
 <div><dt>{t("Plan or see costs", "Planear o ver los gastos")}</dt><dd>{t("Household Annual offers planning tools for up to two named adults. Seeing the trip budget needs a separate permission.", "Hogar anual incluye herramientas para planear para hasta dos adultos registrados por nombre. Para ver el presupuesto de la compra necesitas otro permiso.")} {stories.household_launch(locale)}</dd></div></dl>
 <div class="sl-related">{link("household", "Ask another adult to check what’s in the cupboard", "Pídele a otra persona que revise la alacena", "#cupboard-check")}{link("free", "Compare Free and Household Annual", "Compara el plan gratuito y el plan Hogar anual", "#compare-plans")}{link("shopping", "See how to record a partial shop on iPhone", "Ver cómo anotar una compra incompleta en el iPhone")}</div></div></aside>
+
+{stories.guide_end(locale, "shared")}
 </article>'''

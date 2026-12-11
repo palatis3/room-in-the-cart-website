@@ -107,7 +107,7 @@ const intents = [
     ids: ['check-a-food-date', 'printed-package-date'],
   },
   {
-    terms: /\b(expir\w*|caduc\w*|vencimiento|vence\w*|vencid\w*|use by|best (by|before)|sell by|shelf life|fecha del envase|consumo preferente|fecha limite)\b/,
+    terms: /^(?:(?:food|package) )?dates?$|^fechas?(?: de alimentos)?$|\b(expir\w*|caduc\w*|vencimiento|vence\w*|vencid\w*|use by|best (by|before)|sell by|shelf life|fecha del envase|consumo preferente|fecha limite)\b/,
     ids: ['printed-package-date', 'check-a-food-date'],
   },
   {
@@ -123,7 +123,7 @@ const intents = [
     ids: ['task-free', 'assign-planners', 'task-shared'], action: 'plans',
   },
   {
-    terms: /\b(shared|live|share|joint) (grocery |shopping )?(list|shopping)|\b(shop together|shopping together|two shoppers|split the (aisles|list)|lista (del super )?(en (vivo|tiempo real)|compartida)|compartir (la |mi |una )?lista|marcar (los )?productos (juntos|en vivo))\b/,
+    terms: /^(share|sharing|compartir|compartida|shared lists|listas compartidas)$|\b(shared|live|share|joint) (grocery |shopping )?(list|shopping)|\b(shop together|shopping together|two shoppers|split the (aisles|list)|lista (del super )?(en (vivo|tiempo real)|compartida)|compartir (la |mi |una )?lista|marcar (los )?productos (juntos|en vivo))\b/,
     ids: ['task-shared', 'shared-grocery-list', 'send-list-copy'], action: 'shared',
   },
   {

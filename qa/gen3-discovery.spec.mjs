@@ -43,7 +43,7 @@ for (const market of markets) {
       const quickBox = await page.locator('.fl-quick').boundingBox();
       const topicBox = await page.locator('.fl-topic-nav').boundingBox();
       expect(topicBox.y + topicBox.height).toBeLessThanOrEqual(quickBox.y);
-      const browseTopics = page.locator('.fl-shortcuts a[href="#iphone-features"]');
+      const browseTopics = page.locator('.fl-shortcuts a[href="#fl-featured-title"]');
       await expect(browseTopics).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.fl-shortcuts a[href="#web-tools"]')).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.fl-proof')).toBeInViewport();

@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const routes = JSON.parse(readFileSync(new URL('../tests/guide-routes.json', import.meta.url)));
-const shelfIndex = new Set(['/features/', '/free/', '/household/', '/contact/']);
 
 for (const locale of ['en-US', 'es-MX']) {
   test(`interior headings stay readable and use the type for their page in ${locale}`, async ({ page }) => {
@@ -19,8 +18,14 @@ for (const locale of ['en-US', 'es-MX']) {
         expect(response.status()).toBe(missing ? 404 : 200);
         const heading = page.getByRole('main').getByRole('heading', { level: 1 });
         await expect(heading).toBeVisible();
-        // One uninterrupted text node also prevents Safari from joining words at styled boundaries.
-        await expect(heading.locator(':scope > *')).toHaveCount(0);
+        // The directory accents the last two words. Check the accessible spacing
+        // across the boundary, including on Safari.
+        if (canonicalPath === '/features/') {
+          await expect(heading.locator(':scope > em')).toHaveCount(1);
+          await expect(heading).toHaveAccessibleName(locale === 'en-US' ? 'What’s next on your list?' : '¿Qué sigue en tu lista?');
+        } else {
+          await expect(heading.locator(':scope > *')).toHaveCount(0);
+        }
         const visibleTitle = (await heading.innerText()).replace(/\s+/g, ' ').trim();
         expect(visibleTitle).toMatch(/\S+ \S+/);
         await expect(heading).toHaveAccessibleName(visibleTitle);
@@ -43,13 +48,9 @@ for (const locale of ['en-US', 'es-MX']) {
         if (missing) {
           expect(type.face).toBe('Bitter');
           expect(type.weight).toBe(800);
-        } else if (shelfIndex.has(canonicalPath)) {
+        } else {
           expect(type.face).toBe('Figtree');
           expect(type.weight).toBeGreaterThan(400);
-        } else {
-          // Both the shopper questions and the shorter tool introductions use the story face.
-          expect(type.face).toBe('Instrument Serif');
-          expect(type.weight).toBe(400);
         }
         expect(type.loadedFace, type.face).toBe(true);
         expect(type.ratio).toBeGreaterThanOrEqual(2);

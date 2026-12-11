@@ -32,3 +32,19 @@ test('pickup and batch guide images match their reviewed local-language examples
     }
   }
 });
+
+test('both local recipes keep their approved before and after images at every size', () => {
+  const { captures } = JSON.parse(readFileSync(new URL('../qa/recipe-list-captures.json', import.meta.url)));
+  assert.equal(captures.length, 4);
+  for (const locale of ['en-US', 'es-MX']) {
+    for (const step of ['shopping-review', 'shopping-confirm']) {
+      const capture = captures.find(item => item.locale === locale && item.screen === step);
+      assert.ok(capture, locale + ' ' + step);
+      for (const width of [360, 720, 1000]) {
+        const path = locale + '/' + step + '-' + width + '.webp';
+        const digest = createHash('sha256').update(readFileSync(new URL(path, screens))).digest('hex');
+        assert.equal(digest, capture.variants[width], path);
+      }
+    }
+  }
+});

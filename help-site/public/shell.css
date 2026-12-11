@@ -87,6 +87,11 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
   .header-identity .brand span{max-width:3.8em}
   .site-header a.list-shortcut{padding-inline:.4rem}
 }
+/* At 200% text on a 320px phone, keep the cart and “Lista del súper”
+   together while retaining the 44px targets and the full Spanish label. */
+@container masthead (max-width:12rem){
+  .header-row{width:calc(100% - 1rem)}
+}
 @container masthead (max-width:23rem){
   .header-identity .brand{min-width:44px;justify-content:center}
   .header-identity .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

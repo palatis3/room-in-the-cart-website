@@ -24,8 +24,13 @@ for (const market of markets) {
       await page.goto(market.home);
       await page.locator('.site-menu > summary').click();
       await page.locator(`.site-menu a[href="${market.directory}#iphone-features"]`).click();
-      const heading = page.locator('h2#iphone-features');
+      const intro = page.locator('h1#iphone-features');
+      const heading = page.locator('h2#fl-featured-title');
+      const topics = page.locator('.fl-start-links a[href="#fl-featured-title"]');
       const search = page.locator('.fl-topic-search');
+      await expect(intro).toBeFocused();
+      await expectReadable(intro);
+      await topics.click();
       await expect(heading).toBeFocused();
       await expectReadable(heading);
       await expectReadable(search);
@@ -68,6 +73,9 @@ for (const market of markets) {
       })).toBe(true);
       await page.locator('.site-menu > summary').click();
       await page.locator(`.site-menu a[href="${market.directory}#iphone-features"]`).click();
+      await expect(intro).toBeFocused();
+      await expectReadable(intro);
+      await topics.click();
       await expect(heading).toBeFocused();
       await expectReadable(heading);
       await expectReadable(search);
