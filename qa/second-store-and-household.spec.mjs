@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openGuideFragment } from './guide-fragment.mjs';
 
 const routes = {
+  estimate: ['/tools/grocery-cost-estimator/', '/es/herramientas/calcular-gasto-del-super/'],
   household: ['/household/', '/es/plan-hogar/'],
   pickup: ['/grocery-pickup-shortages/', '/es/compra-del-super-incompleta/'],
   calculator: ['/tools/second-store-trip-calculator/', '/es/herramientas/conviene-ir-a-otra-tienda/'],
@@ -76,6 +77,48 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     await expect(field('count-time')).toBeChecked();
     await expect(field('complete')).toBeChecked();
     for (const [name, expected] of Object.entries(example)) await amount(name, expected);
+  });
+
+  test(`carries only a complete same-currency estimate into a fresh comparison in ${locale}`, async ({ page }) => {
+    const code = mx ? 'MXN' : 'USD';
+    await page.goto(paths.estimate);
+    const calculatorURL = new URL(paths.calculator, page.url()).href;
+    const link = page.locator('[data-second-store]');
+    const rows = page.locator('[data-trip-row]');
+    await expect(link).toHaveJSProperty('href', calculatorURL + '#worked-example');
+    while (await rows.count() > 1) await rows.last().locator('[data-remove]').click();
+    await rows.locator('[data-item]').fill(mx ? 'Huevos' : 'Eggs');
+    await rows.locator('[data-qty]').fill('3');
+    await rows.locator('[data-price]').fill('');
+    await expect(link).toHaveJSProperty('href', calculatorURL + '#worked-example');
+    await rows.locator('[data-price]').fill('3.50');
+    await expect(link).toContainText(code + ' 10.50');
+    await page.locator('#trip-currency').selectOption(mx ? 'USD' : 'MXN');
+    await rows.locator('[data-price]').fill('8.00');
+    await expect(link).toHaveJSProperty('href', calculatorURL + '#worked-example');
+    await expect(link).toContainText(mx ? 'en MXN (tu cálculo está en USD)' : 'in USD (your estimate uses MXN)');
+    await page.locator('#trip-currency').selectOption(code);
+    await expect(link).toHaveJSProperty('href', calculatorURL + '#estimate=' + code + ',10.50');
+    const draftKey = 'roominthecart:trip:v1';
+    const draft = await page.evaluate(key => localStorage.getItem(key), draftKey);
+    await link.click();
+    await expect(page.locator('#ss-one')).toHaveValue('10.50');
+    await expect(page.locator('[data-ss-estimate]')).toBeVisible();
+    for (const name of ['split', 'distance', 'rate', 'fees']) await expect(page.locator('#ss-' + name)).toBeEmpty();
+    await expect(page.locator('#ss-complete')).not.toBeChecked();
+    await expect(page.locator('[data-ss-result="cash"]')).toHaveText('—');
+    await page.locator('#ss-split').fill('9.00');
+    for (const name of ['distance', 'rate', 'fees']) await page.locator('#ss-' + name).fill('0');
+    await page.locator('#ss-complete').check();
+    await expect(page.locator('[data-ss-result="cash"]')).toHaveText(code + ' 1.50');
+    await expect(page.locator('[data-ss-origin]')).toHaveText(mx ? 'Tu comparación' : 'Your comparison');
+    expect(await page.evaluate(key => localStorage.getItem(key), draftKey)).toBe(draft);
+    await page.locator('[data-ss-reset]').click();
+    await expect(page.locator('[data-ss-estimate]')).toBeHidden();
+    await expect(page.locator('#ss-one')).toHaveValue(mx ? '780.00' : '62.00');
+    await page.goBack();
+    await expect(rows.locator('[data-price]')).toHaveValue('3.50');
+    await expect(link).toContainText(code + ' 10.50');
   });
 
   test(`mobile trip totals lead into a neutral comparison in ${locale}`, async ({ page }) => {

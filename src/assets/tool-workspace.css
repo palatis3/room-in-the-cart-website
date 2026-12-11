@@ -298,3 +298,82 @@
 @media print {
   .pc-heading-line a, .ss-time-jump, .te-breakdown { display: none; }
 }
+
+/* Keep the editable amounts together. The decision uses the same pear
+   surface across tools, with a separate treatment for incomplete entries. */
+.te-entry-total { display: none; }
+@media screen {
+  #main .pack-calculator .pc-offer,
+  #main .ss-layout .ss-baskets,
+  #main .te-workspace .te-settings {
+    background: var(--surface-money);
+  }
+  #main .rs-editor .rs-servings,
+  #main .wm-finder .wm-finder-inputs {
+    background: var(--surface-plan);
+  }
+  #main .rs-editor .rs-servings,
+  #main .ss-layout .ss-baskets,
+  #main .te-workspace .te-settings {
+    border-radius: var(--tool-radius);
+    padding: clamp(.65rem, 1.4vw, 1rem);
+  }
+  #main .te-workspace .te-settings { max-width: none; }
+  #main .pc-work .pc-result-summary:not([data-stale=true]),
+  #main .ss-layout .ss-result,
+  #main .fg-inventory-notes .fg-pantry-result,
+  #main .rs-editor .rs-shopping-summary,
+  #main .restock-rows .restock-count-result {
+    box-shadow: inset .22rem 0 var(--selection-ink);
+  }
+  #main .restock-rows fieldset:has([aria-invalid=true]) .restock-count-result {
+    background: var(--canvas);
+    color: var(--muted);
+    box-shadow: inset .22rem 0 var(--edge);
+  }
+  #main .ss-breakdown .ss-route-totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: .75rem 1rem;
+    padding-block: .8rem;
+    border-block: 1px solid var(--divider);
+  }
+  .ss-breakdown .ss-route-totals > div { min-inline-size: 0; }
+  .ss-breakdown .ss-route-totals dd {
+    font-size: clamp(1.35rem, 2vw, 1.85rem);
+    line-height: 1.15;
+  }
+}
+
+/* The three figures stay adjacent on wide screens. On phones, make the
+   subtotal reachable before and after the variable-length grocery list. */
+@media screen and (max-width: 52.99rem) {
+  .te-settings .te-entry-total {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+    min-height: 44px;
+    padding: .4rem .65rem;
+    border-radius: .4rem;
+    background: var(--paper);
+    color: var(--plum);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .te-entry-total > span { min-inline-size: 0; max-inline-size: 100%; }
+  .te-entry-total strong {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  .te-entry-total > span:last-child {
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  #trip-summary-heading { scroll-margin-block-start: 5rem; }
+}

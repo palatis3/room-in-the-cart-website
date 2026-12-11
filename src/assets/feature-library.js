@@ -261,10 +261,10 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       focusDestination(document.getElementById("iphone-features"));
     }
   });
-  // A direct header jump must also work when a search has hidden its destination.
-  document.querySelector(".site-header").addEventListener("click", event => {
+  // A navigation shortcut can reach a directory hidden by the current search.
+  document.addEventListener("click", event => {
     if (!isOrdinaryClick(event)) return;
-    const link = event.target.closest("a");
+    const link = event.target.closest(".site-header a, .site-footer a");
     if (!link || link.pathname !== location.pathname || !["#web-tools", "#iphone-features"].includes(link.hash)) return;
     if (!input.value && !topic) return;
     event.preventDefault();

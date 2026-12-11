@@ -105,7 +105,7 @@
   margin:0; color:var(--shelf-plum);
   font:700 clamp(1.7rem,3.3vw,2.85rem)/1.12 var(--text-face); letter-spacing:-.04em;
 }
-.fl-access-guide, .fl-web-intro { max-width:68ch; margin:.6rem 0 1.15rem; }
+.fl-access-guide { max-width:68ch; margin:.6rem 0 1.15rem; }
 .fl-access-guide a { display:inline-block; font-weight:650; }
 .fl-pear { --chapter-bg:#eff3dd; --chapter-ink:#365435; }
 .fl-apricot { --chapter-bg:#fbefe4; --chapter-ink:#76472b; }
@@ -138,7 +138,7 @@
 .fl-topic-example { grid-area:hint; align-self:start; font-size:.94rem; line-height:1.35; font-weight:450; color:var(--shelf-ink); }
 .fl-topic-search:not([hidden]) { display:inline-flex; align-items:center; min-height:44px; }
 #main .fl-page.fl-filtered .fl-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:"intro" "search"; }
-.fl-filtered .fl-evidence, .fl-filtered .fl-deck, .fl-filtered .fl-web-intro { display:none; }
+.fl-filtered .fl-evidence, .fl-filtered .fl-deck { display:none; }
 #main .fl-page.fl-filtered .fl-hero h1 { max-width:none; font-size:clamp(1.65rem,4vw,2.6rem); }
 .fl-other { padding-block:clamp(1.8rem,5vw,4rem); border-top:1px solid var(--fl-rule); }
 @media (max-width:54rem) {
@@ -186,27 +186,50 @@
   text-underline-offset: .2em;
 }
 #main .fl-page .fl-quick {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  column-gap: clamp(1.3rem, 3vw, 3.2rem);
-  background: var(--surface-food, #edf1de);
-  padding: .75rem clamp(1rem, 2vw, 1.7rem);
-  border-radius: .6rem;
+  min-width: 0;
+  margin: 0 0 clamp(2rem, 5vw, 4rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
-#main .fl-quick h3 { font-size: 1.55rem; margin: 0; }
-/* Give long directory headings room when a reader enlarges the text. */
-@container reading-page (max-width: 14em) {
-  #main .fl-page .fl-quick { padding-inline: 3cqi; }
-  #main .fl-quick h3 { font-size: clamp(1.2rem, 14cqi, 1.55rem); }
+#main .fl-quick h2 {
+  margin: 0 0 .65rem;
+  color: var(--shelf-plum);
+  font: 700 clamp(1.55rem, 3.5vw, 2.8rem)/1.12 var(--text-face);
+  letter-spacing: -.04em;
 }
-.fl-quick ul {
-  flex: 1 1 40rem;
+.fl-tool-shelves {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
-  column-gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: .8rem;
 }
-.fl-quick li a { justify-content: center; }
+.fl-tool-shelf {
+  min-width: 0;
+  background: var(--chapter-bg);
+  border-radius: .7rem;
+  padding: .75rem clamp(.7rem, 1.5vw, 1.2rem);
+}
+#main .fl-tool-shelf h3 {
+  margin: 0 0 .25rem;
+  color: var(--chapter-ink);
+  font: 700 1.15rem/1.25 var(--text-face);
+}
+.fl-tool-shelf li { padding: .35rem 0 .65rem; }
+.fl-tool-shelf li + li { border-block-start: 1px solid color-mix(in srgb, var(--chapter-ink) 28%, transparent); }
+#main .fl-tool-shelf li a {
+  align-items: baseline;
+  justify-content: space-between;
+  padding: .35rem 0;
+  color: var(--chapter-ink);
+  font-weight: 700;
+}
+#main .fl-tool-shelf li a > span { color: inherit; }
+#main .fl-tool-shelf li p { margin: 0; color: var(--shelf-ink); line-height: 1.4; }
+@container reading-page (max-width: 14em) {
+  #main .fl-quick h2 { font-size: clamp(1.2rem, 14cqi, 1.55rem); }
+  .fl-tool-shelf { padding: .4rem 2.5cqi; }
+}
 .fl-jumps {
   display: flex;
   flex-wrap: wrap;
@@ -411,15 +434,13 @@
   .fl-kind + .fl-kind { margin-top: 0; }
   .fl-filtered .fl-task { display: block; }
   .fl-filtered .fl-kind:not([hidden]) + .fl-kind { margin-top: 1.4rem; }
-  .fl-quick li a { justify-content: space-between; }
   .fl-group { gap: 2rem; }
 }
 @media (max-width: 42.5rem) {
-  .fl-group, .fl-quick ul { grid-template-columns: minmax(0, 1fr); }
+  .fl-group { grid-template-columns: minmax(0, 1fr); }
   .fl-group { gap: 1.1rem; }
   .fl-task { display: block; }
   .fl-kind + .fl-kind { margin-top: 1.4rem; }
-  .fl-quick li + li { border-top: 1px solid var(--interior-stitch, var(--edge)); }
   .fl-jumps { column-gap: 1rem; }
   .fl-screen { width: min(100%, 17rem); }
   .fl-screen-crop { aspect-ratio: 1.9; }

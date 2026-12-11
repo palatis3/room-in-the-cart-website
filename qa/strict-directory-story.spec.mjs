@@ -46,3 +46,66 @@ for (const {locale, path, query, tool, kinds} of markets) {
     await expect(page.locator('.fl-directory a:visible')).toHaveCount(20);
   });
 }
+
+for (const {locale, path} of markets) {
+  test('the nine browser tools have distinct jobs and a personal dinner entry in ' + locale, async ({page}) => {
+    await page.setViewportSize({width:320, height:640});
+    await page.goto(path);
+    await page.getByRole('searchbox').fill('xyzxyz');
+    await expect(page.locator('#web-tools')).toBeHidden();
+    await page.locator('.site-footer a[href$="#web-tools"]').click();
+    await expect(page.locator('#web-tools')).toBeFocused();
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const groups = page.locator('.fl-tool-shelf');
+    const names = locale === 'es-MX' ? ['Despensa y lista', 'Qué cocinar', 'Gastos del súper']
+      : ['Pantry & list', 'What to cook', 'Grocery costs'];
+    await expect(groups.getByRole('heading')).toHaveText(names);
+    for (const group of await groups.all()) {
+      const links = group.getByRole('link');
+      await expect(links).toHaveCount(3);
+      for (const link of await links.all()) await expect(link).toHaveAccessibleDescription(/.{20}/);
+    }
+    const all = page.locator('.fl-quick a');
+    const destinations = await all.evaluateAll(links => links.map(link => link.pathname));
+    expect(new Set(destinations).size).toBe(9);
+    expect(destinations.every(url => url.startsWith('/es/') === (locale === 'es-MX'))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await all.filter({hasText:locale === 'es-MX' ? 'Buscar qué cenar' : 'Find dinner'}).click();
+    await expect(page.locator('#ingredient-dinners [name=available]')).toHaveCount(1);
+    const quantity = page.locator('#ingredient-dinners [name=available]').first();
+    await expect(quantity).toBeEnabled();
+    await expect(quantity).toHaveValue('');
+    await quantity.fill('3');
+    await quantity.press('Tab');
+    await page.goto(path + '#web-tools');
+    await page.locator('.fl-quick a[href*="ingredient-dinners"]').click();
+    await expect(quantity).toHaveValue('3');
+  });
+}
+
+for (const {locale, path} of markets) {
+  test('switching the directory dinner finder keeps each language’s own amounts from ' + locale, async ({page}) => {
+    const paired = locale === 'es-MX' ? 'en-US' : 'es-MX';
+    await page.goto(path + '#web-tools');
+    await page.locator('.fl-quick a[href*="ingredient-dinners"]').click();
+    const amounts = page.locator('#ingredient-dinners [name=available]');
+    const toggle = page.locator('.switch-lang');
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('');
+    await amounts.fill('3');
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', paired);
+    await expect(page).toHaveURL(url => url.search === '?from=tools' && url.hash === '#ingredient-dinners');
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('');
+    await amounts.fill('7');
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('3');
+    await toggle.click();
+    await expect(amounts).toHaveCount(1);
+    await expect(amounts.first()).toHaveValue('7');
+  });
+}

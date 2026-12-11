@@ -13,7 +13,7 @@ COPY = {
         "headline": "How much will this trip cost?",
         "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
         "intro": "Enter what you plan to buy and set a spending limit. See how much is left as you add prices.",
-        "heading": "Your trip estimate", "summaryHeading": "How much is left?", "priceHelp": "Use the price on the shelf tag, such as the price per can or per pound. Leave a price blank if you still need to check it. Enter 0 if it’s free.", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
+        "heading": "Your trip estimate", "summaryHeading": "How much is left?", "costHeading": "Estimated cost", "priceHelp": "Use the price on the shelf tag, such as the price per can or per pound. Leave a price blank if you still need to check it. Enter 0 if it’s free.", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
         "included": "{count} of {total} items in the subtotal", "includedOne": "1 item in the subtotal", "noneIncluded": "No items in the subtotal yet",
         "known": "Total for items with prices", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
@@ -51,12 +51,12 @@ COPY = {
         "headline": "¿Cuánto vas a gastar en esta compra?",
         "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
         "intro": "Anota lo que vas a comprar y cuánto quieres gastar. Al agregar los precios, verás cuánto te queda.",
-        "heading": "Tu cuenta del súper", "summaryHeading": "¿Cuánto te queda?", "priceHelp": "Usa el precio de la etiqueta, por ejemplo, por lata o por kilo. Si todavía no sabes el precio, déjalo en blanco. Si es gratis, escribe 0.", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
+        "heading": "Tu cuenta del súper", "summaryHeading": "¿Cuánto te queda?", "costHeading": "Costo estimado", "priceHelp": "Usa el precio de la etiqueta, por ejemplo, por lata o por kilo. Si todavía no sabes el precio, déjalo en blanco. Si es gratis, escribe 0.", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "included": "{count} de {total} productos en la suma", "includedOne": "1 producto en la suma", "noneIncluded": "Aún no hay productos en la suma",
         "known": "Total de los productos con precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
         "beforeIncomplete": "Te queda antes de sumar las cantidades pendientes", "availablePartial": "Te queda para los productos sin precio", "overPartial": "Exceso con los precios conocidos",
-        "noLimit": "Sin límite", "missingOne": "Falta el precio de 1 producto",
+        "noLimit": "Sin límite indicado", "missingOne": "Falta el precio de 1 producto",
         "missingMany": "Falta el precio de {n} productos", "complete": "Todos los productos tienen precio y cantidad.",
         "incomplete": "Revisa las cantidades de", "noItems": "Agrega un producto para empezar.",
         "item": "Producto", "qty": "Cantidad", "price": "Precio por unidad", "line": "Importe",
@@ -170,7 +170,9 @@ def render(locale):
         <noscript><p class="te-sr" role="status" aria-atomic="true" data-trip-status>{escape(summary)}</p></noscript>
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
-        <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div></div>
+        <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div>
+        <a class="te-entry-total" href="#trip-summary-heading"><span>{c["known"]} <strong data-entry-subtotal>{money(subtotal)}</strong></span>
+        <span>{local(locale, "See breakdown", "Ver desglose")} <span aria-hidden="true">↓</span></span></a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
         <h3>{c["items"]}</h3><p class="te-scope" id="trip-price-help">{c["priceHelp"]}</p><div data-trip-rows>{''.join(edits)}</div>
@@ -189,9 +191,9 @@ def render(locale):
       <div data-trip-static><p>{c["limit"]} <strong data-print-limit>{money(Decimal(cap))}</strong></p>
         <table><caption>{c["items"]}</caption><thead><tr>{''.join('<th scope="col">' + c[k] + '</th>' for k in ('item','qty','price','line'))}</tr></thead>
         <tbody>{''.join(static)}</tbody></table><p class="te-scope">{c["scope"]}</p></div></div>
-      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-summary-heading" tabindex="-1"><h3 id="trip-summary-heading">{c["summaryHeading"]}</h3><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
+      <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-summary-heading" tabindex="-1"><h3 id="trip-summary-heading" tabindex="-1">{c["summaryHeading"]}</h3><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
-        <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
+        <div data-budget-balance><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl>
         <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
           <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
@@ -202,5 +204,7 @@ def render(locale):
     </section>
     <div class="te-links"><a class="text-link te-next" href="{route("list", locale)}#worksheet">{c["listLink"]} <span aria-hidden="true">→</span></a>
     <a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]} <span aria-hidden="true">→</span></a>
-    <a class="text-link te-next" href="{route("secondstore", locale)}">{local(locale, "Is a second store worth the extra trip?", "¿Conviene hacer otra parada?")} <span aria-hidden="true">→</span></a>
+    <a class="text-link te-next" data-second-store href="{route("secondstore", locale)}#worked-example"
+      data-compare="{local(locale, 'Compare my {amount} estimate with a two-store trip', 'Usar mi cálculo de {amount} para comparar dos tiendas')}"
+      data-currency-note="{local(locale, 'See the two-store example in USD (your estimate uses {code})', 'Ver el ejemplo de las dos tiendas en MXN (tu cálculo está en {code})')}"><span>{local(locale, "See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">→</span></a>
     <a class="text-link te-next" href="{route("period", locale)}">{c["periodLink"]} <span aria-hidden="true">→</span></a></div></div>'''

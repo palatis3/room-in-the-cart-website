@@ -50,15 +50,15 @@ NAMES = {
 
 # The first four are the shortcuts in the header. All nine appear in the directory.
 WEB_TOOLS = (
-    ("meals", "?from=pantry#ingredient-dinners", "Find dinner by ingredient", "Buscar cena por ingredientes"),
+    ("meals", "?from=tools#ingredient-dinners", "Find dinner by ingredient", "Buscar qué cenar con lo que tengo"),
     ("pantry", "#worksheet", "Edit my pantry inventory", "Editar mi despensa"),
     ("calculator", "#pack-calculator", "Compare pack prices", "Comparar precios de paquetes"),
     ("estimate", "#trip-estimator", "Estimate grocery cost", "Calcular el gasto del súper"),
     ("list", "#worksheet", "Make a grocery list", "Hacer mi lista del súper"),
     ("restock", "#restock-checklist", "Check what to restock", "Revisar qué hace falta"),
-    ("secondstore", "#second-store-calculator", "Compare two stores", "Comparar dos tiendas"),
+    ("secondstore", "#second-store-calculator", "Is a second stop worth it?", "¿Conviene ir a otra tienda?"),
     ("scaler", "#card-servings", "Adjust recipe servings", "Ajustar las porciones"),
-    ("recipes", "#recipe-card", "Try a recipe", "Probar una receta"),
+    ("recipes", "#recipe-card", "Tomato eggs for two", "Huevos con jitomate para dos"),
 )
 
 

@@ -119,6 +119,10 @@ if (headerMenu) {
 const languageLink = document.querySelector('.switch-lang');
 if (languageLink) {
   const translatedPage = new URL(languageLink.href);
+  // The generic finder starts with the destination language’s own ingredient draft.
+  if (document.getElementById('ingredient-dinners') && new URL(location.href).searchParams.get('from') === 'tools') {
+    translatedPage.searchParams.set('from', 'tools');
+  }
   let recentDetail;
   function openLinkedDetail() {
     const detail = document.getElementById(location.hash.slice(1));

@@ -272,6 +272,8 @@ export function enhanceEstimate(section) {
   const firstUnresolved = section.querySelector('[data-first-unresolved]');
   const storageNote = section.querySelector('[data-storage-note]');
   const defaultCode = currency.value;
+  const comparisonLink = section.closest('.trip-page').querySelector('[data-second-store]');
+  const exampleLinkLabel = comparisonLink.firstElementChild.textContent;
   const initial = {
     currency: defaultCode, limits: {[defaultCode]: limit.value},
     rows: getRows().map((row, index) => ({
@@ -439,6 +441,16 @@ export function enhanceEstimate(section) {
     }
     const count = priced.childElementCount;
     const total = printRows.childElementCount;
+    // Transfer only a fully priced, identified list; held rows need a decision first.
+    const completeList = total > 0 && count === total && draft.rows.every(row => row.name.trim() && !row.reviewHold)
+      && draft.rows.some(row => !row.example);
+    const amount = (result.subtotal / 100n) + '.' + String(result.subtotal % 100n).padStart(2, '0');
+    const sameCurrency = draft.currency === defaultCode;
+    const canCompare = completeList && sameCurrency && amount.length <= 24;
+    comparisonLink.hash = canCompare ? 'estimate=' + draft.currency + ',' + amount : 'worked-example';
+    const linkLabel = canCompare ? comparisonLink.dataset.compare.replace('{amount}', format(result.subtotal))
+      : sameCurrency ? exampleLinkLabel : comparisonLink.dataset.currencyNote.replace('{code}', draft.currency);
+    setText(comparisonLink.firstElementChild, linkLabel);
     const included = !count ? c.noneIncluded : total === 1 ? c.includedOne
       : c.included.replace('{count}', count).replace('{total}', total);
     const details = section.querySelector('[data-priced-details]');
@@ -455,16 +467,19 @@ export function enhanceEstimate(section) {
     if (result.balance !== null && (missing.length || incomplete.length)) {
       label = under && !missing.length ? c.beforeIncomplete : c[balanceKey + 'Partial'];
     }
-    const balance = result.balance === null ? (invalidLimit ? '—' : c.noLimit) : format(under ? result.balance : -result.balance);
+    const balance = result.balance === null ? '' : format(under ? result.balance : -result.balance);
     const shownLimit = result.cap === null ? (invalidLimit ? '—' : c.noLimit) : format(result.cap);
     setSummaryAmount(section.querySelector('[data-summary-limit]'), shownLimit);
     setSummaryAmount(section.querySelector('[data-subtotal]'), format(result.subtotal));
     setSummaryAmount(section.querySelector('[data-editor-subtotal]'), format(result.subtotal));
+    setSummaryAmount(section.querySelector('[data-entry-subtotal]'), format(result.subtotal));
+    setText(section.querySelector('#trip-summary-heading'), result.cap === null ? c.costHeading : c.summaryHeading);
+    section.querySelector('[data-budget-balance]').hidden = result.balance === null;
     setText(section.querySelector('[data-balance-label]'), label);
     setSummaryAmount(section.querySelector('[data-balance]'), balance);
     const messages = document.createDocumentFragment();
-    function appendFields(message, fields) {
-      messages.append(message + ' (');
+    function appendFields(message, fields, direct = false) {
+      messages.append(message + (direct ? ' ' : ' ('));
       for (const [i, item] of fields.entries()) {
         if (i) messages.append(', ');
         const link = document.createElement('a');
@@ -473,7 +488,7 @@ export function enhanceEstimate(section) {
         link.setAttribute('aria-label', message + ' · ' + item.label);
         messages.append(link);
       }
-      messages.append(').');
+      messages.append(direct ? '.' : ').');
     }
     if (missing.length) {
       const message = missing.length === 1 ? c.missingOne : c.missingMany.replace('{n}', missing.length);
@@ -481,7 +496,7 @@ export function enhanceEstimate(section) {
     }
     if (incomplete.length) {
       if (missing.length) messages.append(' ');
-      appendFields(c.incomplete, incomplete);
+      appendFields(c.incomplete, incomplete, true);
     }
     if (!messages.hasChildNodes()) messages.append(total ? c.complete : c.noItems);
     missingNote.replaceChildren(messages);
@@ -492,7 +507,8 @@ export function enhanceEstimate(section) {
       setText(firstUnresolved, missing.length ? c.reviewPrices : c.reviewQuantity);
     }
     const detail = missingNote.textContent;
-    const summary = [c.known + ' ' + format(result.subtotal), label + ' ' + balance, included, detail].join('. ');
+    const budget = result.balance === null ? (invalidLimit ? c.priceError : c.noLimit) : label + ' ' + balance;
+    const summary = [c.known + ' ' + format(result.subtotal), budget, included, detail].join('. ');
     clearTimeout(announcement);
     if (announceNow || !status.textContent) setText(status, summary);
     else if (status.textContent !== summary) announcement = setTimeout(() => setText(status, summary), 350);

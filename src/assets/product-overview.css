@@ -147,7 +147,17 @@
 .gallery-art {overflow:hidden;border-radius:1.04rem 1.04rem 0 0;background:#ede5d7}
 .gallery-art :is(picture,img) {width:100%;height:100%;display:block}
 .gallery-art img {object-fit:cover}
-#story-dinner .gallery-art img {object-position:72% 52%}
+#story-dinner .gallery-art img {object-position:center}
+#story-shopping {grid-template-rows:minmax(var(--art-height),auto) 1fr}
+#story-shopping .gallery-art {background:#e4ecdf;display:grid;place-items:center;padding:.65rem 1rem}
+.gallery-list {width:min(100%,21rem);padding:.5rem .95rem;background:#fffdf6;color:#293a2d;border:1px solid #c4c8b8;border-radius:.4rem;box-shadow:0 3px 9px #273e2514}
+.overview .gallery-list strong {display:block;font-family:var(--headline-face);font-size:1.06rem;line-height:1.3}
+.overview .gallery-list ul {list-style:none;padding:0;margin:.25rem 0 0}
+.gallery-list li {display:grid;grid-template-columns:.85em 1fr auto;align-items:baseline;column-gap:.4rem;padding:.14rem 0;border-top:1px solid #dbded3;font-size:.9rem;line-height:1.22}
+.gallery-list li::before {content:"";width:.7em;height:.7em;border:1px solid currentColor;border-radius:.12em}
+.kitchen-gallery:has(#story-shopping:not([hidden])) .kitchen-chef {visibility:hidden}
+.overview .hero-status a {display:inline-flex;align-items:center;min-height:44px;font-weight:700;gap:.3em;margin-inline-end:.4em}
+#story-shopping .gallery-art {padding-top:3.35rem}
 .gallery-caption {padding:1rem clamp(1rem,2vw,1.55rem) .65rem}
 .overview .gallery-caption h2 {font-family:var(--headline-face);font-size:clamp(1.45rem,2.05vw,2rem);line-height:1.13;max-width:29ch;text-wrap:pretty;letter-spacing:-.035em}
 .overview .gallery-caption p {margin:.45rem 0 .1rem;max-width:48ch;color:#475045;font-size:1rem}
@@ -215,4 +225,4 @@
   .gallery-play button {margin:.5rem}
 }
 .gallery-caption {min-width:0;overflow-wrap:anywhere}
-@media(max-width:370px){.gallery-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.gallery-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}

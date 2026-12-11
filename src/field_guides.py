@@ -409,6 +409,7 @@ def worksheet(key, locale):
 <p data-pantry-location-count role="status"></p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
+<a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners with my counts", "Buscar cenas con lo que conté")} →</a>
 <p class="fg-pantry-print-heading" data-pantry-print-heading></p>'''
         toolbar_start += f'<div class="fg-sheet-toolbar fg-pantry-print"><div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Check what to restock", "Revisar qué falta comprar")} →</a></div>{draft_note}</div>'
     else:
@@ -417,7 +418,7 @@ def worksheet(key, locale):
 <button type="button" data-list-view="store" aria-pressed="false">{t("Store mode", "En la tienda")}</button></div>'''
         quick_entry = f'''<form class="fg-quick-grocery fg-print-actions" hidden data-quick-grocery>
 <label for="fg-grocery-name">{t("What do you need?", "¿Qué necesitas comprar?")}</label>
-<div class="fg-quick-fields"><input id="fg-grocery-name" name="grocery" type="text" autocomplete="off" required enterkeyhint="done" placeholder="{t("e.g. Apples", "Ej. manzanas")}">
+<div class="fg-quick-fields"><input id="fg-grocery-name" name="grocery" type="text" autocomplete="off" required enterkeyhint="done" placeholder="{t("One item, e.g. apples", "Un producto, p. ej. manzanas")}" aria-description="{t("Add one item at a time. You can set the quantity in your list.", "Agrega un producto a la vez. Puedes anotar la cantidad en tu lista.")}">
 <button type="submit">{t("Start my list", "Empezar mi lista")}</button></div></form>'''
         blank_label = t("Blank list", "Lista en blanco")
         blank_sheet = "".join(worksheet_row(key, fields, ("", "", ""), n, locale) for n in range(1, len(records) + 1))
@@ -484,6 +485,7 @@ def recipe_card(locale):
     avif = ", ".join(f"/assets/tomato-eggs-{width}.avif {width}w" for width in widths)
     webp = ", ".join(f"/assets/tomato-eggs-{width}.webp {width}w" for width in (560, 720))
     return f'''<div class="fg-recipe-card" id="recipe-card"><div class="fg-recipe-heading"><h2>{name}</h2><p class="fg-yield">{t("Serves 2", "Rinde 2 porciones")}</p></div>
+<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Choose my servings and see what to buy", "Elegir mis porciones y ver qué comprar")} <span aria-hidden="true">→</span></a>
 <figure class="fg-serving"><picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">
 <img class="fg-finished-dish" src="{image}" srcset="{webp}, {image} 1280w" sizes="{sizes}" width="1280" height="853" fetchpriority="high" decoding="async" alt="{t("Scrambled eggs with pieces of tomato and oregano.", "Huevos revueltos con trocitos de jitomate y orégano.")}"></picture>
 <figcaption>{t("Serving illustration · Tomato eggs for two", "Sugerencia de presentación · Huevos con jitomate para dos")}</figcaption></figure>
@@ -492,7 +494,6 @@ def recipe_card(locale):
 <p class="fg-recipe-shortage"><strong>{t("Already have 4 eggs and oregano?", "¿Ya tienes 4 huevos y orégano?")}</strong>
 <span data-recipe-once>{t("Buy 1 tomato for two servings.", "Compra 1 jitomate para dos porciones.")}</span>
 <span data-recipe-twice hidden>{t("For both meals, buy 4 more eggs and 2 tomatoes.", "Para las dos comidas compra 4 huevos más y 2 jitomates.")}</span></p>
-<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Choose my servings and see what to buy", "Elegir mis porciones y ver qué comprar")} <span aria-hidden="true">→</span></a>
 <div class="fg-recipe-source"><button hidden class="button" type="button" data-copy-recipe="{source}">{t("Copy the recipe link", "Copiar el enlace de la receta")}</button>
 <a class="text-link" data-recipe-address href="{source}">{t("Recipe link", "Enlace de la receta")}</a><noscript>{t("Use the link’s menu to copy its address.", "Usa el menú del enlace para copiar la dirección.")}</noscript><span data-copy-result role="status"></span></div>
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></div>'''

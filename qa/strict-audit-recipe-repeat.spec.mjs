@@ -39,6 +39,20 @@ for (const m of [
     await expect(page.locator('#rs-lunch')).toHaveValue('5');
   });
 
+  test('the recipe serving action is beside the yield on a small phone without JavaScript on ' + m.recipe, async ({browser, baseURL}) => {
+    const context = await browser.newContext({baseURL, javaScriptEnabled:false, viewport:{width:320, height:568}});
+    try {
+      const page = await context.newPage();
+      await page.goto(m.recipe + '#recipe-card');
+      const link = page.locator('[data-recipe-servings]');
+      await expect(link).toBeInViewport({ratio:1});
+      await link.press('Enter');
+      await expect(page).toHaveURL(url => url.pathname === m.scaler && url.searchParams.get('recipe') === 'tomato-eggs' && url.hash === '#card-servings');
+    } finally {
+      await context.close();
+    }
+  });
+
   test('clearing tomorrow restores the original recipe for two on ' + m.recipe, async ({page}) => {
     await page.goto(m.recipe);
     const repeat = page.locator('[data-repeat-recipe] input');

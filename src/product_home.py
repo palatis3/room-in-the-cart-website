@@ -12,12 +12,12 @@ def render(locale):
         return local(locale, en, es)
 
     features = (
-        ("food", "pantry", "#package-date", t("Track food dates and get reminders", "Guarda las fechas y recibe recordatorios"),
-         t("Save the date on the package. Choose a day for a reminder to check it.",
-           "Guarda la fecha del envase y elige cuándo quieres que te recuerden revisarlo.")),
-        ("features", "pantry", "#review-receipt-photo", t("Add food with a scan", "Escanea tus compras"),
-         t("Scan a barcode or a receipt. Choose which groceries to keep. Leave out the lunch you already ate.",
-           "Escanea un código de barras o un ticket. Elige qué guardar en la despensa. Deja fuera lo que ya te comiste.")),
+        ("food", "pantry", "#package-date", t("Set a reminder to check food", "Pon un recordatorio para revisar un alimento"),
+         t("Save the package date, choose when to check the food and turn on daily alerts.",
+           "Guarda la fecha del envase, elige cuándo revisar el alimento y activa los avisos diarios.")),
+        ("features", "pantry", "#review-receipt-photo", t("Scan a grocery receipt", "Escanea un ticket del súper"),
+         t("Take a photo of your receipt. Check what the app read and choose which groceries to add to your pantry.",
+           "Toma una foto del ticket. Revisa lo que leyó la app y elige qué productos guardar en la despensa.")),
         ("food", "pantry", "#talk-or-type", t("Say what you used", "Di lo que usaste"),
          t("Say or type “I used two eggs.” Check the amount before you save. You can also say “used some.”",
            "Di o escribe «usé dos huevos». Revisa el cambio antes de guardarlo. Si no sabes la cantidad, elige «usé un poco».")),

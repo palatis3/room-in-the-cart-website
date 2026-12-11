@@ -150,16 +150,9 @@ test.describe('mobile guide history', () => {
       await page.goto(market.directory + '#web-tools');
       await settledPage(page);
       const food = page.locator('#task-food');
-      const start = await page.evaluate(() => scrollY);
-      await page.keyboard.press('PageDown');
-      // Wait for the native page scroll to stop before tapping at screen coordinates.
-      let previous = start;
-      await expect.poll(async () => {
-        const y = await page.evaluate(() => scrollY);
-        const stopped = y > start + 300 && y === previous;
-        previous = y;
-        return stopped;
-      }).toBe(true);
+      // The grouped tool descriptions now take up more than one phone screen.
+      await food.scrollIntoViewIfNeeded();
+      await settledPage(page);
       const before = await food.boundingBox();
       await tapVisibleLink(page, food);
       await expect(page.locator('main h1')).toBeFocused();

@@ -100,6 +100,57 @@ TASKS = (
 )
 
 
+TOOL_SHELVES = (
+    ("pear", ("Pantry & list", "Despensa y lista"), (
+        ("pantry", "Count what’s in the cupboard, fridge or freezer and mark what’s set aside.",
+         "Anota cuánto tienes en la alacena, el refri o el congelador y cuánto apartaste."),
+        ("restock", "See how many packs to buy after counting what’s on the shelf and on the way.",
+         "Calcula cuántos paquetes comprar con lo que ya tienes, lo que apartaste y lo que viene en camino."),
+        ("list", "Add groceries by aisle and check them off as you shop.",
+         "Arma tu lista por pasillo y marca lo que ya llevas en el carrito."),
+    )),
+    ("plum", ("What to cook", "Qué cocinar"), (
+        ("meals", "Choose your ingredients and see what else each dinner needs.",
+         "Elige tus ingredientes y revisa qué te falta para cada cena."),
+        ("scaler", "Enter your recipe and serving count to see how much of each ingredient to use.",
+         "Anota tu receta y cuántas porciones quieres para calcular las cantidades de cada ingrediente."),
+        ("recipes", "Follow a three-ingredient recipe, then check what to buy if you make it twice.",
+         "Sigue una receta de tres ingredientes y revisa qué comprar si la preparas dos veces."),
+    )),
+    ("apricot", ("Grocery costs", "Gastos del súper"), (
+        ("calculator", "Compare the price per unit and the cost of the whole packs you’d buy.",
+         "Compara el precio por unidad y cuánto pagarías por los paquetes completos."),
+        ("estimate", "Enter shelf prices and see how much of your budget is left.",
+         "Anota los precios de tu tienda y revisa cuánto te queda del presupuesto."),
+        ("secondstore", "Compare buying the same list at one store or two, including the extra trip.",
+         "Compara cuánto gastarías por la misma lista en una tienda o en dos, con el costo de la vuelta extra."),
+    )),
+)
+
+
+def tool_directory(locale):
+    destinations = {key: (route(key, locale) + fragment, local(locale, en, es))
+                    for key, fragment, en, es in WEB_TOOLS}
+    groups = []
+    for tone, names, tools in TOOL_SHELVES:
+        rows = []
+        for key, en, es in tools:
+            href, title = destinations[key]
+            description = escape(local(locale, en, es))
+            rows.append(
+                f'<li><a href="{href}" aria-describedby="tool-hint-{key}">{escape(title)} '
+                f'<span aria-hidden="true">→</span></a><p id="tool-hint-{key}">{description}</p></li>'
+            )
+        groups.append(
+            f'<section class="fl-tool-shelf fl-{tone}"><h3>{escape(local(locale, *names))}</h3>'
+            f'<ul>{"".join(rows)}</ul></section>'
+        )
+    title = local(locale, *KINDS["web"])
+    return (f'<nav class="fl-quick" id="fl-example-title" aria-labelledby="web-tools">'
+            f'<h2 id="web-tools" tabindex="-1"><span id="fl-web-title">{title}</span></h2>'
+            f'<div class="fl-tool-shelves">{"".join(groups)}</div></nav>')
+
+
 def search_words(*fields):
     # Both localized pages use the same compact vocabulary and stable row IDs.
     text = unicodedata.normalize("NFKD", " ".join(word for field in fields for word in field).casefold())
@@ -323,7 +374,6 @@ def render(locale):
     def t(en, es):
         return local(locale, en, es)
 
-    web_label = t(*KINDS["web"])
     groups = {group["id"]: group for group in GROUPS}
     if groups.keys() != CHAPTERS.keys():
         raise ValueError("Every iPhone chapter needs a place in the topic index")
@@ -336,10 +386,6 @@ def render(locale):
         f'<span class="fl-topic-count">{len(groups[key]["items"])} {t("tasks", "tareas")}</span>'
         f'<span class="fl-topic-example">{escape(t(*chapter.hint))}</span></a></li>'
         for key, chapter in CHAPTERS.items()
-    )
-    example_links = "".join(
-        f'<li><a href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a></li>'
-        for key, fragment, en, es in WEB_TOOLS
     )
     plan_summary = t("Free on one iPhone in the U.S. and Mexico. Household adds planning for two adults and is available only in the U.S.",
                      "El plan gratis funciona en un iPhone en México y EE. UU. El plan Hogar permite que dos adultos planeen juntos y solo está disponible en EE. UU.")
@@ -387,9 +433,8 @@ def render(locale):
 <a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Comparar planes")} <span aria-hidden="true">→</span></a></div>
 <ul><li class="fl-all"><a href="#iphone-features" data-topic-filter="">{t("All topics", "Todos los temas")}</a></li>{topic_links}</ul></nav>
 {"".join(feature_group(groups[key], locale) for key in CHAPTERS)}
-<section class="fl-other" aria-labelledby="fl-other-title"><h2 id="fl-other-title">{t("Try it in your browser", "Pruébalo en el navegador")}</h2>
-<p class="fl-web-intro">{t("These free tools work here today. The guides below show how the iPhone app handles the same jobs.", "Estas herramientas gratis ya funcionan aquí. Las guías muestran cómo hacer esas mismas tareas en el iPhone.")}</p>
-<nav class="fl-quick" id="fl-example-title" aria-labelledby="web-tools"><h3 id="web-tools" tabindex="-1"><span id="fl-web-title">{web_label}</span></h3><ul>{example_links}</ul></nav>
+<section class="fl-other" aria-labelledby="fl-other-title">{tool_directory(locale)}
+<h2 id="fl-other-title">{t("Tools and iPhone guides by task", "Herramientas y guías para iPhone por tarea")}</h2>
 <nav class="fl-jumps" aria-label="{t("Browse tools and guides by task", "Herramientas y guías por tarea")}">
 <a href="#tasks-cook">{t("Cook", "Cocinar")} ↓</a><a href="#tasks-shop">{t("Shop", "Comprar")} ↓</a>
 <a href="#tasks-plan">{t("Budget and sharing", "Presupuesto y compras compartidas")} ↓</a><a href="#iphone-features">{t("iPhone features", "Funciones para iPhone")} ↓</a></nav>

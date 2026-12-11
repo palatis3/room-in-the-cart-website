@@ -4,12 +4,12 @@ const markets = [
   {
     home: '/', lang: 'en-US', food: '/iphone/food-inventory/', features: '/features/',
     shopping: '/iphone/grocery-shopping/', library: '/iphone/recipe-organizer/',
-    titles: ['Track food dates and get reminders', 'Add food with a scan', 'Say what you used', 'Compare prices in the aisle'],
+    titles: ['Set a reminder to check food', 'Scan a grocery receipt', 'Say what you used', 'Compare prices in the aisle'],
   },
   {
     home: '/es/', lang: 'es-MX', food: '/es/iphone/inventario-de-alimentos/', features: '/es/funciones/',
     shopping: '/es/iphone/compras-del-super/', library: '/es/iphone/organizador-de-recetas/',
-    titles: ['Guarda las fechas y recibe recordatorios', 'Escanea tus compras', 'Di lo que usaste', 'Compara precios en el súper'],
+    titles: ['Pon un recordatorio para revisar un alimento', 'Escanea un ticket del súper', 'Di lo que usaste', 'Compara precios en el súper'],
   },
 ];
 

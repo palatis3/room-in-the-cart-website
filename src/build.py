@@ -109,7 +109,8 @@ def footer(locale):
 <nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Explore", "Explora")}</strong>
 <a href="{route("list", locale)}#worksheet">{label("list", locale)}</a>
 <a href="{home_url}#{how_it_works}">{t("See a dinner example", "Ver un ejemplo de cena")}</a>
-<a href="{route("features", locale)}">{t("App features, tools and guides", "Funciones, herramientas y guías")}</a>
+<a href="{route("features", locale)}#web-tools">{t("All free tools", "Todas las herramientas gratis")}</a>
+<a href="{route("features", locale)}#iphone-features">{label("features", locale)}</a>
 <a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Compara los planes")}</a></nav>
 <nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
 <a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a><a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>
@@ -150,8 +151,8 @@ def social_card(key, locale):
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
     return f"{ORIGIN}/assets/share-{locale}.jpg", local(locale,
-        "“What can I make with what I have?” A skillet of ground beef, peas and corn sits on a kitchen counter.",
-        "¿Qué cocino con lo que tengo? Una sartén con carne molida, chícharos y elote sobre la cubierta de la cocina.")
+        "“What can I make with what I have?” A plate of toasted black bean quesadillas with cheddar.",
+        "¿Qué cocino con lo que tengo? Un plato de enfrijoladas con queso fresco y cebolla.")
 
 
 def metadata(key, locale):

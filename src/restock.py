@@ -63,7 +63,7 @@ def render(locale):
 <label for="restock-{index}-food">{t("Food and pack size", "Alimento y tamaño del paquete")}
 <input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
 <div class="restock-fields">{"".join(inputs)}</div>
-<div class="restock-count-result"><div class="restock-result-line"><p class="restock-row-answer" data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</p>
+<div class="restock-count-result"><div class="restock-result-line"><a class="restock-row-answer" href="#restock-results"><span data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</span><span aria-hidden="true"> →</span><span class="restock-status">{t(" · Review the shopping quantities", " · Revisar cuánto comprar")}</span></a>
 <button type="button" data-restock-receive hidden aria-label="{receive.format(unit=singular)}. {shelf_action}">{receive.format(unit=singular)}</button></div>
 <p data-restock-math>{equation.format(shelf=shelf, held=held, incoming=incoming, covered=available+incoming, minimum=minimum)}</p></div>
 <p id="restock-error-{index}" class="restock-error" data-row-error></p></fieldset>''')
@@ -76,6 +76,8 @@ def render(locale):
 
     copy = {
         "equation": equation, "receive": receive, "shelfAction": shelf_action,
+        "showCounts": t("Show shelf counts", "Mostrar cantidades de la despensa"),
+        "hideCounts": t("Hide shelf counts", "Ocultar cantidades de la despensa"),
         "exampleCounts": t("Example shelf counts", "Cantidades de ejemplo"),
         "yourCounts": t("Your shelf counts", "Tus cantidades"),
         "exampleList": t("What to buy in this example", "Qué comprar en este ejemplo"),
@@ -125,15 +127,16 @@ def render(locale):
 <div class="restock-rows">{"".join(cards)}</div><p>{t("Under Still on the way, count only packs you’ve already ordered. When one arrives, mark it received to move it to the shelf.", "En «Viene en camino», cuenta solo los paquetes que ya pediste. Cuando llegue uno, márcalo como recibido para sumarlo a lo que hay en casa.")}</p><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
 <p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section>
 <section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{copy["exampleList"]}</h2>
+<p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
+<button type="button" class="restock-breakdown" data-restock-breakdown hidden aria-expanded="false" aria-controls="restock-ledger">{t("Show shelf counts", "Mostrar cantidades de la despensa")}</button>
+<ul class="restock-ledger" id="restock-ledger">{"".join(summaries)}</ul>
+
+<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{t("Add what I need to my list", "Agregar lo que falta a mi lista")} →</button>
+<p data-restock-feedback role="status"></p><a class="text-link" href="{route('list',locale)}#worksheet">{t("Enter an amount myself", "Anotar una cantidad a mano")}</a></div>
 <div class="restock-snapshot" hidden>
 <div class="k-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
 <p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<strong data-available-foods></strong></p>
 </div>
-<p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
-<ul class="restock-ledger">{"".join(summaries)}</ul>
-
-<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{t("Add what I need to my list", "Agregar lo que falta a mi lista")} →</button>
-<p data-restock-feedback role="status"></p><a class="text-link" href="{route('list',locale)}#worksheet">{t("Enter an amount myself", "Anotar una cantidad a mano")}</a></div>
 <button type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
 <noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript></section>
 </div>

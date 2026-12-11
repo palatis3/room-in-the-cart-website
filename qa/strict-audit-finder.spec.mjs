@@ -73,6 +73,23 @@ for (const [index, market] of markets.entries()) {
     expect(await pantryDraft()).toBe(original);
   });
 
+  test('counted tortillas appear once and the remaining omitted examples stay visible on ' + market.path, async ({page}) => {
+    await page.goto(market.path);
+    await page.locator('[name=matchDay]').selectOption('4');
+    await page.goto(market.pantry);
+    const row = page.locator('#worksheet tbody tr').first().getByRole('textbox');
+    await row.nth(1).fill('8');
+    await row.nth(3).fill('2');
+    await row.nth(3).blur();
+    await page.locator('.fg-pantry-dinner').click();
+    const source = page.locator('[data-finder-source]');
+    const tortillaName = index ? 'Tortillas de maíz' : 'Flour tortillas';
+    await expect(source).toContainText(tortillaName + ' · 6');
+    await expect(source).toContainText(market.omitted);
+    expect((await source.innerText()).split(tortillaName)).toHaveLength(2);
+    await expect(page.locator('.wm-food input')).toHaveValue('6');
+  });
+
   test('the narrow preview keeps units attached and scheduling reveals the changed day on ' + market.path, async ({page}) => {
     await page.setViewportSize({width:360, height:740});
     await page.goto(market.path + '#ingredient-dinners');

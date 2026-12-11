@@ -155,6 +155,7 @@ if (typeof document !== 'undefined') {
       }
       output.textContent = pantrySummary(locale, pantry);
       const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
+      worksheet.querySelector('[data-counted-dinner]').hidden = !foodAvailable;
       const needsAmounts = pantry.skipped.some(row => row.reason === 'amount');
       const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'confirm', 'preparation'].includes(row.reason));
       datePanel.hidden = !pantry.skipped.some(row => row.reason === 'food');

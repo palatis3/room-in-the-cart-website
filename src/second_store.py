@@ -90,8 +90,9 @@ def render(locale):
 {opening}
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
 <span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
-<form class="ss-layout" id="ss-inputs" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">
+<form class="ss-layout" id="ss-inputs" tabindex="-1" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">
 <fieldset class="ss-baskets" data-ss-edit hidden><legend class="ss-sr">{t("Grocery totals", "Totales del súper")}</legend>
+<p class="ss-help" data-ss-estimate hidden>{t("We filled in the one-store price from your estimate. Enter the combined price for the same list at both stores, then add the cost of the detour.", "Tomamos el precio en una tienda de tu cálculo. Anota cuánto costaría la misma lista repartida entre las dos tiendas y suma el costo del desvío.")}</p>
 <div class="ss-pair">{field("one", t("Whole list at one store (USD)", "Toda la lista en una tienda (MXN)"))}
 {field("split", t("Combined grocery total at both stores (USD)", "Total de la compra en las dos tiendas juntas (MXN)"))}</div>
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("I priced the same items and quantities in both totals.", "Coticé los mismos productos y cantidades en ambos totales.")}</span></label>
