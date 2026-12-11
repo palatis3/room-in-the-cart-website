@@ -68,6 +68,41 @@ function measure(locator) {
   });
 }
 
+// Record the painted layout after fragment scrolling, native disclosures and ResizeObserver.
+function readingPosition(heading, scripted) {
+  return heading.evaluate(async (target, hasScript) => {
+    if (hasScript) await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    return {
+      scroll: scrollY, headingTop: target.getBoundingClientRect().top,
+      headerTop: header.top, headerHeight: header.height,
+      sticky: document.documentElement.hasAttribute('data-sticky-header'),
+      fonts: document.fonts.status, scale: window.visualViewport?.scale,
+    };
+  }, scripted);
+}
+
+// Hold the fresh font responses through the first layout, including enlarged text.
+// This makes the fallback-to-webfont transition explicit without a timed delay.
+async function loadMenuPage(page, url, magnified) {
+  let release;
+  const firstLayout = new Promise(resolve => { release = resolve; });
+  const fonts = '**/fonts/*.woff2';
+  const holdFont = async route => { await firstLayout; await route.continue(); };
+  await page.route(fonts, holdFont);
+  try {
+    const requested = page.waitForRequest(request => request.url().endsWith('/fonts/figtree-latin-wght-normal.woff2'));
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.locator('.site-header').boundingBox();
+    await requested;
+  } finally {
+    release();
+  }
+  await page.evaluate(() => document.fonts.ready);
+  await page.unroute(fonts, holdFont);
+}
+
 async function exerciseMobile(browser, base, scripted, magnified) {
   const context = await browser.newContext({
     ...devices['iPhone 16'], javaScriptEnabled: scripted, reducedMotion: 'reduce',
@@ -160,17 +195,24 @@ async function exerciseMobile(browser, base, scripted, magnified) {
     // Tap at the visible sticky control just as a finger would. A locator click
     // may scroll the document itself before clicking and mask a misplaced header.
     for (const lang of ['en', 'es']) {
-      await page.goto(base + '/support/?lang=' + lang + '#receipt-draft-' + lang);
-      if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-      await page.locator('#receipt-draft-' + lang).evaluate(el => el.scrollIntoView());
-      // Without scripting the site's native menu scrolls with the document.
-      const sticky = await page.locator('html').evaluate(el => el.hasAttribute('data-sticky-header'));
-      if (!sticky) await page.evaluate(() => scrollTo(0, 0));
-      const before = await page.evaluate(() => scrollY);
+      const url = base + '/support/?lang=' + lang;
+      const fragment = '#receipt-draft-' + lang;
+      await loadMenuPage(page, url + '#' + lang, magnified);
+      const heading = page.locator(fragment + ' h2');
+      const layout = await readingPosition(heading, scripted);
+      // Start at the menu for a native scrolling header. For a sticky header, navigate
+      // through the shopper's shortcut so an initial page-load fragment cannot move it later.
+      if (layout.sticky) {
+        await page.locator('article:visible .topics a[href="' + fragment + '"]').tap();
+        await page.waitForURL(url + fragment);
+      }
+      const before = await readingPosition(heading, scripted);
+      const label = [browser.browserType().name(), lang, 'scripted=' + scripted, 'magnified=' + magnified].join(' ');
       const menu = page.locator('.site-menu:visible');
       const trigger = menu.locator(':scope > summary');
       const box = await trigger.boundingBox();
-      assert.ok((!sticky || before > 240) && box && box.y >= 0 && box.y + box.height <= 170, 'menu stays in reach');
+      assert.ok((before.sticky ? before.scroll > 240 : before.scroll < 2) && box && box.y >= 0 && box.y + box.height <= 170,
+        label + ' menu stays in reach ' + JSON.stringify({ before, box }));
       await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
       await page.waitForFunction(() => !!document.querySelector('.site-menu[open]'));
       const path = lang === 'es' ? '/es/plan-gratis/#compare-plans' : '/free/#compare-plans';
@@ -180,10 +222,17 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         (lang === 'es' ? '/es/lista-del-super/#worksheet' : '/grocery-list/#worksheet'));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
         'menu fits without horizontal scrolling');
+      const opened = await readingPosition(heading, scripted);
       const openBox = await trigger.boundingBox();
       await page.touchscreen.tap(openBox.x + openBox.width/2, openBox.y + openBox.height/2);
       await page.waitForFunction(() => !document.querySelector('.site-menu[open]'));
-      assert.ok(Math.abs(await page.evaluate(() => scrollY) - before) <= 2, 'reading position preserved');
+      const after = await readingPosition(heading, scripted);
+      const diagnostic = label + ' reading position ' + JSON.stringify({ before, opened, after });
+      assert.ok(Math.abs(after.scroll - before.scroll) <= 2, diagnostic);
+      assert.ok(Math.abs(after.headingTop - before.headingTop) <= 2, diagnostic);
+      if (before.sticky) {
+        assert.ok(Math.abs(opened.scroll - before.scroll) <= 2 && Math.abs(opened.headingTop - before.headingTop) <= 2, diagnostic);
+      }
     }
     await page.setViewportSize({ width: 740, height: 320 });
     await page.goto(base + '/privacy/?lang=es#rights-es');
