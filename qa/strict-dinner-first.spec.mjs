@@ -4,7 +4,7 @@ const markets = [
   { home: '/', free: '/free/', household: '/household/', contact: '/contact/', lang: 'en-US',
     status: 'Planned for the U.S. at USD 49.99 a year. Only Free is planned for Mexico at launch.', detail: '49.99', restore: 'Restore Purchases' },
   { home: '/es/', free: '/es/plan-gratis/', household: '/es/plan-hogar/', contact: '/es/contacto/', lang: 'es-MX',
-    status: 'En EE. UU. el precio previsto es de USD 49.99 al año. En México solo está previsto el plan gratis al lanzamiento.', detail: 'En México, la app llegará solo con el plan gratis.', restore: 'Restaurar compras' },
+    status: 'En EE. UU. el precio previsto es de USD 49.99 al año. En México solo está previsto el plan gratis al lanzamiento.', detail: 'El plan gratis llegará a México.', restore: 'Restaurar compras' },
 ];
 
 for (const m of markets) {

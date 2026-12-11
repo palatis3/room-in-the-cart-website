@@ -24,7 +24,7 @@ for (const locale of locales) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(locale.household);
       const status = page.locator('.hh-local-status');
-      await expect(status).toContainText(mx ? 'En México, la app llegará solo con el plan gratis.' : 'Paid subscriptions are unavailable in Mexico');
+      await expect(status).toContainText(mx ? 'El plan gratis llegará a México.' : 'You can’t buy Household in the Mexico App Store');
       await expect(status).toContainText('USD 49.99');
       await page.locator('.hh-entry-actions a[href="#oats-substitute"]').press('Enter');
       const tryWeek = page.locator('#oats-substitute a[href="#saved-week"]');

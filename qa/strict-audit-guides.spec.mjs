@@ -68,12 +68,12 @@ for (const locale of ['en-US', 'es-MX']) {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(path('/free/'));
     await expect(page.locator('.free-lead')).toContainText(mx ? 'dos adultos' : 'two adults');
-    await expect(page.locator('.plan-choice-row').first()).toContainText(mx ? 'su copia sigue igual' : 'Later checkoffs stay on your list');
+    await expect(page.locator('.plan-choice-row').first()).toContainText(mx ? 'en la copia sigue pendiente' : 'their copy still shows milk to buy');
     await page.goto(path('/household/'));
     const region = page.locator('.hh-region');
     await expect(region).toContainText(mx ? 'a nombre de una persona adulta' : 'named adult planners');
     await expect(region).toContainText(mx ? 'App Store de Estados Unidos' : 'U.S. App Store');
-    await expect(region).toContainText(mx ? 'En México, la app llegará solo con el plan gratis.' : 'Paid subscriptions are unavailable in Mexico');
+    await expect(region).toContainText(mx ? 'El plan gratis llegará a México.' : 'You can’t buy Household in the Mexico App Store');
     await expect(region).toContainText('USD 49.99');
     await region.locator('a[href="#hh-seats"]').click();
     const seats = page.locator('#hh-seats');

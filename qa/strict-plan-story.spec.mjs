@@ -3,12 +3,12 @@ import { expect, test } from '@playwright/test';
 for (const m of [
   {
     locale: 'en-US', free: '/free/', household: '/household/',
-    copy: 'Ana’s copy still shows one can', restriction: 'Paid subscriptions are unavailable in Mexico',
+    copy: 'Ana’s copy still shows one can', restriction: 'You can’t buy Household in the Mexico App Store',
     confirm: 'Mar can now confirm', restore: 'Apple Account that paid',
   },
   {
     locale: 'es-MX', free: '/es/plan-gratis/', household: '/es/plan-hogar/',
-    copy: 'en la copia de Ana sigue faltando una', restriction: 'En México todavía no se puede contratar',
+    copy: 'en la copia de Ana sigue faltando una', restriction: 'En la App Store de México no puedes contratar',
     confirm: 'Mar ya puede confirmar', restore: 'cuenta de Apple que pagó',
   },
 ]) {
