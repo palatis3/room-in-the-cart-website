@@ -103,12 +103,62 @@ async function loadMenuPage(page, url, magnified) {
   await page.unroute(fonts, holdFont);
 }
 
+// A fresh browser context for each language keeps prior article journeys and browser
+// font caches out of the cold start. Coordinate taps keep the viewport in place.
+async function verifyMenuPosition(browser, base, options, lang, magnified) {
+  const page = await browser.newPage(options);
+  const scripted = options.javaScriptEnabled;
+  try {
+    const url = base + '/support/?lang=' + lang;
+    const fragment = '#receipt-draft-' + lang;
+    await loadMenuPage(page, url + '#' + lang, magnified);
+    const heading = page.locator(fragment + ' h2');
+    const layout = await readingPosition(heading, scripted);
+    // Start at the menu for a native scrolling header. For a sticky header, navigate
+    // through the shopper's shortcut so an initial page-load fragment cannot move it later.
+    if (layout.sticky) {
+      await page.locator('article:visible .topics a[href="' + fragment + '"]').tap();
+      await page.waitForURL(url + fragment);
+    }
+    const before = await readingPosition(heading, scripted);
+    const label = [browser.browserType().name(), lang, 'scripted=' + scripted, 'magnified=' + magnified].join(' ');
+    const menu = page.locator('.site-menu:visible');
+    const trigger = menu.locator(':scope > summary');
+    const box = await trigger.boundingBox();
+    assert.ok((before.sticky ? before.scroll > 240 : before.scroll < 2) && box && box.y >= 0 && box.y + box.height <= 170,
+      label + ' menu stays in reach ' + JSON.stringify({ before, box }));
+    await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
+    await page.waitForFunction(() => !!document.querySelector('.site-menu[open]'));
+    const path = lang === 'es' ? '/es/plan-gratis/#compare-plans' : '/free/#compare-plans';
+    assert.ok(await menu.locator('a[href="https://roominthecart.com' + path + '"]').isVisible(), 'plans reachable');
+    const grocery = page.locator('.site-header .list-shortcut:visible').first();
+    assert.equal(await grocery.getAttribute('href'), 'https://roominthecart.com' +
+      (lang === 'es' ? '/es/lista-del-super/#worksheet' : '/grocery-list/#worksheet'));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+      'menu fits without horizontal scrolling');
+    const opened = await readingPosition(heading, scripted);
+    const openBox = await trigger.boundingBox();
+    await page.touchscreen.tap(openBox.x + openBox.width/2, openBox.y + openBox.height/2);
+    await page.waitForFunction(() => !document.querySelector('.site-menu[open]'));
+    const after = await readingPosition(heading, scripted);
+    const diagnostic = label + ' reading position ' + JSON.stringify({ before, opened, after });
+    assert.ok(Math.abs(after.scroll - before.scroll) <= 2, diagnostic);
+    assert.ok(Math.abs(after.headingTop - before.headingTop) <= 2, diagnostic);
+    if (before.sticky) {
+      assert.ok(Math.abs(opened.scroll - before.scroll) <= 2 && Math.abs(opened.headingTop - before.headingTop) <= 2, diagnostic);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseMobile(browser, base, scripted, magnified) {
-  const context = await browser.newContext({
+  const options = {
     ...devices['iPhone 16'], javaScriptEnabled: scripted, reducedMotion: 'reduce',
     colorScheme: magnified ? 'dark' : 'light',
     viewport: { width: magnified ? 320 : 390, height: magnified ? 640 : 844 }
-  });
+  };
+  const context = await browser.newContext(options);
   try {
     const page = await context.newPage();
     for (const topic of ['support', 'privacy']) {
@@ -192,48 +242,7 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         await page.waitForFunction(() => scrollY < 2);
       }
     }
-    // Tap at the visible sticky control just as a finger would. A locator click
-    // may scroll the document itself before clicking and mask a misplaced header.
-    for (const lang of ['en', 'es']) {
-      const url = base + '/support/?lang=' + lang;
-      const fragment = '#receipt-draft-' + lang;
-      await loadMenuPage(page, url + '#' + lang, magnified);
-      const heading = page.locator(fragment + ' h2');
-      const layout = await readingPosition(heading, scripted);
-      // Start at the menu for a native scrolling header. For a sticky header, navigate
-      // through the shopper's shortcut so an initial page-load fragment cannot move it later.
-      if (layout.sticky) {
-        await page.locator('article:visible .topics a[href="' + fragment + '"]').tap();
-        await page.waitForURL(url + fragment);
-      }
-      const before = await readingPosition(heading, scripted);
-      const label = [browser.browserType().name(), lang, 'scripted=' + scripted, 'magnified=' + magnified].join(' ');
-      const menu = page.locator('.site-menu:visible');
-      const trigger = menu.locator(':scope > summary');
-      const box = await trigger.boundingBox();
-      assert.ok((before.sticky ? before.scroll > 240 : before.scroll < 2) && box && box.y >= 0 && box.y + box.height <= 170,
-        label + ' menu stays in reach ' + JSON.stringify({ before, box }));
-      await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
-      await page.waitForFunction(() => !!document.querySelector('.site-menu[open]'));
-      const path = lang === 'es' ? '/es/plan-gratis/#compare-plans' : '/free/#compare-plans';
-      assert.ok(await menu.locator('a[href="https://roominthecart.com' + path + '"]').isVisible(), 'plans reachable');
-      const grocery = page.locator('.site-header .list-shortcut:visible').first();
-      assert.equal(await grocery.getAttribute('href'), 'https://roominthecart.com' +
-        (lang === 'es' ? '/es/lista-del-super/#worksheet' : '/grocery-list/#worksheet'));
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
-        'menu fits without horizontal scrolling');
-      const opened = await readingPosition(heading, scripted);
-      const openBox = await trigger.boundingBox();
-      await page.touchscreen.tap(openBox.x + openBox.width/2, openBox.y + openBox.height/2);
-      await page.waitForFunction(() => !document.querySelector('.site-menu[open]'));
-      const after = await readingPosition(heading, scripted);
-      const diagnostic = label + ' reading position ' + JSON.stringify({ before, opened, after });
-      assert.ok(Math.abs(after.scroll - before.scroll) <= 2, diagnostic);
-      assert.ok(Math.abs(after.headingTop - before.headingTop) <= 2, diagnostic);
-      if (before.sticky) {
-        assert.ok(Math.abs(opened.scroll - before.scroll) <= 2 && Math.abs(opened.headingTop - before.headingTop) <= 2, diagnostic);
-      }
-    }
+    for (const lang of ['en', 'es']) await verifyMenuPosition(browser, base, options, lang, magnified);
     await page.setViewportSize({ width: 740, height: 320 });
     await page.goto(base + '/privacy/?lang=es#rights-es');
     const landscape = await measure(page.locator('#rights-es'));
