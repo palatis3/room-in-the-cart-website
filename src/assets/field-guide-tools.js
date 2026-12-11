@@ -18,6 +18,9 @@ if (worksheet) {
   const add = worksheet.querySelector('[data-add-line]');
   const reset = worksheet.querySelector('[data-reset-sheet]');
   const status = worksheet.querySelector('[data-sheet-status]');
+  const quickEntry = worksheet.querySelector('[data-quick-grocery]');
+  const quickButton = quickEntry?.querySelector('[type=submit]');
+  const startLabel = quickButton?.textContent;
   const fields = row => [...row.querySelectorAll('input[type=text]')];
   const pendingQuantities = new WeakMap();
   const savedValue = field => pendingQuantities.get(field) ?? field.value;
@@ -55,6 +58,8 @@ if (worksheet) {
     if (pantry) updatePantryActions();
     worksheet.querySelector('[data-sheet-example]').hidden = !sampleOnly;
     if (kind !== 'list') return;
+    const actionLabel = sampleOnly ? startLabel : t('Add item', 'Agregar');
+    if (quickButton.textContent !== actionLabel) quickButton.textContent = actionLabel;
     previousButton.hidden = !previousLists.length;
     const named = [...rows.rows].filter(row => fields(row)[0].value.trim());
     const recovery = worksheet.querySelector('[data-list-recovery]');
@@ -300,14 +305,19 @@ if (worksheet) {
     if (kind === 'list') Object.assign(draft, {sampleOnly, lastPick, importReceipt});
     return draft;
   }
-  function persist() {
+  function persist({addedName} = {}) {
     displayTitle();
     const draft = currentList();
     if (previousLists.length) draft.previousLists = previousLists;
     const store = saveDraft(key, draft);
     memoryDraft = store ? null : draft;
     const hint = store === 'localStorage' ? localHint : store === 'sessionStorage' ? sessionHint : noStorageHint;
-    if (status.textContent !== hint) status.textContent = hint;
+    let message = hint;
+    if (addedName) {
+      const saved = store === 'localStorage' ? t('List saved.', 'Lista guardada.') : hint;
+      message = t('Added ', 'Agregaste ') + addedName + '. ' + saved;
+    } else if (status.parentElement === quickEntry) placeListActions();
+    if (status.textContent !== message) status.textContent = message;
     return store;
   }
   restore();
@@ -368,7 +378,7 @@ if (worksheet) {
         (!sameUnit || losePick || lastPick.beforePartial >= next.total)) lastPick = null;
     return true;
   }
-  function editField(target, committing = false) {
+  function editField(target, committing = false, saveOptions) {
     const row = target.closest('tr');
     const [name, quantity] = fields(row);
     if (kind === 'list' && target === quantity && !acceptQuantity(row, target, committing)) return;
@@ -389,7 +399,7 @@ if (worksheet) {
     }
     row.dataset.edited = 'true';
     sampleOnly = false;
-    persist();
+    persist(saveOptions);
     refreshStore();
   }
   rows.addEventListener('input', ({target}) => editField(target));
@@ -435,7 +445,6 @@ if (worksheet) {
     worksheet.querySelector('[data-list-starters]').hidden = false;
     const blank = worksheet.querySelector('[data-blank-sheet]');
     blank.hidden = false;
-    const quickEntry = worksheet.querySelector('[data-quick-grocery]');
     const groceryName = quickEntry.elements.grocery;
     quickEntry.addEventListener('submit', event => {
       event.preventDefault();
@@ -461,8 +470,8 @@ if (worksheet) {
       }
       const item = fields(row)[0];
       item.value = name;
-      editField(item);
-      status.textContent = t('Added ', 'Se agregó ') + name + '. ' + status.textContent;
+      if (status.parentElement !== quickEntry) quickEntry.querySelector('.fg-quick-fields').before(status);
+      editField(item, false, {addedName:name});
       quickEntry.reset();
       groceryName.focus();
     });

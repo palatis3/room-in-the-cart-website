@@ -11,22 +11,37 @@ const rowFor = (page, name) => page.locator('#worksheet > table tbody tr').filte
 
 for (const market of markets) {
   test('starts a personal list from the first item and recovers it after viewing the example on ' + market.list, async ({page}) => {
-    await page.goto(market.list + '#worksheet');
+    await page.setViewportSize({width:320,height:568});
+    await page.goto(market.list);
+    const es = market.list.startsWith('/es/');
     const form = page.locator('[data-quick-grocery]');
     const entry = form.getByRole('textbox');
     const rows = page.locator('#worksheet > table tbody tr');
-    await expect(entry).toHaveAccessibleName(market.list === '/grocery-list/' ? 'What do you need?' : '¿Qué necesitas comprar?');
+    const itemLabel = es ? '¿Qué necesitas comprar?' : 'What do you need?';
+    await expect(entry).toHaveAccessibleName(itemLabel);
+    const button = form.getByRole('button');
+    const feedback = form.getByRole('status');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(button).toHaveAccessibleName(es ? 'Empezar mi lista' : 'Start my list');
+    await expect(button).toBeInViewport({ratio:1});
+    await expect(entry).toBeInViewport({ratio:1});
+    await expect(feedback).toHaveCount(0);
     await expect(page.locator('[data-sheet-example]')).toBeVisible();
     await entry.fill('  ');
     await entry.press('Enter');
     await expect(rows).toHaveCount(9);
+    await expect(feedback).toHaveCount(0);
     await entry.fill('  Papaya  ');
     await entry.press('Enter');
     await expect(rows).toHaveCount(1);
     await expect(fields(rows.first()).first()).toHaveValue('Papaya');
     await expect(entry).toBeFocused();
     await expect(entry).toHaveValue('');
-    await expect(page.locator('[data-sheet-status]')).toContainText('Papaya');
+    await expect(feedback).toHaveText(es ? 'Agregaste Papaya. Lista guardada.' : 'Added Papaya. List saved.');
+    await expect(feedback).toBeInViewport({ratio:1});
+    await expect(entry).toHaveAccessibleName(itemLabel);
+    await expect(button).toHaveAccessibleName(es ? 'Agregar' : 'Add item');
+    await expect(button).toBeInViewport({ratio:1});
     await fields(rows.first()).nth(1).fill('3');
     await entry.fill('Café');
     await form.getByRole('button').click();
@@ -43,6 +58,32 @@ for (const market of markets) {
     await expect(fields(rows.last()).first()).toHaveValue('Café');
     await expect(rows).toHaveCount(2);
   });
+
+  for (const sessionOnly of [true, false]) {
+    test(`reports ${sessionOnly ? 'tab-only' : 'unavailable'} storage at the submitted grocery on ${market.list}`, async ({page}) => {
+      await page.addInitScript(sessionOnly => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (this === localStorage || !sessionOnly) throw new Error('Storage is disabled.');
+          return write.call(this, key, value);
+        };
+      }, sessionOnly);
+      await page.goto(market.list + '#worksheet');
+      const form = page.locator('[data-quick-grocery]');
+      const entry = form.getByRole('textbox');
+      const es = market.list.startsWith('/es/');
+      await entry.fill('Guayabas');
+      await entry.press('Enter');
+      const feedback = form.getByRole('status');
+      await expect(feedback).toContainText(es ? 'Agregaste Guayabas.' : 'Added Guayabas.');
+      const expected = sessionOnly
+        ? (es ? 'duran en esta pestaña' : 'last in this tab')
+        : (es ? 'no puede guardar' : 'cannot save');
+      await expect(feedback).toContainText(expected);
+      await expect(form.getByRole('textbox')).toBeFocused();
+      await expect(page.locator('[data-sheet-status]')).toHaveCount(1);
+    });
+  }
 
   test('adds a quick item to a legacy saved list without losing its cart state on ' + market.list, async ({page}) => {
     await page.goto(market.list);

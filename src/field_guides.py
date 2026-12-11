@@ -34,8 +34,8 @@ class Guide:
 GUIDES = {
     "list": {
         "en-US": Guide(
-            "Printable grocery list template by aisle",
-            "Start with a blank grocery list or edit the example by aisle. Check off what you have, print what’s left to buy or estimate your grocery bill.",
+            "Free printable grocery list by aisle",
+            "Make your own grocery list, group it by aisle and check off what goes in your cart. Print what’s left to buy or estimate the cost of your trip.",
             "Grocery list", ("My grocery list", ""),
             "Add what you need. At the store, check off what goes in your cart.",
             "Open my list",
@@ -55,7 +55,7 @@ GUIDES = {
              ("Will the list show what I spent?", "The estimate adds up the items with prices and shows which prices you still need."))),
         "es-MX": Guide(
             "Lista de compras por pasillo para editar e imprimir",
-            "Haz tu lista de mandado por pasillo o calcula la despensa del mes. Descuenta lo que ya tienes en casa y lleva al súper solo lo que falta.",
+            "Haz tu lista de compras por pasillo, marca lo que ya llevas e imprime lo que te falta. También puedes planear la despensa del mes.",
             "Lista de compras", ("Mi lista del súper", ""),
             "Anota lo que te falta. En el súper, marca lo que ya pusiste en el carrito.",
             "Abrir mi lista",
@@ -418,7 +418,7 @@ def worksheet(key, locale):
         quick_entry = f'''<form class="fg-quick-grocery fg-print-actions" hidden data-quick-grocery>
 <label for="fg-grocery-name">{t("What do you need?", "¿Qué necesitas comprar?")}</label>
 <div class="fg-quick-fields"><input id="fg-grocery-name" name="grocery" type="text" autocomplete="off" required enterkeyhint="done" placeholder="{t("e.g. Apples", "Ej. manzanas")}">
-<button type="submit">{t("Add item", "Agregar")}</button></div></form>'''
+<button type="submit">{t("Start my list", "Empezar mi lista")}</button></div></form>'''
         blank_label = t("Blank list", "Lista en blanco")
         blank_sheet = "".join(worksheet_row(key, fields, ("", "", ""), n, locale) for n in range(1, len(records) + 1))
         starters = f'''<div class="fg-list-starters" hidden data-list-starters>
