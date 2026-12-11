@@ -163,6 +163,7 @@ test.describe('mobile guide history', () => {
       const before = await food.boundingBox();
       await tapVisibleLink(page, food);
       await expect(page.locator('main h1')).toBeFocused();
+      expect(await page.evaluate(() => history.scrollRestoration)).toBe('auto');
       await tapVisibleLink(page, page.locator('.button[href="#talk-or-type"]').first());
       await expect(page).toHaveURL(/#talk-or-type$/);
       await page.goBack();
@@ -171,6 +172,8 @@ test.describe('mobile guide history', () => {
       await settledPage(page);
       await expect(food).toBeFocused();
       await expectReadable(food);
+      // The browser must not reapply the earlier fragment on a later frame.
+      expect(await page.evaluate(() => history.scrollRestoration)).toBe('manual');
       expect(Math.abs((await food.boundingBox()).y - before.y)).toBeLessThanOrEqual(2);
 
       // Leaving from the sticky header creates no new directory-card origin.
@@ -180,6 +183,7 @@ test.describe('mobile guide history', () => {
       await page.goBack();
       await settledPage(page);
       await expect(food).not.toBeFocused();
+      expect(await page.evaluate(() => history.scrollRestoration)).toBe('auto');
     });
   }
 });
