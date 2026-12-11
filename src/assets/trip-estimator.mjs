@@ -1,4 +1,5 @@
-import {sheetPricing, validTrip, returnEstimate} from './shopping-prices.mjs';
+import {sheetPricing, validTrip, returnEstimate, packTargets} from './shopping-prices.mjs';
+import {purchaseText} from './pack-amounts.mjs';
 import {scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 export {worksheetPriceBasis};
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
@@ -39,15 +40,17 @@ function markError(input, message) {
 export function mergeWorksheet(previous, worksheetRows) {
   const prior = new Map(previous.map(row => [row.id, row]));
   const retained = [];
+  const separate = new Set(worksheetRows.filter(row => row.id.startsWith('estimate:')).map(row => row.id.slice(9)));
   const transferred = worksheetRows.filter(row => !row.checked && row.values[0].trim()).map(row => {
-    const id = row.id.startsWith('estimate:') ? row.id.slice(9) : 'sheet:' + row.id;
+    const pricing = sheetPricing(row);
+    const packId = pricing?.purchase?.entryId;
+    const id = row.id.startsWith('estimate:') ? row.id.slice(9) : packId && !separate.has(packId) ? packId : 'sheet:' + row.id;
     const name = row.values[0].trim();
     const originalQty = row.values[1].trim();
     const dinnerNeed = row.recipeSource?.recipeKey?.startsWith('dinner:') === true;
     const parsed = scaled(originalQty, 6);
     const qty = parsed !== null && parsed > 0n ? originalQty : '';
     const old = prior.get(id);
-    const pricing = sheetPricing(row);
     const baseline = old?.sheetPricing;
     const replacedBasis = baseline && (name !== old.sourceName || baseline.basisLabel !== pricing?.basisLabel);
     if (replacedBasis && (old.name !== old.sourceName || old.qty !== baseline.count ||
@@ -67,7 +70,7 @@ export function mergeWorksheet(previous, worksheetRows) {
       const editedQty = sameBasis && previousPricing && old.qty !== previousPricing.count;
       return {...old, id, name:!replacedBasis && old && old.sourceName && old.name !== old.sourceName ? old.name : name,
         qty:editedQty ? old.qty : pricing.count, prices, basisLabel:pricing.basisLabel, sheetPricing:pricing,
-        sourceName:name, sourceQty:originalQty, listReturn:undefined, reviewHold:false,
+        sourceName:name, sourceQty:originalQty, listReturn:pricing.purchase?.entryId && !row.id.startsWith('estimate:') ? {...pricing,rowId:row.id} : undefined, reviewHold:false,
         ...(dinnerNeed ? {dinnerNeed:true, checkoutPack:pricing.checkoutPack === true} : {})};
     }
     if (old?.sourceName === name && old.sourceQty === originalQty && !old.sheetPricing) {
@@ -123,7 +126,7 @@ function sameReturnedPurchase(before, after) {
     const implicitCount = next.count === '' || next.count === before.values[1].trim();
     return implicitCount && !next.basisLabel && !next.checkoutPack && !Object.values(next.prices).some(Boolean);
   }
-  return prior.count === next.count && prior.basisLabel === next.basisLabel && !!prior.checkoutPack === !!next.checkoutPack &&
+  return JSON.stringify(prior.purchase) === JSON.stringify(next.purchase) && prior.count === next.count && prior.basisLabel === next.basisLabel && !!prior.checkoutPack === !!next.checkoutPack &&
     ['USD','MXN'].every(code => (prior.prices[code] || '') === (next.prices[code] || ''));
 }
 
@@ -142,9 +145,21 @@ export function enhanceEstimate(section) {
   const listKey = worksheetKey('list');
   let reviewedSheet;
   let lastEditedRow;
-  function previewReturn(message = '') {
-    reviewedSheet = existingDraft(listKey, data => validSheet(data, 'list'));
-    const result = reviewedSheet === undefined ? null : returnEstimate(reviewedSheet, draft, c.each);
+  let packChoices = new Map();
+  function previewReturn(message = '', changedChoice = '') {
+    if (!changedChoice) {
+      reviewedSheet = existingDraft(listKey, data => validSheet(data, 'list'));
+      packChoices = new Map();
+    }
+    const candidates = new Map();
+    for (const entry of draft.rows) {
+      const options = packTargets(reviewedSheet && !reviewedSheet.sampleOnly ? reviewedSheet.rows : [], entry);
+      if (!options.length) continue;
+      candidates.set(entry.id,options);
+      if (!packChoices.has(entry.id) && options.length === 1 && ![...packChoices.values()].includes(options[0].id))
+        packChoices.set(entry.id, options[0].id);
+    }
+    const result = reviewedSheet === undefined ? null : returnEstimate(reviewedSheet, draft, c.each, packChoices);
     const lines = result?.included || [];
     const items = lines.map(line => {
       const li = document.createElement('li');
@@ -155,10 +170,44 @@ export function enhanceEstimate(section) {
       name.textContent = line.name;
       li.append(name);
       if (line.checkoutPack) amounts.push(packSize(line.basisLabel));
-      for (const detail of [...amounts, price].filter(Boolean)) {
+      const details = line.purchase ? [line.count + ' × ' + line.basisLabel] : [...amounts, price];
+      for (const detail of details.filter(Boolean)) {
         const part = document.createElement('span');
         part.textContent = detail;
         li.append(' ', part);
+      }
+      if (line.purchase) {
+        const receipt = document.createElement('span');
+        receipt.textContent = purchaseText(line.purchase,line.count,line.price,line.currency,section.dataset.locale);
+        li.append(receipt);
+      }
+      if (candidates.has(line.id)) {
+        const es = section.dataset.locale === 'es-MX';
+        const choices = document.createElement('fieldset');
+        choices.dataset.packTarget = line.id;
+        const legend = document.createElement('legend');
+        legend.textContent = es ? 'Destino en tu lista' : 'Where to save this pack';
+        choices.append(legend);
+        const options = candidates.get(line.id).map(row => ({
+          value:row.id, text:(es ? 'Usar este paquete para ' : 'Use this pack for ') + row.values.filter(Boolean).join(' · '),
+        }));
+        options.push({value:'',text:es ? 'Agregar un producto por separado' : 'Add a separate item'});
+        for (const {value,text} of options) {
+          const label = document.createElement('label');
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'pack-target-' + line.id;
+          radio.value = value;
+          radio.checked = (packChoices.get(line.id) || '') === value;
+          radio.disabled = !!value && [...packChoices].some(([id,target]) => id !== line.id && target === value);
+          radio.addEventListener('change', () => {
+            packChoices.set(line.id,value);
+            previewReturn('',line.id);
+          });
+          label.append(radio, ' ' + text);
+          choices.append(label);
+        }
+        li.append(choices);
       }
       return li;
     });
@@ -169,6 +218,10 @@ export function enhanceEstimate(section) {
     returnSave.disabled = !lines.length;
     returnPanel.hidden = false;
     returnReview.setAttribute('aria-expanded', 'true');
+    if (changedChoice) {
+      [...returnPanel.querySelectorAll('[data-pack-target]')].find(el => el.dataset.packTarget === changedChoice)?.querySelector(':checked')?.focus({preventScroll:true});
+      return;
+    }
     returnPanel.querySelector('h3').focus({preventScroll:true});
     returnPanel.scrollIntoView({block:'start'});
   }
@@ -182,13 +235,13 @@ export function enhanceEstimate(section) {
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center'});
   });
-  returnSave.addEventListener('click', () => {
+  function saveReturn() {
     const current = existingDraft(listKey, data => validSheet(data, 'list'));
     if (current === undefined || JSON.stringify(current) !== JSON.stringify(reviewedSheet)) {
       previewReturn(c.returnChanged);
       return;
     }
-    const result = returnEstimate(current, draft, c.each);
+    const result = returnEstimate(current, draft, c.each, packChoices);
     if (result.included.length) {
       const prior = new Map((current?.rows || []).map(row => [row.id,row]));
       result.draft.rows = result.draft.rows.map(row => sameReturnedPurchase(prior.get(row.id),row) ? prior.get(row.id) : row);
@@ -201,6 +254,10 @@ export function enhanceEstimate(section) {
       persist();
       location.assign(returnSave.dataset.listUrl);
     } else setText(returnPanel.querySelector('[data-return-message]'), c.returnError);
+  }
+  returnSave.addEventListener('click', () => {
+    if (navigator.locks) navigator.locks.request(listKey, saveReturn);
+    else saveReturn();
   });
   const printed = section.querySelector('[data-trip-static]');
   const add = form.querySelector('[data-add]');

@@ -30,6 +30,7 @@ export function pantryLocations(sheet, rows, fields, t) {
     const selected = select.value;
     select.replaceChildren(...options);
     select.value = selected;
+    sheet.querySelector('[data-place-label]').textContent = select.selectedOptions[0].text;
     heading.textContent = place;
     sheet.toggleAttribute('data-single-place', !!place);
     print.textContent = place ? t('Print this location', 'Imprimir este lugar') : fullLabel;

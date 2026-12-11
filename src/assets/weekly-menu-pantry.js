@@ -45,6 +45,7 @@ export function matchPantryRows(locale, rows) {
   const available = new Map();
   const reservedCounts = new Map();
   const skipped = [];
+  const allocations = new Map();
   const foods = weeks[locale].groceries.map(([id, name, unit]) =>
     ({id, unit, names:[name, ...(aliases[locale][id] || [])].map(normalize)}));
   for (const row of rows) {
@@ -71,10 +72,11 @@ export function matchPantryRows(locale, rows) {
       skipped.push({label, reason: food ? 'amount' : 'food'});
       continue;
     }
+    if (reserved > 0) allocations.set(row.id, {unit: food.unit, counted: left, reserved});
     available.set(food.id, (available.get(food.id) || 0) + left - reserved);
     reservedCounts.set(food.id, (reservedCounts.get(food.id) || 0) + reserved);
   }
-  return {reserved: Object.fromEntries(reservedCounts), foods:[...available].map(([id,n]) => [id, Math.round(n * 1e6) / 1e6]), skipped};
+  return {allocations, reserved: Object.fromEntries(reservedCounts), foods:[...available].map(([id,n]) => [id, Math.round(n * 1e6) / 1e6]), skipped};
 }
 
 export function savedPantry(locale) {
@@ -104,6 +106,18 @@ export function pantrySummary(locale, pantry) {
   return parts.join(' ');
 }
 
+export function dateHelp(locale, inWorksheet = false) {
+  const es = locale === 'es-MX';
+  const guide = es ? '/es/iphone/inventario-de-alimentos/' : '/iphone/food-inventory/';
+  const worksheet = inWorksheet ? '' : es ? '/es/inventario-de-despensa/' : '/pantry-inventory/';
+  const heading = inWorksheet ? 'h4' : 'h3';
+  return `<${heading}>${es ? '¿Qué uso primero?' : 'What should I use first?'}</${heading}>
+    <p>${es ? 'Las cantidades que contaste no indican qué alimento usar primero. Revisa la fecha impresa y las instrucciones de conservación de cada envase.' : 'The amounts you counted don’t tell us which food to use first. Check each package for its printed date and storage instructions.'}</p>
+    <p>${es ? 'El último recuento te dice cuándo revisaste la cantidad. En el iPhone puedes elegir un recordatorio aparte para volver a revisar el alimento.' : 'The last count tells you when you checked the quantity. On iPhone you can choose a separate reminder to check the food again.'}</p>
+    <a class="text-link" href="${guide}#package-date">${es ? 'Cómo revisar la fecha del envase en el iPhone' : 'Check a package date on iPhone'} →</a>
+    <p>${es ? 'Las cenas de ejemplo del navegador solo incluyen algunos ingredientes.' : 'These browser dinner examples cover a small set of ingredients.'} <a href="${worksheet}#worksheet">${es ? 'Cambiar mis ingredientes' : 'Change my ingredients'}</a></p>`;
+}
+
 if (typeof document !== 'undefined') {
   const worksheet = document.querySelector('#worksheet[data-kind="pantry"]');
   const output = document.querySelector('[data-pantry-for-dinner]');
@@ -113,18 +127,37 @@ if (typeof document !== 'undefined') {
     const label = link.querySelector('[data-pantry-dinner-label]');
     const pantryLink = link.getAttribute('href');
     const originalLabel = label.textContent;
+    const datePanel = document.querySelector('[data-pantry-date-help]');
+    datePanel.innerHTML = dateHelp(locale, true);
     const es = locale === 'es-MX';
     const update = () => {
-      const rows = [...worksheet.querySelectorAll('tbody tr')].map(row => ({
+      const tableRows = [...worksheet.querySelectorAll(':scope > table > tbody > tr')];
+      const rows = tableRows.map(row => ({
         id: row.dataset.id || 'example-', edited: row.dataset.edited === 'true',
         beanForm: row.querySelector('[data-bean-choice] select')?.value,
         values: [...row.querySelectorAll('input[type=text]')].map(input => input.value),
       }));
       const pantry = matchPantryRows(locale, rows);
+      for (const [index, row] of tableRows.entries()) {
+        const panel = row.querySelector('[data-row-dinner]');
+        const allocation = pantry.allocations.get(row.dataset.id);
+        panel.hidden = !allocation;
+        if (!allocation) continue;
+        const {unit, counted, reserved} = allocation;
+        const format = n => n.toLocaleString(locale, {maximumFractionDigits: 6}) +
+          (unit === 'each' ? '' : ' ' + (unit === 'can' && n !== 1 ? 'cans' : unit));
+        const remaining = format(Math.round((counted - reserved) * 1e6) / 1e6);
+        const lunch = /(?:for lunch|para el (?:almuerzo|lonche))$/i.test(rows[index].values[3].trim());
+        panel.querySelector('span').textContent = es
+          ? format(counted) + ' en total − ' + format(reserved) + (lunch ? ' para el almuerzo' : ' aparte') + ' = ' + remaining + ' para la cena.'
+          : format(counted) + ' counted − ' + format(reserved) + (lunch ? ' set aside for lunch' : ' set aside') + ' = ' + remaining + ' for dinner.';
+        panel.querySelector('a').hidden = reserved === counted;
+      }
       output.textContent = pantrySummary(locale, pantry);
       const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
       const needsAmounts = pantry.skipped.some(row => row.reason === 'amount');
       const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'confirm', 'preparation'].includes(row.reason));
+      datePanel.hidden = !pantry.skipped.some(row => row.reason === 'food');
       link.href = unsupported ? link.dataset.weekMenu : pantryLink;
       if (unsupported) {
         label.textContent = es ? 'Ver las cenas de la semana' : 'Browse this week’s dinners';

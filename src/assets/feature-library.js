@@ -172,6 +172,25 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     reset();
     input.focus();
   });
+  function focusDestination(target) {
+    const heading = target?.matches(".fl-group") ? target.querySelector("h2") : target;
+    heading?.focus({preventScroll: true});
+    (heading === input ? input.labels[0] : heading)?.scrollIntoView({block: "start", behavior: "instant"});
+  }
+  // Keep the heading in view when the reader enlarges text after arriving.
+  // Once they start reading elsewhere, their scroll position takes priority.
+  const anchors = "#iphone-features, #web-tools, .fl-group h2";
+  const reflow = new ResizeObserver(([entry]) => {
+    if (entry.target === document.activeElement) entry.target.scrollIntoView({block: "start", behavior: "instant"});
+  });
+  document.addEventListener("focusin", ({target}) => {
+    reflow.disconnect();
+    if (target.matches(anchors)) reflow.observe(target);
+  });
+  for (const event of ["pointerdown", "wheel", "touchstart", "keydown", "pagehide"]) {
+    window.addEventListener(event, () => reflow.disconnect(), {passive: true});
+  }
+  if (document.activeElement.matches(anchors)) reflow.observe(document.activeElement);
   topicNav.addEventListener("click", event => {
     const link = event.target.closest("[data-topic-filter]");
     if (!link || !isOrdinaryClick(event)) return;
@@ -186,8 +205,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     } catch { return; } // Fall back to the normal anchor when history is unavailable.
     event.preventDefault();
     const target = document.getElementById(link.hash.slice(1));
-    target.focus({preventScroll: true});
-    target.scrollIntoView();
+    focusDestination(target);
   });
   // A direct header jump must also work when a search has hidden its destination.
   document.querySelector(".site-header").addEventListener("click", event => {
@@ -199,8 +217,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     history.pushState({...history.state}, "", link.hash);
     reset();
     const target = document.querySelector(link.hash);
-    target.focus({preventScroll: true});
-    target.scrollIntoView();
+    focusDestination(target);
   });
   page.querySelector(".fl-shortcuts").addEventListener("click", event => {
     if (isOrdinaryClick(event) && event.target.closest("a")) reset();
@@ -220,7 +237,13 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
         link.href = destination.href;
       } catch { /* The ingredient finder can also be used without browser storage. */ }
     }
-    if (destination.origin !== location.origin || destination.pathname === location.pathname) return;
+    if (destination.origin === location.origin && destination.pathname === location.pathname) return;
+    // The same guide may appear in several sections. Remember this particular
+    // link in the history entry even if Back has to reconstruct the document.
+    const origin = {index: [...page.querySelectorAll("a")].indexOf(link), path: destination.pathname};
+    try { history.replaceState({...history.state, directoryOrigin: origin}, ""); }
+    catch { /* Native keyboard navigation remains available. */ }
+    if (destination.origin !== location.origin) return;
     try {
       sessionStorage.setItem(returnKey, JSON.stringify({
         ...currentState(), directory: location.pathname, guide: destination.pathname,
@@ -254,6 +277,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     }
     remember();
     openTarget();
+    if (target === input) focusDestination(input);
   });
   // Browser history records the state for each topic, search and dialog entry.
   window.addEventListener("popstate", event => {
@@ -262,6 +286,17 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     topic = event.state.featureDirectory.topic;
     filter();
     openTarget();
+  });
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
+    const origin = history.state?.directoryOrigin;
+    if (!origin) return;
+    const link = page.querySelectorAll("a")[origin.index];
+    if (link?.pathname !== origin.path || link.closest("[hidden]")) return;
+    const detail = link.closest("details");
+    if (detail) detail.open = true;
+    link.focus({preventScroll: true});
+    link.scrollIntoView({block: "nearest", behavior: "instant"});
   });
   restore();
   filter();

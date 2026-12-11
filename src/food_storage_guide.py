@@ -49,8 +49,8 @@ def render(locale):
     receipt_action = t("Open the full receipt line", "Ver el renglón completo")
     details = [
         detail("When should I check a package?", "¿Cuándo me toca revisar un paquete?",
-               "Copy the date from the label or a photo. Keep the month and year if that’s all it shows. FoodKeeper gives a storage estimate. It can’t tell if this food is safe to eat. Pick a day to check the package. Turn on daily alerts for a reminder.",
-               "Copia la fecha de la etiqueta o de una foto. Si solo trae mes y año, guarda esos datos. FoodKeeper estima cuánto dura un alimento. No puede decirte si el tuyo se puede comer sin riesgo. Elige un día para revisarlo. Activa los avisos diarios si quieres un recordatorio.", "package-date"),
+               "Copy the date from the label or a photo. Keep the month and year if that’s all it shows. FoodKeeper gives a storage estimate. It can’t tell if this food is safe to eat. The last count records when you checked the amount. Pick a separate day to check the package. Turn on daily alerts for a reminder.",
+               "Copia la fecha de la etiqueta o de una foto. Si solo trae mes y año, guarda esos datos. FoodKeeper estima cuánto dura un alimento. No puede decirte si el tuyo se puede comer sin riesgo. El último recuento indica cuándo revisaste la cantidad. Elige otro día para revisar el envase. Activa los avisos diarios si quieres un recordatorio.", "package-date"),
         detail("Can I find a particular drawer?", "¿Puedo buscar en un cajón en particular?",
                "Under Pantry tools, open Named pantry places. Give selected food a storage name like “Garage freezer” and a drawer or bin like “Top basket.” You can search by either name. In Shelf photos, you can also keep one dated photo of the cupboard, one of the fridge and one of the freezer.",
                "En Herramientas de la despensa, abre Ubicaciones con nombre. Elige los alimentos y escribe dónde están, por ejemplo «Congelador del garaje» y «Canasta de arriba». Puedes buscar cualquiera de los dos nombres. También puedes guardar una foto de referencia con fecha para cada uno de los tres lugares."),

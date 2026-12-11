@@ -16,6 +16,8 @@ export function packEstimateLines(counts, result, view, comparisonId, product, c
     return {
       id: comparisonId + ':' + letter, comparisonId, count: String(packs), price, currency,
       name: product ? product + ' · ' + label : label,
+      ...(Object.keys(counts).length === 1 ? {purchase:{product, need:String(result.need), needUnit:result.needUnit,
+        size:String(result['size' + letter]), packUnit:result[letter].packUnit}} : {}),
       basisLabel: label, basisKey: result[letter].size + '|' + result[letter].packUnit,
     };
   });

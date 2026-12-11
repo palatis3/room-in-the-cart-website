@@ -68,8 +68,8 @@ def render(locale):
 {example("pantry-while-typing", locale)}
 
 <section class="fg-hero ks-follow-story"><div class="fg-hero-copy">
-<h2 id="shopping-count">{t("Two cans in the cart. One to go.", "Dos latas en el carrito. Falta una.")}</h2>
-<p>{t("You need three cans of black beans. Try the count in your browser. If the shelf has only two, how many stay on the list?", "Necesitas tres latas de frijoles negros. Prueba la cuenta en tu navegador. Si solo hay dos en el estante, ¿cuántas quedan en la lista?")}</p>
+<h2 id="shopping-count">{t("How many cans did you find?", "¿Cuántas latas encontraste?")}</h2>
+<p>{t("You need three cans of black beans. Choose how many you found to see how many stay on your list.", "Necesitas tres latas de frijoles negros. Elige cuántas encontraste para ver cuántas quedan en tu lista.")}</p>
 <div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
 <div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
@@ -77,7 +77,7 @@ def render(locale):
 <nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
 <a class="button" href="#aisle-title">{t("How to mark the cans on iPhone", "Cómo marcar las latas en el iPhone")} <span aria-hidden="true">↓</span></a>
 <a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav></div>
-<figure class="shop-native-detail"><figcaption>{t("iPhone screenshot · 2 of 3 cans in the cart", "Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
+<figure class="shop-native-detail"><figcaption>{t("Example · iPhone screenshot · 2 of 3 cans in the cart", "Ejemplo · Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img {screen_sources(locale, "08-beans-partial", "(max-width: 380px) 76vw, 280px")} width="1206" height="2622" fetchpriority="high" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
 </figure></section>

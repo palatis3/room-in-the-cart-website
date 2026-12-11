@@ -65,7 +65,7 @@ for (const es of [false, true]) {
     test('the pack comparison explains different checkout and unit winners', async ({page}) => {
       await page.goto(tool('pack-calculator', 'comparar-paquetes'));
       await page.locator('[data-sample="unit-price"]').click();
-      await expect(page.locator('[data-result-detail]')).toContainText(select('8 oz extra', '0.5 L'));
+      await expect(page.locator('[data-result-detail]')).toContainText(select('8 oz extra', '500 mL'));
       const checkout = await page.locator('[data-pack-metric]').boundingBox();
       const rate = await page.locator('[data-rate-summary]').boundingBox();
       expect(Math.abs(rate.y - checkout.y)).toBeLessThan(1);

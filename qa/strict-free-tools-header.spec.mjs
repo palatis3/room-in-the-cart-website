@@ -61,7 +61,7 @@ for (const m of markets) {
       await nav.locator('.nav-tools > summary').click();
       await nav.getByRole('link', { name: m.all }).click();
       await expect(page.locator('#web-tools')).toBeInViewport();
-      await expect(page.locator('#web-tools a')).toHaveCount(9);
+      await expect(page.getByRole('navigation', { name: m.home === '/' ? 'Free web tools' : 'Herramientas web gratis' }).getByRole('link')).toHaveCount(9);
       await expect(input).toHaveValue('');
       await page.goBack();
       await expect(input).toHaveValue('xyzxyz');

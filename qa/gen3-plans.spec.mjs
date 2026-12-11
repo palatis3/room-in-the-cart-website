@@ -2,14 +2,14 @@ import { test, expect } from '@playwright/test';
 
 const markets = [
   {
-    name: 'English', free: '/free/', household: '/household/', list: '/grocery-list/#worksheet',
+    name: 'English', country: 'us', title: 'Compare Free and Household iPhone plans', free: '/free/', household: '/household/', list: '/grocery-list/#worksheet',
     labels: ['Free', 'Household Annual'], roles: ['Purchasing adult', 'Named planner', 'Invited adult'],
     paidClosed: /unavailable in Mexico/i, offerInMexico: 'Paid subscriptions are unavailable in Mexico.',
     release: 'No release date yet', datedCopy: 'Later checkoffs stay on your list',
     live: 'the items both can mark live', rice: '/iphone/shared-grocery-list/#picking',
   },
   {
-    name: 'Mexican Spanish', free: '/es/plan-gratis/', household: '/es/plan-hogar/', list: '/es/lista-del-super/#worksheet',
+    name: 'Mexican Spanish', country: 'mx', title: 'Compara el plan gratis y el plan Hogar para iPhone', free: '/es/plan-gratis/', household: '/es/plan-hogar/', list: '/es/lista-del-super/#worksheet',
     labels: ['Plan gratis', 'Plan Hogar anual'], roles: ['Quien paga', 'Quien tiene un lugar asignado', 'Persona adulta invitada'],
     paidClosed: /En México todavía no se puede contratar/, offerInMexico: 'En México, la app llegará solo con el plan gratis.',
     release: 'Aún no hay fecha', datedCopy: 'su copia sigue igual',
@@ -29,6 +29,10 @@ for (const market of markets) {
     await jump.press('Enter');
     const free = page.locator('#free-household');
     await expect(free.getByRole('heading', {level: 2})).toBeInViewport();
+    await expect(page).toHaveTitle(new RegExp(market.title));
+    await expect(free.locator('input[value=' + market.country + ']')).toBeChecked();
+    await expect(free.locator('[data-country=' + market.country + ']')).toBeInViewport({ ratio: 1 });
+    await free.locator('input[value=us]').check();
     await expect(free.locator('.plan-choice-row h3')).toHaveText(market.labels);
     await expect(free.locator('.plan-roles dt')).toHaveText(market.roles);
     const cards = free.locator('.plan-choice-row');
@@ -43,6 +47,12 @@ for (const market of markets) {
     await expect(free.locator('[data-country=us]')).toBeHidden();
     await expect(free.locator('[data-country=mx]')).toBeVisible();
     await expect(free.locator('[data-country=mx]')).toContainText(market.paidClosed);
+    await expect(free.locator('.plan-annual')).toBeHidden();
+    await expect(free.locator('.plan-roles')).toBeHidden();
+    await free.getByRole('checkbox').press('Space');
+    await expect(free.locator('.plan-example-price')).toContainText('USD 49.99');
+    await expect(free.locator('.plan-annual')).toBeVisible();
+    await expect(free.locator('input[value=mx]')).toBeChecked();
     await free.locator('summary').press('Space');
     await expect(free.locator('details a')).toBeVisible();
 
@@ -69,6 +79,7 @@ for (const market of markets) {
     for (const [route, section] of [[market.free, '#free-household'], [market.household, '#hh-plans']]) {
       await page.goto(route + section);
       await page.addStyleTag({content: 'html { font-size: 200%; }'});
+      await page.locator(section + ' input[value=us]').check();
       for (const row of await page.locator(section + ' .plan-choice-row').all()) {
         const bounds = await row.boundingBox();
         expect(bounds.x).toBeGreaterThanOrEqual(0);
@@ -95,6 +106,8 @@ test.describe('Storefront and shared shopping at the plan choice without JavaScr
         const plans = page.locator('.plan-comparison');
         const status = plans.getByRole('status');
         const us = status.locator('[data-country=us]');
+        await expect(plans.locator('input[value=' + market.country + ']')).toBeChecked();
+        await plans.locator('input[value=us]').press('Space');
         await expect(us).toBeVisible();
         await expect(us).toContainText('USD 49.99');
         await expect(us).toContainText(market.release);
@@ -112,6 +125,10 @@ test.describe('Storefront and shared shopping at the plan choice without JavaScr
         await page.goBack();
         await expect(plans.locator('.plan-choice-row').first()).toContainText(market.datedCopy);
         const annual = plans.locator('.plan-annual');
+        await plans.locator('input[value=mx]').press('Space');
+        await expect(annual).toBeHidden();
+        await plans.getByRole('checkbox').press('Space');
+        await expect(annual).toBeVisible();
         await expect(annual).toContainText(market.live);
         await expect(annual.locator('a[href$="#oats-substitute"]')).toHaveCount(1);
         await annual.locator('a[href$="#picking"]').press('Enter');
@@ -127,19 +144,40 @@ test.describe('Storefront and shared shopping at the plan choice without JavaScr
 });
 
 for (const market of markets) {
-  test(market.name + ' preserves the App Store country across a language switch from the direct comparison', async ({ page }) => {
+  test(market.name + ' remembers a clicked default country and leaves an untouched default unpinned', async ({ page }) => {
+    const other = markets.find(candidate => candidate !== market);
+    await page.goto(market.free + '#compare-plans');
+    const country = code => page.locator('.plan-market input[value=' + code + ']');
+    await expect(country(market.country)).toBeChecked();
+    await page.locator('.switch-lang').click();
+    await expect(page).toHaveURL(url => url.pathname === other.free && !url.searchParams.has('market'));
+    await expect(country(other.country)).toBeChecked();
+
+    await country(other.country).click();
+    await page.locator('.switch-lang').click();
+    await expect(page).toHaveURL(url => url.pathname === market.free && url.searchParams.get('market') === other.country);
+    await expect(country(other.country)).toBeChecked();
+  });
+
+  test(market.name + ' preserves the App Store country across a language switch from the direct comparison', async ({ page, context }) => {
     const other = markets.find(candidate => candidate !== market);
     await page.goto(market.free + '#compare-plans');
     const comparison = page.locator('#free-household');
     await expect(comparison.getByRole('heading', {level: 2})).toBeInViewport();
-    await comparison.locator('input[value=mx]').press('Space');
+    await comparison.locator('input[value=mx]').click();
     await page.locator('.switch-lang').press('Enter');
     await expect(page).toHaveURL(url => url.pathname === other.free && url.hash === '#compare-plans' && url.searchParams.get('market') === 'mx');
     await expect(comparison.locator('input[value=mx]')).toBeChecked();
     await expect(comparison.locator('[data-country=mx]')).toContainText(other.paidClosed);
     await comparison.locator('input[value=us]').check();
+    await page.goBack();
+    await expect(comparison.locator('input[value=us]')).toBeChecked();
     await page.locator('.switch-lang').click();
     await expect(comparison.locator('input[value=us]')).toBeChecked();
     await expect(comparison.locator('[data-country=us]')).toContainText('USD 49.99');
+    const nextVisit = await context.newPage();
+    await nextVisit.goto(markets[1].free + '#compare-plans');
+    await expect(nextVisit.locator('.plan-market input[value=us]')).toBeChecked();
+    await expect(nextVisit.locator('[data-country=us]')).toBeInViewport({ratio: 1});
   });
 }

@@ -219,10 +219,11 @@ export function refreshHandoffSummary(host, receipt, row) {
     const amount = /^\d+$/.test(quantity) ? quantity + ' ' + food : quantity;
     text = t('On your list now', 'Ahora en tu lista') + ' · ' + amount;
   }
+  if (host.hasAttribute('data-last-import') && row && quantity === receipt.demoAmount) text = '';
   if (summary.textContent !== text) summary.textContent = text;
 }
 
-export function showImportReceipt(host, receipt, restored, rowLink) {
+export function showImportReceipt(host, receipt, restored, rowLink, lastImport = false) {
   host.replaceChildren();
   host.hidden = !receipt || !Array.isArray(receipt.changes);
   if (host.hidden) return;
@@ -230,7 +231,14 @@ export function showImportReceipt(host, receipt, restored, rowLink) {
   const language = receipt.locale !== document.documentElement.lang && languageName(receipt.locale);
   const source = [sourceName(receipt.source), language].filter(Boolean).join(' · ');
   const summary = element('p');
-  if (receipt.demoAmount) {
+  if (lastImport) {
+    summary.append(element('strong',t('Last import','Última importación')), ' · ' + source);
+    if (receipt.demoAmount) {
+      const current = element('small');
+      current.dataset.handoffSummary = '';
+      summary.append(current);
+    }
+  } else if (receipt.demoAmount) {
     const result = element('strong', worksheetSummary(receipt));
     result.dataset.handoffSummary = '';
     summary.append(result);

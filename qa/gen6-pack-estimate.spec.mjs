@@ -121,3 +121,72 @@ test('changing shelf currency retains old prices and cannot relabel a budget', a
   await expect(trip.locator('#trip-limit')).toHaveValue('40');
   await expect(importedPack.locator('[data-price]')).toHaveValue('2.40');
 });
+
+for (const market of markets) {
+  const es = market.code === 'MXN';
+  const product = es ? 'Arroz' : 'Rice';
+  const aisle = es ? 'Abarrotes' : 'Dry goods';
+  const list = es ? '/es/lista-del-super/' : '/grocery-list/';
+  test('rice pack completes one aisle row, can stay separate, and survives returning in ' + market.code, async ({page, context}) => {
+    await page.goto(list + '#worksheet');
+    await page.locator('[data-blank-sheet]').click();
+    const fields = page.locator('#worksheet tbody tr').first().locator('input[type=text]');
+    await fields.nth(0).fill(product);
+    await fields.nth(1).fill('600 g');
+    await fields.nth(2).fill(aisle);
+    await page.goto(market.path);
+    await expect(page.locator('[data-resume-comparison]')).toBeHidden();
+    await page.locator('[data-sample=rice]').click();
+    for (const [field,value] of Object.entries({need:'600',sizeA:'400',priceA:'29',sizeB:'750',priceB:'51'}))
+      await page.locator('#pack-' + field).fill(value);
+    await page.locator('#pack-item-name').fill(product);
+    await expect(page.locator('[data-pack-quantities]')).toHaveText(/600 g.*750 g.*150 g/);
+    await expect(page.locator('[data-metric-value]')).toHaveText(/51.00/);
+    await page.locator('[data-transfer-choice]').click();
+    await page.locator('[data-return-review]').click();
+    const use = page.getByRole('radio',{name:es ? /Usar este paquete para Arroz/ : /Use this pack for Rice/});
+    await expect(use).toBeChecked();
+    await expect(page.locator('[data-return-lines]')).toContainText(/600 g.*750 g.*51.00.*150 g/);
+    await page.locator('[data-return-save]').click();
+    await page.locator('[data-list-view=store]').click();
+    await expect(page.locator('[data-store-id]')).toHaveCount(1);
+    await expect(page.locator('.fg-store-price')).toHaveText(/600 g.*750 g.*51.00.*150 g/);
+    await expect(page.locator('.fg-store')).toContainText(aisle);
+    await page.locator('[data-store-id]').check();
+    const fresh = await context.newPage();
+    await fresh.goto(list);
+    await expect(fresh.locator('[data-store-id]')).toBeChecked();
+    await expect(fresh.locator('[data-last-import]')).toContainText(es ? 'Última importación' : 'Last import');
+    await expect(fresh.locator('[data-undo-import]')).toBeVisible();
+    await fresh.locator('[data-undo-import]').click();
+    await expect(fresh.locator('[data-store-id]')).toBeChecked();
+    await expect(fresh.locator('.fg-store-price')).toHaveCount(0);
+    await fresh.locator('[data-store-id]').uncheck();
+    await fresh.goto(market.trip);
+    await fresh.locator('[data-return-review]').click();
+    await fresh.getByRole('radio',{name:es ? 'Agregar un producto por separado' : 'Add a separate item'}).check();
+    await fresh.locator('[data-return-save]').click();
+    await fresh.locator('[data-list-view=store]').click();
+    await expect(fresh.locator('[data-store-id]')).toHaveCount(2);
+    await fresh.goto(market.path);
+    await expect(fresh.locator('[data-resume-comparison]')).toBeVisible();
+    await expect(fresh.locator('#pack-priceB')).toHaveValue('51');
+    await expect(fresh.locator('[data-example]')).toContainText(es ? 'datos que ingresaste' : 'your entries');
+    await expect(fresh.locator('[data-pack-quantities]')).toHaveText(/600 g.*750 g.*150 g/);
+  });
+}
+
+for (const market of markets) {
+  test('editing egg cartons into oats keeps the intro and checkout in the new unit in ' + market.code, async ({page}) => {
+    await page.goto(market.path);
+    await page.locator('[data-need="6"]').click();
+    await page.locator('#pack-unit').selectOption('oz');
+    for (const [field,value] of Object.entries({need:'12',sizeA:'12',priceA:'3',sizeB:'20',priceB:'4'}))
+      await page.locator('#pack-' + field).fill(value);
+    await page.locator('#pack-item-name').fill(market.code === 'MXN' ? 'Avena' : 'Oats');
+    await expect(page.locator('.ks-pack-intro .ks-lead')).not.toContainText(/egg|huevo|kilo/i);
+    await expect(page.locator('[data-pack-quantities]')).toHaveText(/12 oz.*12 oz.*0 oz/);
+    await expect(page.locator('[data-best-rate]')).toContainText('/oz');
+    await expect(page.locator('[data-metric-value]')).toHaveText(market.code + '\u00a03.00');
+  });
+}

@@ -63,3 +63,21 @@ test('changing the price basis retains an independently priced pack outside the 
   assert.equal(rows[1].reviewHold,true);
   assert.deepEqual(mergeWorksheet(rows,[sheet]),rows);
 });
+
+test('returning a corrected pack count prices the actual purchase against the aisle request', () => {
+  const sheet = {rows:[{id:'rice',values:['Arroz','0.6 kg','Abarrotes']}]};
+  const purchase = {product:'Arroz',need:'600',needUnit:'g',size:'750',packUnit:'g'};
+  const name = 'Arroz · 750 g (Paquete B)';
+  const entry = {id:'pack:comparison:B',name,qty:'2',prices:{MXN:'52'},basisLabel:'750 g (Paquete B)', packSource:{name,purchase}};
+  const trip = {currency:'MXN',rows:[entry]};
+  const transfer = returnEstimate(sheet,trip,'unidad',new Map([[entry.id,'rice']]));
+  assert.equal(transfer.draft.rows.length,1);
+  const row = transfer.draft.rows[0];
+  assert.deepEqual(row.values,sheet.rows[0].values);
+  assert.deepEqual([row.pricing.purchase.need, row.pricing.purchase.needUnit,row.pricing.count,row.pricing.prices.MXN],['0.6','kg','2','52']);
+  const imported = mergeWorksheet([{...entry,listReturn:transfer.included[0].baseline}],transfer.draft.rows);
+  assert.equal(imported.length,1);
+  const returned = returnEstimate(transfer.draft,{currency:'MXN',rows:imported},'unidad');
+  assert.equal(returned.draft.rows.length,1);
+  assert.deepEqual(returned.draft.rows[0].pricing,row.pricing);
+});

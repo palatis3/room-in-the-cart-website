@@ -60,12 +60,12 @@ export function packCalculator(locale) {
   ];
   const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
   return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
-    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${shelfPresetAnchors(shelves)}<div class="pc-heading-line"><h2 id="pack-heading">${c.heading}</h2><a href="#pack-challenge">${isRice ? 'Probar el reto' : 'Try the challenge'} ↓</a></div><p data-example>${isRice ? c.riceExample : c.example}</p><button type="button" data-pack-restore hidden>${c.restoreLast}</button></header>
+    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${shelfPresetAnchors(shelves)}<div class="pc-heading-line"><h2 id="pack-heading">${c.heading}</h2><a href="#pack-challenge">${isRice ? 'Probar el reto' : 'Try the challenge'} ↓</a></div><button type="button" data-pack-restore hidden>${c.restoreLast}</button><p data-example>${isRice ? c.riceExample : c.example}</p></header>
     <noscript><p>${c.fallback}</p></noscript>
     <div class="pc-work">
     <div class="pc-result-summary" role="status" aria-atomic="true" tabindex="-1"><p class="pc-metric" data-pack-metric><span data-metric-label>${result.metricLabel}</span><strong data-metric-value>${result.metric}</strong></p>
       <p class="pc-rate-summary" data-rate-summary><span>${c.bestRate}</span> <strong data-best-rate>${result.bestRate}</strong></p>
-      <p data-status>${result.summary}</p>
+      <p data-status>${result.summary}</p><p data-pack-quantities>${result.quantities}</p>
       <p data-checkout-math${result.checkoutMath ? '' : ' hidden'}>${result.checkoutMath ?? ''}</p></div>
     <form inert novalidate autocomplete="off">
       <div class="pc-offers">${['A', 'B'].map((id) => `<fieldset class="pc-offer"><legend>${c.pack} ${id}</legend>
@@ -121,7 +121,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const output = packCalculator(process.argv[2]);
   const assets = new URL('../dist/assets/', import.meta.url);
   await mkdir(assets, { recursive: true });
-  for (const filename of ['pack-calculator.mjs', 'pack-estimate-transfer.mjs', 'shopping-drafts.mjs', 'shopping-prices.mjs', 'grocery-aisles.mjs', 'pack-usage.mjs', 'pack-calculator.css', 'shelf-challenge.mjs', 'shelf-challenge.css']) {
+  for (const filename of ['pack-calculator.mjs', 'pack-estimate-transfer.mjs', 'pack-amounts.mjs', 'worksheet-quantity.mjs', 'shopping-drafts.mjs', 'shopping-prices.mjs', 'grocery-aisles.mjs', 'pack-usage.mjs', 'pack-calculator.css', 'shelf-challenge.mjs', 'shelf-challenge.css']) {
     await copyFile(new URL('./assets/' + filename, import.meta.url), new URL(filename, assets));
   }
   process.stdout.write(output);

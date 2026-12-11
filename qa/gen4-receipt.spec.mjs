@@ -29,8 +29,8 @@ for (const market of [
     const interruption = example.locator('#receipt-interruption');
     const spanish = market.path.startsWith('/es/');
     await expect(interruption.locator('b')).toHaveText(spanish
-      ? ['Guardar borrador en este iPhone', 'Actualizar el borrador guardado', 'Historial → Recibos y borradores']
-      : ['Save draft on this iPhone', 'Update saved draft', 'History → Receipts and drafts']);
+      ? ['Historial → Recibos y borradores', 'Guardar borrador en este iPhone', 'Actualizar el borrador guardado']
+      : ['History → Receipts and drafts', 'Save draft on this iPhone', 'Update saved draft']);
     await expect(interruption).toContainText(spanish ? 'si aparece' : 'if it appears');
     await expect(interruption).toContainText(spanish ? 'abre o escanea el ticket otra vez' : 'reopen or rescan the receipt');
     await expect(interruption).toContainText(spanish ? 'la última versión que guardaste' : 'the last version you saved');

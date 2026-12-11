@@ -77,7 +77,22 @@
 .plan-market input { margin: 0; accent-color: #492443; }
 .plan-market label:has(input:checked) { border-color: #492443; background: #f4edf3; font-weight: 700; }
 .plan-market label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.plan-show-example {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  color: #492443;
+  font-weight: 650;
+  cursor: pointer;
+}
+.plan-show-example input { accent-color: #492443; }
 @supports selector(:has(*)) {
+  .plan-comparison:has([value=mx]:checked) > .plan-choice-row { grid-column: 1 / -1; }
+  .plan-comparison:has([value=us]:checked) :is(.plan-show-example, .plan-example-price),
+  #main :is(.free-plan, .hh-guide) .plan-comparison:has([value=mx]:checked):has(.plan-show-example input:not(:checked)) :is(.plan-annual, .plan-roles),
+
   .plan-comparison:has([value=us]:checked) [data-country=mx],
   .plan-comparison:has([value=mx]:checked) [data-country=us] { display: none; }
 }

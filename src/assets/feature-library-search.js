@@ -87,7 +87,7 @@ const intents = [
     ids: ['task-household', 'recover-records'], action: 'restore',
   },
   {
-    terms: /\b(drafts?|borrador\w*|unsaved|screen lock\w*|phone locks?|phone locked|lock(ed)? (my |the )?(screen|phone)|bloque\w*|ticket pendiente|receipt later|ticket despues)\b/,
+    terms: /\b(drafts?|borrador\w*|unsaved|screen lock\w*|phone locks?|phone locked|lock(ed)? (my |the )?(screen|phone)|bloque\w*|ticket pendiente|receipt later|ticket despues|yesterday s receipt|yesterdays receipt|receipt from yesterday|(?:ticket|recibo) de ayer)\b/,
     ids: ['finish-receipt-draft'],
   },
   {
@@ -95,7 +95,7 @@ const intents = [
     ids: ['check-a-coupon'],
   },
   {
-    terms: /\b(use soon|use first|food safety|safe to eat|still good|check date|revisar fecha|por (vencer|caducar)|todavia (sirve|se puede comer))\b/,
+    terms: /^primero$|\b(use soon|use first|(?:usa(?:r)?|uso|gasta(?:r)?|gasto|consumir|consumo|comer|como|aprovecha(?:r)?) primero|(?:me urge|urge) (?:usar|consumir)|se (?:me )?echa a perder|food safety|safe to eat|still good|check date|revisar fecha|por (vencer|caducar)|todavia (sirve|se puede comer))\b/,
     ids: ['check-a-food-date', 'printed-package-date'],
   },
   {

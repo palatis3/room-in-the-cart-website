@@ -85,6 +85,12 @@ if (shop) {
         (short === 1 ? t('can', 'lata') : t('cans', 'latas')) + '.'
       : t('You have all three cans.', 'Ya tienes las tres latas.');
   }
-  select.addEventListener('change', updateShop);
+  select.addEventListener('change', () => {
+    updateShop();
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const remaining = shop.querySelector('[data-shop-short]').parentElement;
+      remaining.animate([{ backgroundColor: '#dce9b4' }, { backgroundColor: getComputedStyle(remaining).backgroundColor }], { duration: 260 });
+    }
+  });
   updateShop();
 }

@@ -569,3 +569,6 @@
 @media print {
   .pack-calculator .pc-transfer { display: none; }
 }
+
+#main .ks-actions [data-resume-comparison][hidden] { display: none !important; }
+.pack-calculator [data-pack-quantities] { grid-column: 1 / -1; white-space: pre-line; font-variant-numeric: tabular-nums; }
