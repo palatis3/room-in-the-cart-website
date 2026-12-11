@@ -54,7 +54,7 @@
 .overview-cards .capability-shop {background:var(--surface-money)}
 .overview-cards h3 a::after {content:"";position:absolute;inset:0;border-radius:.8rem}
 .overview-cards li:focus-within {outline:3px solid var(--focus);outline-offset:3px}
-.overview-cards h3 a {display:inline-flex;align-items:center;gap:.7rem;min-height:44px;text-decoration:none}
+.overview-cards h3 a {display:block;align-content:center;min-height:44px;overflow-wrap:anywhere;hyphens:auto;text-decoration:none}
 .overview-cards h3 a:hover {text-decoration:underline}
 .overview-cards h3 a span {font-size:1rem}
 .overview-cards p {max-width:46ch;color:var(--ov-muted)}

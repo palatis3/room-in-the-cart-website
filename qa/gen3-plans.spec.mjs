@@ -23,9 +23,10 @@ for (const market of markets) {
     await page.goto(market.free);
     const webList = page.locator('.free-now .button');
     await expect(webList).toHaveAttribute('href', market.list);
-    await expect(webList).toBeInViewport();
     const jump = page.locator('.free-heading a[href$="#compare-plans"]');
-    expect((await webList.boundingBox()).y).toBeLessThan((await jump.boundingBox()).y);
+    await expect(jump).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.plan-market')).toBeInViewport({ratio: 1});
+    expect((await jump.boundingBox()).y).toBeLessThan((await webList.boundingBox()).y);
     await jump.press('Enter');
     const free = page.locator('#free-household');
     await expect(free.getByRole('heading', {level: 2})).toBeInViewport();
@@ -40,7 +41,10 @@ for (const market of markets) {
     // Private planning and a paid U.S. household have different scope.
     expect(new Set(surfaces).size).toBe(2);
     const freeJobs = page.locator('#free-tools');
-    expect((await freeJobs.boundingBox()).y).toBeLessThan((await free.boundingBox()).y);
+    expect((await free.boundingBox()).y).toBeLessThan((await freeJobs.boundingBox()).y);
+    expect((await free.boundingBox()).y).toBeLessThan((await page.locator('#free-example').boundingBox()).y);
+    await expect(free.locator('.plan-price').last()).toBeVisible();
+    await expect(free.locator('.plan-price').last()).toContainText(market.country === 'us' ? 'USD 49.99 per year' : 'USD 49.99 al año');
     await expect(free.locator('[data-country=us]')).toBeVisible();
     await expect(free.locator('[data-country=us]')).toContainText('USD 49.99');
     await free.locator('input[value=mx]').check();
@@ -49,6 +53,8 @@ for (const market of markets) {
     await expect(free.locator('[data-country=mx]')).toContainText(market.paidClosed);
     await expect(free.locator('.plan-annual')).toBeHidden();
     await expect(free.locator('.plan-roles')).toBeHidden();
+    await expect(free.locator('.plan-care a').first()).toBeVisible();
+    await expect(free.locator('.plan-care a').last()).toHaveAttribute('href', market.household + '#hh-restore');
     await free.getByRole('checkbox').press('Space');
     await expect(free.locator('.plan-example-price')).toContainText('USD 49.99');
     await expect(free.locator('.plan-annual')).toBeVisible();
@@ -72,6 +78,16 @@ for (const market of markets) {
     await expect(household.locator('.plan-choice-row h3')).toHaveText(market.labels);
     await expect(household.locator('.plan-roles dt')).toHaveText(market.roles);
     await expect(household.locator('input[value=mx]')).toBeChecked();
+  });
+
+  test(`${market.name} keeps the country selector within reach from a narrow first view`, async ({ page }) => {
+    await page.setViewportSize({width: 320, height: 568});
+    await page.goto(market.free);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.plan-start a').first()).toBeInViewport({ratio: 1});
+    await expect(page.locator('.plan-market')).toBeInViewport();
+    await page.locator('.plan-start a').first().click();
+    await expect(page.locator('.plan-market')).toBeInViewport({ratio: 1});
   });
 
   test(`${market.name} comparison and rice example reflow at 320 px with large type`, async ({ page }) => {

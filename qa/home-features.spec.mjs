@@ -4,12 +4,12 @@ const markets = [
   {
     home: '/', lang: 'en-US', food: '/iphone/food-inventory/', features: '/features/',
     shopping: '/iphone/grocery-shopping/', library: '/iphone/recipe-organizer/',
-    titles: ['Check package dates', 'Add food with a scan', 'Say what you used', 'Compare prices in the aisle'],
+    titles: ['Track food dates and get reminders', 'Add food with a scan', 'Say what you used', 'Compare prices in the aisle'],
   },
   {
     home: '/es/', lang: 'es-MX', food: '/es/iphone/inventario-de-alimentos/', features: '/es/funciones/',
     shopping: '/es/iphone/compras-del-super/', library: '/es/iphone/organizador-de-recetas/',
-    titles: ['Revisa la fecha del envase', 'Escanea tus compras', 'Di lo que usaste', 'Compara precios en el súper'],
+    titles: ['Guarda las fechas y recibe recordatorios', 'Escanea tus compras', 'Di lo que usaste', 'Compara precios en el súper'],
   },
 ];
 
@@ -46,6 +46,7 @@ for (const m of markets) {
     if (!(await packageDate.evaluate(detail => detail.open))) await summary.click();
     await expect(packageDate.locator('p')).toContainText(m.lang === 'es-MX' ? 'mes y año' : 'month and year');
     await expect(packageDate.locator('p')).toContainText(m.lang === 'es-MX' ? 'FoodKeeper estima' : 'FoodKeeper gives a storage estimate');
+    await expect(packageDate.locator('p')).toContainText(m.lang === 'es-MX' ? 'avisos diarios' : 'daily alerts');
     await page.goBack();
 
     const guide = features.getByRole('link', { name: m.titles[2], exact: true });
