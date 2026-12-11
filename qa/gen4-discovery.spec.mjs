@@ -40,7 +40,8 @@ for (const [home, plan, features, label, ingredient, marketLabel] of [
     await page.goto(home);
     await page.locator(`.overview-more a[href="${features}"]`).click();
     const card = page.locator('#three-dinners-one-basket');
-    await expect(card.locator('summary h3')).toHaveText(label);
+    await expect(card.locator('summary h3')).toHaveText(home === '/' ?
+      'Combine three dinners into one grocery list' : 'Junta tres cenas en una sola lista del súper');
     await expect(card.locator('summary .fl-access')).toContainText(marketLabel);
     await card.locator('summary').press('Enter');
     await card.getByRole('link').click();

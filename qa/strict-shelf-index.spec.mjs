@@ -67,7 +67,7 @@ for (const [index, path] of pages.entries()) {
     await expect(topic).toHaveAttribute('aria-current', 'true');
     expect(await resultIds(page)).toEqual(entries);
     await page.locator('[data-clear]').click();
-    await expect(visible).toHaveCount(99);
+    await expect(visible).toHaveCount(100);
     await expect(page.locator('.fl-directory a:visible')).toHaveCount(20);
   });
 

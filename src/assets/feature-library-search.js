@@ -78,6 +78,8 @@ function mealSearch(text, locale) {
 // Specific jobs take precedence over incidental words in examples or plan badges.
 // All other queries continue to search the complete bilingual catalog.
 const intents = [
+  {terms: /^(receipts?|tickets?|recibos?)$/, ids: ['review-receipt-photo', 'task-receipt']},
+  {terms: /^(pantr(y|ies)|despensas?|alacenas?)$/, ids: ['food-by-location', 'task-pantry']},
   {
     terms: /\b(restore|recover|recuperar|restaurar)\b.*\b(data|records|groceries|backup|pantry|recipes?|grocery list|datos|registros|inventario|respaldo|despensa|recetas?|lista)\b/,
     ids: ['recover-records'],

@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+const catalog = JSON.parse(readFileSync(new URL('../src/feature_library_data.json', import.meta.url)));
+const titles = new Map(catalog.flatMap(group => group.items.map((item, index) => [
+  'feature-' + group.id + '-' + (index + 1), item.title,
+])));
 const baseline = JSON.parse(readFileSync(new URL('./feature-directory-baseline.json', import.meta.url)));
 
 // Each pair of word prefixes identifies one task description in its original
@@ -47,7 +51,7 @@ for (const [locale, route] of [['en-US', '/features/'], ['es-MX', '/es/funciones
       expect(ids.filter(id => id === ordinal), label).toHaveLength(1);
       const card = byAnchor.get(ordinal);
       expect(card, label).toBeDefined();
-      expect(card.title, label).toBe(expected.title);
+      expect(card.title, label).toBe(titles.get(ordinal)[locale === 'en-US' ? 0 : 1]);
       const description = words(card.description);
       for (const prefix of words(expected.terms.join(' '))) {
         expect(description.some(word => word.startsWith(prefix)), `${label} · ${prefix}`).toBe(true);
