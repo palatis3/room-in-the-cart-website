@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 for (const [language, home, free, paid] of [
-  ['en-US', '/', 'Free · U.S. and Mexico', 'Household Annual · U.S. only'],
-  ['es-MX', '/es/', 'Gratis en México y EE. UU.', 'Hogar anual · solo en EE. UU.'],
+  ['en-US', '/', 'Free · U.S. and Mexico', 'Household Annual · U.S. subscription'],
+  ['es-MX', '/es/', 'Gratis en México y EE. UU.', 'Hogar anual · suscripción de EE. UU.'],
 ]) {
   test('three native examples show their plan and open the right local guide in ' + language, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 680 });

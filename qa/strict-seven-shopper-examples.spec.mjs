@@ -10,8 +10,8 @@ const guides = [
 ];
 
 for (const [language, home, langIndex, free, paid] of [
-  ['en-US', '/', 1, 'Free · U.S. and Mexico', 'Household Annual · U.S. only'],
-  ['es-MX', '/es/', 2, 'Gratis en México y EE. UU.', 'Hogar anual · solo en EE. UU.'],
+  ['en-US', '/', 1, 'Free · U.S. and Mexico', 'Household Annual · U.S. subscription'],
+  ['es-MX', '/es/', 2, 'Gratis en México y EE. UU.', 'Hogar anual · suscripción de EE. UU.'],
 ]) {
   test('seven localized native examples and regional plan labels in ' + language, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });

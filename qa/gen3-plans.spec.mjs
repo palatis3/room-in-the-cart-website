@@ -4,16 +4,16 @@ const markets = [
   {
     name: 'English', country: 'us', title: 'Compare Free and Household iPhone plans', free: '/free/', household: '/household/', list: '/grocery-list/#worksheet',
     labels: ['Free', 'Household Annual'], roles: ['Purchasing adult', 'Named planner', 'Invited adult'],
-    paidClosed: /unavailable in Mexico/i, offerInMexico: 'Paid subscriptions are unavailable in Mexico.',
-    release: 'No release date yet', datedCopy: 'Later checkoffs stay on your list',
-    live: 'the items both can mark live', rice: '/iphone/shared-grocery-list/#picking',
+    paidClosed: /can’t buy Household in the Mexico App Store/, offerInMexico: 'You can’t buy Household in the Mexico App Store.',
+    release: 'No release date yet', datedCopy: 'their copy still shows milk to buy',
+    live: 'both lists update', rice: '/iphone/shared-grocery-list/#picking',
   },
   {
     name: 'Mexican Spanish', country: 'mx', title: 'Compara el plan gratis y el plan Hogar para iPhone', free: '/es/plan-gratis/', household: '/es/plan-hogar/', list: '/es/lista-del-super/#worksheet',
     labels: ['Plan gratis', 'Plan Hogar anual'], roles: ['Quien paga', 'Quien tiene un lugar asignado', 'Persona adulta invitada'],
-    paidClosed: /En México todavía no se puede contratar/, offerInMexico: 'En México, la app llegará solo con el plan gratis.',
-    release: 'Aún no hay fecha', datedCopy: 'su copia sigue igual',
-    live: 'los productos que ambas pueden marcar', rice: '/es/iphone/lista-del-super-compartida/#picking',
+    paidClosed: /En la App Store de México no puedes contratar/, offerInMexico: 'El plan gratis llegará a México.',
+    release: 'Aún no hay fecha', datedCopy: 'en la copia sigue pendiente',
+    live: 'se actualizan las dos listas', rice: '/es/iphone/lista-del-super-compartida/#picking',
   },
 ];
 
@@ -59,8 +59,8 @@ for (const market of markets) {
     await expect(free.locator('.plan-example-price')).toContainText('USD 49.99');
     await expect(free.locator('.plan-annual')).toBeVisible();
     await expect(free.locator('input[value=mx]')).toBeChecked();
-    await free.locator('summary').press('Space');
-    await expect(free.locator('details a')).toBeVisible();
+    await free.locator('#free-share-list summary').press('Space');
+    await expect(free.locator('#free-share-list a')).toBeVisible();
 
     await page.goto(market.household);
     const offer = page.locator('.hh-offer');
@@ -127,7 +127,7 @@ test.describe('Storefront and shared shopping at the plan choice without JavaScr
         await expect(us).toBeVisible();
         await expect(us).toContainText('USD 49.99');
         await expect(us).toContainText(market.release);
-        await expect(status.locator('[data-country=mx]')).toContainText(path.startsWith('/es/') ? 'En México, la app llegará solo con el plan gratis.' : 'Mexico will have the Free iPhone plan only.');
+        await expect(status.locator('[data-country=mx]')).toContainText(path.startsWith('/es/') ? 'El plan gratis llegará a México.' : 'Free is planned for iPhone in Mexico.');
         await plans.getByRole('radio').last().press('Space');
         const mexico = status.locator('[data-country=mx]');
         await expect(mexico).toContainText(market.paidClosed);
@@ -195,5 +195,39 @@ for (const market of markets) {
     await nextVisit.goto(markets[1].free + '#compare-plans');
     await expect(nextVisit.locator('.plan-market input[value=us]')).toBeChecked();
     await expect(nextVisit.locator('[data-country=us]')).toBeInViewport({ratio: 1});
+  });
+}
+
+for (const market of markets) {
+  test(market.name + ' explains cross-border invitations, sharing and both planning spots at the point of decision', async ({page}) => {
+    await page.setViewportSize({width: 320, height: 640});
+    const es = market.name === 'Mexican Spanish';
+    for (const path of [market.free, market.household]) {
+      await page.goto(path + '#compare-plans');
+      const comparison = page.locator('.plan-comparison');
+      await comparison.locator('input[value=mx]').check();
+      const invite = comparison.locator('#cross-border-invite');
+      await invite.locator('summary').click();
+      await expect(invite.locator('p')).toContainText(es ? 'sin ocupar un lugar de pago' : 'without a paid spot');
+      await expect(invite.locator('p')).toContainText(es ? 'te asigne uno de los dos lugares' : 'give you one of the two spots');
+      await expect(comparison.locator('.plan-annual')).toBeHidden();
+      await comparison.getByRole('checkbox').check();
+      const price = comparison.locator('.plan-example-price');
+      await expect(price).toContainText(es ? 'Precio previsto en EE. UU. USD 49.99 al año' : 'Planned U.S. price USD 49.99 per year');
+      await expect(price.locator('+ .plan-purpose')).toContainText(es ? 'Si tú también quieres planear, ocupa uno de los dos lugares' : 'If you want to plan too, use one of the two spots');
+      await expect(comparison.locator('input[value=mx]')).toBeChecked();
+
+      const sharing = comparison.locator('details').filter({has: page.locator('a[href$="#sl-access-title"]')});
+      await sharing.locator('summary').click();
+      await expect(sharing.locator('p')).toContainText(es ? 'ambas la verán marcada' : 'both of you see the checkmark');
+      await sharing.getByRole('link').click();
+      const access = page.locator('#sl-access-title');
+      await expect(access).toBeInViewport({ratio: 1});
+      await expect(access).toHaveText(es ? '¿Quién necesita el plan de pago?' : 'Who needs a paid plan?');
+      await page.locator('.sl-related').getByRole('link', {name: es ? 'Compara el plan gratuito y el plan Hogar anual' : 'Compare Free and Household Annual'}).click();
+      await expect(page).toHaveURL(url => url.pathname === market.free && url.hash === '#compare-plans');
+      await expect(page.locator('#compare-plans')).toBeInViewport({ratio: 1});
+      await expect(page.locator('.plan-market input[value=mx]')).toBeChecked();
+    }
   });
 }

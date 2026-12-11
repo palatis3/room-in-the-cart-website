@@ -57,7 +57,7 @@ def example(stem, locale, *, homepage=False):
     def t(pair):
         return escape(local(locale, *pair))
 
-    plan = (("Household Annual · U.S. only", "Hogar anual · solo en EE. UU.") if page == "household"
+    plan = (("Household Annual · U.S. subscription", "Hogar anual · suscripción de EE. UU.") if page == "household"
             else ("Free · U.S. and Mexico", "Gratis en México y EE. UU."))
     base = f"/assets/screens/{locale}/{stem}"
     links = {
