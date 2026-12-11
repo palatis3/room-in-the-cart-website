@@ -118,6 +118,11 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
 }
 .floating-top:hover { color: var(--paper); background: var(--plum); }
 @media print { .floating-top { display: none !important; } }
+@media screen and (scripting: none) and (max-width: 420px) {
+  /* A fixed HTML return still leaves room below the last footer link without JS. */
+  html { scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
 /* Keep the return target outside the reading and form columns even on narrow screens.
    The original centered layout already has this space on wide monitors. */
 @media screen and (scripting: enabled) and (min-width: 421px) and (min-width: 16em) and (max-width: 90rem) {

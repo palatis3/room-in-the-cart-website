@@ -1,4 +1,5 @@
 """Bilingual product overview for the marketing homepage."""
+from home_gallery import render as home_gallery
 from shopper_examples import home_examples
 from html import escape
 
@@ -69,21 +70,10 @@ def render(locale):
     shot_alt = t("My Pantry shows cooked beans, rice and corn in the fridge and suggests a rice bowl.",
                  "Mi despensa muestra huevos en el refri, tortillas en la despensa y una idea para preparar quesadillas de huevo revuelto.")
     return f'''<div class="overview">
-      <section class="overview-hero" aria-labelledby="hp-headline">
-        <picture class="overview-photo"><source type="image/avif" srcset="/assets/skillet-counter-560.avif 560w, /assets/skillet-counter-960.avif 960w, /assets/skillet-counter-1440.avif 1440w" sizes="100vw">
-          <img src="/assets/skillet-counter-960.webp" width="1536" height="1024" fetchpriority="high" alt=""></picture>
-        <div class="overview-width hero-inner">
-          <p class="hero-product">{t("iPhone app preview", "Un vistazo a la app para iPhone")}</p>
-          <h1 id="hp-headline">{t("What can I make <em>with what I have?</em>", "¿Qué cocino <em>con lo que tengo?</em>")}</h1>
-          <p class="hero-description">{t("Start with your fridge, freezer or pantry. Pick a dinner. Put only what you need on your grocery list.",
-          "Empieza con lo que tienes en el refri, el congelador o la despensa. Elige una cena. Anota solo lo que te falta para el súper.")}</p>
-          <div class="hero-actions"><a class="dinner-action" href="{route("meals",locale)}#ingredient-dinners">{t("Find dinner ideas online", "Busca ideas para cenar en línea")}</a>
-          <a class="overview-action" href="#app-features">{t("See what the app does", "Ver qué hace la app")} <span aria-hidden="true">↓</span></a></div>
-          <p class="hero-status">{t("The web tools are free to use today. The iPhone app has no launch date yet.", "Ya puedes usar las herramientas web gratis. La app para iPhone aún no tiene fecha de lanzamiento.")}</p>
-        </div>
-      </section>
+      {home_gallery(locale)}
       <section class="overview-width capabilities" id="app-features" aria-labelledby="overview-feature-title">
         <h2 id="overview-feature-title">{t("What you can do on iPhone", "Lo que puedes hacer en el iPhone")}</h2>
+        <a class="overview-directory" href="{route("features",locale)}">{t("Browse all iPhone features", "Ver todas las funciones del iPhone")} <span aria-hidden="true">→</span></a>
         <ul class="overview-cards">{cards}</ul>
       </section>
       <section class="overview-width tonight-example" id="tonight" aria-labelledby="overview-tonight">
@@ -101,6 +91,8 @@ def render(locale):
           <span>{t("View the iPhone screen", "Ver la pantalla del iPhone")} ↗</span>
         </a>
       </section>
+      {home_examples(locale)}
+      {shopper_moments(locale)}
       <section class="overview-plans" id="household" aria-labelledby="overview-plans-title"><div class="overview-width">
         <h2 id="overview-plans-title">{t("Which iPhone plan fits?", "¿Qué plan de iPhone te conviene?")}</h2>
         <div class="overview-plan-pair">
@@ -111,8 +103,6 @@ def render(locale):
           <small>{t("Planned for the U.S. at USD 49.99 a year. Only Free is planned for Mexico at launch.", "En EE. UU. el precio previsto es de USD 49.99 al año. En México solo está previsto el plan gratis al lanzamiento.")}</small></article>
         </div>
       </div></section>
-      {home_examples(locale)}
-      {shopper_moments(locale)}
       <section class="overview-width overview-more" aria-labelledby="more-ways-title">
         <h2 id="more-ways-title">{t("More ways to use the iPhone app", "Más formas de usar la app para iPhone")}</h2>
         <div class="routine-grid">{"".join(panels)}</div>

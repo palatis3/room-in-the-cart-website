@@ -78,8 +78,7 @@ try {
       assert.deepEqual(footer, [
         [locale[otherTopic], '../' + otherTopic + '/?lang=' + lang + '#' + lang],
         [locale.website, website + locale.home],
-        [locale.contactLabel, website + locale.contact],
-        [lang === 'es' ? 'Volver arriba' : 'Back to top', '#' + lang]
+        [locale.contactLabel, website + locale.contact]
       ]);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
       await page.setViewportSize({ width: 320, height: 812 });

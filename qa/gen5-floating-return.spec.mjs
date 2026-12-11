@@ -15,6 +15,7 @@ for (const market of markets) {
       for (const fraction of [.1, .25, .5, .75, .9, 1]) {
         await page.evaluate(value => window.scrollTo(0, value * (document.documentElement.scrollHeight - innerHeight)), fraction);
         await expect(top).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole('link', { name: market.top, exact: true })).toHaveCount(1);
         const geometry = await top.evaluate(link => {
           const rect = link.getBoundingClientRect();
           const middle = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
