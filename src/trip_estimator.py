@@ -204,5 +204,7 @@ def render(locale):
     </section>
     <div class="te-links"><a class="text-link te-next" href="{route("list", locale)}#worksheet">{c["listLink"]} <span aria-hidden="true">→</span></a>
     <a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]} <span aria-hidden="true">→</span></a>
-    <a class="text-link te-next" href="{route("secondstore", locale)}">{local(locale, "Is a second store worth the extra trip?", "¿Conviene hacer otra parada?")} <span aria-hidden="true">→</span></a>
+    <a class="text-link te-next" data-second-store href="{route("secondstore", locale)}#worked-example"
+      data-compare="{local(locale, 'Compare my {amount} estimate with a two-store trip', 'Usar mi cálculo de {amount} para comparar dos tiendas')}"
+      data-currency-note="{local(locale, 'See the two-store example in USD (your estimate uses {code})', 'Ver el ejemplo de las dos tiendas en MXN (tu cálculo está en {code})')}"><span>{local(locale, "See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">→</span></a>
     <a class="text-link te-next" href="{route("period", locale)}">{c["periodLink"]} <span aria-hidden="true">→</span></a></div></div>'''

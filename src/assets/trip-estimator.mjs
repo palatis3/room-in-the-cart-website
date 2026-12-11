@@ -272,6 +272,8 @@ export function enhanceEstimate(section) {
   const firstUnresolved = section.querySelector('[data-first-unresolved]');
   const storageNote = section.querySelector('[data-storage-note]');
   const defaultCode = currency.value;
+  const comparisonLink = section.closest('.trip-page').querySelector('[data-second-store]');
+  const exampleLinkLabel = comparisonLink.firstElementChild.textContent;
   const initial = {
     currency: defaultCode, limits: {[defaultCode]: limit.value},
     rows: getRows().map((row, index) => ({
@@ -439,6 +441,16 @@ export function enhanceEstimate(section) {
     }
     const count = priced.childElementCount;
     const total = printRows.childElementCount;
+    // Transfer only a fully priced, identified list; held rows need a decision first.
+    const completeList = total > 0 && count === total && draft.rows.every(row => row.name.trim() && !row.reviewHold)
+      && draft.rows.some(row => !row.example);
+    const amount = (result.subtotal / 100n) + '.' + String(result.subtotal % 100n).padStart(2, '0');
+    const sameCurrency = draft.currency === defaultCode;
+    const canCompare = completeList && sameCurrency && amount.length <= 24;
+    comparisonLink.hash = canCompare ? 'estimate=' + draft.currency + ',' + amount : 'worked-example';
+    const linkLabel = canCompare ? comparisonLink.dataset.compare.replace('{amount}', format(result.subtotal))
+      : sameCurrency ? exampleLinkLabel : comparisonLink.dataset.currencyNote.replace('{code}', draft.currency);
+    setText(comparisonLink.firstElementChild, linkLabel);
     const included = !count ? c.noneIncluded : total === 1 ? c.includedOne
       : c.included.replace('{count}', count).replace('{total}', total);
     const details = section.querySelector('[data-priced-details]');

@@ -74,6 +74,17 @@ export function enhanceSecondStore(section) {
   const reset = form.querySelector('[data-ss-reset]');
   const adjustedRow = section.querySelector('[data-ss-result="net"]').closest('div');
   const formatted = value => formatMoney(value, currency, locale);
+  const estimateNote = section.querySelector('[data-ss-estimate]');
+  const transfer = /^#estimate=(USD|MXN),(\d+\.\d{2})$/.exec(location.hash);
+  const fromEstimate = transfer && transfer[1] === currency && transfer[2].length <= fields.one.maxLength;
+  if (fromEstimate) {
+    for (const name of Object.keys(places)) fields[name].value = '';
+    fields.one.value = transfer[2];
+    fields.complete.checked = false;
+    fields.countTime.checked = false;
+    estimateNote.hidden = false;
+  }
+  const edited = new Set();
   let timer;
 
   function statement(value, prefix) {
@@ -96,11 +107,11 @@ export function enhanceSecondStore(section) {
     fields.minutes.disabled = extraMinutes.hidden;
     adjustedRow.hidden = !countTime;
     const isDefault = name => fields[name].value === fields[name].defaultValue;
-    const sampleCosts = complete && ['one', 'split', 'distance', 'rate', 'fees'].every(isDefault);
+    const sampleCosts = estimateNote.hidden && complete && ['one', 'split', 'distance', 'rate', 'fees'].every(isDefault);
     const example = sampleCosts && countTime && !checkWindow && isDefault('minutes') && isDefault('hourly');
     origin.textContent = example ? copy.example : sampleCosts && checkWindow ? copy.sampleWithWindow : copy.myResult;
     for (const [name, digits] of Object.entries(places)) {
-      const error = result.errors[name];
+      const error = estimateNote.hidden || edited.has(name) ? result.errors[name] : undefined;
       const input = fields[name];
       input.setAttribute('aria-invalid', String(Boolean(error)));
       const message = error === 'missing' ? copy.required
@@ -150,10 +161,15 @@ export function enhanceSecondStore(section) {
     }
   }
 
-  form.addEventListener('input', () => update(true));
+  form.addEventListener('input', event => {
+    edited.add(event.target.name);
+    update(true);
+  });
   form.addEventListener('submit', event => event.preventDefault());
   reset.addEventListener('click', () => {
     form.reset();
+    estimateNote.hidden = true;
+    if (fromEstimate && location.hash.startsWith('#estimate=')) history.replaceState(history.state, '', '#ss-inputs');
     update(true);
   });
   update(false);
@@ -163,6 +179,7 @@ export function enhanceSecondStore(section) {
   start.href = '#ss-inputs';
   start.firstElementChild.textContent = copy.start;
   section.dataset.enhanced = '';
+  if (fromEstimate) form.focus();
 }
 
 if (typeof document !== 'undefined') {
