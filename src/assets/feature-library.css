@@ -178,7 +178,7 @@
 }
 #main .fl-page .fl-quick {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   column-gap: clamp(1.3rem, 3vw, 3.2rem);
   background: var(--surface-food, #edf1de);
@@ -186,6 +186,11 @@
   border-radius: .6rem;
 }
 #main .fl-quick h3 { font-size: 1.55rem; margin: 0; }
+/* Give long directory headings room when a reader enlarges the text. */
+@container reading-page (max-width: 14em) {
+  #main .fl-page .fl-quick { padding-inline: 3cqi; }
+  #main .fl-quick h3 { font-size: clamp(1.2rem, 14cqi, 1.55rem); }
+}
 .fl-quick ul {
   flex: 1 1 40rem;
   display: grid;

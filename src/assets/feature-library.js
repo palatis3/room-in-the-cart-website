@@ -222,7 +222,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   page.querySelector(".fl-shortcuts").addEventListener("click", event => {
     if (isOrdinaryClick(event) && event.target.closest("a")) reset();
   });
-  page.addEventListener("click", event => {
+  document.addEventListener("click", event => {
     if (!isOrdinaryClick(event)) return;
     const link = event.target.closest("a");
     if (!link || link.hasAttribute("data-zoom")) return;
@@ -240,10 +240,20 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (destination.origin === location.origin && destination.pathname === location.pathname) return;
     // The same guide may appear in several sections. Remember this particular
     // link in the history entry even if Back has to reconstruct the document.
-    const origin = {index: [...page.querySelectorAll("a")].indexOf(link), path: destination.pathname};
-    try { history.replaceState({...history.state, directoryOrigin: origin}, ""); }
+    const origin = page.contains(link) ? {
+      index: [...page.querySelectorAll("a")].indexOf(link),
+      path: destination.pathname,
+      top: link.getBoundingClientRect().top,
+      scrollMode: history.scrollRestoration,
+    } : null;
+    try {
+      history.replaceState({...history.state, directoryOrigin: origin}, "");
+      // This directory entry restores its tapped row. A native fragment restore
+      // can otherwise replace that position long after pageshow in WebKit.
+      if (origin) history.scrollRestoration = "manual";
+    }
     catch { /* Native keyboard navigation remains available. */ }
-    if (destination.origin !== location.origin) return;
+    if (!origin || destination.origin !== location.origin) return;
     try {
       sessionStorage.setItem(returnKey, JSON.stringify({
         ...currentState(), directory: location.pathname, guide: destination.pathname,
@@ -292,11 +302,34 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     const origin = history.state?.directoryOrigin;
     if (!origin) return;
     const link = page.querySelectorAll("a")[origin.index];
-    if (link?.pathname !== origin.path || link.closest("[hidden]")) return;
+    if (link?.pathname !== origin.path || link.closest("[hidden]")) {
+      history.scrollRestoration = origin.scrollMode || "auto";
+      return;
+    }
     const detail = link.closest("details");
     if (detail) detail.open = true;
     link.focus({preventScroll: true});
-    link.scrollIntoView({block: "nearest", behavior: "instant"});
+    if (Number.isFinite(origin.top)) {
+      const box = link.getBoundingClientRect();
+      const padding = getComputedStyle(document.documentElement);
+      const first = parseFloat(padding.scrollPaddingTop) || 0;
+      const last = innerHeight - (parseFloat(padding.scrollPaddingBottom) || 0) - box.height;
+      const top = Math.max(first, Math.min(origin.top, last));
+      window.scrollBy({top: box.top - top, behavior: "instant"});
+    } else {
+      link.scrollIntoView({block: "nearest", behavior: "instant"});
+    }
+    // Preserve this entry's scroll ownership through native traversal. Return
+    // to normal browser history before the reader makes another selection.
+    const release = new AbortController();
+    function resumeNativeHistory() {
+      history.scrollRestoration = origin.scrollMode || "auto";
+      release.abort();
+    }
+    for (const name of ["keydown", "pointerdown", "touchstart", "wheel", "click"]) {
+      window.addEventListener(name, resumeNativeHistory, {capture: true, passive: true, signal: release.signal});
+    }
+    window.addEventListener("pagehide", () => release.abort(), {once: true, signal: release.signal});
   });
   restore();
   filter();
