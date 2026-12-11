@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { catalogTerms } from '../src/assets/feature-library-search.js';
 
 const catalog = JSON.parse(readFileSync(new URL('../src/feature_library_data.json', import.meta.url)));
 const titles = new Map(catalog.flatMap(group => group.items.map((item, index) => [
@@ -24,6 +25,7 @@ function readDirectory() {
     const visibleLinks = [...card.querySelectorAll('a[href]')].filter(a => a.checkVisibility());
     return {
       anchors: [card.id, ...Array.from(card.querySelectorAll('[id]'), element => element.id)],
+      indexedWords: card.dataset.index.split(' '),
       title: heading?.checkVisibility() ? heading.innerText.trim().replace(/\s+/g, ' ') : '',
       description: paragraphs.map(p => p.innerText.replace(p.querySelector('.fl-access')?.innerText || '', '')).join(' '),
       links: visibleLinks.map(a => a.getAttribute('href')),
@@ -52,6 +54,10 @@ for (const [locale, route] of [['en-US', '/features/'], ['es-MX', '/es/funciones
       const card = byAnchor.get(ordinal);
       expect(card, label).toBeDefined();
       expect(card.title, label).toBe(titles.get(ordinal)[locale === 'en-US' ? 0 : 1]);
+      // A reader who remembers the previous wording should still find this exact task.
+      for (const term of catalogTerms(expected.title)) {
+        expect(card.indexedWords.some(word => word.startsWith(term)), label + ' · ' + term).toBe(true);
+      }
       const description = words(card.description);
       for (const prefix of words(expected.terms.join(' '))) {
         expect(description.some(word => word.startsWith(prefix)), `${label} · ${prefix}`).toBe(true);
