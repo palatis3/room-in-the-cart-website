@@ -23,7 +23,11 @@ for (const [lang, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']
     ]) {
       await expect(current).toHaveAttribute('data-sample',pear);
       const character = current.locator('.fl-pear-friend');
-      await character.evaluate(image => image.decode());
+      // Decode only the settled WebKit source, and check the phone as well as the pear.
+      for (const image of [character, current.locator('.fl-phone img')]) {
+        await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+        await image.evaluate(img => img.decode());
+      }
       await expect(character).toHaveAttribute('src', new RegExp('/feature-pear-' + pear + '[.]webp$'));
       const phone = current.locator('[data-zoom]');
       const full = '/' + lang + '/' + original + '.webp';
@@ -109,3 +113,84 @@ for (const [lang, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']
     await expect(pair).toBeHidden();
   });
 }
+
+for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']]) {
+  test('slow dinner art never replaces a ready sample or overtakes a later tap in ' + locale, async ({ page }) => {
+    await page.setViewportSize({width:390, height:844});
+    let resume;
+    const hold = new Promise(resolve => { resume = resolve; });
+    let waiting = false;
+    await page.route('**/screens/' + locale + '/build14-dinners-*.webp', async route => {
+      waiting = true;
+      await hold;
+      await route.continue();
+    });
+    try {
+      await page.goto(path, {waitUntil:'domcontentloaded'});
+      const frame = page.locator('.fl-evidence');
+      const current = frame.locator('[data-sample]:visible');
+      const next = frame.locator('[data-step="1"]');
+      const previous = frame.locator('[data-step="-1"]');
+      await expect(current.locator('.fl-phone img')).toHaveJSProperty('complete',true);
+      await next.click();
+      await expect.poll(() => waiting).toBe(true);
+      expect(await current.getAttribute('data-sample')).toBe('detective');
+      await expect(frame.locator('.fl-samples')).toHaveAttribute('aria-busy','true');
+      await next.click();
+      await expect(current).toHaveAttribute('data-sample','shop');
+      await expect(frame.locator('.fl-steps b')).toHaveText('3');
+      resume();
+      await expect(frame.locator('[data-sample=dinner] .fl-phone img')).toHaveJSProperty('complete',true);
+      await expect(current).toHaveAttribute('data-sample','shop');
+      await previous.click();
+      await expect(current).toHaveAttribute('data-sample','dinner');
+      await expect(frame.locator('.fl-samples')).not.toHaveAttribute('aria-busy','true');
+      expect(await current.locator('img').evaluateAll(images =>
+        images.length === 2 && images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+    } finally {
+      resume();
+    }
+  });
+
+  test('a missing preview keeps the localized dinner description and guide usable in ' + locale, async ({ page }) => {
+    await page.setViewportSize({width:320, height:568});
+    await page.route('**/screens/' + locale + '/build14-dinners-*.webp', route => route.abort());
+    await page.goto(path);
+    const frame = page.locator('.fl-evidence');
+    const sample = frame.locator('[data-sample="dinner"]');
+    const alt = await sample.locator('.fl-phone img').getAttribute('alt');
+    await frame.locator('[data-step="1"]').click();
+    await expect(sample.locator('.fl-image-description')).toBeVisible();
+    await expect(sample.locator('.fl-image-description')).toHaveText(alt);
+    await expect(sample.locator('.fl-art')).toBeHidden();
+    await expect(sample.locator('.fl-lesson')).toHaveAttribute('href', /#pantry-dinner$/);
+    await frame.locator('[data-step="1"]').click();
+    await expect(frame.locator('[data-sample=shop] .fl-phone')).toBeVisible();
+  });
+}
+
+test('a slow language change shows the translated dinner description until the phone is ready', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/features/');
+  await page.locator('.fl-steps [data-step="1"]').click();
+  await expect(page.locator('[data-sample=dinner] .fl-phone')).toBeVisible();
+  let resume;
+  const hold = new Promise(resolve => { resume = resolve; });
+  await page.route('**/screens/es-MX/build14-dinners-*.webp', async route => {
+    await hold;
+    await route.continue();
+  });
+  try {
+    await page.locator('.switch-lang:visible').click({noWaitAfter:true});
+    await expect(page.locator('html')).toHaveAttribute('lang','es-MX');
+    const dinner = page.locator('[data-sample=dinner]');
+    const text = dinner.locator('.fl-image-description');
+    await expect(text).toBeVisible();
+    await expect(text).toHaveText(await dinner.locator('.fl-phone img').getAttribute('alt'));
+    await expect(dinner.locator('.fl-lesson')).toBeVisible();
+    await expect(dinner.locator('.fl-art')).toBeHidden();
+    resume();
+    await expect(dinner.locator('.fl-phone')).toBeVisible();
+    await expect(text).toBeHidden();
+  } finally { resume(); }
+});
