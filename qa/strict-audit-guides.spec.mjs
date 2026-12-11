@@ -67,7 +67,8 @@ for (const locale of ['en-US', 'es-MX']) {
   test(`the first plan explanation distinguishes a copy from planning access in ${locale}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(path('/free/'));
-    await expect(page.locator('.free-lead')).toContainText(mx ? 'la copia sigue igual' : 'It won’t update');
+    await expect(page.locator('.free-lead')).toContainText(mx ? 'dos adultos' : 'two adults');
+    await expect(page.locator('.plan-choice-row').first()).toContainText(mx ? 'su copia sigue igual' : 'Later checkoffs stay on your list');
     await page.goto(path('/household/'));
     const region = page.locator('.hh-region');
     await expect(region).toContainText(mx ? 'a nombre de una persona adulta' : 'named adult planners');

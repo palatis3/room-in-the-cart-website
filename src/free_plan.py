@@ -13,8 +13,8 @@ def free_list_sharing(locale):
 def metadata(locale):
     return (
         local(locale, "Compare Free and Household iPhone plans", "Compara el plan gratis y el plan Hogar para iPhone"),
-        local(locale, "Compare Free and Household for iPhone by App Store country. See what a private list can do and how adults share shopping and meal planning.",
-              "Compara el plan gratis y el plan Hogar para iPhone según el país de tu App Store. Consulta qué incluye la lista privada y cómo se comparte una compra."),
+        local(locale, "See which iPhone plan fits your kitchen. Compare private pantry and grocery lists with shared dinner planning, annual pricing and availability in the U.S. and Mexico.",
+              "Compara la despensa y la lista privada con el menú semanal para dos personas. Consulta el precio anual y qué plan llegará a México y Estados Unidos."),
     )
 
 
@@ -44,7 +44,7 @@ def plan_choices(locale, *, household=False):
     roles_markup = "".join(f"<div><dt>{role}</dt><dd>{permissions}</dd></div>" for role, permissions in roles)
     return f'''<section class="plan-comparison {"hh-compare" if household else "free-change"}" id="{anchor}" aria-labelledby="compare-plans">
 <header class="plan-compare-head" id="{anchor}-title"><h2 id="compare-plans">{t("Compare Free and Household", "Compara el plan gratis y el plan Hogar")}</h2>
-<div class="plan-storefront"><fieldset class="plan-market"><legend>{t("App Store country", "País de la App Store")}</legend>
+<div class="plan-storefront"{'' if household else ' id="iphone-availability"'}><fieldset class="plan-market"><legend>{t("App Store country", "País de la App Store")}</legend>
 <label><input type="radio" name="plan-country" value="us"{t(" checked", "")}> {t("United States", "Estados Unidos")}</label>
 <label><input type="radio" name="plan-country" value="mx"{t("", " checked")}> {t("Mexico", "México")}</label></fieldset>
 <div class="plan-market-result" role="status" aria-atomic="true">
@@ -52,28 +52,33 @@ def plan_choices(locale, *, household=False):
 {t("Free is also planned for iPhone. No release date yet.", "El plan gratis también está previsto para iPhone. Aún no hay fecha.")}</p>
 <p data-country="mx"><strong>{t("At launch, Mexico will have the Free iPhone plan only.", "En México, la app llegará solo con el plan gratis.")}</strong>
 {t("Paid subscriptions are unavailable in Mexico. No release date yet.", "En México todavía no se puede contratar el plan Hogar. Aún no hay fecha de lanzamiento.")}</p></div>
-<a href="{route("list", locale)}#worksheet">{t("Make a free list in your browser today", "Haz hoy tu lista gratis en la web")} <span aria-hidden="true">→</span></a></div></header>
-<section class="plan-choice-row"><p class="plan-choice-label">{t("Private planning", "Planificación privada")}</p>
-<h3>{t("Free", "Plan gratis")}</h3>
-<p class="plan-limit">{t("Free at launch on iPhone in the U.S. and Mexico. No subscription needed.", "Gratis al lanzamiento para iPhone en México y Estados Unidos. Sin suscripción.")}</p>
-<ul><li>{t("Use your private grocery list offline.", "Usa tu lista privada sin conexión.")}</li>
-<li>{t("Plan one dinner at a time and save one to repeat.", "Planea una cena a la vez y guarda una para repetirla.")}</li>
-<li>{t("Send a dated copy of what’s left to buy. The other person can read it without the app. Later checkoffs stay on your list.", "Manda una copia con fecha de lo que falta comprar. La otra persona puede leerla sin la app. Si después marcas algo, su copia sigue igual.")}</li></ul>
-<a href="{free_target}">{t("See a private grocery trip", "Ve una compra con la lista privada")} <span aria-hidden="true">→</span></a></section>
+<div class="free-now"><a class="button" href="{route("list", locale)}#worksheet">{t("Try a free list in your browser", "Prueba la lista gratis en la web")} <span aria-hidden="true">→</span></a></div></div></header>
+<section class="plan-choice-row"><header class="plan-card-head"><div><p class="plan-choice-label">{t("On your own iPhone", "En tu iPhone")}</p>
+<h3>{t("Free", "Plan gratis")}</h3></div><img src="/assets/guide-pantry-square.webp" alt="" width="72" height="72" loading="lazy"></header>
+<p class="plan-price">{t("No subscription", "Sin suscripción")}</p>
+<p class="plan-purpose">{t("Use what’s in your pantry and buy just what’s missing.", "Usa lo que tienes en la despensa y compra solo lo que falta.")}</p>
+<ul><li>{t("Save package dates and choose when to get a reminder.", "Guarda las fechas de los envases y elige cuándo recibir un recordatorio.")}</li>
+<li>{t("Plan one dinner at a time. Save a favorite to repeat.", "Planea una cena a la vez y guarda una favorita para repetirla.")}</li>
+<li>{t("Check off groceries offline. Send someone a dated copy. Later checkoffs stay on your list.", "Marca lo que llevas sin conexión. Manda una copia con fecha. Si marcas algo después, su copia sigue igual.")}</li></ul>
+<a class="plan-story-link" href="{free_target}">{t("See how to keep a missing item on your list", "Ve cómo dejar en la lista lo que falta")} <span aria-hidden="true">→</span></a></section>
 <label class="plan-show-example"><input type="checkbox" aria-controls="plan-us-example plan-us-roles"> {t("Show the U.S. Household example", "Ver el ejemplo del plan Hogar en Estados Unidos")}</label>
-<section id="plan-us-example" class="plan-choice-row plan-annual"><p class="plan-choice-label">{t("Shared planning · U.S. only", "Planificación compartida · solo en EE. UU.")}</p>
-<h3>{t("Household Annual", "Plan Hogar anual")}</h3>
-<p class="plan-limit plan-example-price">{t("Planned U.S. price: USD 49.99 per year.", "Precio previsto en Estados Unidos: USD 49.99 al año.")}</p>
-<p>{t("Up to two adults can save a week of dinners. Each seat belongs to one named adult. Apple shows the price before purchase. The plan renews each year until the payer cancels.",
-"Hasta dos personas adultas pueden guardar un menú semanal. Cada lugar lleva un nombre. Apple muestra el precio antes de la compra. El plan se renueva cada año hasta que quien paga lo cancele.")}</p>
-<p>{t("Some shared trips let two people check off items together online. The assigned shopper picks one other adult with trip access and the items both can mark live. Only the assigned shopper checks out.", "Algunas compras permiten marcar productos entre dos con conexión. Quien lleva la compra elige a otra persona adulta con acceso y los productos que ambas pueden marcar. Solo quien lleva la compra paga en caja.")}</p>
-<div class="plan-choice-links"><a href="{route("shared", locale)}#picking">{t("Try the live list with three bags of rice", "Prueba la lista en vivo con tres bolsas de arroz")} <span aria-hidden="true">→</span></a>
-<a href="{oats_target}">{t("See a shared request for oats", "Ve cómo se pide avena en una compra compartida")} <span aria-hidden="true">→</span></a></div></section>
+<section id="plan-us-example" class="plan-choice-row plan-annual"><header class="plan-card-head"><div><p class="plan-choice-label">{t("Shared planning · U.S. only", "Para planear juntos · Solo EE. UU.")}</p>
+<h3>{t("Household Annual", "Plan Hogar anual")}</h3></div><img src="/assets/kitchen/basket.webp" alt="" width="72" height="72" loading="lazy"></header>
+<p class="plan-price plan-example-price">USD 49.99 <span>{t("per year", "al año")}</span></p>
+<p class="plan-purpose">{t("Plan a week of dinners together and reuse it next week.", "Planeen las cenas de la semana y guarden el menú para usarlo de nuevo.")}</p>
+<ul><li>{t("One subscription covers up to two planners. The payer picks them by name.", "Una suscripción cubre hasta dos lugares para planear. Quien paga los asigna por nombre.")}</li>
+<li>{t("On trips with live sharing, the shopper chooses the other adult and the items both can mark live. Only the assigned shopper checks out.", "En las compras que admiten una lista en vivo, quien hace el súper elige a la otra persona y los productos que ambas pueden marcar. Solo quien lleva la compra paga en caja.")}</li></ul>
+<p class="plan-terms">{t("Apple shows the final price. Renews yearly until canceled in Apple Subscriptions.", "Apple muestra el precio final. Se renueva cada año hasta que se cancele en Suscripciones de Apple.")}</p>
+<div class="plan-choice-links"><a class="plan-story-link" href="{oats_target}">{t("See how Ana picks a backup for the oats", "Ve cómo Ana elige otra avena")} <span aria-hidden="true">→</span></a>
+<a href="{route("shared", locale)}#picking">{t("Try a shared grocery list", "Prueba una lista del súper compartida")} <span aria-hidden="true">→</span></a></div></section>
 <section id="plan-us-roles" class="plan-roles"><h3>{t("Who needs a planning seat?", "¿Quién necesita un lugar para planear?")}</h3><dl>{roles_markup}</dl>
-<a href="{restore_help}">{t("Already paid? Get help restoring access", "¿Ya pagaste? Consulta cómo recuperar el acceso")} <span aria-hidden="true">↗</span></a></section>
+</section>
 <details id="{sharing}" data-language-detail><summary>{t("Can two people check off items with Free?", "¿Dos personas pueden marcar productos con el plan gratis?")}</summary>
 <p>{free_list_sharing(locale)}</p>
-<a href="{route("shared", locale)}#picking">{t("See who can edit a shared trip", "Ver quién puede editar una compra compartida")}</a></details></section>
+<a href="{route("shared", locale)}#picking">{t("See who can edit a shared trip", "Ver quién puede editar una compra compartida")}</a></details>
+<nav class="plan-care" aria-label="{t("Subscription help", "Ayuda con la suscripción")}">
+<a href="{restore_help}">{t("Restore a purchase", "Restaurar una compra")}</a>
+<a href="{route("household", locale)}#hh-restore">{t("Manage renewal", "Administrar la renovación")}</a></nav></section>
 <script src="/assets/plan-country.js" defer></script>'''
 
 
@@ -88,7 +93,6 @@ def render(locale):
             "Frijoles negros en la lista del iPhone. Hay dos de tres latas en el carrito y falta una.")
     stem = "08-beans-partial"
     screen = f"/assets/screens/{locale}/{stem}"
-    list_button = link("list", t("Make a free list in my browser", "Hacer mi lista gratis en la web"), "#worksheet", "button")
 
     jobs = (
         (t("Save taco night", "Guarda la cena de tacos"),
@@ -126,15 +130,16 @@ def render(locale):
     job_rows = "".join(f'<div><dt>{name}</dt><dd><p>{description}</p>{action}</dd></div>' for name, description, action in jobs)
     return f'''<article class="free-plan wrap">
 <nav class="free-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}">{link("home", label("home", locale))}<span aria-hidden="true"> / </span><span aria-current="page">{label("free", locale)}</span></nav>
-<div class="free-intro">
-<header class="free-heading"><p class="free-kicker">{t("Free plan · iPhone preview", "Plan gratis · Vista previa para iPhone")}</p>
-<h1>{t("Plan dinner and shop offline", "Planea la cena y compra sin señal")}</h1>
-<p class="free-lead">{t("Plan one dinner at a time on your iPhone. Take your private list to the store and check off groceries without a signal. Send a dated copy of what’s left. It won’t update when you check off more items.", "Planea una cena a la vez en tu iPhone. En el súper, marca lo que llevas en tu lista privada aunque no haya señal. Manda una copia con fecha de lo que falta. Si marcas más productos, la copia sigue igual.")}</p>
-<p id="iphone-availability" class="free-release">{t("Free at launch in the U.S. and Mexico. No iPhone release date yet.", "El plan será gratis en México y EE. UU. Aún no hay fecha de lanzamiento para iPhone.")}</p>
-<div class="free-now">{list_button}<p>{t("Works today without an account. The list stays in this browser.", "Ya funciona sin cuenta. La lista se guarda en este navegador.")}</p></div>
-<nav class="guide-jumps" aria-label="{t("In this guide", "En esta guía")}">
-{link("free", t("Compare Free and Household", "Comparar el plan gratis y el plan Hogar"), "#compare-plans")}
-{link("free", t("Using the list offline", "Usar la lista sin conexión"), "#free-offline-list")}</nav></header>
+<header class="free-heading">
+<div><p class="free-kicker">{t("Plans for iPhone · Preview", "Planes para iPhone · Vista previa")}</p>
+<h1>{t("Who’s planning dinner?", "¿Quién planea la cena?")}</h1>
+<p class="free-lead">{t("Keep your pantry and list on one iPhone with Free. With Household in the U.S., two adults can plan the week together.", "Con el plan gratis, lleva la despensa y la lista en tu iPhone. Con el plan Hogar en EE. UU., dos adultos pueden planear juntos la semana.")}</p>
+<nav class="plan-start" aria-label="{t("Explore the plans", "Conoce los planes")}">
+{link("free", t("Compare the plans", "Comparar los planes"), "#compare-plans")}
+{link("free", t("See a grocery trip", "Ver una compra"), "#free-example")}</nav></div>
+<picture class="plan-table-photo"><source media="(min-width: 48rem)" srcset="/assets/taco-table-wide-560.avif"><img src="/assets/taco-table-mobile-200.avif" width="200" height="200" alt=""></picture></header>
+{plan_choices(locale)}
+<div class="free-story-grid">
 <section class="free-example" id="free-example" aria-labelledby="free-example-title">
 <p class="free-kicker">{t("On the iPhone list", "En la lista del iPhone")}</p>
 <h2 id="free-example-title">{t("Two cans for tacos. One for soup.", "Dos latas para los tacos y una para la sopa.")}</h2>
@@ -145,8 +150,7 @@ def render(locale):
 <figcaption>{t("Two cans are in the cart. The list still calls for one more.", "Hay dos latas en el carrito. La lista indica que falta una.")}</figcaption></figure>
 <p>{t("Send Ana a dated copy when you’re back online. If you find the last can and check it off, <strong>Ana’s copy still shows one can.</strong>", "Cuando vuelvas a tener señal, mándale a Ana una copia con fecha. Si luego encuentras la última lata y la marcas, <strong>en la copia de Ana sigue faltando una.</strong>")}</p>
 {link("shopping", t("Follow this shopping trip", "Seguir esta compra en el iPhone"), "#aisle-title")}</section>
-</div>
 <section class="free-tools" id="free-tools" aria-labelledby="free-tools-title"><h2 id="free-tools-title">{t("What you can do with Free", "Qué puedes hacer con el plan gratis")}</h2><dl>{job_rows}</dl></section>
-{plan_choices(locale)}
+</div>
 <section class="free-tools free-questions" id="free-questions" aria-labelledby="free-faq-title"><h2 id="free-faq-title">{t("Using Free on iPhone", "Cómo usar el plan gratis en el iPhone")}</h2><div>{faq_rows}</div></section>
 </article>'''
