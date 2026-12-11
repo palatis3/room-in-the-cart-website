@@ -60,7 +60,8 @@ def plan_choices(locale, *, household=False):
 <ul><li>{t("Save package dates and choose when to get a reminder.", "Guarda las fechas de los envases y elige cuándo recibir un recordatorio.")}</li>
 <li>{t("Plan one dinner at a time. Save a favorite to repeat.", "Planea una cena a la vez y guarda una favorita para repetirla.")}</li>
 <li>{t("Check off groceries offline. Send someone a dated copy. Later checkoffs stay on your list.", "Marca lo que llevas sin conexión. Manda una copia con fecha. Si marcas algo después, su copia sigue igual.")}</li></ul>
-<a class="plan-story-link" href="{free_target}">{t("See how to keep a missing item on your list", "Ve cómo dejar en la lista lo que falta")} <span aria-hidden="true">→</span></a></section>
+<div class="plan-choice-links"><a class="plan-story-link" href="{free_target}">{t("See how to keep a missing item on your list", "Ve cómo dejar en la lista lo que falta")} <span aria-hidden="true">→</span></a>
+<a href="{route("free", locale)}#free-offline-list">{t("See how to shop offline", "Ve cómo hacer el súper sin conexión")} <span aria-hidden="true">→</span></a></div></section>
 <label class="plan-show-example"><input type="checkbox" aria-controls="plan-us-example plan-us-roles"> {t("Show the U.S. Household example", "Ver el ejemplo del plan Hogar en Estados Unidos")}</label>
 <section id="plan-us-example" class="plan-choice-row plan-annual"><header class="plan-card-head"><div><p class="plan-choice-label">{t("Shared planning · U.S. only", "Para planear juntos · Solo EE. UU.")}</p>
 <h3>{t("Household Annual", "Plan Hogar anual")}</h3></div><img src="/assets/kitchen/basket.webp" alt="" width="72" height="72" loading="lazy"></header>
