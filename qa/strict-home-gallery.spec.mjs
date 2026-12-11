@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
   const es = lang === 'es';
-  const topics = es ? ['Cena', 'Recordatorios', 'Vista de la lista', 'Tickets'] : ['Dinner', 'Reminders', 'List preview', 'Receipts'];
+  const topics = es ? ['Cena', 'Poner un recordatorio', 'Vista de la lista', 'Escanear un ticket'] : ['Dinner', 'Set a reminder', 'List preview', 'Scan a receipt'];
   const tool = es ? '/es/plan-de-comidas/#ingredient-dinners' : '/meal-planner/#ingredient-dinners';
   const list = es ? '/es/lista-del-super/#worksheet' : '/grocery-list/#worksheet';
   const reminder = es ? '/es/iphone/inventario-de-alimentos/#package-date' : '/iphone/food-inventory/#package-date';
@@ -20,7 +20,11 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     const gallery = page.locator('[data-kitchen-gallery]');
     const group = gallery.getByRole('group');
     await expect(group.getByRole('button')).toHaveText(topics);
-    for (const button of await group.getByRole('button').all()) await expect(button).toBeInViewport({ratio:1});
+    for (const button of await group.getByRole('button').all()) {
+      await expect(button).toBeInViewport({ratio:1});
+      const box = await button.boundingBox();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
     const picture = gallery.locator('.gallery-art:visible');
     expect((await group.boundingBox()).y + (await group.boundingBox()).height).toBeLessThanOrEqual((await picture.boundingBox()).y + 1);
     await expect(gallery.getByRole('button', {name:play})).toBeVisible();
