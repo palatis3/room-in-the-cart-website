@@ -84,3 +84,38 @@ test('keeps older checks, readable measures, and ambiguous shopping text when re
   await page.locator('[data-store-undo]').click();
   await expect(page.locator('#store-mode li').filter({has:page.locator('[data-store-id=weight]')})).toContainText('½ kilo');
 });
+
+for (const [index, locale] of locales.entries()) {
+  test('records partial egg and tomato counts transferred from the recipe scaler on ' + locale.path, async ({page}) => {
+    const es = index === 1;
+    await page.goto(es ? '/es/herramientas/calculadora-de-porciones/' : '/tools/recipe-scaler/');
+    await page.locator('#rs-dinner').fill('4');
+    await page.locator('#rs-lunch').fill('2');
+    await expect(page.locator('[data-shortages]')).toHaveText(es ? '8 huevos y 3 jitomates' : '8 eggs and 3 tomatoes');
+    await page.locator('[data-transfer]').click();
+    await page.locator('[data-open-list]').click();
+    await expect(page).toHaveURL(url => url.pathname === locale.path);
+    await page.locator('[data-list-view=store]').click();
+    const items = page.locator('#store-mode li');
+    const eggs = items.filter({has:page.locator('[data-store-id$="original-eggs"]')});
+    const tomatoes = items.filter({has:page.locator('[data-store-id$="original-tomato"]')});
+    const pick = async (item, number) => {
+      await item.locator('[data-partial-for]').click();
+      const input = item.getByRole('spinbutton');
+      await expect(input).toHaveAttribute('step', '1');
+      await input.fill(number);
+      await item.locator('[type=submit]').click();
+    };
+    await pick(eggs, '3');
+    await pick(tomatoes, '2');
+    await page.reload();
+    await expect(eggs.locator('.fg-store-amount')).toHaveText(es ? 'En el carrito: 3 huevos · Falta: 5 huevos' : 'In cart: 3 eggs · Left: 5 eggs');
+    await expect(tomatoes.locator('.fg-store-amount')).toHaveText(es ? 'En el carrito: 2 jitomates · Falta: 1 jitomate' : 'In cart: 2 tomatoes · Left: 1 tomato');
+    await tomatoes.getByRole('checkbox').check();
+    await page.goto(locales[1-index].path + '#store-mode');
+    await page.locator('[data-store-undo]').click();
+    await expect(tomatoes.getByRole('checkbox')).not.toBeChecked();
+    await expect(tomatoes.locator('.fg-store-amount')).toHaveText(es ? 'In cart: 2 tomatoes · Left: 1 tomato' : 'En el carrito: 2 jitomates · Falta: 1 jitomate');
+    await expect(eggs.locator('.fg-store-amount')).toHaveText(es ? 'In cart: 3 eggs · Left: 5 eggs' : 'En el carrito: 3 huevos · Falta: 5 huevos');
+  });
+}

@@ -20,7 +20,7 @@ const fractions = {'¼': '.25', '½': '.5', '¾': '.75', '1/4': '.25', '1/2': '.
 
 function explicitBasis(source, units) {
   if (typeof source !== 'string') return null;
-  const match = /^(.*?)\s+([a-z]+)$/i.exec(source.trim());
+  const match = /^(.*?)\s+([\p{L}]+)$/u.exec(source.trim().normalize('NFC'));
   if (!match) return null;
   const unit = Object.keys(units).find(key => units[key].includes(match[2].toLowerCase()));
   if (!unit) return null;
@@ -34,13 +34,22 @@ export function worksheetPriceBasis(source) {
   return explicitBasis(source, priceUnits);
 }
 
+// An explicit food count can be picked individually, regardless of the shelf pack size.
+const foodCounts = {
+  egg: [['egg', 'eggs'], ['huevo', 'huevos']],
+  tomato: [['tomato', 'tomatoes'], ['jitomate', 'jitomates']],
+  tortilla: [['tortilla', 'tortillas'], ['tortilla', 'tortillas']],
+  lime: [['lime', 'limes'], ['limón', 'limones']],
+};
 const pickupUnits = {
+  ...Object.fromEntries(Object.entries(foodCounts).map(([unit, labels]) => [unit, labels.flat()])),
   ...priceUnits,
   piece: [...priceUnits.piece, 'pza', 'pzas', 'each'],
   oz: ['oz', 'ounce', 'ounces', 'onza', 'onzas'],
   lb: ['lb', 'lbs', 'pound', 'pounds', 'libra', 'libras'],
 };
 const countLabels = {
+  ...foodCounts,
   can: [['can', 'cans'], ['lata', 'latas']],
   bag: [['bag', 'bags'], ['bolsa', 'bolsas']],
   box: [['box', 'boxes'], ['caja', 'cajas']],
@@ -49,7 +58,7 @@ const countLabels = {
   piece: [['piece', 'pieces'], ['pieza', 'piezas']],
 };
 
-// Partially picked quantities use the same explicit units as shelf prices.
+// Counted units need at least two whole items to allow a partial pickup.
 export function pickupBasis(quantity) {
   const text = quantity.trim();
   const basis = /^\d+$/.test(text) ? {qty:text, unit:''} : explicitBasis(text, pickupUnits);
