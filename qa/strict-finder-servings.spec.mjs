@@ -1,9 +1,9 @@
 import {expect, test} from '@playwright/test';
 
 for (const m of [
-  {week:'/meal-planner/', list:'/grocery-list/', label:'Servings for this dinner', dish:'quesadillas',
+  {week:'/meal-planner/', list:'/grocery-list/', label:/^Servings for /, dayNames:['Monday','Tuesday','Friday'], dish:'quesadillas',
     product:'Cheddar', two:'3 oz', four:'6 oz', yield:'Serves 4', note:'Keep the peppers separate', suffix:'servings'},
-  {week:'/es/plan-de-comidas/', list:'/es/lista-del-super/', label:'Porciones para esta cena', dish:'enfrijoladas',
+  {week:'/es/plan-de-comidas/', list:'/es/lista-del-super/', label:/^Porciones para el /, dayNames:['lunes','martes','viernes'], dish:'enfrijoladas',
     product:'Frijoles cocidos y escurridos', two:'300 g', four:'600 g', yield:'Para 4 personas', note:'Servir la salsa aparte', suffix:'porciones'},
 ]) {
   test('changing the selected dinner to four rescales its list and keeps other nights and open edits on ' + m.week, async ({page}) => {
@@ -17,6 +17,7 @@ for (const m of [
     const house = page.locator('#wm-household');
     const supply = finder.locator('[name=available]').first();
     const originalSupply = await supply.inputValue();
+    await expect(servings).toHaveAccessibleName(new RegExp(m.dayNames[0]+'$'));
     await expect(servings).toHaveValue('2');
     await expect(candidate.locator('li')).toContainText([m.product + ' · ' + m.two]);
     await tuesday.locator('summary').click();
@@ -26,6 +27,7 @@ for (const m of [
     await monday.locator('summary').click();
     await monday.locator('[name=servings]').selectOption('3'); // An unsubmitted change on another day.
     await day.selectOption('1');
+    await expect(servings).toHaveAccessibleName(new RegExp(m.dayNames[1]+'$'));
     await servings.selectOption('4');
     await expect(candidate.locator('li')).toContainText([m.product + ' · ' + m.four]);
     await expect(page.locator('.wm-cook p').first()).toHaveText(m.yield);
@@ -68,6 +70,7 @@ for (const m of [
     const day = finder.locator('[name=matchDay]');
     const servings = finder.getByRole('combobox',{name:m.label,exact:true});
     await day.selectOption('4');
+    await expect(servings).toHaveAccessibleName(new RegExp(m.dayNames[2]+'$'));
     await servings.selectOption('4');
     await day.selectOption('2');
     await expect(servings).toHaveValue('2');

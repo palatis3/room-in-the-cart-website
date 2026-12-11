@@ -4,6 +4,19 @@ for (const [path, label] of [
   ['/meal-planner/', 'See dinner suggestions'],
   ['/es/plan-de-comidas/', 'Ver las cenas sugeridas'],
 ]) {
+  test('the pantry arrival offers keyboard access to the first count on a small phone on ' + path, async ({page}) => {
+    await page.setViewportSize({width:320,height:568});
+    await page.goto(path + '?from=pantry#ingredient-dinners');
+    const link = page.locator('[data-enter-amounts]');
+    await expect(link).toBeInViewport({ratio:1});
+    await link.press('Enter');
+    const amount = page.locator('[name=available]').first();
+    await expect(amount).toBeFocused();
+    await expect(amount).toBeInViewport({ratio:1});
+    await amount.fill('4');
+    await expect(page.locator('[data-jump-matches]')).toBeVisible();
+  });
+
   test('reaches the current valid dinner by keyboard after editing the first ingredient on ' + path, async ({page}) => {
     await page.setViewportSize({width:360, height:740});
     await page.goto(path + '#ingredient-dinners');

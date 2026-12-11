@@ -117,6 +117,11 @@ function servingOptions(value) {
 function servingCount(locale, number) {
   return number + ' ' + (number === 1 ? tr(locale, 'serving', 'porción') : tr(locale, 'servings', 'porciones'));
 }
+function dinnerServingsLabel(locale, dayIndex) {
+  const day = weeks[locale].days[dayIndex];
+  return locale === 'es-MX' ? 'Porciones para el ' + day.toLowerCase() : 'Servings for ' + day;
+}
+
 function removalName(locale, name, position) {
   return tr(locale, 'Remove ', 'Quitar ') + (name.trim() || tr(locale, 'ingredient ', 'ingrediente ') + position);
 }
@@ -271,7 +276,7 @@ function foodFields(locale, foods, offset = 0) {
     const example = source === 'example' && Number(amount) > 0
       ? `<small data-example-amount> · ${t('Example', 'Ejemplo')}</small>` : '';
     return `<div class="wm-food" data-food-id="${h(id)}" data-food-source="${source}"><label><span>${t('Ingredient', 'Ingrediente')} ${offset + i + 1}${example}</span><span class="wm-food-picker"><select name="food">${options}</select><span class="wm-food-value" aria-hidden="true">${h(selectedName)}</span></span></label>
-      <label><span>${t('Available', 'Disponible')} (<span data-food-unit>${units[unit][locale === 'es-MX' ? 1 : 0]}</span>)</span><input name="available" type="number" min="0" max="1000000" step=".001" required value="${h(amount)}"></label>
+      <label><span>${t('Available', 'Disponible')} (<span data-food-unit>${units[unit][locale === 'es-MX' ? 1 : 0]}</span>)</span><input ${offset + i === 0 ? 'id="wm-first-amount" ' : ''}name="available" type="number" min="0" max="1000000" step=".001" required value="${h(amount)}"></label>
       <small id="wm-count-${offset + i + 1}" data-food-prompt hidden>${t('Enter how much you have. Enter 0 if you have none.', 'Anota cuánto tienes. Si no tienes, escribe 0.')}</small></div>`;
   }).join('');
 }
@@ -294,6 +299,7 @@ function ingredientFinder(locale, state, personal) {
     </div>
     <div class="wm-finder-head"><h2 id="wm-match-heading">${personal ? t('Your dinner ingredients', 'Tus ingredientes para la cena') : t('Dinner with example ingredients', 'Cena con ingredientes de ejemplo')}</h2>
     <button type="button" class="wm-action wm-interactive" data-personal-ingredients ${personal ? 'hidden' : ''}>${t('Use my ingredients', 'Usar mis ingredientes')}</button></div>
+    <a class="wm-results-jump" data-enter-amounts hidden href="#wm-first-amount">${t('Enter ingredient amounts', 'Anotar cantidades')} <span aria-hidden="true">↓</span></a>
     <div class="wm-quick-match" ${first ? '' : 'hidden'} data-quick-match><strong>${h(first?.title || '')}</strong><span>${first ? h(summary) : ''}</span></div>
     <div class="wm-finder-head">
     <p>${t('Leave out anything you’ve set aside.', 'Descuenta lo que ya apartaste.')} <span data-finder-example>${t('Example for two · 1 can of beans and 4 tortillas leave just the cheddar to buy.', 'Ejemplo para dos · Con tortillas, queso y cebolla solo faltan los frijoles para las enfrijoladas.')}</span></p>
@@ -305,7 +311,8 @@ function ingredientFinder(locale, state, personal) {
     <form class="wm-match-form">${foodFields(locale,foods)}
       <button class="wm-text" type="button" data-add-food>+ ${t('Add a food', 'Agregar un alimento')}</button>
       <div class="wm-match-schedule"><label>${t('Plan for', 'Día de la cena')}<select name="matchDay">${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}</select></label>
-      <label>${t('Servings for this dinner', 'Porciones para esta cena')}<select id="wm-match-servings">${servingOptions(state.nights[0].servings)}</select></label></div>
+      <label><span data-day-servings-label>${dinnerServingsLabel(locale, 0)}</span><select id="wm-match-servings" aria-describedby="wm-servings-by-day">${servingOptions(state.nights[0].servings)}</select></label>
+      <p id="wm-servings-by-day">${t('Each day keeps its own serving count.', 'Cada día conserva su número de porciones.')}</p></div>
     </form></fieldset>
     </div>
     <fieldset class="wm-suggestions wm-finder-lock" disabled>
@@ -432,7 +439,9 @@ function restoreWork(locale, state) {
 // Only a deliberate directory link offers a one-use list of catalog IDs. A
 // reload can replay its own history entry without consuming a later search.
 function directoryFoods(knownIds) {
-  if (new URL(location.href).searchParams.get('from') !== 'features') return null;
+  const from = new URL(location.href).searchParams.get('from');
+  if (from === 'tools') return [];
+  if (from !== 'features') return null;
   const key = 'roominthecart:feature-directory:dinner';
   let foods = history.state?.featureDinnerFoods;
   if (!Array.isArray(foods)) {
@@ -616,6 +625,8 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     root.querySelector('[data-finder-example]').hidden = !sample || mode === 'personal' || pantryEntry || searchedFoods || servings !== 2 ||
       !!finder.querySelector('.wm-food:not([data-food-source="example"])');
     matchServings.value = String(servings);
+    finder.querySelector('[data-day-servings-label]').textContent = dinnerServingsLabel(locale, day);
+    root.querySelector('[data-enter-amounts]').hidden = !pantryEntry || !finder.querySelector('#wm-first-amount');
     const sheet = readDraft(worksheetKey('list'));
     const priorImports = new Set(Array.isArray(sheet?.rows) ? sheet.rows.map(row => row?.recipeSource?.recipeKey) : []);
     matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings, priorImports, sample)
@@ -766,6 +777,9 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       ...searchedFoods.filter(id => !existing.has(id)).map(id => [id, '', 'manual']),
       ...entered,
     ];
+    if (!pairs.length && new URL(location.href).searchParams.get('from') === 'tools') {
+      pairs = [[weeks[locale].groceries[0][0], '', 'manual']];
+    }
     source.textContent = searchedFoods.length
       ? t('Check the amounts you have for the foods you searched for.', 'Revisa cuánto tienes de los alimentos que buscaste.')
       : t('Choose the foods you have and enter their amounts.', 'Elige los alimentos que tienes y anota sus cantidades.');
@@ -876,7 +890,10 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       replaceNight(index, input.value).querySelector('[data-switch-night]').focus();
     }
     if (input.tagName === 'SELECT' && input.form) markInput(input);
-    if (input.form === finder) {
+    if (input === finder.elements.matchDay) {
+      const day = Number(input.value);
+      announce(weeks[locale].days[day] + ' · ' + servingCount(locale, state.nights[day].servings));
+    } else if (input.form === finder) {
       const prompt = finder.querySelector('[data-food-prompt]:not([hidden])');
       announce(prompt ? prompt.textContent : t('Dinner suggestions updated.', 'Se actualizaron las cenas sugeridas.'));
     }
