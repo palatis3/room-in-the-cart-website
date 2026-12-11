@@ -18,6 +18,9 @@ if (worksheet) {
   const add = worksheet.querySelector('[data-add-line]');
   const reset = worksheet.querySelector('[data-reset-sheet]');
   const status = worksheet.querySelector('[data-sheet-status]');
+  const quickEntry = worksheet.querySelector('[data-quick-grocery]');
+  const quickButton = quickEntry?.querySelector('[type=submit]');
+  const startLabel = quickButton?.textContent;
   const fields = row => [...row.querySelectorAll('input[type=text]')];
   const pendingQuantities = new WeakMap();
   const savedValue = field => pendingQuantities.get(field) ?? field.value;
@@ -55,6 +58,8 @@ if (worksheet) {
     if (pantry) updatePantryActions();
     worksheet.querySelector('[data-sheet-example]').hidden = !sampleOnly;
     if (kind !== 'list') return;
+    const actionLabel = sampleOnly ? startLabel : t('Add item', 'Agregar');
+    if (quickButton.textContent !== actionLabel) quickButton.textContent = actionLabel;
     previousButton.hidden = !previousLists.length;
     const named = [...rows.rows].filter(row => fields(row)[0].value.trim());
     const recovery = worksheet.querySelector('[data-list-recovery]');
@@ -300,14 +305,19 @@ if (worksheet) {
     if (kind === 'list') Object.assign(draft, {sampleOnly, lastPick, importReceipt});
     return draft;
   }
-  function persist() {
+  function persist({addedName} = {}) {
     displayTitle();
     const draft = currentList();
     if (previousLists.length) draft.previousLists = previousLists;
     const store = saveDraft(key, draft);
     memoryDraft = store ? null : draft;
     const hint = store === 'localStorage' ? localHint : store === 'sessionStorage' ? sessionHint : noStorageHint;
-    if (status.textContent !== hint) status.textContent = hint;
+    let message = hint;
+    if (addedName) {
+      const saved = store === 'localStorage' ? t('List saved.', 'Lista guardada.') : hint;
+      message = t('Added ', 'Agregaste ') + addedName + '. ' + saved;
+    } else if (status.parentElement === quickEntry) placeListActions();
+    if (status.textContent !== message) status.textContent = message;
     return store;
   }
   restore();
@@ -368,7 +378,7 @@ if (worksheet) {
         (!sameUnit || losePick || lastPick.beforePartial >= next.total)) lastPick = null;
     return true;
   }
-  function editField(target, committing = false) {
+  function editField(target, committing = false, saveOptions) {
     const row = target.closest('tr');
     const [name, quantity] = fields(row);
     if (kind === 'list' && target === quantity && !acceptQuantity(row, target, committing)) return;
@@ -389,7 +399,7 @@ if (worksheet) {
     }
     row.dataset.edited = 'true';
     sampleOnly = false;
-    persist();
+    persist(saveOptions);
     refreshStore();
   }
   rows.addEventListener('input', ({target}) => editField(target));
@@ -435,6 +445,36 @@ if (worksheet) {
     worksheet.querySelector('[data-list-starters]').hidden = false;
     const blank = worksheet.querySelector('[data-blank-sheet]');
     blank.hidden = false;
+    const groceryName = quickEntry.elements.grocery;
+    quickEntry.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = groceryName.value.trim();
+      if (!name) {
+        groceryName.value = '';
+        groceryName.reportValidity();
+        return;
+      }
+      if (sampleOnly) {
+        rows.replaceChildren();
+        lastPick = null;
+        importReceipt = null;
+        refreshReceipt();
+      }
+      // A blank printable sheet has empty lines ready to use. Keep any line
+      // with shopping history, including an edited item whose name was erased.
+      let row = [...rows.rows].find(row => Object.keys(row.dataset).every(key => key === 'id')
+        && !row.querySelector('[type=checkbox]').checked && fields(row).every(field => field.value === ''));
+      if (!row) {
+        row = displayRow({id:crypto.randomUUID(), values:['', '', '']}, rows.rows.length + 1);
+        rows.append(row);
+      }
+      const item = fields(row)[0];
+      item.value = name;
+      if (status.parentElement !== quickEntry) quickEntry.querySelector('.fg-quick-fields').before(status);
+      editField(item, false, {addedName:name});
+      quickEntry.reset();
+      groceryName.focus();
+    });
     const focusTitle = () => {
       sheetTitle.tabIndex = -1;
       sheetTitle.focus();
@@ -624,6 +664,7 @@ if (worksheet) {
     const groups = panel.querySelector('[data-store-groups]');
     const toolbar = viewSwitch.parentElement;
     const printControls = toolbar.querySelector('.fg-list-print-controls');
+    const printAll = printControls.querySelector('.fg-sheet-print');
     const printScope = worksheet.querySelector('.fg-print-scope');
     const viewKey = key + ':view';
     const sheetRow = id => [...rows.rows].find(row => row.dataset.id === id);
@@ -765,20 +806,28 @@ if (worksheet) {
     // Put the imported groceries in reach before secondary list and print actions.
     const starters = worksheet.querySelector('.fg-list-starters');
     placeListActions = () => {
-      if (receiptHost.hidden) viewSwitch.after(blank);
-      else reset.before(blank);
+      if (receiptHost.hidden) {
+        viewSwitch.after(blank);
+        toolbar.before(quickEntry);
+      } else {
+        reset.before(blank);
+        rows.closest('table').after(quickEntry);
+      }
+      quickEntry.hidden = !panel.hidden;
+      if (panel.hidden && receiptHost.hidden) toolbar.append(printAll);
+      else printControls.prepend(printAll);
       if (!panel.hidden) panel.after(printControls, printScope, status);
       else {
         toolbar.after(status);
-        if (receiptHost.hidden) {
-          toolbar.append(printControls);
-          starters.after(printScope);
-        } else starters.before(printControls, printScope);
+        starters.before(printControls, printScope);
       }
     };
     function switchView(mode, remember) {
       const store = mode === 'store';
       worksheet.dataset.view = mode;
+      const exampleLabel = worksheet.querySelector('[data-sheet-example]');
+      if (store) panel.before(exampleLabel);
+      else rows.closest('table').before(exampleLabel);
       panel.hidden = !store;
       placeListActions();
       for (const button of viewSwitch.querySelectorAll('button')) {
