@@ -152,6 +152,30 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         await page.waitForFunction(() => scrollY < 2);
       }
     }
+    // Tap at the visible sticky control just as a finger would. A locator click
+    // may scroll the document itself before clicking and mask a misplaced header.
+    for (const lang of ['en', 'es']) {
+      await page.goto(base + '/support/?lang=' + lang + '#receipt-draft-' + lang);
+      if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await page.locator('#receipt-draft-' + lang).evaluate(el => el.scrollIntoView());
+      const before = await page.evaluate(() => scrollY);
+      const menu = page.locator('.help-menu:visible');
+      const trigger = menu.locator(':scope > summary');
+      const box = await trigger.boundingBox();
+      assert.ok(before > 240 && box && box.y >= 0 && box.y + box.height < 150, 'menu stays in reach');
+      await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
+      await page.waitForFunction(() => !!document.querySelector('.help-menu[open]'));
+      const path = lang === 'es' ? '/es/plan-gratis/#compare-plans' : '/free/#compare-plans';
+      assert.ok(await menu.locator('a[href="https://roominthecart.com' + path + '"]').isVisible(), 'plans reachable');
+      const grocery = page.locator('.masthead .list-shortcut:visible').first();
+      assert.equal(await grocery.getAttribute('href'), 'https://roominthecart.com' +
+        (lang === 'es' ? '/es/lista-del-super/#worksheet' : '/grocery-list/#worksheet'));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+        'menu fits without horizontal scrolling');
+      await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
+      await page.waitForFunction(() => !document.querySelector('.help-menu[open]'));
+      assert.ok(Math.abs(await page.evaluate(() => scrollY) - before) <= 2, 'reading position preserved');
+    }
     await page.setViewportSize({ width: 740, height: 320 });
     await page.goto(base + '/privacy/?lang=es#rights-es');
     const landscape = await measure(page.locator('#rights-es'));
