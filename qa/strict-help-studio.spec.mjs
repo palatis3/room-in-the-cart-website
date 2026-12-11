@@ -3,18 +3,18 @@ import {useLocalHelp} from './help-host.mjs';
 
 const help = 'https://help.roominthecart.com/support';
 const queries = {
-  restore: ['I already paid', 'ya pagué', 'paid but still free', 'no aparece mi suscripción'],
+  restore: ['I already paid', 'ya pagué', 'paid but still free', 'no aparece mi suscripción', 'missing subscription', 'ya pagué y no tengo acceso'],
   'signin-code': ['I can’t sign in', 'no me manda el código', 'my code hasn’t arrived', 'no me llega el codigo'],
   'household-invite': ['invitation code', 'código de invitación'],
   'invite-adult': ['my invitation expired', 'mi invitación caducó'],
   renewal: ['I got charged', 'me cobraron', 'renewal date', 'cómo cancelo mi suscripción'],
-  refund: ['how do I get a refund', 'me cobraron dos veces', 'subscription refund', 'necesito un reembolso'],
+  refund: ['how do I get a refund', 'me cobraron dos veces', 'subscription refund', 'necesito un reembolso', 'charged twice', 'cobro doble'],
   household: ['who can see my budget', 'quién ve mi presupuesto'],
   'share-list': ['share a live list', 'la lista no se actualiza', 'shared list not syncing', 'compartir mi lista del súper'],
   'receipt-photo': ['my receipt photo won’t scan', 'no se lee la foto de mi ticket', 'receipt from email', 'no lee mi ticket'],
-  'receipt-draft': ['my iPhone locked during a receipt', 'se me borró mi ticket', 'where is my draft', 'se bloqueó mi iPhone al revisar un ticket'],
+  'receipt-draft': ['my iPhone locked during a receipt', 'se me borró mi ticket', 'where is my draft', 'se bloqueó mi iPhone al revisar un ticket', 'phone locked', 'se bloqueó mi teléfono'],
   offline: ['I have no signal', 'no hay señal', 'use my list offline', 'usar mi lista sin conexión'],
-  'food-reminder': ['notifications stopped', 'no me llegan las notificaciones', 'food expiration tracker', 'fecha de caducidad'],
+  'food-reminder': ['notifications stopped', 'no me llegan las notificaciones', 'food expiration tracker', 'fecha de caducidad', 'not getting reminders', 'no recibo notificaciones'],
   'message-safety': ['someone is bothering me', 'me molesta', 'block or report a message', 'bloquear o reportar un mensaje'],
   'delete-account': ['delete my account', 'eliminar mi cuenta'],
   contact: ['it crashes', 'la app se cierra', 'privacy', 'privacidad'],
