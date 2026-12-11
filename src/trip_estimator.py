@@ -56,7 +56,7 @@ COPY = {
         "known": "Total de los productos con precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
         "beforeIncomplete": "Te queda antes de sumar las cantidades pendientes", "availablePartial": "Te queda para los productos sin precio", "overPartial": "Exceso con los precios conocidos",
-        "noLimit": "Sin límite", "missingOne": "Falta el precio de 1 producto",
+        "noLimit": "Sin límite indicado", "missingOne": "Falta el precio de 1 producto",
         "missingMany": "Falta el precio de {n} productos", "complete": "Todos los productos tienen precio y cantidad.",
         "incomplete": "Revisa las cantidades de", "noItems": "Agrega un producto para empezar.",
         "item": "Producto", "qty": "Cantidad", "price": "Precio por unidad", "line": "Importe",

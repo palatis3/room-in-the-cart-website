@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 for (const [path, costHeading, balanceHeading, missingBudget] of [
   ['/tools/grocery-cost-estimator/', 'Estimated cost', 'How much is left?', 'No limit set'],
-  ['/es/herramientas/calcular-gasto-del-super/', 'Costo estimado', '¿Cuánto te queda?', 'Sin límite'],
+  ['/es/herramientas/calcular-gasto-del-super/', 'Costo estimado', '¿Cuánto te queda?', 'Sin límite indicado'],
 ]) {
   test('a spending limit is optional and zero remains a real limit in ' + path, async ({page}) => {
     await page.goto(path);
