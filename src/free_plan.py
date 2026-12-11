@@ -135,7 +135,7 @@ def render(locale):
 <h1>{t("Who’s planning dinner?", "¿Quién planea la cena?")}</h1>
 <p class="free-lead">{t("Keep your pantry and list on one iPhone with Free. With Household in the U.S., two adults can plan the week together.", "Con el plan gratis, lleva la despensa y la lista en tu iPhone. Con el plan Hogar en EE. UU., dos adultos pueden planear juntos la semana.")}</p>
 <nav class="plan-start" aria-label="{t("Explore the plans", "Conoce los planes")}">
-{link("free", t("Compare plans", "Comparar planes"), "#compare-plans")}
+{link("free", t("Compare plans", "Ver planes"), "#compare-plans")}
 {link("free", t("See a trip", "Ver una compra"), "#free-example")}</nav></div>
 <picture class="plan-table-photo"><source media="(min-width: 48rem)" srcset="/assets/taco-table-wide-560.avif"><img src="/assets/taco-table-mobile-200.avif" width="200" height="200" alt=""></picture></header>
 {plan_choices(locale)}
