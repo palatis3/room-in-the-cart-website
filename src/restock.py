@@ -103,6 +103,9 @@ def render(locale):
 
     actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
+    plans = stories.tool_plan_note(locale, "household", t(
+        "Your counts stay in this browser. On iPhone, your pantry is private and you choose what to share.",
+        "Las cantidades se quedan en este navegador. En el iPhone, tu despensa es privada y tú decides qué compartir."))
     opening = stories.tool_intro(locale, title,
         t("Count every pack on the shelf, including any saved for a meal. How many packs do you want left after you set some aside?",
           "Cuenta todos los que hay en la alacena, incluso los apartados. ¿Cuántos paquetes quieres que queden después de apartar los de tus comidas?"),
@@ -138,7 +141,8 @@ def render(locale):
 <p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<strong data-available-foods></strong></p>
 </div>
 <button type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
-<noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript></section>
+<noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript>
+{plans}</section>
 </div>
 <section id="restock-iphone" class="restock-native" aria-labelledby="restock-native-title">
 <p class="restock-kicker">{t("Free iPhone app preview", "Avance de la app gratuita para iPhone")}</p>

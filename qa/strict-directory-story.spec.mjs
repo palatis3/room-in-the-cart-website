@@ -85,6 +85,29 @@ for (const {locale, path} of markets) {
 }
 
 for (const {locale, path} of markets) {
+  test('an early dinner quantity keeps focus while directory navigation settles in ' + locale, async ({page}) => {
+    await page.goto(path + '#web-tools');
+    // Assistive navigation can focus an editor without a pointer or key event.
+    // Enter it before the deferred jump to the destination heading.
+    await page.addInitScript(() => {
+      window.addEventListener('pageshow', () => document.getElementById('wm-first-amount')?.focus(), {once:true});
+    });
+    await page.locator('.fl-quick a[href*="ingredient-dinners"]').click();
+    const quantity = page.locator('#wm-first-amount');
+    await expect(quantity).toBeEnabled();
+    await page.waitForLoadState('load');
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    });
+    await expect(quantity).toBeFocused();
+    // Typing through the keyboard must reach the existing focus without reselecting it.
+    await page.keyboard.type('3');
+    await expect(quantity).toHaveValue('3');
+    await page.reload();
+    await expect(quantity).toHaveValue('3');
+  });
+
   test('switching the directory dinner finder keeps each language’s own amounts from ' + locale, async ({page}) => {
     const paired = locale === 'es-MX' ? 'en-US' : 'es-MX';
     await page.goto(path + '#web-tools');

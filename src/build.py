@@ -136,8 +136,8 @@ def social_card(key, locale):
         "period": ("A weekly grocery budget showing the amount set aside for a later trip.", "Un presupuesto semanal con dinero apartado para otra ida al súper."),
         "shared": ("A family grocery request and the shopper’s decision.", "Una petición para la lista del súper y la decisión de quien hace la compra."),
         "features": ("Pantry and dinner planning in Room in the Cart on iPhone.", "Despensa y cenas en Room in the Cart para iPhone."),
-        "free": ("The Free iPhone plan and a private list with two of three black bean cans picked.", "El plan gratis para iPhone y una lista privada con dos de tres latas de frijoles en el carrito."),
-        "household": ("A three-dinner plan with a portion of rice reserved for lunch.", "Plan de tres cenas con una porción de arroz apartada para el almuerzo."),
+        "free": ("The Free iPhone plan and a shopper choosing what to include in a list copy.", "El plan gratis para iPhone y una lista con dos productos elegidos para enviar."),
+        "household": ("A tortilla soup comparison and two pears with a shared grocery bag.", "Comparación de sopa de tortilla y dos peras con una bolsa del súper."),
         "food": ("Food listed by storage location in the iPhone pantry.", "Alimentos guardados por lugar en la despensa del iPhone."),
         "library": ("The iPhone dinner library for saving family recipes.", "El recetario del iPhone para guardar recetas de casa."),
         "shopping": ("A grocery list in Store mode on iPhone.", "Una lista del súper en el modo Tienda del iPhone."),
@@ -278,6 +278,8 @@ def document(key, locale, body, indexing="prelaunch"):
     elif key in kitchen_stories.TOOLS:
         style += '<link rel="stylesheet" href="/assets/feature-tools.css">'
     elif key in {"free", "household"}:
+        if key == "household":
+            style += '<link rel="stylesheet" href="/assets/household-studio.css">'
         style += '<link rel="stylesheet" href="/assets/feature-plans.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),

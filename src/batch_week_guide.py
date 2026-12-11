@@ -81,7 +81,7 @@ def _worksheet(locale):
                       t("Wednesday’s chicken tinga", "Tinga de pollo del miércoles"),
                       t("10 portions planned", "10 porciones planeadas"))
     return f'''<section class="bw-week" id="portion-calendar" aria-labelledby="bw-week-title">
-{guide_offer(locale, "On iPhone, planning two cooking days together uses Household.", "En iPhone, planear dos días de cocina a la vez requiere el plan Hogar.")}
+{guide_offer(locale, "On iPhone, Free covers one dinner at a time. With Household, plan both cooking days at once.", "En el iPhone puedes planear una cena a la vez gratis. Con Hogar, organiza los dos días de cocina a la vez.")}
 <div class="bw-week-intro"><fieldset class="bw-switch"><legend id="bw-week-title">{t("How many portions did Sunday’s soup make?", "¿Cuántas porciones salieron de la olla del domingo?")}</legend>
 <div>{controls}</div></fieldset>
 <p class="bw-table-key">{t("Fill the two lunch containers first. Then serve three people each night from Sunday through Tuesday.", "Llena primero los dos recipientes para el martes. Luego reparte la sopa entre tres personas cada noche, de domingo a martes.")}</p></div>
@@ -123,9 +123,9 @@ def render(locale):
 <div><dt>{t("Already in the cupboard", "Ya tienes en la alacena")}</dt><dd>− 400 g</dd></div>
 <div><dt>{t("Dry lentils to buy", "Lentejas secas por comprar")}</dt><dd>260 g</dd></div></dl></section>
 <section class="bw-kitchen" aria-labelledby="bw-kitchen-title"><div><h2 id="bw-kitchen-title">{t("Plan both cooking days on iPhone", "Planea los dos días de cocina en tu iPhone")}</h2>
-<p>{t("To plan two cooking days on iPhone, you must be an adult listed as an active planner on Household Annual. Open a private grocery list you can access while it’s still a draft.",
-      "Para planear dos días de cocina en el iPhone, necesitas un lugar activo a tu nombre en el plan Hogar anual. Abre una compra privada que tengas permiso de consultar y cuya lista siga en borrador. Esta función es para personas adultas.")}</p>
-{link("household", "See who can use a Household seat", "Consulta quién puede usar un lugar del plan Hogar")}</div>
+<p>{t("The two planning seats on Household Annual are for adults. Each can plan for the whole table. With an active seat in your name, open a private grocery list you can access while it’s still a draft.",
+      "Los dos lugares del plan Hogar anual son para personas adultas. Cada una puede planear para toda la familia. Si tienes un lugar activo a tu nombre, abre una lista privada a la que tengas acceso y que siga en borrador.")}</p>
+{link("household", "See who can use a Household seat", "Consulta quién puede usar un lugar del plan Hogar", "#hh-seats")}</div>
 <ol class="bw-steps"><li><h3>{t("Choose Sunday and Wednesday", "Elige domingo y miércoles")}</h3>
 <p>{t("In Dinners, open Dinner rotations and choose Two cooking sessions. Set the week to start on Sunday. Pick the two cook dates and an accepted recipe for each. The example uses saved recipes with reviewed ingredient amounts and no existing serving groups.",
     "En Cenas, abre Rotaciones de cenas y elige Dos sesiones de cocina. Indica que la semana empieza el domingo. Elige las dos fechas y una receta aceptada para cada una. En este ejemplo, las recetas ya tienen las cantidades revisadas y todavía no tienen porciones apartadas por grupo.")}</p>

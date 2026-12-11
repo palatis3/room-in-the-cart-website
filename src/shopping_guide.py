@@ -78,6 +78,7 @@ def render(locale):
 <a class="button" href="#aisle-title">{t("How to mark the cans on iPhone", "Cómo marcar las latas en el iPhone")} <span aria-hidden="true">↓</span></a>
 <a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav>
 <section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
+<p>{t("Your private list works offline with", "Tu lista privada funciona sin conexión con")} <a class="guide-plan-link" href="{route('free', locale)}#free-example">{t("Free on iPhone", "el plan gratis para iPhone")}</a>.</p>
 <p data-shop-instruction>{t("Open Black beans, tap “Pick part” and enter two cans. One can stays on the list for your next stop.", "Abre Frijoles negros, toca «Agregar una parte» y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
 {link("list", "Make my own free grocery list in this browser", "Hacer mi propia lista del súper gratis en el navegador", "#worksheet")}</section></div>
 <figure class="shop-native-detail guide-handset"><figcaption>{t("Example · iPhone screenshot · 2 of 3 cans in the cart", "Ejemplo · Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
@@ -110,13 +111,13 @@ def render(locale):
 {stories.guide_photo("guide-budget", t("Two paper bags, rolled oats and a scoop of flour.", "Dos bolsas de papel, avena y una cuchara con harina."))}</section>
 <section class="fg-faq" aria-labelledby="next-title"><h2 id="next-title">{t("Planning another trip", "Para tu próxima compra")}</h2><div>
 <details><summary>{t("Can two of us pick up groceries in different aisles?", "¿Podemos ir por los productos en pasillos distintos?")}</summary>
-<p>{t("On a connected shop, the assigned shopper can share selected items with another eligible adult. One person can take the rice while the other finds tortillas. If a pack is missing, both can see how many still need to be picked once the change is confirmed.", "En EE. UU., algunas compras permiten compartir la lista en vivo. Si tu compra tiene esa opción, tú eliges qué productos puede marcar la otra persona adulta. Una puede ir por el arroz y la otra por las tortillas. Si falta una bolsa, las dos verán cuánto queda por recoger una vez confirmado el cambio.")}</p>
+<p>{t("With Free, you can text a dated copy. To see each other’s checkmarks, both adults need a connection and access to a U.S. Household trip that allows live sharing. The assigned shopper chooses which items to share and handles checkout.", "Con el plan gratis puedes mandar una copia con fecha. Para ver lo que marca la otra persona, ambos adultos necesitan conexión y acceso a una compra del plan Hogar de EE. UU. que admita una lista en vivo. Quien está a cargo elige los productos que comparten y paga en caja.")}</p>
 {link("shared", "See how two adults pick from the same list", "Ve cómo surten dos personas la misma lista", "#picking")}</details>
 <details><summary>{t("Can I compare two stores on iPhone?", "¿Puedo comparar dos tiendas en el iPhone?")}</summary>
 <dl class="guide-facts guide-money"><div><dt>{t("Free on iPhone", "Gratis en el iPhone")}</dt><dd>{t("Get a quote from each store. Enter both to compare them.", "Pide un precio a cada tienda y anota los dos para compararlos.")}</dd></div>
 <div><dt>{t("Household on iPhone", "Con Hogar en el iPhone")}</dt><dd>{t("See what it costs to split a shared shop, including the extra drive. You need an active adult planner seat and access to that shop’s budget. Place any order with the retailer.", "Calcula cuánto gastarías si repartes una compra entre las dos tiendas. Incluye el traslado. Necesitas un lugar activo como adulto en el plan y permiso para ver ese presupuesto. Haz el pedido directamente con la tienda.")}</dd></div></dl>
 {link("secondstore", "Try your two-store totals in the free trip calculator", "Compara tus dos tiendas en la calculadora gratuita")}
-{link("household", "See what Household includes", "Ver qué incluye el plan Hogar")}
+{link("household", "Check what dinner adds to the list", "Revisa qué se agrega a la lista para la cena", "#hh-basket")}
 </details>
 <details><summary>{t("What if I ordered pickup instead?", "¿Y si pedí la compra para recoger?")}</summary>
 <p>{t("If a store offers a substitute, save the pack, price and response deadline while you decide. Respond through the retailer. When you unpack, record how much came home and how much you can use for dinner.", "Si la tienda te ofrece un sustituto, guarda los datos del paquete, el precio y la hora límite mientras decides. Responde directamente a la tienda. Al guardar la compra, anota cuánto recibiste y cuánto puedes usar para la cena.")}</p>

@@ -170,6 +170,13 @@ def pack_intro(locale):
         actions, css_class="tool-intro ks-pack-intro", visual=art)
 
 
+def tool_plan_note(locale, plan, note):
+    """Explain what stays in the browser beside the related iPhone example."""
+    compare = local(locale, "Compare iPhone plans", "Comparar planes para iPhone")
+    return f'''<div class="tool-plan-note"><p>{escape(note)}</p>
+<a href="{route(plan, locale)}#compare-plans">{compare} <span aria-hidden="true">→</span></a></div>'''
+
+
 def pack_example(locale):
     def t(en, es):
         return local(locale, en, es)
@@ -185,6 +192,9 @@ def pack_example(locale):
            "En la docena, cada huevo sale unos MXN 1.33 más barato. Con el cartón de seis pagas MXN 16 menos hoy. Si llevas la docena, te quedan seis huevos para otra comida.")),
     ]
     steps = "".join(f"<li><h3>{title}</h3><p>{body}</p></li>" for title, body in rows)
+    plans = tool_plan_note(locale, "free", t(
+        "Your prices stay in this browser. They won’t appear in History on iPhone.",
+        "Los precios que anotes se quedan en este navegador. No se agregan al Historial de la app para iPhone."))
     img = evidence(locale, "egg-pack-result.png", "03-pack-comparison.webp", (1150, t(300, 357)),
         t("Pack A costs less for six eggs. One six-pack covers the amount needed.", "El paquete A cuesta menos para llevar seis huevos. Con un cartón de seis alcanza."),
         t("The iPhone comparison shows the whole packs needed for this shop. Example prices in USD.",
@@ -192,4 +202,5 @@ def pack_example(locale):
     return f'''<section class="ks-pack-story" id="egg-cartons" aria-labelledby="egg-cartons-title">
 <div><p class="ks-kicker">{t("Shopping guide", "Guía de compras")}</p>
 <h2 id="egg-cartons-title">{t("Compare two egg cartons", "Compara dos cartones de huevo")}</h2>
-<ol class="ks-steps">{steps}</ol><a class="text-link" href="#pack-priceA">{t("Compare my own packs", "Comparar mis paquetes")} <span aria-hidden="true">↑</span></a></div>{img}</section>'''
+<ol class="ks-steps">{steps}</ol><a class="text-link" href="#pack-priceA">{t("Compare my own packs", "Comparar mis paquetes")} <span aria-hidden="true">↑</span></a></div>
+<div>{img}{plans}</div></section>'''

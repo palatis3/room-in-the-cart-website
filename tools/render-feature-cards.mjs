@@ -45,18 +45,18 @@ function cards(locale) {
       ...phone('04-in-store-720'),
     },
     free: {
-      tone: 'lilac', pear: 'shop', label: t('Free plan · iPhone preview', 'Plan gratis · Vista previa para iPhone'),
-      headline: t('Two in the cart.|One to go.', 'Ya llevas dos.|Te falta una.'),
-      caption: t('Keep a private grocery list on your iPhone, even offline.',
-        'Lleva tu lista privada del súper en el iPhone, incluso sin señal.'),
-      ...phone('08-beans-partial-720'),
+      tone: 'leaf', pear: 'plan-pear-free', label: t('Free plan · iPhone preview', 'Plan gratis · Vista previa para iPhone'),
+      headline: t('Your list.|Your call.', 'Tu lista.|Tú decides.'),
+      caption: t('Choose what to send. Your changes stay on your iPhone.',
+        'Elige qué mandar. Los cambios se quedan en tu iPhone.'),
+      ...phone('plan-list-720'),
     },
     household: {
-      tone: 'lilac', pear: 'share', label: shared,
-      headline: t('Three dinners.|One shared plan.', 'Tres cenas.|Un solo plan.'),
-      caption: t('Plan the week together and set aside a serving of rice for lunch.',
-        'Planeen la semana y aparten una porción de arroz para el almuerzo.'),
-      ...phone('10-reserved-lunch-720'),
+      tone: 'lilac', pear: 'plan-pear-together', label: shared,
+      headline: t('Two planners.|One menu.', 'Dos personas.|Un menú.'),
+      caption: t('Compare dinner ideas and save the week to use again.',
+        'Comparen cenas y guarden el menú de la semana para repetirlo.'),
+      ...phone('plan-soup-720'),
     },
     pickup: {
       tone: 'apricot', pear: 'shop', label: t('Grocery pickup · iPhone guide', 'Pedidos del súper · Guía para iPhone'),
@@ -303,7 +303,7 @@ try {
       await page.evaluate(render, {
         ...card, locale, key,
         image: card.image && await asset(card.image),
-        pear: await asset('feature-pear-' + card.pear + '.webp'),
+        pear: await asset((card.pear.startsWith('plan-') ? '' : 'feature-pear-') + card.pear + '.webp'),
       });
       const bytes = await page.screenshot({ type: 'jpeg', quality: card.type === 'dish' ? 86 : 92 });
       const file = `share-${key}-${locale}.jpg`;

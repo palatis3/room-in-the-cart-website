@@ -48,3 +48,19 @@ test('both local recipes keep their approved before and after images at every si
     }
   }
 });
+
+test('Free and Household use the reviewed iPhone captures in both languages', () => {
+  const {captures} = JSON.parse(readFileSync(new URL('../qa/plan-captures.json', import.meta.url)));
+  assert.equal(captures.length, 8);
+  for (const locale of ['en-US','es-MX']) {
+    for (const screen of ['plan-list','plan-copy','plan-soup','plan-invitation']) {
+      const item = captures.find(row => row.locale === locale && row.screen === screen);
+      assert.ok(item, locale + '/' + screen);
+      for (const size of ['', '-320', '-560', '-720']) {
+        const file = screen + size + '.webp';
+        const bytes = readFileSync(new URL(locale + '/' + file, screens));
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), item.assetsSHA256[file], file);
+      }
+    }
+  }
+});
