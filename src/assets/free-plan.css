@@ -166,6 +166,13 @@
   .plan-table-photo { grid-column: 2; }
   .plan-table-photo img { display: block; aspect-ratio: 1.45; border-radius: .65rem; }
 }
+@media (max-width: 23rem) {
+  .plan-start { column-gap: .7rem; }
+  .plan-start a:first-child { padding-inline: .7rem; }
+  #main .free-plan .free-heading h1 { margin-block: .08em .13em; }
+  .free-lead { margin-block: .3rem; }
+  .free-plan .plan-comparison { padding-block-start: 1rem; }
+}
 @media (forced-colors: active) {
   .plan-choice-row, .free-example { border: 1px solid CanvasText; }
 }

@@ -80,6 +80,16 @@ for (const market of markets) {
     await expect(household.locator('input[value=mx]')).toBeChecked();
   });
 
+  test(`${market.name} keeps the country selector within reach from a narrow first view`, async ({ page }) => {
+    await page.setViewportSize({width: 320, height: 568});
+    await page.goto(market.free);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.plan-start a').first()).toBeInViewport({ratio: 1});
+    await expect(page.locator('.plan-market')).toBeInViewport();
+    await page.locator('.plan-start a').first().click();
+    await expect(page.locator('.plan-market')).toBeInViewport({ratio: 1});
+  });
+
   test(`${market.name} comparison and rice example reflow at 320 px with large type`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     for (const [route, section] of [[market.free, '#free-household'], [market.household, '#hh-plans']]) {
