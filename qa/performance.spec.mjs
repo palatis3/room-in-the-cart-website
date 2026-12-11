@@ -34,6 +34,14 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     });
     expect(bytes).toBeGreaterThan(0);
     expect(bytes).toBeLessThan(40_000);
+    // The distance for native lazy loading differs by platform. Include the
+    // entire card grid in this budget, even when the local browser defers it.
+    await page.locator('.overview-cards img').evaluateAll(images => Promise.all(
+      images.map(image => {
+        image.loading = 'eager';
+        return image.decode();
+      })
+    ));
     const initialBytes = await page.evaluate(() => [
       ...performance.getEntriesByType('navigation'),
       ...performance.getEntriesByType('resource'),

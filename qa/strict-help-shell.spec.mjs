@@ -10,7 +10,8 @@ async function appearance(locator) {
     const style = getComputedStyle(element);
     const box = element.getBoundingClientRect();
     const properties = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing',
-      'color', 'backgroundColor', 'borderBottom', 'borderRadius', 'boxShadow'];
+      'color', 'backgroundColor', 'borderBottom', 'borderRadius', 'boxShadow',
+      'imageRendering', 'objectFit', 'objectPosition', 'filter', 'opacity', 'visibility'];
     return {
       box: [box.x, box.y, box.width, box.height].map(Math.round),
       ...Object.fromEntries(properties.map(key => [key, style[key]])),
@@ -18,9 +19,28 @@ async function appearance(locator) {
   });
 }
 
+// A 180px PNG scaled to a small icon can be sampled differently on the GPU.
+// Check the actual image bytes and rendered styles separately from the other
+// header pixels. The comparison also covers the desktop Help active state.
+async function openWithIcon(page, url) {
+  const [response] = await Promise.all([
+    page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/app-icon.png')
+      && r.request().resourceType() === 'image'),
+    page.goto(url),
+  ]);
+  expect(response.ok()).toBe(true);
+  const icon = page.locator('.site-header .brand img:visible');
+  expect(await icon.evaluate(img => img.currentSrc)).toBe(response.url());
+  return createHash('sha256').update(await response.body()).digest('hex');
+}
+
 async function headerPixels(page) {
   await page.evaluate(() => document.fonts.ready);
-  const image = await page.locator('.site-header').screenshot({ animations: 'disabled' });
+  const header = page.locator('.site-header');
+  const image = await header.screenshot({
+    animations: 'disabled',
+    mask: [header.locator('.brand img:visible')],
+  });
   return createHash('sha256').update(image).digest('hex');
 }
 
@@ -64,27 +84,32 @@ async function headerState(page) {
 }
 
 for (const [lang, home] of [['en', '/'], ['es', '/es/']]) {
-  test('Help and Privacy match the website header in ' + lang, async ({page}) => {
-    await useLocalHelp(page);
-    for (const width of [320, 390, 1024, 1280]) {
-      await page.setViewportSize({width, height:844});
-      await page.goto(home);
-      const expectedPixels = await headerPixels(page);
-      const expected = await headerState(page);
-      for (const topic of ['support','privacy']) {
-        await page.goto('https://help.roominthecart.com/' + topic + '?lang=' + lang + '#' + lang);
-        // Help underlines its current desktop destination. Privacy and closed compact
-        // headers have exactly the same pixels as the marketing website.
-        if (expected.compact || topic === 'privacy') expect(await headerPixels(page)).toBe(expectedPixels);
-        expect(await headerState(page), topic + ' at ' + width + 'px').toEqual(expected);
-        const switcher = page.locator('.switch-lang:visible');
-        await expect(switcher).toHaveText(lang === 'en' ? 'Español' : 'English');
-        const icon = page.locator('.header-row:visible .brand img');
-        expect(await icon.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
-        await page.locator('.floating-top:visible').click();
-        await expect(page.locator('article:visible')).toBeFocused();
-        await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  // Keep the resize within each navigation mode. Each mode gets its own
+  // visit, so a slow mobile browser cannot use the desktop visit's timeout.
+  for (const widths of [[320, 390], [1024, 1280]]) {
+    test(`Help and Privacy match the website header in ${lang} at ${widths.join(' and ')}px`, async ({page}) => {
+      await useLocalHelp(page);
+      for (const width of widths) {
+        await page.setViewportSize({width, height:844});
+        const expectedIcon = await openWithIcon(page, home);
+        const expectedPixels = await headerPixels(page);
+        const expected = await headerState(page);
+        for (const topic of ['support','privacy']) {
+          const url = 'https://help.roominthecart.com/' + topic + '?lang=' + lang + '#' + lang;
+          expect(await openWithIcon(page, url)).toBe(expectedIcon);
+          // Help underlines its current desktop destination. Privacy and closed compact
+          // headers have exactly the same pixels as the marketing website.
+          if (expected.compact || topic === 'privacy') expect(await headerPixels(page)).toBe(expectedPixels);
+          expect(await headerState(page), topic + ' at ' + width + 'px').toEqual(expected);
+          const switcher = page.locator('.switch-lang:visible');
+          await expect(switcher).toHaveText(lang === 'en' ? 'Español' : 'English');
+          const icon = page.locator('.header-row:visible .brand img');
+          expect(await icon.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+          await page.locator('.floating-top:visible').click();
+          await expect(page.locator('article:visible')).toBeFocused();
+          await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+        }
       }
-    }
-  });
+    });
+  }
 }

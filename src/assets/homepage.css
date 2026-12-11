@@ -151,6 +151,7 @@
 .overview-cards h3 a span {font-size:.85em;color:var(--berry)}
 .overview-cards h3 a::after,.overview-plan-pair a::after {content:"";position:absolute;inset:0;border-radius:var(--round)}
 .overview-cards p {margin-top:.55rem;line-height:1.4}
+.overview-cards picture {display:contents}
 .overview-cards img {width:100%;height:auto;border-radius:1rem}
 .capability-pantry img,.capability-shop img {aspect-ratio:4/3;object-fit:contain;filter:drop-shadow(0 .5rem .5rem #36251418)}
 .capability-receipt img,.capability-voice img {box-shadow:0 .75rem 1.4rem -.6rem #49233c33}

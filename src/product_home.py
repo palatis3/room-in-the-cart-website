@@ -72,9 +72,17 @@ def shortcuts(locale):
          t("A bigger bag may cost less per ounce. See what you’ll pay for the whole bag, too.",
            "La bolsa grande puede salir más barata por kilo. Mira también cuánto pagarías por la bolsa entera.")),
     )
+    def detail(image, width, height):
+        # Browsers may prefetch the entire row of cards on a short mobile viewport.
+        stem = image.removesuffix(".webp").removesuffix("-320")
+        return (
+            f'<picture><source type="image/avif" srcset="/assets/{stem}-card.avif 1x, /assets/{stem}-card-2x.avif 2x">'
+            f'<img src="/assets/{image}" alt="" width="{width}" height="{height}" loading="lazy"></picture>'
+        )
+
     cards = "".join(
         f'<li class="capability-{kind}"><div><h3><a href="{route(key, locale)}{fragment}">{escape(title)} <span aria-hidden="true">→</span></a></h3>'
-        f'<p>{escape(copy)}</p></div><img src="/assets/{image}" alt="" width="{width}" height="{height}" loading="lazy"></li>'
+        f'<p>{escape(copy)}</p></div>{detail(image, width, height)}</li>'
         for key, kind, fragment, image, width, height, title, copy in features
     )
     return f'''<section class="overview-width capabilities" id="app-features" aria-labelledby="overview-feature-title">
