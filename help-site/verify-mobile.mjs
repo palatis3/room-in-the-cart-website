@@ -170,7 +170,7 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         await page.goto(url + '#' + lang);
         if (magnified) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         const article = page.locator('article:visible');
-        assert.equal(await article.getAttribute('id'), lang);
+        await expect(article).toHaveAttribute('id', lang);
         const surfaces = await article.evaluate(current => [
           document.body, document.querySelector('.site-header'), current.querySelector('.index'), current.querySelector('.answers')
         ].map(element => getComputedStyle(element).backgroundColor));
@@ -192,17 +192,19 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         await page.waitForURL(url + '#' + fragment);
         const target = article.locator('#' + fragment);
         if (scripted) await page.locator('.floating-top[lang="' + lang + '"]').waitFor({ state: 'visible' });
-        const m = await measure(target);
         const label = [browser.browserType().name(), scripted, magnified, topic, lang].join(' ');
-        assert.equal(m.content, m.viewport, label + ' horizontal fit');
-        if (m.sticky) assert.ok(Math.abs(m.headerTop) <= 1 && m.headerBottom <= m.screenHeight / 4, label + ' sticky masthead');
-        const readingTop = m.sticky ? m.headerBottom : 0;
-        assert.ok(m.top >= readingTop - 1 && m.top < readingTop + 32, label + ' uncovered anchor ' + JSON.stringify(m));
-        if (scripted) {
-          assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
-          assert.ok(m.articleLeft < 32, label + ' full-width reading column');
-          assert.ok(m.left < 16 && m.topEdge + m.height <= m.screenHeight && m.topEdge >= m.screenHeight - 72, label + ' return link below the reading column');
-        }
+        await expect(async () => {
+          const m = await measure(target);
+          assert.equal(m.content, m.viewport, label + ' horizontal fit');
+          if (m.sticky) assert.ok(Math.abs(m.headerTop) <= 1 && m.headerBottom <= m.screenHeight / 4, label + ' sticky masthead');
+          const readingTop = m.sticky ? m.headerBottom : 0;
+          assert.ok(m.top >= readingTop - 1 && m.top < readingTop + 32, label + ' uncovered anchor ' + JSON.stringify(m));
+          if (scripted) {
+            assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
+            assert.ok(m.articleLeft < 32, label + ' full-width reading column');
+            assert.ok(m.left < 16 && m.topEdge + m.height <= m.screenHeight && m.topEdge >= m.screenHeight - 72, label + ' return link below the reading column');
+          }
+        }).toPass({timeout: 5000});
         // The scroll event can follow the fragment change. Keep the intended
         // control even when the footer link is the first visible match.
         const up = scripted ? page.locator('.floating-top[lang="' + lang + '"]') :
@@ -214,7 +216,7 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         assert.equal(await up.evaluate(link => link === document.activeElement), true, label + ' keyboard focus');
         await page.keyboard.press('Enter');
         await page.waitForURL(url + '#' + lang);
-        assert.ok(await page.evaluate(() => scrollY < 2), label + ' returns to document start');
+        await expect.poll(() => page.evaluate(() => scrollY), {message: label + ' returns to document start'}).toBeLessThan(2);
         assert.equal(await article.evaluate(el => el === document.activeElement), true, label + ' focus returns to the article');
 
         const peer = article.locator('.peer');
@@ -233,10 +235,10 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         assert.equal(await peer.evaluate(el => el === document.activeElement), true, label + ' next keyboard stop');
         await peer.tap();
         await page.waitForURL(base + '/' + otherTopic + '/?lang=' + lang + '#' + lang);
-        assert.equal(await page.locator('article:visible').getAttribute('lang'), lang, label + ' translated policy link');
+        await expect(page.locator('article:visible'), label + ' translated policy link').toHaveAttribute('lang', lang);
         await page.locator('.switch-lang[hreflang="' + otherLang + '"]').tap();
         await page.waitForURL(base + '/' + otherTopic + '/?lang=' + otherLang + '#' + otherLang);
-        assert.equal(await page.locator('article:visible').getAttribute('lang'), otherLang, label + ' language change');
+        await expect(page.locator('article:visible'), label + ' language change').toHaveAttribute('lang', otherLang);
         const footerTop = page.locator('article:visible footer a[href="#' + otherLang + '"]');
         await footerTop.tap();
         await page.waitForFunction(() => scrollY < 2);
@@ -317,7 +319,7 @@ async function verifyTopicSearch(browser, base) {
       assert.equal(await visible.locator('.answer-count').innerText(), '3 temas de ayuda');
       assert.equal(await page.locator('.brand:visible').getAttribute('href'), 'https://roominthecart.com/es/');
       await page.goBack();
-      assert.equal(await visible.getAttribute('lang'), 'en');
+      await expect(visible).toHaveAttribute('lang', 'en');
       assert.equal(await search.inputValue(), 'ticket');
       await search.fill('zzzz');
       assert.equal(await visible.locator('.answer-count').innerText(), '0 help topics');
