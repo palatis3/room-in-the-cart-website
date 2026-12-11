@@ -35,15 +35,15 @@ try {
       assert.equal(await article.getAttribute('id'), lang);
       const heading = topic === 'support' ? (lang === 'es' ? 'Ayuda con la app para iPhone' : 'Help with the iPhone app') : locale.privacy;
       assert.equal(await article.locator('h1').textContent(), heading);
-      assert.equal(await page.locator('.masthead .brand:visible').getAttribute('href'), website + locale.home);
+      assert.equal(await page.locator('.site-header .brand:visible').getAttribute('href'), website + locale.home);
       assert.equal(await page.title(), locale[topic] + ' | Room in the Cart');
       const sectionIds = await article.locator('.answers > section').evaluateAll(sections =>
         sections.map(section => section.id || section.querySelector('h2').id));
       const indexIds = await article.locator('.topics a').evaluateAll(links => links.map(link => link.hash.slice(1)));
       if (topic === 'privacy') assert.deepEqual([...sectionIds].sort(), [...indexIds].sort(), lang + ' privacy topic index');
       if (topic === 'support') {
-        assert.deepEqual(indexIds, ['restore', 'receipt-photo', 'offline', 'receipt-draft'].map(id => id + '-' + lang));
-        assert.equal(sectionIds.length, 10);
+        assert.deepEqual(indexIds, ['restore', 'receipt-photo', 'offline', 'receipt-draft', 'signin-code', 'message-safety'].map(id => id + '-' + lang));
+        assert.equal(sectionIds.length, 14);
         await article.locator('.topics a[href="#receipt-photo-' + lang + '"]').click();
         const fallback = article.locator('#receipt-photo-' + lang + ' ol');
         assert.equal(await fallback.locator('li').count(), 3);
@@ -91,10 +91,10 @@ try {
       assert.deepEqual(narrow, { font: '32px', viewport: 320, content: 320 }, topic + ' ' + lang + ' at 200%');
       await page.setViewportSize({ width: 375, height: 812 });
       const alternate = lang === 'es' ? 'en' : 'es';
-      await page.locator('nav a[hreflang="' + alternate + '"]').click();
+      await page.locator('header a[hreflang="' + alternate + '"]').click();
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
-    const relevant = topic === 'support' ? ['restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary'] :
+    const relevant = topic === 'support' ? ['signin-code', 'message-safety', 'food-reminder', 'household-invite', 'restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary'] :
       ['private', 'household', 'rights', 'guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
     for (const lang of ['en', 'es']) {
       const other = lang === 'en' ? 'es' : 'en';
@@ -104,7 +104,7 @@ try {
         const target = page.locator('#' + key + '-' + lang);
         assert.ok(await target.isVisible());
         const top = await target.evaluate(element => element.getBoundingClientRect().top);
-        const headerBottom = await page.locator('.masthead').evaluate(el => el.getBoundingClientRect().bottom);
+        const headerBottom = await page.locator('.site-header').evaluate(el => el.getBoundingClientRect().bottom);
         const atEnd = await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY) < 2);
         assert.ok(top >= headerBottom - 1 && (top < 200 || atEnd && top < 810), key + ' heading position ' + top);
         if (topic === 'support') assert.ok(await target.locator('.answer-copy').isVisible());
@@ -141,7 +141,7 @@ try {
       const support = new URL('./public/support/index.html', import.meta.url);
       await guardianPage.goto(support.href);
       assert.equal(await guardianPage.locator('article:visible').getAttribute('lang'), language);
-      assert.equal(await guardianPage.locator('[aria-current="true"]').getAttribute('hreflang'), language);
+      assert.equal(await guardianPage.locator('.switch-lang:visible').getAttribute('hreflang'), language === 'en' ? 'es' : 'en');
       await guardianPage.goto(support.href + '?lang=en#en');
       assert.equal(await guardianPage.locator('article:visible').getAttribute('lang'), 'en');
       await guardianPage.goto(privacy.href);
@@ -156,7 +156,7 @@ try {
       assert.match(mexico, /CURP with Nubarium or a debit card with Stripe|CURP con Nubarium o una tarjeta de débito con Stripe/);
       assert.doesNotMatch(mexico, /credit|crédito|Veratad/i);
       const other = language === 'es' ? 'en' : 'es';
-      await guardianPage.locator('nav a[hreflang="' + other + '"]').click();
+      await guardianPage.locator('header a[hreflang="' + other + '"]').click();
       assert.equal(await guardianPage.locator('html').getAttribute('lang'), other);
       await guardianPage.goto(privacy.href + '#guardian-' + other);
       assert.equal(await guardianPage.locator('article:visible').getAttribute('id'), other);
@@ -199,7 +199,7 @@ try {
       await response.body?.cancel();
     }
     for (const host of helpHosts) {
-      for (const file of ['icon.png', 'fonts/figtree-latin-wght-normal.woff2', 'fonts/figtree-OFL.txt', 'fonts/bitter-latin-800.woff2', 'fonts/bitter-OFL.txt']) {
+      for (const file of ['icon.png', 'app-icon.png', 'shell.css', 'fonts/figtree-latin-wght-normal.woff2', 'fonts/figtree-OFL.txt', 'fonts/bitter-latin-800.woff2', 'fonts/bitter-OFL.txt']) {
         const url = 'https://' + host + '/' + file;
         const response = await fetch(url, { redirect: 'manual' });
         assert.equal(response.status, 200, url);

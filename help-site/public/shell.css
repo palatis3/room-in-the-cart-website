@@ -1,0 +1,160 @@
+/* Header, menu and return link shared by the two bilingual Help documents.
+   The cross-host header test compares their rendered layout against the website. */
+@font-face {
+  font-family: Bitter;
+  src: url("./fonts/bitter-latin-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+.site-header, .floating-top, .skip {
+  --ink: #252821;
+  --plum: #592549;
+  --paper: #fff;
+  --canvas: #f7f7f2;
+  --divider: #d9ced5;
+  --focus: #225a83;
+  --surface-paper: #fff;
+  --surface-plan: #edf1de;
+  --edge: #d6d9cf;
+}
+.site-header, .site-header *, .site-header ::after { box-sizing: border-box; }
+.site-header { line-height: 1.52; }
+.site-header .brand img { display: block; max-width: 100%; height: auto; }
+.site-header summary { cursor: pointer; }
+.site-header{position:relative;z-index:10;color:var(--ink);background:var(--paper);container:masthead / inline-size}
+.header-row,.desktop-links{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem clamp(1.2rem,2.6vw,2.4rem)}
+.header-row{margin-inline:auto;width:min(92%,80rem);min-height:4.75rem;padding-block:.5rem;border-bottom:1px solid #e6ddce}
+.header-identity{display:flex;min-width:0;max-width:100%;margin-right:auto}
+.brand{display:inline-flex;align-items:center;gap:.65rem;color:inherit;font:680 1.62rem/1.08 Figtree,system-ui,sans-serif;letter-spacing:-.043em;text-decoration:none;min-width:0;min-height:44px}
+.brand img{flex:none;width:40px;height:40px;border-radius:23%}
+.site-header :is(nav a,.list-shortcut,.switch-lang,summary){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:inherit;font-size:.98rem;font-weight:640;text-decoration:none;line-height:1.2;overflow-wrap:anywhere}
+.site-header :is(nav a,.list-shortcut,.switch-lang)[aria-current],
+:is(.site-header nav a,.switch-lang,.footer-grid a):hover{text-decoration:underline;text-underline-offset:.25em}
+.site-header a.list-shortcut{background:var(--surface-paper);color:var(--plum);box-shadow:inset 0 0 0 1px var(--edge);border-radius:3rem;padding:.45rem 1rem;text-align:center}
+.site-header .list-shortcut:is(:hover,[aria-current=page]){background:var(--surface-plan);box-shadow:inset 0 0 0 2px var(--plum)}
+.switch-lang{border-left:1px solid var(--divider);padding-inline-start:clamp(1.2rem,2.6vw,2.4rem)}
+.site-header :focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:none}
+.site-menu{display:none}
+.site-menu>summary{list-style:none;border-radius:50%}
+.nav-tools>summary{list-style:none;cursor:pointer;gap:.45rem}
+.nav-tools>summary::after{content:"";width:.45em;height:.45em;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:.15em .2em .45em}
+.nav-tools[open]>summary::after{transform:rotate(225deg);margin-block:.4em .2em}
+.nav-tools>summary:is(:hover,.in-section){text-decoration:underline;text-underline-offset:.25em}
+.desktop-links .nav-tools{position:relative}
+.desktop-links .nav-tools-links{position:absolute;top:100%;left:0;display:grid;min-width:15rem;max-height:70dvh;overflow:auto;background:var(--paper);border:1px solid var(--divider);border-radius:.7rem;padding:.4rem .85rem;box-shadow:0 8px 24px #210f2026}
+.desktop-links .nav-tools-links a{justify-content:flex-start;padding:.45rem .25rem}
+.nav-tools-links a+a{border-top:1px solid var(--divider)}
+.nav-tools>summary::-webkit-details-marker{display:none}
+.site-menu .nav-tools>summary{width:100%;justify-content:space-between;padding:8px .25rem}
+.site-header .site-menu .nav-tools-links a{display:flex;padding-inline-start:1rem}
+.site-menu nav>.nav-tools+a{border-top:1px solid var(--divider)}
+.site-menu>summary:hover,.site-menu[open]>summary{background:var(--canvas)}
+.site-menu summary::-webkit-details-marker{display:none}
+.site-menu:not([open]) path:last-child,.site-menu[open] path:first-child{display:none}
+.site-menu nav{display:grid;background:var(--paper);color:var(--ink);border-radius:0 0 1rem 1rem;box-shadow:0 10px 24px #210f2029;padding:8px clamp(12px,4vw,20px);overscroll-behavior:contain}
+.site-header .site-menu nav a{justify-content:space-between;padding:8px .25rem}
+.site-menu nav a+a{border-top:1px solid var(--divider)}
+.site-menu nav a::after{content:"";height:.5em;width:.5em;border:solid var(--plum);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.site-menu nav :focus-visible{outline-color:var(--focus)}
+.site-menu[data-menu-ready] nav{position:absolute;top:100%;inset-inline:0;max-height:min(70dvh,calc(100dvh - var(--site-header-height, 0px) - 8px));overflow:auto}
+/* When the header scrolls with the page, let the reader scroll the whole menu too. */
+html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;overflow:visible}
+.site-menu[open]:not([data-menu-ready]){flex-basis:100%}
+.site-menu[open]:not([data-menu-ready])>summary{display:flex;width:fit-content;margin-left:auto}
+.skip{position:fixed;z-index:90;top:0;left:1rem;padding:.65rem 1rem;background:var(--paper);transform:translateY(-160%)}
+.skip:focus{transform:translateY(.5rem)}
+@media(max-width:71.99rem){
+  .desktop-links{display:none}
+  .site-menu{display:block}
+}
+@media(max-width:54rem){
+  .header-row{width:calc(100% - 1.5rem);min-height:4rem;gap:.35rem .7rem}
+  .brand{font-size:1.38rem;gap:.45rem}
+  .switch-lang{padding:0;border:0}
+}
+@container masthead (max-width:31rem){
+  .header-row{column-gap:.45rem}
+  .header-identity .brand{font-size:1.06rem;gap:.3rem}
+  .header-identity .brand span{max-width:4.2em;text-wrap:balance}
+  .header-identity .brand img{width:36px;height:36px}
+  .site-header :is(.switch-lang,.list-shortcut){font-size:.9rem}
+  .site-header a.list-shortcut{padding-inline:.65rem}
+}
+/* Leave room for wider glyph metrics in “Lista del súper” before switching to the cart icon alone. */
+@container masthead (max-width:25rem){
+  .header-row{column-gap:.35rem}
+  .header-identity .brand span{max-width:3.8em}
+  .site-header a.list-shortcut{padding-inline:.4rem}
+}
+@container masthead (max-width:23rem){
+  .header-identity .brand{min-width:44px;justify-content:center}
+  .header-identity .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+.site-header { border-bottom: 1px solid #d6d9cf; }
+.site-header .header-row { border: 0; }
+.site-header .brand { font-family: Bitter, Georgia, serif; color: var(--plum); font-weight: 800; letter-spacing: -.045em; }
+.site-menu nav { border: 1px solid #d6d9cf; }
+.site-menu nav a+a, .switch-lang { border-color: #d6d9cf; }
+.site-header :is(nav a, .list-shortcut, .switch-lang)[aria-current] { text-decoration: underline; }
+.floating-top { --plum: #5e2a50; }
+.floating-top:not([hidden]) {
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--plum);
+  background: var(--paper);
+  box-shadow: 0 2px 6px #25152029;
+  font: 600 clamp(20px,1.3rem,30px)/1 system-ui,sans-serif;
+  text-decoration: none;
+}
+.floating-top:hover { color: var(--paper); background: var(--plum); }
+@media print { .floating-top { display: none !important; } }
+/* Keep the return target outside the reading and form columns even on narrow screens.
+   The original centered layout already has this space on wide monitors. */
+@media screen and (scripting: enabled) and (min-width: 421px) and (min-width: 16em) and (max-width: 90rem) {
+  :root { --return-gutter: calc(max(8px, env(safe-area-inset-left)) + 52px); }
+  html:not([data-return-strip]) main.wrap {
+    width: auto;
+    margin-left: max(var(--return-gutter), clamp(16px, 4vw, 4rem), calc((100% - 70rem) / 2));
+    margin-right: max(clamp(16px, 4vw, 4rem), calc((100% - 70rem) / 2));
+  }
+}
+@media screen {
+  html[data-return-strip] {
+    --return-strip: calc(56px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--return-strip) + 4px);
+  }
+  html[data-return-strip="large-text"] main.wrap {
+    width: auto;
+    margin-inline: clamp(12px,4vw,24px);
+  }
+  html[data-return-strip] body { padding-bottom: var(--return-strip); }
+  html[data-return-strip] body:has(.floating-top:not([hidden]))::after {
+    content: ""; position: fixed; inset: auto 0 0; height: var(--return-strip);
+    z-index: 7; background: white; border-top: 1px solid #d9ced5;
+  }
+  html[data-return-strip] .floating-top { bottom: calc(6px + env(safe-area-inset-bottom)); }
+}
+
+@media screen {
+  html[data-sticky-header] { scroll-padding-top: calc(var(--site-header-height) + 8px); }
+  html[data-sticky-header] .site-header { position: sticky; top: 0; }
+}
+/* The language article is the top destination on both Help hostnames. */
+main > article:target { scroll-margin-top: 100vh; }
+/* A fragment still selects the correct article and shell with scripting disabled. */
+.header-row[lang=es], .skip[lang=es], .floating-top[lang=es]:not([hidden]) { display: none; }
+body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) :is(.header-row,.skip,.floating-top)[lang=en] { display: none; }
+body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .header-row[lang=es] { display: flex; }
+body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .skip[lang=es] { display: inline; }
+body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .floating-top[lang=es]:not([hidden]) { display: grid; }
+@media print { .site-header, .skip { display: none; } }
