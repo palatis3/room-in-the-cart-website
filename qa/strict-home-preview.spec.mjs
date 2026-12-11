@@ -64,6 +64,29 @@ for (const [locale, path, shopping] of [
     await expect(page.locator('#worksheet')).toBeInViewport();
   });
 
+  test('closing one preview keeps the next keyboard choice in ' + locale, async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(path);
+    const viewer = page.locator('#screen-dialog');
+    const recipe = page.locator('.recipe-screen');
+    await page.locator('.hero-phone').press('Enter');
+    await expect(viewer).toBeVisible();
+    // Select the next screenshot after the close handler runs, but before its
+    // deferred focus restoration. Do not rely on a busy runner for this order.
+    await page.evaluate(() => {
+      window.addEventListener('popstate', () => {
+        document.querySelector('.recipe-screen').focus();
+      }, {once:true});
+    });
+    await page.keyboard.press('Escape');
+    await expect(viewer).toBeHidden();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(recipe).toBeFocused({timeout:1000});
+    await page.keyboard.press('Enter');
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator('img')).toHaveAttribute('src', await recipe.evaluate(link => link.href));
+  });
+
   test('direct paths survive a gallery script failure in ' + locale, async ({page}) => {
     await page.route('**/kitchen-gallery.js', route => route.abort());
     await page.goto(path);
