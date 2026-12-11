@@ -51,6 +51,7 @@ for (const [index, path] of pages.entries()) {
     await expect(visible).toHaveCount(13);
     await page.reload();
     await expect(visible).toHaveCount(13);
+    await page.locator('[data-search-scope]').click();
     await input.fill('recibo');
     const entries = await resultIds(page);
     expect(entries).toContain('review-receipt-photo');

@@ -37,6 +37,12 @@ SCREENS = {
         ("Rice bowls with beans and corn, a 15-minute dinner for two. The next step is to check ingredients and amounts.",
          "Quesadillas de huevo revuelto para dos en 15 minutos. El siguiente paso es revisar los ingredientes y sus cantidades."),
     ),
+    "settings": (
+        "build14-packs",
+        ("See a price in U.S. dollars", "Ver un precio en pesos mexicanos"),
+        ("The iPhone compares eggs in U.S. dollars. A dozen costs $3.50 in this example.",
+         "El iPhone compara tortillas en pesos mexicanos. El paquete grande cuesta 32 pesos en este ejemplo."),
+    ),
     "shopping": (
         "build14-shop",
         ("Open the sample shopping list", "Ver la lista del súper de ejemplo"),
@@ -265,14 +271,18 @@ def feature_group(group, locale):
     for en, es, members in SECTIONS[group_id]:
         ids = members.split()
         placed.extend(ids)
+        list_example = screen_preview("shopping", locale) if group_id == "shopping" and "enter-list" in ids else ""
         shelves.append(f'''<div class="fl-division" role="group" aria-label="{escape(local(locale, en, es))}">
-<p class="fl-division-title">{escape(local(locale, en, es))}</p>{"".join(cards[key] for key in ids)}</div>''')
+<p class="fl-division-title">{escape(local(locale, en, es))}</p>{"".join(cards[key] for key in ids)}{list_example}</div>''')
     if sorted(placed) != sorted(cards):
         raise ValueError(f"Check directory assignments for {group_id}")
     back = local(locale, "Browse other topics", "Ver otros temas")
+    top_link = local(locale, "All topics", "Todos los temas")
+    # Give each topic one illustrated outcome before its task list.
+    example = chapter_example(group_id, locale) or screen_preview(group_id, locale)
     return f'''<section class="fl-group fl-{CHAPTERS[group_id].tone}" id="{group_id}" tabindex="-1" aria-labelledby="heading-{group_id}">
-<div class="fl-group-intro"><span class="fl-location">{escape(local(locale, *group["location"]))} · {len(cards)} {local(locale, "tasks", "tareas")}</span><h2 id="heading-{group_id}" tabindex="-1">{escape(local(locale, *group["title"]))}</h2>
-<p>{escape(local(locale, *group["intro"]))}</p>{chapter_example(group_id, locale)}{feature_links(group, locale)}{screen_preview(group_id, locale)}</div>
+<div class="fl-group-intro"><a class="fl-back fl-chapter-top" data-topic-reset href="#iphone-features"><span aria-hidden="true">←</span> {top_link}</a><span class="fl-location">{escape(local(locale, *group["location"]))} · {len(cards)} {local(locale, "tasks", "tareas")}</span><h2 id="heading-{group_id}" tabindex="-1">{escape(local(locale, *group["title"]))}</h2>
+<p>{escape(local(locale, *group["intro"]))}</p>{example}{feature_links(group, locale)}</div>
 <div class="fl-group-list">{"".join(shelves)}<a class="fl-back" data-topic-reset href="#iphone-features">{back} <span aria-hidden="true">↑</span></a></div></section>'''
 
 
@@ -331,6 +341,8 @@ def render(locale):
         f'<li><a href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a></li>'
         for key, fragment, en, es in WEB_TOOLS
     )
+    plan_summary = t("Free on one iPhone in the U.S. and Mexico. Household adds planning for two adults and is available only in the U.S.",
+                     "El plan gratis funciona en un iPhone en México y EE. UU. El plan Hogar permite que dos adultos planeen juntos y solo está disponible en EE. UU.")
     screen = f"/assets/screens/{locale}/01-pantry"
     caption = t("The shelf count shows two units of black beans, three limes and eight tortillas.",
                 "En la alacena hay dos unidades de frijoles negros, tres limones y ocho tortillas.")
@@ -339,9 +351,11 @@ def render(locale):
 <header class="fl-hero" id="topics">
 <div class="fl-copy"><p class="fl-directory-kicker">{t("iPhone features · Preview", "Funciones para iPhone · Vista previa")}</p>
 <h1>{t("What’s in your pantry?", "¿Qué tienes en la despensa?")}</h1>
-<p class="fl-deck">{t("Check what you have, find a dinner and shop for what’s missing.", "Revisa lo que tienes, elige la cena y compra lo que te falta.")}</p>
-<div class="fl-shortcuts"><a href="#iphone-features">{t("Browse iPhone features", "Ver funciones del iPhone")} <span aria-hidden="true">↓</span></a>
-<a href="#web-tools">{t("Free web tools", "Herramientas web gratis")}</a></div></div>
+<p class="fl-deck">{t("Got beans and tortillas? Make quesadillas. If you’re out of cheese, add just that to your list.", "¿Tienes frijoles y tortillas? Prepara quesadillas. Si te falta queso, agrega solo eso a tu lista.")}</p>
+<nav class="fl-shortcuts" aria-label="{t("Start a task", "Elige una tarea")}">
+<div class="fl-start-actions"><a href="#recipes">{t("Find a dinner", "Elegir la cena")}</a><a href="#shopping">{t("Make a grocery list", "Hacer la lista")}</a><a href="#review-receipt-photo">{t("Check a receipt", "Revisar un ticket")}</a></div>
+<div class="fl-start-links"><a href="#iphone-features">{t("See all 8 topics", "Ver los 8 temas")} <span aria-hidden="true">↓</span></a>
+<a href="#web-tools">{t("Free web tools", "Herramientas web gratis")}</a></div></nav></div>
 <figure class="fl-evidence"><div class="fl-art"><img src="/assets/guide-pantry-square.webp" width="600" height="600" alt="">
 <a class="fl-proof" href="{screen}.webp" data-zoom data-zoom-alt="{caption}" aria-label="{t("Enlarge the cupboard count on iPhone", "Amplía el recuento de la alacena en el iPhone")}">
 <span>{t("On the shelf", "En la alacena")} <b aria-hidden="true">↗</b></span>
@@ -351,6 +365,7 @@ def render(locale):
 <label id="fl-search-label" for="fl-search-input">{t("Search tools and features", "Buscar herramientas y funciones")}</label>
 <div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Receipt, freezer, budget…", "Ticket, congelador, presupuesto…")}">
 <button type="submit" aria-label="{t("Go to search results", "Ir a los resultados")}"><span aria-hidden="true">→</span></button></div>
+<button type="button" class="fl-scope" data-search-scope aria-pressed="false" hidden data-only="{t("Search only", "Buscar solo en")}" data-remove="{t("Remove filter", "Quitar filtro")}"></button>
 <div class="fl-feedback">
 <p class="fl-count" role="status" aria-atomic="true"
  data-all="{t("{total} iPhone tasks · {tasks} tools, guides and plans", "{total} tareas para iPhone · {tasks} herramientas, guías y planes")}"
@@ -360,14 +375,17 @@ def render(locale):
 <div class="fl-empty-links" data-no-results-links hidden>
 <a href="{route("meals", locale)}#ingredient-dinners">{t("Find dinner by ingredient", "Busca qué cenar por ingrediente")}</a>
 <a href="{help_url("support", locale)}">{t("Search iPhone Help", "Busca en Ayuda para iPhone")}</a></div>
-<a class="fl-matches" data-matches hidden><span data-result-title></span> <span aria-hidden="true">↓</span></a></form>
+<p class="fl-plan-answer" data-plan-answer hidden>{plan_summary}</p>
+<div class="fl-result-links"><a class="fl-matches" data-matches hidden><span data-result-title></span> <span aria-hidden="true">↓</span></a>
+<a class="fl-matches" data-web-match hidden>{t("Try the free web tool", "Probar la herramienta web gratis")} <span aria-hidden="true">→</span></a>
+<a class="fl-matches" data-iphone-match hidden>{t("See how it works on iPhone", "Ver cómo funciona en el iPhone")} <span aria-hidden="true">↓</span></a></div></form>
 </header>
 <nav class="fl-topic-nav" aria-labelledby="iphone-features">
 <div class="fl-index-heading" id="fl-featured-title"><h2 id="iphone-features" tabindex="-1"><span id="fl-menu-title">{t("Explore by task", "Elige qué quieres hacer")}</span></h2>
 <a class="fl-topic-search" hidden href="#fl-search-input">{t("Search this directory", "Buscar en el directorio")}</a></div>
-<ul><li class="fl-all"><a href="#iphone-features" data-topic-filter="">{t("All topics", "Todos los temas")}</a></li>{topic_links}</ul>
-<p class="fl-access-guide">{t("At launch, the Free plan covers one iPhone in the U.S. and Mexico. U.S. Household adds shared planning for two adults.", "Desde el lanzamiento, el plan gratis se podrá usar en un iPhone en México y EE. UU. En EE. UU., el plan Hogar permite que dos adultos planeen juntos.")}
-<a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Comparar planes")}</a></p></nav>
+<div class="fl-access-guide"><p>{plan_summary}</p>
+<a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Comparar planes")} <span aria-hidden="true">→</span></a></div>
+<ul><li class="fl-all"><a href="#iphone-features" data-topic-filter="">{t("All topics", "Todos los temas")}</a></li>{topic_links}</ul></nav>
 {"".join(feature_group(groups[key], locale) for key in CHAPTERS)}
 <section class="fl-other" aria-labelledby="fl-other-title"><h2 id="fl-other-title">{t("Try it in your browser", "Pruébalo en el navegador")}</h2>
 <p class="fl-web-intro">{t("These free tools work here today. The guides below show how the iPhone app handles the same jobs.", "Estas herramientas gratis ya funcionan aquí. Las guías muestran cómo hacer esas mismas tareas en el iPhone.")}</p>
