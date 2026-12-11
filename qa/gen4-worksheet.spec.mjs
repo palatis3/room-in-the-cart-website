@@ -10,6 +10,57 @@ const rowFor = (page, name) => page.locator('#worksheet > table tbody tr').filte
 });
 
 for (const market of markets) {
+  test('starts a personal list from the first item and recovers it after viewing the example on ' + market.list, async ({page}) => {
+    await page.goto(market.list + '#worksheet');
+    const form = page.locator('[data-quick-grocery]');
+    const entry = form.getByRole('textbox');
+    const rows = page.locator('#worksheet > table tbody tr');
+    await expect(entry).toHaveAccessibleName(market.list === '/grocery-list/' ? 'What do you need?' : '¿Qué necesitas comprar?');
+    await expect(page.locator('[data-sheet-example]')).toBeVisible();
+    await entry.fill('  ');
+    await entry.press('Enter');
+    await expect(rows).toHaveCount(9);
+    await entry.fill('  Papaya  ');
+    await entry.press('Enter');
+    await expect(rows).toHaveCount(1);
+    await expect(fields(rows.first()).first()).toHaveValue('Papaya');
+    await expect(entry).toBeFocused();
+    await expect(entry).toHaveValue('');
+    await expect(page.locator('[data-sheet-status]')).toContainText('Papaya');
+    await fields(rows.first()).nth(1).fill('3');
+    await entry.fill('Café');
+    await form.getByRole('button').click();
+    await expect(rows).toHaveCount(2);
+    await page.locator('[data-list-view=store]').click();
+    await expect(form).toBeHidden();
+    await expect(page.locator('#store-mode li')).toHaveCount(2);
+    await page.locator('[data-list-view=edit]').click();
+    await page.locator('[data-reset-sheet]').click();
+    await expect(page.locator('[data-sheet-example]')).toBeVisible();
+    await page.reload();
+    await page.locator('[data-previous-sheet]').click();
+    await expect(fields(rows.first()).nth(1)).toHaveValue('3');
+    await expect(fields(rows.last()).first()).toHaveValue('Café');
+    await expect(rows).toHaveCount(2);
+  });
+
+  test('adds a quick item to a legacy saved list without losing its cart state on ' + market.list, async ({page}) => {
+    await page.goto(market.list);
+    await page.evaluate(() => localStorage.setItem('roominthecart:worksheet:v1:list', JSON.stringify({rows:[
+      {id:'original', values:['Arroz', '3 kg', ''], partial:{amount:1, quantity:'3 kg'}},
+      {id:'empty', values:['', '', '']},
+    ]})));
+    await page.reload();
+    const entry = page.locator('[data-quick-grocery] input');
+    await entry.fill('Café');
+    await entry.press('Enter');
+    const rows = page.locator('#worksheet > table tbody tr');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first()).toHaveAttribute('data-partial','1');
+    await expect(rows.last()).toHaveAttribute('data-id','empty');
+    await expect(fields(rows.last()).first()).toHaveValue('Café');
+  });
+
   test('recovers either earlier draft with shopping state on ' + market.list, async ({page}) => {
     await page.goto(market.list + '#worksheet');
     const rows = page.locator('#worksheet > table tbody tr');

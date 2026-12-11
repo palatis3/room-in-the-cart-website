@@ -268,6 +268,8 @@ def document(key, locale, body, indexing="prelaunch"):
         style += '<link rel="stylesheet" href="/assets/feature-library.css">'
     if key in kitchen_stories.PAGES:
         style += '<link rel="stylesheet" href="/assets/kitchen-stories.css">'
+    if key == "list":
+        style += '<link rel="stylesheet" href="/assets/grocery-list.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),

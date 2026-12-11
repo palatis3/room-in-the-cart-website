@@ -435,6 +435,37 @@ if (worksheet) {
     worksheet.querySelector('[data-list-starters]').hidden = false;
     const blank = worksheet.querySelector('[data-blank-sheet]');
     blank.hidden = false;
+    const quickEntry = worksheet.querySelector('[data-quick-grocery]');
+    const groceryName = quickEntry.elements.grocery;
+    quickEntry.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = groceryName.value.trim();
+      if (!name) {
+        groceryName.value = '';
+        groceryName.reportValidity();
+        return;
+      }
+      if (sampleOnly) {
+        rows.replaceChildren();
+        lastPick = null;
+        importReceipt = null;
+        refreshReceipt();
+      }
+      // A blank printable sheet has empty lines ready to use. Keep any line
+      // with shopping history, including an edited item whose name was erased.
+      let row = [...rows.rows].find(row => Object.keys(row.dataset).every(key => key === 'id')
+        && !row.querySelector('[type=checkbox]').checked && fields(row).every(field => field.value === ''));
+      if (!row) {
+        row = displayRow({id:crypto.randomUUID(), values:['', '', '']}, rows.rows.length + 1);
+        rows.append(row);
+      }
+      const item = fields(row)[0];
+      item.value = name;
+      editField(item);
+      status.textContent = t('Added ', 'Se agregó ') + name + '. ' + status.textContent;
+      quickEntry.reset();
+      groceryName.focus();
+    });
     const focusTitle = () => {
       sheetTitle.tabIndex = -1;
       sheetTitle.focus();
@@ -624,6 +655,7 @@ if (worksheet) {
     const groups = panel.querySelector('[data-store-groups]');
     const toolbar = viewSwitch.parentElement;
     const printControls = toolbar.querySelector('.fg-list-print-controls');
+    const printAll = printControls.querySelector('.fg-sheet-print');
     const printScope = worksheet.querySelector('.fg-print-scope');
     const viewKey = key + ':view';
     const sheetRow = id => [...rows.rows].find(row => row.dataset.id === id);
@@ -765,20 +797,28 @@ if (worksheet) {
     // Put the imported groceries in reach before secondary list and print actions.
     const starters = worksheet.querySelector('.fg-list-starters');
     placeListActions = () => {
-      if (receiptHost.hidden) viewSwitch.after(blank);
-      else reset.before(blank);
+      if (receiptHost.hidden) {
+        viewSwitch.after(blank);
+        toolbar.before(quickEntry);
+      } else {
+        reset.before(blank);
+        rows.closest('table').after(quickEntry);
+      }
+      quickEntry.hidden = !panel.hidden;
+      if (panel.hidden && receiptHost.hidden) toolbar.append(printAll);
+      else printControls.prepend(printAll);
       if (!panel.hidden) panel.after(printControls, printScope, status);
       else {
         toolbar.after(status);
-        if (receiptHost.hidden) {
-          toolbar.append(printControls);
-          starters.after(printScope);
-        } else starters.before(printControls, printScope);
+        starters.before(printControls, printScope);
       }
     };
     function switchView(mode, remember) {
       const store = mode === 'store';
       worksheet.dataset.view = mode;
+      const exampleLabel = worksheet.querySelector('[data-sheet-example]');
+      if (store) panel.before(exampleLabel);
+      else rows.closest('table').before(exampleLabel);
       panel.hidden = !store;
       placeListActions();
       for (const button of viewSwitch.querySelectorAll('button')) {
