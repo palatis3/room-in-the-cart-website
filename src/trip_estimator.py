@@ -13,7 +13,7 @@ COPY = {
         "headline": "How much will this trip cost?",
         "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
         "intro": "Enter what you plan to buy and set a spending limit. See how much is left as you add prices.",
-        "heading": "Your trip estimate", "summaryHeading": "How much is left?", "priceHelp": "Use the price on the shelf tag, such as the price per can or per pound. Leave a price blank if you still need to check it. Enter 0 if it’s free.", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
+        "heading": "Your trip estimate", "summaryHeading": "How much is left?", "costHeading": "Estimated cost", "priceHelp": "Use the price on the shelf tag, such as the price per can or per pound. Leave a price blank if you still need to check it. Enter 0 if it’s free.", "opening":"Opening your estimate…", "example": "Example prices for taco night. Replace them with yours.",
         "included": "{count} of {total} items in the subtotal", "includedOne": "1 item in the subtotal", "noneIncluded": "No items in the subtotal yet",
         "known": "Total for items with prices", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
@@ -51,7 +51,7 @@ COPY = {
         "headline": "¿Cuánto vas a gastar en esta compra?",
         "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
         "intro": "Anota lo que vas a comprar y cuánto quieres gastar. Al agregar los precios, verás cuánto te queda.",
-        "heading": "Tu cuenta del súper", "summaryHeading": "¿Cuánto te queda?", "priceHelp": "Usa el precio de la etiqueta, por ejemplo, por lata o por kilo. Si todavía no sabes el precio, déjalo en blanco. Si es gratis, escribe 0.", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
+        "heading": "Tu cuenta del súper", "summaryHeading": "¿Cuánto te queda?", "costHeading": "Costo estimado", "priceHelp": "Usa el precio de la etiqueta, por ejemplo, por lata o por kilo. Si todavía no sabes el precio, déjalo en blanco. Si es gratis, escribe 0.", "opening":"Abriendo tu cuenta…", "example": "Precios de ejemplo para una cena de tacos. Cámbialos por los de tu tienda.",
         "included": "{count} de {total} productos en la suma", "includedOne": "1 producto en la suma", "noneIncluded": "Aún no hay productos en la suma",
         "known": "Total de los productos con precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
@@ -191,7 +191,7 @@ def render(locale):
         <tbody>{''.join(static)}</tbody></table><p class="te-scope">{c["scope"]}</p></div></div>
       <div class="te-result" id="trip-total"{' data-over-budget' if balance < 0 else ''} role="region" aria-labelledby="trip-summary-heading" tabindex="-1"><h3 id="trip-summary-heading">{c["summaryHeading"]}</h3><p class="te-limit">{c["limit"]} <strong data-summary-limit>{money(Decimal(cap))}</strong></p><dl>
         <div><dt>{c["known"]}</dt><dd data-subtotal>{money(subtotal)}</dd></div>
-        <div><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
+        <div data-budget-balance><dt><span class="te-warning-mark" aria-hidden="true">!</span><span data-balance-label>{balance_label}</span></dt><dd data-balance>{money(abs(balance))}</dd></div>
       </dl>
         <details class="te-breakdown" data-priced-details><summary data-included>{c["included"].format(count=len(priced), total=len(rows))}</summary>
           <ul data-priced-lines>{"".join(priced)}</ul></details><p data-none-included hidden>{c["noneIncluded"]}</p>
