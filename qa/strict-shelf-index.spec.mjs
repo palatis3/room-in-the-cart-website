@@ -99,7 +99,7 @@ test.describe('Shelf browsing without JavaScript', () => {
       const shot = page.locator('.fl-proof');
       await expect(shot).toBeInViewport({ratio:1});
       await expect(shot).toHaveAttribute('href', new RegExp('/' + (index ? 'es-MX' : 'en-US') + '/01-pantry.webp$'));
-      await page.locator('.fl-evidence figcaption a').click();
+      await page.locator('.fl-evidence .fl-lesson:visible').click();
       await expect(page).toHaveURL(url => url.hash === '#count-one-shelf');
       const section = page.locator('#count-one-shelf');
       await expect(section.locator('summary')).toBeInViewport();

@@ -3,6 +3,26 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
 (() => {
   const page = document.querySelector(".fl-page");
   if (!page) return;
+  // One example at a time. The first remains a normal link without JS.
+  const steps = page.querySelector('.fl-steps');
+  const samples = [...page.querySelectorAll('[data-sample]')];
+  let shown = 0;
+  function showSample(index) {
+    const next = Number.isInteger(index) && samples[index] ? index : 0;
+    if (next === shown) return;
+    samples[shown].hidden = true;
+    shown = next;
+    samples[shown].hidden = false;
+    steps.querySelector('b').textContent = String(shown + 1);
+  }
+  steps.addEventListener('click', event => {
+    const button = event.target.closest('[data-step]');
+    if (!button) return;
+    showSample((shown + Number(button.dataset.step) + samples.length) % samples.length);
+    remember();
+  });
+  steps.hidden = false;
+
   const form = page.querySelector(".fl-search");
   const input = form.querySelector("input");
   const clearButton = form.querySelector("[data-clear]");
@@ -49,12 +69,12 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   // restores its own entry. A deliberate language or guide link gets a one-use
   // handoff even if the browser discarded the previous document.
   function currentState() {
-    return {query: input.value, topic, scoped};
+    return {query: input.value, topic, scoped, sample: shown};
   }
   function remember() {
     const state = currentState();
     const previous = history.state?.featureDirectory;
-    if (previous?.query === state.query && previous.topic === state.topic && previous.scoped === scoped) return;
+    if (previous?.query === state.query && previous.topic === state.topic && previous.scoped === scoped && previous.sample === shown) return;
     try { history.replaceState({...history.state, featureDirectory: state}, ""); }
     catch { /* The current page still filters when history storage is unavailable. */ }
   }
@@ -76,14 +96,17 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       }
       address.searchParams.delete("continue");
       try { history.replaceState(history.state, "", address); } catch { /* URL cleanup is optional. */ }
-    } else if (!state && !["#web-tools", "#iphone-features"].includes(address.hash) && document.referrer) {
+    } else if (!state && document.referrer) {
+      // A named chapter from a guide must open even when the former search
+      // hides it. Only an unqualified return should restore that search.
       const transfer = readTransfer(returnKey);
       const from = new URL(document.referrer);
       if (transfer?.directory === location.pathname && from.origin === location.origin && from.pathname === transfer.guide) {
-        state = transfer;
+        if (!address.hash) state = transfer;
         consumeTransfer(returnKey);
       }
     }
+    showSample(state?.sample);
     input.value = state?.query ?? history.state?.featureSearch ?? "";
     topic = groups.some(group => group.id === state?.topic) ? state.topic : "";
     scoped = Boolean(topic && state?.scoped);
@@ -183,7 +206,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     event.preventDefault();
     if (!matchesLink.hidden) firstResult.focus();
     else if (!input.value.trim()) {
-      focusDestination(document.getElementById("iphone-features"));
+      focusDestination(document.getElementById("fl-featured-title"));
     } else input.focus();
   });
   input.addEventListener("input", () => {
@@ -219,7 +242,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   }
   // Keep the heading in view when the reader enlarges text after arriving.
   // Once they start reading elsewhere, their scroll position takes priority.
-  const anchors = "#iphone-features, #web-tools, .fl-group h2, .fl-task h2";
+  const anchors = "#iphone-features, #fl-featured-title, #web-tools, .fl-group h2, .fl-task h2";
   const reflow = new ResizeObserver(([entry]) => {
     if (entry.target === document.activeElement) scrollToHeading(entry.target);
   });
@@ -256,9 +279,9 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     // Keep the original filtered chapter as a separate Back destination.
     if (input.value || topic) {
       event.preventDefault();
-      history.pushState({...history.state, featureDirectory: {query: "", topic: ""}}, "", "#iphone-features");
+      history.pushState({...history.state, featureDirectory: {query: "", topic: "", sample: shown}}, "", "#fl-featured-title");
       reset();
-      focusDestination(document.getElementById("iphone-features"));
+      focusDestination(document.getElementById("fl-featured-title"));
     }
   });
   // A navigation shortcut can reach a directory hidden by the current search.
@@ -315,7 +338,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     } catch { /* Browser Back still restores the feature directory's own history. */ }
   });
   languageLink?.addEventListener("click", event => {
-    if (!isOrdinaryClick(event) || (!input.value && !topic)) return;
+    if (!isOrdinaryClick(event) || (!input.value && !topic && !shown)) return;
     const destination = new URL(languageLink.href);
     const target = document.getElementById(destination.hash.slice(1));
     if (!target || target.closest("[hidden]")) destination.hash = topic || "topics";
@@ -346,6 +369,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   // Browser history records the state for each topic, search and dialog entry.
   window.addEventListener("popstate", event => {
     if (!event.state?.featureDirectory) return;
+    showSample(event.state.featureDirectory.sample);
     input.value = event.state.featureDirectory.query;
     topic = event.state.featureDirectory.topic;
     scoped = Boolean(topic && event.state.featureDirectory.scoped);

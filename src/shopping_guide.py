@@ -54,15 +54,13 @@ def render(locale):
         t("The shopper tapped Done with milk unchecked. Keep shopping brings them back to the list.", "La persona intentó terminar sin marcar la leche. Tocar Seguir comprando la regresa a la lista."))
     opening = stories.intro(locale, "shopping",
         t("Did you get the milk you came for?", "¿Ya llevas la leche por la que viniste?"),
-        t("Mark milk as the main reason for your trip. When you tap Done, your iPhone checks whether it’s in the cart. If the shelf is empty, leave it on the list for your next stop.",
+        t("Mark milk as the reason for your trip. When you tap Done, your iPhone checks whether you picked it. If the shelf is empty, leave it on your list for the next stop.",
           "Marca la leche como motivo principal de tu compra. Al terminar, el iPhone revisa si ya la llevas. Si no hay en el estante, déjala pendiente para tu siguiente parada."),
-        f'<a class="button" href="#shopping-count">{t("Try the can count", "Probar la cuenta de las latas")} ↓</a>',
+        f'<a class="button" href="#shopping-count">{t("Count the cans you found", "Contar las latas que encontraste")} ↓</a>',
         milk_reminder, fragment="trip-priority")
     return f'''<article class="fg fg-shopping"><div class="wrap">
-<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a>
-<span aria-hidden="true">/</span><span aria-current="page">{t("Grocery shopping", "Compras del súper")}</span></nav>
 {opening}
-<section class="fg-workflow shop-route"><div class="fg-workflow-copy">
+<section class="fg-workflow shop-route" id="shop-route"><div class="fg-workflow-copy">
 <h2>{t("Make a list you can use in the aisles", "Prepara una lista para recorrer la tienda")}</h2><ol>{walk}</ol></div>{aisle}</section>
 
 {example("pantry-while-typing", locale)}
@@ -76,15 +74,14 @@ def render(locale):
 <output data-shop-next></output></div><script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
 <a class="button" href="#aisle-title">{t("How to mark the cans on iPhone", "Cómo marcar las latas en el iPhone")} <span aria-hidden="true">↓</span></a>
-<a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav></div>
+<a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav>
+<section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
+<p data-shop-instruction>{t("Open Black beans, tap “Pick part” and enter two cans. One can stays on the list for your next stop.", "Abre Frijoles negros, toca «Agregar una parte» y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
+{link("list", "Make my own free grocery list in this browser", "Hacer mi propia lista del súper gratis en el navegador", "#worksheet")}</section></div>
 <figure class="shop-native-detail"><figcaption>{t("Example · iPhone screenshot · 2 of 3 cans in the cart", "Ejemplo · Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img {screen_sources(locale, "08-beans-partial", "(max-width: 380px) 76vw, 280px")} width="1206" height="2622" fetchpriority="high" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
 </figure></section>
-
-<section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
-<p data-shop-instruction>{t("Open Black beans, tap “Pick part” and enter two cans. One can stays on the list for your next stop.", "Abre Frijoles negros, toca «Agregar una parte» y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
-{link("list", "Make my own free grocery list in this browser", "Hacer mi propia lista del súper gratis en el navegador", "#worksheet")}</section>
 
 <section class="fg-example" aria-labelledby="pack-title"><div class="fg-example-intro">
 <h2 id="pack-title">{t("Which pack covers 14 tortillas?", "¿Qué paquete alcanza para 14 tortillas?")}</h2>
@@ -104,10 +101,11 @@ def render(locale):
 <p>{t("Filter your price history to what you paid. Find the 16-pack and check the store and date. For a new offer, choose “Compare with my last purchase.” Check the pack size and any offer rules before comparing the price per tortilla.", "En tu historial, filtra por lo que ya pagaste. Busca el paquete de 16, la tienda y la fecha. Para una oferta nueva, elige comparar con tu última compra. Revisa el tamaño del paquete y las reglas de la oferta antes de comparar el precio por tortilla.")}</p>
 {link("pricebook", "Compare a shelf price with the receipt in your price book", "Compara el precio del estante con el del ticket en tu historial")}</div></section>
 
-<section class="fg-workflow"><div class="fg-workflow-copy"><h2>{t("Reuse your school-lunch list", "Vuelve a usar la lista para el lunch")}</h2>
+<section class="fg-workflow shop-lunch"><div class="fg-workflow-copy"><h2>{t("Reuse your school-lunch list", "Vuelve a usar la lista para el lunch")}</h2>
 <p>{t("Save a school-lunch list with bread, fruit and yogurt. Next week, choose just what you need. Put produce first if that’s where you enter the store, then arrange the other aisles in walking order.", "Guarda una lista para el lunch con pan, fruta y yogur. La próxima semana, elige solo lo que te falte. Si entras al súper por frutas y verduras, pon ese pasillo primero y acomoda los demás en el orden en que los recorres.")}</p>
 <p>{t("Considering another store? Enter both stores’ prices and fees. Include the drive and the time it takes to see whether the cheaper basket is worth a second stop.", "¿Te conviene ir a otra tienda? Anota los precios y cargos de las dos. Incluye el gasto y el tiempo de traslado para decidir si el ahorro vale otra parada.")}</p>
-{link("secondstore", "Check whether the extra stop pays off", "Calcula si te conviene la otra parada")}</div></section>
+{link("secondstore", "Check whether the extra stop pays off", "Calcula si te conviene la otra parada")}</div>
+<img class="guide-photo" src="/assets/guide-budget-720.webp" width="720" height="450" alt="" loading="lazy" decoding="async"></section>
 <section class="fg-faq" aria-labelledby="next-title"><h2 id="next-title">{t("Planning another trip", "Para tu próxima compra")}</h2><div>
 <details><summary>{t("Can two of us pick up groceries in different aisles?", "¿Podemos ir por los productos en pasillos distintos?")}</summary>
 <p>{t("On a connected shop, the assigned shopper can share selected items with another eligible adult. One person can take the rice while the other finds tortillas. If a pack is missing, both can see how many still need to be picked once the change is confirmed.", "En EE. UU., algunas compras permiten compartir la lista en vivo. Si tu compra tiene esa opción, tú eliges qué productos puede marcar la otra persona adulta. Una puede ir por el arroz y la otra por las tortillas. Si falta una bolsa, las dos verán cuánto queda por recoger una vez confirmado el cambio.")}</p>
@@ -128,4 +126,6 @@ def render(locale):
 {link("free", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#iphone-availability")}</div></section>
 <nav class="fg-related" aria-labelledby="tools-title"><h2 id="tools-title">{t("What will the whole trip cost?", "¿Cuánto costará toda la compra?")}</h2>
 {link("estimate", "Estimate the cost of a grocery trip", "Calcula cuánto costará la compra")}</nav>
+
+{stories.guide_end(locale, "shopping")}
 </div></article>'''

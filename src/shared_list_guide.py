@@ -31,15 +31,14 @@ def render(locale):
 
     screen = stories.evidence(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
         t("A shared request for oats shows that the requester accepted plain store-brand oats as a substitute.", "En la solicitud compartida, la persona que pidió avena aceptó avena natural de la marca del súper como sustituto."),
-        t("On an eligible U.S. Household trip, the shopper can see which substitute the requester approved.", "En una compra que cumple los requisitos del plan Hogar de EE. UU., quien compra puede ver qué sustituto aceptó quien lo pidió."))
-    actions = f"""<nav class="sl-jumps" aria-label="{t("In this guide", "En esta guía")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a><a href="#copy">{t("How to text a copy on iPhone", "Cómo mandar una copia desde el iPhone")}</a><a href="#request">{t("Review the cereal", "Revisar el cereal")}</a></nav>"""
+        t("A live trip also helps with substitutions. Here the person who asked for oats approved the store brand.", "En una compra compartida también puedes ver las sustituciones. Aquí, quien pidió la avena aceptó la marca del súper."))
+    actions = f"""<nav class="sl-jumps" aria-label="{t("Live list", "Lista en vivo")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a></nav>"""
     opening = stories.intro(locale, "shared",
-        t("Send a copy or shop from one live list?", "¿Mandas una copia o comparten la lista en vivo?"),
-        t("Luis has two bags of rice. He can text Mar to pick up the third. With a live list, they can both see when all three are in the cart. Mar handles checkout.",
-          "Luis lleva dos bolsas de arroz. Puede pedirle a Mar la tercera por mensaje. Con la lista en vivo, los dos ven cuándo las tres bolsas están en el carrito. Mar se encarga de pagar."),
+        t("Text a copy or shop together?", "¿Mandas una copia o comparten la lista?"),
+        t("Luis has two bags of rice. He texts Mar for a third. With a live list, they both see when all three are in the cart. Mar handles checkout.",
+          "Luis lleva dos bolsas de arroz y le pide a Mar la tercera por mensaje. Con la lista en vivo, ambos ven cuándo ya están las tres en el carrito. Mar paga."),
         actions, screen, access="shared")
     return f'''<article class="sl-guide wrap">
-<nav class="sl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone app guide", "Guía de la app para iPhone")}</a><span aria-hidden="true"> / </span><span aria-current="page">{t("Shared grocery list", "Lista del súper compartida")}</span></nav>
 {opening}
 <div class="ks-shared-choices">
 <section class="sl-copy" id="copy" aria-labelledby="sl-copy-title">
@@ -102,4 +101,6 @@ def render(locale):
 <div><dt>{t("Pick together", "Llenar el carrito")}</dt><dd>{t("On a connected household trip, the shopper chooses which items another eligible adult can mark. Only the shopper in charge can approve changes or check out.", "En una compra en línea del hogar, quien está a cargo elige qué productos puede marcar otra persona adulta con acceso. Solo quien lleva la compra puede aprobar cambios o pagar.")}</dd></div>
 <div><dt>{t("Plan or see costs", "Planear o ver los gastos")}</dt><dd>{t("Household Annual offers planning tools for up to two named adults. Seeing the trip budget needs a separate permission.", "Hogar anual incluye herramientas para planear para hasta dos adultos registrados por nombre. Para ver el presupuesto de la compra necesitas otro permiso.")} {stories.household_launch(locale)}</dd></div></dl>
 <div class="sl-related">{link("household", "Ask another adult to check what’s in the cupboard", "Pídele a otra persona que revise la alacena", "#cupboard-check")}{link("free", "Compare Free and Household Annual", "Compara el plan gratuito y el plan Hogar anual", "#compare-plans")}{link("shopping", "See how to record a partial shop on iPhone", "Ver cómo anotar una compra incompleta en el iPhone")}</div></div></aside>
+
+{stories.guide_end(locale, "shared")}
 </article>'''

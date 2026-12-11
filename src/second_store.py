@@ -73,7 +73,7 @@ def render(locale):
         return f'<div><dt>{label}</dt><dd data-ss-result="{key}">{amount(key)}</dd></div>'
 
     def link(key, en, es):
-        return f'<a class="text-link" href="{route(key, locale)}">{t(en, es)} <span aria-hidden="true">→</span></a>'
+        return f'<a class="text-link" href="{route(key, locale)}">{t(en, es)}&nbsp;<span aria-hidden="true">→</span></a>'
 
     initial_heading = copy["cashSave"].format(value=amount("cash"))
     initial_note = copy["adjustedSave"].format(value=amount("net"))
@@ -86,7 +86,7 @@ def render(locale):
           "Compara el costo de la misma lista en una tienda y en dos. Suma la vuelta extra y las casetas para ver qué opción cuesta menos."),
         action, css_class="ss-hero")
     return f'''<article class="ss-page wrap">
-<nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Tools and guides", "Herramientas y guías")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
+<nav class="ss-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a> <span aria-hidden="true">/</span> {t("Two-store comparison", "Comparación de dos tiendas")}</nav>
 {opening}
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
 <span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
@@ -102,7 +102,7 @@ def render(locale):
 <h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3>
 <p class="ss-time-math" data-ss-time-math>{time_math}</p>
 <p class="ss-verdict-note" data-ss-note>{initial_note}</p><p class="ss-window-result" data-ss-window-result hidden></p>
-<a class="ss-time-jump" data-ss-edit hidden href="#ss-count-time">{t("Choose how to count my time", "Elegir cómo contar mi tiempo")} ↓</a></section>
+<a class="ss-time-jump" data-ss-edit hidden href="#ss-count-time">{t("Choose how to count my time", "Elegir cómo contar mi tiempo")}&nbsp;↓</a></section>
 <div class="ss-entry" data-ss-edit hidden>
 <fieldset><legend>{t("Add the detour", "Agrega el desvío")}</legend>
 {field("distance", t("Extra round-trip distance (miles)", "Distancia extra de ida y vuelta (km)"), t("Include the return trip.", "Incluye el regreso."))}

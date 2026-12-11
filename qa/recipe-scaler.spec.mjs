@@ -179,7 +179,11 @@ for (const market of markets) {
       await expect(page.locator('[data-results] li')).toHaveCount(3);
       await page.evaluate(async () => {
         await document.fonts.ready;
-        await Promise.all(Array.from(document.querySelectorAll('img[src]'), img => img.decode()));
+        // The footer may be outside Chromium's lazy-loading window on long pages.
+        await Promise.all(Array.from(document.querySelectorAll('img[src]'), img => {
+          img.loading = 'eager';
+          return img.decode();
+        }));
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         window.scalerShifts = [];
         const observer = new PerformanceObserver(list => {

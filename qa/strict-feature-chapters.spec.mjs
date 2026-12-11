@@ -25,7 +25,7 @@ for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/
       await expect(returns).toHaveCount(2);
       await expect(returns.first()).toBeInViewport();
       await returns.first().click();
-      await expect(page.locator('#iphone-features')).toBeFocused();
+      await expect(page.locator('#fl-featured-title')).toBeFocused();
       await expect(page.locator('.fl-group:visible')).toHaveCount(chapters.length);
     }
     await page.goBack();
@@ -39,7 +39,7 @@ for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/
     const proposal = page.locator('#saved-dinner-proposal');
     await expect(proposal).toHaveAttribute('open', '');
     await expect(proposal.locator('.fl-access')).toContainText(locale === 'en-US' ? 'Free' : 'Gratis');
-    const photos = page.locator('.fl-case img');
+    const photos = page.locator('.fl-case [data-zoom] img');
     await expect(photos).toHaveCount(5);
     for (const photo of await photos.all()) {
       await expect(photo).toHaveAttribute('src', new RegExp('/screens/' + locale + '/'));

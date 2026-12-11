@@ -63,7 +63,7 @@ def render(locale):
 <label for="restock-{index}-food">{t("Food and pack size", "Alimento y tamaño del paquete")}
 <input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
 <div class="restock-fields">{"".join(inputs)}</div>
-<div class="restock-count-result"><div class="restock-result-line"><a class="restock-row-answer" href="#restock-results"><span data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</span><span aria-hidden="true"> →</span><span class="restock-status">{t(" · Review the shopping quantities", " · Revisar cuánto comprar")}</span></a>
+<div class="restock-count-result"><div class="restock-result-line"><a class="restock-row-answer" href="#restock-results"><span data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</span><span aria-hidden="true">&nbsp;→</span><span class="restock-status">{t(" · Review the shopping quantities", " · Revisar cuánto comprar")}</span></a>
 <button type="button" data-restock-receive hidden aria-label="{receive.format(unit=singular)}. {shelf_action}">{receive.format(unit=singular)}</button></div>
 <p data-restock-math>{equation.format(shelf=shelf, held=held, incoming=incoming, covered=available+incoming, minimum=minimum)}</p></div>
 <p id="restock-error-{index}" class="restock-error" data-row-error></p></fieldset>''')
@@ -99,7 +99,7 @@ def render(locale):
         "unsaved": t("This browser can’t save these edits. Print a copy to keep them.", "Este navegador no puede guardar los cambios. Imprime una copia para conservarlos."),
     }
     config = json.dumps(copy, ensure_ascii=False).replace("<", "\\u003c")
-    crumb = f'<a class="back-link" href="{route("features", locale)}">{t("← Tools and guides", "← Herramientas y guías")}</a>'
+    crumb = f'<a class="back-link" href="{route("features", locale)}">{t("← iPhone features", "← Funciones para iPhone")}</a>'
 
     actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
@@ -131,7 +131,7 @@ def render(locale):
 <button type="button" class="restock-breakdown" data-restock-breakdown hidden aria-expanded="false" aria-controls="restock-ledger">{t("Show shelf counts", "Mostrar cantidades de la despensa")}</button>
 <ul class="restock-ledger" id="restock-ledger">{"".join(summaries)}</ul>
 
-<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{t("Add what I need to my list", "Agregar lo que falta a mi lista")} →</button>
+<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{t("Add what I need to my list", "Agregar lo que falta a mi lista")}&nbsp;→</button>
 <p data-restock-feedback role="status"></p><a class="text-link" href="{route('list',locale)}#worksheet">{t("Enter an amount myself", "Anotar una cantidad a mano")}</a></div>
 <div class="restock-snapshot" hidden>
 <div class="k-shelf" aria-hidden="true"><i></i><i></i><i></i></div>

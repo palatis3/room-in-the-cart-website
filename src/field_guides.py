@@ -299,8 +299,7 @@ def device_figure(stem, locale, alt, caption, *, eager=False):
 def receipt_figure(page, locale):
     source = f"/assets/screens/{locale}/receipt-line-review"
     label = local(locale, "View the full iPhone screen", "Ver la pantalla completa del iPhone")
-    preview = local(locale, "iPhone app preview", "Vista previa de la app para iPhone")
-    return f'''<figure class="ks-evidence fg-device fg-receipt-proof"><p class="fg-proof-label">{preview}</p>
+    return f'''<figure class="ks-evidence fg-device fg-receipt-proof">
 <a class="fg-receipt-zoom" data-zoom href="{source}.webp" aria-label="{label}" data-zoom-alt="{escape(page.screen_alt)}">
 <img src="{source}-detail.webp" width="1110" height="1140" fetchpriority="high" decoding="async" alt="{escape(page.screen_alt)}">
 <span>{label} <span aria-hidden="true">⤢</span></span></a>
@@ -485,7 +484,7 @@ def recipe_card(locale):
     avif = ", ".join(f"/assets/tomato-eggs-{width}.avif {width}w" for width in widths)
     webp = ", ".join(f"/assets/tomato-eggs-{width}.webp {width}w" for width in (560, 720))
     return f'''<div class="fg-recipe-card" id="recipe-card"><div class="fg-recipe-heading"><h2>{name}</h2><p class="fg-yield">{t("Serves 2", "Rinde 2 porciones")}</p></div>
-<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Choose my servings and see what to buy", "Elegir mis porciones y ver qué comprar")} <span aria-hidden="true">→</span></a>
+<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings and see what to buy", "Ajustar porciones y ver qué comprar")}&nbsp;<span aria-hidden="true">→</span></a>
 <figure class="fg-serving"><picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">
 <img class="fg-finished-dish" src="{image}" srcset="{webp}, {image} 1280w" sizes="{sizes}" width="1280" height="853" fetchpriority="high" decoding="async" alt="{t("Scrambled eggs with pieces of tomato and oregano.", "Huevos revueltos con trocitos de jitomate y orégano.")}"></picture>
 <figcaption>{t("Serving illustration · Tomato eggs for two", "Sugerencia de presentación · Huevos con jitomate para dos")}</figcaption></figure>
@@ -688,9 +687,10 @@ def render(key, locale):
             hero_visual = '<img class="grocery-cart-art" src="/assets/market-cart.webp" width="260" height="238" alt="">'
         opening = stories.tool_intro(locale, " ".join(page.headline).strip(), page.intro, action,
             css_class="fg-hero" + (" fg-compact" if key != "recipes" else ""), visual=hero_visual)
+    breadcrumb = '' if key == 'receipt' else f'''<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a>
+<span aria-hidden="true">/</span><span aria-current="page">{escape(page.topic)}</span></nav>'''
     return f'''<article class="fg fg-{key}"><div class="wrap">
-<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Field guides", "Guías")}</a>
-<span aria-hidden="true">/</span><span aria-current="page">{escape(page.topic)}</span></nav>
+{breadcrumb}
 {opening}
 {sheet}{example}{recipe_imports(locale) if key == "recipes" else ""}
 <section class="fg-workflow" aria-labelledby="workflow-title"><div class="fg-workflow-copy">
@@ -700,4 +700,5 @@ def render(key, locale):
 <section class="fg-faq" aria-labelledby="followup-title"><h2 id="followup-title">{t("Common questions", "Dudas frecuentes")}</h2>
 <div>{answers}{help_link}</div></section>
 <nav class="fg-related" aria-labelledby="more-guides"><h2 id="more-guides">{next_heading}</h2>{related}</nav>
+{stories.guide_end(locale, key) if key == "receipt" else ""}
 </div></article>{'<script type="module" src="/assets/field-guide-tools.js"></script>' if key in ("list", "pantry", "recipes") else ""}'''

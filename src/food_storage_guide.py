@@ -66,13 +66,12 @@ def render(locale):
         t("Spinach in the fridge. One unit available, none reserved. Quantity last confirmed December 9.", "Espinacas en el refri. Una unidad disponible, ninguna apartada. Cantidad confirmada el 9 de diciembre."),
         t("Typing spinach brings up the fridge batch and the date you last counted it.", "Al escribir «espinacas», aparece el lote del refri con la fecha de tu último recuento."))
     opening = stories.intro(locale, "food",
-        t("Is there already spinach in the fridge?", "¿Todavía hay espinacas en el refri?"),
-        t("Type spinach on your list. You last counted one bag in the fridge on December 9. If you’ve cooked with it since then, check what’s left before you buy more.",
+        t("Do we still have spinach?", "¿Todavía hay espinacas en el refri?"),
+        t("Type spinach on your list. Your iPhone shows the bag you counted in the fridge on December 9. Used some since then? Check what’s left before buying more.",
           "Escribe «espinacas» en tu lista. El 9 de diciembre contaste una bolsa en el refri. Si ya cocinaste con ella, revisa cuánto queda antes de comprar más."),
-        f'<a class="button" href="#talk-or-type">{t("See the tortilla example", "Ver el ejemplo de las tortillas")} ↓</a> '
+        f'<a class="button" href="#talk-or-type">{t("Try a pantry count", "Probar un recuento")} ↓</a> '
         f'<a class="text-link" href="{route("pantry", locale)}#worksheet">{t("Edit my pantry inventory", "Editar mi despensa")}</a>', fridge_hint)
     return f'''<article class="pickup food-guide wrap">
-<nav class="pickup-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features",locale)}">{t("iPhone features","Funciones para iPhone")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Food inventory","Inventario de alimentos")}</span></nav>
 {opening}
 {example("spinach-history", locale)}
 <section class="pickup-block" id="check-the-shelf"><div><h2>{t("Check your shelf from the rice aisle", "Consulta la foto de tu alacena desde el súper")}</h2>
@@ -80,29 +79,30 @@ def render(locale):
 <div><dt>{t("At the store", "En el súper")}</dt><dd>{t("Open the photo from your shopping list’s trip options. If you’ve used the rice since that date, check with someone at home.", "Abre la foto desde las opciones de la lista. Si ya usaste arroz desde esa fecha, pregunta cuánto queda en casa.")}</dd></div></dl>
 <p>{t("For a food you buy often, set a minimum. If you want six eggs on hand, decide whether the eggs you saved for lunch count toward those six.", "Para un alimento que compras seguido, fija un mínimo. Si quieres tener seis huevos, decide si los que apartaste para el almuerzo cuentan dentro de esos seis.")}</p>
 {link("shopping", "Check what’s at home while making a list", "Consulta qué tienes al hacer la lista", "#pantry-while-typing")}
-{link("restock", "See how to set a minimum", "Ve cómo fijar un mínimo", "#restock-iphone")}</div></section>
-
-<section class="pickup-hero food-hero ks-follow-story"><div>
-<p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} <span aria-hidden="true">/</span>
-<a href="{route('home', locale)}#tonight">{t("iPhone preview", "Avance para iPhone")}</a></p>
-<h2>{t("How many tortillas are left for dinner?", "¿Cuántas tortillas quedan para la cena?")}</h2>
-<p class="pickup-lead">{t("You have eight tortillas in the cupboard. Two are for tomorrow’s lunch. If you use two now, how many can go into tonight’s tacos?", "Tienes ocho tortillas en la alacena. Ya apartaste dos para el almuerzo de mañana. Si usas otras dos ahora, ¿cuántas quedan para los tacos de hoy?")}</p>
-<div class="food-actions"><a class="button" href="#talk-or-type">{t("Try the tortilla count", "Contar las tortillas")} <span aria-hidden="true">↓</span></a>
-{link("pantry", "Open the printable inventory", "Abrir el inventario para imprimir", "#worksheet")}</div></div>
-<figure class="pickup-capture food-phone"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
-<div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" fetchpriority="high" alt="{escape(stock_alt)}"></div>
-<span>{stock_action} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("Your private cupboard record starts with eight tortillas.", "Tu registro privado empieza con ocho tortillas en la alacena.")}</figcaption></figure></section>
+{link("restock", "See how to set a minimum", "Ve cómo fijar un mínimo", "#restock-iphone")}</div>
+<img class="guide-photo" src="/assets/guide-pantry-720.webp" width="720" height="450" alt="" loading="lazy" decoding="async"></section>
 
 <section class="pickup-block food-voice" id="talk-or-type"><div>
-<h2>{t("Count the tortillas for tonight", "Cuenta las tortillas para hoy")}</h2>
-<p>{t("Try using two tortillas here. Compare what’s in the cupboard with what you can use for dinner. Two stay set aside for lunch.", "Prueba aquí qué pasa si usas dos tortillas. Compara las que quedan en la alacena con las que puedes usar para cenar. Dos siguen apartadas para el almuerzo.")}</p>
+<p class="pickup-kicker">{t("Try it here · Pantry count", "Prueba aquí · Recuento de la despensa")}</p>
+<h2>{t("How many tortillas are left for dinner?", "¿Cuántas tortillas quedan para la cena?")}</h2>
+<p>{t("You have eight tortillas in the cupboard. Two are for tomorrow’s lunch. Try using two now. How many are free for tonight’s tacos?", "Tienes ocho tortillas en la alacena. Ya apartaste dos para el almuerzo de mañana. Prueba qué pasa si usas otras dos ahora. ¿Cuántas quedan para los tacos de hoy?")}</p>
 <div data-food-demo><dl class="food-counts"><div><dt>{t("In the cupboard", "En la alacena")}</dt><dd data-food-total>6</dd></div>
 <div><dt>{t("Set aside for lunch", "Apartadas para mañana")}</dt><dd>2</dd></div>
 <div><dt>{t("Available for dinner", "Para cenar hoy")}</dt><dd data-food-free>4</dd></div></dl>
 <button type="button" class="button" data-food-use hidden>{t("Use two tortillas", "Usar dos tortillas")}</button>
 <output data-food-message></output></div>
 <script type="module" src="/assets/grocery-guide-examples.mjs"></script>
+<div class="food-actions"><a class="text-link" href="#record-food">{t("Say or type what you used", "Di o escribe cuánto usaste")} ↓</a>
+{link("pantry", "Open the printable inventory", "Abrir el inventario para imprimir", "#worksheet")}</div></div>
+<figure class="pickup-capture food-phone"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
+<div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" loading="lazy" decoding="async" alt="{escape(stock_alt)}"></div>
+<span>{stock_action} <span aria-hidden="true">↗</span></span></a>
+<figcaption>{t("Your private cupboard record starts with eight tortillas.", "Tu registro privado empieza con ocho tortillas en la alacena.")}</figcaption></figure></section>
+
+<section class="pickup-block food-record" id="record-food"><div>
+<p class="pickup-kicker">{t("My Pantry · Free", "Mi despensa · Gratis")} ·
+<a href="{route('home', locale)}#tonight">{t("iPhone preview", "Avance para iPhone")}</a></p>
+<h2>{t("Say what you used", "Di cuánto usaste")}</h2>
 <p>{t("On iPhone, tap <strong>Record food I used</strong>. Say or type “I used two tortillas.” Check the words, choose which tortillas you used and confirm the new count.",
         "En el iPhone, toca <strong>Registrar lo que usé</strong>. Di o escribe «Acabo de usar dos tortillas». Revisa el texto, elige cuáles usaste y confirma cuántas quedan.")}</p>
 <p>{t("You can also ask “How much rice do I have left?” or describe an estimate like “I have about half a bottle of ketchup left.” Pantry dictation runs on supported iPhones in English and Spanish with microphone and speech permission.",
@@ -157,4 +157,6 @@ def render(locale):
 <div><h3>{t("On your iPhone", "En tu iPhone")}</h3><p>{t("Start with one food in your private pantry. For groceries that several people manage, the Household guide explains shared pantry access.", "Empieza con un alimento en tu despensa privada. Si varias personas se encargan de la compra, consulta en la guía del plan Hogar quién puede usar la despensa compartida.")}</p>
 {link("free", "Check iPhone availability", "Consultar la disponibilidad para iPhone", "#iphone-availability")}<br>{link("household", "See how two planners check the cupboard", "Ve cómo revisar la alacena entre dos", "#cupboard-check")}</div>
 <div><h3>{t("On paper", "En papel")}</h3><p>{t("Print a sheet for the freezer. Write down what’s in each drawer, how much is left and what you set aside.", "Lleva una hoja de inventario al congelador. Tiene espacio para anotar el alimento, cuánto queda, dónde está y qué porciones apartaste.")}</p>
-{link("pantry", "Open the printable pantry worksheet", "Abrir la hoja imprimible de inventario", "#worksheet")}</div></section></article>'''
+{link("pantry", "Open the printable pantry worksheet", "Abrir la hoja imprimible de inventario", "#worksheet")}</div></section>
+{stories.guide_end(locale, "food")}
+</article>'''

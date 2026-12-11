@@ -5,6 +5,7 @@ const markets = [
     cook:'Cook with eggs', expression:'What can I cook with eggs and rice?',
     generic:'What can I cook with eggplant and cooked rice?', private:'What can I cook without eggs and rice?',
     cases:[
+      ['dates','printed-package-date'], ['food dates','printed-package-date'], ['sharing','task-shared'],
       ['expiration date','printed-package-date'], ['expiry','printed-package-date'], ['what should I use first','check-a-food-date'], ['use soon','check-a-food-date'],
       ['coupon expiry','check-a-coupon'], ['draft','finish-receipt-draft'], ['phone locks','finish-receipt-draft'], ["yesterday’s receipt",'finish-receipt-draft'],
       ['scan my grocery receipt','review-receipt-photo'], ["what’s in my pantry",'food-by-location'],
@@ -21,6 +22,7 @@ const markets = [
       ['solo comida','review-receipt-photo'], ['qué hay en mi despensa','food-by-location'],
       ['usé dos huevos','talk-or-type'], ['plan familiar','task-free'], ['cambié de teléfono','task-household'],
       ['recuperar mis registros','recover-records'], ['lista en tiempo real','task-shared'],
+      ['fechas','printed-package-date'], ['compartir','task-shared'],
     ]},
 ];
 

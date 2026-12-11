@@ -89,8 +89,8 @@ def render(locale):
         if locale == "es-MX" else ""
     )
     choices, previews, answers = zip(basket_choice(1), basket_choice(4))
-    offer = guide_offer(locale, "Shared store prices on iPhone use Household.",
-                        "Para comparar precios compartidos en el iPhone necesitas Hogar.")
+    offer = guide_offer(locale, "On iPhone, private price history is free. Shared prices need Household.",
+                        "En el iPhone el historial privado es gratis. Para comparar precios compartidos necesitas Hogar.")
     picker = f'''<div class="pb-picker">{offer}
 <h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
 <fieldset class="pb-quantities" aria-labelledby="pb-work-title">{"".join(choices)}</fieldset>
@@ -100,14 +100,11 @@ def render(locale):
         t("History lists receipts and drafts, item prices and saved comparisons.", "En Historial puedes consultar los recibos, precios por producto y comparaciones guardadas."),
         t("Open Item prices to see whether a saved amount came from the shelf, a quote or a purchase.", "Abre Precios por producto para ver si el importe viene del estante, de una cotización o de una compra."))
     opening = stories.intro(locale, "pricebook",
-        t("Which store has the better deal on tortillas?", "¿En qué tienda te conviene comprar las tortillas?"),
-        t("Park sells tortillas by the dozen. Elm sells bags of ten. Choose how many you need and see which store charges less for tortillas and two cans of beans.",
-          "En el Parque la bolsa de tortillas trae medio kilo. En el Olmo trae 400 g. Elige cuánto necesitas y compara el costo de las tortillas y dos latas de frijoles."),
+        t("Which store costs less for tortillas?", "¿Dónde conviene comprar las tortillas?"),
+        t("Park sells bags of 12 tortillas. Elm sells bags of 10. Change how many you need to compare the totals with two cans of beans.",
+          "El Parque vende bolsas de medio kilo y el Olmo de 400 g. Cambia la cantidad para comparar cuánto pagas por las tortillas y dos latas de frijoles."),
         picker, history, access="exercise")
     return f'''<article class="pb-page wrap">
-<nav class="pb-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("iPhone features", "Funciones para iPhone")}</a>
-<span aria-hidden="true">/</span><span aria-current="page">{t("Grocery price book", "Historial de precios del súper")}</span></nav>
-
 <section id="compare-basket" aria-labelledby="pb-work-title">{opening}
 <div class="pb-section pb-basket"><div class="pb-work" id="pb-store-totals">
 {"".join(answers)}
@@ -150,9 +147,11 @@ def render(locale):
 <details class="pb-filter"><summary>{t("Looking for a particular branch or pickup price?", "¿Buscas una sucursal o un precio de compra para recoger?")}</summary>
 <p>{t("Looking for the November 4 pickup quote? Choose Elm Market, Station Road, November 4, retailer app and pickup. Load more prices if you need to. For this basket, clear those filters and use the November 7 and 8 shelf tags.",
        "¿Buscas el precio del pedido del 4 de noviembre? Elige Súper del Olmo, sucursal Estación, 4 de noviembre, app de la tienda y pedido para recoger. Si hace falta, carga más precios. Para esta compra, quita los filtros y usa los precios del estante del 7 y 8 de noviembre.")}</p></details></div>
-</section>
+<img class="guide-photo" src="/assets/guide-pantry-720.webp" width="720" height="450" loading="lazy" decoding="async" alt=""></section>
 <nav class="pb-related" aria-labelledby="pb-next"><h2 id="pb-next">{t("For your next shop", "Para tu próxima compra")}</h2><div>
 {link("secondstore", "Would a second stop save you money?", "¿Cuánto ahorrarías con otra parada?")}
 
 {link("shopping", "Take your list through the store", "Lleva tu lista al súper")}
-{link("household", "Compare Free and Household", "Compara el plan gratuito y el plan Hogar")}</div></nav></article>'''
+{link("household", "Compare Free and Household", "Compara el plan gratuito y el plan Hogar")}</div></nav>
+{stories.guide_end(locale, "pricebook")}
+</article>'''

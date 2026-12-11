@@ -161,7 +161,7 @@ export const copy = {
     plurals: ['huevos', 'piezas'],
     rate: (u) => 'Precio por ' + u,
     amount: 'Total a pagar',
-    left: 'Sobrante',
+    left: 'Sobra',
     packs: 'Paquetes que compras',
     caption: 'Cuánto pagas si llevas solo A o solo B',
     unitCaption: 'Precio por unidad de cada paquete',

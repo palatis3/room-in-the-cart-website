@@ -86,18 +86,19 @@ def render(locale):
 <p>Si todavía falta un precio, conserva ese renglón pendiente. Podrás saber cuánto te queda cuando lo anotes.</p></details>'''
 
 
-    screen = stories.evidence(locale, "period-planning-actions-560.webp", "period-planning-screen.jpg", (560, t(582, 560)),
-        t("Saved period records offers Refresh saved periods and Plan a new period.", "Los registros guardados permiten actualizar los períodos o planificar uno nuevo."),
-        t("In History, start a period to plan several shared shops. The plan uses the trips your seat can access.", "Desde Historial puedes iniciar un período para planear varias compras compartidas. El plan toma en cuenta las compras a las que tienes acceso."))
-    actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try Saturday’s budget here", "Probar aquí el presupuesto del sábado")} ↓</a>
-<a class="text-link" href="{route("estimate", locale)}">{t("Estimate one trip in your browser", "Calcular una compra en el navegador")} →</a></div>"""
+    screen = f'''<figure class="ks-evidence period-proof">
+<a data-zoom href="{proof_url}"><img {screen_sources(locale, "period-planning-actions", "(max-width: 832px) min(72vw, 448px), min(30vw, 392px)")} {proof_size} decoding="async"
+alt="{t('History offers Refresh saved periods and Plan a new period, and describes planning access.', 'Historial del iPhone con las opciones «Actualizar períodos guardados» y «Planificar un período nuevo».')}">
+<span>{t("Enlarge iPhone screen", "Ampliar la pantalla del iPhone")} <span aria-hidden="true">↗</span></span></a>
+<figcaption>{t("In History, choose “Plan a new period” to set the dates for a week of shared trips.", "En Historial, elige «Planificar un período nuevo» para indicar qué días cubre el presupuesto.")}</figcaption></figure>'''
+    actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try the Saturday shop", "Probar la compra del sábado")} ↓</a>
+<a class="text-link" href="{route("estimate", locale)}">{t("Estimate one trip here", "Calcular una sola compra aquí")} →</a></div>"""
     opening = stories.intro(locale, "period",
         t("What’s left for this week’s groceries?", "¿Cuánto queda para el súper esta semana?"),
-        t(f"This week starts with {full}. After Monday’s {money(paid)} shop, you have {money(after_monday)} left. Set aside Saturday’s produce money before you spend it on Wednesday’s trip.",
-          f"Empezaste la semana con {full}. Después de gastar {money(paid)} el lunes, te quedan {money(after_monday)}. Aparta lo de la fruta y la verdura del sábado antes de hacer la compra del miércoles."),
+        t(f"You have {money(after_monday)} of your {full} left after spending {money(paid)} on Monday. How much can you spend on Wednesday and still buy produce on Saturday?",
+          f"De tus {full} gastaste {money(paid)} el lunes. Te quedan {money(after_monday)}. ¿Cuánto puedes gastar el miércoles si vas a comprar fruta y verdura el sábado?"),
         actions, screen, access="exercise")
     return f'''<article class="period-guide wrap">
-<nav class="period-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route('home', locale)}">{t("Home", "Inicio")}</a> / <a href="{route('features', locale)}">{t("iPhone features", "Funciones para iPhone")}</a> / {t("Grocery budget", "Presupuesto del súper")}</nav>
 {opening}
 
 <section id="budget-choices" class="period-split" aria-labelledby="period-choices-title">{guide_offer(locale, "On iPhone, starting a shared budget for several trips uses Household.", "En iPhone, crear un presupuesto compartido para varias compras requiere el plan Hogar.")}
@@ -117,13 +118,15 @@ def render(locale):
 <p>{t(f"If you can see only Monday’s ${paid} receipt, the app can show you that amount. To see what’s left for the whole week, you need permission to see the costs of every trip in the plan.",
       f"Si tus permisos solo cubren el ticket de {money(paid)}, la app puede mostrarte ese subtotal. Para ver cuánto queda de todo el presupuesto, necesitas acceso a cada compra incluida.")}</p></div></section>
 
-<section class="period-next"><div><h2>{t("How to plan a week on iPhone", "Dónde encontrarlo en el iPhone")}</h2>
-<p>{t("With an internet connection, open History. To start a week, you need an active adult planner seat on Household and access to each trip’s costs. Only the person who started the week can move money between trips they still manage.",
-      "Conéctate a internet y abre Historial. Para empezar una semana debes ser mayor de edad, tener un lugar activo en el plan Hogar y contar con permiso para ver los gastos de cada compra. Solo quien armó el presupuesto puede mover dinero entre las compras que aún tiene a su cargo.")}</p>
+<section class="period-next" id="plan-week"><div><h2>{t("How to plan a week on iPhone", "Dónde encontrarlo en el iPhone")}</h2>
+<p>{t("Connect to the internet and open History. Pick the first and last days of your budget. Only the person who started the week can move money between trips they still manage.",
+      "Conéctate a internet y abre Historial. Elige el primer y el último día del presupuesto. Solo quien armó el presupuesto puede mover dinero entre las compras que aún tiene a su cargo.")}</p>
 <a class="text-link" href="{route('household', locale)}">{t("Check Household access and availability", "Consultar acceso y disponibilidad del plan Hogar")} →</a></div>
-<figure class="period-proof"><figcaption><span>{t("iPhone · History when you’re online", "iPhone · Historial con conexión")}</span>
-<strong>{t("Choose which days the plan covers.", "Elige qué días cubre el presupuesto.")}</strong></figcaption>
-<a data-zoom href="{proof_url}"><img {screen_sources(locale, "period-planning-actions", "(max-width: 700px) min(78vw, 368px), 368px")} {proof_size} loading="lazy" decoding="async" alt="{t('The native History screen offers Refresh saved periods and Plan a new period, and describes planning access.', 'Historial del iPhone con las opciones «Actualizar períodos guardados» y «Planificar un período nuevo».')}"><span>{t("See where to set the budget dates", "Ver dónde elegir las fechas del presupuesto")} <span aria-hidden="true">↗</span></span></a>
-<p>{t("With Household, choose “Plan a new period” to start. On Free, you can reopen a plan you saved as long as you can still view the purchases and other records it uses.", "Con el plan Hogar, toca «Planificar un período nuevo» para empezar. Con el plan gratuito puedes volver a abrir un presupuesto que guardaste mientras tengas permiso para ver las compras y los demás registros que incluye.")}</p></figure>
+<dl class="guide-facts guide-access">
+<div><dt>{t("Start a new week", "Crear una semana")}</dt><dd>{t("With Household, choose “Plan a new period.” You need an active adult planner seat and permission to see each trip’s costs.", "Con Hogar, elige «Planificar un período nuevo». Debes ser mayor de edad, tener un lugar activo para planear y contar con permiso para ver los gastos de cada compra.")}</dd></div>
+<div><dt>{t("Open a saved plan", "Abrir un presupuesto")}</dt><dd>{t("On Free, you can reopen a plan you saved as long as you can still view the purchases and other records it uses.", "Con el plan gratuito puedes volver a abrir un presupuesto que guardaste mientras tengas permiso para ver las compras y los demás registros que incluye.")}</dd></div>
+</dl>
 <div class="period-try"><h2>{t("Planning just one trip?", "¿Vas a hacer una sola compra?")}</h2><p>{t("Enter your own groceries, prices and spending cap in the free browser estimator.", "Anota tus productos, precios y límite de gasto en la calculadora web gratuita.")}</p>
-<a class="text-link" href="{route('estimate', locale)}">{t("Estimate my next grocery trip", "Calcula el gasto de tu próxima compra")} →</a></div></section></article>'''
+<a class="text-link" href="{route('estimate', locale)}">{t("Estimate my next grocery trip", "Calcula el gasto de tu próxima compra")} →</a></div></section>
+{stories.guide_end(locale, "period")}
+</article>'''

@@ -1,10 +1,60 @@
 """Editorial openings for the bilingual iPhone guides and browser tools."""
 from html import escape
 
+from feature_chapters import CHAPTERS
 from routes import label, local, route
 
 
-GUIDES = {"food", "shopping", "library", "batch", "pricebook", "period", "shared", "pickup", "receipt"}
+# These are stops in the worked examples. The outer destination is the relevant
+# chapter in the directory, whose public anchors are shared across languages.
+GUIDE_PATHS = {
+    "food": ("pantry", (
+        ("spinach-history", "Check what you threw away", "Ver qué se tiró"),
+        ("pantry-dinner", "Cook from the pantry", "Cenar con lo que hay"),
+        ("freezer-inventory", "Count the freezer", "Revisar el congelador"),
+    )),
+    "shopping": ("shopping", (
+        ("shop-route", "Plan your route", "Ordenar los pasillos"),
+        ("pack-title", "Compare packs", "Comparar paquetes"),
+        ("paid-title", "Check the receipt", "Revisar el ticket"),
+    )),
+    "library": ("recipes", (
+        ("recipe-sources", "Import a recipe", "Importar una receta"),
+        ("serve-time", "Plan when to start", "Calcular a qué hora empezar"),
+        ("save-leftovers", "Pack leftovers", "Guardar lo que sobra"),
+    )),
+    "batch": ("cooking", (
+        ("bw-list-title", "Buy the ingredients", "Calcular la compra"),
+        ("bw-after-title", "Divide the soup", "Repartir la sopa"),
+        ("pollo-deshebrado", "Cook the tinga", "Preparar la tinga"),
+    )),
+    "pricebook": ("shopping", (
+        ("pb-notes", "See the prices", "Ver los precios"),
+        ("pb-paid", "Find a past purchase", "Buscar una compra"),
+        ("pb-basket-title", "Compare shared prices", "Comparar precios en familia"),
+    )),
+    "period": ("shopping", (
+        ("period-choices-title", "Change Saturday’s plan", "Cambiar el plan del sábado"),
+        ("partial-budget", "Check the balance", "Revisar el saldo"),
+        ("plan-week", "Start a budget", "Crear un presupuesto"),
+    )),
+    "shared": ("household", (
+        ("copy", "How to text a copy on iPhone", "Cómo mandar una copia desde el iPhone"),
+        ("sl-picking-steps", "Split the aisles", "Repartirse los pasillos"),
+        ("request", "Review the cereal", "Revisar el cereal"),
+    )),
+    "pickup": ("pickup", (
+        ("unpack-order", "Count the delivery", "Contar lo que llegó"),
+        ("competing-offers", "Compare substitutes", "Comparar sustitutos"),
+        ("backup-dinner", "Pick a backup dinner", "Cambiar la cena"),
+    )),
+    "receipt": ("pickup", (
+        ("receipt-interruption", "Recover a draft", "Recuperar un borrador"),
+        ("workflow-title", "Save the receipt", "Guardar el ticket"),
+        ("receipt-again", "Check for duplicates", "Buscar duplicados"),
+    )),
+}
+GUIDES = set(GUIDE_PATHS)
 TOOLS = {"pantry", "meals", "list", "recipes", "calculator", "estimate", "secondstore", "restock", "scaler"}
 PAGES = GUIDES | TOOLS
 
@@ -24,25 +74,52 @@ def household_launch(locale):
     return f'<a href="{route("household", locale)}">{text}</a>'
 
 
+def guide_sections(locale, key):
+    sections = GUIDE_PATHS[key][1]
+    links = "".join(
+        f'<a href="#{target}"><span aria-hidden="true">{number}</span>{local(locale, en, es)}</a>'
+        for number, (target, en, es) in enumerate(sections, 1)
+    )
+    title = local(locale, "In this guide", "En esta guía")
+    return f'<nav class="guide-sections" id="guide-sections" aria-label="{title}"><strong>{title}</strong>{links}</nav>'
+
+
+def guide_end(locale, key):
+    group = GUIDE_PATHS[key][0]
+    more = local(locale, "More iPhone features", "Más funciones para iPhone")
+    chapter = local(locale, *CHAPTERS[group].title)
+    back = local(locale, "Back to the top", "Volver al inicio")
+    return f'''<nav class="guide-end" aria-label="{more}">
+<a href="{route("features", locale)}#{group}"><span aria-hidden="true">←</span> {more} · {chapter}</a>
+<a href="#main">{back} <span aria-hidden="true">↑</span></a></nav>'''
+
+
 def intro(locale, key, question, lead, actions, figure, *, access="free", fragment=""):
     access_note = ""
     if access == "shared":
         plan = local(locale,
-            "Free at launch in the U.S. and Mexico. Live lists need an eligible U.S. household, internet and permission for the trip. No launch date yet.",
-            "Gratis al salir en México y EE. UU. En México aún no se pueden contratar planes Hogar. La lista en vivo requiere un hogar de EE. UU. con acceso, internet y permiso para esa compra. Aún no hay fecha.")
+            "Text a copy for free at launch in the U.S. and Mexico. Live lists need an eligible U.S. household, internet and permission for the trip. No launch date yet.",
+            "Enviar una copia será gratis en México y EE. UU. En México aún no se pueden contratar planes Hogar. La lista en vivo requiere un hogar de EE. UU. con acceso, internet y permiso para esa compra. Aún no hay fecha.")
         availability = local(locale, "Check launch plans", "Consultar el lanzamiento")
         access_note = f'<p class="ks-access sl-availability">{plan} <a href="{route("free",locale)}#iphone-availability">{availability}</a></p>'
     elif access == "free":
         plan = local(locale, "Free · U.S. and Mexico", "Gratis en México y EE. UU.")
         launch = local(locale, "at iPhone launch", "cuando salga la app")
         access_note = f'<p class="ks-access"><a href="{route("free",locale)}#iphone-availability"><span class="se-plan">{plan}</span> · {launch}</a></p>'
+    elif key != "pricebook":  # The basket embeds its offer and controls in the opening.
+        web = local(locale, "Free example here.", "Ejemplo gratis aquí.")
+        app = local(locale, "On iPhone with Household · U.S. only at launch", "En iPhone con Hogar · Al inicio solo en EE. UU.")
+        access_note = f'<p class="ks-access">{web} <a href="{route("free",locale)}#compare-plans">{app}</a></p>'
     section_id = f' id="{fragment}"' if fragment else ""
     heading_id = f' id="{fragment}-title"' if fragment else ""
-    return f'''<header class="ks-hero"{section_id}><div class="ks-copy fg-hero-copy">
-<p class="ks-kicker">{escape(label(key, locale))} <span aria-hidden="true">/</span> iPhone</p>
+    return f'''<header class="ks-hero ks-{key}"{section_id}><div class="ks-copy fg-hero-copy">
+<nav class="ks-kicker" aria-label="{local(locale, "Breadcrumb", "Ruta de navegación")}">
+<a href="{route("features",locale)}"><span aria-hidden="true">←</span> {label("features", locale)}</a>
+<span aria-current="page">{escape(label(key, locale))}</span></nav>
 <h1{heading_id}>{escape(question)}</h1><p class="ks-lead">{lead}</p>
 <div class="ks-actions">{actions}</div>
-{access_note}</div>{figure}</header>'''
+{access_note}</div>{figure}</header>
+{guide_sections(locale, key)}'''
 
 
 def tool_intro(locale, heading, lead, actions="", *, css_class="", heading_id="", visual=""):
