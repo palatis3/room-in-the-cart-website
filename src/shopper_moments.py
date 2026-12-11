@@ -9,7 +9,7 @@ def render(locale):
         return escape(local(locale, en, es))
 
     free = t("Free · U.S. and Mexico", "Gratis en México y EE. UU.")
-    household = t("Household Annual · U.S. only", "Hogar anual · solo en EE. UU.")
+    household = t("Household Annual · U.S. subscription", "Hogar anual · suscripción de EE. UU.")
     moments = (
         ("shelf", free, "cupboard-reference", "food", "#check-the-shelf",
          t("Do we already have rice?", "¿Todavía tenemos arroz?"),
