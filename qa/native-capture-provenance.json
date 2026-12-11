@@ -112,7 +112,7 @@
   "pickupRecovery": {
     "sourceCommit": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
     "fixture": "ios/UITestSupport/PrivatePickupRecoveryFixture.swift",
-    "sample": "Private sample records in the Debug build on iPhone 17, iOS 27. Full WebPs preserve the PNG pixels; smaller web sizes are compressed. The Spanish app displays the saved meal names in their original English.",
+    "sample": "Private sample records in the Debug build on iPhone 17, iOS 27. The English guide uses these original captures. The Spanish guide now uses the localized samples documented under localizedGuideCaptures.",
     "originalFolder": "Three-judge opportunity audit",
     "files": [
       {
@@ -128,20 +128,6 @@
         "asset": "screens/en-US/pickup-allocation.webp",
         "pngSHA256": "16d8e3ef281d376bfa83ebd8c1b0f7a865d0489127df051fd25851e520a68c23",
         "webpSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c"
-      },
-      {
-        "locale": "es-MX",
-        "original": "judge3-es-MX-short-pickup.png",
-        "asset": "screens/es-MX/pickup-arrival.webp",
-        "pngSHA256": "a937d9fed5b768c15221308771381e54c35666dbe2ee5de2b3b9608de22de61c",
-        "webpSHA256": "e7d07f2c9c9dffec748f0eabcb5ab064051c41517a9fd303670f7657bdc4d20a"
-      },
-      {
-        "locale": "es-MX",
-        "original": "judge3-es-MX-protected-portions.png",
-        "asset": "screens/es-MX/pickup-allocation.webp",
-        "pngSHA256": "bb8c41ea91fe40435a880c025b525458ae69bb759b939289c8ebad4cf95252d7",
-        "webpSHA256": "e5bccdbec88aa4b9f0c8739a319a159e8bfe15dbede10f883b9f050266c1e331"
       }
     ]
   },
@@ -212,5 +198,114 @@
     "webPath": "src/media/screens/en-US/backup-dinner-comparison.webp",
     "webpSHA256": "11d613c8ac714b3dbae70fbbacbf115a2713e460d3283219a4f6b505210df8c0",
     "use": "Full simulator screen from the passing fallback UI test on the English page. The Spanish page has its own MXN capture, documented in qa/pickup-es-MX-capture.json."
+  },
+  "localizedGuideCaptures": {
+    "nativeRevision": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
+    "capture": "Native iPhone 17 simulator on iOS 27.0 (24A434), light appearance and a 9:41 status bar. PNGs saved with xcrun simctl io screenshot and retained under the desktop Room in the Cart Website Research project. Full WebPs decode to the original RGB pixels. Responsive thumbnails are resized and compressed. Crops use left, top, right and bottom in original screenshot pixels.",
+    "builds": {
+      "en-US": {
+        "fixture": "ios/UITestSupport/DinnerDecisionUIFixture.swift",
+        "fixtureSHA256": "d3097379c598ba58148827afad9c58a7086e938dce82faa912ff48bdb36a32ed",
+        "appDebugDylibSHA256": "32cd40f2dda20ef22bdd689e6b20a11dc57d0724c866dbd9a8458e28e53601b6",
+        "fixtureSampleNames": {
+          "Mercado": "Market",
+          "Cena": "Dinner",
+          "Almuerzo": "Lunch",
+          "Arroz": "Rice"
+        },
+        "reproduce": "Build Debug with DINNER_DECISION_UI_FIXTURE. Launch in en-US with --ui-testing --ui-testing-three-dinner-seat --ui-testing-guest-boundary. Open Three dinners, one basket and scroll to Existing holds."
+      },
+      "es-MX": {
+        "fixture": "ios/UITestSupport/PrivatePickupRecoveryFixture.swift",
+        "appDebugDylibSHA256": "dda377c51fe36d25667fb27484cf2d0e88b8f1e1295706d7451b72840e3ff199",
+        "sourceCIArtifact": 15614610563,
+        "fixtureFilesSHA256": {
+          "ledger-original.sqlite": "3d0a45be8dd69d8b1add84ba77a5dacac3c10cd0a2e3b5675be78ce85b2913a1",
+          "ledger-fixture.sqlite": "2af43eb0cfec70ca3453825c2a4e1d33fcb90f0d2dc02201d39f0bf7c71c131b",
+          "pickup-original.sqlite": "950b7e6d9f257a53b0f401f8104318640d5b14ec0b55c1a44a25f4d37134b3c6",
+          "pickup-fixture.sqlite": "70827c961a592ccad6c799e7902048bfe6a93e29c83c3860ac18afad109a618c"
+        },
+        "fixtureSampleNames": {
+          "Family pickup": "Pedido familiar",
+          "Main": "Tienda",
+          "Wraps": "Tortillas",
+          "Tuesday tacos": "Tacos del martes",
+          "Wednesday quesadillas": "Quesadillas del miércoles",
+          "garlic": "ajo",
+          "Lunch": "Almuerzo",
+          "Beans": "Frijoles"
+        },
+        "reproduce": "On the isolated simulator, launch the unchanged stock Debug binary in es-MX with --ui-testing --reset-test-workspace --seed-private-recovery. Stop it. Using the seeded records as input, create separate fixture databases with the same schema, identifiers, quantities, dispositions, reservations and dates. Translate the listed fictional names and quantity literals in all revisions and recompute the ledger payload digests. Load the translated fixture in the test workspace and relaunch with --ui-testing and es-MX. From Compras open Recogida, ajustes y entregas and Registrar lo que llegó a casa. Inspect the saved arrival, then open Revisar porciones protegidas y resolver comidas and scroll to the three food allocations."
+      }
+    },
+    "screens": [
+      {
+        "sourcePNG": "Localized guide captures 2026-12-10/batch-reserved-rice-full.png",
+        "sourceSHA256": "baf9ce39d2d31efa9bc262d093780683258413b9d630c4ff0921fd810d36113f",
+        "capturedUTC": "2026-12-11T00:21:30.768952+00:00",
+        "dimensions": [
+          1206,
+          2622
+        ],
+        "detailCropLTRB": [
+          35,
+          710,
+          1171,
+          1314
+        ],
+        "assetsSHA256": {
+          "batch-reserved-rice-full.webp": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1",
+          "batch-reserved-rice.webp": "435bd1e202755c82e442b73101f326ad75e55afffe0f160c36e213c5be6996a9",
+          "batch-reserved-rice-320.webp": "577b89382135bcbec46342c73bb7823538e81139b74f7683d45d273dde180675",
+          "batch-reserved-rice-560.webp": "f90184d34bc36d1028d1505d5d43c6ae1f014f0fbaf0bd8667b8be6446c4956f",
+          "batch-reserved-rice-720.webp": "42973ec2c0e151e645633c5759987dc9f40d49be8cdea41f887f5986ac140b9d"
+        },
+        "locale": "en-US",
+        "screen": "batch-reserved-rice-full"
+      },
+      {
+        "sourcePNG": "Localized guide captures 2026-12-10/pickup-arrival.png",
+        "sourceSHA256": "001db57c21cbcceba71e4ded1e684ca9875080b5b199835c19bf4bab227bccca",
+        "capturedUTC": "2026-12-11T00:19:56.521135+00:00",
+        "dimensions": [
+          1206,
+          2622
+        ],
+        "detailCropLTRB": null,
+        "assetsSHA256": {
+          "pickup-arrival.webp": "70cd9126ddfa4c4a151a95f8ccf9241ecab77796c1c87f10965b21df02fc0066",
+          "pickup-arrival-320.webp": "e9fcab5e9605961581df68e0490779a028878894134afed7ba79b561f31d4167",
+          "pickup-arrival-560.webp": "b57410d50953c075ca53a51c671088e93ad4e119b085a9ee729a7a98f5f9d2e4",
+          "pickup-arrival-720.webp": "0a1543d50cf93a290bea575889140046a170d3e5cb05060367a7b96ae2d45ae6"
+        },
+        "locale": "es-MX",
+        "screen": "pickup-arrival"
+      },
+      {
+        "sourcePNG": "Localized guide captures 2026-12-10/pickup-allocation.png",
+        "sourceSHA256": "938ac73adb608a7f652478a4fec8fbd51330cd5f4868fa1bd214965fa433f0cf",
+        "capturedUTC": "2026-12-11T00:20:38.089614+00:00",
+        "dimensions": [
+          1206,
+          2622
+        ],
+        "detailCropLTRB": [
+          39,
+          495,
+          1167,
+          1529
+        ],
+        "assetsSHA256": {
+          "pickup-allocation.webp": "fc2bff1601a0f77afa5ff423bc26260535b941753c788bbd5a88954cd45d9789",
+          "pickup-allocation-detail-360.webp": "81b9acb6cb88e9018dedbd30b1b7d262e0563382ccd63f3094f6cc7ffdb130fe",
+          "pickup-allocation-detail-720.webp": "21802eba8641822941fa3126ebc29f9bab0dd218ec50fad31010bbf3ec44811e",
+          "pickup-allocation-320.webp": "9c4660d8e6ade6f9b6063655bcea3184ea2d7be8fe5a763585a7d88672c59e51",
+          "pickup-allocation-560.webp": "79e6c904bd26c7730fb913795c45bd8f7c1afd38eee6df7afc1428e987574f62",
+          "pickup-allocation-720.webp": "46bcc2bf1bea8d0fd18e51a1cbf17aa0d64816325697a7504a2b2e3372206b94"
+        },
+        "locale": "es-MX",
+        "screen": "pickup-allocation"
+      }
+    ]
   }
 }

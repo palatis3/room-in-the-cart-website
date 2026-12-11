@@ -121,7 +121,7 @@ def render(locale):
 <div class="pickup-frame {stem}"><img {screen_sources(locale, stem, "(max-width: 680px) 84vw, 390px")} width="1206" height="2622" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{action} <span aria-hidden="true">↗</span></span></a><figcaption>{caption}</figcaption></figure>'''
     arrival = capture("pickup-arrival", t("Open the iPhone pickup record", "Abrir el registro de la compra en el iPhone"),
-        t("The saved Wraps pickup row shows 8 received, partial, and 6 usable.", "El registro guardado de Wraps muestra 8 unidades recibidas, entrega parcial y 6 utilizables."),
+        t("The saved Wraps pickup row shows 8 received, partial, and 6 usable.", "El registro de las tortillas muestra una entrega parcial de 8 unidades, de las cuales se pueden usar 6."),
         t("The shopper recorded how many wraps arrived and how many could go toward meals.", "La persona que recibió el pedido anotó cuántas tortillas llegaron y cuántas podía usar para las comidas."))
     plans = capture("pickup-allocation", t("Open the iPhone meal breakdown", "Abrir el desglose de comidas en el iPhone"),
         t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
@@ -153,5 +153,5 @@ def render(locale):
 {backup_dinner(locale)}
 <section class="pickup-choice"><h2>{t("About the iPhone examples", "Acerca de los ejemplos en el iPhone")}</h2>
 <p class="pickup-region">{t("Free is planned for the U.S. and Mexico. Household Annual is planned for the U.S. App Store. New paid subscriptions are unavailable in Mexico.", "El plan gratis está previsto para México y EE. UU. El plan Hogar anual está previsto para la App Store de EE. UU. En México no se ofrecen nuevas suscripciones de pago.")}</p>
-<p class="pickup-note"><a href="{route("free",locale)}#iphone-availability">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido de ejemplo. Los nombres de las comidas en las dos primeras capturas se guardaron en inglés.")}</p>
+<p class="pickup-note"><a href="{route("free",locale)}#iphone-availability">{t("Check iPhone availability","Consultar la disponibilidad para iPhone")}</a>. {t("These are real iPhone screens with sample order and meal records.", "Son pantallas reales del iPhone con un pedido y comidas de ejemplo.")}</p>
 </section></article>'''

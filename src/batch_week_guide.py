@@ -100,8 +100,9 @@ def render(locale):
         return f'<a class="text-link" href="{route(key, locale)}{fragment}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
 
-    screen = stories.evidence(locale, "batch-reserved-rice-560.webp", "10-reserved-lunch.webp", (560, 298),
-        t("Existing holds lists one serving of rice for lunch.", "Reservas existentes muestra una porción de arroz para el almuerzo."),
+    lunch_zoom = t("batch-reserved-rice-full.webp", "batch-reserved-rice-zoom.webp")
+    screen = stories.evidence(locale, "batch-reserved-rice-560.webp", lunch_zoom, (560, 298),
+        t("The iPhone lists one serving of rice already set aside for lunch.", "Reservas existentes muestra una porción de arroz para el almuerzo."),
         t("In this iPhone example, a serving of rice is already set aside for lunch. A dinner can use only the portions that are still free.", "En este ejemplo del iPhone ya hay una porción de arroz apartada para el almuerzo. Solo puedes contar las porciones libres para la cena."))
     opening = stories.intro(locale, "batch",
         t("Will Sunday’s soup cover Tuesday’s lunch?", "¿Alcanza la sopa del domingo para el almuerzo del martes?"),
@@ -124,7 +125,7 @@ def render(locale):
       "Para planear dos días de cocina en el iPhone, necesitas un lugar activo a tu nombre en el plan Hogar anual. Abre una compra privada que tengas permiso de consultar y cuya lista siga en borrador. Esta función es para personas adultas.")}</p>
 {link("household", "See who can use a Household seat", "Consulta quién puede usar un lugar del plan Hogar")}<figure class="bw-proof"><figcaption><span>{t("Household on iPhone", "Plan Hogar en el iPhone")}</span>
 <strong>{t("Whose lunch is already set aside?", "¿Qué porción ya está apartada?")}</strong></figcaption>
-<a data-zoom href="/assets/screens/{locale}/10-reserved-lunch.webp"><img {screen_sources(locale, "batch-reserved-rice", "(max-width: 720px) min(80vw, 380px), 380px")} loading="lazy" width="780" height="415" decoding="async" alt="{t('The iPhone lunch reservation shows one serving of Arroz held for Almuerzo.', 'En Reservas existentes aparece una porción de Arroz apartada para el almuerzo.')}">
+<a data-zoom href="/assets/screens/{locale}/{lunch_zoom}"><img {screen_sources(locale, "batch-reserved-rice", "(max-width: 720px) min(80vw, 380px), 380px")} loading="lazy" width="780" height="415" decoding="async" alt="{t('One serving of rice is reserved for lunch.', 'En Reservas existentes aparece una porción de Arroz apartada para el almuerzo.')}">
 <span>{t("See the rice set aside for lunch", "Ver el arroz apartado para el almuerzo")} <span aria-hidden="true">↗</span></span></a>
 <p>{t("In this three-dinner plan, one serving of rice is already promised for lunch. Count it before deciding how much more to cook.", "En este plan de tres cenas, una porción de arroz ya tiene destino. Tómala en cuenta al calcular cuánto más vas a cocinar.")}</p></figure></div>
 <ol class="bw-steps"><li><h3>{t("Choose Sunday and Wednesday.", "Elige domingo y miércoles.")}</h3>

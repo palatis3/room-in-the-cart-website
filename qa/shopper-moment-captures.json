@@ -52,13 +52,13 @@
     {
       "locale": "es-MX",
       "screen": "pickup-allocation",
-      "sourceSHA256": "e5bccdbec88aa4b9f0c8739a319a159e8bfe15dbede10f883b9f050266c1e331",
-      "fullSHA256": "e5bccdbec88aa4b9f0c8739a319a159e8bfe15dbede10f883b9f050266c1e331",
+      "sourceSHA256": "938ac73adb608a7f652478a4fec8fbd51330cd5f4868fa1bd214965fa433f0cf",
+      "fullSHA256": "fc2bff1601a0f77afa5ff423bc26260535b941753c788bbd5a88954cd45d9789",
       "detailCrop": [
         39,
-        463,
+        495,
         1167,
-        1497
+        1529
       ]
     },
     {
