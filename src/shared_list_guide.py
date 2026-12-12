@@ -73,8 +73,8 @@ def render(locale):
 <fieldset class="sl-choose"><legend>{t("Luis marked two bags of rice. Mar found the third, so Luis releases it.", "Luis marcó dos bolsas de arroz. Mar encontró la tercera y Luis la dejó libre.")}</legend>
 <label><input id="sl-last" type="checkbox" aria-controls="sl-bag-result">{t("Mark the last bag in Mar’s cart", "Marcar la última bolsa en el carrito de Mar")}</label></fieldset>
 <div id="sl-bag-result" role="status" aria-atomic="true"><div class="sl-bag-outcome sl-two"><strong>{t("2 of 3 picked", "2 de 3 en el carrito")}</strong>
-<p>{t("Both lists show one bag left. Mar can mark it when it’s in the cart.", "En ambas listas falta una bolsa. Mar puede marcarla en cuanto la ponga en el carrito.")}</p></div>
-<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Both lists update. Mar handles checkout. The text Luis sent still shows one bag to buy.", "Las dos listas se actualizan. Mar se encarga de pagar. El mensaje de Luis aún muestra una bolsa pendiente.")}</p></div></div></div>
+<p>{t("One bag left on both live lists. Luis’s earlier text is a copy.", "Falta una bolsa en las dos listas en vivo. El mensaje anterior de Luis es una copia.")}</p></div>
+<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Both live lists update. The earlier text stays the same. Mar handles checkout.", "Ambas listas en vivo cambian. El mensaje anterior sigue igual. Mar se encarga de pagar.")}</p></div></div></div>
 </section>
 
 <section class="sl-case" id="sl-picking-steps" aria-labelledby="sl-picking-title">

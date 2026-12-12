@@ -32,10 +32,15 @@ for (const {locale, path, query, tool, kinds} of markets) {
     await page.goto(path);
     const search = page.getByRole('searchbox');
     await search.fill(query);
-    const result = page.locator('.fl-directory a:visible');
-    await expect(result).toHaveCount(1);
+    // A single direct tool now appears beside the question, without a
+    // second keyboard stop for the same destination in the directory.
     const useTool = tool + '#card-servings';
-    await expect(result).toHaveAttribute('href', useTool);
+    const answers = page.locator('.fl-result-links a:visible, .fl-directory a:visible');
+    await expect(answers).toHaveCount(1);
+    await expect(answers).toHaveAttribute('data-matches', '');
+    await expect(answers).toHaveAttribute('href', new URL(useTool, page.url()).href);
+    await expect(page.locator('.fl-directory li:not([hidden]) > a')).toHaveCount(1);
+    await expect(page.locator('#task-scaler')).toHaveAttribute('href', useTool);
     await expect(page.locator('.fl-feature:visible')).toHaveCount(0);
     await search.press('Enter');
     const direct = page.locator('[data-matches]');
@@ -46,7 +51,11 @@ for (const {locale, path, query, tool, kinds} of markets) {
     await expect(page.locator('#card-servings')).toBeInViewport();
     await page.goBack();
     await expect(search).toHaveValue(query);
+    await expect(answers).toHaveCount(1);
+    await expect(direct).toBeVisible();
     await page.locator('[data-clear]').click();
+    await expect(direct).toBeHidden();
+    await expect(page.locator('#task-scaler')).toHaveAttribute('href', tool);
     await expect(page.locator('.fl-directory a:visible')).toHaveCount(20);
   });
 }

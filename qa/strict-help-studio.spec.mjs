@@ -26,12 +26,14 @@ const queries = {
   'copy-list': ['Copy what’s left', 'Copiar lo que falta', 'copy my list', 'copiar lista', 'save my list', 'guardar lista',
     'how do I save a grocery list', '¿Cómo guardar la lista del súper?'],
   'two-stores': ['two stores', 'dos tiendas', 'compare two stops', 'comparar dos tiendas',
-    'is a second store worth it', '¿Conviene ir a otra tienda?'],
+    'is a second store worth it', '¿Conviene ir a otra tienda?', 'compare prices','comparar precios',
+    'price per pound','precio por kilo'],
   browser: ['browser','navegador','lost my web list','perdí mi lista del navegador',
     'recover my shopping list','recuperar lista de compras',
     'my list disappeared','se borró mi lista','switch browsers','cambiar de navegador',
     'my shopping list is gone','desapareció mi lista'],
-  currency: ['dollars','pesos','price in pesos','cambiar moneda'],
+  currency: ['dollars','pesos','price in pesos','cambiar moneda','recover my prices','recuperar mis precios',
+    'lost my list prices','perdí los precios de mi lista'],
   download: ['download','descargar','install on iPhone','dónde descargo la app','where can I find the app','dónde consigo la app'],
   barcode: ['barcode','código de barras','barcode won’t scan','no lee el código de barras'],
   summary: ['send diagnostics', 'enviar diagnóstico', 'support summary', 'resumen de soporte'],
@@ -61,12 +63,18 @@ for (const lang of ['en','es']) {
       await search.fill(query);
       await expect(results.first(), query).toHaveAttribute('id',expected);
     }
-    for (const phrase of mx ? ['mover mi lista','cambiar de dispositivo'] : ['move my list','move devices']) {
+    for (const phrase of mx ? ['mover mi lista','cambiar de dispositivo','mover mi lista a otro celular'] :
+      ['move my list','move devices','move my shopping list to another phone']) {
       await search.fill(phrase);
       await expect(results).toHaveCount(2);
       await expect(results.first()).toHaveAttribute('id', 'browser-' + lang);
       await expect(results.last()).toHaveAttribute('id', 'recovery-' + lang);
     }
+    await results.last().locator('> .answer > summary').click();
+    const first = results.last().locator('.answer-copy > :first-child');
+    await expect(first).toContainText(mx ? 'pasar los registros' : 'move selected shopping records');
+    await search.fill(mx ? 'no encuentro mi lista' : 'I can’t find my list');
+    await expect(results.first()).toHaveAttribute('id','browser-' + lang);
     await search.fill(mx ? '¿Cuánto cuesta?' : 'How much is it?');
     const membership = article.locator(id('household'));
     await membership.locator('summary').click();
@@ -196,6 +204,7 @@ for (const lang of ['en','es']) {
     await expect(page.locator('.copy-status')).toHaveText(mx ? /Selecciona/ : /Select/);
     await expect(page.locator('.contact-address')).toHaveAttribute('href','mailto:hello@roominthecart.com');
     await page.locator('#restore summary').click();
+    await expect(page.locator('#restore p b')).toHaveText(mx ? 'Actualizar mi acceso a la planificación' : 'Refresh my planning access');
     await expect(page.locator('.contact-restore-guide')).toHaveAttribute('href',new RegExp('#restore-'+lang+'$'));
   });
 }

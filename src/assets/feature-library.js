@@ -92,6 +92,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   const count = form.querySelector("[role=status]");
   const matchesLink = form.querySelector("[data-matches]");
   const iphoneMatch = form.querySelector("[data-iphone-match]");
+  const iphoneTitle = iphoneMatch.firstElementChild.textContent;
   const webMatch = form.querySelector("[data-web-match]");
   const planAnswer = form.querySelector("[data-plan-answer]");
   const scopeButton = form.querySelector("[data-search-scope]");
@@ -207,6 +208,10 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       link.href = selected || (intent.webId === link.id && row.dataset.actionUrl) ? row.dataset.actionUrl : href;
       if (selected && intent.recipe) link.hash = intent.recipe;
       link.firstElementChild.textContent = selected ? (intent.title || row.dataset.actionTitle) : title;
+      if (intent.action === "listHelp" && row.dataset.browserHelp) {
+        link.href = row.dataset.browserHelp;
+        link.firstElementChild.textContent = row.dataset.browserTitle;
+      }
       row.hidden = Boolean(activeTopic) || !((!intent.specific && contains(words)) || intent.ids.includes(link.id));
       if (!row.hidden) {
         matches++;
@@ -214,7 +219,6 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
         firstTask ??= link;
       }
     }
-    other.hidden = !firstTask;
     for (const section of directory.querySelectorAll(".fl-task, .fl-kind")) {
       section.hidden = !section.querySelector("li:not([hidden])");
     }
@@ -234,11 +238,21 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     page.classList.toggle("fl-topic-selected", Boolean(topic));
     topicNav.hidden = searching && matches > 0;
     firstResult = intent.ids.map(id => candidates.get(id)).find(Boolean) || firstKeyword || firstFeature || firstTask;
-    const direct = intent.action && firstResult?.closest("li")?.dataset.action === intent.action;
+    const listHelp = intent.action === "listHelp" && firstResult?.id === "task-list";
+    const direct = listHelp || (intent.action && firstResult?.closest("li")?.dataset.action === intent.action);
+    // A single direct answer is already linked beside the query. Don't
+    // present the identical link as a second search result further down.
+    other.hidden = !firstTask || (direct && matches === 1) || listHelp;
     planAnswer.hidden = !(direct && intent.action === "plans");
     const nativeMatch = direct && candidates.get(intent.nativeId);
     iphoneMatch.hidden = !nativeMatch;
-    if (nativeMatch) iphoneMatch.href = "#" + nativeMatch.id;
+    if (nativeMatch) {
+      iphoneMatch.firstElementChild.textContent = listHelp ? iphoneMatch.dataset.recordTitle : iphoneTitle;
+      iphoneMatch.lastElementChild.textContent = listHelp ? "→" : "↓";
+      iphoneMatch.href = listHelp
+        ? nativeMatch.closest("details").querySelector('a[href*="#recovery-"]').href
+        : "#" + nativeMatch.id;
+    }
     const webAlternative = !direct && candidates.get(intent.webId);
     webMatch.hidden = !webAlternative;
     if (webAlternative) webMatch.href = webAlternative.closest("li").dataset.actionUrl || webAlternative.getAttribute("href");
@@ -272,7 +286,14 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (!matchesLink.hidden) {
       const target = matchesLink.href === firstResult.href ? matchesLink : firstResult;
       target.focus({preventScroll:true});
-      target.scrollIntoView({block:"nearest", behavior:"instant"});
+      // When there is room, keep the question, the price or other guidance
+      // and all the immediate choices together after pressing Return.
+      const root = document.documentElement;
+      const style = getComputedStyle(root);
+      const room = root.clientHeight - (parseFloat(style.scrollPaddingTop) || 0)
+        - (parseFloat(style.scrollPaddingBottom) || 0);
+      const area = target === matchesLink && form.offsetHeight <= room ? form : target;
+      area.scrollIntoView({block:"nearest", behavior:"instant"});
     }
     else if (!input.value.trim()) {
       focusDestination(document.getElementById("fl-featured-title"));

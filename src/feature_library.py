@@ -178,7 +178,12 @@ def search_action(key, locale):
     if key not in SEARCH_ACTIONS:
         return ""
     action, page, fragment, en, es = SEARCH_ACTIONS[key]
-    return (f' data-action="{action}" data-action-url="{route(page, locale)}{fragment}"'
+    browser = ""
+    if key == "list":
+        lang = local(locale, "en", "es")
+        text = local(locale, "Find or move a browser list", "Busca o pasa tu lista del navegador")
+        browser = f' data-browser-help="https://help.roominthecart.com/support?lang={lang}#browser-{lang}" data-browser-title="{text}"'
+    return (f'{browser} data-action="{action}" data-action-url="{route(page, locale)}{fragment}"'
             f' data-action-title="{escape(local(locale, en, es))}"')
 
 
@@ -387,7 +392,7 @@ def feature_group(group, locale):
     # Give each topic one illustrated outcome before its task list.
     example = chapter_example(group_id, locale) or still(group_id, locale, screen_preview(group_id, locale))
     return f'''<section class="fl-group fl-{CHAPTERS[group_id].tone}" id="{group_id}" tabindex="-1" aria-labelledby="heading-{group_id}">
-<div class="fl-group-intro"><a class="fl-back fl-chapter-top" data-topic-reset href="#fl-featured-title"><span aria-hidden="true">←</span> {top_link}</a><span class="fl-location"><span aria-hidden="true">{list(CHAPTERS).index(group_id)+1:02} / </span>{escape(local(locale, *group["location"]))} · {len(cards)} {local(locale, "tasks", "tareas")}</span><h2 id="heading-{group_id}" tabindex="-1">{escape(local(locale, *group["title"]))}</h2>
+<div class="fl-group-intro"><a class="fl-back fl-chapter-top" data-topic-reset href="#fl-featured-title"><span aria-hidden="true">←</span> {top_link}</a><span class="fl-location"><span aria-hidden="true">{list(CHAPTERS).index(group_id)+1:02} / </span>{escape(local(locale, *group["location"]))}<span> · {len(cards)} {local(locale, "tasks", "tareas")}</span></span><h2 id="heading-{group_id}" tabindex="-1">{escape(local(locale, *group["title"]))}</h2>
 <p>{escape(local(locale, *group["intro"]))}</p>{example}{feature_links(group, locale)}</div>
 <div class="fl-group-list">{"".join(shelves)}<a class="fl-back" data-topic-reset href="#fl-featured-title">{back} <span aria-hidden="true">↑</span></a></div></section>'''
 
@@ -501,8 +506,8 @@ def render(locale):
         )
 
     topic_links = "".join(topic_link(key, chapter) for key, chapter in CHAPTERS.items())
-    plan_summary = t("Free is for one iPhone in the U.S. or Mexico. You’ll be able to buy Household only in the U.S. App Store. An invited adult in Mexico can have one of the two planning spots.",
-                     "El plan gratis es para un iPhone en México o EE. UU. Al lanzamiento, la compra de Hogar solo está disponible en EE. UU. Un adulto invitado en México puede ocupar uno de los dos lugares para planear.")
+    plan_summary = t("Free is for one iPhone in the U.S. or Mexico. Household is planned at <b>USD 49.99 a year</b>, sold only in the U.S. App Store. An invited adult in Mexico can use one of the two planning spots.",
+                     "El plan gratis es para un iPhone en México o EE. UU. El precio previsto de Hogar es de <b>USD 49.99 al año</b>. Al lanzamiento, la compra solo está disponible en EE. UU. Un adulto invitado en México puede ocupar uno de los dos lugares para planear.")
     return f'''<article class="fl-page wrap">
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Features", "Funciones")}</span></nav>
 <header class="fl-hero" id="topics">
@@ -530,7 +535,7 @@ def render(locale):
 <p class="fl-plan-answer" data-plan-answer hidden>{plan_summary}</p>
 <div class="fl-result-links"><a class="fl-matches" data-matches hidden><span data-result-title></span> <span aria-hidden="true">↓</span></a>
 <a class="fl-matches" data-web-match hidden>{t("Try the free web tool", "Probar la herramienta web gratis")} <span aria-hidden="true">→</span></a>
-<a class="fl-matches" data-iphone-match hidden>{t("See how it works on iPhone", "Ver cómo funciona en el iPhone")} <span aria-hidden="true">↓</span></a></div></form>
+<a class="fl-matches" data-iphone-match hidden data-record-title="{t("Move records to another iPhone", "Pasa tus registros a otro iPhone")}"><span>{t("See how it works on iPhone", "Ver cómo funciona en el iPhone")}</span> <span aria-hidden="true">↓</span></a></div></form>
 <nav class="fl-shortcuts" aria-label="{t("Feature shortcuts", "Accesos rápidos a funciones")}">
 <div class="fl-start-actions"><a href="#recipes">{t("Dinner ideas", "Cenas")}</a><a href="#shopping">{t("Grocery list", "Lista del súper")}</a><a href="#review-receipt-photo">{t("Receipts", "Tickets")}</a></div>
 <div class="fl-start-links"><a href="#fl-featured-title">{t("All 8 topics", "Los 8 temas")} <span aria-hidden="true">↓</span></a>
