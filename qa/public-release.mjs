@@ -1,8 +1,10 @@
 // Exercise the alternate release exactly as packaged, without contacting any origin.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 async function loadPackagedWorker(archive) {
@@ -13,7 +15,31 @@ async function loadPackagedWorker(archive) {
   return module.default;
 }
 
-const worker = await loadPackagedWorker('ci-public.zip');
+// CI exercises the real packager with an ephemeral ownership proof. To
+// check a release artifact, specify its name and the matching local file.
+const name = process.argv.find(arg => arg.startsWith('--name='))?.slice(7) || 'ci-public';
+assert.match(name, /^[a-zA-Z0-9_-]+$/);
+const liveProof = process.argv.find(arg => arg.startsWith('--indexnow-key-file='))?.split('=').slice(1).join('=');
+let proof = liveProof ? (await readFile(liveProof, 'utf8')).trim() : '';
+if (process.argv.includes('--package')) {
+  assert.equal(name, 'ci-public');
+  assert.ok(!liveProof);
+  const dir = await mkdtemp(join(tmpdir(), 'indexing-'));
+  const file = join(dir, 'proof.txt');
+  const pack = (...flags) => execFileSync('python3', ['hosting/package.py',name,'--indexnow-key-file',file,...flags],
+    {cwd:fileURLToPath(new URL('../',import.meta.url)), stdio:'pipe'});
+  try {
+    await writeFile(file, 'bad value');
+    assert.throws(() => pack('--indexing', 'public'), /32-character lowercase hex/);
+    proof = randomBytes(16).toString('hex');
+    await writeFile(file, proof + '\n');
+    assert.throws(() => pack(), /requires the public indexing mode/);
+    process.stdout.write(pack('--indexing', 'public'));
+  } finally {
+    await rm(dir, {recursive:true, force:true});
+  }
+}
+const worker = await loadPackagedWorker(name + '.zip');
 const publicDir = new URL('../dist-public/', import.meta.url);
 const apex = 'https://roominthecart.com';
 const preview = 'https://branch.room-in-the-cart-public.pages.dev';
@@ -37,6 +63,7 @@ const ASSETS = { async fetch(request) {
 } };
 const current = (await readFile(new URL('index.html', publicDir), 'utf8')).match(/\/assets\/v\/[0-9a-f]{24}\//)[0];
 const guidePairs = JSON.parse(await readFile(new URL('../tests/guide-routes.json', import.meta.url), 'utf8'));
+const paths = ['/', '/es/', '/contact/', '/es/contacto/', ...guidePairs.flatMap(pair => Object.values(pair).map(route => route.path))];
 const releaseConfig = ['_headers', '_worker.js', '_routes.json', '_redirects'];
 
 async function checkStaticRecovery(name, prelaunch) {
@@ -55,9 +82,16 @@ async function checkStaticRecovery(name, prelaunch) {
   assert.match(prefix, /^\/assets\/v\/[a-f0-9]{24}\/\*$/);
   assert.ok(versioned.every(path => ('/' + path).startsWith(prefix.slice(0, -1))));
   assert.ok(versioned.some(path => path.endsWith('/site.css')));
-  assert.deepEqual(JSON.parse(routes), {version: 1, include: ['/*'], exclude: prelaunch ? [prefix] : []});
-  const required = '/*\n  X-Robots-Tag: noindex, follow\n';
-  assert.equal(headers, required + (prelaunch ? '\n' + prefix + '\n  Cache-Control: public, max-age=31536000, immutable\n' : ''));
+  assert.deepEqual(JSON.parse(routes), {version: 1, include: ['/*'], exclude: [prefix]});
+  const blocks = headers.trim().split('\n\n');
+  assert.ok(blocks.length <= 100 && headers.split('\n').every(line => line.length <= 2000));
+  assert.equal(blocks.shift(), '/*\n  X-Robots-Tag: noindex, follow');
+  assert.equal(blocks.shift(), prefix + '\n  Cache-Control: public, max-age=31536000, immutable');
+  // An additional wildcard could admit an error document, an unpublished
+  // deployment or a noncanonical hostname while the worker is unavailable.
+  const publicPaths = prelaunch ? [] : [...paths, prefix, '/robots.txt', '/sitemap.xml'];
+  assert.deepEqual(blocks.sort(), publicPaths.map(path =>
+    apex + path + '\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow').sort());
   const expected = [];
   for (const pair of guidePairs) for (const {old, path} of Object.values(pair)) {
     if (old) expected.push(old.slice(0, -1) + ' ' + path + ' 301', old + ' ' + path + ' 301');
@@ -74,9 +108,25 @@ async function checkStaticRecovery(name, prelaunch) {
   }
 }
 
-await checkStaticRecovery('ci-public', false);
+await checkStaticRecovery(name, false);
 
-const paths = ['/', '/es/', '/contact/', '/es/contacto/', ...guidePairs.flatMap(pair => Object.values(pair).map(route => route.path))];
+async function checkProof(candidate, host, verifier, enabled) {
+  for (const method of ['GET', 'HEAD']) {
+    const response = await candidate.fetch(new Request(host + '/' + verifier + '.txt', {method}), { ASSETS });
+    assert.equal(response.status, enabled ? 200 : 404);
+    assert.equal(response.headers.get('X-Robots-Tag'), exclude);
+    if (enabled) {
+      assert.match(response.headers.get('Content-Type'), /^text\/plain; charset=utf-8$/);
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.ok((await response.text()) === (method === 'GET' ? verifier : ''), 'ownership proof mismatch');
+    }
+  }
+}
+if (proof) {
+  await checkProof(worker, apex, proof, true);
+  await checkProof(worker, preview, proof, false);
+}
+await checkProof(worker, apex, randomBytes(16).toString('hex'), false);
 for (const host of [apex, preview]) {
   const previewed = host === preview;
   for (const path of paths) {
@@ -117,6 +167,7 @@ const defaultManifest = new URL('../hosting/ci-manifest.json', import.meta.url);
 if (process.argv.includes('--check-prelaunch')) {
   await checkStaticRecovery('ci', true);
   const prelaunchWorker = await loadPackagedWorker('ci.zip');
+  if (proof) await checkProof(prelaunchWorker, apex, proof, false);
   const inventory = JSON.parse(await readFile(defaultManifest, 'utf8'));
   for (const [path, expected] of Object.entries(inventory)) {
     if (releaseConfig.includes(path)) continue;

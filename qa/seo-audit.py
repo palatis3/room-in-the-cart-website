@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.verify_site import Markup as ReleaseMarkup
+from tools.verify_site import Markup as ReleaseMarkup, single_robots_meta
 from qa.check_site_links import verify as check_site_links
 
 DIST = ROOT / 'dist'
@@ -29,7 +29,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.lang, self.title, self.part = '', '', ''
         self.links, self.anchors, self.images, self.jsonld = [], [], [], []
-        self.picture_sources = []
+        self.picture_sources, self.meta_tags = [], []
         self.identifiers, self.h1, self.meta = [], 0, {}
         self.footer_links, self.footer_text = [], []
         self.main_links, self.main_text = [], []
@@ -50,7 +50,9 @@ class Page(HTMLParser):
         if tag == 'img': self.images.append(a)
         if tag == 'source' and 'srcset' in a: self.picture_sources.append(a)
         if tag == 'h1': self.h1 += 1
-        if tag == 'meta': self.meta[a.get('name', a.get('property'))] = a.get('content')
+        if tag == 'meta':
+            self.meta_tags.append(a)
+            self.meta[a.get('name', a.get('property'))] = a.get('content')
         if tag == 'title': self.part = 'title'
         if tag == 'script' and a.get('type') == 'application/ld+json': self.part = 'json'
 
@@ -103,7 +105,7 @@ def run(indexing="prelaunch"):
         assert p.anchors.count('#page-top') == 1, (path, 'one return-to-top action')
         assert p.h1 == 1 and len(set(p.identifiers)) == len(p.identifiers), path
         assert p.meta.get('color-scheme') == 'only light' and p.meta.get('theme-color') == '#ffffff', path
-        assert set(p.meta['robots'].replace(' ', '').lower().split(',')) == {'index' if public and path not in error_pages else 'noindex', 'follow'}, path
+        assert set(single_robots_meta(p.meta_tags).replace(' ', '').lower().split(',')) == {'index' if public and path not in error_pages else 'noindex', 'follow'}, path
         if path in error_pages:
             home = '/es/' if path.startswith('/es/') else '/'
             assert p.lang == ('es-MX' if home == '/es/' else 'en-US'), path

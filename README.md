@@ -1,6 +1,6 @@
 # Room in the Cart website
 
-Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a searchable iPhone feature directory, a Free plan overview, an annual Household plan comparison, and guides to food storage, saved recipes and in-store shopping. Four bilingual walkthroughs cover batch cooking, dated prices, a weekly grocery budget and shared picking. A pantry restock checklist shows how much to buy after counting reserved food and confirmed deliveries. The worksheets and calculators are free to use in a browser. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
+Room in the Cart’s marketing site serves US English at `/` and Mexican Spanish at `/es/`. Each language has a searchable iPhone feature directory, a Free plan overview, an annual Household plan comparison, and guides to food storage, saved recipes and in-store shopping. Four bilingual walkthroughs cover batch cooking, dated prices, a weekly grocery budget and shared picking. A pantry restock checklist shows how much to buy after counting reserved food and confirmed deliveries. The worksheets and calculators are free to use in a browser. Cloudflare Pages serves the static build. The canonical hostname is `roominthecart.com` and both `www.roominthecart.com` and the production Pages alias redirect to it. The default prelaunch build excludes marketing pages and assets from search on production and preview hosts.
 
 ## Follow dinner from the pantry to the store
 
@@ -67,9 +67,25 @@ The four CI groups use observed seconds per case for each browser and spec file.
 
 ## Publish the marketing site
 
-Build from a clean checkout, review both languages, then run `python3 hosting/package.py release`. The packager checks each HTML robots directive and the matching robots.txt for the chosen mode, then adds the Cloudflare worker and fallback headers. It writes `hosting/release.zip` and a per-file SHA-256 inventory in `hosting/release-manifest.json`.
+After the PR and independent checks on main pass, build from that clean commit. Review both languages. Keep the indexing mode consistent across the build, package and deployment checks. The default mode creates a noindex preview.
 
-Upload the ZIP in the existing Cloudflare Pages direct-upload project `room-in-the-cart-public`. Select the production environment to update the apex and www. The existing production deployment remains available in Pages if a rollback is needed. After publishing, run `python3 tools/verify_site.py --manifest hosting/release-manifest.json --output live-check.json`. It checks canonical and alternate links, shared URLs, media, real 404s, noindex headers and the deployed bytes against the package. The support and privacy pages are served separately at `help.roominthecart.com`.
+For the search-enabled production site use the existing local IndexNow proof file. A first-time setup can create one with 32 random lowercase hexadecimal characters outside the checkout. Keep that file for future releases. The package serves the proof as plain text at its matching root path. Keep its value out of the repository, page links and sitemap.
+
+```sh
+proof="$HOME/.config/roominthecart-site/indexnow.txt"
+python3 -B src/build.py --indexing public
+python3 -B qa/seo-audit.py --indexing public
+python3 -B hosting/package.py release-public --indexing public --indexnow-key-file "$proof"
+node qa/public-release.mjs --name=release-public --indexnow-key-file="$proof"
+```
+
+Upload `hosting/release-public.zip` to the production environment in the existing Cloudflare Pages project `room-in-the-cart-public`. Keep the previous deployment available for rollback. The help and privacy documents at `help.roominthecart.com` have their own release process.
+
+```sh
+python3 -B tools/verify_site.py --indexing public --manifest hosting/release-public-manifest.json --output live-check.json
+```
+
+Confirm that the deployed canonical pages, translations, media, redirects, robots directives, real errors and response hashes pass. Check the deployed root proof against the local file before notifying search engines. Keep the verified ownership DNS records. Submit `https://roominthecart.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools on the first public launch. Send only new, changed or removed canonical URLs to [IndexNow](https://www.indexnow.org/documentation). Future releases can retain the same sitemap URL.
 
 ## Update Privacy or Support for installed iPhones
 
@@ -86,7 +102,7 @@ English and Spanish each have direct task URLs. The earlier 12 guide URLs redire
 
 ### Static delivery and link recovery
 
-Upload all four configuration files in the ZIP together. During prelaunch, `_routes.json` sends the current fingerprinted asset directory straight to Pages. Its `_headers` rule keeps the immutable cache policy and sitewide noindex directive. HTML, old asset URLs and aggregate counts still use the worker. Public builds route all requests through the worker so preview and live indexing policies stay separate.
+Upload all four configuration files in the ZIP together. Both modes serve the current fingerprinted assets through Pages with immutable caching. HTML, old asset URLs and aggregate counts normally use the worker. The public archive overrides the default noindex header only for the exact HTTPS production pages, the current fingerprinted assets, robots.txt and the sitemap. Keep that rule after the default to prevent conflicting directives.
 
 If Pages falls back to static delivery, `_redirects` maps both forms of every former guide URL. Help and Privacy aliases use an internal rewrite to Contact. That page opens the matching document with only a recognized language preference and no referrer. With scripts off, use its direct Help and Privacy links. The usual worker response is still a single redirect. The live verifier continues to require that response.
 
@@ -94,11 +110,11 @@ If Pages falls back to static delivery, `_redirects` maps both forms of every fo
 
 HTML, robots.txt, the sitemap and the original `/assets/` URLs revalidate on each use. The build gives browser resources a versioned path derived from the complete asset inventory, its transformation code and the indexing mode. Shared CSS, JavaScript imports, fonts, social images and responsive image candidates use the same version. Successful versioned assets can stay in a browser cache for one year. A resource first requested from a retired version redirects temporarily to its current stable path when that file still exists. The redirect and missing resources send `Cache-Control: no-store`.
 
-### Preparing a public release
+### Testing both release modes
 
-`npm run verify:indexing` builds an alternate candidate in `dist-public/`, writes `hosting/ci-public.zip` and exercises its packaged worker offline. A normal `python3 -B src/build.py` followed by `python3 hosting/package.py release` always uses prelaunch mode.
+`npm run verify:indexing` builds an isolated public candidate in `dist-public/` and exercises its worker offline with a disposable IndexNow proof. Keep `hosting/ci-public.zip` for tests only. The default local commands build a prelaunch archive in `dist/`. Verify either archive with the matching mode and manifest.
 
-After a separate decision to open production to search, build and audit with `--indexing public`, then run `python3 hosting/package.py release-public --indexing public`. On the HTTPS apex this archive serves indexable canonical pages and images and announces the sitemap. Preview hosts retain the noindex response header, HTML robots exclusion and an unadvertised sitemap. Redirects, errors and the static fallback stay excluded. The opt-in is baked into the archive. To reverse the change, restore the previous prelaunch production deployment in Pages. Verify a public archive with `tools/verify_site.py --indexing public` and the matching manifest and output arguments.
+Public releases announce the sitemap on the HTTPS apex. Preview hosts keep their noindex response header and do not advertise the sitemap. Redirects and missing pages are excluded. If a public release needs to be withdrawn, restore the last verified prelaunch archive and recheck its noindex directives.
 
 ### HTTP edge redirects
 

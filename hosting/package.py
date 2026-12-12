@@ -10,8 +10,16 @@ hosting = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description="Package one verified indexing mode for Cloudflare Pages.")
 parser.add_argument("name")
 parser.add_argument("--indexing", choices=("prelaunch", "public"), default="prelaunch")
+parser.add_argument("--indexnow-key-file", type=Path, help="Optional public release proof, kept outside the source tree")
 args = parser.parse_args()
 public_indexing = args.indexing == "public"
+indexnow = ""
+if args.indexnow_key_file:
+    if not public_indexing:
+        parser.error("IndexNow requires the public indexing mode")
+    indexnow = args.indexnow_key_file.read_text(encoding="ascii").strip()
+    if not re.fullmatch("[a-f0-9]{32}", indexnow):
+        parser.error("Use a 32-character lowercase hex IndexNow key")
 public = hosting.parent / ("dist-public" if public_indexing else "dist")
 name = args.name
 archive_path = hosting / f"{name}.zip"
@@ -49,15 +57,21 @@ announcement = "Sitemap: https://roominthecart.com/sitemap.xml"
 if robots_text.splitlines() != ["User-agent: *", "Allow: /"] + ([announcement] if public_indexing else []):
     raise ValueError(f"robots.txt disagrees with {args.indexing} release")
 # Keep the current build's resources off the function quota. Old fingerprints
-# still need the worker's safe redirect, and public builds distinguish hosts.
+# still need the worker's safe redirect on both release modes.
 versions = {name.split("/")[2] for name in assets if name.startswith("assets/v/")}
 if len(versions) != 1 or not re.fullmatch("[0-9a-f]{24}", next(iter(versions))):
     raise ValueError("Expected a single release asset fingerprint")
 current = f"/assets/v/{versions.pop()}/*"
-routes = {"version": 1, "include": ["/*"], "exclude": [] if public_indexing else [current]}
+routes = {"version": 1, "include": ["/*"], "exclude": [current]}
 headers = (hosting / "_headers").read_text()
-if not public_indexing:
-    headers += f"\n{current}\n  Cache-Control: public, max-age=31536000, immutable\n"
+headers += f"\n{current}\n  Cache-Control: public, max-age=31536000, immutable\n"
+if public_indexing:
+    # Keep noindex for previews, unrecognized paths and error documents even
+    # when Pages serves static content. Narrow rules must follow the default.
+    for route in [*page_paths, current, "/robots.txt", "/sitemap.xml"]:
+        headers += f"\nhttps://roominthecart.com{route}\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow\n"
+    if len(page_paths) + 5 > 100:
+        raise ValueError("Cloudflare Pages supports at most 100 header rules")
 
 # When Pages serves the static site without the worker, old links must still
 # work. An external _redirects rule would also forward private query strings.
@@ -88,6 +102,11 @@ with zipfile.ZipFile(archive_path.with_suffix(".partial"), "w", compression=zipf
             if data.count(marker) != 1:
                 raise ValueError("Worker indexing mode marker missing or ambiguous")
             data = data.replace(marker, b"const publicIndexing = true;")
+            if indexnow:
+                proof = b'const indexNowKey = "";'
+                if data.count(proof) != 1:
+                    raise ValueError("IndexNow marker missing or ambiguous")
+                data = data.replace(proof, f'const indexNowKey = "{indexnow}";'.encode("ascii"))
         if len(data) > 25 * 1024 * 1024:
             raise ValueError(f"Exceeds dashboard asset limit: {relative}")
         if relative.lower().endswith(".html"):

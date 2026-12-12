@@ -1,6 +1,7 @@
 const canonicalHost = "roominthecart.com";
 const robots = "noindex, follow";
 const publicIndexing = false; // Set only by the validated public packager.
+const indexNowKey = ""; // Populated only when packaging a public release.
 const fingerprinted = /^\/assets\/v\/[0-9a-f]{24}\/(.+)$/;
 const revalidate = "public, max-age=0, must-revalidate";
 const immutable = "public, max-age=31536000, immutable";
@@ -93,6 +94,12 @@ export default {
     if (url.href !== request.url) return redirect(url, moved ? 301 : 308);
 
     const preview = url.hostname !== canonicalHost;
+    // Serve one root-level ownership proof, never an arbitrary key from the request.
+    if (publicIndexing && !preview && indexNowKey && url.pathname === "/" + indexNowKey + ".txt") {
+      return new Response(request.method === "HEAD" ? null : indexNowKey, {
+        headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": robots, "Cache-Control": "no-store" },
+      });
+    }
     if (publicIndexing && preview && url.pathname === "/robots.txt") {
       return new Response(request.method === "HEAD" ? null : "User-agent: *\nAllow: /\n", {
         headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": robots, "Cache-Control": revalidate },
