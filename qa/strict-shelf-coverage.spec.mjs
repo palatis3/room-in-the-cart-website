@@ -260,7 +260,7 @@ for (const es of [false,true]) {
     await page.locator('[data-sample=rice]').click();
     await page.locator('#pack-unitB').selectOption('kg');
     await page.evaluate(() => document.fonts.ready);
-    for (const [width,scale] of [[1280,100],[1440,100],[390,100],[360,100],[320,100],[1280,200],[320,200]]) {
+    for (const [width,scale] of [[1280,100],[1440,100],[390,100],[360,100],[320,100],[1280,200],[320,200],[321,200],[360,200]]) {
       await page.setViewportSize({width,height:800});
       await page.evaluate(s => document.documentElement.style.fontSize = s+'%',scale);
       const info = await page.locator('#pack-unitB').evaluate(node => {
@@ -272,6 +272,21 @@ for (const es of [false,true]) {
       });
       expect(info.overflow).toBeLessThanOrEqual(1);
       expect(info.width - info.text, JSON.stringify({viewport:width,scale,...info})).toBeGreaterThanOrEqual(Math.max(info.padding,40));
+      if (scale === 200 && width <= 360) {
+        // Read synchronously in the frame before the header resize handler runs.
+        const beforeResize = await page.locator('#pack-unitB').evaluate(node => {
+          const html = document.documentElement;
+          const old = html.getAttribute('data-return-strip');
+          html.removeAttribute('data-return-strip');
+          try {
+            return {width:node.clientWidth, overflow:html.scrollWidth - innerWidth};
+          } finally {
+            if (old !== null) html.setAttribute('data-return-strip',old);
+          }
+        });
+        expect(beforeResize.overflow).toBeLessThanOrEqual(1);
+        expect(beforeResize.width - info.text).toBeGreaterThanOrEqual(Math.max(info.padding,40));
+      }
     }
   });
 

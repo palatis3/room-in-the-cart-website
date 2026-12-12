@@ -614,6 +614,10 @@
 }
 
 @container reading-page (max-width: 13em) {
+  /* Keep both unit labels readable during a text/viewport change, before the
+     header observer updates the page margins. Leave the text at full size. */
+  #main > .wrap.calc-page {width:auto;margin-inline:clamp(12px,4vw,24px)}
+  #main #pack-calculator .pc-offer {padding-inline:min(.8rem,14px)}
   #main #pack-challenge header h2 {font-size:1.16rem}
   #main #second-store-calculator :is(.ss-example,.ss-example-steps,.ss-time-math) {padding-inline:.15rem;hyphens:manual}
 }
