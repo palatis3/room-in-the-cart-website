@@ -1,5 +1,5 @@
 // Regenerate the two preview images for each feature page from bundled assets.
-// Usage: node tools/render-feature-cards.mjs [--tools | page keys ...]
+// Usage: node tools/render-feature-cards.mjs [--tools | --grocery | page keys ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
@@ -14,7 +14,8 @@ function cards(locale) {
   const note = (title, ...rows) => ({ type: 'note', title, rows });
   const preview = t('iPhone features · Preview', 'Funciones para iPhone · Vista previa');
   const guide = t('iPhone guide', 'Guía para iPhone');
-  const shared = t('Household · U.S. preview', 'Hogar · Vista previa para EE. UU.');
+  const { shopping, shared } = groceryCards(locale);
+  const householdLabel = t('Household · U.S. preview', 'Hogar · Vista previa para EE. UU.');
   return {
     ...toolCards(locale),
     features: {
@@ -38,13 +39,7 @@ function cards(locale) {
         'Guarda las recetas de casa y sigue los pasos mientras cocinas.'),
       ...phone('05-dinners-720'),
     },
-    shopping: {
-      tone: 'leaf', pear: 'shop', label: guide,
-      headline: t('Shop one aisle|at a time.', 'Haz el súper|por pasillo.'),
-      caption: t('Check off each item as it goes in the cart.',
-        'Marca cada producto en tu lista al ponerlo en el carrito.'),
-      ...phone('04-in-store-720'),
-    },
+    shopping,
     free: {
       tone: 'leaf', pear: 'plan-pear-free', label: t('Free plan · iPhone preview', 'Plan gratis · Vista previa para iPhone'),
       headline: t('Your list.|Your call.', 'Tu lista.|Tú decides.'),
@@ -53,7 +48,7 @@ function cards(locale) {
       ...phone('plan-list-720'),
     },
     household: {
-      tone: 'lilac', pear: 'plan-pear-together', label: shared,
+      tone: 'lilac', pear: 'plan-pear-together', label: householdLabel,
       headline: t('Two planners.|One menu.', 'Dos personas.|Un menú.'),
       caption: t('Compare dinner ideas and save the week to use again.',
         'Comparen cenas y guarden el menú de la semana para repetirlo.'),
@@ -73,13 +68,7 @@ function cards(locale) {
         'Corrige la cantidad de latas antes de actualizar tu despensa.'),
       type: 'detail', image: `screens/${locale}/receipt-line-review-detail.webp`,
     },
-    shared: {
-      tone: 'lilac', pear: 'share', label: shared,
-      headline: t('“Can you get|some cereal?”', '«¿Me traes|cereal?»'),
-      caption: t('See what the extra box would cost before adding it to the shared list.',
-        'Revisa el total con la caja de cereal antes de agregarla a la lista compartida.'),
-      type: 'detail', image: `screens/${locale}/shared-cereal-review-720.webp`,
-    },
+    shared,
     batch: {
       tone: 'apricot', pear: 'dinner', label: t('Meal prep · iPhone guide', 'Cocina por tandas · Guía para iPhone'),
       headline: t('Cook twice.|Plan the week.', 'Cocina dos días.|Planea la semana.'),
@@ -110,7 +99,35 @@ function cards(locale) {
   };
 }
 
+function groceryCards(locale) {
+  const card = (pose, tone, en, es) => {
+    const [label, headline, caption] = locale === 'es-MX' ? es : en;
+    return { type: 'tool', pear: 'grocery-pear-' + pose, tone, label, headline, caption };
+  };
+  return {
+    list: card('cart', 'stock',
+      ['Grocery checklist', 'Build your|grocery list', 'Sort by aisle and check off each item.'],
+      ['Lista de compras', 'Arma tu|lista del súper', 'Ordena por pasillo y marca lo que llevas.']),
+    shopping: card('cart', 'math',
+      ['Shopping on iPhone', 'Only found|two cans?', 'Keep the third on your list.'],
+      ['Compras en el iPhone', '¿Solo hay|dos latas?', 'Deja la tercera en tu lista.']),
+    shared: card('share', 'cook',
+      ['Sharing a grocery list', 'Who’s getting|the rice?', 'Two bags in the cart. One more to go.'],
+      ['Lista del súper compartida', '¿Quién trae|el arroz?', 'Ya llevan dos bolsas. Falta una.']),
+    restock: card('check', 'math',
+      ['Pantry restock checklist', 'Need more|beans?', 'Count what’s on the shelf and on order.'],
+      ['Lista para reponer la despensa', '¿Faltan|frijoles?', 'Revisa la alacena y lo que ya pediste.']),
+    estimate: card('check', 'cook',
+      ['Grocery cost estimator', 'Can I stay|under $10?', 'Beans and tortillas cost $4.90 so far.'],
+      ['Cuenta del súper', '¿Me alcanzan|100 pesos?', 'Frijoles y tortillas suman 58 pesos.']),
+    pantry: card('check', 'stock',
+      ['Pantry inventory', 'Save two|for lunch', '8 tortillas on hand  ·  6 left for dinner'],
+      ['Inventario de despensa', 'Aparta dos|para mañana', 'De 8 tortillas, te quedan 6 para cenar.']),
+  };
+}
+
 function toolCards(locale) {
+  const { pantry, estimate, list, restock } = groceryCards(locale);
   const tool = (tone, en, es) => {
     const [label, headline, caption] = locale === 'es-MX' ? es : en;
     return { type: 'tool', pear: 'tool-pear-' + tone, tone, label, headline, caption };
@@ -119,21 +136,13 @@ function toolCards(locale) {
     meals: tool('cook',
       ['Dinner finder', 'Beans and|tortillas?', 'Try black bean quesadillas for two.'],
       ['Ideas para cenar', '¿Frijoles y|tortillas?', 'Prepara enfrijoladas con queso fresco.']),
-    pantry: tool('stock',
-      ['Pantry inventory', 'How many|are left?', '8 tortillas − 2 for lunch = 6 for dinner'],
-      ['Inventario de despensa', '¿Cuántas|te quedan?', '8 tortillas − 2 para mañana = 6 para cenar']),
+    pantry,
     calculator: tool('math',
       ['Pack calculator', 'Six eggs|or a dozen?', '6 for $2.40  ·  12 for $3.60'],
       ['Calculadora de paquetes', '¿Seis huevos|o la docena?', '6 por $32  ·  12 por $48 MXN']),
-    estimate: tool('math',
-      ['Grocery cost estimator', '$5.10 left|for limes', '$10 budget  ·  $4.90 for beans and tortillas'],
-      ['Cuenta del súper', 'Quedan $42|para limones', 'Frijoles y tortillas  ·  $58 de $100 MXN']),
-    list: tool('stock',
-      ['Grocery list', 'Shop by|aisle', '2 limes  ·  2 tomatoes  ·  3 cans of beans'],
-      ['Lista del súper', 'Compra por|pasillo', '3 limones  ·  2 jitomates  ·  3 latas de frijoles']),
-    restock: tool('stock',
-      ['Pantry restock checklist', 'What’s|running low?', 'Buy 1 can of beans and 2 cartons of milk.'],
-      ['Lista para reponer la despensa', '¿Qué hace|falta?', 'Compra 1 lata de frijoles y 2 cajas de leche.']),
+    estimate,
+    list,
+    restock,
     secondstore: tool('math',
       ['Two-store comparison', 'Is the detour|worth it?', '$8 less at checkout  ·  6 more miles'],
       ['Comparación de dos tiendas', '¿Conviene ir|a otra tienda?', '$90 MXN menos en caja  ·  8 km más']),
@@ -242,7 +251,7 @@ async function render(card) {
   }
 }
 
-// Free tools use a large pear and a worked example instead of a phone frame.
+// Tool and grocery cards pair a large pear with a short example.
 const toolTemplate = `<!doctype html><meta charset="utf-8"><style>
   @font-face { font-family:Figtree; src:url("${figtree}"); font-weight:300 900; }
   * { box-sizing:border-box; }
@@ -299,9 +308,9 @@ async function renderTool({ key, locale, tone, pear, label, headline, caption })
 }
 
 const keys = process.argv.slice(2);
-const selected = keys.length === 1 && keys[0] === '--tools'
-  ? Object.keys(toolCards(locales[0]))
-  : keys.length ? keys : Object.keys(cards(locales[0]));
+let selected = keys.length ? keys : Object.keys(cards(locales[0]));
+if (keys.length === 1 && keys[0] === '--tools') selected = Object.keys(toolCards(locales[0]));
+if (keys.length === 1 && keys[0] === '--grocery') selected = Object.keys(groceryCards(locales[0]));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BINARY });
 try {
   const page = await browser.newPage({

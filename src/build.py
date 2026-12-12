@@ -125,28 +125,28 @@ def footer(locale):
 
 def social_card(key, locale):
     descriptions = {
-        "restock": ("The restock checklist shows one can of beans and two cartons of milk to buy.", "La lista para reponer la despensa indica que falta comprar una lata de frijoles y dos cajas de leche."),
-        "pantry": ("The pantry inventory shows six of eight tortillas left for dinner after setting two aside for lunch.", "El inventario de la despensa muestra seis tortillas para cenar después de apartar dos de las ocho para mañana."),
-        "list": ("Grocery list by aisle with two limes, two tomatoes and three cans of beans.", "Lista del súper por pasillo con tres limones, dos jitomates y tres latas de frijoles."),
+        "restock": ("Check how many cans of beans you have and how many are on the way before buying more.", "Antes de comprar más frijoles, revisa cuántas latas tienes en la alacena y cuántas vienen en camino."),
+        "pantry": ("Of eight tortillas in the pantry, two are set aside for lunch and six are available for dinner.", "Si apartas dos de tus ocho tortillas para mañana, te quedan seis para la cena."),
+        "list": ("Build a grocery list, sort it by aisle and check off each item as it goes into the cart.", "Arma tu lista del súper, ordena los productos por pasillo y marca lo que llevas."),
         "meals": ("The dinner finder suggests black bean quesadillas for two using beans and tortillas.", "El buscador de cenas sugiere enfrijoladas con queso fresco si tienes frijoles y tortillas."),
         "contact": ("The Room in the Cart pear delivers a letter. Email hello@roominthecart.com for help.", "La pera de Room in the Cart entrega una carta. Escribe a hello@roominthecart.com si necesitas ayuda."),
         "secondstore": ("Is saving $8 on groceries worth driving six more miles to a second store?", "¿Conviene recorrer ocho kilómetros más para ahorrar 90 pesos en otra tienda?"),
         "batch": ("A weekly plan for dinners and lunches from two cooking sessions.", "Plan semanal de cenas y almuerzos a partir de dos días de cocina."),
         "pricebook": ("A grocery price book comparing dated observations from two stores.", "Un historial con precios del súper anotados en dos tiendas."),
         "period": ("A weekly grocery budget showing the amount set aside for a later trip.", "Un presupuesto semanal con dinero apartado para otra ida al súper."),
-        "shared": ("A family grocery request and the shopper’s decision.", "Una petición para la lista del súper y la decisión de quien hace la compra."),
+        "shared": ("Two shoppers share a grocery list. They have two bags of rice and still need one more.", "Dos personas comparten una lista del súper. Llevan dos bolsas de arroz y les falta una."),
         "features": ("Pantry and dinner planning in Room in the Cart on iPhone.", "Despensa y cenas en Room in the Cart para iPhone."),
         "free": ("The Free iPhone plan and a shopper choosing what to include in a list copy.", "El plan gratis para iPhone y una lista con dos productos elegidos para enviar."),
         "household": ("A tortilla soup comparison and two pears with a shared grocery bag.", "Comparación de sopa de tortilla y dos peras con una bolsa del súper."),
         "food": ("Food listed by storage location in the iPhone pantry.", "Alimentos guardados por lugar en la despensa del iPhone."),
         "library": ("The iPhone dinner library for saving family recipes.", "El recetario del iPhone para guardar recetas de casa."),
-        "shopping": ("A grocery list in Store mode on iPhone.", "Una lista del súper en el modo Tienda del iPhone."),
+        "shopping": ("If you find two of three cans, mark the two in your cart and leave the third on your iPhone list.", "Si solo encuentras dos de las tres latas, marca las que llevas y deja la tercera en tu lista del iPhone."),
         "scaler": ("The recipe scaler changes four eggs for two servings to six eggs for three.", "La calculadora de porciones ajusta la receta de cuatro huevos para dos personas a seis huevos para tres."),
         "pickup": ("A sample short pickup with six usable wraps, two set aside and four available for dinner.", "Ejemplo de pedido incompleto: seis tortillas utilizables, dos apartadas y cuatro para la cena."),
         "recipes": ("A recipe for two uses four eggs, one tomato and oregano to make scrambled eggs with tomato.", "La receta de huevos con jitomate para dos lleva cuatro huevos, un jitomate y orégano."),
         "receipt": ("Receipt review on iPhone showing two cans of black beans on the receipt and one actually received.", "Revisión en el iPhone de dos latas de frijoles negros en el ticket y una lata recibida."),
         "calculator": ("The pack calculator compares six eggs for $2.40 with a dozen for $3.60.", "La calculadora compara seis huevos por 32 pesos con una docena por 48 pesos."),
-        "estimate": ("The grocery estimate leaves $5.10 for limes after $4.90 for beans and tortillas on a $10 budget.", "De un presupuesto de 100 pesos, la cuenta del súper deja 42 para limones después de gastar 58 en frijoles y tortillas."),
+        "estimate": ("With $4.90 for beans and tortillas, how much of a $10 grocery budget is left?", "Si los frijoles y las tortillas cuestan 58 pesos, ¿cuánto queda del presupuesto de 100 pesos?"),
     }
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
@@ -287,6 +287,10 @@ def document(key, locale, body, indexing="prelaunch"):
         tool_attribute = f' data-tool="{key}" data-family="{family}"'
         style += '<link rel="stylesheet" href="/assets/tool-studio.css">'
         style += f'<link rel="stylesheet" href="/assets/tool-{family}.css">'
+    if key in {"list", "shared", "shopping", "pantry", "restock", "estimate"}:
+        style += '<link rel="stylesheet" href="/assets/grocery-studio.css">'
+        detail = "month" if key == "list" else "guides" if key in {"shopping","shared"} else "handoff"
+        style += f'<link rel="stylesheet" href="/assets/grocery-{detail}.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),

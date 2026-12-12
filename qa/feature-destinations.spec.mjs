@@ -92,12 +92,20 @@ for (const locale of ['en-US', 'es-MX']) {
               .map(link => new URL(link.href).pathname);
           });
           expect(styles.filter(path => /\/feature-(tools|guides|plans)\.css$/.test(path))).toHaveLength(1);
-          const baseStyle = styles.at(group === 'tools' ? -3 : -1);
+          const grocery = {
+            list:'month', shopping:'guides', shared:'guides', pantry:'handoff', restock:'handoff', estimate:'handoff',
+          }[task];
+          const original = grocery ? styles.slice(0, -2) : styles;
+          const baseStyle = original.at(group === 'tools' ? -3 : -1);
+          if (grocery) {
+            expect(styles.slice(-2)).toEqual(['studio', grocery].map(file =>
+              baseStyle.replace('feature-' + group + '.css', 'grocery-' + file + '.css')));
+          }
           expect(baseStyle).toMatch(new RegExp(`^/assets/v/[^/]+/feature-${group}[.]css$`));
           if (group === 'tools') {
             const family = await page.locator('body').getAttribute('data-family');
             expect(family).toMatch(/^(cook|stock|costs)$/);
-            expect(styles.slice(-2)).toEqual(['studio', family].map(key => baseStyle.replace('feature-tools.css', 'tool-' + key + '.css')));
+            expect(original.slice(-2)).toEqual(['studio', family].map(key => baseStyle.replace('feature-tools.css', 'tool-' + key + '.css')));
           }
           await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 

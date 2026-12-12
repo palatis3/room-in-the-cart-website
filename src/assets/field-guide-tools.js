@@ -274,7 +274,14 @@ if (worksheet) {
   }
   function restore(saved = memoryDraft || readDraft(key)) {
     const valid = validSheet(saved, kind);
-    const data = valid && (!saved.sampleOnly || saved.rows.length) ? saved.rows : initial;
+    // Re-localize only a pristine sample. A real grocery list can contain names
+    // from either language and must always round-trip exactly as written.
+    const translatedSample = valid && kind === 'list' && saved.sampleOnly === true &&
+      saved.sampleLocale && saved.sampleLocale !== document.documentElement.lang &&
+      !saved.lastPick && !saved.importReceipt && saved.rows.every(row =>
+        /^example-\d+$/.test(row.id) && !row.edited && !row.checked && !row.picked &&
+        !row.partial && !row.pricing && !row.recipeSource && !row.estimateSource);
+    const data = valid && !translatedSample && (!saved.sampleOnly || saved.rows.length) ? saved.rows : initial;
     if (kind === 'list') importReceipt = valid ? saved.importReceipt : null;
     previousLists = valid && Array.isArray(saved.previousLists) ? saved.previousLists.filter(list => validSheet(list, kind)) : [];
     sampleOnly = !valid || saved.sampleOnly === true;
@@ -302,7 +309,10 @@ if (worksheet) {
       } : undefined,
     }));
     const draft = {rows: records};
-    if (kind === 'list') Object.assign(draft, {sampleOnly, lastPick, importReceipt});
+    if (kind === 'list') {
+      Object.assign(draft, {sampleOnly, lastPick, importReceipt});
+      if (sampleOnly) draft.sampleLocale = document.documentElement.lang;
+    }
     return draft;
   }
   function persist({addedName} = {}) {
@@ -507,6 +517,9 @@ if (worksheet) {
     });
     const printPending = worksheet.querySelector('[data-print-pending]');
     printPending.hidden = false;
+    const shortcuts = worksheet.querySelector('[data-trip-tools]');
+    shortcuts.hidden = false;
+    shortcuts.querySelector('[data-quick-pending]').addEventListener('click', () => printPending.click());
     printPending.addEventListener('click', () => {
       let count = 0;
       for (const row of rows.rows) {
@@ -519,6 +532,7 @@ if (worksheet) {
       }
       if (!count) {
         status.textContent = t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
+        status.scrollIntoView({block:'nearest'});
         return;
       }
       worksheet.dataset.printPending = '';
@@ -674,9 +688,14 @@ if (worksheet) {
       const named = [...groups.querySelectorAll('[data-store-id]')];
       const checked = named.filter(box => box.checked).length;
       const left = named.length - checked;
+      const meter = panel.querySelector('[data-cart-meter]');
+      meter.hidden = !named.length;
+      meter.max = named.length || 1;
+      meter.value = checked;
+      panel.toggleAttribute('data-trip-complete', named.length > 0 && !left);
       const count = spanish ? checked + ' de ' + named.length + ' en el carrito' : checked + ' of ' + named.length + ' in cart';
       const rest = spanish ? left + (left === 1 ? ' pendiente' : ' pendientes') : left + ' left';
-      const partialCount = [...rows.rows].filter(row => row.dataset.partial).length;
+      const partialCount = named.filter(box => sheetRow(box.dataset.storeId).dataset.partial).length;
       if (partialCount && left <= 3) {
         const remaining = named.filter(box => !box.checked).map(box => {
           const row = sheetRow(box.dataset.storeId);
@@ -844,6 +863,10 @@ if (worksheet) {
       button.addEventListener('click', () => {
         const mode = button.dataset.listView;
         switchView(mode, true);
+        // A collapsing editor can leave the mode switch behind the sticky header.
+        if (sheetTitle.getBoundingClientRect().top < document.querySelector('.site-header').getBoundingClientRect().bottom) {
+          worksheet.scrollIntoView({block:'start', behavior:'instant'});
+        }
         const url = new URL(location.href);
         url.hash = mode === 'store' ? 'store-mode' : 'worksheet';
         if (url.href !== location.href) {
@@ -901,7 +924,14 @@ if (worksheet) {
       sampleOnly = false;
       persist();
       refreshStore();
-      [...groups.querySelectorAll('[data-store-id]')].find(box => box.dataset.storeId === row.dataset.id)?.focus({preventScroll:true});
+      const active = [...groups.querySelectorAll('[data-store-id]')].find(box => box.dataset.storeId === row.dataset.id);
+      if (!active) return;
+      active.focus({preventScroll:true});
+      const rect = active.getBoundingClientRect();
+      if (rect.top < document.querySelector('.site-header').getBoundingClientRect().bottom ||
+          rect.bottom > document.documentElement.clientHeight) {
+        active.scrollIntoView({block:'center', behavior:'instant'});
+      }
     }
 
     function rememberPick(row) {
@@ -1002,11 +1032,38 @@ if (worksheet) {
       lastPick = null;
       writePick(row, before, beforePartial || 0);
     });
+    // On Back, WebKit may jump to #worksheet instead of the link the shopper
+    // followed several screens below it. Keep the return target on this entry.
+    const relatedLinks = [...document.querySelectorAll('.fg-list .fg-related-link')];
+    for (const link of relatedLinks) {
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+        history.replaceState({...history.state, groceryReturn:link.pathname}, '');
+      });
+    }
+    window.addEventListener('pageshow', async event => {
+      const target = relatedLinks.find(link => link.pathname === history.state?.groceryReturn);
+      if (!target) return;
+      const {groceryReturn, ...rest} = history.state;
+      history.replaceState(rest, '');
+      if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+      const pending = new AbortController();
+      for (const type of ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide']) {
+        window.addEventListener(type, () => pending.abort(), {passive:true, signal:pending.signal});
+      }
+      await document.fonts.ready;
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      if (!pending.signal.aborted && target.getClientRects().length) {
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      pending.abort();
+    });
     worksheet.querySelector('[data-estimate-next]').hidden = false;
     const estimatePath = worksheet.dataset.estimateUrl;
     const links = document.querySelectorAll('main a[href="' + estimatePath + '"]');
     for (const link of links) {
-      if (!link.matches('[data-sheet-estimate], .fg-related-link')) continue;
+      if (!link.matches('[data-sheet-estimate], [data-quick-estimate], .fg-related-link')) continue;
       link.href = estimatePath + '?from=checklist';
       link.addEventListener('contextmenu', persist);
       link.addEventListener('auxclick', persist);
@@ -1035,10 +1092,12 @@ if (choices) {
       else link.removeAttribute('aria-current');
     }
   }
-  choices.addEventListener('click', event => {
+  function selectSheet(event) {
     const link = event.target.closest('a');
     if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) chooseWorksheet(link.hash);
-  });
+  }
+  choices.addEventListener('click', selectSheet);
+  trip.querySelector('[data-quick-month]').addEventListener('click', selectSheet);
   window.addEventListener('hashchange', () => chooseWorksheet(location.hash));
   chooseWorksheet(location.hash);
 }

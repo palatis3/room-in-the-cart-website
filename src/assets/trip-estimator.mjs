@@ -66,8 +66,15 @@ export function mergeWorksheet(previous, worksheetRows) {
         reviewHold:true, replacedBasis:true});
     }
     if (pricing) {
-      const previousPricing = old?.sheetPricing;
-      const sameBasis = !replacedBasis && old?.basisLabel === pricing.basisLabel;
+      // A first save records the reviewed price on listReturn. The estimator can still
+      // hold a second currency for that purchase, even before it has a basisLabel.
+      const returned = old?.listReturn;
+      const sameReturn = returned && returned.name === name && returned.quantity === originalQty &&
+        returned.count === pricing.count && returned.basisLabel === pricing.basisLabel &&
+        old.name.trim() === name && old.qty.trim() === pricing.count &&
+        (old.basisLabel || old.unitLabel || old.priceBasis || '') === pricing.basisLabel;
+      const previousPricing = sameReturn ? returned : old?.sheetPricing;
+      const sameBasis = !replacedBasis && (old?.basisLabel === pricing.basisLabel || sameReturn);
       const prices = sameBasis ? {...old.prices} : {};
       for (const [code, price] of Object.entries(pricing.prices)) {
         if (!sameBasis || prices[code] === undefined || prices[code] === previousPricing?.prices[code]) prices[code] = price;
@@ -238,6 +245,12 @@ export function enhanceEstimate(section) {
     returnPanel.querySelector('[data-return-lines]').replaceChildren(...items);
     const skipped = result?.skipped || [];
     setText(returnPanel.querySelector('[data-return-skipped]'), skipped.length ? c.returnSkip + ' · ' + skipped.join(', ') : '');
+    const cartNote = returnPanel.querySelector('[data-return-cart]');
+    if (cartNote) {
+      const conflicts = result?.cartConflicts || [];
+      cartNote.hidden = !conflicts.length;
+      setText(cartNote.querySelector('strong'), conflicts.join(', '));
+    }
     const pending = returnPanel.querySelector('[data-return-pending]');
     pending.replaceChildren();
     for (const [i, entry] of draft.rows.entries()) {
@@ -247,7 +260,7 @@ export function enhanceEstimate(section) {
       link.textContent = c.missingCount + ' · ' + entry.name;
       pending.append(link);
     }
-    const empty = !lines.length && !pending.childElementCount;
+    const empty = !lines.length && !pending.childElementCount && !skipped.length;
     setText(returnPanel.querySelector('[data-return-message]'), message || (!result ? c.returnError : empty ? c.returnNone : ''));
     returnSave.disabled = !lines.length;
     returnPanel.hidden = false;
@@ -713,7 +726,7 @@ export function enhanceEstimate(section) {
         if (codes.length === 1) draft.currency = codes[0];
       }
       persist();
-      setText(note, c.imported + (draft.rows.some(row => row.reviewHold) ? ' ' + c.reviewExtra : ''));
+      setText(note, (sheet.sampleOnly ? c.importedSample : c.imported) + (draft.rows.some(row => row.reviewHold) ? ' ' + c.reviewExtra : ''));
     }
     url.searchParams.delete('from');
     history.replaceState(history.state, '', url);

@@ -138,9 +138,15 @@ def render(locale):
 <button type="button" class="restock-breakdown" data-restock-breakdown hidden aria-expanded="false" aria-controls="restock-ledger">{t("Show shelf counts", "Mostrar cantidades de la despensa")}</button>
 <ul class="restock-ledger" id="restock-ledger">{"".join(summaries)}</ul>
 
-<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{copy["addExamples"]}&nbsp;→</button>
+<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet" aria-describedby="restock-list-note">{copy["addExamples"]}&nbsp;→</button>
 <p data-restock-scope hidden>{t("Only the foods you edit or choose go on your list.", "Solo se agregan los alimentos que cambies o elijas.")}</p>
-<p data-restock-feedback role="status"></p><a class="text-link" href="{route('list',locale)}#worksheet">{t("Enter an amount myself", "Anotar una cantidad a mano")}</a></div>
+<p data-restock-feedback role="status"></p>
+<div class="gh-restock">
+<p id="restock-list-note">{t("Adding items updates your grocery list in this browser. You can review possible duplicates first.", "Tu lista se actualiza en este navegador. Si hay productos parecidos, puedes revisarlos primero.")}</p>
+<details><summary>{t("What if I already have it on my list?", "¿Y si ya está en mi lista?")}</summary>
+<p>{t("Leave a match unchecked to keep your entry. Choose “Add separately” for a second purchase, or combine quantities when the units match.", "Deja la casilla sin marcar para conservar lo que anotaste. Elige «Agregar por separado» si vas a comprar otro producto o suma las cantidades si las unidades coinciden.")}</p></details>
+</div>
+<a class="text-link" data-restock-list href="{route('list',locale)}#worksheet">{t("Open my list as it is", "Abrir mi lista sin cambios")}&nbsp;<span aria-hidden="true">→</span></a></div>
 <div class="restock-snapshot" hidden>
 <div class="k-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
 <p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<span data-restock-sample-count> {t("(including examples)", "(incluye ejemplos)")}</span><strong data-available-foods></strong></p>
@@ -152,6 +158,7 @@ def render(locale):
 <section id="restock-iphone" class="restock-native" aria-labelledby="restock-native-title">
 <p class="restock-kicker">{t("Free iPhone app preview", "Avance de la app gratuita para iPhone")}</p>
 <h2 id="restock-native-title">{t("Keep a minimum for a food on iPhone", "Fija un mínimo para un alimento en el iPhone")}</h2>
+{stories.grocery_screen(locale, 'restock')}
 <ol><li>{t("In your private pantry, open Pantry tools, then Staple minimums. Pick a food and set the amount and unit you want to keep.", "En tu despensa privada, abre Herramientas de la despensa y luego Mínimos de productos básicos. Elige un alimento, la cantidad que quieres tener y su unidad.")}</li>
 <li>{t("Choose whether food set aside for a meal counts toward your minimum. To match the beans above, count only the cans free to use.", "Elige si lo que apartaste para una comida cuenta para tu mínimo. Para seguir el ejemplo de los frijoles, cuenta solo las latas disponibles.")}</li>
 <li>{t("Check any incoming packs linked to that food. Review the amount before you add it to your shopping list. You still place any store order yourself.", "Revisa los paquetes en camino que correspondan a ese alimento. Comprueba cuánto falta antes de agregarlo a tu lista del súper. Tú haces el pedido con la tienda.")}</li></ol>

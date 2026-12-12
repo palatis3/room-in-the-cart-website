@@ -83,7 +83,7 @@ export function packTargets(rows, entry) {
 export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
   const draft = existing && (existing.sampleOnly !== true || trip.rows.some(entry => entry.id.startsWith('sheet:'))) ? structuredClone(existing) :
     {...existing, rows:[], sampleOnly:false, lastPick:null};
-  const included = [], skipped = [];
+  const included = [], skipped = [], cartConflicts = [];
   const assigned = new Set(targets.values());
   for (const entry of trip.rows) {
     if (entry.example || !entry.name.trim() || entry.reviewHold) continue;
@@ -139,12 +139,17 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
       const blank = draft.rows.findIndex(item => !item.checked && !item.picked && item.values.every(value => !value.trim()));
       draft.rows.splice(blank < 0 ? draft.rows.length : blank, 0, next);
     }
-    if ((next.partial || next.picked) && (next.values[0] !== name || next.values[1] !== quantity)) {
-      skipped.push(name + ' · ' + next.values[1]);
-      continue;
+    if (next.partial || next.picked) {
+      // The estimate trims both fields, but restoring a partial pick requires the exact list text.
+      if (next.values[0].trim() !== name || next.values[1].trim() !== quantity) {
+        skipped.push(name + ' · ' + next.values[1]);
+        cartConflicts.push(next.values[0]);
+        continue;
+      }
+    } else {
+      next.values[0] = name;
+      next.values[1] = quantity;
     }
-    next.values[0] = name;
-    next.values[1] = quantity;
     const sameBasis = old?.basisLabel === basisLabel;
     next.pricing = {name, quantity, count:qty, basisLabel, prices:{...(sameBasis ? old.prices : {}), [currency]:price}};
     const source = entry.packSource?.purchase || entry.sheetPricing?.purchase;
@@ -159,6 +164,6 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     included.push({id:entry.id, name, quantity, count:qty, dinnerNeed, checkoutPack:entry.checkoutPack, basisLabel:basisLabel || eachLabel, price, currency, purchase:next.pricing.purchase, baseline:{...next.pricing,...(keepRequest ? {rowId:id} : {})}});
   }
   if (included.length) draft.sampleOnly = false;
-  return {draft, included, skipped};
+  return {draft, included, skipped, cartConflicts};
 }
 

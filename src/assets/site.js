@@ -285,6 +285,19 @@ if (landingTarget?.closest('main') && performance.getEntriesByType('navigation')
               if (heading.tabIndex < 0) heading.tabIndex = -1;
               heading.focus({preventScroll: true});
               heading.scrollIntoView({block: 'start', behavior: 'instant'});
+              if (fromDirectory && landingHash) {
+                // A late layout change above a guide can move the focused heading
+                // after the first paint. Correct it once, unless the reader moved.
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                if (!pendingJump.signal.aborted && document.activeElement === heading &&
+                    location.hash === landingHash && heading.getClientRects().length) {
+                  const box = heading.getBoundingClientRect();
+                  if (box.top < siteHeader.getBoundingClientRect().bottom - 1 ||
+                      box.top >= document.documentElement.clientHeight) {
+                    heading.scrollIntoView({block: 'start', behavior: 'instant'});
+                  }
+                }
+              }
             }
             pendingJump.abort();
             return;

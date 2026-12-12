@@ -45,7 +45,8 @@ for (const [locale, directory] of [['en-US', '/features/'], ['es-MX', '/es/funci
         const back = page.locator('.ks-workspace-intro .ks-kicker a');
         await expect(back).toHaveAttribute('href', directory + '#web-tools');
         await expect(back).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-        const art = page.locator('.ks-workspace-intro img[src$="tool-pear-' + pear + '.webp"]');
+        const stem = key === 'list' ? 'grocery-pear-cart' : 'tool-pear-' + pear;
+        const art = page.locator('.ks-workspace-intro img[src$="' + stem + '.webp"]');
         await expect(art).toBeVisible();
         await page.setViewportSize({ width:1440, height:900 });
         const frame = await art.boundingBox();

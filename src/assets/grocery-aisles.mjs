@@ -6,9 +6,10 @@ const groups = {
     'Frozen': ['Frozen broccoli florets', 'Frozen corn'],
     'Canned food': ['Black beans (15 oz can)', 'Black beans (15 oz cans)', 'White beans (15 oz can)', 'Diced tomatoes (14.5 oz can)', 'Black beans'],
     'Bakery': ['Flour tortillas', 'Tortillas'],
-    'Dairy & eggs': ['Cheddar', 'Eggs', 'Plain yogurt', 'Milk (half-gallon cartons)'],
-    'Grains': ['Dry long-grain rice', 'Dry pasta shells', 'Rice', 'Rice (1 lb bags)'],
-    'Cereal': ['Rolled oats'],
+    'Dairy & eggs': ['Cheddar', 'Eggs', 'Plain yogurt', 'Milk', 'Milk (half-gallon cartons)'],
+    'Dry beans': ['Dry beans'],
+    'Grains': ['Uncooked rice', 'Dry long-grain rice', 'Dry pasta shells', 'Rice', 'Rice (1 lb bags)'],
+    'Cereal': ['Oats', 'Rolled oats'],
     'Spices': ['Oregano'],
   },
   'es-MX': {
