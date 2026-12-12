@@ -51,10 +51,35 @@
     schedule();
   }
 
+  // A history traversal may rebuild this document instead of restoring its DOM.
+  // Keep only the scene key on this visit, alongside any open screenshot state.
+  const returning = choices.findIndex(choice => choice.dataset.scene === history.state?.kitchenPreview);
+  if (returning >= 0) {
+    playing = false;
+    show(returning);
+  }
+
+  function remember(scene) {
+    if (history.state?.kitchenPreview === scene) return;
+    try {
+      const state = {...history.state};
+      if (scene) state.kitchenPreview = scene;
+      else delete state.kitchenPreview;
+      history.replaceState(state, '');
+    } catch {
+      // Browsers can limit history writes. Opening a guide must still work.
+    }
+  }
+
   for (const [index, choice] of choices.entries()) {
     choice.addEventListener('click', () => {
       setPlaying(false);
       show(index);
+      remember(choice.dataset.scene);
+    });
+    slides[index].querySelector('.gallery-caption a').addEventListener('click', () => {
+      setPlaying(false);
+      remember(choice.dataset.scene);
     });
   }
   // Pointer focus precedes click. Remember the action the shopper actually pressed.
@@ -66,6 +91,7 @@
     pointerAction = undefined;
     if (next) hovering = false;
     setPlaying(next);
+    remember(next ? undefined : choices[current].dataset.scene);
   });
   gallery.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') { hovering = true; schedule(); }
