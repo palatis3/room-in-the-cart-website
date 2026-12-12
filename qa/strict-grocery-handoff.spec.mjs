@@ -19,6 +19,29 @@ async function startList(page) {
 }
 
 for (const m of markets) {
+  test('Location names and package counts stay readable at double text size in ' + m.lang, async ({page}) => {
+    for (const [path, control] of [[m.pantry, '[data-place-label]'], [m.restock, '[data-row-answer]']]) {
+      await page.goto(path);
+      await page.evaluate(async () => {
+        document.documentElement.style.fontSize = '200%';
+        await document.fonts.ready;
+      });
+      const label = page.locator(control).nth(path === m.pantry ? 0 : 1);
+      await expect(label).toBeVisible();
+      const broken = await label.evaluate(el => {
+        const text = el.firstChild;
+        const range = new Range();
+        for (const word of text.textContent.matchAll(/[a-záéíóúñü]+/giu)) {
+          range.setStart(text, word.index);
+          range.setEnd(text, word.index + word[0].length);
+          if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) return word[0];
+        }
+        return null;
+      });
+      expect(broken, path).toBeNull();
+    }
+  });
+
   test('pantry navigation and a cancelled restock match preserve list edits in ' + m.lang, async ({page}) => {
     await page.goto(m.list);
     const inputs = await startList(page);

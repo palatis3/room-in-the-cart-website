@@ -28,6 +28,17 @@
     #main .gh-pantry p { clear: both; }
   }
 
+  /* Keep whole words between the field edge and arrow at large text sizes. */
+  @container shelf (max-width: 14rem) {
+    #main #worksheet .fg-pantry-location [data-pantry-location-controls] { padding-inline: .26rem; }
+    #main #worksheet .fg-place-picker [data-place-label] { padding-inline: .26rem 1.3rem; }
+    #main #worksheet .fg-place-picker::after { right: .42rem; }
+  }
+  @container stock-counts (max-width: 14rem) {
+    #main #restock-counts .restock-count-result { padding-inline: .4rem; }
+    #main #restock-counts .restock-row-answer { gap: .3rem; padding-inline: 0; font-size: 1rem; }
+  }
+
   /* The shelf result stays compact until the shopper asks about duplicates. */
   #main #restock-results .gh-restock p { color: #34452b; }
   #main #restock-results:has(.gh-restock details[open]) { position: static; }
