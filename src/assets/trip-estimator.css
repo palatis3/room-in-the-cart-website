@@ -147,3 +147,16 @@
   }
 }
 @media print { #trip-estimator .te-earlier {display:none} }
+
+/* Checkout costs can be accurate for a pack that still leaves dinner short. */
+#main #trip-total[data-short-pack] { background: #fff0db; color: #68300c; }
+#main #trip-estimator .te-pack-gap:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .45rem 1rem; padding: .8rem; margin-block: .75rem;
+  background: #fff0db; color: #68300c; border-radius: 1rem;
+}
+#main .te-pack-gap p { margin: 0; max-width: 33ch; font-weight: 670; }
+#main #trip-estimator .te-pack-gap button {
+  min-height: 44px; max-width: 100%; border-radius: 1.5rem; border: 1px solid #9f633e;
+  background: white; color: #632c0e; font: inherit; font-weight: 720; padding: .5rem .85rem;
+}

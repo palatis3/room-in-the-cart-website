@@ -125,6 +125,7 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
       <button type="button" data-price-basis hidden></button><button type="button" data-checkout-pack hidden></button>
       <div class="te-field" data-pack-size-field hidden><label for="trip-{index}-pack-size">{c["optionalSize"]}</label>
       <input type="text" id="trip-{index}-pack-size" data-known-pack-size maxlength="60" placeholder="{c["sizeExample"]}"></div></div>
+      <div class="te-pack-gap" data-pack-gap hidden><p></p><button type="button" data-cover-dinner></button></div>
       <div data-row-review hidden><p>{c["extra"]}</p><button type="button" data-include-separate>{c["keepExtra"]}</button></div>
       <div class="te-row-bottom"><span>{c["line"]} <strong data-line-total>{amount or c["unpriced"]}</strong></span>
       <button data-remove type="button" aria-label="{c["remove"]} {escape(item or c["item"], quote=True)}">{c["remove"]}</button></div>
@@ -203,6 +204,7 @@ def render(locale):
         <p id="trip-review-hint">{t("Your grocery list changes only when you save the items you review here.", "Tu lista del súper solo cambia cuando guardas los productos que revisas aquí.")}</p>
         <section id="return-panel" data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
         <p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p>
+        <div data-return-prices></div>
         <div class="gh-cart" data-return-cart hidden>
           <strong></strong>
           <p>{t("You already recorded a quantity in your cart. Keep the original name and quantity from your list to save just the price.", "Ya anotaste cuánto llevas en el carrito. Conserva el nombre y la cantidad de tu lista para guardar solo el precio.")}</p>

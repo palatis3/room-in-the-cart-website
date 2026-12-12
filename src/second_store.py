@@ -94,7 +94,7 @@ def render(locale):
 <form class="ss-layout" id="ss-inputs" tabindex="-1" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">
 <fieldset class="ss-baskets" data-ss-edit hidden><legend class="ss-sr">{t("Grocery totals", "Totales del súper")}</legend>
 <p class="ss-from-packs" data-ss-no-packs hidden>{t("The pack prices didn’t carry over. Enter your totals below.", "No se pudieron pasar los precios. Anota tus totales abajo.")}</p>
-<fieldset class="ss-transfer" data-ss-packs hidden>
+<fieldset class="ss-transfer" id="compare-packs" data-ss-packs hidden>
 <legend>{t("Which pack is at your usual store?", "¿Qué paquete hay en tu tienda habitual?")}</legend>
 <label><input type="radio" name="localPack" value="0">{t("Only A", "Solo A")} <strong data-ss-price></strong></label>
 <label><input type="radio" name="localPack" value="1">{t("Only B", "Solo B")} <strong data-ss-price></strong></label>

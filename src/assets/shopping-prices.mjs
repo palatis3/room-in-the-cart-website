@@ -80,10 +80,50 @@ export function packTargets(rows, entry) {
     listPackNeed(row.values[1], purchase));
 }
 
+// A price entered outside the list may be attached to a single matching
+// grocery only after review. Require the exact name and plain item count.
+// No cross-unit, pack, recipe, duplicate, or already priced guesses.
+export function priceOnlyMatches(sheet, trip, packTargets = new Map()) {
+  const matches = new Map();
+  if (!sheet || sheet.sampleOnly) return matches;
+  const key = name => name.trim().normalize('NFC').toLowerCase();
+  const assigned = new Set(packTargets.values());
+  const byName = new Map();
+  for (const row of sheet.rows) {
+    const name = key(row.values[0]);
+    byName.set(name, byName.has(name) ? null : row);
+  }
+  const unique = new Set(), duplicates = new Set();
+  const ids = new Set([...trip.rows, ...(Array.isArray(trip.earlier) ? trip.earlier : [])].map(row => row.id));
+  for (const entry of trip.rows) {
+    const name = key(entry.name);
+    if (unique.has(name)) duplicates.add(name);
+    unique.add(name);
+  }
+  for (const entry of trip.rows) {
+    const name = key(entry.name), row = byName.get(name);
+    const price = entry.prices[trip.currency];
+    if (!row || !name || duplicates.has(name) || !price || !validPrice(price) ||
+        row.checked || row.recipeSource || row.combined || row.id.startsWith('estimate:') ||
+        assigned.has(row.id) || ids.has('sheet:' + row.id) ||
+        entry.example || entry.reviewHold || entry.packSource || entry.listReturn ||
+        entry.basisLabel || entry.priceBasis || entry.unitLabel || entry.checkoutPack ||
+        entry.id.startsWith('sheet:') || entry.sourceName !== undefined ||
+        !/^[1-9]\d*$/.test(entry.qty) || entry.qty !== row.values[1].trim()) continue;
+    const old = sheetPricing(row);
+    if (row.pricing && (!old || old.purchase || old.planSource || old.checkoutPack || old.basisLabel ||
+        old.count !== entry.qty || old.prices[trip.currency])) continue;
+    matches.set(entry.id,{...entry, id:'sheet:' + row.id, name:row.values[0].trim(),
+      sourceName:row.values[0].trim(), sourceQty:row.values[1].trim()});
+  }
+  return matches;
+}
+
 export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
   const draft = existing && (existing.sampleOnly !== true || trip.rows.some(entry => entry.id.startsWith('sheet:'))) ? structuredClone(existing) :
     {...existing, rows:[], sampleOnly:false, lastPick:null};
-  const included = [], skipped = [], cartConflicts = [];
+  const included = [], skipped = [], cartConflicts = [], skipReasons = [];
+  const skip = (name,reason) => { skipped.push(name); skipReasons.push(reason); };
   const assigned = new Set(targets.values());
   for (const entry of trip.rows) {
     if (entry.example || !entry.name.trim() || entry.reviewHold) continue;
@@ -93,7 +133,7 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     const target = targets.get(entry.id);
     const matched = target && packTargets(draft.rows, entry).find(item => item.id === target);
     if (target && !matched) {
-      skipped.push(entry.name.trim());
+      skip(entry.name.trim(), 'changed');
       continue;
     }
     const priorTarget = targets.has(entry.id) ? undefined : entry.listReturn?.rowId;
@@ -114,13 +154,14 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
       priorPrice.basisLabel !== currentPrice.basisLabel || priorPrice.count !== currentPrice.count ||
       (currentPrice.prices[code] !== priorPrice.prices[code] && currentPrice.prices[code] !== entry.prices[code]));
     if (row?.checked || independent || changedPrice || (!row && (fromSheet || entry.listReturn && !targets.has(entry.id)))) {
-      skipped.push([name, row?.values[0], row?.values[1]].filter(Boolean).filter((v,i,a) => a.indexOf(v) === i).join(' · '));
+      skip([name, row?.values[0], row?.values[1]].filter(Boolean).filter((v,i,a) => a.indexOf(v) === i).join(' · '),
+        row?.checked ? 'checked' : 'changed');
       continue;
     }
     const currency = trip.currency;
     const price = entry.prices[currency] ?? '';
     if ((entry.qty && !validCount(entry.qty)) || !validPrice(price)) {
-      skipped.push(name);
+      skip(name,'invalid');
       continue;
     }
     const old = row && sheetPricing(row);
@@ -131,7 +172,7 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     const dinnerNeed = row?.recipeSource?.recipeKey?.startsWith('dinner:') === true;
     const quantity = (dinnerNeed || keepRequest) ? row.values[1].trim() : fromSheet && unchangedCount ? entry.sourceQty : basisLabel && qty ? qty + ' × ' + basisLabel : qty;
     if (!row && draft.rows.some(item => item.values[0].trim().toLowerCase() === name.toLowerCase())) {
-      skipped.push(name);
+      skip(name,'duplicate');
       continue;
     }
     const next = row || {id, values:[name, quantity, ''], checked:false};
@@ -142,13 +183,13 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     if (next.partial || next.picked) {
       // The estimate trims both fields, but restoring a partial pick requires the exact list text.
       if (next.values[0].trim() !== name || next.values[1].trim() !== quantity) {
-        skipped.push(name + ' · ' + next.values[1]);
+        skip(name + ' · ' + next.values[1], 'picked');
         cartConflicts.push(next.values[0]);
         continue;
       }
     } else {
-      next.values[0] = name;
-      next.values[1] = quantity;
+      if (next.values[0].trim() !== name) next.values[0] = name;
+      if (next.values[1].trim() !== quantity) next.values[1] = quantity;
     }
     const sameBasis = old?.basisLabel === basisLabel;
     next.pricing = {name, quantity, count:qty, basisLabel, prices:{...(sameBasis ? old.prices : {}), [currency]:price}};
@@ -164,6 +205,6 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     included.push({id:entry.id, name, quantity, count:qty, dinnerNeed, checkoutPack:entry.checkoutPack, basisLabel:basisLabel || eachLabel, price, currency, purchase:next.pricing.purchase, baseline:{...next.pricing,...(keepRequest ? {rowId:id} : {})}});
   }
   if (included.length) draft.sampleOnly = false;
-  return {draft, included, skipped, cartConflicts};
+  return {draft, included, skipped, cartConflicts, skipReasons};
 }
 

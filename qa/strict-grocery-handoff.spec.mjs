@@ -176,3 +176,54 @@ for (const m of markets) {
     await expect(beans.getByRole('checkbox')).not.toBeChecked();
   });
 }
+
+for (const m of markets) {
+  test('a typed estimate price can be applied once to an exact list item without losing the pick · ' + m.lang, async ({page}) => {
+    const es = m.lang === 'es-MX';
+    const name = es ? 'Limones' : 'Limes';
+    await page.goto(m.list);
+    const quick = page.locator('#fg-grocery-name');
+    await quick.fill(name);
+    await quick.press('Enter');
+    const fields = page.locator('#worksheet > table tbody input[type=text]');
+    await fields.nth(1).fill('4');
+    await fields.nth(2).fill('A4');
+    await page.locator('[data-list-view=store]').click();
+    const item = page.locator('#store-mode li');
+    await item.locator('[data-partial-for]').click();
+    await item.getByRole('spinbutton').fill('2');
+    await item.locator('[type=submit]').click();
+    await page.goto(es ? '/es/herramientas/comparar-paquetes/' : '/tools/pack-calculator/');
+    await page.locator('[data-need="18"]').click();
+    await page.locator('#pack-item-name').fill(es ? 'Huevos' : 'Eggs');
+    await page.locator('[data-transfer-choice="0"]').click();
+    await page.locator('#trip-estimator [data-add]').click();
+    const rows = page.locator('[data-trip-row]');
+    await rows.last().locator('[data-item]').fill(name);
+    await rows.last().locator('[data-qty]').fill('4');
+    await rows.last().locator('[data-price]').fill('0,25');
+    await page.locator('[data-return-review]').click();
+    await expect(page.locator('[data-return-skipped]')).toContainText(es ? 'Ya está en tu lista' : 'Already on your list');
+    const check = page.locator('[data-price-only]');
+    await expect(check).not.toBeChecked();
+    await check.check();
+    await expect(check).toBeFocused();
+    await expect(page.locator('[data-return-lines] li')).toHaveCount(3);
+    await expect(page.locator('[data-return-skipped]')).toBeEmpty();
+    await check.uncheck();
+    await expect(page.locator('[data-return-lines] li')).toHaveCount(2);
+    await check.check();
+    await page.locator('[data-return-save]').click();
+    await expect(page).toHaveURL(u => u.pathname === m.list);
+    await page.reload();
+    const list = await page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:worksheet:v1:list')));
+    const matched = list.rows.filter(r => r.values[0] === name);
+    expect(matched).toHaveLength(1);
+    expect(matched[0].values).toEqual([name,'4','A4']);
+    expect(matched[0].partial.amount).toBe(2);
+    expect(matched[0].pricing.prices[es?'MXN':'USD']).toBe('0.25');
+    await page.locator('[data-sheet-estimate]').click();
+    await expect(rows).toHaveCount(3);
+    expect(await rows.locator('[data-price]').evaluateAll(inputs => inputs.filter(i => i.value === '0.25').length)).toBe(1);
+  });
+}
