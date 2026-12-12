@@ -704,7 +704,9 @@ if (worksheet) {
         // amount already picked, a price, an aisle or a private note.
         const missing = gap.left ? t('Still needed ', 'Falta comprar ') + gap.left :
           price.purchase && !invalid ? gap.message.replace(/\.$/,'') : t('Check amount', 'Revisa la cantidad');
-        alerts.set(row, {key, text:name + ' · ' + gap.message, remainder:name + ' · ' + missing});
+        const extra = price.purchase && !invalid
+          ? missing + t(' beyond the listed packs', ' aparte de los paquetes de la lista') : missing;
+        alerts.set(row, {key, text:name + ' · ' + gap.message, remainder:name + ' · ' + missing, extra});
       }
       return alerts;
     }
@@ -761,14 +763,16 @@ if (worksheet) {
           count++;
         }
       }
-      if (!count) {
-        status.textContent = packWarnings(packNotices(currentPrices())) || t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
-        status.scrollIntoView({block:'nearest'});
-        return;
-      }
       const missing = pickedShortfalls(packNotices(currentPrices()));
+      if (!count) {
+        status.textContent = missing.join(' · ') || t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
+        if (!missing.length) {
+          status.scrollIntoView({block:'nearest'});
+          return;
+        }
+      }
       paperNeeds.textContent = missing.join('\n');
-      worksheet.dataset.printPending = '';
+      worksheet.dataset.printPending = count ? '' : 'shortages-only';
       window.print();
     });
     const fullPrint = () => {
@@ -927,6 +931,9 @@ if (worksheet) {
     const copyText = preview.querySelector('textarea');
     const copyStatus = preview.querySelector('[role=status]');
     function remainingLines(notices = packNotices(currentPrices())) {
+      // A pack order can fall short even before pickup. Include its gap
+      // once, next to a pending size. A fully picked order has no such line.
+      const shown = new Set();
       return [...groups.querySelectorAll('[data-store-id]:not(:checked)')].map(box => {
         const row = sheetRow(box.dataset.storeId);
         const [name, quantity] = fields(row).map(field => savedValue(field).trim());
@@ -937,8 +944,12 @@ if (worksheet) {
           if (price.purchase && amount) {
             const display = displayPack(price,document.documentElement.lang,amount);
             // If no food name was entered, the size is already the whole description.
-            if (price.name === price.basisLabel && display.quantity.endsWith(display.basisLabel)) return display.quantity;
-            return display.name + ' · ' + display.quantity;
+            const text = price.name === price.basisLabel && display.quantity.endsWith(display.basisLabel)
+              ? display.quantity : display.name + ' · ' + display.quantity;
+            const gap = notices.get(row);
+            if (!gap || shown.has(gap.key)) return text;
+            shown.add(gap.key);
+            return text + ' · ' + gap.extra;
           }
         }
         return amount ? name + ' (' + amount + ')' : name;
@@ -1014,12 +1025,12 @@ if (worksheet) {
       const named = [...groups.querySelectorAll('[data-store-id]')];
       const checked = named.filter(box => box.checked).length;
       const left = named.length - checked;
-      previewButton.hidden = !left;
       const meter = panel.querySelector('[data-cart-meter]');
       // Checking off every planned bag can still leave a shortage. Keep
       // the pick, show what is missing and offer a way back to the estimate.
       const affected = [...notices.keys()];
       const missing = pickedShortfalls(notices);
+      previewButton.hidden = !left && !missing.length;
       const warning = named.length && !left ? packWarnings(notices) : missing.join(' · ');
       panel.toggleAttribute('data-check-packs', Boolean(warning));
       panel.querySelector('[data-picked-pack-hint]').hidden = !affected.some(row => row.dataset.picked === 'true');

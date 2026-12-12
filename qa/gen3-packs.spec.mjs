@@ -70,7 +70,12 @@ for (const market of markets) {
     await shelf.locator('#pack-need').fill('18');
     await shelf.locator('#pack-calculator button[type=submit]').click();
     await shelf.getByRole('banner').locator('a[hreflang]').click();
+    // Check the translated tab has received the edit before navigating back.
+    await expect(shelf).toHaveURL(url => url.pathname === market.alternate);
+    await expect(shelf.locator('#pack-need')).toHaveValue('18');
+    await expect(shelf.locator('#pack-currency')).toHaveValue(market.currency);
     await shelf.goBack();
+    await expect(shelf).toHaveURL(url => url.pathname === market.path && url.hash === '#shelf-eggs');
     await expect(shelf.locator('#pack-need')).toHaveValue('18');
     await expect(shelf.locator('[data-metric-value]')).toHaveText(mx ? 'MXN\u00a080.00' : 'USD\u00a06.00');
     await expect(page.locator('#pack-need')).toHaveValue(market.directNeed);

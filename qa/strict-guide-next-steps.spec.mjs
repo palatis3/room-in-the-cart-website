@@ -98,7 +98,15 @@ for (const locale of ['en-US','es-MX']) {
     await page.locator('[data-personal-ingredients]').click();
     const detail = page.locator('[data-finder-date-help]');
     await expect(detail).toBeVisible();
-    const field = page.locator('.wm-match-form select').first();
+    // The pending preparation is now the first food choice. A schedule
+    // selector can be the first select when no usable foods are present.
+    const choice = page.locator('[data-confirm-tortillas]');
+    await expect(choice).toBeFocused();
+    await readable(choice);
+    await readable(page.locator('[data-skip-tortillas]'));
+    await choice.click();
+    const field = page.locator('.wm-match-form .wm-food select').first();
+    await expect(field).toHaveValue('tortilla');
     await readable(field);
     expect((await detail.boundingBox()).y).toBeGreaterThan((await field.boundingBox()).y);
     await expect(detail.locator('a[href$="#package-date"]')).toHaveCount(1);

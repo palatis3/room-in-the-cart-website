@@ -341,6 +341,7 @@
 }
 [data-unmet-packs] { display:none; }
 @media print {
+  #worksheet[data-print-pending="shortages-only"] > table { display:none !important; }
   #worksheet[data-print-pending] [data-unmet-packs]:not(:empty) {
     display:block; white-space:pre-line; overflow-wrap:anywhere; border:1pt solid; padding:.5rem; font-weight:700;
   }

@@ -95,6 +95,37 @@ for (const {lang, currency, packs, trip} of markets) {
     await expect(field('count-time')).not.toBeChecked();
   });
 
+  for (const width of [390,1440]) {
+    test('pack choice keeps distance and rate still · ' + lang + ' · ' + width, async ({page}) => {
+      await page.setViewportSize({width,height:width === 390 ? 844 : 900});
+      await page.goto(packs);
+      await page.evaluate(({currency,es}) => sessionStorage.setItem('roominthecart:compare-stops:v1', JSON.stringify({
+        currency, amounts: es ? ['60.00','66.00','53.00'] : ['7.20','7.20','6.00'],
+        leftovers: es ? ['0 g','500 g','0 g'] : ['0 eggs','6 eggs','0 eggs']
+      })), {currency,es});
+      await page.goto(trip + '#compare-packs');
+      const options = page.locator('[data-ss-packs] input');
+      await expect(options.first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const positions = () => page.locator('#ss-complete, #ss-distance, #ss-rate').evaluateAll(
+        els => els.map(el => Math.round(el.getBoundingClientRect().top + scrollY)));
+      await page.locator('[data-ss-pack-link]').click();
+      await expect(options.first()).toBeFocused();
+      await expect(options.first()).not.toBeChecked();
+      const start = await positions();
+      expect(start).toHaveLength(3);
+      for (const index of [0,1,0]) {
+        await options.nth(index).check();
+        await expect(options.nth(index)).toBeChecked();
+        const current = await positions();
+        for (const [i,y] of start.entries()) expect(Math.abs(y-current[i]), JSON.stringify({start,current})).toBeLessThan(2);
+      }
+      await page.locator('#ss-one').fill('9');
+      await expect(page.locator('[data-ss-extra]')).toBeHidden();
+      await expect(page.locator('[data-ss-rounding]')).toBeHidden();
+    });
+  }
+
   test('pack comparison transfers only amounts and asks which store is local · ' + lang, async ({page}) => {
     await page.setViewportSize({width:390,height:844});
     await page.goto(packs);
@@ -115,11 +146,12 @@ for (const {lang, currency, packs, trip} of markets) {
     await options.last().check();
     await expect(one).toHaveValue(es ? '66.00' : '7.20');
     const extra = page.locator('[data-ss-extra]');
-    await expect(extra).toContainText(es ? /Una tienda: 500 g.*Dos tiendas: 0 g/ : /One store: 6 eggs.*Two stores: 0 eggs/);
+    await expect(extra).toContainText(es ? /Solo A: 0 g.*Solo B: 500 g.*Dos tiendas: 0 g/ : /Only A: 0 eggs.*Only B: 6 eggs.*Two stores: 0 eggs/);
+    await expect(extra.locator('.ss-chosen-pack')).toHaveText(es ? 'Solo B: 500 g' : 'Only B: 6 eggs');
     await expect(page.locator('[data-ss-rounding]')).toBeVisible();
     await options.first().check();
     await expect(one).toHaveValue(es ? '60.00' : '7.20');
-    if (es) await expect(extra).toContainText(/Una tienda: 0 g.*Dos tiendas: 0 g/);
+    await expect(extra.locator('.ss-chosen-pack')).toHaveText(es ? 'Solo A: 0 g' : 'Only A: 0 eggs');
     await page.locator('#ss-complete').check();
     await page.locator('#ss-distance').fill('6');
     await page.locator('#ss-rate').fill('2');

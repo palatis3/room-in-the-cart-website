@@ -134,6 +134,17 @@ export function enhanceSecondStore(section) {
       localChoice.querySelectorAll('[data-ss-price]').forEach((node,i) =>
         node.textContent = formatted(scaled(offers[i],2)));
       localChoice.querySelector('[data-ss-mix]').textContent = formatted(scaled(offers[2],2));
+      // Compare leftovers before choosing a store. A changing count here
+      // used to push the next inputs out from under the shopper's finger.
+      if (leftovers) {
+        const names = locale === 'es-MX' ? ['Solo A', 'Solo B', 'Dos tiendas'] : ['Only A', 'Only B', 'Two stores'];
+        extra.textContent = copy.extra;
+        leftovers.forEach((amount,i) => {
+          const item = document.createElement('span');
+          item.textContent = names[i] + ': ' + amount;
+          extra.append(' · ', item);
+        });
+      }
       fields.split.value = offers[2];
       fields.one.disabled = fields.complete.disabled = true;
     } else packWarning.hidden = false;
@@ -207,12 +218,11 @@ export function enhanceSecondStore(section) {
     if (confirmationRequested) fields.complete.setAttribute('aria-describedby', checkNote.id);
     else fields.complete.removeAttribute('aria-describedby');
     const option = fields.localPack.value;
-    const fromSelection = !localChoice.hidden && option && values.one === offers[option] && values.split === offers[2];
-    form.querySelector('[data-ss-rounding]').hidden = !fromSelection;
-    extra.hidden = !fromSelection || !leftovers;
-    extra.textContent = extra.hidden ? '' : copy.extra + ' · ' +
-      (locale === 'es-MX' ? 'Una tienda: ' : 'One store: ') + leftovers[option] +
-      (locale === 'es-MX' ? ' · Dos tiendas: ' : ' · Two stores: ') + leftovers[2];
+    const originalTotals = !localChoice.hidden && (!option || values.one === offers[option]) && values.split === offers[2];
+    form.querySelector('[data-ss-pack-link]').hidden = localChoice.hidden || !!option;
+    form.querySelector('[data-ss-rounding]').hidden = !originalTotals;
+    extra.hidden = !originalTotals || !leftovers;
+    Array.from(extra.children).forEach((item,i) => item.classList.toggle('ss-chosen-pack', String(i) === option));
     tripMath.hidden = result.travel === null;
     tripMath.textContent = tripMath.hidden ? '' : copy.drive.replace('{distance}', values.distance.trim())
       .replace('{rate}', currency + ' ' + values.rate.trim()).replace('{fees}', formatted(scaled(values.fees,2))) +

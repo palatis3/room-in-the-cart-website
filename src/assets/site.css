@@ -155,6 +155,9 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
 /* Leave room for wider glyph metrics in “Lista del súper” before switching to the cart icon alone. */
 @container masthead (max-width:25rem){
   .header-row{column-gap:.35rem}
+  /* Keep the wordmark on two lines while Bitter loads. Georgia can
+     push Cart to line three and move the whole page when it swaps. */
+  .site-header .header-identity .brand{font-family:Bitter,Arial,sans-serif}
   .header-identity .brand span{max-width:3.8em}
   .site-header a.list-shortcut{padding-inline:.4rem}
 }
@@ -246,6 +249,13 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   }
 }
 @media screen {
+  @container masthead (23rem < width <= 23.75rem) {
+    html[data-sticky-header][data-return-strip="phone"] .site-header a.list-shortcut {
+      padding-inline: .1875rem;
+      letter-spacing: -.022em;
+      font-size: .875rem;
+    }
+  }
   html[data-return-strip][data-sticky-header] .floating-top[data-pear-slot]:not([hidden]) {
     z-index: 11;
     width: 44px;

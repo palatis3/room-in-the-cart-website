@@ -34,6 +34,25 @@ for (const [lang, planner, recipes, scaler] of [
     }
   });
 
+  test(lang + ' · the header keeps its height without web fonts and leaves room for the pear', async ({page}) => {
+    await useLocalHelp(page);
+    await page.route('**/*.woff2', r => r.abort());
+    for (const path of [planner, 'https://help.roominthecart.com/support?lang=' + lang + '#' + lang]) {
+      await page.setViewportSize({width:390,height:780});
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [369, 375, 390, 400]) {
+        await page.setViewportSize({width,height:780});
+        await page.evaluate(() => window.scrollTo({top:1100,behavior:'instant'}));
+        const header = page.getByRole('banner');
+        await expect.poll(async () => Math.round((await header.boundingBox()).height)).toBe(65);
+        await expect(page.locator('.floating-top:visible')).toHaveAttribute('data-pear-slot','');
+        const title = header.locator('.brand:visible span');
+        expect(await title.evaluate(el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight)))).toBe(2);
+      }
+    }
+  });
+
   test(lang + ' · tapping the very left of Add a food adds a row, never a jump to the top', async ({page}) => {
     await page.setViewportSize({width:393,height:852});
     await page.goto(planner+'#ingredient-dinners');

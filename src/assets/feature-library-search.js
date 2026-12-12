@@ -102,6 +102,10 @@ export function shoppingQuestion(query) {
       (paid || has(/\b(restore|restaurar|buy again|volver a comprar\w*)\b/))) return 'restore-paid';
   if (has(/\b(access|acceso|locked|draft|borrador|bloque\w*|unsaved|sin guardar|reinstal\w*)\b/)) return '';
 
+  // Keep a broad request open. An actual list or product question should
+  // never be answered with the annual membership price by default.
+  if (has(/^(?:prices|precios)$/)) return 'price-options';
+  if (has(/^(?:how much (?:is (?:it|this)|does (?:it|this) cost)|what does it cost|cuanto (?:cuesta|vale)|que precio tiene)$/)) return 'app-cost';
   if (has(/\b(annual\w*|year\w*|anual\w*|al ano)\b/) && has(/\b(cost\w*|pay|price|cuanto|cuesta\w*|pagar\w*|precio)\b/) &&
       has(/\b(plan|planning|together|both|membership|household|hogar|junt[ao]s|planea\w*|membresia)\b/) && !receipt) return 'app-cost';
 
@@ -111,7 +115,7 @@ export function shoppingQuestion(query) {
       has(/\b(pantry|cupboard|fridge|alacena|despensa|refri\w*|who sees|who can see|quien ve|quien puede ver)\b/)) return 'list-privacy';
   const remains = has(/\b(still need|whats left|left to buy|unchecked|remaining|falt[ae]n?|pendientes?|por comprar|sin marcar)\b/);
   if (send && !receipt && (remains || (list && has(/\b(free|gratis|gratuit[ao]|without paying|sin pagar|sin costo|without a subscription|sin suscripcion)\b/)))) return 'send-copy';
-  const lost = has(/\b(missing|gone|lost|disappeared|vanished|empty|deleted|cant find|cannot find|where did|where is|no (?:veo|sale|aparece|encuentro)|perdi|perdio|borro|desaparecio|vacia|donde quedo)\b/);
+  const lost = has(/\b(missing|gone|lost|disappeared|vanished|empty|deleted|cant find|cannot find|where did|where is|no (?:veo|sale|aparece|encuentro)|perdi|perdio|perdid[ao]s?|borro|desaparecio|vacia|donde quedo)\b/);
   if (list && !receipt && !purchase && !has(/\b(precios?|prices?|costo|cost)\b/)) {
     const move = has(/\b(move|moving|transfer|restore|switch|bring|paso|pasar|cambio|mover|transferir|restaurar|trasladar)\b/);
     const another = has(/\b(new|another|old|other|different|second|between|onto|otro|otra|nuevo|nueva|anterior|entre|estrene)\b/);
@@ -150,13 +154,16 @@ export function shoppingQuestion(query) {
 
   // A price could mean a receipt, a second trip, a unit, or a whole list.
   const previous = has(/\b(last (?:trip|time|week)|before|previous\w*|earlier|ultima (?:compra|vez)|vez (?:pasada|anterior)|compra anterior|semana pasada|antes)\b/);
-  if (!purchase && previous && (paid || has(/\b(pay|prices?|spent|cost|gaste|gasto|precios?|costo)\b/))) return 'last-price';
+  const pastGrocery = has(/\b(?:what was|how much (?:was|were)) (?:the )?(?:milk|eggs?|bread|rice|beans|cheese|chicken|beef|apples?|tortillas?)\b/);
+  if (!purchase && previous && (pastGrocery || paid || has(/\b(pay|prices?|spent|cost|gaste|gasto|precios?|costo|costaron|cuanto valia)\b/))) return 'last-price';
   const store = has(/\b(supermarkets?|supermercados?|tiendas?|stores?|shops?|supers?)\b/);
   if (store && has(/\b(two|2|both|other|another|different|second|dos|ambas|otra|otro|segunda?|diferentes)\b/) &&
       has(/\b(prices?|compare|comparing|precios?|comparar|comparo|cheaper|barata|driv\w*|gas|fuel|savings?|detour|worth|gasolina|ahorr\w*|conviene|desvio|traslado)\b/)) return 'stores';
   const units = has(/\b(per (?:unit|pound|ounce|kg|lb|liter|oz)|por (?:kilo|litro|pieza|unidad|gramo|onza))\b/);
   if ((units || has(/\b(size|sizes|packs?|packages?|box|boxes|bags?|paquetes?|tamanos?|bolsas?|cajas?|presentacion|presentaciones)\b/)) &&
       has(/\b(buy|best|cheaper|cheapest|which|pick|choose|worth|conviene|compro|comprar|elijo|barat[ao]|mejor)\b/)) return 'pack-size';
+  if (list && !purchase && !receipt && !units && !lost && !previous && has(/\b(prices?|precios?)\b/) &&
+      !has(/\b(compare|comparar|reco\w*|history|historial|currency|moneda|dollars?|pesos?|unit|unidad|book|libro)\b/)) return 'list-cost';
   if (!purchase && !lost && !previous && (list || has(/\b(groceries|basket|grocery bill|mandado|super|carrito)\b/)) &&
       (has(/\b(budget|limit|presupuesto|limite|me alcanza)\b/) || has(/\b(under|within|below|less than|menos de|hasta|no pasar de) \d/))) return 'list-cost';
   if ((list || has(/\b(basket|groceries|carrito|mandado|despensa|grocery bill|super)\b/)) && !purchase && !lost && !previous &&
@@ -179,6 +186,7 @@ const answers = {
   'phone-list': {ids:['task-list','recover-records'],action:'listHelp',nativeId:'recover-records',phoneFirst:true},
   'read-receipt': {ids:['review-receipt-photo','task-receipt','finish-receipt-draft']},
   'food-date': {ids:['check-a-food-date','printed-package-date','alerts-shortcuts']},
+  'price-options': {ids:['task-estimate','task-pricebook','task-calculator','task-free']},
   'app-cost': {ids:['task-free','task-household','assign-planners','plan-privately'],action:'plans'},
   'list-cost': {ids:['task-estimate','picked-subtotal','check-spending-cap'],action:'estimate'},
   'last-price': {ids:['task-pricebook','actual-price','grocery-price-book'],action:'priceHistory',nativeId:'actual-price'},

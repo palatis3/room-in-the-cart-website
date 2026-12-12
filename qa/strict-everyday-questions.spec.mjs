@@ -13,7 +13,7 @@ for (const locale of ['en','es']) {
     ['past-price','#pb-paid','What did I pay last time?','¿Cuánto pagué la última vez?'],
     ['short-order','#unpack-order','Some groceries weren’t delivered','No llegaron todos mis productos'],
     ['short-order','#unpack-order','missing items in my order','me faltan productos de mi pedido'],
-    ['browser','#browser-'+locale,'my grocery list is missing','No aparece mi lista'],
+    ['browser','#browser-'+locale,'my grocery list is missing in Safari','No aparece mi lista en Safari'],
     ['browser','#browser-'+locale,'transfer my list between browsers','transferir mi lista de un navegador a otro'],
     ['trip-priority','#trip-priority','Can you remind me about bread before I leave the store?', 'Que no se me olvide el pan antes de salir del súper'],
     ['share-list','#send-list-copy','If I share my list can they see my pantry?', '¿Si comparto mi lista pueden ver mi despensa?'],
@@ -82,8 +82,10 @@ for (const locale of ['en','es']) {
     await useLocalHelp(page);
     await page.setViewportSize({width:320,height:640});
     const field = page.getByRole('searchbox');
-    const queries = mx ? ['mi lista en otro teléfono','¿Cómo paso mi lista a mi nuevo celular?','restaurar mi lista en otro celular']
-      : ['my list on another phone','How do I get my list onto my new phone?','restore my list on a new phone'];
+    // The shopper may have used the website or the iPhone app. Keep
+    // both answers available until they specify where they made the list.
+    const queries = mx ? ['No aparece mi lista','mi lista en otro teléfono','¿Cómo paso mi lista a mi nuevo celular?','restaurar mi lista en otro celular']
+      : ['my grocery list is missing','my list on another phone','How do I get my list onto my new phone?','restore my list on a new phone'];
     await page.goto(site);
     for (const query of queries) {
       await field.fill(query);

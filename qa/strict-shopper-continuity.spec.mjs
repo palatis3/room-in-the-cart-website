@@ -226,6 +226,95 @@ for (const [index, lang] of ['en-US','es-MX'].entries()) {
     await expect(page.locator('.wm-food input')).toHaveValue(es ? '1':'100');
   });
 
+  test(lang + ' · editing a pantry handoff keeps the next ingredient control still', async ({page}) => {
+    await page.goto(pantry[index] + '#worksheet');
+    const tortillas = sheet(page).first();
+    const beans = sheet(page).nth(1);
+    await tortillas.locator('[data-preparation=tortilla] select').selectOption(es ? 'corn':'flour');
+    await tortillas.getByRole('textbox').nth(1).fill('6');
+    await beans.locator('[data-bean-choice] select').selectOption(es ? 'cooked':'canned');
+    await beans.getByRole('textbox').nth(1).fill(es ? '300' : '1');
+    await page.locator('.fg-pantry-dinner').click();
+    const field = page.locator('#wm-first-amount');
+    await expect(field).toHaveValue('6');
+    await page.evaluate(() => document.fonts.ready);
+    await field.evaluate(el => { el.scrollIntoView({block:'center',behavior:'instant'}); el.focus(); el.select(); });
+    const add = page.locator('[data-add-food]');
+    const initial = await add.boundingBox();
+    const top = await page.evaluate(() => scrollY);
+    for (const key of ['6','Backspace','4','Backspace','3']) {
+      await page.keyboard.press(key);
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const next = await add.boundingBox();
+      expect(Math.abs(next.y - initial.y),key).toBeLessThan(2);
+      expect(Math.abs(top - await page.evaluate(() => scrollY)),key).toBeLessThan(2);
+      expect(await add.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(box.left + 8, box.top + box.height / 2));
+      })).toBe(true);
+    }
+    await expect(page.locator('[data-count-differences]')).toContainText(/3 .*6 /);
+    await page.locator('[data-use-counts]').click();
+    await expect(field).toHaveValue('6');
+    await expect(page.locator('[data-count-review]')).toBeHidden();
+  });
+
+  test(lang + ' · a tortilla count needs a choice before dinner can use it', async ({page}) => {
+    await page.goto(pantry[index] + '#worksheet');
+    const fields = sheet(page).first().getByRole('textbox');
+    await fields.nth(1).fill('8');
+    await fields.nth(3).fill(es ? '2 para el almuerzo' : '2 for lunch');
+    const original = () => page.evaluate(() => localStorage.getItem('roominthecart:worksheet:v1:pantry'));
+    const before = await original();
+    expect(before).toBeTruthy();
+    await page.goto(planners[index] + '#ingredient-dinners');
+    await page.locator('[data-personal-ingredients]').click();
+    const choice = page.locator('[data-tortilla-choice]');
+    await expect(choice).toBeVisible();
+    await expect(choice).toContainText(/8.*2.*6/);
+    await expect(page.locator('.wm-food')).toHaveCount(0);
+    await expect(page.locator('[data-match-id]')).toHaveCount(0);
+    await choice.locator('[data-confirm-tortillas]').click();
+    await expect(choice).toBeHidden();
+    await expect(page.locator('.wm-food select').first()).toHaveValue('tortilla');
+    await expect(page.locator('.wm-food input')).toHaveValue('6');
+    await expect(page.locator('[data-finder-source]')).not.toContainText(/preparation|preparación/i);
+    expect(await original()).toBe(before);
+    await page.reload();
+    await expect(page.locator('.wm-food input')).toHaveValue('6');
+    expect(await original()).toBe(before);
+  });
+
+  for (const action of ['skip', 'changed']) {
+    test(lang + ' · a tortilla count needs a fresh choice · ' + action, async ({page}) => {
+      await page.goto(pantry[index] + '#worksheet');
+      const fields = sheet(page).first().getByRole('textbox');
+      await fields.nth(1).fill('8');
+      await fields.nth(3).fill(es ? '2 para el almuerzo' : '2 for lunch');
+      await page.goto(planners[index] + '#ingredient-dinners');
+      await page.locator('[data-personal-ingredients]').click();
+      const choice = page.locator('[data-tortilla-choice]');
+      await expect(choice).toBeVisible();
+      const key = 'roominthecart:worksheet:v1:pantry';
+      if (action === 'changed') {
+        const other = await page.context().newPage();
+        await other.goto(pantry[index] + '#worksheet');
+        await sheet(other).first().getByRole('textbox').nth(1).fill('3');
+        await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key)).rows[0].values[1], key)).toBe('3');
+        await other.close();
+      }
+      const before = await page.evaluate(key => localStorage.getItem(key), key);
+      await choice.locator(action === 'changed' ? '[data-confirm-tortillas]' : '[data-skip-tortillas]').click();
+      await expect(choice).toBeHidden();
+      await expect(page.locator('[data-finder-source]')).toContainText(action === 'changed' ? /changed|Cambió/ : /left those|No usamos/);
+      await expect(page.locator('.wm-food')).toHaveCount(0);
+      await expect(page.locator('[data-match-id]')).toHaveCount(0);
+      await page.locator('[data-add-food]').click();
+      await expect(page.locator('.wm-food input')).not.toHaveValue('6');
+      expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(before);
+    });
+  }
+
   test(lang + ' · the next ingredient stays in the same place as suggestions appear and disappear', async ({page}) => {
     await page.goto(planners[index] + '#ingredient-dinners');
     await page.locator('[data-personal-ingredients]').click();
