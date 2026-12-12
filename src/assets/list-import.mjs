@@ -37,7 +37,7 @@ function describeExisting(row) {
     : row.checked ? t('at home','en casa') : '';
   const basis = row.partial?.quantity === row.values[1] && pickupBasis(row.values[1]);
   if (basis && Number.isFinite(row.partial.amount) && row.partial.amount > 0 && row.partial.amount < basis.total) {
-    const format = amount => pickupLabel(amount, basis.unit, document.documentElement.lang);
+    const format = amount => pickupLabel(amount, basis, document.documentElement.lang);
     state = t('In cart ', 'En el carrito ') + format(row.partial.amount)
       + t(' · Still needed ', ' · Falta comprar ') + format(basis.total - row.partial.amount);
   }

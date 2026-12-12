@@ -1,4 +1,5 @@
 import {needsBeanChoice, preparationKind} from './bean-preparation.mjs';
+import {quantityBasis} from './worksheet-quantity.mjs';
 import {weeks} from './weekly-menu-food.js';
 import {readDraft, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
@@ -41,6 +42,25 @@ function measured(text, unit, names, isReservation, confirmedUnit) {
   return null;
 }
 
+// Check inventory even for foods outside the small menu. Compare only quantities
+// with the same meaning. An unlabelled number is never a guess about weight.
+function inventoryBasis(text) {
+  const value = text.trim().replace(/\s+(?:for (?:lunch|dinner|tomorrow)|para (?:el almuerzo|la comida|la cena|el lonche|ma[ñn]ana))$/i, '');
+  const zero = /^0+(?:\.0+)?(?=\s|$)/.test(value);
+  const basis = quantityBasis(zero ? value.replace(/^0+(?:\.0+)?/, '1') : value);
+  if (!basis) return null;
+  const unit = basis.unit === 'kg' ? 'g' : basis.unit === 'l' ? 'ml' : basis.unit;
+  const total = zero ? 0n : BigInt(Math.round(basis.total * 1e6)) * (unit === basis.unit ? 1n : 1000n);
+  return {total, unit, packKey: basis.packKey};
+}
+
+export function exceedsCount(amount, held) {
+  if (!held.trim()) return false;
+  const count = inventoryBasis(amount);
+  const aside = inventoryBasis(held);
+  return !!(count && aside && count.unit === aside.unit && count.packKey === aside.packKey && aside.total > count.total);
+}
+
 export function matchPantryRows(locale, rows) {
   const available = new Map();
   const reservedCounts = new Map();
@@ -52,6 +72,10 @@ export function matchPantryRows(locale, rows) {
     if (!row.edited && row.id.startsWith('example-')) continue;
     const [label, amount, , held] = row.values;
     if (!label.trim()) continue;
+    if (exceedsCount(amount, held)) {
+      skipped.push({label, reason:'excess', id:row.id});
+      continue;
+    }
     let food;
     const kind = preparationKind(label);
     if (kind === 'tortilla' || kind === 'rice') {
@@ -78,7 +102,8 @@ export function matchPantryRows(locale, rows) {
     const left = food && measured(amount, food.unit, food.names, false, confirmedUnit);
     const reserved = !held.trim() ? 0 : food && measured(held, food.unit, food.names, true, confirmedUnit);
     if (!food || left == null || reserved == null || reserved > left) {
-      skipped.push({label, reason: food ? 'amount' : 'food'});
+      const excess = left != null && reserved != null && reserved > left;
+      skipped.push(excess ? {label, reason:'excess', id:row.id} : {label, reason: food ? 'amount' : 'food'});
       continue;
     }
     if (reserved > 0) allocations.set(row.id, {unit: food.unit, counted: left, reserved});
@@ -108,6 +133,7 @@ export function pantrySummary(locale, pantry) {
     ['preparation', es ? 'Estas cenas usan el peso cocido y escurrido. Dejamos fuera' : 'These dinners count cooked beans in 15 oz cans. Left out'],
     ['tortilla', es ? 'Estas cenas usan tortillas de maíz. Dejamos fuera' : 'These dinners use flour tortillas. Left out'],
     ['rice', es ? 'Este menú usa arroz crudo en gramos. Dejamos fuera' : 'This menu uses dry long-grain rice in ounces. Left out'],
+    ['excess', es ? 'Apartaste más de lo que tienes. Revisa' : 'You set aside more than you have. Check'],
     ['amount', es ? 'Revisa la cantidad y la unidad, incluso lo apartado, para' : 'Check the amount and unit, including any set aside, for'],
   ]) {
     const labels = pantry.skipped.filter(row => row.reason === reason).map(row => row.label);
@@ -152,6 +178,23 @@ if (typeof document !== 'undefined') {
       const pantry = matchPantryRows(locale, rows);
       for (const [index, row] of tableRows.entries()) {
         const panel = row.querySelector('[data-row-dinner]');
+        const warning = row.querySelector('[data-reservation-warning]');
+        const reservedField = row.querySelectorAll('input[type=text]')[3];
+        const excess = pantry.skipped.some(skip => skip.reason === 'excess' && skip.id === row.dataset.id);
+        if (excess) {
+          warning.id = 'held-count-' + index;
+          warning.hidden = false;
+          warning.textContent = es
+            ? 'Apartaste más de lo que tienes. Corrige el total o la cantidad apartada.'
+            : 'You set aside more than you have. Check the total or lower the amount set aside.';
+          reservedField.setAttribute('aria-invalid', 'true');
+          reservedField.setAttribute('aria-describedby', warning.id);
+        } else if (!warning.hidden) {
+          warning.hidden = true;
+          warning.textContent = '';
+          reservedField.removeAttribute('aria-invalid');
+          reservedField.removeAttribute('aria-describedby');
+        }
         const allocation = pantry.allocations.get(row.dataset.id);
         panel.hidden = !allocation;
         if (!allocation) continue;
@@ -168,7 +211,7 @@ if (typeof document !== 'undefined') {
       output.textContent = pantrySummary(locale, pantry);
       const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
       worksheet.querySelector('[data-counted-dinner]').hidden = !foodAvailable;
-      const needsAmounts = pantry.skipped.some(row => row.reason === 'amount');
+      const needsAmounts = pantry.skipped.some(row => row.reason === 'amount' || row.reason === 'excess');
       const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'confirm', 'preparation', 'rice', 'tortilla'].includes(row.reason));
       datePanel.hidden = !pantry.skipped.some(row => row.reason === 'food');
       link.href = unsupported ? link.dataset.weekMenu : pantryLink;

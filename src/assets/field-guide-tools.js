@@ -22,13 +22,11 @@ if (worksheet) {
   const quickButton = quickEntry?.querySelector('[type=submit]');
   const startLabel = quickButton?.textContent;
   const fields = row => [...row.querySelectorAll('input[type=text]')];
-  const pendingQuantities = new WeakMap();
-  const savedValue = field => pendingQuantities.get(field) ?? field.value;
+  const pendingEdits = new WeakMap();
+  const savedValue = field => pendingEdits.get(field) ?? field.value;
   const pantry = kind === 'pantry' ? pantryLocations(worksheet, rows, fields, t) : null;
   const initial = [...rows.rows].map((row, i) => ({
     id: 'example-' + i, values: fields(row).map(f => f.value), checked: false,
-    // Make the example ingredient visible in its picker and remember its identity.
-    foodForm: pantry && i === 0 ? t('flour', 'corn') : undefined,
   }));
   const localHint = t('Edits are saved in this browser.', 'Tus cambios se guardan en este navegador.');
   const sessionHint = t('Edits last in this tab. Print a copy to keep them.', 'Los cambios duran en esta pestaña. Imprime una copia para conservarlos.');
@@ -44,6 +42,7 @@ if (worksheet) {
   let refreshStore = () => {};
   let placeListActions = () => {};
   function updatePantryActions() {
+    pantry.updateCount();
     const counted = [...rows.rows].some(row => {
       const [, amount, , reserved] = fields(row);
       return !row.hidden && (amount.value.trim() || reserved.value.trim());
@@ -137,7 +136,8 @@ if (worksheet) {
       field.nextElementSibling.textContent = field.value;
     });
     if (pantry) {
-      refreshBeanChoice(row, document.documentElement.lang, record.beanForm, record.foodForm);
+      const sample = record.id.startsWith('example-') && !record.edited;
+      refreshBeanChoice(row, document.documentElement.lang, record.beanForm, sample ? undefined : record.foodForm);
       if (record.id === 'example-0') {
         fields(row)[1].placeholder = t('e.g. 8', 'Ej. 8');
         fields(row)[3].placeholder = t('e.g. 2 for lunch', 'Ej. 2 para mañana');
@@ -209,7 +209,7 @@ if (worksheet) {
       let current = t('On your list', 'En tu lista') + ' · ' + (quantity.value || '—');
       const basis = row.dataset.partial && pickupBasis(quantity.value);
       if (basis) {
-        const left = pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang);
+        const left = pickupLabel(basis.total - Number(row.dataset.partial), basis, document.documentElement.lang);
         current += t(' · Still needed ', ' · Falta comprar ') + left;
       }
       note.textContent = total + '\n' + current;
@@ -369,11 +369,11 @@ if (worksheet) {
   // During typing, “6 oz” may briefly be empty, “6” or “6 o”. Keep the last
   // accepted amount and its cart/price state until the complete edit is known.
   function acceptQuantity(row, field, committing) {
-    const previous = pendingQuantities.get(field) ?? field.nextElementSibling.textContent;
+    const previous = pendingEdits.get(field) ?? field.nextElementSibling.textContent;
     const value = field.value.trim();
     const prior = quantityBasis(previous);
     const next = quantityBasis(value);
-    const sameUnit = prior && next && prior.unit === next.unit;
+    const sameUnit = prior && next && prior.unit === next.unit && prior.packKey === next.packKey;
     const pricing = row.dataset.pricing && JSON.parse(row.dataset.pricing);
     const pack = pricing?.checkoutPack && pickupBasis(pricing.basisLabel);
     const unchanged = previous.trim() === value;
@@ -386,7 +386,7 @@ if (worksheet) {
     const losePrice = pricing && !keepPrice;
     if (losePick || (losePrice && (pricing.checkoutPack || Object.values(pricing.prices).some(Boolean)))) {
       if (!committing) {
-        pendingQuantities.set(field, previous);
+        pendingEdits.set(field, previous);
         return false;
       }
       const losses = [];
@@ -398,11 +398,11 @@ if (worksheet) {
         losses.join(t(' and ', ' y ')) + t('. Save the change?', '. ¿Guardar el cambio?');
       if (!window.confirm(warning)) {
         field.value = previous;
-        pendingQuantities.delete(field);
+        pendingEdits.delete(field);
         return false;
       }
     }
-    pendingQuantities.delete(field);
+    pendingEdits.delete(field);
     if (losePrice) clearPricing(row);
     else if (pricing) row.dataset.pricing = JSON.stringify({...pricing, quantity:value});
     if (losePick) {
@@ -423,10 +423,92 @@ if (worksheet) {
     }
     return true;
   }
+  // A spelling correction shouldn't silently lose the shopper’s picks. Hold
+  // the saved row steady until the shopper distinguishes a rename from a
+  // replacement. Escape and reload leave the old grocery untouched.
+  function confirmGroceryEdit(row, field, previous) {
+    const proposed = field.value.trim();
+    field.value = previous;
+    pendingEdits.delete(field);
+    const dialog = document.createElement('dialog');
+    dialog.className = 'fg-name-choice';
+    dialog.setAttribute('aria-labelledby','fg-choice-title');
+    dialog.setAttribute('aria-describedby','fg-choice-change fg-choice-count');
+    const add = (tag, id, text) => {
+      const element = document.createElement(tag);
+      element.id = id;
+      element.textContent = text;
+      dialog.append(element);
+      return element;
+    };
+    add('h2', 'fg-choice-title', proposed ? t('Same grocery?', '¿Es el mismo producto?') : t('Clear this name?', '¿Borrar el nombre?'));
+    add('p', 'fg-choice-change', previous + (proposed ? ' → ' + proposed : ''));
+    const count = row.dataset.partial;
+    const quantity = savedValue(fields(row)[1]);
+    const basis = count && pickupBasis(quantity);
+    const state = basis ? t('In your cart · ', 'En el carrito · ') + pickupLabel(Number(count),basis,document.documentElement.lang)
+      : row.dataset.picked === 'true' ? t('In your cart · ', 'En el carrito · ') + quantity : t('Marked as already at home.', 'Marcado como «Ya tengo».');
+    add('p', 'fg-choice-count', state + ' ' + t('A different item keeps the amount and aisle, but clears the checkmark and price.',
+      'Si cambias de producto, se conservan la cantidad y el pasillo. Se borran la marca y el precio.'));
+    const choice = (value, label) => {
+      const button = add('button','fg-choice-' + value,label);
+      button.type = 'button';
+      button.addEventListener('click', () => dialog.close(value));
+    };
+    if (proposed) choice('keep', t('Rename and keep progress', 'Cambiar nombre y conservar lo que llevo'));
+    choice('cancel', t('Cancel', 'Cancelar'));
+    choice('replace', proposed ? t('Different item · start fresh', 'Producto distinto · empezar de cero')
+      : t('Clear name and progress', 'Borrar el nombre y lo que llevo'));
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (!row.isConnected) return;
+      if (dialog.returnValue === 'keep') {
+        field.value = proposed;
+        field.nextElementSibling.textContent = proposed;
+        if (row.dataset.pricing) {
+          const pricing = JSON.parse(row.dataset.pricing);
+          row.dataset.pricing = JSON.stringify({...pricing, name: proposed});
+        }
+        row.dataset.edited = 'true';
+        if (row.dataset.demoAmount) delete row.dataset.demoAmount;
+        updatePackAdvice(row);
+      } else if (dialog.returnValue === 'replace') {
+        if (lastPick?.id === row.dataset.id) lastPick = null;
+        const values = fields(row).map(savedValue);
+        values[0] = proposed;
+        const replacement = displayRow({id:crypto.randomUUID(), values, checked:false, edited:true}, row.sectionRowIndex+1);
+        row.replaceWith(replacement);
+        field = fields(replacement)[0];
+      } else {
+        field.focus({preventScroll:true});
+        return;
+      }
+      sampleOnly = false;
+      persist();
+      refreshStore();
+      field.focus({preventScroll:true});
+    }, {once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   function editField(target, committing = false, saveOptions) {
     const row = target.closest('tr');
     const [name, quantity] = fields(row);
     if (kind === 'list' && target === quantity && !acceptQuantity(row, target, committing)) return;
+    if (kind === 'list' && target === name && (row.dataset.partial || row.querySelector('[type=checkbox]')?.checked)) {
+      const old = pendingEdits.get(target) ?? target.nextElementSibling.textContent;
+      if (old.trim() && old.trim() !== target.value.trim()) {
+        if (committing) confirmGroceryEdit(row,target,old);
+        else pendingEdits.set(target,old);
+        return;
+      }
+      pendingEdits.delete(target);
+      if (old.trim()) {
+        target.nextElementSibling.textContent = target.value;
+        persist();
+        return;
+      }
+    }
     if (target.type === 'text') target.nextElementSibling.textContent = target.value;
     if (row.dataset.pricing && target === name) clearPricing(row);
     if (kind === 'list' && (target === name || (target.type === 'checkbox' && target.checked))) {
@@ -451,14 +533,14 @@ if (worksheet) {
   }
   rows.addEventListener('input', ({target}) => editField(target));
   rows.addEventListener('change', ({target}) => {
-    if (pendingQuantities.has(target)) editField(target, true);
+    if (pendingEdits.has(target)) editField(target, true);
   });
   function printRemainder(row) {
     if (!row.dataset.partial) return;
     const quantity = fields(row)[1];
     const basis = pickupBasis(quantity.value);
     if (basis) {
-      const left = pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang);
+      const left = pickupLabel(basis.total - Number(row.dataset.partial), basis, document.documentElement.lang);
       quantity.nextElementSibling.textContent = dinnerRow(row) ? quantity.value + ' · ' + t('Left to buy', 'Falta comprar') + ' · ' + left : left;
     }
   }
@@ -690,7 +772,7 @@ if (worksheet) {
       const picked = row.dataset.partial && pickupBasis(quantity.value);
       existing.textContent = [
         t('Your list', 'Tu lista'), quantity.value, aisle.value,
-        picked && t('In cart', 'En el carrito') + ' · ' + pickupLabel(Number(row.dataset.partial), picked.unit, document.documentElement.lang),
+        picked && t('In cart', 'En el carrito') + ' · ' + pickupLabel(Number(row.dataset.partial), picked, document.documentElement.lang),
       ].filter(Boolean).join(' · ');
       const form = document.createElement('form');
       form.method = 'dialog';
@@ -752,7 +834,7 @@ if (worksheet) {
         const row = sheetRow(box.dataset.storeId);
         const [name, quantity] = fields(row).map(field => savedValue(field).trim());
         const basis = row.dataset.partial && pickupBasis(quantity);
-        const amount = basis ? pickupLabel(basis.total - Number(row.dataset.partial), basis.unit, document.documentElement.lang) : quantity;
+        const amount = basis ? pickupLabel(basis.total - Number(row.dataset.partial), basis, document.documentElement.lang) : quantity;
         return amount ? name + ' (' + amount + ')' : name;
       });
     }
@@ -896,7 +978,7 @@ if (worksheet) {
           amount.textContent = dinnerRow(row) ? '' : quantity;
           if (basis && picked) {
             label.className = 'fg-partly-picked';
-            const format = number => pickupLabel(number, basis.unit, document.documentElement.lang);
+            const format = number => pickupLabel(number, basis, document.documentElement.lang);
             amount.textContent = t('In cart: ', 'En el carrito: ') + format(picked) +
               t(' · Left: ', ' · Falta: ') + format(basis.total - picked);
           }
@@ -1064,7 +1146,7 @@ if (worksheet) {
       if (!basis) return;
       const form = editorTemplate.content.firstElementChild.cloneNode(true);
       const input = form.querySelector('input');
-      const total = pickupLabel(basis.total, basis.unit, document.documentElement.lang);
+      const total = pickupLabel(basis.total, basis, document.documentElement.lang);
       const dinnerPack = dinnerRow(row) && row.dataset.pricing && JSON.parse(row.dataset.pricing).checkoutPack;
       const label = form.querySelector('[data-pick-label]');
       label.textContent = (dinnerPack ? t('Amount for dinner', 'Cantidad para la cena') + ' · '

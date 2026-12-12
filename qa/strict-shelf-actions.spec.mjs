@@ -13,6 +13,8 @@ for (const m of locales) {
     await expect(link).toBeHidden();
     const row = page.locator('#worksheet tbody tr').first();
     await row.getByRole('textbox').nth(1).fill('8');
+    await expect(link).toBeHidden();
+    await row.locator('[data-preparation=tortilla] select').selectOption(m.pantry.startsWith('/es/') ? 'corn' : 'flour');
     await expect(link).toBeVisible();
     expect(await link.evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector('#worksheet table')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     await link.click();

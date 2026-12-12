@@ -141,3 +141,19 @@
 @media (forced-colors: active) {
   #main .fg-list .fg-view-switch button[aria-pressed="true"] { outline: 2px solid ButtonText; outline-offset: -3px; }
 }
+
+.fg-name-choice {
+  width: min(92vw, 25rem); max-width: 100%; max-height: 88dvh; padding: clamp(1rem, 5vw, 1.6rem);
+  border-radius: 1.4rem; border: 1px solid #e2d7e3; background: #fff; color: #302431;
+  box-shadow: 0 1rem 4rem #25122f33; overflow-wrap: anywhere;
+}
+.fg-name-choice::backdrop { background: #24132998; }
+.fg-name-choice h2 { margin: 0; font-size: 1.55rem; letter-spacing: -.035em; }
+.fg-name-choice p { margin: .85rem 0; line-height: 1.42; }
+#fg-choice-change { padding: .8rem; background: #f2f8e4; border-radius: .7rem; font-weight: 730; }
+.fg-name-choice button {
+  width: 100%; border-radius: 1.6rem; min-height: 44px; padding: .6rem .9rem; margin-block: .25rem;
+  font: inherit; font-weight: 690; border: 1px solid #cdbbce; background: white; color: var(--plum); cursor: pointer;
+}
+#fg-choice-keep { background: var(--plum); color: white; border-color: var(--plum); }
+#fg-choice-replace { border: none; color: #883228; }
