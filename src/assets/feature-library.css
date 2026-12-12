@@ -230,50 +230,65 @@
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-#main .fl-page .fl-quick {
-  min-width: 0;
-  margin: 0 0 clamp(2rem, 5vw, 4rem);
-  padding: 0;
-  border: 0;
-  background: transparent;
+/* One directory on both layouts. Shortcuts appear only when shelves stack. */
+#main .fl-tool-directory { margin-bottom:clamp(2rem,5vw,4rem); min-width:0; }
+#main .fl-tool-directory h2, #main #fl-other-title {
+  margin:0; color:var(--shelf-ink); letter-spacing:-.043em;
+  font:800 clamp(1.85rem,3.5vw,2.85rem)/1.09 var(--text-face);
 }
-#main .fl-quick h2 {
-  margin: 0 0 .65rem;
-  color: var(--shelf-plum);
-  font: 700 clamp(1.55rem, 3.5vw, 2.8rem)/1.12 var(--text-face);
-  letter-spacing: -.04em;
+#main .fl-tool-directory > p { margin:.55rem 0 1.1rem; color:var(--shelf-muted); line-height:1.4 }
+.fl-tool-skips { display:none; }
+#main .fl-page .fl-tool-shelves {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(.9rem,1.8vw,1.55rem); padding:0; background:transparent; border:0;
 }
-.fl-tool-shelves {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  align-items: start;
-  gap: .8rem;
-}
-.fl-tool-shelf {
-  min-width: 0;
-  background: var(--chapter-bg);
-  border-radius: .7rem;
-  padding: .75rem clamp(.7rem, 1.5vw, 1.2rem);
+#main .fl-tool-shelf {
+  min-width:0; border:1px solid var(--fl-rule); border-radius:1.35rem;
+  background:white; --inset:clamp(.9rem,1.45vw,1.35rem);
 }
 #main .fl-tool-shelf h3 {
-  margin: 0 0 .25rem;
-  color: var(--chapter-ink);
-  font: 700 1.15rem/1.25 var(--text-face);
+  display:flex; align-items:center; justify-content:space-between; gap:.4rem;
+  font:780 clamp(1.3rem,2.1vw,1.65rem)/1.12 var(--text-face); letter-spacing:-.032em;
+  margin:0; padding:.25rem var(--inset); border-radius:1.3rem 1.3rem 0 0;
+  background:var(--chapter-bg); color:var(--shelf-ink);
 }
-.fl-tool-shelf li { padding: .35rem 0 .65rem; }
-.fl-tool-shelf li + li { border-block-start: 1px solid color-mix(in srgb, var(--chapter-ink) 28%, transparent); }
+#main .fl-tool-shelf h3 img { width:clamp(4.35rem,7.2vw,6.1rem); height:auto; margin-right:-.35rem; }
+#main .fl-tool-shelf li { position:relative; padding:.48rem calc(var(--inset) + 1.6rem) .94rem var(--inset); }
+.fl-tool-shelf li + li::before {content:""; position:absolute; inset:0 var(--inset) auto; border-top:1px solid var(--fl-rule)}
 #main .fl-tool-shelf li a {
-  align-items: baseline;
-  justify-content: space-between;
-  padding: .35rem 0;
-  color: var(--chapter-ink);
-  font-weight: 700;
+  min-height:44px; display:flex; padding:.25rem 0; color:var(--shelf-plum);
+  font:750 1.1rem/1.19 var(--text-face); letter-spacing:-.016em;
 }
-#main .fl-tool-shelf li a > span { color: inherit; }
-#main .fl-tool-shelf li p { margin: 0; color: var(--shelf-ink); line-height: 1.4; }
-@container reading-page (max-width: 14em) {
-  #main .fl-quick h2 { font-size: clamp(1.2rem, 14cqi, 1.55rem); }
-  .fl-tool-shelf { padding: .4rem 2.5cqi; }
+#main .fl-tool-shelf li a::after {content:"";position:absolute;inset:0;border-radius:1rem}
+#main .fl-tool-shelf li a > span {
+  position:absolute; top:50%; right:var(--inset); transform:translateY(-50%); color:inherit;
+}
+#main .fl-tool-shelf li p { margin:0; color:var(--shelf-muted); font-size:1rem; line-height:1.35 }
+#main .fl-tool-shelf li:focus-within { outline:3px solid var(--shelf-plum); outline-offset:-3px; border-radius:1rem }
+#main .fl-tool-shelf li a:focus-visible {outline:0;text-decoration:underline}
+@media (hover:hover) {
+  #main .fl-tool-shelf li:hover {background:color-mix(in srgb, var(--chapter-bg) 45%, white)}
+  #main .fl-tool-shelf li:last-child {border-radius:0 0 1.35rem 1.35rem}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fl-tool-shelf h3 img { transition:transform .22s ease-out }
+  .fl-tool-shelf:focus-within h3 img, .fl-tool-shelf:hover h3 img {transform:rotate(-7deg) translateY(-3px)}
+}
+@container reading-page (max-width:54em) {
+  #main .fl-page .fl-tool-shelves {grid-template-columns:1fr;gap:1.1rem}
+  #main .fl-tool-directory > p {margin-bottom:.2rem}
+  .fl-tool-skips {display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 .5rem; margin-bottom:.45rem;}
+  .fl-tool-skips a {display:inline-flex;align-items:center;gap:.32em;min-height:44px;font-size:1rem;font-weight:720}
+  #main .fl-tool-shelf h3 {font-size:1.45rem}
+}
+@container reading-page (max-width:18em) {
+  #main .fl-tool-directory h2 {font-size:clamp(1.16rem,13cqi,1.55rem)}
+  #main .fl-tool-directory > p, .fl-tool-skips, #main .fl-tool-shelf h3 img {display:none}
+  #main .fl-tool-shelf h3 {font-size:1.12rem;padding:.5rem}
+  #main .fl-tool-shelf {--inset:.55rem}
+  #main .fl-tool-shelf li {padding:.55rem}
+  #main .fl-tool-shelf li a > span {display:none}
+  #main .fl-tool-shelf li a {font-size:1rem}
 }
 .fl-jumps {
   display: flex;
@@ -289,17 +304,20 @@
 .fl-directory {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.75rem clamp(1.5rem, 4vw, 4rem);
+  gap:clamp(.9rem,1.8vw,1.55rem);
   margin-block: .6rem clamp(2.4rem, 5vw, 5rem);
 }
 #main .fl-task {border:1px solid var(--fl-rule);border-radius:var(--round);padding:clamp(.8rem,2vw,1.85rem);background:white}
-#main .fl-task h2 {color:var(--night);font:780 clamp(1.55rem,2.65vw,2.25rem)/1.08 var(--text-face);letter-spacing:-.034em}
+#main .fl-directory .fl-task h2 {color:var(--night);font:780 clamp(1.55rem,2.65vw,2.25rem)/1.08 var(--text-face);letter-spacing:-.034em}
 #main .fl-kind h3 {color:var(--berry)}
-#main .fl-tool-shelf {border-radius:var(--round);padding:clamp(.85rem,1.7vw,1.45rem)}
-#main .fl-tool-shelf h3 {font:750 clamp(1.15rem,2vw,1.4rem)/1.2 var(--text-face)}
-#main .fl-tool-shelf li a {font-weight:740}
+#main .fl-directory .fl-task {border-radius:1.35rem}
+#main .fl-task h2::before {
+  content:""; display:block; width:1.65rem; height:.36rem; border-radius:2rem;
+  background:#8c427a; margin-bottom:.65rem;
+}
+#main #tasks-shop h2::before {background:#6e9539}
+#main #tasks-plan h2::before {background:#cd773c}
 @container reading-page (max-width:16em) {
-  #main .fl-tool-shelf {padding:.35rem .45rem}
   #main .fl-page .fl-hero h1 {font-size:1.55rem;scroll-margin-top:.2rem}
   .fl-deck {font-size:1rem}
   .fl-task {display:block}
@@ -318,7 +336,7 @@
 }
 .fl-kind li, .fl-topic-nav li { border-top: 1px solid var(--fl-rule); }
 .fl-topic-nav { padding-block: 1.2rem 1.7rem; border-top: 2px solid var(--plum); }
-.fl-filtered :is(.fl-quick, .fl-jumps, .fl-screen, .fl-case), .fl-division:not(:has(.fl-feature:not([hidden]))) { display: none; }
+.fl-filtered :is(.fl-tool-directory, .fl-jumps, .fl-screen, .fl-case), .fl-division:not(:has(.fl-feature:not([hidden]))) { display: none; }
 .fl-filtered .fl-directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .fl-filtered .fl-task { max-width: 39rem; }
 

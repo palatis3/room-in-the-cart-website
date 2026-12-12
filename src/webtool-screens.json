@@ -1,0 +1,582 @@
+{
+  "source": "Native Room in the Cart iPhone simulator captures with fictional grocery lists, foods and prices. Each screen shows a related action in the app. Browser tools save their own data separately.",
+  "method": "One continuous rectangle per screenshot. Crop bounds are left, top, right and bottom in original PNG pixels. Each WebP was resized directly from the original crop.",
+  "captures": [
+    {
+      "key": "meals",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "cf0b7e488a7524764be608bd2ce30780861e4cb3aae9dcdba7f2a60c2c860b0f",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        327,
+        1206,
+        1120
+      ],
+      "alt": "Ground beef with peas and corn serves two in 20 minutes. Ground beef is a possible pantry match.",
+      "caption": "Check the ingredients and amounts before you cook. The app can suggest a meal even if you’re missing something.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-meals-350.webp",
+        "width": 350,
+        "height": 230,
+        "sha256": "bbac3033f05a58c794580a8bb41f728aa589151c4d40de0efae9030ff7ab5739"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-meals-900.webp",
+        "width": 900,
+        "height": 592,
+        "sha256": "d42ed67b71011024a15046bf9847cc509b1113dfba92561c7dd5720cc7933097"
+      }
+    },
+    {
+      "key": "meals",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "afe5e1713eaf3d3a070a0e10c16f18b14b962b2f86f4dbb438cc9d0d341e28b9",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        327,
+        1206,
+        1120
+      ],
+      "alt": "Quesadillas de huevo revuelto para dos en 15 minutos. Los huevos y las tortillas podrían estar en la despensa.",
+      "caption": "Revisa los ingredientes y las cantidades antes de cocinar. La app puede sugerirte una cena aunque te falte algo.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-meals-350.webp",
+        "width": 350,
+        "height": 230,
+        "sha256": "4b532e68018ba1b12bd2510c3fe5ab127ae027f74145a8ab834629b6387d72b9"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-meals-900.webp",
+        "width": 900,
+        "height": 592,
+        "sha256": "f70a83585a49baa0ed48a7a409fd731e51fbbdae3c78de8b2c0b037914447215"
+      }
+    },
+    {
+      "key": "pantry",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "09c34a381b22d295931ccc1f0b049061ac199e6920ce33d4c04f486d79a19074",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        1591,
+        1206,
+        2156
+      ],
+      "alt": "The fridge holds 8 ounces of ground beef.",
+      "caption": "On iPhone, open the food under its storage location to check how much you have.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-pantry-350.webp",
+        "width": 350,
+        "height": 164,
+        "sha256": "501c73bcc75c9474e5f7d181bdb5379f76164d4e93e3e89eca01087495054826"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-pantry-900.webp",
+        "width": 900,
+        "height": 422,
+        "sha256": "1f56f7ef45b69e51389fb154b2a8f7bf7bc93466572b9e7fe95f6eb11413a44b"
+      }
+    },
+    {
+      "key": "pantry",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "5c8f99ae362d6528a5dafbc8e7e8679acb2c6f27a6739b853dab17c7532064ab",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        1260,
+        1206,
+        2156
+      ],
+      "alt": "Hay cuatro huevos en el refrigerador y cuatro tortillas en la despensa.",
+      "caption": "En el iPhone, busca el alimento donde lo guardaste para revisar cuánto tienes.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-pantry-350.webp",
+        "width": 350,
+        "height": 260,
+        "sha256": "9b912ea4697baed9fd224bbca2ad2212c08d0f6c5221fe5f38da8b5fc5b00b62"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-pantry-900.webp",
+        "width": 900,
+        "height": 669,
+        "sha256": "7f6f080da250995e0983a6b0463bb2041c6ff15b67109d019dd0fe47b0766cc8"
+      }
+    },
+    {
+      "key": "calculator",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "87d6ee2db2ff2e702b46427f4ef286090a14f2ac55a81d6fa6722f7fdfd75208",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        355,
+        1206,
+        1019
+      ],
+      "alt": "For 12 eggs, one dozen costs $3.90. Pack A has the lower unit price at 30 cents per egg.",
+      "caption": "In this iPhone example, two eight-packs cost $4.80. A dozen saves 90¢ today and leaves no extra eggs.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-calculator-350.webp",
+        "width": 350,
+        "height": 193,
+        "sha256": "a549aeecb6b323de77e49e332789215114a3359cabcc5a291e86f938909a7b75"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-calculator-900.webp",
+        "width": 900,
+        "height": 496,
+        "sha256": "9caafe07ed807312996952ba4b3661395f59ac13a301265ffa63aa5936085cb5"
+      }
+    },
+    {
+      "key": "calculator",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "607e626c23db4a380152e0551f98c5078b92af87fee3c916678b23881822cbf8",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        355,
+        1206,
+        1145
+      ],
+      "alt": "Para 18 huevos, un paquete de 18 cuesta MXN 65. El paquete A tiene el menor precio por huevo, MXN 3.50.",
+      "caption": "En este ejemplo del iPhone, dos docenas cuestan MXN 84. Con el paquete de 18 ahorras MXN 19 y no te sobran huevos.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-calculator-350.webp",
+        "width": 350,
+        "height": 229,
+        "sha256": "39a95373fbbe3676c4cf6408d4e6958cb7f0b8383ad01cdd52e4199763177285"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-calculator-900.webp",
+        "width": 900,
+        "height": 590,
+        "sha256": "b72ab9bf21bccfa425a3bfe9c18273d2c1392818536b05facf539f812143bfde"
+      }
+    },
+    {
+      "key": "estimate",
+      "locale": "en-US",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "ad959c4b538170e03ec9d9f0efbf8de3c6cdf8eda9187472f8b6066efaae6a00",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        1150,
+        1206,
+        1992
+      ],
+      "alt": "The taco example shows a $4 subtotal for two packs of tortillas. Beans still need a price.",
+      "caption": "Two packs of tortillas cost $2 each. Add the price of the beans before counting the full cost of dinner.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-estimate-350.webp",
+        "width": 350,
+        "height": 244,
+        "sha256": "9897124a43dc8aa3f05a15bceb9a349706fd7a905227d31b681622902a971c7a"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-estimate-900.webp",
+        "width": 900,
+        "height": 628,
+        "sha256": "1d2faf2726da027b349f25975fcf99820e048256618a9133952a6f2690f3dd0c"
+      }
+    },
+    {
+      "key": "estimate",
+      "locale": "es-MX",
+      "device": "iPhone 18 Pro Max simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "1a956205b7de4f296dd03163e57fee435e87e074c677496e727918e44167148d",
+      "sourceSize": [
+        1320,
+        2868
+      ],
+      "crop": [
+        0,
+        1164,
+        1320,
+        2090
+      ],
+      "alt": "El ejemplo de tacos muestra un subtotal de MXN 30 por dos paquetes de tortillas. Falta el precio de los frijoles.",
+      "caption": "Cada paquete de tortillas cuesta MXN 15. Suma el precio de los frijoles para saber cuánto cuesta la cena.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-estimate-350.webp",
+        "width": 350,
+        "height": 246,
+        "sha256": "c8d1ac1e4f396ad474b75bd073b5bffd59e0a375dc4714f66053fb9137c938aa"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-estimate-900.webp",
+        "width": 900,
+        "height": 631,
+        "sha256": "b6e31e71a93f6ed0c2eacab02e8d439f7bce90bfa8d676b6c3b1313b7e98c5fd"
+      }
+    },
+    {
+      "key": "list",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "b16aacfbf280bd3fab9936bd5ca3f73ab09d1a0c916cf6a955446a121e3f5454",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        699,
+        1206,
+        1607
+      ],
+      "alt": "Eggs are checked off at $3.90. Milk is still on the list.",
+      "caption": "On iPhone, check off the eggs to see what’s left to buy.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-list-350.webp",
+        "width": 350,
+        "height": 264,
+        "sha256": "45a110a7f27c400a9f3a8d724f634a13045ed0a1d914627b4cd68ee5dc8aa4d5"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-list-900.webp",
+        "width": 900,
+        "height": 678,
+        "sha256": "602848b6aac69008a613a14ce65fc8d7bc20d3f4e91fc23c62ce7433abfe22fd"
+      }
+    },
+    {
+      "key": "list",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "d7d3de685d33941ca4b1efd5d0bf5547d986216308ec22e80f4d75b16cf1ca6a",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        1001,
+        1206,
+        1688
+      ],
+      "alt": "Los huevos ya están marcados. Falta comprar la leche.",
+      "caption": "En el iPhone, marca los huevos para ver qué te falta comprar.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-list-350.webp",
+        "width": 350,
+        "height": 199,
+        "sha256": "4f4d0d83be6bb20b2ca5f58c0bda428a2ff5f7baa759b2cb151e6f11db153155"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-list-900.webp",
+        "width": 900,
+        "height": 513,
+        "sha256": "7dabfd7c38a8fb706a577bf6718d6dd3acee3df8d5fc51de824e705658603d28"
+      }
+    },
+    {
+      "key": "restock",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "2a3e61f9f2bfb5d1d5b28f3f10262c4c11027188f6516af23b81fdf2e2cb79fb",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        1454,
+        1206,
+        1887
+      ],
+      "alt": "Count one shelf lets you check what’s there and correct the amounts.",
+      "caption": "Before you restock, use Count one shelf in Pantry tools to check what you already have.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-restock-350.webp",
+        "width": 350,
+        "height": 126,
+        "sha256": "8767965bf7011c2abc36a1774bbc0e3ef33354a6c1ddffa0c84aef5e7b1bb25c"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-restock-900.webp",
+        "width": 900,
+        "height": 323,
+        "sha256": "bfa253176536426a2343d62c58f15b826dba1f21134ae083532b606b22872b42"
+      }
+    },
+    {
+      "key": "restock",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "6bb9464183a4fc026e822f9ab87d7d01e4fbca22bceef49df638ca15f11041b0",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        1638,
+        1206,
+        2013
+      ],
+      "alt": "La opción Hacer el recuento de un estante permite revisar y corregir las cantidades.",
+      "caption": "Antes de reponer la despensa, abre Herramientas de la despensa y elige Hacer el recuento de un estante.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-restock-350.webp",
+        "width": 350,
+        "height": 109,
+        "sha256": "f1c48393cc01651125144027265745cb957091423b3bc21d9f44c58422998fec"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-restock-900.webp",
+        "width": 900,
+        "height": 280,
+        "sha256": "32212316fff7791ca6edca3df2c3c8adc2382b61ee306e952b4d6badf480a0d4"
+      }
+    },
+    {
+      "key": "secondstore",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "2b50915165f34134b82989c9ad48fda59f22527e7bc08295bb178c5cdeb68e1e",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        33,
+        639,
+        1173,
+        1090
+      ],
+      "alt": "The iPhone trip comparison asks for the same groceries at both stores and the extra travel cost for each trip.",
+      "caption": "On iPhone, compare two stores using the same shopping list. Enter the extra cost of travel for each option.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-secondstore-350.webp",
+        "width": 350,
+        "height": 138,
+        "sha256": "ed0d4fd68367f376b4eac6b97bcee41d1db2631300b53b0a23e24a062916bc91"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-secondstore-900.webp",
+        "width": 900,
+        "height": 356,
+        "sha256": "e65d1b777a2f8776122dadbb3708a600e334be52288e7b6898475842670a7185"
+      }
+    },
+    {
+      "key": "secondstore",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "549d0bd7bf4ac7838a2cc89843b0bc0e2b99196229fafea0bf2f4ff85d95b1ab",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        30,
+        728,
+        1176,
+        1762
+      ],
+      "alt": "En Costos de las compras aparece la opción Comparar viajes a dos tiendas.",
+      "caption": "En Cenas, elige Comparar viajes a dos tiendas. Compara la misma lista y anota el costo extra de cada traslado.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-secondstore-350.webp",
+        "width": 350,
+        "height": 316,
+        "sha256": "8648c3e49abb0036fb3471ddcc71443f3b0b5fa19b71bcffd04132dadbc1601b"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-secondstore-900.webp",
+        "width": 900,
+        "height": 812,
+        "sha256": "0632fa88986346fae5542d8139383c42e402d28f9fbc892a1eaa8edea452c109"
+      }
+    },
+    {
+      "key": "scaler",
+      "locale": "en-US",
+      "device": "iPhone 402 × 874 pt simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-07",
+      "originalSHA256": "451060a019120db92421e6e0793e41336bca92fdbfebbc2ecdb0067e37d20f2d",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        415,
+        1206,
+        847
+      ],
+      "alt": "The iPhone dinner plan shows two servings of ground beef with peas and corn and a Change day and servings option.",
+      "caption": "Changing servings on iPhone keeps the ingredient amounts as entered. Use this calculator to scale them, then edit the amounts in your dinner plan.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-scaler-350.webp",
+        "width": 350,
+        "height": 125,
+        "sha256": "717122b682dd34732171052200d14e3632f55652b27d38f9e5df6cf4fe281fcc"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-scaler-900.webp",
+        "width": 900,
+        "height": 322,
+        "sha256": "02cce5e71aee8a2e6cae4aa0bfbb299dc569ac51b172fcff4627d6cf662c6d1f"
+      }
+    },
+    {
+      "key": "scaler",
+      "locale": "es-MX",
+      "device": "iPhone 440 × 956 pt simulator",
+      "runtime": "iOS",
+      "captured": "2026-12-05",
+      "originalSHA256": "f8cd0d142f807e6489e8db277e599e67d6c421485d99902654576bf6f23098f1",
+      "sourceSize": [
+        1320,
+        2868
+      ],
+      "crop": [
+        0,
+        889,
+        1320,
+        1690
+      ],
+      "alt": "El plan del iPhone muestra dos porciones y avisa que cambiar ese número conserva las cantidades de los ingredientes.",
+      "caption": "En el iPhone, cambiar las porciones conserva las cantidades originales. Calcula aquí las cantidades nuevas y luego ajusta cada ingrediente en la cena planificada.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-scaler-350.webp",
+        "width": 350,
+        "height": 212,
+        "sha256": "4683f9c15ecc0e975d523919a9a2700ba11293a22d50e8f3b863d6181f6aa803"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-scaler-900.webp",
+        "width": 900,
+        "height": 546,
+        "sha256": "282fcdabe910f3ef8fe649b31908af8ee9e306e4731c9e44cffb8645ebc3b746"
+      }
+    },
+    {
+      "key": "recipes",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "7345bb4666203da3cef43ba9ea6f944d31f99e7a2b9cd8279d7067707e47f4c5",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        418,
+        1206,
+        1390
+      ],
+      "alt": "The bookmarked recipe for ground beef with peas and corn serves two and takes 20 minutes.",
+      "caption": "Bookmark an idea on iPhone, then open it again to check ingredients or read the cooking steps.",
+      "preview": {
+        "path": "/assets/screens/en-US/webtool-recipes-350.webp",
+        "width": 350,
+        "height": 282,
+        "sha256": "408b704d42d19f15d181f434ccc5e052449c17faa3caca4629e6faeb64f99c86"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/webtool-recipes-900.webp",
+        "width": 900,
+        "height": 725,
+        "sha256": "310aff10155c5e0158fc144bcfdfd911c3ca539bfad92b2b1fda10b456f7609c"
+      }
+    },
+    {
+      "key": "recipes",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "ff8220df748977d4af17fe09dcf24637eaffc1c44dcf57934859186fe47042ab",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        418,
+        1206,
+        1390
+      ],
+      "alt": "La idea guardada de quesadillas de huevo revuelto rinde dos porciones y toma 15 minutos.",
+      "caption": "Guarda una idea en el iPhone y vuelve a abrirla para revisar los ingredientes o leer los pasos de preparación.",
+      "preview": {
+        "path": "/assets/screens/es-MX/webtool-recipes-350.webp",
+        "width": 350,
+        "height": 282,
+        "sha256": "1ad2a1403481bf4872c371ba229ced8fc6adc5ef40a5a84197e302dfe963b326"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/webtool-recipes-900.webp",
+        "width": 900,
+        "height": 725,
+        "sha256": "9c290dfbe4c693a245ff8fe346d0ca79665585e7780116f9d4c4ed5f9c296cd5"
+      }
+    }
+  ]
+}

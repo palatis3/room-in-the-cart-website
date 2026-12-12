@@ -101,29 +101,20 @@ TASKS = (
 
 
 TOOL_SHELVES = (
-    ("pear", ("Pantry & list", "Despensa y lista"), (
-        ("pantry", "Count what’s in the cupboard, fridge or freezer and mark what’s set aside.",
-         "Anota cuánto tienes en la alacena, el refri o el congelador y cuánto apartaste."),
-        ("restock", "See how many packs to buy after counting what’s on the shelf and on the way.",
-         "Calcula cuántos paquetes comprar con lo que ya tienes, lo que apartaste y lo que viene en camino."),
-        ("list", "Add groceries by aisle and check them off as you shop.",
-         "Arma tu lista por pasillo y marca lo que ya llevas en el carrito."),
+    ("pear", "stock", ("Pantry & list", "Despensa y lista"), ("Pantry", "Despensa"), (
+        ("pantry", "See what’s left after setting food aside.", "Aparta comida y ve cuánto te queda."),
+        ("restock", "Count the packs you still need to buy.", "Calcula cuántos paquetes te faltan."),
+        ("list", "Shop by aisle and check things off.", "Ordena tu lista de compras por pasillo."),
     )),
-    ("plum", ("What to cook", "Qué cocinar"), (
-        ("meals", "Choose your ingredients and see what else each dinner needs.",
-         "Elige tus ingredientes y revisa qué te falta para cada cena."),
-        ("scaler", "Enter your recipe and serving count to see how much of each ingredient to use.",
-         "Anota tu receta y cuántas porciones quieres para calcular las cantidades de cada ingrediente."),
-        ("recipes", "Follow a three-ingredient recipe, then check what to buy if you make it twice.",
-         "Sigue una receta de tres ingredientes y revisa qué comprar si la preparas dos veces."),
+    ("plum", "cook", ("What to cook", "Qué cocinar"), ("Cooking", "Cocina"), (
+        ("meals", "Use what you have. See what’s missing.", "Elige lo que tienes y ve qué te falta."),
+        ("scaler", "Turn a recipe for two into dinner for four.", "Pasa de dos porciones a cuatro."),
+        ("recipes", "Cook dinner with just three ingredients.", "Prepara la cena con tres ingredientes."),
     )),
-    ("apricot", ("Grocery costs", "Gastos del súper"), (
-        ("calculator", "Compare the price per unit and the cost of the whole packs you’d buy.",
-         "Compara el precio por unidad y cuánto pagarías por los paquetes completos."),
-        ("estimate", "Enter shelf prices and see how much of your budget is left.",
-         "Anota los precios de tu tienda y revisa cuánto te queda del presupuesto."),
-        ("secondstore", "Compare buying the same list at one store or two, including the extra trip.",
-         "Compara cuánto gastarías por la misma lista en una tienda o en dos, con el costo de la vuelta extra."),
+    ("apricot", "math", ("Grocery costs", "Gastos del súper"), ("Costs", "Gastos"), (
+        ("calculator", "Check the unit price and the total at checkout.", "Compara el precio por unidad y el total en caja."),
+        ("estimate", "See what’s left in your grocery budget.", "Revisa cuánto te queda del presupuesto."),
+        ("secondstore", "Count the extra time and travel costs.", "Incluye el tiempo y el costo del traslado."),
     )),
 )
 
@@ -131,8 +122,8 @@ TOOL_SHELVES = (
 def tool_directory(locale):
     destinations = {key: (route(key, locale) + fragment, local(locale, en, es))
                     for key, fragment, en, es in WEB_TOOLS}
-    groups = []
-    for tone, names, tools in TOOL_SHELVES:
+    groups, shortcuts = [], []
+    for tone, pear, names, short, tools in TOOL_SHELVES:
         rows = []
         for key, en, es in tools:
             href, title = destinations[key]
@@ -141,14 +132,19 @@ def tool_directory(locale):
                 f'<li><a href="{href}" aria-describedby="tool-hint-{key}">{escape(title)} '
                 f'<span aria-hidden="true">→</span></a><p id="tool-hint-{key}">{description}</p></li>'
             )
+        shortcuts.append(f'<a href="#tools-{pear}">{local(locale, *short)} <span aria-hidden="true">↓</span></a>')
         groups.append(
-            f'<section class="fl-tool-shelf fl-{tone}"><h3>{escape(local(locale, *names))}</h3>'
-            f'<ul>{"".join(rows)}</ul></section>'
+            f'<section class="fl-tool-shelf fl-{tone}"><h3 id="tools-{pear}" tabindex="-1">'
+            f'{escape(local(locale, *names))}<img alt="" width="480" height="480" loading="lazy" '
+            f'src="/assets/tool-pear-{pear}.webp"></h3><ul>{"".join(rows)}</ul></section>'
         )
     title = local(locale, *KINDS["web"])
-    return (f'<nav class="fl-quick" id="fl-example-title" aria-labelledby="web-tools">'
+    intro = local(locale, "Pick a task. All nine tools work in your browser without an account.",
+                  "Elige una tarea. Las nueve herramientas funcionan en tu navegador sin crear una cuenta.")
+    return (f'<div class="fl-tool-directory" id="fl-example-title">'
             f'<h2 id="web-tools" tabindex="-1"><span id="fl-web-title">{title}</span></h2>'
-            f'<div class="fl-tool-shelves">{"".join(groups)}</div></nav>')
+            f'<p>{intro}</p><div class="fl-tool-skips">{"".join(shortcuts)}</div>'
+            f'<nav class="fl-quick fl-tool-shelves" aria-labelledby="web-tools">{"".join(groups)}</nav></div>')
 
 
 def search_words(*fields):

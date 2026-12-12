@@ -450,16 +450,19 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     const detail = link.closest("details");
     if (detail) detail.open = true;
     link.focus({preventScroll: true});
-    if (Number.isFinite(origin.top)) {
+    function alignOrigin() {
+      if (!Number.isFinite(origin.top)) {
+        link.scrollIntoView({block: "nearest", behavior: "instant"});
+        return;
+      }
       const box = link.getBoundingClientRect();
       const padding = getComputedStyle(document.documentElement);
       const first = parseFloat(padding.scrollPaddingTop) || 0;
       const last = innerHeight - (parseFloat(padding.scrollPaddingBottom) || 0) - box.height;
       const top = Math.max(first, Math.min(origin.top, last));
       window.scrollBy({top: box.top - top, behavior: "instant"});
-    } else {
-      link.scrollIntoView({block: "nearest", behavior: "instant"});
     }
+    alignOrigin();
     // Preserve this entry's scroll ownership through native traversal. Return
     // to normal browser history before the reader makes another selection.
     const release = new AbortController();
@@ -471,6 +474,14 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       window.addEventListener(name, resumeNativeHistory, {capture: true, passive: true, signal: release.signal});
     }
     window.addEventListener("pagehide", () => release.abort(), {once: true, signal: release.signal});
+    // WebKit can restore the fragment again after pageshow. Once fonts and
+    // layout settle, repair only this return and never undo a reader's scroll.
+    if (link.closest(".fl-quick")) {
+      const hash = location.hash;
+      document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!release.signal.aborted && document.activeElement === link && location.hash === hash) alignOrigin();
+      })));
+    }
   });
   restore();
   filter();

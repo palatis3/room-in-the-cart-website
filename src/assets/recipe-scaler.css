@@ -31,7 +31,6 @@
 }
 .rs h1 { font-size: clamp(2.85rem, 6.1vw, 5.6rem); line-height: .99; }
 .rs-hero p { max-width: 51ch; margin-block-start: .65rem; font-size: clamp(1.1rem, 1.6vw, 1.37rem); }
-.rs-hero img { width: 100%; height: auto; aspect-ratio: 2.4; object-fit: cover; border-radius: .25rem; }
 .rs-jump { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1rem; font-weight: 640; }
 .rs-hero figcaption { margin-top: .22rem; font-size: .86rem; color: var(--muted); }
 .rs-layout {
@@ -105,7 +104,6 @@
   .rs-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .rs-hero { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .rs-hero figure { display: flex; align-items: center; gap: .55rem; }
-  .rs-hero img { width: 4rem; height: 2.75rem; aspect-ratio: auto; }
   .rs-hero figcaption { margin: 0; }
 }
 @media (max-width: 36rem) {
@@ -142,5 +140,5 @@
 .rs-presets { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
 .rs-shopping-summary [data-first-amount] { margin-block-start: .25rem; }
 .rs-card-fallback { display: none; }
-.rs:target:not([data-ready]) .rs-card-fallback { display: block; margin-block: 1.25rem; }
-.rs:target:not([data-ready]) :is(.rs-layout, .rs-hero .rs-jump) { display: none; }
+.rs:not([data-ready]):has(#card-servings:target) .rs-card-fallback { display: block; margin-block: 1.25rem; }
+.rs:not([data-ready]):has(#card-servings:target) :is(.rs-layout, .rs-hero .rs-jump) { display: none; }

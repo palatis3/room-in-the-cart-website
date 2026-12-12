@@ -94,6 +94,30 @@ for (const market of [
     await expect(page.locator('#rs-recipeName')).toHaveValue('My saved recipe');
   });
 
+  test('doubling the recipe explains and lets you change the stock deducted from the list in ' + market.locale, async ({ page }) => {
+    const es = market.locale === 'es-MX';
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(market.recipe + '#recipe-card');
+    await page.locator('[data-recipe-servings]').click();
+    await page.locator('[data-dinner-preset=double]').click();
+    const summary = page.locator('.rs-shopping-summary');
+    const stock = summary.locator('[data-stock-summary]');
+    await expect(summary.locator('[data-first-amount]')).toContainText('8 ' + market.eggs);
+    await expect(stock).toHaveText(es ? 'El cálculo supone que tienes 4 huevos y 0 jitomates en casa.'
+      : 'This assumes you have 4 eggs and 0 tomatoes at home.');
+    await expect(summary.locator('[data-shortages]')).toHaveText(es ? '4 huevos y 2 jitomates' : '4 eggs and 2 tomatoes');
+    await summary.getByRole('link', {name: es ? /Editar cantidades en casa/ : /Edit amounts at home/}).click();
+    await expect(page.locator('#rs-ingredients')).toBeInViewport();
+    const eggs = page.locator('[data-ingredients] fieldset').first();
+    await eggs.locator('[name=have]').fill('0');
+    await expect(stock).toContainText('0 ' + market.eggs);
+    await expect(summary.locator('[data-shortages]')).toContainText('8 ' + market.eggs);
+    await page.locator('[data-transfer]').click();
+    await page.locator('[data-open-list]').click();
+    const imported = page.locator('#worksheet tr[data-id^="recipe:"]').first();
+    await expect(imported.locator('input[type=text]').nth(1)).toHaveValue('8 ' + market.eggs);
+  });
+
   test('a shopper can send a recipe directly from an edited field in ' + market.locale, async ({ page, hasTouch }) => {
     await page.goto(market.recipe);
     await page.locator('#recipe-card a[href*="?recipe="]').click();

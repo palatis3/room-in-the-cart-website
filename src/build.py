@@ -125,12 +125,12 @@ def footer(locale):
 
 def social_card(key, locale):
     descriptions = {
-        "restock": ("Pantry restock checklist showing 4 cans needed, 3 at home, 1 set aside and 1 on the way. Buy 1 can.", "Lista para reponer la despensa. Necesitas 4 latas, tienes 3 en casa, apartaste 1 y viene 1 en camino. Compra 1 lata."),
-        "pantry": ("Printable pantry inventory with 8 tortillas on hand, 2 set aside for lunch and 6 available today.", "Inventario de despensa con 8 tortillas en la alacena, 2 apartadas para mañana y 6 disponibles hoy."),
-        "list": ("Grocery checklist by aisle with 2 limes, 2 tomatoes and 3 cans of black beans.", "Lista del súper por pasillo con 3 limones, 2 jitomates y 3 latas de frijoles negros."),
-        "meals": ("Weekly meal planner for two servings with sheet-pan chicken and broccoli on Monday and black bean quesadillas on Tuesday.", "Plan de comidas para dos porciones con enfrijoladas con queso fresco el lunes y tostadas de tinga de pollo el miércoles."),
+        "restock": ("The restock checklist shows one can of beans and two cartons of milk to buy.", "La lista para reponer la despensa indica que falta comprar una lata de frijoles y dos cajas de leche."),
+        "pantry": ("The pantry inventory shows six of eight tortillas left for dinner after setting two aside for lunch.", "El inventario de la despensa muestra seis tortillas para cenar después de apartar dos de las ocho para mañana."),
+        "list": ("Grocery list by aisle with two limes, two tomatoes and three cans of beans.", "Lista del súper por pasillo con tres limones, dos jitomates y tres latas de frijoles."),
+        "meals": ("The dinner finder suggests black bean quesadillas for two using beans and tortillas.", "El buscador de cenas sugiere enfrijoladas con queso fresco si tienes frijoles y tortillas."),
         "contact": ("The Room in the Cart pear delivers a letter. Email hello@roominthecart.com for help.", "La pera de Room in the Cart entrega una carta. Escribe a hello@roominthecart.com si necesitas ayuda."),
-        "secondstore": ("A two-store grocery comparison showing what the extra trip costs in money and time.", "Una comparación de dos tiendas que toma en cuenta el dinero y el tiempo del traslado adicional."),
+        "secondstore": ("Is saving $8 on groceries worth driving six more miles to a second store?", "¿Conviene recorrer ocho kilómetros más para ahorrar 90 pesos en otra tienda?"),
         "batch": ("A weekly plan for dinners and lunches from two cooking sessions.", "Plan semanal de cenas y almuerzos a partir de dos días de cocina."),
         "pricebook": ("A grocery price book comparing dated observations from two stores.", "Un historial con precios del súper anotados en dos tiendas."),
         "period": ("A weekly grocery budget showing the amount set aside for a later trip.", "Un presupuesto semanal con dinero apartado para otra ida al súper."),
@@ -141,12 +141,12 @@ def social_card(key, locale):
         "food": ("Food listed by storage location in the iPhone pantry.", "Alimentos guardados por lugar en la despensa del iPhone."),
         "library": ("The iPhone dinner library for saving family recipes.", "El recetario del iPhone para guardar recetas de casa."),
         "shopping": ("A grocery list in Store mode on iPhone.", "Una lista del súper en el modo Tienda del iPhone."),
-        "scaler": ("Tomato eggs scaled for dinner and tomorrow’s lunch.", "Huevos con jitomate para la cena y el almuerzo de mañana."),
+        "scaler": ("The recipe scaler changes four eggs for two servings to six eggs for three.", "La calculadora de porciones ajusta la receta de cuatro huevos para dos personas a seis huevos para tres."),
         "pickup": ("A sample short pickup with six usable wraps, two set aside and four available for dinner.", "Ejemplo de pedido incompleto: seis tortillas utilizables, dos apartadas y cuatro para la cena."),
-        "recipes": ("Tomato eggs made with four eggs and one tomato.", "Huevos con jitomate preparados con cuatro huevos y un jitomate."),
+        "recipes": ("A recipe for two uses four eggs, one tomato and oregano to make scrambled eggs with tomato.", "La receta de huevos con jitomate para dos lleva cuatro huevos, un jitomate y orégano."),
         "receipt": ("Receipt review on iPhone showing two cans of black beans on the receipt and one actually received.", "Revisión en el iPhone de dos latas de frijoles negros en el ticket y una lata recibida."),
-        "calculator": ("Comparing the unit price and checkout cost of two grocery packs.", "Comparación del precio por unidad y del total de dos paquetes del súper."),
-        "estimate": ("A grocery estimate with a known subtotal, a spending limit and an unpriced item.", "Cuenta del súper con subtotal conocido, presupuesto y un producto sin precio."),
+        "calculator": ("The pack calculator compares six eggs for $2.40 with a dozen for $3.60.", "La calculadora compara seis huevos por 32 pesos con una docena por 48 pesos."),
+        "estimate": ("The grocery estimate leaves $5.10 for limes after $4.90 for beans and tortillas on a $10 budget.", "De un presupuesto de 100 pesos, la cuenta del súper deja 42 para limones después de gastar 58 en frijoles y tortillas."),
     }
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
@@ -281,6 +281,12 @@ def document(key, locale, body, indexing="prelaunch"):
         if key == "household":
             style += '<link rel="stylesheet" href="/assets/household-studio.css">'
         style += '<link rel="stylesheet" href="/assets/feature-plans.css">'
+    tool_attribute = ""
+    if key in kitchen_stories.TOOLS:
+        family = kitchen_stories.TOOL_FAMILY[key]
+        tool_attribute = f' data-tool="{key}" data-family="{family}"'
+        style += '<link rel="stylesheet" href="/assets/tool-studio.css">'
+        style += f'<link rel="stylesheet" href="/assets/tool-{family}.css">'
     chapter = next((name for name, pages in (
         ("kitchen", ("food", "pantry", "restock", "receipt")),
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
@@ -291,7 +297,7 @@ def document(key, locale, body, indexing="prelaunch"):
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">{style}</head><body data-chapter="{chapter}">{header(key,locale,other)}
+<link rel="stylesheet" href="/assets/site.css">{style}</head><body data-chapter="{chapter}"{tool_attribute}>{header(key,locale,other)}
 <main id="main" tabindex="-1">{body}</main>{footer(locale)}</body></html>'''
 
 
@@ -383,7 +389,7 @@ def calculator(locale):
         t("In this saved example, the dozen costs a dollar less. Reopen the comparison in History when the shelf price changes.",
           "Para llevar 24 tortillas, el paquete grande ahorra 4 pesos en este ejemplo. Puedes guardar el resultado en Historial.")
     )
-    return f'''<div class="wrap calc-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
+    return f'''<div class="wrap calc-page">
 {kitchen_stories.pack_intro(locale)}
 {tool}{kitchen_stories.pack_example(locale)}<section class="tool-next"><h2>{t("Plan the rest of your trip", "Prepara el resto de tu compra")}</h2>
 <p><a class="text-link" href="{route("estimate",locale)}">{t("Estimate the cost of your whole list","Calcula el costo de toda tu lista")} →</a> <a class="text-link" href="{route("list",locale)}">{t("Make a grocery list","Prepara tu lista del súper")} →</a></p>
@@ -428,6 +434,8 @@ def build(indexing="prelaunch"):
                 body=contact(locale)
             else:
                 body=field_guides.render(key,locale)
+            if key in kitchen_stories.TOOL_FOLLOWUPS:
+                body += kitchen_stories.tool_followup(locale, key)
             (directory/"index.html").write_text(document(key,locale,body,indexing).replace("/assets/", asset_prefix), encoding="utf-8")
             entry = ET.SubElement(sitemap,f"{{{namespace}}}url")
             ET.SubElement(entry,f"{{{namespace}}}loc").text=ORIGIN+path

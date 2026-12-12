@@ -1,0 +1,83 @@
+/* Keep print layouts and prices independent of the on-screen accents. */
+@media screen {
+  [data-tool] #main {
+    --ft-deep: #2c192d;
+    --ft-primary: #762460;
+    --ft-positive: #315724;
+    --ft-rule: #e7dfe6;
+    --ft-tint: #edf6d9;
+    --ft-accent: var(--ft-positive);
+  }
+  [data-family="cook"] #main { --ft-tint: #f4edfc; --ft-accent: #702356; }
+  [data-family="costs"] #main { --ft-tint: #fff1df; --ft-accent: #823e14; }
+}
+
+@media screen {
+  #main .ks-workspace-intro .ks-copy:has(.ft-pear) { display:flow-root; }
+  #main .ks-workspace-intro .ks-copy .ks-kicker a {
+    display:inline-flex; align-items:center; min-height:44px;
+    margin-block:-.36rem; color:var(--ft-accent);
+    padding:0; border:0; background:transparent; text-align:left; text-decoration:underline; text-underline-offset:.2em;
+    overflow-wrap:anywhere; text-decoration-thickness:1px;
+  }
+  #main .ks-workspace-intro .ks-kicker a span { font-size:1.1em; }
+  #main .ft-pear {
+    float:right; width:clamp(7rem, 16vw, 12.75rem); height:auto; aspect-ratio:1; object-fit:contain;
+    margin:0 1% .2rem 1.25rem;
+  }
+  [data-tool=calculator] #main .ft-pear, [data-tool=recipes] #main .ft-pear {
+    width:clamp(4.2rem,8vw,7.5rem); margin-right:0;
+  }
+  #main .ft-next, #main .fg .fg-workflow:has(.ft-example) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(19rem,.84fr);
+    align-items:center; gap:clamp(1.1rem,4vw,4rem);
+    padding:clamp(1.1rem,3.6vw,3.1rem); border-radius:1.7rem; border:0;
+    background:var(--ft-tint); color:var(--ft-deep);
+    max-width:76rem; margin-block:clamp(1.8rem,4vw,3.9rem);
+  }
+  #main :is(.ft-next, .fg-workflow:has(.ft-example)) h2 {
+    margin:0 0 .85rem; font:790 clamp(1.85rem,3.7vw,3rem)/1.06 var(--text-face);
+    color:var(--ft-deep); letter-spacing:-.038em; overflow-wrap:anywhere;
+  }
+  #main :is(.ft-next .ft-label, .fg-workflow:has(.ft-example) .fg-proof-label) {
+    color:var(--ft-accent); font:750 1rem/1.35 var(--text-face);
+    letter-spacing:0; text-transform:none; margin-bottom:.6rem;
+  }
+  #main .ft-next p:not(.ft-label) { max-width:42ch; line-height:1.5; margin-bottom:.6rem; }
+  #main .ft-next .text-link {display:inline-flex;align-items:center; gap:.5rem; min-height:44px; color:var(--ft-primary)}
+  #main .ft-example {
+    margin:0; max-width:25rem; justify-self:center; min-width:0; width:100%;
+    background:white; padding:clamp(.75rem,1.75vw,1.5rem);
+    border-radius:1.35rem; box-shadow:0 9px 28px #3220330a,0 1px 3px #32203312;
+  }
+  #main .ft-example a { display:block; color:var(--ft-primary); text-decoration:none; }
+  #main .ft-example a img { display:block; width:100%; height:auto; border-radius:.8rem; }
+  #main .ft-example a > span {
+    display:flex; gap:.5em; align-items:center; min-height:44px; padding:.4rem 0;
+    text-decoration:underline; text-underline-offset:.23em;
+    font:730 1rem/1.25 var(--text-face); overflow-wrap:anywhere;
+  }
+  #main .ft-example figcaption {
+    color:#514651; font:490 1rem/1.45 var(--text-face); margin:0; text-align:start;
+  }
+  @container reading-page (max-width:48em) {
+    #main .ft-next, #main .fg .fg-workflow:has(.ft-example) { grid-template-columns:minmax(0,1fr); }
+    #main .ft-next p:not(.ft-label) { max-width:none; }
+    #main .ks-workspace-intro .ks-copy .ft-pear { width:clamp(4rem,17vw,6rem); margin:0 0 .25rem .5rem; }
+  }
+  @media screen and (max-width:359px) {
+    #main .ks-workspace-intro .ks-copy .ft-pear { display:none; }
+    #main .ks-workspace-intro .ks-kicker a { font-size:.89rem; }
+  }
+  @media screen and (min-width:360px) and (max-width:780px) {
+    #main .ks-workspace-intro .ks-copy .ft-pear { width:clamp(3.4rem,16vw,5.5rem); margin:0 0 .15rem .5rem; }
+    #main .ks-workspace-intro .ks-kicker a { font-size:.92rem; }
+    #main .ks-pack-intro .ks-kicker { text-align:left; }
+    #main .ks-pack-intro .ks-copy h1 { clear:none; }
+  }
+  @container reading-page (max-width:16em) {
+    #main .ft-next, #main .fg .fg-workflow:has(.ft-example) { padding:.42rem; }
+    #main .ft-example { padding:.42rem; }
+  }
+}
+@media print { .ft-pear, .ft-next, .ft-example {display:none} }

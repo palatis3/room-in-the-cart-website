@@ -28,7 +28,10 @@ for (const market of markets) {
     await added.locator('[name="amount"]').fill('1,5');
     await added.locator('[name="unit"]').fill(market.unit);
     await expect(food.last().locator('dd').last()).toHaveText(market.empty);
+    const stock = tool.locator('[data-stock-summary]');
+    await expect(stock).not.toContainText('Arroz');
     await added.locator('[name="have"]').fill('1/3');
+    await expect(stock).toContainText('Arroz · ⅓ ' + market.unit);
     await expect(food.last().locator('dd').last()).toHaveText('1⅙ ' + market.unit);
     await page.reload();
     await expect(tool.locator('[data-result-name]')).toHaveText('Prueba 1');
@@ -37,7 +40,9 @@ for (const market of markets) {
     await expect(food.last().locator('dd').last()).toHaveText(market.enough);
     await added.locator('[data-remove]').click();
     await expect(rows).toHaveCount(3);
+    await expect(stock).not.toContainText('Arroz');
     await form.locator('[name="original"]').fill('0');
+    await expect(stock).toBeHidden();
     await form.locator('[type="submit"]').click();
     await expect(form.locator('[name="original"]')).toBeFocused();
     await expect(form.locator('[name="original"]')).toHaveAttribute('aria-invalid', 'true');

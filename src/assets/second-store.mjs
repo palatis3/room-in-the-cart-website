@@ -179,7 +179,16 @@ export function enhanceSecondStore(section) {
   start.href = '#ss-inputs';
   start.firstElementChild.textContent = copy.start;
   section.dataset.enhanced = '';
-  if (fromEstimate) form.focus();
+  if (fromEstimate) {
+    // site.js measures the sticky header after this module. Show the heading
+    // and transfer note once its scroll padding has been set.
+    const showEstimate = () => {
+      form.focus({preventScroll:true});
+      section.scrollIntoView({block:'start', behavior:'instant'});
+    };
+    if (document.readyState === 'complete') showEstimate();
+    else document.addEventListener('DOMContentLoaded', showEstimate, {once:true});
+  }
 }
 
 if (typeof document !== 'undefined') {

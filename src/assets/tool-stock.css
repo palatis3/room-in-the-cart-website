@@ -1,0 +1,367 @@
+/* The same inputs serve the shelf count, the shopping list and the monthly plan. */
+@media screen {
+  #main :is(#worksheet, .restock-work, .fg-month) {
+    --stock-muted: #554b55;
+    --stock-edge: #8b818c;
+    --stock-pad: clamp(1rem, 2vw, 1.65rem);
+    color: var(--ft-deep);
+  }
+  #main #worksheet, #main .restock-work > section, #main .fg-month {
+    padding: var(--stock-pad);
+    background: white;
+    border: 1px solid var(--ft-rule);
+    border-radius: 1.55rem;
+    box-shadow: none;
+    min-width: 0;
+  }
+  #main :is(#worksheet, .restock-work, .fg-month) h2 {
+    font: 780 clamp(1.6rem, 2.5vw, 2.15rem)/1.1 var(--text-face);
+    color: var(--ft-deep);
+    letter-spacing: -.032em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  #main #worksheet .fg-sheet-head { border: 0; padding: 0; margin: 0 0 .85rem; gap: .45rem 1rem; }
+  #main :is(#worksheet, .restock-work, .fg-month) :is(input:not([type=checkbox]), select) {
+    border: 1px solid var(--stock-edge);
+    border-radius: .68rem;
+    min-width: 0;
+    min-height: 46px;
+    font: 540 1rem/1.3 var(--text-face);
+    font-variant-numeric: tabular-nums;
+    background: white;
+    color: var(--ft-deep);
+  }
+  #main :is(#worksheet, .restock-work, .fg-month) input:not([type=checkbox]) { padding: .56rem .66rem; }
+  #main #worksheet input::placeholder { color: #6c626d; opacity: 1; }
+  #main :is(#worksheet, .restock-work, .fg-month) :is(input, select, button, a):focus-visible {
+    outline: 3px solid var(--ft-primary);
+    outline-offset: 2px;
+  }
+  #main :is(#worksheet, .restock-work, .fg-month) input[aria-invalid=true] { border: 2px solid #922348; background: #fff5f6; }
+  #main :is(#worksheet, .restock-work, .fg-month) button {
+    cursor: pointer;
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  #main :is(#worksheet, .restock-work, .fg-month) button:disabled { cursor: default; }
+  #main :is(#worksheet, .restock-work, .fg-month) a { text-underline-offset: .22em; }
+  #main :is(#worksheet .fg-quick-fields button, #worksheet [data-add-line], #restock-results [data-restock-add], .fg-month .button) {
+    background: var(--ft-primary);
+    border: 0;
+    border-radius: 2rem;
+    color: white;
+    padding: .7rem 1.2rem;
+    font-weight: 735;
+    text-align: center;
+  }
+  #main :is(#worksheet .fg-quick-fields button, #worksheet [data-add-line], #restock-results [data-restock-add], .fg-month .button):hover {
+    background: var(--ft-deep);
+  }
+  #main #worksheet :is(.fg-add-row:not([data-add-line]), .fg-print-button) {
+    color: var(--ft-primary);
+    font-weight: 680;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: .22em;
+    padding: .35rem .15rem;
+  }
+  #main #worksheet .fg-draft-note, #main #worksheet .fg-print-scope, #main .restock-work .restock-hint {
+    font-size: .96rem; color: var(--stock-muted); line-height: 1.4;
+  }
+  #main #worksheet [data-sheet-example]:not([hidden]) {
+    width: fit-content;
+    font-size: .96rem;
+    line-height: 1.32;
+    font-weight: 720;
+    color: var(--ft-positive);
+  }
+
+  /* Keep labels aligned with the fields even when a row has a second question. */
+  #main #worksheet > table, #main .fg-month table { border-spacing: 0; border-collapse: separate; }
+  #main #worksheet > table thead, #main .fg-month table thead { background: transparent; }
+  #main #worksheet > table thead th, #main .fg-month table thead th {
+    background: var(--ft-tint); color: var(--ft-accent); border: 0;
+    padding: .75rem .5rem; font-weight: 730; font-size: .98rem;
+  }
+  #main :is(#worksheet, .fg-month) thead th:first-child { border-radius: .8rem 0 0 .8rem; }
+  #main :is(#worksheet, .fg-month) thead th:last-child { border-radius: 0 .8rem .8rem 0; }
+  #main #worksheet > table tbody tr { background: white; }
+  #main #worksheet > table tbody tr:focus-within { background: #f6faef; }
+  #main #worksheet .fg-cell-name { color: var(--stock-muted); font-weight: 690; }
+  #main #worksheet [data-bean-choice] { font-size: .96rem; font-weight: 610; line-height: 1.35; }
+  #main #worksheet [data-bean-choice] select { padding-inline: .42rem; }
+  #main #worksheet .fg-row-dinner:not([hidden]) { color: var(--ft-positive); font-weight: 650; }
+  #main #worksheet .fg-row-dinner a { display: flex; min-height: 44px; align-items: center; }
+  #main #worksheet > .fg-print-actions:not(p) { gap: .6rem 1.35rem; }
+  #main #worksheet :is(.fg-print-actions, .fg-list-starters) button { max-width: 100%; }
+
+  /* Keep filtering and printing a location together. */
+  #main .fg-pantry #worksheet { container: shelf / inline-size; }
+  #main #worksheet [data-pantry-location-controls]:not([hidden]) {
+    background: var(--ft-tint);
+    border-radius: 1rem;
+    margin: .3rem 0 .65rem;
+    padding: 1rem;
+  }
+  #main #worksheet .fg-pantry-location label { color: var(--ft-positive); font-size: 1.1rem; font-weight: 735; }
+  #main #worksheet .fg-place-picker { color: var(--ft-deep); font-weight: 660; }
+  #main #worksheet [data-place-label] { padding-inline: .7rem 2rem; }
+  #main #worksheet #pantry-place-help { flex-basis: 100%; color: #37462f; font-size: 1rem; line-height: 1.38; }
+  #main #worksheet [data-pantry-location-count] { font-weight: 700; color: var(--ft-positive); }
+  #main #worksheet .fg-pantry-counted-link { padding-block: .35rem; font-weight: 740; }
+  #main #worksheet .fg-pantry-print { margin-bottom: .9rem; }
+  #main #worksheet [data-count-actions] { gap: .3rem 1.25rem; }
+  #main .fg-inventory-notes .fg-pantry-result { color: var(--ft-positive); background: var(--ft-tint); border-radius: 1.35rem; }
+  #main .fg-inventory-notes .fg-pantry-result a { color: var(--ft-primary); }
+  @container shelf (min-width: 34rem) {
+    #main #worksheet > table tbody tr td { vertical-align: top; padding: .65rem .35rem; border-top: 0; }
+    #main #worksheet th:first-child { width: 28%; }
+    #main #worksheet th:nth-child(2) { width: 20%; }
+  }
+  @container shelf (max-width: 33.99rem) {
+    #main #worksheet > table, #main #worksheet > table tbody { display: block; }
+    #main #worksheet > table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #main #worksheet > table tbody tr {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+      gap: .65rem; padding-block: .85rem; margin-bottom: 0; border-top: 1px solid var(--ft-rule);
+    }
+    #main #worksheet > table tbody tr td { display: block; min-width: 0; padding: 0; border: 0; }
+    #main #worksheet .fg-cell-name { display: block; margin: 0 0 .25rem; font-size: .95rem; }
+  }
+  /* A vertical list never uses a third column just for the location. */
+  @container shelf (min-width: 15rem) and (max-width: 33.99rem) {
+    #main #worksheet > table tbody tr { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @container shelf (max-width: 22rem) {
+    #main #worksheet > table tbody tr td:is(:first-child, :last-child) { grid-column: 1/-1; }
+  }
+
+  /* Separate the list starter, the two working modes and the print actions. */
+  #main .fg-list .fg-tool-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
+  #main #worksheet .fg-quick-grocery {
+    margin: .65rem 0 .85rem; padding: .9rem 1rem;
+    background: var(--ft-tint); border-radius: 1.12rem;
+  }
+  #main #worksheet .fg-quick-grocery label { color: var(--ft-positive); font-size: 1.12rem; font-weight: 750; }
+  #main #worksheet .fg-quick-grocery [data-sheet-status] { font-weight: 675; color: var(--ft-positive); }
+  #main #worksheet .fg-quick-fields { gap: .6rem; }
+  #main #worksheet .fg-quick-fields input { font-size: 1.04rem; }
+  #main #worksheet .fg-sheet-toolbar { gap: .3rem 1.15rem; align-items: center; }
+  #main #worksheet .fg-view-switch {
+    background: #f6f0f6; padding: .2rem; gap: .15rem;
+    border: 0; border-radius: 2rem;
+  }
+  #main #worksheet .fg-view-switch button {
+    padding: .55rem 1rem; border-radius: 2rem;
+    font-size: 1rem; font-weight: 720; color: var(--ft-primary);
+  }
+  #main #worksheet .fg-view-switch button[aria-pressed=true] { color: white; background: var(--ft-primary); }
+  #main #worksheet .fg-view-switch button[aria-pressed=false]:hover { color: var(--ft-deep); background: white; }
+  #main #worksheet #fg-have-help { margin: .75rem 0; line-height: 1.4; font-size: 1rem; color: var(--ft-deep); }
+  #worksheet:is([data-view=store], :has(.fg-import-receipt:not([hidden])), :has([data-list-views][hidden])) #fg-have-help { display: none; }
+  #main #worksheet .fg-picked label { min-width: 44px; gap: .5rem; }
+  #main #worksheet :is(.fg-picked, .fg-store) input[type=checkbox] {
+    width: 1.35rem; height: 1.35rem; accent-color: var(--ft-positive); cursor: pointer;
+  }
+  #main #worksheet > table tbody tr:has(.fg-picked input:checked) { background: var(--ft-tint); }
+  #main #worksheet .fg-import-receipt:not([hidden], [data-last-import]) {
+    background: var(--ft-tint); color: var(--ft-positive); border: 0; border-radius: 1rem;
+    padding: .7rem .95rem .25rem;
+  }
+  #main #worksheet [data-saved-pricing] { color: var(--ft-deep); background: #f6f1f7; padding: .5rem .65rem; border: 0; border-radius: .65rem; }
+  #main #worksheet .fg-estimate-next:not([hidden]) {
+    margin-top: 1rem; padding: 1rem 1.25rem; border: 0;
+    background: var(--ft-tint); border-radius: 1rem;
+  }
+  #main #worksheet .fg-estimate-next p { margin: .2rem 0 0; line-height: 1.4; color: #37462f; }
+  #main #worksheet .fg-estimate-next a { font-weight: 750; color: var(--ft-primary); }
+  @container grocery-sheet (min-width: 41.01rem) {
+    #main #worksheet > table td { vertical-align: top; padding: .58rem .35rem; }
+    #main #worksheet .fg-picked label { justify-content: center; }
+    #main #worksheet > table th:first-child { text-align: center; }
+  }
+  @container grocery-sheet (max-width: 41rem) {
+    #main #worksheet > table tbody tr { padding-block: .65rem 1rem; }
+    #main #worksheet .fg-picked { align-self: center; }
+    #main #worksheet .fg-cell-name { font-size: .96rem; }
+  }
+  @container grocery-sheet (max-width: 24rem) {
+    #main #worksheet .fg-view-switch { width: 100%; }
+    #main #worksheet .fg-view-switch button { flex: 1 1 auto; padding-inline: .45rem; }
+    #main #worksheet .fg-sheet-toolbar { gap: .2rem .9rem; }
+  }
+
+  /* In the store, show progress before the aisle groups. */
+  #main #worksheet .fg-store { border: 0; }
+  #main #worksheet .fg-store-summary {
+    background: var(--ft-tint); color: var(--ft-positive); border: 0;
+    padding: .75rem 1rem; border-radius: 1rem;
+  }
+  #main #worksheet [data-store-progress] { font-size: 1.12rem; font-weight: 730; line-height: 1.3; }
+  #main #worksheet :is(.fg-pick-amount, [data-store-undo], [data-pick-cancel]) {
+    color: var(--ft-primary); font-weight: 685; background: white;
+    border: 1px solid #bba8b8; border-radius: 2rem; padding: .5rem 1rem;
+  }
+  #main #worksheet [data-store-undo]:disabled { background: none; color: #5c6256; border-color: transparent; padding-inline: 0; }
+  #main #worksheet .fg-store h3 {
+    color: var(--ft-deep); background: none; border-bottom: 2px solid var(--ft-rule);
+    padding: .65rem 0; letter-spacing: -.02em; font-size: 1.28rem;
+  }
+  #main #worksheet .fg-store li:has(input:checked) { background: #f6faef; }
+  #main #worksheet .fg-store-name { font-weight: 710; font-size: 1.08rem; }
+  #main #worksheet .fg-store-name small { color: var(--stock-muted); font-size: .96rem; line-height: 1.38; }
+  #main #worksheet .fg-store-amount { color: var(--ft-positive); font-weight: 680; }
+  #main #worksheet .fg-pick-editor { background: #f5f0f6; border-radius: 1rem; padding: .85rem; margin-bottom: .6rem; }
+  #main #worksheet .fg-pick-editor button { border-radius: 2rem; padding: .6rem .9rem; font-weight: 700; }
+  @container grocery-sheet (min-width: 33rem) {
+    #main #worksheet .fg-store li { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .6rem; padding-block: .55rem; }
+    #main #worksheet .fg-pick-amount { margin: 0; max-width: 100%; }
+    #main #worksheet .fg-pick-editor { grid-column: 1/-1; }
+  }
+
+  /* Personal daily rates and amounts already at home are separate decisions. */
+  #main .fg-list .fg-month { container: month / inline-size; max-width: 60rem; margin-inline: auto; background: white; }
+  #main .fg-month :is(form, header, p) { max-width: none; }
+  #main .fg-month h2 { max-width: 32ch; }
+  #main .fg-month-controls { align-items: end; margin-block: 1.1rem; background: var(--ft-tint); border-radius: 1rem; padding: 1rem; }
+  #main .fg-month-controls label { flex: 1 1 6rem; min-width: 0; }
+  #main .fg-month-controls input { width: 100%; }
+  #main .fg-month :is([data-month-total], [data-month-needed]) { color: var(--ft-positive); font-variant-numeric: tabular-nums; font-weight: 760; }
+  #main .fg-month-print { border-radius: 2rem; padding: .65rem 1rem; border-color: var(--stock-edge); color: var(--ft-primary); background: white; font-weight: 690; }
+  #main .fg-month [data-month-shopping] { border-top: 1px solid var(--ft-rule); padding-top: 1rem; }
+  #main .fg-month [data-month-shopping] h3 { font-size: 1.6rem; letter-spacing: -.025em; }
+  #main .fg-month [data-month-status] { color: var(--ft-positive); font-weight: 680; }
+  #main .fg-month [data-month-to-list] { margin-top: 1rem; }
+  @container month (max-width: 27rem) {
+    #main .fg-month :is(table,tbody,td,th) { display: block; border: 0; }
+    #main .fg-month thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #main .fg-month tbody tr { display: grid; grid-template-columns: minmax(0,1fr); gap: .45rem; padding-block: .8rem; border-top: 1px solid var(--ft-rule); }
+    #main .fg-month tbody th { grid-column: 1/-1; color: var(--ft-deep); font-size: 1.1rem; font-weight: 740; padding: 0; }
+    #main .fg-month tbody td { padding: 0; }
+    #main .fg-month [data-month-food] td::before { content: attr(data-caption); display: block; color: var(--stock-muted); font-weight: 640; margin-bottom: .3rem; }
+    #main .fg-month [data-month-food] [data-month-total]::before { content: "Total"; }
+  }
+  @container month (min-width: 15rem) and (max-width: 27rem) {
+    #main .fg-month [data-month-food] { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }
+  }
+
+  /* Each order line links back to its own food, even after renaming it. */
+  #main .restock-work { grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
+  #main #restock-counts { container: stock-counts / inline-size; }
+  #main #restock-counts > p:not(.restock-status) { color: var(--stock-muted); font-size: 1rem; line-height: 1.4; }
+  #main .restock-rows { gap: 1.4rem; margin-block: 1.1rem; }
+  #main .restock-rows fieldset { border: 0; padding: 0; }
+  #main .restock-rows legend {
+    float: left; width: 100%; padding: .8rem 0 .6rem; border-top: 1px solid var(--ft-rule);
+    color: var(--ft-primary); font-size: 1.15rem; font-weight: 745; line-height: 1.25;
+  }
+  #main .restock-rows [data-row-label] { display: block; color: var(--stock-muted); font-size: .98rem; margin-bottom: .15rem; }
+  #main .restock-rows [data-reviewed] [data-row-label] { color: var(--ft-positive); }
+  #main .restock-rows fieldset > label { clear: both; }
+  #main .restock-rows label { font-size: .99rem; font-weight: 660; line-height: 1.3; }
+  #main .restock-rows input { margin-block: .32rem .7rem; font-weight: 625; }
+  #main .restock-rows [name=food] { scroll-margin-top: 5rem; }
+  #main .restock-fields { gap: .15rem .8rem; }
+  #main .restock-count-result { margin: 0; padding: .6rem .85rem .85rem; }
+  /* Changing from one can to several shouldn't move the receive action to a new line. */
+  #main .restock-result-line { display: grid; grid-template-columns: minmax(0,1fr) fit-content(38%); }
+  #main .restock-count-result .restock-row-answer { font-weight: 760; font-size: 1.1rem; background: transparent; }
+  #main .restock-count-result [data-restock-math] { font-size: 1rem; }
+  #main .restock-result-line [data-restock-receive] { color: var(--ft-primary); font-weight: 720; text-underline-offset: .22em; }
+  #main .restock-error { color: #922348; font-weight: 700; }
+  #main .restock-work #restock-results { background: var(--ft-tint); border: 0; container: stock-order / inline-size; }
+  #main #restock-results #restock-result-title { color: var(--ft-positive); }
+  #main #restock-results :is(.restock-breakdown, [data-restock-print]) { text-underline-offset: .22em; font-weight: 700; }
+  #main .restock-ledger li { border-color: #c2d2af; padding-block: .7rem; }
+  #main .restock-ledger [data-omitted] { color: var(--stock-muted); }
+  #main #restock-results [data-restock-use] {
+    color: var(--ft-primary); background: white; padding: .4rem .65rem; border-radius: .65rem;
+    font-weight: 690; border: 1px solid currentColor; text-align: left; max-width: 12rem;
+  }
+  #main #restock-results [data-restock-scope] { font-size: .98rem; margin-bottom: .25rem; }
+  #main .restock-ledger li:first-child { border-top: 1px solid #c2d2af; }
+  #main .restock-line { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) auto minmax(44px,max-content); gap: .4rem .8rem; line-height: 1.3; }
+  #main .restock-line > strong { font-size: 1.08rem; font-weight: 740; }
+  #main .restock-line > span { color: var(--ft-positive); background: white; padding: .42rem .65rem; font-weight: 615; overflow-wrap: anywhere; max-width: 12rem; }
+  #main .restock-line b { font-weight: 790; }
+  #main .restock-ledger dl { margin-top: .65rem; gap: .24rem; }
+  #main .restock-ledger dl div { gap: .8rem; line-height: 1.35; }
+  #main .restock-ledger dd { min-width: 1ch; overflow-wrap: anywhere; }
+  #main .restock-line .stock-edit {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+    color: var(--ft-primary); font-size: 1rem; font-weight: 700; white-space: nowrap;
+  }
+  #main .restock-work:has([data-restock-editor][hidden]) .stock-edit { display: none; }
+  #main .restock:not([data-restoring]) .restock-work:has([data-restock-editor][hidden]) { grid-template-columns: minmax(0,48rem); justify-content: center; }
+  #main #restock-results .restock-transfer { margin: 1rem 0 .35rem; }
+  #main #restock-results .restock-transfer a { text-decoration: underline; color: var(--ft-primary); }
+  #main #restock-results [data-restock-feedback]:not(:empty) { font-weight: 690; color: var(--ft-deep); }
+  #main #restock-results .restock-snapshot { background: white; color: var(--ft-positive); border-radius: 1.15rem; }
+  #main #restock-results .tool-plan-note { border-color: #c2d2af; }
+  @container stock-counts (min-width: 34rem) {
+    #main .restock-fields { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  }
+  @container stock-counts (max-width: 15rem) {
+    #main .restock-fields, #main .restock-result-line { grid-template-columns: minmax(0,1fr); }
+  }
+  @container stock-order (max-width: 23rem) {
+    #main .restock-line { grid-template-columns: minmax(0,1fr) auto; }
+    #main #restock-results .restock-line > :is(span,[data-restock-use]) { grid-column: 1; justify-self: start; max-width: 100%; }
+    #main .restock-line .stock-edit { grid-area: 1 / 2 / 3; min-width: 44px; }
+    #main #restock-results [data-restock-add] { width: 100%; }
+  }
+  @container stock-order (max-width: 15rem) {
+    #main .restock-line { grid-template-columns: minmax(0,1fr); }
+    #main .restock-line .stock-edit { grid-area: auto; justify-self: start; }
+    #main #restock-results .restock-snapshot .k-shelf { display: none; }
+  }
+}
+@media screen and (min-width: 62rem) and (min-height: 58rem) {
+  #main #restock-results:has([data-compact]) { position: sticky; top: calc(var(--site-header-height, 0px) + 1rem); }
+}
+@media screen and (max-width: 52rem) {
+  #main .fg-list .fg-tool-grid, #main .restock-work { grid-template-columns: minmax(0,1fr); }
+}
+@media screen and (max-width: 39rem) {
+  #main #worksheet, #main .restock-work > section, #main .fg-month {
+    --stock-pad: .9rem;
+    border-radius: 1.15rem;
+  }
+  #main #worksheet .fg-sheet-head { margin-bottom: .5rem; }
+  #main #worksheet .fg-quick-grocery { padding: .7rem; margin-block: .5rem .65rem; }
+  #main #worksheet .fg-quick-grocery label { font-size: 1rem; }
+  #main #worksheet .fg-quick-fields input { font-size: 1rem; }
+  #main #worksheet .fg-quick-fields button { padding: .6rem .85rem; }
+  #main #worksheet .fg-pantry-location [data-pantry-location-controls] { padding: .8rem; }
+  #main #worksheet .fg-pantry-location .fg-place-picker { width: 100%; }
+  #main #worksheet .fg-pantry-location label { font-size: 1.02rem; }
+}
+@media screen and (max-width: 22rem) {
+  #main #worksheet, #main .restock-work > section, #main .fg-month { --stock-pad: .72rem; }
+  #main #worksheet .fg-sheet-head h2 { font-size: 1.44rem; }
+  #main #worksheet .fg-quick-grocery { padding: 0; background: white; }
+  #main #worksheet .fg-quick-fields { gap: .4rem; }
+}
+@media (forced-colors: active) {
+  #main #worksheet .fg-view-switch button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+  #main #restock-results { outline: 1px solid CanvasText; }
+}
+@media print {
+  #fg-have-help, .stock-edit, .restock-ledger [data-omitted] { display: none !important; }
+  #main #worksheet table :is(th, td), #main .fg-month table :is(th, td) { color: black; background: white; border-bottom: 1px solid #888; }
+  #main #worksheet table th { border-top: 1.5pt solid black; }
+  #main #worksheet .fg-sheet-head h2, #main .fg-month h2, #main #restock-result-title { color: black; font-size: 17pt; }
+  #main .restock-work dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem 1.25rem; }
+  #main .restock-work dl > div { display: grid; align-content: start; line-height: 1.2; font-size: 10.5pt; }
+  #main .restock-work dd { font-size: 12pt; }
+  #main .restock-ledger li { break-inside: avoid; padding-block: .85rem; }
+}
+@media screen {
+  @container reading-page (max-width: 49rem) {
+    #main .fg-pantry .fg-tool-grid, #main .fg-list .fg-tool-grid { grid-template-columns:minmax(0,1fr); }
+  }
+}

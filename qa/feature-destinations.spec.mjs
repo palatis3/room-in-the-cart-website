@@ -92,7 +92,13 @@ for (const locale of ['en-US', 'es-MX']) {
               .map(link => new URL(link.href).pathname);
           });
           expect(styles.filter(path => /\/feature-(tools|guides|plans)\.css$/.test(path))).toHaveLength(1);
-          expect(styles.at(-1)).toMatch(new RegExp(`^/assets/v/[^/]+/feature-${group}[.]css$`));
+          const baseStyle = styles.at(group === 'tools' ? -3 : -1);
+          expect(baseStyle).toMatch(new RegExp(`^/assets/v/[^/]+/feature-${group}[.]css$`));
+          if (group === 'tools') {
+            const family = await page.locator('body').getAttribute('data-family');
+            expect(family).toMatch(/^(cook|stock|costs)$/);
+            expect(styles.slice(-2)).toEqual(['studio', family].map(key => baseStyle.replace('feature-tools.css', 'tool-' + key + '.css')));
+          }
           await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 
           const selector = start.startsWith('#') ? `main a[href$="${start}"]:visible` : start;

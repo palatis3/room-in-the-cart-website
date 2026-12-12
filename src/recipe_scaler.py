@@ -15,11 +15,13 @@ COPY = {
         "home": "Home",
         "recipeName": "Tomato eggs", "egg": "Eggs", "tomato": "Tomatoes", "oregano": "Oregano",
         "eggUnit": "eggs", "tomatoUnit": "tomatoes", "originalYield": "Servings in the original recipe", "dinner": "For dinner", "lunch": "Extra servings for lunch (optional)",
-        "servingHelp": "Half and Double change dinner only. Your extra servings for lunch stay the same.", "half": "Half recipe for dinner", "double": "Double recipe for dinner",
+        "servingHelp": "Half and Double keep your extra lunch servings the same.", "half": "Half recipe for dinner", "double": "Double recipe for dinner",
         "firstAmount": "{item} · {original} → {amount}", "tooLarge": "Enter a smaller original serving count to use this shortcut.",
         "cardUnavailable": "This is the original recipe for two. Use Back to return to the amounts you entered.", "cardSaved": "Your changes stay with this page in this tab.", "cardIngredients": "Ingredients for the original two servings", "cardExample": "For two dinner servings, use 4 eggs, 1 tomato and oregano to taste. With 4 eggs at home, buy 1 tomato.",
         "editor": "Your recipe", "name": "Recipe name",
-        "ingredients": "Ingredients", "formatHelp": "Use the same unit for the recipe and the food at home. You can enter fractions like ½ or 1 1/2.",
+        "ingredients": "Ingredients", "formatHelp": "Use the same unit for the recipe and what you have at home. Fractions like ½ and 1 1/2 work too.",
+        "stock": "This assumes you have {items} at home.", "sampleStock": "4 eggs and 0 tomatoes",
+        "edit": "Edit amounts at home", "change": "Change servings", "tip": "Only measured shortages go on your list. Check ingredients marked “To taste” at home.",
         "item": "Ingredient", "amount": "Original amount", "unit": "Unit (optional)", "have": "On hand (optional)", "taste": "To taste",
         "add": "Add an ingredient", "remove": "Remove", "apply": "Show amounts for my servings", "reset": "Reset to example",
         "confirm": "Replace your recipe with the original tomato eggs example?", "print": "Print recipe",
@@ -51,11 +53,13 @@ COPY = {
         "home": "Inicio",
         "recipeName": "Huevos con jitomate", "egg": "Huevos", "tomato": "Jitomates", "oregano": "Orégano",
         "eggUnit": "huevos", "tomatoUnit": "jitomates", "originalYield": "Porciones de la receta original", "dinner": "Para la cena", "lunch": "Porciones extra para mañana (opcional)",
-        "servingHelp": "Media receta y Doble receta solo cambian la cena. Lo de mañana se conserva.", "half": "Media receta para la cena", "double": "Doble receta para la cena",
+        "servingHelp": "Si haces media receta o el doble, se conservan las porciones para mañana.", "half": "Media receta para la cena", "double": "Doble receta para la cena",
         "firstAmount": "{item} · {original} → {amount}", "tooLarge": "Anota un número menor de porciones originales para usar este botón.",
         "cardUnavailable": "Esta es la receta original para dos. Usa el botón Atrás para volver a las cantidades que anotaste.", "cardSaved": "Tus cambios se conservan en esta pestaña.", "cardIngredients": "Ingredientes para las dos porciones originales", "cardExample": "Para dos porciones de cena, usa 4 huevos, 1 jitomate y orégano al gusto. Si tienes los 4 huevos, compra 1 jitomate.",
         "editor": "Tu receta", "name": "Nombre de la receta",
         "ingredients": "Ingredientes", "formatHelp": "Usa la misma unidad para la receta y lo que tienes en casa. Puedes escribir ½ o 1 1/2.",
+        "stock": "El cálculo supone que tienes {items} en casa.", "sampleStock": "4 huevos y 0 jitomates",
+        "edit": "Editar cantidades en casa", "change": "Cambiar porciones", "tip": "Solo se agregan a tu lista los faltantes que tienen cantidad. Revisa en casa lo que va al gusto.",
         "item": "Ingrediente", "amount": "Cantidad original", "unit": "Unidad (opcional)", "have": "En casa (opcional)", "taste": "Al gusto",
         "add": "Agregar un ingrediente", "remove": "Quitar", "apply": "Ver cantidades para mis porciones", "reset": "Restablecer el ejemplo",
         "confirm": "¿Quieres reemplazar tu receta con el ejemplo original de huevos con jitomate?", "print": "Imprimir receta",
@@ -130,23 +134,27 @@ def render(locale):
     data = json.dumps({"copy": c, "example": starter, "pairedExample": paired}, ensure_ascii=False).replace("<", "\\u003c")
     yield_line = c["servingLine"].format(dinner=2, lunch=1, total=3, servings=c["manyServings"])
     action = f'<a class="rs-jump" data-rs-start href="#recipe-amounts">{c["openExample"]} ↓</a>'
-    opening = stories.tool_intro(locale, c["heading"], c["intro"], action, css_class="rs-hero")
-    return f'''<div class="wrap rs" id="card-servings" data-recipe-scaler data-locale="{locale}">
-<a class="back-link" href="{route("home", locale)}">← {c["home"]}</a>
+    opening = stories.tool_intro(locale, c["heading"], c["intro"], action, css_class="rs-hero", tool_key="scaler")
+    return f'''<div class="wrap rs" data-recipe-scaler data-locale="{locale}">
+
 {opening}
 <noscript><style>.rs .rs-editor, .rs .rs-result-actions {{display:none!important}} .rs .rs-layout {{grid-template-columns:minmax(0,48rem)}}</style></noscript>
+<div id="card-servings" tabindex="-1" role="region" aria-label="{c["change"]}">
 <section class="rs-card-fallback"><h2>{c["cardIngredients"]}</h2><p>{c["cardExample"]}</p><a href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a></section>
 <div class="rs-layout">
-<form class="rs-editor" data-editor inert novalidate><h2 data-yield-heading>{c["yieldHeading"]}</h2>
+<form class="rs-editor" data-editor inert novalidate><div class="rs-serving-block"><h2 data-yield-heading>{c["yieldHeading"]}</h2>
 <p class="rs-hint" data-card-note hidden>{c["cardUnavailable"]}</p>
 <div class="rs-servings">{field("original", c["originalYield"], "2", quantity=True)}{field("dinner", c["dinner"], "2", quantity=True)}{field("lunch", c["lunch"], "1", quantity=True)}</div>
 <div class="rs-presets"><button type="button" data-dinner-preset="half" aria-describedby="rs-preset-help">{c["half"]}</button><button type="button" data-dinner-preset="double" aria-describedby="rs-preset-help">{c["double"]}</button></div>
 <p class="rs-hint" id="rs-preset-help">{c["servingHelp"]}</p>
 <div class="rs-shopping-summary" aria-live="polite" aria-atomic="true"><strong data-total>{yield_line}</strong>
-<p data-first-amount>{c["firstAmount"].format(item=c["egg"], original="4 " + c["eggUnit"], amount="6 " + c["eggUnit"])}</p><p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b></p></div>
-<button class="button rs-show-result" type="submit">{c["apply"]}</button>
+<p data-first-amount>{c["firstAmount"].format(item=c["egg"], original="4 " + c["eggUnit"], amount="6 " + c["eggUnit"])}</p>
+<p data-stock-summary>{c["stock"].format(items=c["sampleStock"])}</p>
+<p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b>
+<a class="rs-jump" href="#rs-ingredients">{c["edit"]} ↓</a></p></div>
+<div class="rs-controls"><button class="button rs-show-result" type="submit">{c["apply"]}</button></div></div>
 
-<h2 class="rs-edit-title">{c["ingredients"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}<p class="rs-hint" id="rs-amount-help">{c["formatHelp"]} {c["amountHelp"]}</p>
+<h2 class="rs-edit-title" id="rs-ingredients" tabindex="-1">{c["ingredients"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}<p class="rs-hint" id="rs-amount-help">{c["formatHelp"]} {c["amountHelp"]}</p>
 <div data-ingredients>{initial_rows}</div><button type="button" data-add>+ {c["add"]}</button>
 <div class="rs-actions"><a class="rs-jump" href="#recipe-amounts">{c["seeResult"]} →</a><button type="button" data-reset>{c["reset"]}</button></div>
 <p class="rs-hint" data-saved>{c["save"]}</p></form>
@@ -155,11 +163,13 @@ def render(locale):
 <p class="rs-original" data-original>{c["originalLine"].format(original="2 " + c["manyServings"])}</p>
 <div class="rs-yield"><p data-yield>{yield_line}</p><p data-factor>{c["scaleLine"].format(factor="1½")}</p></div>
 <ul class="rs-ledger" data-results>{sample_rows(c, locale)}</ul>
-<div class="rs-result-actions" data-result-actions inert><button type="button" data-transfer>{c["send"]}</button>
-<button type="button" data-print>{c["print"]}</button></div>
+<div class="rs-result-actions" data-result-actions inert><p class="rs-hint">{c["tip"]}</p>
+<button type="button" data-transfer>{c["send"]}</button>
+<button type="button" data-print>{c["print"]}</button>
+<a href="#card-servings">{c["change"]} <span aria-hidden="true">↑</span></a></div>
 <div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true"></p>
 <a href="{route("list", locale)}#worksheet" data-open-list hidden>{c["openList"]} →</a></div>
-<noscript><p>{c["noJS"]}</p></noscript></section></div>
+<noscript><p>{c["noJS"]}</p></noscript></section></div></div>
 <p class="rs-sr" role="status" aria-live="polite" data-status></p>
 <nav class="rs-next" aria-label="{c["related"]}"><h2>{c["related"]}</h2>
 <a href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a><a href="{route("list", locale)}">{c["listLink"]} →</a><a href="{route("meals", locale)}">{c["plannerLink"]} →</a></nav>
