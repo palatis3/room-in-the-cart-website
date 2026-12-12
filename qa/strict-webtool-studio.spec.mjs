@@ -150,6 +150,19 @@ for (const locale of ['en-US', 'es-MX']) {
       const control = page.locator(selector);
       await expect(control).toBeVisible();
       expect((await control.boundingBox()).height, key).toBeLessThan(230);
+      if (key === 'recipes') {
+        // Complete words must fit even when the phone needs several lines.
+        expect(await control.evaluate(el => {
+          const text = el.firstChild;
+          return [...text.data.matchAll(/\S+/g)].every(match => {
+            const range = document.createRange();
+            const start = match.index;
+            range.setStart(text, start);
+            range.setEnd(text, start + match[0].length);
+            return range.getClientRects().length === 1;
+          });
+        })).toBe(true);
+      }
       expect(await control.evaluate(el => el.scrollWidth - el.clientWidth), key).toBeLessThanOrEqual(1);
     }
   });

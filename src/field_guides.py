@@ -498,7 +498,7 @@ def recipe_example(locale):
 <noscript><p>{t("For two meals, buy four more eggs and two tomatoes.", "Para las dos comidas compra cuatro huevos más y dos jitomates.")}</p></noscript></div>
 <div class="cook-basket"><dl><div><dt>{t("Recipe total", "Total de la receta")}</dt><dd data-recipe-total>{t("4 eggs and 1 tomato", "4 huevos y 1 jitomate")}</dd></div>
 <div><dt>{t("To buy", "Por comprar")}</dt><dd data-recipe-buy aria-live="polite">{t("1 tomato", "1 jitomate")}</dd></div></dl>
-<a class="button" data-recipe-plan-servings href="{route('scaler', locale)}?recipe=tomato-eggs#card-servings">{t("Open the serving calculator", "Abrir la calculadora de porciones")} <span aria-hidden="true">→</span></a>
+<a class="button" data-recipe-plan-servings href="{route('scaler', locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings", "Ajustar porciones")} <span aria-hidden="true">→</span></a>
 <p class="fg-sample-note">{t("Your saved list only changes if you add the missing items.", "Tu lista guardada solo cambia si agregas lo que falta.")}</p></div></section>'''
 
 
