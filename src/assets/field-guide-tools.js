@@ -189,7 +189,7 @@ if (worksheet) {
     }
     return '';
   }
-  function priceText(pricing, dinner, selection) {
+  function priceText(pricing, dinner, selection, shownAmount) {
     const warning = savedPackWarning(pricing);
     if (warning) return warning;
     const prices = Object.entries(pricing.prices).filter(([,value]) => value !== '').map(([code,value]) =>
@@ -199,7 +199,10 @@ if (worksheet) {
     if (pricing.purchase) {
       const currency = pricing.purchase.currency;
       const decision = purchaseText(pricing.purchase,pricing.count,pricing.prices[currency],currency,document.documentElement.lang,selection);
-      if (decision) return pricing.count + ' × ' + pricing.basisLabel + '\n' + decision;
+      if (decision) {
+        const packs = pricing.count + ' × ' + pricing.basisLabel;
+        return packs === shownAmount ? decision : packs + '\n' + decision;
+      }
     }
     // Older comparisons saved the quantity and letter without a target.
     // Let the whole label wrap below the single-line field on small screens.
@@ -1106,7 +1109,10 @@ if (worksheet) {
             const price = document.createElement('small');
             price.className = 'fg-store-price';
             price.toggleAttribute('data-check-pack', notices.has(row));
-            price.textContent = priceText(prices.get(row), dinnerRow(row), prices.values());
+            // Full pack quantities also have a dedicated amount on the store row.
+            // Retain the whole target when that amount shows a partial pickup.
+            const shownAmount = !dinnerRow(row) && !row.dataset.partial ? quantity : '';
+            price.textContent = priceText(prices.get(row), dinnerRow(row), prices.values(), shownAmount);
             product.append(price);
           }
           const amount = document.createElement('span');

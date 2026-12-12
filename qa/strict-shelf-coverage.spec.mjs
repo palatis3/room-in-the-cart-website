@@ -93,6 +93,10 @@ for (const es of [false,true]) {
     await expect(link).toBeHidden();
     const price = panel.locator('.fg-store-price');
     await expect(price).toContainText(deficit);
+    await expect(panel.locator('.fg-store-title')).toHaveCSS('text-decoration-line','line-through');
+    const amount = await panel.locator('.fg-store-amount').innerText();
+    expect(amount).toContain('1 ×');
+    await expect(price).not.toContainText(amount);
     // A line drawn by a parent still crosses the text of its children.
     expect(await price.evaluate(el => {
       for (let node = el; node; node = node.parentElement) {
