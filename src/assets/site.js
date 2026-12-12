@@ -126,6 +126,16 @@ if (headerMenu) {
   headerMenu.dataset.menuReady = '';
 }
 
+// Opening one budget scenario closes another. Let the layout settle to its
+// new height before the browser places the link target under the header.
+for (const link of document.querySelectorAll('.period-jumps a[href^="#"]')) {
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const choice = document.getElementById(link.hash.slice(1));
+    if (choice?.matches('details[name="budget-outcome"]')) choice.open = true;
+  });
+}
+
 const languageLink = document.querySelector('.switch-lang');
 if (languageLink) {
   const translatedPage = new URL(languageLink.href);
@@ -135,15 +145,20 @@ if (languageLink) {
   }
   let recentDetail;
   function openLinkedDetail() {
-    // On Plans a new jump supersedes the last answer the reader opened.
-    if (document.querySelector('.plan-page')) recentDetail = undefined;
+    // A new Plans or budget jump supersedes the last answer the reader opened.
+    if (document.querySelector('.plan-page, #budget-choices')) recentDetail = undefined;
     const detail = document.getElementById(location.hash.slice(1));
     if (detail?.matches('details[data-language-detail]')) detail.open = true;
   }
   openLinkedDetail();
   window.addEventListener('hashchange', openLinkedDetail);
   for (const detail of document.querySelectorAll('details[data-language-detail]')) {
+    // The browser may deliver a parser-queued toggle for an initially open
+    // example after this script runs. That is not a new section choice.
+    let wasOpen = detail.open;
     detail.addEventListener('toggle', () => {
+      if (wasOpen === detail.open) return;
+      wasOpen = detail.open;
       if (detail.open) recentDetail = detail;
       else if (recentDetail === detail) recentDetail = undefined;
       syncLanguageSection();

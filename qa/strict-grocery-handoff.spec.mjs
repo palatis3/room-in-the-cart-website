@@ -223,7 +223,13 @@ for (const m of markets) {
     expect(matched[0].partial.amount).toBe(2);
     expect(matched[0].pricing.prices[es?'MXN':'USD']).toBe('0.25');
     await page.locator('[data-sheet-estimate]').click();
+    // The static worked example also has three rows. Confirm the personal
+    // editor has restored the list before checking the price and its owner.
+    await expect(page.locator('#trip-estimator')).toHaveAttribute('data-enhanced','true');
     await expect(rows).toHaveCount(3);
-    expect(await rows.locator('[data-price]').evaluateAll(inputs => inputs.filter(i => i.value === '0.25').length)).toBe(1);
+    const priced = await rows.evaluateAll(items => items
+      .filter(item => item.querySelector('[data-price]').value === '0.25')
+      .map(item => item.querySelector('[data-item]').value));
+    expect(priced).toEqual([name]);
   });
 }

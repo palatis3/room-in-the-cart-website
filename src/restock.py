@@ -142,7 +142,7 @@ def render(locale):
 <p data-restock-scope hidden>{t("Only the foods you edit or choose go on your list.", "Solo se agregan los alimentos que cambies o elijas.")}</p>
 <p data-restock-feedback role="status"></p>
 <div class="gh-restock">
-<p id="restock-list-note">{t("Adding items updates your grocery list in this browser. You can review possible duplicates first.", "Tu lista se actualiza en este navegador. Si hay productos parecidos, puedes revisarlos primero.")}</p>
+<p id="restock-list-note">{t("If a name matches your list, check the pack size before adding it. Keep different sizes on separate lines.", "Si un nombre coincide con el de tu lista, revisa el tamaño del paquete. Anota los tamaños distintos por separado.")}</p>
 <details><summary>{t("What if I already have it on my list?", "¿Y si ya está en mi lista?")}</summary>
 <p>{t("Leave a match unchecked to keep your entry. Choose “Add separately” for a second purchase, or combine quantities when the units match.", "Deja la casilla sin marcar para conservar lo que anotaste. Elige «Agregar por separado» si vas a comprar otro producto o suma las cantidades si las unidades coinciden.")}</p></details>
 </div>

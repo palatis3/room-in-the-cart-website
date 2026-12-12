@@ -350,7 +350,7 @@ def contact(locale):
 <span>{t("Please leave out receipts, private notes, passwords, sign-in codes, recovery files and recovery keys.",
 "No envíes tickets, notas privadas, contraseñas, códigos de acceso ni archivos o claves de recuperación.")}</span></p>
 <div class="contact-actions"><a class="contact-address" href="mailto:{EMAIL}">
-{icon("M3 5h18v14H3ZM3 6l9 7 9-7")}<span>{EMAIL}</span></a>
+{icon("M3 5h18v14H3ZM3 6l9 7 9-7")}<span>{EMAIL.replace("@", "@<wbr>").replace(".", "<wbr>.")}</span></a>
 <button type="button" class="contact-copy" hidden title="{copy_label}" aria-label="{copy_label}">
 {icon("M9 9h12v12H9ZM15 5V3H3v12h2")}<span>{copy_label}</span></button></div>
 <p class="copy-status" role="status" data-copied="{t("Email address copied.", "Dirección de correo copiada.")}"

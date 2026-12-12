@@ -61,7 +61,7 @@ def render(locale):
            f"Después del lunes y el miércoles quedan {money(released)}. Quita {money(shortfall)} de la compra del sábado para respetar el límite semanal."),
          f"{limit:,} − {paid:,} − {upcoming:,} − {larger_trip:,} = −{shortfall:,}"),
     )
-    case_html = "".join(f'''<details id="{anchor}" name="budget-outcome"{' open' if i == 0 else ''}>
+    case_html = "".join(f'''<details id="{anchor}" data-language-detail name="budget-outcome"{' open' if i == 0 else ''}>
 <summary>{question}</summary><div class="period-result"><div><span>{label}</span><strong>{answer}</strong></div>
 <p>{why}</p><p class="period-equation"><span class="period-unit">{currency}</span> {formula}</p></div></details>'''
                         for i, (anchor, question, label, answer, why, formula) in enumerate(cases))
@@ -104,7 +104,10 @@ alt="{t('History offers Refresh saved periods and Plan a new period, and describ
 <section id="budget-choices" class="period-split" aria-labelledby="period-choices-title">{guide_offer(locale, "On iPhone, starting a shared budget for several trips uses Household.", "En iPhone, crear un presupuesto compartido para varias compras requiere el plan Hogar.")}
 <div class="period-sheet"><h2>{t("The week at a glance", "La semana en números")}</h2>
 <p>{t("Grocery budget", "Presupuesto del súper")} <strong>{full}</strong></p>
-<dl>{lines}</dl>{"".join(ledger_outcomes)}</div>
+<dl>{lines}</dl>{"".join(ledger_outcomes)}
+<nav class="period-jumps" aria-label="{t('Try another Saturday total', 'Probar otro total del sábado')}">
+<a href="#over-budget">{t(f"What if I spend {money(larger_trip)}?", f"¿Y si gasto {money(larger_trip)}?")}</a>
+<a href="#release">{t("What if I skip the trip?", "¿Y si no voy al súper?")}</a></nav></div>
 <div class="period-cases"><h2 id="period-choices-title">{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
 {case_html}{budget_method}</div></section>
 <section class="period-reading" id="partial-budget"><h2>{t("When is the balance still an estimate?", "¿Cuándo falta confirmar cuánto queda?")}</h2>

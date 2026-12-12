@@ -82,4 +82,13 @@
 .period-split > .guide-offer { grid-column: 1 / -1; max-width: 70ch; margin: 0; }
 .period-sheet > dl > div:nth-child(2) { color: #f0f4bc; font-weight: 650; }
 .period-result > div { border-radius: .7rem; }
+.period-jumps { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+#main .period-jumps a {
+  display: inline-flex; align-items: center; min-height: 46px; max-width: 100%;
+  padding: .55rem .9rem; border-radius: .85rem; font-weight: 690;
+  line-height: 1.35; color: #41203c; background: white; text-decoration: none;
+}
+#main .period-jumps a:hover, #main .period-jumps a:focus-visible { background: #eff6d6; text-decoration: underline; }
+.period-cases details { scroll-margin-top: .7rem; }
+@media print { .period-jumps { display: none; } }
 @media print { .period-sheet > dl > div:nth-child(2) { color: inherit; } }

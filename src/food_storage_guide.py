@@ -69,9 +69,9 @@ def render(locale):
         t("Spinach in the fridge. One unit available, none reserved. Quantity last confirmed December 9.", "Espinacas en el refri. Una unidad disponible, ninguna apartada. Cantidad confirmada el 9 de diciembre."),
         t("Typing spinach brings up the fridge batch and the date you last counted it.", "Al escribir «espinacas», aparece el lote del refri con la fecha de tu último recuento."))
     opening = stories.intro(locale, "food",
-        t("Do we still have spinach?", "¿Todavía hay espinacas en el refri?"),
-        t("Type spinach on your list. Your iPhone shows the bag you counted in the fridge on December 9. Used some since then? Check what’s left before buying more.",
-          "Escribe «espinacas» en tu lista. El 9 de diciembre contaste una bolsa en el refri. Si ya cocinaste con ella, revisa cuánto queda antes de comprar más."),
+        t("What’s left in my kitchen?", "¿Qué me queda en casa?"),
+        t("Type spinach on your iPhone list to see the bag you counted in the fridge. Used some since then? Try the tortilla example to see how to update a count.",
+          "Escribe «espinacas» en tu lista del iPhone para ver la bolsa que contaste en el refri. ¿Ya usaste una parte? Prueba con las tortillas para ver cómo actualizar la cantidad."),
         f'<a class="button" href="#talk-or-type">{t("Try the tortilla example", "Probar el ejemplo de las tortillas")} ↓</a> '
         f'<a class="text-link" href="{route("pantry", locale)}#worksheet">{t("Edit my pantry inventory", "Editar mi despensa")}</a>', fridge_hint)
     return f'''<article class="pickup food-guide wrap">

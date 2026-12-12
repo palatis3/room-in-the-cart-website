@@ -443,7 +443,11 @@ export function enhanceScaler(root) {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (validate()) { status.textContent = c.updated; resultHeading.focus(); }
+    if (validate()) {
+      status.textContent = c.updated;
+      resultHeading.focus({preventScroll:true});
+      resultHeading.scrollIntoView({block:'start',behavior:'instant'});
+    }
   });
   addButton.addEventListener('click', () => {
     clearTransfer();
