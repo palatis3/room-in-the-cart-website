@@ -8,19 +8,33 @@ export function pantryLocations(sheet, rows, fields, t) {
   const normalize = text => text.trim().replace(/\s+/g, ' ').toLocaleLowerCase(document.documentElement.lang);
   const currentPlace = () => select.value ? select.selectedOptions[0].text : '';
 
+  function updateCount() {
+    const place = currentPlace();
+    let foods = 0;
+    for (const row of rows.rows) {
+      const example = row.dataset.id?.startsWith('example-') && !row.dataset.edited;
+      row.toggleAttribute('data-pantry-example', !!example);
+      if (!row.hidden && !example && fields(row)[0].value.trim()) foods++;
+    }
+    const label = place || select.options[0].text;
+    const message = foods
+      ? t(label + ' · ' + foods + (foods === 1 ? ' food' : ' foods'), label + ' · ' + foods + (foods === 1 ? ' alimento' : ' alimentos'))
+      : place ? t('No foods here yet. Fill in a row or print a blank sheet.', 'Aún no hay alimentos aquí. Llena una fila o imprime la hoja en blanco.')
+        : t('No foods added yet.', 'Aún no has agregado alimentos.');
+    if (count.textContent !== message) count.textContent = message;
+  }
+
   function refresh() {
     const place = currentPlace();
     const names = new Map(presets.map(option => [normalize(option.text), option.text]));
     const active = normalize(place);
     if (active) names.set(active, place);
-    let foods = 0;
     for (const row of rows.rows) {
-      const [food, , location] = fields(row);
+      const [, , location] = fields(row);
       const label = location.value.trim();
       const key = normalize(label);
       if (label && !names.has(key)) names.set(key, label);
       row.hidden = !!active && key !== active;
-      if (!row.hidden && food.value.trim()) foods++;
     }
     const options = [select.options[0], ...presets];
     const presetKeys = new Set(presets.map(option => normalize(option.text)));
@@ -34,9 +48,7 @@ export function pantryLocations(sheet, rows, fields, t) {
     heading.textContent = place;
     sheet.toggleAttribute('data-single-place', !!place);
     print.textContent = place ? t('Print this location', 'Imprimir este lugar') : fullLabel;
-    count.textContent = place ? (foods
-      ? t(place + ' · ' + foods + (foods === 1 ? ' food' : ' foods'), place + ' · ' + foods + (foods === 1 ? ' alimento' : ' alimentos'))
-      : t('No foods here yet. Add a food or print a blank sheet.', 'Aún no hay alimentos aquí. Agrega uno o imprime la hoja en blanco.')) : '';
+    updateCount();
   }
 
   function followFragment() {
@@ -55,5 +67,5 @@ export function pantryLocations(sheet, rows, fields, t) {
   window.addEventListener('hashchange', followFragment);
   sheet.querySelector('[data-pantry-location-controls]').hidden = false;
   followFragment();
-  return {currentPlace, refresh};
+  return {currentPlace, refresh, updateCount};
 }

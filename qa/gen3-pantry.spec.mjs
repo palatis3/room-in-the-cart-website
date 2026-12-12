@@ -160,6 +160,7 @@ for (const plan of plans) {
     await page.goto(plan.inventory + '#worksheet');
     const row = page.locator('#worksheet > table tbody tr').first();
     const fields = row.getByRole('textbox');
+    await row.locator('[data-preparation=tortilla] select').selectOption(es ? 'corn' : 'flour');
     await fields.nth(1).fill('6');
     await fields.nth(3).fill(es ? '2 para el almuerzo' : '2 for lunch');
     const summary = row.locator('[data-row-dinner]');

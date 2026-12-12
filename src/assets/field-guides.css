@@ -210,6 +210,11 @@
 }
 .fg-sheet-column { min-width: 0; }
 .fg-row-dinner:not([hidden]) { display: grid; gap: .3rem; padding-top: .45rem; font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+#worksheet [data-reservation-warning]:not([hidden]) { display: block; margin-top: .4rem; font-size: .95rem; color: #872c17; font-weight: 670; line-height: 1.42; overflow-wrap: anywhere; }
+@media print {
+  #main #worksheet[data-kind="pantry"] > table > tbody > tr[data-pantry-example] { display: none !important; }
+  #worksheet[data-kind="pantry"] .fg-pantry-paper-rows { display: table-row-group !important; }
+}
 .fg-pantry-result [data-pantry-date-help] { margin-block: 1rem; }
 @media print { .fg-row-dinner { display: none !important; } }
 .fg-pantry-dinner { display: inline-block; margin-top: 1rem; }

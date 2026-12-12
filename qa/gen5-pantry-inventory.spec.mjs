@@ -25,9 +25,11 @@ for (const market of markets) {
     await added.nth(1).fill('4');
     await added.nth(3).fill('2');
     await added.nth(3).press('Tab');
-    await expect(page.locator('[data-pantry-location-count]')).toContainText('2');
-    await page.emulateMedia({media:'print'});
     await expect(visible).toHaveCount(2);
+    await expect(page.locator('[data-pantry-location-count]')).toContainText('1');
+    await page.emulateMedia({media:'print'});
+    await expect(visible).toHaveCount(1);
+    await expect(visible.locator('.fg-print-value').first()).toHaveText(market.added);
     await expect(page.locator('[data-pantry-print-heading]')).toBeVisible();
     await expect(page.locator('[data-pantry-print-heading]')).toHaveText(market.freezer);
     await expect(page.locator('.fg-pantry-paper-rows tr:visible')).toHaveCount(3);
@@ -76,5 +78,38 @@ for (const market of markets) {
     await page.locator('#pantry-place').selectOption('fridge');
     await page.locator('#worksheet > table > tbody tr:visible').getByRole('textbox').nth(1).fill('4');
     await expect(link).toHaveAttribute('href', /from=pantry#ingredient-dinners$/);
+  });
+}
+
+for (const market of markets) {
+  test('warns about impossible set-asides on a food outside the menu in ' + market.page, async ({page}) => {
+    const es = market.page.startsWith('/es/');
+    await page.setViewportSize({width:320,height:670});
+    await page.goto(market.page + '#freezer-sheet');
+    const row = page.locator('#worksheet > table > tbody tr:visible');
+    const fields = row.getByRole('textbox');
+    const bags = es ? ' bolsas' : ' bags';
+    const message = row.locator('[data-reservation-warning]');
+    await expect(row).toHaveAttribute('data-pantry-example','');
+    await fields.nth(1).fill('2' + bags);
+    await fields.nth(3).fill('3' + bags);
+    await expect(message).toBeVisible();
+    await expect(fields.nth(3)).toHaveAttribute('aria-invalid','true');
+    await page.reload();
+    await expect(fields.nth(3)).toHaveValue('3' + bags);
+    await expect(message).toContainText(es ? 'Apartaste más' : 'You set aside more');
+    await expect(page.locator('[data-pantry-for-dinner]')).toContainText(es ? 'Apartaste más' : 'You set aside more');
+    await expect(fields.nth(3)).toHaveAccessibleDescription(es ? /Apartaste más/ : /You set aside more/);
+    await expect(row).not.toHaveAttribute('data-pantry-example','');
+    await fields.nth(3).fill('2' + bags);
+    await expect(message).toBeHidden();
+    await expect(fields.nth(3)).not.toHaveAttribute('aria-invalid','true');
+    await fields.nth(3).fill('9 g');
+    await expect(message).toBeHidden();
+    await page.locator('#pantry-place').selectOption('');
+    await expect(page.locator('[data-pantry-location-count]')).toContainText('1');
+    await page.emulateMedia({media:'print'});
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('.fg-print-value').nth(1)).toHaveText('2' + bags);
   });
 }

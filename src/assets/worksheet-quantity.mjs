@@ -66,6 +66,23 @@ const countLabels = {
   piece: [['piece', 'pieces'], ['pieza', 'piezas']],
 };
 
+// In "3 bags of 500 g" the shopper picks bags, never 1,500 individual grams.
+// Keep the size and pack letter for the remaining-list copy and receipt.
+function packagedCount(text) {
+  const parts = /^(\d+)\s*(?:(?:([a-z]+)\s+(?:of|de)\s+)|([×x])\s*)(\d+(?:[.,]\d{1,6})?)\s*([\p{L}]+)(?:\s*\((?:pack|paquete)\s+([ab])\))?$/iu.exec(text);
+  if (!parts) return null;
+  const [, count, kind, times, value, label, letter] = parts;
+  const total = Number(count);
+  const container = times ? 'pack' : ['can','bag','box','pack','tub'].find(unit => pickupUnits[unit].includes(kind.toLowerCase()));
+  if (!container || !total || !Number.isSafeInteger(total * 1e6) || /,\d{3,}/.test(value)) return null;
+  const size = explicitBasis(value.replace(',', '.') + ' ' + label, pickupUnits);
+  if (!size || Object.hasOwn(countLabels,size.unit) &&
+      (!['piece','egg'].includes(size.unit) || !Number.isInteger(Number(size.qty)))) return null;
+  const tag = letter?.toUpperCase() || '';
+  return {total, unit:container, whole:true, packSize:size, packTag:tag, times:!!times,
+    packKey:[size.unit, scaled(size.qty, 6), tag].join(':')};
+}
+
 // Counted units need at least two whole items to allow a partial pickup.
 export function pickupBasis(quantity) {
   const basis = quantityBasis(quantity);
@@ -75,6 +92,8 @@ export function pickupBasis(quantity) {
 // A fully picked singleton still has a quantity if the target is later increased.
 export function quantityBasis(quantity) {
   const text = quantity.trim();
+  const packages = packagedCount(text);
+  if (packages) return packages;
   const basis = /^\d+$/.test(text) ? {qty:text, unit:''} : explicitBasis(text, pickupUnits);
   if (!basis) return null;
   const total = Number(basis.qty);
@@ -92,7 +111,15 @@ export function entrySuggestion(text) {
   return {quantity:parsed[1], name:parsed[2]};
 }
 
-export function pickupLabel(number, unit, locale) {
+export function pickupLabel(number, basis, locale) {
+  const unit = typeof basis === 'string' ? basis : basis.unit;
+  if (basis.packSize) {
+    const es = locale === 'es-MX';
+    const size = pickupLabel(Number(basis.packSize.qty), basis.packSize.unit, locale);
+    const tag = basis.packTag ? (es ? ' (Paquete ' : ' (Pack ') + basis.packTag + ')' : '';
+    const lead = basis.times ? number + ' × ' : pickupLabel(number, unit, locale) + (es ? ' de ' : ' of ');
+    return lead + size + tag;
+  }
   const value = number.toLocaleString(locale, {maximumFractionDigits:6, useGrouping:false});
   if (!unit) return value;
   const count = countLabels[unit];

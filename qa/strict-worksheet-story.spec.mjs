@@ -33,6 +33,7 @@ for (const m of [
     const fields = page.locator('#worksheet > table tbody tr').first().getByRole('textbox');
     await expect(fields.first()).toHaveValue(m.food);
     await expect(controls).toBeHidden();
+    await page.locator('[data-preparation=tortilla] select').selectOption(m.locale === 'es-MX' ? 'corn' : 'flour');
     await fields.nth(1).fill('8');
     await fields.nth(3).fill('2');
     await expect(controls.locator('button')).toBeVisible();

@@ -353,7 +353,7 @@ def worksheet_row(key, fields, record, number, locale):
         if key == "pantry" and label == fields[-1]:
             dinner = route("meals", locale) + "?from=pantry#ingredient-dinners"
             link = local(locale, "Find dinner with the available amount", "Buscar una cena con lo disponible")
-            result = f'<div class="fg-row-dinner" data-row-dinner hidden><span></span> <a href="{dinner}">{link}</a></div>'
+            result = f'<small data-reservation-warning role="status" hidden></small><div class="fg-row-dinner" data-row-dinner hidden><span></span> <a href="{dinner}">{link}</a></div>'
         cells.append(f'''<td><span class="fg-cell-name" aria-hidden="true">{label}</span>
 <input type="text" value="{escape(value)}" aria-label="{label}, {row_label}" autocomplete="off"><span class="fg-print-value"></span>{result}</td>''')
     return "<tr>" + "".join(cells) + "</tr>"
@@ -423,13 +423,13 @@ def worksheet(key, locale):
 <div hidden data-pantry-location-controls>
 <label for="pantry-place">{t("Where are you counting?", "¿Qué lugar vas a revisar?")}</label>
 <span class="fg-place-picker"><select id="pantry-place" aria-describedby="pantry-place-help"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select><span data-place-label aria-hidden="true"></span></span>
-<p id="pantry-place-help">{t("Choose a place to see or print just those rows. For a single shelf or drawer, enter its name under Location.", "Elige un lugar para ver o imprimir solo esos renglones. Si cuentas una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
+<p id="pantry-place-help">{t("Only rows you edit count and print. To track a shelf or drawer, type its name under Location.", "Solo contamos e imprimimos las filas que cambies. Para revisar una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
 <p data-pantry-location-count role="status"></p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
-<a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners with my counts", "Buscar cenas con lo que conté")} →</a>
+<a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners from all locations", "Buscar cenas con lo de todos los lugares")} →</a>
 <p class="fg-pantry-print-heading" data-pantry-print-heading></p>'''
-        toolbar_start += f'<div class="fg-sheet-toolbar fg-pantry-print"><div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Check what to restock", "Revisar qué falta comprar")} →</a></div>{draft_note}</div>'
+        toolbar_start += f'<div class="fg-sheet-toolbar fg-pantry-print"><div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Open a separate restock checklist", "Abrir otra lista para reponer")} →</a></div>{draft_note}</div>'
     else:
         hint = t("Start your list above to replace the examples.", "Empieza tu lista arriba para quitar los ejemplos.")
         sample_label = f'<span data-sheet-example>{sample_note}<small class="trip-sample-tip">{hint}</small></span>'
@@ -678,7 +678,7 @@ def render(key, locale):
                                     "Toca las quesadillas para revisar qué ingredientes tienes y cuánto necesitas antes de cocinar."))
             dinner_link = route("meals", locale) + "?from=pantry#ingredient-dinners"
             dinner_label = t("Find dinner with my food", "Buscar una cena con lo que tengo")
-            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p data-pantry-for-dinner aria-live="polite">{t("The dinner finder checks all the places you counted and leaves out the food you set aside.", "Para buscar una cena usamos los alimentos de todos los lugares que contaste y descontamos lo que apartaste.")}</p><section data-pantry-date-help hidden></section><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#wm-plan-title"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
+            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p>{t("Dinner ideas use all locations and skip food you set aside.", "Para las cenas contamos todos los lugares y descontamos lo que apartaste.")}</p><p data-pantry-for-dinner aria-live="polite"></p><section data-pantry-date-help hidden></section><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#wm-plan-title"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
             example = ""
         else:
             heading = t("Found two cans instead of three?", "¿Encontraste dos latas en vez de tres?")

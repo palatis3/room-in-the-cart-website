@@ -116,6 +116,9 @@ for (const [index, lang] of ['en-US','es-MX'].entries()) {
     await held.fill(es ? '20' : '1');
     await sheet(page).first().getByRole('textbox').nth(1).fill('7');
     const type = sheet(page).first().locator('[data-preparation=tortilla] select');
+    await expect(type).toHaveValue('');
+    await expect(page.locator('[data-pantry-for-dinner]')).toContainText(es ? 'elige la preparación' : 'choose the preparation');
+    await type.selectOption(es ? 'corn':'flour');
     await expect(type).toHaveValue(es ? 'corn':'flour');
     await page.goto(pantry[1-index]);
     await expect(type).toHaveValue(es ? 'corn':'flour');
@@ -226,5 +229,70 @@ for (const [index, lang] of ['en-US','es-MX'].entries()) {
     await expect(page.locator('[data-ss-note]')).toContainText(/(Dos paradas|Two stops).*4\.00/);
     await page.emulateMedia({media:'print'});
     await expect(verdict).toBeVisible();
+  });
+}
+
+for (const [index,lang] of ['en-US','es-MX'].entries()) {
+  const es = index === 1;
+  const label = es ? 'Arroz' : 'Rice';
+  const quantity = es ? '3 bolsas de 500 g' : '3 bags of 500 g';
+  const left = es ? '1 bolsa de 500 g' : '1 bag of 500 g';
+  test(lang + ' · the size follows the remaining bags and a rename protects picks', async ({page}) => {
+    await page.goto(lists[index]);
+    await entry(page).fill(label);
+    await page.locator('input[name=amount]').fill(quantity);
+    await entry(page).press('Enter');
+    await page.locator('[data-list-view=store]').click();
+    const store = page.locator('#store-mode li').first();
+    await store.locator('[data-partial-for]').click();
+    await store.getByRole('spinbutton').fill('2');
+    await store.getByRole('spinbutton').press('Enter');
+    await expect(store).toContainText(left);
+    await page.reload();
+    await page.locator('[data-show-pending]').click();
+    await expect(page.locator('#remaining-text')).toHaveValue(label + ' (' + left + ')');
+    await page.locator('[data-list-view=edit]').click();
+    const item = sheet(page).first().locator('input[type=text]').first();
+    await item.fill(label + ' Uno');
+    await item.press('Tab');
+    const dialog = page.locator('.fg-name-choice');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('500 g');
+    expect((await readList(page)).rows[0].values[0]).toBe(label);
+    await dialog.press('Escape');
+    await expect(item).toHaveValue(label);
+    await item.fill(label + ' Dos');
+    await item.press('Tab');
+    await dialog.locator('#fg-choice-keep').click();
+    await expect(dialog).toHaveCount(0);
+    await page.reload();
+    expect((await readList(page)).rows[0].partial.amount).toBe(2);
+    await page.locator('[data-list-view=store]').click();
+    await expect(store).toContainText(label + ' Dos');
+    await expect(store).toContainText(left);
+    await page.locator('[data-list-view=edit]').click();
+    await item.fill('Papaya');
+    await item.press('Tab');
+    await dialog.locator('#fg-choice-replace').click();
+    await expect(item).toHaveValue('Papaya');
+    expect((await readList(page)).rows[0].partial).toBeUndefined();
+  });
+
+  test(lang + ' · a saved pack comparison accepts a partial pickup without losing the pack size', async ({page}) => {
+    await page.goto(packs[index]);
+    await page.locator('[data-need="18"]').click();
+    await page.locator('#pack-priceB').fill('999');
+    await page.locator('#pack-item-name').fill(es ? 'Huevos' : 'Eggs');
+    await page.locator('[data-transfer-choice="0"]').click();
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-save]').click();
+    await page.locator('[data-list-view=store]').click();
+    const row = page.locator('#store-mode li').first();
+    await row.locator('[data-partial-for]').click();
+    await row.getByRole('spinbutton').fill('2');
+    await row.getByRole('spinbutton').press('Enter');
+    await expect(row.locator('.fg-store-amount')).toContainText(es ? '1 × 6 huevos (Paquete A)' : '1 × 6 eggs (Pack A)');
+    await page.reload();
+    expect((await readList(page)).rows[0].partial.amount).toBe(2);
   });
 }
