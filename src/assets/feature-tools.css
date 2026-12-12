@@ -194,7 +194,7 @@
   #main .fg-recipe-card .fg-recipe-shortage { grid-area: 7 / 1 / 8; align-self: start; }
 }
 @media screen and (min-width: 62rem) {
-  #main .ks-copy :is(.button, .ks-actions .button, .rs-jump, [data-ss-start], [data-restock-start],
+  #main .ks-copy :is(.button, .ks-actions .button, .rs-jump, [data-ss-start], .ss-loading, [data-restock-start],
     .wm-entry a:first-child, .fg-list-choices a) { min-height: 3.1rem; }
   #main :is(.fg-pantry, .fg-meals, .rs, .restock, .ss-page, .trip-page) .ks-workspace-intro .ks-copy {
     display: grid;
@@ -207,7 +207,7 @@
   #main .ks-copy > .ks-kicker { grid-area: 1 / 1; }
   #main .ks-copy > h1 { grid-area: 2 / 1 / 4; align-self: start; }
   #main .ks-copy > .ks-lead { grid-area: 1 / 2 / 3; margin-top: 0; align-self: end; }
-  #main .ks-copy > :is(a, nav, .restock-links) { grid-area: 3 / 2; }
+  #main .ks-copy > :is(a, nav, .ss-loading, .restock-links) { grid-area: 3 / 2; }
   #main .wm-suggestions:has(.wm-results > p:only-child) {
     align-self: stretch;
     display: grid;

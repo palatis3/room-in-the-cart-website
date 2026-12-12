@@ -25,9 +25,9 @@ html:not([data-opening-controls]) #second-store-calculator:not([data-enhanced]) 
 .ss-loading { display: none; }
 @media screen {
   html[data-opening-controls] #main .ss-loading {
-    display: inline-flex; align-items: center; min-height: 44px; font-weight: 660; color: var(--plum);
+    display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 660; color: var(--plum);
   }
-  html[data-opening-controls] #main [data-ss-start] { display: none; }
+  html[data-opening-controls] #main [data-ss-start] { display: none !important; }
   html[data-opening-controls] #main #ss-inputs [data-ss-edit][hidden] {
     display: block !important; visibility: hidden;
   }

@@ -95,7 +95,9 @@ test.describe('static restock examples', () => {
       await expect(results.first().locator('[data-amount=available]')).toHaveText('2');
       await expect(results.first().locator('[data-amount=incoming]')).toHaveText('1');
       await expect(page.locator('#restock-counts')).toBeHidden();
-      await expect(page.locator('#restock-results noscript p')).toBeVisible();
+      const note = page.locator('#restock-results [data-restock-example-note]');
+      await expect(note).toBeVisible();
+      await expect(note).toContainText(market.lang === 'en-US' ? 'Print this example' : 'Imprime este ejemplo');
     }
   });
 });
