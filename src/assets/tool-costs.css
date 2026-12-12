@@ -480,7 +480,7 @@
   #main #pack-calculator .pc-transfer .pc-submit:hover { color: white; background: var(--ft-primary); }
   #main #pack-calculator .pc-footer { padding-top: 1rem; margin-top: 1.45rem; }
   #main #pack-calculator .pc-footer p { font-size: 1rem; max-width: 64ch; line-height: 1.4; }
-  #main #pack-calculator .pc-explanation summary { font-size: 1.08rem; }
+  #main #pack-calculator :is(.pc-explanation, .pc-more) summary { font-size: 1.08rem; }
   #main #pack-calculator .pc-explanation a { display: inline-block; min-height: 44px; font-weight: 680; }
 
   /* Two shelf tags sit alongside the question, with room for the explanation. */
@@ -570,7 +570,7 @@
   #main #pack-calculator .pc-result-summary { padding: .8rem; }
   #main #pack-calculator .pc-result-summary:not([data-stale=true]) [data-status] { margin-top: .6rem; padding-top: .55rem; font-size: 1rem; }
   #main #pack-calculator .pc-transfer { padding: .95rem; }
-  #main #pack-calculator .pc-presets button { padding-inline: .65rem; }
+  #main #pack-calculator .pc-presets button { flex:1 1 5.25rem; padding-inline:.45rem; }
   #main #pack-challenge .sc-ticket { padding: .75rem; }
 }
 @media screen and (max-width: 23rem) {

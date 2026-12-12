@@ -6,7 +6,7 @@ Room in the Cart’s prelaunch marketing site serves US English at `/` and Mexic
 
 Each language has 23 pages. The homepage introduces the iPhone app through expiration dates, barcode and receipt scanning, spoken pantry updates and in-store price comparisons. Each language has a dinner example that matches its iPhone pantry screenshot. English shows a rice bowl with beans and corn. Mexican Spanish shows scrambled egg quesadillas. The homepage links to the guides, browser tools and plan details.
 
-The iPhone directory offers 100 tasks in eight topics, nine illustrated guides, nine free tools and two plan pages per language. The site navigation opens the directory introduction at `#iphone-features`. Use `#fl-featured-title` to go straight to the topic index or `#web-tools` to go to the browser tools. The example switcher lets readers inspect real, localized screens without automatic rotation. A guide’s return link can restore the prior search, while an explicit chapter link opens that chapter even if an earlier search hid it. Its search matches English and Mexican Spanish terms and keeps the selected task when a reader changes language. Plans links directly to the Free and Household comparison. Readers can choose a storefront independently of the language. Help opens the localized support index directly. The browser tools remain available without signing in.
+The iPhone directory offers 100 tasks in eight topics, nine illustrated guides, nine free tools and two plan pages per language. The site navigation opens the directory introduction at `#iphone-features`. Guides opens the task index at `#fl-other-title`, even from a filtered search. Use `#fl-featured-title` to go straight to the topic index or `#web-tools` to go to the browser tools. The example switcher lets readers inspect real, localized screens without automatic rotation. A guide’s return link can restore the prior search, while an explicit chapter link opens that chapter even if an earlier search hid it. Its search matches English and Mexican Spanish terms and keeps the selected task when a reader changes language. Plans links directly to the Free and Household comparison. Readers can choose a storefront independently of the language. Help opens the localized support index directly. The browser tools remain available without signing in.
 
 ## Build and preview
 
@@ -52,6 +52,8 @@ npm run verify
 ```
 
 The checks cover all 46 canonical routes, reciprocal language links, metadata, index controls, edge redirects, grocery calculations and mobile layout with enlarged text. The full Chromium suite is supplemented by a tablet layout check and an iPhone-sized WebKit touch check. The browser suite starts its own server on loopback port 8051. To use a compatible Chromium installation, set the optional `CHROMIUM_BINARY` environment variable to its executable path.
+
+The bilingual link audit also walks the main content with menus, search results and disclosures closed. It checks that each page has links from at least two other pages. Keep every marketing destination within two content links of its localized homepage. Help and Privacy can take one more step. These are project goals for shoppers.
 
 For a change to one shopper journey, build the current prelaunch site and exercise that journey before pushing. This command exercises the sticky header in English and Spanish.
 

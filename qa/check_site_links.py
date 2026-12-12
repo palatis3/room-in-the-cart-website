@@ -10,7 +10,7 @@ HELP = "help.roominthecart.com"
 ORIGIN = "https://" + WEB
 ROOT = Path(__file__).resolve().parents[1]
 # Help serves two translated articles in each file, with distinct header rows.
-CONTAINERS = {"html", "header", "article", "main", "footer", "nav", "div", "template"}
+CONTAINERS = {"html", "header", "article", "main", "footer", "nav", "div", "template", "details", "dialog", "section", "ul", "li"}
 GENERIC = {"click here", "here", "link", "read more", "more", "learn more",
            "aquí", "haz clic aquí", "ver más", "leer más", "más información"}
 
@@ -27,7 +27,8 @@ class Links(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag in CONTAINERS:
-            self.context.append((tag, a.get("lang")))
+            collapsed = "hidden" in a or tag == "dialog" or (tag == "details" and "open" not in a)
+            self.context.append((tag, a.get("lang"), collapsed))
         if "id" in a:
             assert a["id"] not in self.ids, ("duplicate id", a["id"])
             self.ids[a["id"]] = self.language()
@@ -56,13 +57,16 @@ class Links(HTMLParser):
         if tag == "a" and self.anchor:
             attrs, name, language = self.anchor
             text = " ".join(" ".join(name).split())
-            self.links.append((attrs, text, language, {t for t, _ in self.context}))
+            regions = {tag for tag, _, _ in self.context}
+            if "hidden" in attrs or any(collapsed for _, _, collapsed in self.context):
+                regions.add("collapsed")
+            self.links.append((attrs, text, language, regions))
             self.anchor = None
         elif tag in CONTAINERS:
             self.context.pop()
 
     def language(self):
-        for _, lang in reversed(self.context):
+        for _, lang, _ in reversed(self.context):
             if lang:
                 return lang.split("-")[0]
         return ""
@@ -102,6 +106,9 @@ def verify(paths, output):
         languages = ("en", "es") if host == HELP else ("es" if path.startswith("/es/") else "en",)
         for language in languages:
             graph[host, path, language] = set()
+    # Do not count matching text in an accordion or a hidden search result as
+    # the only way to reach a guide. Check the unfiltered pages as well.
+    plain = {key: set() for key in graph}
     external = set()
     total, deep, captures, search_actions = 0, 0, set(), {}
     for (host, path), page in markup.items():
@@ -160,9 +167,18 @@ def verify(paths, output):
                 continue
             assert dest_lang == lang, ("language jump", path, text, href, lang)
             if "main" in regions and not {"footer", "template"} & regions:
-                graph[host, path, lang].add((dest.netloc, dest.path, dest_lang))
+                key = (host, path, lang)
+                destination = (dest.netloc, dest.path, dest_lang)
+                graph[key].add(destination)
+                if "collapsed" not in regions:
+                    plain[key].add(destination)
+    inbound = {key: {source for source, links in graph.items() if source != key and key in links}
+               for key in graph}
+    for destination, sources in inbound.items():
+        assert len(sources) >= 2, ("fewer than two independent content paths", destination, sources)
     assert search_actions.get("/features/") and search_actions["/features/"] == search_actions.get("/es/funciones/"), (
         "different Features search actions by language", search_actions)
     return {"links": total, "section_links": deep, "external_https_destinations": len(external),
             "search_actions": sum(map(len, search_actions.values())),
-            "linked_images": len(captures), "paths_from_home": check_paths_from_home(graph)}
+            "linked_images": len(captures), "paths_from_home": check_paths_from_home(graph),
+            "unfolded_paths": check_paths_from_home(plain), "fewest_content_sources": min(map(len, inbound.values()))}

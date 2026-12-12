@@ -113,6 +113,10 @@ export const copy = {
     newMeasure: 'Enter the quantities using the new units.',
     changed: 'Using your entries.',
     fallback: 'This example is available to read or print. Turn on JavaScript to enter your own prices.',
+    volumeQuestion: 'How do I compare the price per liter or per 100 g?',
+    volumeAnswer: 'For milk, divide the price by liters. Half a liter for $1.60 works out to $3.20 per liter. For a 400 g bag of rice, divide the price by 4. At $2 a bag, that’s 50¢ per 100 g.',
+    bulkQuestion: 'Is buying in bulk cheaper?',
+    bulkAnswer: 'It depends on how much you’ll use. Six eggs for $2.40 cost 40¢ each. A dozen for $3.60 cost 30¢ each. If you only need six, the smaller carton saves $1.20 today. If you’ll use all twelve, one dozen saves $1.20 over two small cartons.',
     rateQuestion: 'How do I calculate the price per ounce?',
     rateAnswer:
       'Divide the pack price by its weight in ounces. For example, 12 oz of oats for USD 3.60 costs USD 0.30 per ounce. Choose “oz (weight)” for food sold by weight. For a liquid measured in US fluid ounces, choose “US fl oz”.',
@@ -205,6 +209,10 @@ export const copy = {
     newMeasure: 'Anota las cantidades con las nuevas unidades.',
     changed: 'Cálculo con los datos que ingresaste.',
     fallback: 'Puedes leer o imprimir este ejemplo. Activa JavaScript para ingresar tus propios precios.',
+    volumeQuestion: '¿Cómo calculo el precio por litro?',
+    volumeAnswer: 'Divide el precio entre los litros. Si 500 mL de leche cuestan 16 pesos, divide 16 entre 0.5. El litro sale en 32 pesos. Si el envase de un litro cuesta 28 pesos, ahorras 4 pesos por litro. Para el arroz, si una bolsa de 400 g cuesta 28 pesos, cada 100 g cuestan 7 pesos.',
+    bulkQuestion: '¿Conviene comprar el paquete grande?',
+    bulkAnswer: 'Depende de cuánto vayas a usar. Si solo necesitas seis huevos, pagar 32 pesos por seis te ahorra 16 pesos frente a la docena de 48. Si vas a usar los doce, la docena cuesta 16 pesos menos que dos cartones chicos.',
     rateQuestion: '¿Cuánto cuesta por kilo o por 100 g?',
     rateAnswer:
       'Divide el precio entre el peso en kilos. Por ejemplo, 250 g son 0.25 kg. Una bolsa de MXN 20 sale en MXN 80 por kilo (20 ÷ 0.25). Una bolsa de 400 g a MXN 28 sale en MXN 70 por kilo (28 ÷ 0.4). Para obtener el precio por 100 g, divide el precio por kilo entre 10. Las bolsas cuestan MXN 8 y MXN 7 por 100 g, respectivamente. Si necesitas 400 g, con una bolsa grande pagas MXN 28. Con dos chicas pagarías MXN 40.',

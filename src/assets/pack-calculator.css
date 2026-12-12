@@ -450,21 +450,21 @@
     border: 1px solid CanvasText;
   }
 }
-.pack-calculator .pc-explanation {
+.pack-calculator :is(.pc-explanation, .pc-more) {
   margin-block-start: 1rem;
   border-block-start: 1px solid var(--pc-line);
 }
-.pack-calculator .pc-explanation summary {
+.pack-calculator :is(.pc-explanation, .pc-more) summary {
   padding-block: .7rem;
   color: var(--pc-action);
   font-weight: 650;
   cursor: pointer;
 }
-.pack-calculator .pc-explanation p {
+.pack-calculator :is(.pc-explanation, .pc-more) p {
   max-width: 66ch;
   padding-block-end: .6rem;
 }
-.pack-calculator .pc-explanation summary:focus-visible {
+.pack-calculator :is(.pc-explanation, .pc-more) summary:focus-visible {
   outline: 3px solid var(--pc-focus);
   outline-offset: 3px;
 }

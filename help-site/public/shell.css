@@ -123,6 +123,9 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
 .site-menu nav a+a, .switch-lang { border-color: #d6d9cf; }
 .site-header :is(nav a, .list-shortcut, .switch-lang)[aria-current] { text-decoration: underline; }
 .floating-top { --plum: #5e2a50; }
+@media (min-width: 72rem) and (max-width: 85rem) {
+  .site-header :is(.header-row, .desktop-links) { column-gap: clamp(.9rem, calc(6vw - 3.4rem), 1.65rem); }
+}
 .floating-top:not([hidden]) {
   position: fixed;
   left: max(8px, env(safe-area-inset-left));
@@ -130,17 +133,30 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
   z-index: 8;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
+  width: 50px;
+  height: 48px;
+  translate: 0 calc(0px - var(--pear-lift, 0px));
+  border-radius: 35%;
   color: var(--plum);
-  background: var(--paper);
-  box-shadow: 0 2px 6px #25152029;
-  font: 600 clamp(20px,1.3rem,30px)/1 system-ui,sans-serif;
+  background: transparent;
   text-decoration: none;
+  font: 700 24px/1 system-ui, sans-serif;
 }
-.floating-top:hover { color: var(--paper); background: var(--plum); }
+.floating-top img {
+  width: 100%; height: auto; display: block; pointer-events: none;
+  filter: drop-shadow(0 1px 1px #34153042) drop-shadow(0 3px 4px #41243a26);
+}
+.floating-top span { display: none; }
+.floating-top:focus-visible { outline: 3px solid var(--plum); outline-offset: 1px; box-shadow: 0 0 0 6px white; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .floating-top img { transition: transform .16s ease-out; }
+  .floating-top:hover img { transform: translateY(-3px) rotate(-4deg); }
+}
+@media (forced-colors: active) {
+  .floating-top:not([hidden]) { border: 2px solid LinkText; color: LinkText; background: Canvas; }
+  .floating-top img { display: none; }
+  .floating-top span { display: inline; }
+}
 @media print { .floating-top { display: none !important; } }
 @media screen and (scripting: none) and (max-width: 420px) {
   /* A fixed HTML return still leaves room below the last footer link without JS. */
@@ -167,15 +183,9 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
     margin-inline: clamp(12px,4vw,24px);
   }
   html[data-return-strip] body { padding-bottom: var(--return-strip); }
-  html[data-return-strip] body:has(.floating-top:not([hidden]))::after {
-    content: ""; position: fixed; inset: auto 0 0; height: var(--return-strip);
-    z-index: 7; background: white; border-top: 1px solid #d9ced5;
-  }
-  html[data-return-strip] .floating-top { bottom: calc(6px + env(safe-area-inset-bottom)); }
-  /* Preserve focus clearance, but keep more of the reader’s line visible. */
-  html[data-return-strip="large-text"] body:has(.floating-top:not([hidden]))::after {
-    height: calc(48px + env(safe-area-inset-bottom)); pointer-events: none;
-  }
+  /* Only the pear floats. Scroll padding and the final gap still let readers
+     move the last line and keyboard focus clear of the tap target. */
+  html[data-return-strip] .floating-top { bottom: calc(8px + env(safe-area-inset-bottom)); }
   html[data-return-strip="large-text"] .floating-top { bottom: calc(2px + env(safe-area-inset-bottom)); }
 }
 

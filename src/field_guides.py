@@ -52,7 +52,8 @@ GUIDES = {
             "The Shop in store view shows eggs, avocados, plain yogurt and tomatoes still to pick.",
             "In the store, open an item’s details for a partial quantity. Next store carries outstanding items forward.",
             (("Can I start with a list from a message?", "On iPhone, paste the groceries into the list review. When “2 apples” appears twice, decide whether you meant two or four before saving."),
-             ("Will the list show what I spent?", "The estimate adds up the items with prices and shows which prices you still need."))),
+             ("Can I print only what I still need?", "Yes. Check off what you have, then choose Print what’s left. If you found two of three cans, the paper list shows one can. Choose Print all for the full list."),
+             ("Will the list show what I spent?", "Choose Estimate cost and enter a price for each item. The estimate includes what’s already in your cart. It flags missing prices and leaves out items you have at home."))),
         "es-MX": Guide(
             "Lista de compras por pasillo para editar e imprimir",
             "Haz tu lista de compras por pasillo. Marca lo que ya llevas, copia o imprime solo lo que te falta y calcula el gasto con los precios de tu tienda.",
@@ -72,7 +73,8 @@ GUIDES = {
             "La vista de compras en tienda muestra huevo, aguacates, yogur natural y jitomates pendientes.",
             "Abre los detalles para anotar una cantidad parcial. Al pasar a la próxima tienda puedes revisar lo que sigue pendiente.",
             (("¿Me sirve una lista que me mandaron por mensaje?", "En el iPhone, pega los productos en la lista para revisarlos. Si aparece «2 manzanas» dos veces, decide si quieres dos o cuatro antes de guardar."),
-             ("¿Puedo saber cuánto llevo gastado?", "La cuenta suma los productos con precio y te muestra cuáles faltan por sumar."))),
+             ("¿Cómo imprimo mi lista del mandado?", "Marca lo que ya llevas y elige Imprimir pendientes. Si encontraste dos de tres latas, en el papel verás una. Para llevar la lista completa, elige Imprimir todo."),
+             ("¿Puedo hacer una lista de compras con precios?", "Elige Calcular gasto y anota el precio de cada producto. El cálculo incluye lo que llevas en el carrito. Te avisa si falta un precio y deja fuera lo que ya tienes en casa."))),
     },
     "pantry": {
         "en-US": Guide(
@@ -92,7 +94,8 @@ GUIDES = {
              ("Keep a lunch portion separate", "Write down what you set aside and who it’s for. For example, if you set aside two of your eight tortillas, six are left for dinner.")),
             "Food at home in the iPhone app lists black beans, limes and tortillas in the cupboard.",
             "The location filter helps you check one shelf at a time. Add food manually or review a receipt as you unpack.",
-            (("Can I start with a barcode?", "In the iPhone app, scan the package and check the name, size and quantity. You can also add the food by hand. On this worksheet, type the name and amount in a row."),
+            (("Can I print just my freezer inventory?", "Choose Freezer under Where are you counting? Select Print this location. You can start with a blank sheet or fill in rows first. Untouched examples stay off the printout. Choose All locations to see the whole kitchen again."),
+             ("Can I start with a barcode?", "In the iPhone app, scan the package and check the name, size and quantity. You can also add the food by hand. On this worksheet, type the name and amount in a row."),
              ("What should I enter for the package date?", "Record the wording and date printed on the package. If the date is unclear, save the wording and check it later. Keep any personal reminder separate from the package date."))),
         "es-MX": Guide(
             "Inventario de despensa y congelador para imprimir",
@@ -111,7 +114,8 @@ GUIDES = {
              ("Aparta lo de mañana", "Anota cuánto apartaste y para qué. Por ejemplo, si tienes ocho tortillas y apartas dos para mañana, te quedan seis para cenar.")),
             "La pantalla Comida en casa muestra frijoles negros, limones y tortillas en la alacena.",
             "El filtro por lugar te ayuda a revisar una repisa a la vez. Puedes añadir alimentos a mano o revisar un ticket mientras guardas la compra.",
-            (("¿Puedo empezar con el código de barras?", "En la app para iPhone puedes escanear el código y revisar el nombre, el tamaño y la cantidad. También puedes agregar el alimento a mano. En esta hoja, escribe el nombre y cuánto queda."),
+            (("¿Cómo imprimo solo el inventario del congelador?", "En «¿Qué lugar vas a revisar?», elige Congelador. Toca Imprimir este lugar. Puedes imprimir la hoja en blanco o llenarla primero. Los ejemplos que no cambies no se imprimen. Elige Todos los lugares para volver a ver la cocina completa."),
+             ("¿Puedo empezar con el código de barras?", "En la app para iPhone puedes escanear el código y revisar el nombre, el tamaño y la cantidad. También puedes agregar el alimento a mano. En esta hoja, escribe el nombre y cuánto queda."),
              ("¿Qué fecha anoto?", "Copia la fecha y las palabras que aparecen en el envase. Si la fecha no se entiende, guarda el texto y revísalo después. Anota por separado el día que elijas como recordatorio."))),
     },
     "meals": {
@@ -769,6 +773,10 @@ def render(key, locale):
         help_link = f'''<details id="receipt-missing-delivery"><summary>{t("What if the receipt says two cans and only one arrived?", "¿El ticket dice dos latas y solo llegó una?")}</summary>
 <p>{t("Keep the two cans on the receipt. Record one can received and one to put away if you can use it.", "Conserva las dos latas en el ticket. Anota que llegó una y, si está en buen estado, guarda una en la despensa.")}</p>
 <a class="text-link" href="{route('pickup', locale)}#meal-count">{t("See what dinner still needs", "Revisa qué falta para la cena")} →</a></details>
+<details id="receipt-list" data-language-detail><summary>{t("Can I use a receipt to make my next shopping list?", "¿Me sirve el ticket para hacer la próxima lista del súper?")}</summary>
+<p>{t("On iPhone, review the receipt and save the food you brought home. Check what’s still in your pantry before writing your next list. If you bought six eggs and have two left, add four when a recipe needs six.",
+       "En el iPhone, revisa el ticket y guarda los alimentos que llegaron a casa. Antes de hacer la lista, revisa tu despensa. Si compraste seis huevos y quedan dos, anota cuatro si tu receta pide seis.")}</p>
+<a class="text-link" href="{route('list', locale)}#worksheet">{t("Write a separate list in this browser", "Haz otra lista en este navegador")} →</a></details>
 <details id="receipt-photo-help" data-language-detail><summary>{t("What if the receipt photo is unreadable?", "¿Qué hago si no se alcanza a leer la foto del ticket?")}</summary>
 <p>{t("Open Pantry, choose Add a receipt, then type or paste the lines you can verify. Check each amount against the bag before saving.", "En la app, los tickets se llaman recibos. Abre Despensa, elige Añadir un recibo y escribe o pega los renglones que sí puedas comprobar. Revisa cada cantidad con la compra enfrente antes de guardar.")}</p>
 <a class="text-link" href="https://help.roominthecart.com/support?lang={lang}#receipt-photo-{lang}">{t("Get help with a receipt photo", "Ayuda para leer la foto del ticket")}</a></details>

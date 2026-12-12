@@ -157,6 +157,8 @@ def search_words(*fields):
 # When a search resolves a specific job, the directory can link straight to it.
 # The unfiltered index keeps its canonical destinations.
 SEARCH_ACTIONS = {
+    "batch": ("prep", "batch", "#prep-shopping", "Build a meal prep shopping list · Worked example", "Arma una lista del súper para la semana · Ejemplo"),
+    "period": ("weeklyBudget", "period", "#budget-choices", "See what’s left for groceries this week · Example", "Revisa cuánto queda para el súper esta semana · Ejemplo"),
     "receipt": ("receipt", "receipt", "#example", "Keep a delivery fee on the receipt and out of the pantry", "Deja el costo del envío en el ticket sin agregarlo a tu despensa"),
     "scaler": ("scale", "scaler", "#card-servings", "Scale a recipe · Free web tool", "Ajusta las porciones · Herramienta web gratis"),
     "recipes": ("sample", "recipes", "#recipe-card", "Make tomato eggs for two · Free recipe", "Prepara huevos con jitomate para dos · Receta gratis"),
@@ -554,7 +556,7 @@ def render(locale):
 </nav>
 {"".join(feature_group(groups[key], locale) for key in CHAPTERS)}
 <section class="fl-other" aria-labelledby="fl-other-title">{tool_directory(locale)}
-<h2 id="fl-other-title">{t("Tools and iPhone guides by task", "Herramientas y guías para iPhone por tarea")}</h2>
+<h2 id="fl-other-title" tabindex="-1">{t("Tools and iPhone guides by task", "Herramientas y guías para iPhone por tarea")}</h2>
 <nav class="fl-jumps" aria-label="{t("Browse tools and guides by task", "Herramientas y guías por tarea")}">
 <a href="#tasks-cook">{t("Cook", "Cocinar")} ↓</a><a href="#tasks-shop">{t("Shop", "Comprar")} ↓</a>
 <a href="#tasks-plan">{t("Budget and sharing", "Presupuesto y compras compartidas")} ↓</a><a href="#fl-featured-title">{t("iPhone features", "Funciones para iPhone")} ↓</a></nav>
