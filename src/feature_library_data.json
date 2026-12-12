@@ -182,7 +182,7 @@
         "id": "send-list-copy",
         "keywords": ["Can I send the rest of my list to someone?", "¿Puedo mandar lo que falta de mi lista?"],
         "title": ["Send someone what’s left to buy", "Manda lo que falta por comprar"],
-        "copy": ["Choose the groceries that are still missing. Use iPhone sharing to send a dated copy that anyone can read without the app. If the list changes, send a new copy.", "Elige los productos pendientes y manda una copia con fecha desde el iPhone. Cualquiera puede leerla sin la app. Si cambia la lista, envía otra copia."],
+        "copy": ["Choose the groceries that are still missing. Use iPhone sharing to send a dated copy that anyone can read without the app. They see only the items you send. Your pantry stays private. Send a new copy if the list changes.", "Elige los productos pendientes y manda una copia con fecha desde el iPhone. Cualquiera puede leerla sin la app. Solo se ven los productos que mandas. Tu despensa sigue privada. Si cambia la lista, envía otra copia."],
         "guide": ["shared", "How to send remaining items from iPhone", "Cómo mandar los pendientes desde el iPhone"],
         "fragment": "#copy"
       },

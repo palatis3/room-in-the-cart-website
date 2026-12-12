@@ -75,6 +75,132 @@ function mealSearch(text, locale) {
   }
 }
 
+// Shared with the standalone Help page. Keep the page usable without
+// requests to the main site. Run node tools/sync-help-questions.mjs after edits.
+export function shoppingQuestion(query) {
+  // Interpret the job before filtering out short words. In particular,
+  // "didn't arrive" and "arrived" are different outcomes.
+  const text = query.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const has = re => re.test(text);
+  const list = has(/\b(lists?|listas?)\b/);
+  const app = has(/\b(app|aplicacion|membership|suscripcion|subscription|membresia|hogar|household)\b/);
+  const device = has(/\b(phones?|iphone|devices?|telefonos?|celular(?:es)?|movil|dispositivos?)\b/);
+  const browser = has(/\b(browsers?|navegador(?:es)?|safari|chrome|web|website|tabs?|pestana)\b/);
+  const purchase = has(/\b(subscriptions?|suscripcion|purchases?|membership|plan|membresia|hogar|household)\b/);
+  const receipt = has(/\b(receipts?|tickets?|recibos?|invoices?)\b/);
+  const paid = has(/\b(paid|bought|pague|pagamos|compre|pagado|pago)\b/);
+
+  // Separate accepting an invitation from replacing one or buying a plan.
+  if (has(/\b(invit\w*|join|unirme)\b/) && has(/\b(mexico|us|usa|united states|ee uu|estados unidos)\b/) &&
+      !has(/\b(expir\w*|caduc\w*|venc\w*|resend|reenvi\w*|sign in|codigo|password|code)\b/)) return 'join-household';
+  // Leave sign-in, safety, billing disputes, reminders about a subscription,
+  // and offline support to their own answers.
+  if (has(/\b(codes?|codigos?|otp|refund|reembolso|cancel\w*|privacy|privacidad|report\w*|stolen|robaron|invit\w*|offline|internet|sync\w*|actualiza|renew\w*|renova\w*|charged|cobraron)\b/)) return '';
+  if (purchase && has(/\b(reminders?|recordatorio[s]?|aviso[s]?)\b/) && has(/\b(pay\w*|pagar|pago\w*)\b/)) return '';
+  if (purchase && (device || has(/\b(again|twice|otra vez|volver|cambiar|lost|restore|recuperar|restaurar)\b/)) &&
+      (paid || has(/\b(restore|restaurar|buy again|volver a comprar\w*)\b/))) return 'restore-paid';
+  if (has(/\b(access|acceso|locked|draft|borrador|bloque\w*|unsaved|sin guardar|reinstal\w*)\b/)) return '';
+
+  if (has(/\b(annual\w*|year\w*|anual\w*|al ano)\b/) && has(/\b(cost\w*|pay|price|cuanto|cuesta\w*|pagar\w*|precio)\b/) &&
+      has(/\b(plan|planning|together|both|membership|household|hogar|junt[ao]s|planea\w*|membresia)\b/) && !receipt) return 'app-cost';
+
+  // A dated message isn't a purchase, and a list move isn't a restore.
+  const send = has(/\b(send|text|message|share|enviar|manda\w*|mando|envio|mensaje|comparto|compartir)\b/);
+  if (list && !receipt && (send || has(/\b(sharing|shared|compart\w*)\b/)) &&
+      has(/\b(pantry|cupboard|fridge|alacena|despensa|refri\w*|who sees|who can see|quien ve|quien puede ver)\b/)) return 'list-privacy';
+  const remains = has(/\b(still need|whats left|left to buy|unchecked|remaining|falt[ae]n?|pendientes?|por comprar|sin marcar)\b/);
+  if (send && !receipt && (remains || (list && has(/\b(free|gratis|gratuit[ao]|without paying|sin pagar|sin costo|without a subscription|sin suscripcion)\b/)))) return 'send-copy';
+  const lost = has(/\b(missing|gone|lost|disappeared|vanished|empty|deleted|cant find|cannot find|where did|where is|no (?:veo|sale|aparece|encuentro)|perdi|perdio|borro|desaparecio|vacia|donde quedo)\b/);
+  if (list && !receipt && !purchase && !has(/\b(precios?|prices?|costo|cost)\b/)) {
+    const move = has(/\b(move|moving|transfer|restore|switch|bring|paso|pasar|cambio|mover|transferir|restaurar|trasladar)\b/);
+    const another = has(/\b(new|another|old|other|different|second|between|onto|otro|otra|nuevo|nueva|anterior|entre|estrene)\b/);
+    if (browser && (move || another || lost)) return 'browser-list';
+    if (device && (move || another) && !send && !lost) {
+      if (has(/\b(app|iphone|saved|guardadas|guardada|guarde|lists|listas)\b/)) return 'phone-list';
+      return 'move-list';
+    }
+    if (lost || has(/\b(restore|restaurar)\b/)) return 'lost-list';
+  }
+  if (app && !lost && !receipt && !paid &&
+      has(/\b(costs?|price|pricing|fee|fees|pay|pagar|cuota|mensualidad|cuestan?|costara|costo|precio|vale|free|gratis|gratuita)\b/)) return 'app-cost';
+
+  if ((receipt || has(/\b(pantry|despensa|alacena|inventario|inventory)\b/)) &&
+      has(/\b(fee\w*|delivery cost|shipping|envio|cargo|comision|propina)\b/) &&
+      !has(/\b(price history|historial|app|suscripcion|membership|household|hogar)\b/)) return 'receipt-fee';
+  const order = has(/\b(orders?|deliver(?:y|ed)|pickup|picked up|pedido[s]?|entrega|entregaron|llegaron|surtieron)\b/);
+  const absent = has(/\b(missing|short|incomplete|incomplet[ao]s?|faltan?|faltaron|falto|faltantes?|less than|left out|never arrived|didnt (?:get|arrive|come)|not delivered|werent delivered|not all|no (?:me )?(?:llego|llegaron|recibi|entregaron|surtieron))\b/);
+  if (order && absent && !receipt && !has(/\b(email|correo)\b/)) return 'short-order';
+  if (receipt && has(/\b(old|past|history|previous\w*|ago|last (week|month|time)|look up|reviewed|pasad[oa]s?|historial|anteriores?|anterior|hace|viejo\w*|revisad[oa]s?)\b/) &&
+      !has(/\b(photo|picture|image|camera|scan\w*|foto|imagen|captura|escan\w*|camara)\b/)) return 'old-receipt';
+  if (receipt) return has(/\b(scan\w*|photo|photos|picture|image|screenshot|pdf|camera|escan\w*|foto|imagen|captura|camara)\b/) && !lost ? 'read-receipt' : '';
+  if (has(/\b(recipes?|recetas?|servings?|porciones|raciones)\b/) &&
+      has(/\b(adjust\w*|resize|reduc\w*|increase|multiply|ajust\w*|adapt\w*|aument\w*|cambi\w*|multiplic\w*)\b/) &&
+      has(/\b(amounts?|quantities|ingredients?|servings?|portions?|people|cantidades|porciones|raciones|personas|ingredientes)\b/)) return 'scale-recipe';
+  if (has(/\b(what (?:could|can|should) (?:i|we) (?:cook|make)|dinner (?:from|with|ideas)|que (?:puedo |podemos )?(?:hacer (?:de cenar|para (?:comer|cenar)|con)|cenar|cocin\w*|prepar\w*)|ideas (?:para |de )?cenar?)\b/) &&
+      !has(/\b(lists?|listas?|presupuesto|subscription|membership|suscripcion|buy|comprar)\b/)) return 'dinner-ideas';
+  if (has(/\b(backup|respaldo|recipes?|recetas?|apple reminders|recordatorios de apple|coupon|cupon|barcode|upc)\b/)) return '';
+  // The store check happens when the shopper finishes a trip, not at a particular date.
+  if (has(/\b(remind\w*|forgot\w*|forget\w*|alert\w*|record\w*|olvid\w*|avis\w*)\b/) &&
+      has(/\b(check ?out|leav\w* (?:the )?(?:shop|store)|finish (?:my |the )?trip|antes de (?:salir|irme|pagar|terminar)|caja|salir del super)\b/) &&
+      !has(/\b(payments?|suscripcion|membership|expire\w*|dates?|caduc\w*|venc\w*|fecha)\b/)) return 'trip-priority';
+  if (!purchase && has(/\b(remind\w*|alerts?|notif\w*|avis\w*|recordar\w*|recordatorio[s]?)\b/) &&
+      has(/\b(food|expire\w*|spoils?|bad|before|use by|date|milk|fridge|comida|alimentos?|antes|caduc\w*|venc\w*|fecha|leche|refri)\b/)) return 'food-date';
+  if (!list && has(/\b(groceries|compras|productos)\b/) && has(/\b(where did|where are|donde (?:estan|quedaron)|desaparecieron)\b/)) return 'find-groceries';
+
+  // A price could mean a receipt, a second trip, a unit, or a whole list.
+  const previous = has(/\b(last (?:trip|time|week)|before|previous\w*|earlier|ultima (?:compra|vez)|vez (?:pasada|anterior)|compra anterior|semana pasada|antes)\b/);
+  if (!purchase && previous && (paid || has(/\b(pay|prices?|spent|cost|gaste|gasto|precios?|costo)\b/))) return 'last-price';
+  const store = has(/\b(supermarkets?|supermercados?|tiendas?|stores?|shops?|supers?)\b/);
+  if (store && has(/\b(two|2|both|other|another|different|second|dos|ambas|otra|otro|segunda?|diferentes)\b/) &&
+      has(/\b(prices?|compare|comparing|precios?|comparar|comparo|cheaper|barata|driv\w*|gas|fuel|savings?|detour|worth|gasolina|ahorr\w*|conviene|desvio|traslado)\b/)) return 'stores';
+  const units = has(/\b(per (?:unit|pound|ounce|kg|lb|liter|oz)|por (?:kilo|litro|pieza|unidad|gramo|onza))\b/);
+  if ((units || has(/\b(size|sizes|packs?|packages?|box|boxes|bags?|paquetes?|tamanos?|bolsas?|cajas?|presentacion|presentaciones)\b/)) &&
+      has(/\b(buy|best|cheaper|cheapest|which|pick|choose|worth|conviene|compro|comprar|elijo|barat[ao]|mejor)\b/)) return 'pack-size';
+  if (!purchase && !lost && !previous && (list || has(/\b(groceries|basket|grocery bill|mandado|super|carrito)\b/)) &&
+      (has(/\b(budget|limit|presupuesto|limite|me alcanza)\b/) || has(/\b(under|within|below|less than|menos de|hasta|no pasar de) \d/))) return 'list-cost';
+  if ((list || has(/\b(basket|groceries|carrito|mandado|despensa|grocery bill|super)\b/)) && !purchase && !lost && !previous &&
+      has(/\b(costs?|estimate|estimated|how much|total|spend|cuanto|cuesta|costo|sale|salir|calcular|calculo|valdra|costara|gastare)\b/) &&
+      !has(/\b(compare|comparar|per|por kilo|perdi|lost|recover|recuperar|currency|moneda|dollars|pesos)\b/)) return 'list-cost';
+  return '';
+}
+
+const answers = {
+  'join-household': {ids:['task-free','choose-what-to-share','assign-planners'],action:'plans'},
+  'list-privacy': {ids:['send-list-copy','choose-what-to-share','shared-grocery-list'],
+    labels:['A list copy keeps your pantry private','Tu despensa sigue privada al enviar una copia']},
+  'trip-priority': {ids:['trip-priority','next-stop']},
+  'receipt-fee': {ids:['task-receipt','review-receipt-photo'],action:'receipt',nativeId:'review-receipt-photo'},
+  'old-receipt': {ids:['task-receipt','finish-receipt-draft','actual-price'],action:'receipt',fragment:'receipt-interruption',
+    labels:['Find an old receipt in History','Busca un ticket anterior en el Historial']},
+  'scale-recipe': {ids:['task-scaler'],action:'scale'},
+  'dinner-ideas': {ids:['task-meals','what-can-i-make'],action:'dinner',nativeId:'what-can-i-make',foods:[]},
+  'restore-paid': {ids:['task-household','assign-planners','task-free'],action:'restore'},
+  'phone-list': {ids:['task-list','recover-records'],action:'listHelp',nativeId:'recover-records',phoneFirst:true},
+  'read-receipt': {ids:['review-receipt-photo','task-receipt','finish-receipt-draft']},
+  'food-date': {ids:['check-a-food-date','printed-package-date','alerts-shortcuts']},
+  'app-cost': {ids:['task-free','task-household','assign-planners','plan-privately'],action:'plans'},
+  'list-cost': {ids:['task-estimate','picked-subtotal','check-spending-cap'],action:'estimate'},
+  'last-price': {ids:['task-pricebook','actual-price','grocery-price-book'],action:'priceHistory',nativeId:'actual-price'},
+  'pack-size': {ids:['task-calculator','compare-pack-sizes'],action:'packs',nativeId:'compare-pack-sizes'},
+  stores: {ids:['task-secondstore','compare-two-stores','task-calculator'],action:'stores',nativeId:'compare-two-stores'},
+  'send-copy': {ids:['task-shared','send-list-copy','shared-grocery-list'],action:'shared'},
+  'short-order': {ids:['task-pickup','record-shortages','choose-backup-dinner','track-a-refund'],action:'shortage'},
+};
+const listRecovery = {ids:['task-list','recover-records'],action:'listHelp',nativeId:'recover-records'};
+
+function shoppingIntent(query, text, locale) {
+  const task = shoppingQuestion(query);
+  if (!task) return;
+  if (['browser-list','lost-list','move-list','find-groceries'].includes(task))
+    return {...listRecovery,specific:true};
+  // Carry only exact, unambiguous foods into the dinner finder.
+  if (task === 'dinner-ideas') return mealSearch(text,locale) || {...answers[task],specific:true};
+  const answer = answers[task];
+  if (!answer) return;
+  return {...answer,specific:true,title:answer.labels?.[locale === 'es-MX' ? 1 : 0]};
+}
+
 // Specific jobs take precedence over incidental words in examples or plan badges.
 // All other queries continue to search the complete bilingual catalog.
 const intents = [
@@ -235,6 +361,6 @@ export function searchIntent(query, locale) {
     return {ids:['task-meals'], action:'dinner', specific:true, recipe:'black-bean-quesadillas', title:'Cook black bean quesadillas · Free recipe'};
   if (locale === 'es-MX' && /^(?:(?:como (?:hacer|preparar)|receta de) )?enfrijoladas?(?: con queso(?: fresco)?)?$/.test(terms))
     return {ids:['task-meals'], action:'dinner', specific:true, recipe:'enfrijoladas', title:'Prepara enfrijoladas con queso fresco · Receta gratis'};
-  const rule = intents.find(intent => intent.terms.test(terms));
+  const rule = shoppingIntent(query, text, locale) || intents.find(intent => intent.terms.test(terms));
   return rule || mealSearch(text, locale) || {ids: []};
 }

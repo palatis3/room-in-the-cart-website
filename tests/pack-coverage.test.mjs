@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compareOffers,comparisonView} from '../src/assets/pack-calculator.mjs';
 import {packEstimateChoices,packEstimateLines} from '../src/assets/pack-estimate-transfer.mjs';
-import {entryPurchase,purchaseAmounts,purchaseCoverage,purchaseGap,purchaseText,wholePackCount} from '../src/assets/pack-amounts.mjs';
+import {displayPack,entryPurchase,purchaseAmounts,purchaseCoverage,purchaseGap,purchaseText,wholePackCount} from '../src/assets/pack-amounts.mjs';
 import {mergePackEstimate,packTargets,returnEstimate,sheetPricing} from '../src/assets/shopping-prices.mjs';
 import {estimateTrip,scopeWorksheet} from '../src/assets/trip-estimator.mjs';
 import {entrySuggestion} from '../src/assets/worksheet-quantity.mjs';
@@ -108,4 +108,15 @@ test('one size preserves the exact unit and never suggests joining another quant
   row.name = 'Otra compra';
   assert.equal(entryPurchase(row),null);
   assert.equal(transfer([row]).draft.rows[0].pricing.purchase,undefined);
+});
+
+test('a generated size localizes without rewriting user-entered text or assigning a new currency', () => {
+  const [row] = prices(transfer(mergePackEstimate(null,bags('dinner')).rows).draft.rows);
+  const source = structuredClone(row);
+  const viewed = displayPack(row,'en-US');
+  assert.equal(viewed.name,'Arroz');
+  assert.equal(viewed.quantity,'1 × 500 g (Pack A)');
+  assert.equal(displayPack({...row,name:'Arroz · 500 g de ayer'},'en-US').name,'Arroz · 500 g de ayer');
+  assert.equal(displayPack(row,'en-US','1 bolsa de arroz').quantity,'1 bolsa de arroz');
+  assert.deepEqual(row,source);
 });
