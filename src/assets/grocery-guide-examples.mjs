@@ -33,8 +33,8 @@ if (receipt) {
       return;
     }
     message.textContent = t(
-      `For this pantry: ${beansResult.textContent} of beans and ${avocadoResult.textContent}. The bag fee stays on the receipt.`,
-      `Para esta despensa: ${beansResult.textContent} de frijoles y ${avocadoResult.textContent}. El cargo por bolsa queda en el ticket.`
+      `For this pantry: ${beansResult.textContent} of beans and ${avocadoResult.textContent}.`,
+      `Para esta despensa: ${beansResult.textContent} de frijoles y ${avocadoResult.textContent}.`
     );
   });
 }

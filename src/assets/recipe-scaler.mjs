@@ -282,6 +282,7 @@ export function enhanceScaler(root) {
     root.querySelector('[data-original]').textContent = calc.original?.n ? fill(c.originalLine, {
       original: formatQuantity(calc.original) + ' ' + servings(calc.original),
     }) : '';
+    root.querySelector('[data-repeat-note]').hidden = !repeatCard || !calc.lunch?.n;
     const servingsSummary = calc.factor ? fill(c.servingLine, {
       dinner: formatQuantity(calc.dinner), lunch: formatQuantity(calc.lunch), total: formatQuantity(calc.total), servings: servings(calc.total),
     }) : c.yieldMissing;
@@ -301,11 +302,20 @@ export function enhanceScaler(root) {
     }
     const stock = [];
     const shortages = [];
+    const wholeItems = [];
     for (const [i, row] of calc.rows.entries()) {
       const item = recipe.ingredients[i];
       // An explicit zero is known stock. Blank and to-taste amounts are unmeasured.
       if (row.have) stock.push(namedAmount(item, row.have));
-      if (row.gap?.n) shortages.push(namedAmount(item, row.gap));
+      if (!row.gap?.n) continue;
+      shortages.push(namedAmount(item, row.gap));
+      // Keep the exact recipe and list amount. For unmistakable piece counts,
+      // also explain how many whole pieces would cover a fractional shortage.
+      const unit = item.unit.trim();
+      if (row.gap.n % row.gap.d && /^(eggs|huevos|tomatoes|jitomates)$/i.test(unit)) {
+        const pieces = (row.gap.n + row.gap.d - 1n) / row.gap.d;
+        wholeItems.push(namedAmount(item, rational(pieces)));
+      }
     }
     const stockSummary = root.querySelector('[data-stock-summary]');
     stockSummary.hidden = calc.errors.size > 0 || stock.length === 0;
@@ -319,6 +329,10 @@ export function enhanceScaler(root) {
       if (unknown) summary.push(unknown === 1 ? c.oneUnknown : fill(c.manyUnknown, { n: unknown }));
     }
     root.querySelector('[data-shortages]').textContent = summary.join(' ');
+    const whole = root.querySelector('[data-whole-items]');
+    whole.hidden = calc.errors.size > 0 || !wholeItems.length;
+    whole.textContent = whole.hidden ? '' : (locale === 'es-MX' ? 'Si compras por pieza, lleva ' : 'If sold whole, pick up ') +
+      ingredientList.format(wholeItems) + (locale === 'es-MX' ? '. La lista conserva la cantidad exacta.' : '. The list keeps the exact amount.');
     const output = root.querySelector('[data-results]');
     output.replaceChildren(...recipe.ingredients.map((item, i) => outputRow(item, calc.rows[i], i)));
     if (!recipe.ingredients.length) output.append(element('li', c.empty));

@@ -9,7 +9,7 @@ const markets = [
 test.use({viewport:{width:320, height:640}});
 
 async function startList(page) {
-  const quick = page.locator('[data-quick-grocery]').getByRole('textbox');
+  const quick = page.locator('[data-quick-grocery] input[name=grocery]');
   await quick.fill('Papaya');
   await quick.press('Enter');
   const inputs = page.locator('#worksheet > table tbody input[type=text]');
@@ -120,7 +120,7 @@ for (const m of markets) {
 
   test('a price-only save keeps a partial pick and the original spacing in ' + m.lang, async ({page}) => {
     await page.goto(m.list);
-    const quick = page.locator('[data-quick-grocery]').getByRole('textbox');
+    const quick = page.locator('[data-quick-grocery] input[name=grocery]');
     await quick.fill(m.beans);
     await quick.press('Enter');
     const fields = page.locator('#worksheet > table tbody input[type=text]');

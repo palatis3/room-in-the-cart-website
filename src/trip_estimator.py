@@ -9,11 +9,11 @@ from routes import local, route
 
 COPY = {
     "en-US": {
-        "title": "Grocery cost estimator",
+        "title": "Grocery bill calculator for one shopping trip",
         "headline": "How much will this trip cost?",
-        "description": "Estimate one grocery trip with your store prices and quantities. Compare the known subtotal with your spending limit and see which items still need a price.",
+        "description": "Price one grocery trip with your store prices. See how much of your budget is left and which groceries still need a price.",
         "intro": "Enter your list and shelf prices. Add a spending limit to see how much you have left.",
-        "heading": "Your trip estimate", "summaryHeading": "How much is left?", "costHeading": "Estimated cost", "priceHelp": "Use the shelf price per can, pound or other unit. Leave unknown prices blank. Enter 0 for free items.", "opening":"Opening your estimate…", "example": "Try the taco night example or enter your own prices.",
+        "heading": "Your trip estimate", "summaryHeading": "How much is left?", "costHeading": "Estimated cost", "priceHelp": "Use the shelf price per can, pound or other unit. Leave unknown prices blank. Enter 0 for free items. Use 18.50 or 18,50.", "opening":"Opening your estimate…", "example": "Try the taco night example or enter your own prices.",
         "included": "{count} of {total} items in the subtotal", "includedOne": "1 item in the subtotal", "noneIncluded": "No items in the subtotal yet",
         "known": "Total for items with prices", "available": "Left to spend", "over": "Over the limit",
         "reviewPrices": "Enter my missing prices", "reviewQuantity": "Review the missing quantities",
@@ -42,7 +42,9 @@ COPY = {
         "units": {"egg":"egg", "tomato":"tomato", "tortilla":"tortilla", "lime":"lime", "can":"can", "bag":"bag", "box":"box", "pack":"pack", "tub":"tub", "piece":"piece", "kg":"kilo", "l":"liter", "g":"gram", "ml":"milliliter"},
         "emptyQty": "No quantity entered", "reset": "Reset estimate", "resetConfirm": "Replace this estimate and both currencies’ prices with the original example?",
         "storage": "Your estimate stays in this browser.", "temporary": "Your estimate lasts in this tab. Print a copy to keep it.", "unsaved": "This browser cannot save your estimate. Print a copy to keep it.",
-        "priceError": "Enter 0 or more, with up to 2 decimal places.",
+        "priceError": "Not included. Try 18.50 or 18,50 without thousands separators.",
+        "earlier":"Earlier items", "partial":"Some amounts are missing", "thisList":"This list only", "combined":"This list plus earlier items",
+        "includeEarlier":"Include earlier items", "excludeEarlier":"Use this list only",
         "qtyError": "Enter a quantity above 0, with up to 6 decimal places.",
         "fallback": "You can read or print this example. Reload the page with JavaScript enabled to enter your own list.",
         "scope": "Add tax, delivery or a bottle deposit as separate items.",
@@ -52,9 +54,9 @@ COPY = {
     "es-MX": {
         "title": "Calculadora de gastos del súper",
         "headline": "¿Cuánto vas a gastar en esta compra?",
-        "description": "Calcula cuánto vas a gastar en una ida al súper con los precios de tu tienda. Compara el subtotal con tu presupuesto y revisa qué productos siguen sin precio.",
+        "description": "Calcula el gasto de una ida al súper con los precios de tu tienda. Revisa cuánto te queda del presupuesto y qué productos siguen sin precio.",
         "intro": "Anota tu lista y los precios de tu tienda. Si agregas un presupuesto, verás cuánto te queda.",
-        "heading": "Tu cuenta del súper", "summaryHeading": "¿Cuánto te queda?", "costHeading": "Costo estimado", "priceHelp": "Usa el precio por lata, kilo u otra unidad. Deja en blanco los precios que te falten. Si es gratis, escribe 0.", "opening":"Abriendo tu cuenta…", "example": "Prueba el ejemplo de los tacos o anota tus propios precios.",
+        "heading": "Tu cuenta del súper", "summaryHeading": "¿Cuánto te queda?", "costHeading": "Costo estimado", "priceHelp": "Usa el precio por lata, kilo u otra unidad. Deja en blanco los precios que te falten. Si es gratis, escribe 0. Usa 18.50 o 18,50.", "opening":"Abriendo tu cuenta…", "example": "Prueba el ejemplo de los tacos o anota tus propios precios.",
         "included": "{count} de {total} productos en la suma", "includedOne": "1 producto en la suma", "noneIncluded": "Aún no hay productos en la suma",
         "known": "Total de los productos con precio", "available": "Te queda", "over": "Te pasas por",
         "reviewPrices": "Completar los precios que faltan", "reviewQuantity": "Revisar las cantidades pendientes",
@@ -83,7 +85,9 @@ COPY = {
         "units": {"egg":"huevo", "tomato":"jitomate", "tortilla":"tortilla", "lime":"limón", "can":"lata", "bag":"bolsa", "box":"caja", "pack":"paquete", "tub":"bote", "piece":"pieza", "kg":"kilo", "l":"litro", "g":"gramo", "ml":"mililitro"},
         "emptyQty": "Sin cantidad", "reset": "Restablecer cuenta", "resetConfirm": "¿Restablecer esta cuenta y los precios en ambas monedas con los datos del ejemplo?",
         "storage": "Tu cuenta se queda en este navegador.", "temporary": "Tu cuenta dura en esta pestaña. Imprime una copia para conservarla.", "unsaved": "Este navegador no puede guardar tu cuenta. Imprime una copia para conservarla.",
-        "priceError": "Ingresa 0 o más, con hasta 2 decimales.",
+        "priceError": "No se incluye. Prueba con 18.50 o 18,50 sin separar los miles.",
+        "earlier":"Productos anteriores", "partial":"Faltan cantidades o precios", "thisList":"Solo esta lista", "combined":"Esta lista y los productos anteriores",
+        "includeEarlier":"Incluir productos anteriores", "excludeEarlier":"Usar solo esta lista",
         "qtyError": "Ingresa una cantidad mayor que 0, con hasta 6 decimales.",
         "fallback": "Puedes leer o imprimir este ejemplo. Para editar tu lista, vuelve a cargar la página con JavaScript activado.",
         "scope": "Agrega los impuestos, el envío o el depósito por envases en renglones aparte.",
@@ -165,6 +169,10 @@ def render(locale):
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
       <h2 id="trip-heading">{c["heading"]}</h2>
       <div class="te-entry-notes"><p data-trip-pending>{c["opening"]}</p><p data-entry-note>{c["example"]}</p></div>
+      <aside class="te-earlier" data-earlier hidden>
+        <div><strong role="status"></strong><details><summary></summary><ul></ul></details></div>
+        <button type="button"></button>
+      </aside>
       <div class="te-workspace">
         <p class="te-sr" id="trip-announcement" aria-atomic="true"></p>
         <script>

@@ -314,3 +314,12 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
   }
   .wm-quick-match strong { font-size: 1.3rem; line-height: 1.2; }
 }
+
+/* Empty inputs keep the full spoken cue. The always-visible instructions
+   above the fields cover zero counts without pushing the next control down. */
+@media screen {
+  .wm-food [data-food-prompt]:not([hidden]) {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  }
+  .wm-match-form ~ .wm-quick-match { margin-top:.85rem }
+}

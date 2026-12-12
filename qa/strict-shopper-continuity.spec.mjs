@@ -1,0 +1,230 @@
+import {expect, test} from '@playwright/test';
+
+const lists = ['/grocery-list/', '/es/lista-del-super/'];
+const pantry = ['/pantry-inventory/', '/es/inventario-de-despensa/'];
+const planners = ['/meal-planner/', '/es/plan-de-comidas/'];
+const estimator = ['/tools/grocery-cost-estimator/', '/es/herramientas/calcular-gasto-del-super/'];
+const packs = ['/tools/pack-calculator/', '/es/herramientas/comparar-paquetes/'];
+const trips = ['/tools/second-store-trip-calculator/', '/es/herramientas/conviene-ir-a-otra-tienda/'];
+const readList = page => page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:worksheet:v1:list')));
+const entry = page => page.locator('#fg-grocery-name');
+const sheet = page => page.locator('#worksheet > table tbody tr');
+
+test.use({viewport:{width:390, height:844}});
+
+for (const [index, lang] of ['en-US','es-MX'].entries()) {
+  const es = !!index;
+  const unit = es ? 'latas' : 'cans';
+  const name = es ? 'Frijoles' : 'Beans';
+
+  for (const method of ['check','number','partial']) {
+    test(lang + ' · a larger target preserves the picked amount through ' + method + ', reload, translation, undo and print', async ({page}) => {
+      await page.goto(lists[index] + '#worksheet');
+      await entry(page).fill((es ? '7 latas de ' : '7 cans of ') + name);
+      await page.locator('[data-split-entry]').click();
+      await expect(entry(page)).toHaveValue(name);
+      await page.locator('input[name=amount]').press('Enter');
+      const quantity = sheet(page).first().locator('input[type=text]').nth(1);
+      await expect(quantity).toHaveValue('7 ' + unit);
+      const edit = page.locator('[data-list-view=edit]');
+      const shop = page.locator('[data-list-view=store]');
+      const checkbox = page.locator('[data-store-id]');
+      await shop.click();
+      if (method === 'check') await checkbox.check();
+      else {
+        await page.locator('[data-partial-for]').click();
+        const field = page.locator('#store-mode input[type=number]');
+        await field.fill(method === 'partial' ? '3' : '7');
+        await field.press('Enter');
+      }
+      await edit.click();
+      if (method === 'partial') {
+        await quantity.fill('3 ' + unit);
+        await quantity.blur();
+        expect((await readList(page)).rows[0].picked).toBe(true);
+      }
+      await quantity.fill('9 ' + unit);
+      await quantity.blur();
+      const picked = method === 'partial' ? 3 : 7;
+      const remainder = (9 - picked) + ' ' + unit;
+      await shop.click();
+      await page.reload();
+      await expect(checkbox).not.toBeChecked();
+      await expect(page.locator('.fg-store-amount')).toContainText(remainder);
+      expect((await readList(page)).rows[0].partial.amount).toBe(picked);
+      await checkbox.check();
+      await page.goto(lists[1-index] + '#store-mode');
+      await page.locator('[data-store-undo]').click();
+      await expect(checkbox).not.toBeChecked();
+      const translated = (9 - picked) + (es ? ' cans' : ' latas');
+      await expect(page.locator('[data-store-progress]')).toContainText(translated);
+      await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
+      await page.locator('[data-print-pending]').click();
+      await page.emulateMedia({media:'print'});
+      const printed = sheet(page).first().locator('.fg-print-value').nth(1);
+      await expect(printed).toBeVisible();
+      await expect(printed).toHaveText(translated);
+    });
+  }
+
+  test(lang + ' · one can left previews without notes, prices, picked or at-home items', async ({page}) => {
+    await page.goto(lists[index]);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {value:{writeText:async value => { window.clip = value; }}});
+    });
+    for (const [item,amount] of [[name,'3 ' + unit],['Milk','1 L'],['Peas','4']]) {
+      await entry(page).fill(item);
+      await page.locator('input[name=amount]').fill(amount);
+      await entry(page).press('Enter');
+    }
+    await sheet(page).first().locator('input[type=text]').last().fill('Private note · $7');
+    await sheet(page).nth(2).getByRole('checkbox').check();
+    await page.locator('[data-list-view=store]').click();
+    const row = page.locator('#store-mode li').filter({hasText:name});
+    await page.locator('#store-mode li').filter({hasText:'Milk'}).getByRole('checkbox').check();
+    await row.locator('[data-partial-for]').click();
+    await row.getByRole('spinbutton').fill('2');
+    await row.getByRole('spinbutton').press('Enter');
+    const before = await readList(page);
+    const show = page.locator('[data-show-pending]');
+    await show.click();
+    const text = name + (es ? ' (1 lata)' : ' (1 can)');
+    const preview = page.locator('#remaining-text');
+    await expect(preview).toHaveValue(text);
+    expect(await page.evaluate(() => window.clip)).toBeUndefined();
+    await preview.press('Escape');
+    await expect(show).toBeFocused();
+    await show.click();
+    await page.locator('[data-copy-pending]').click();
+    expect(await page.evaluate(() => window.clip)).toBe(text);
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); });
+    await page.locator('[data-copy-pending]').click();
+    await expect(preview).toBeFocused();
+    expect(await preview.evaluate(el => el.value.substring(el.selectionStart, el.selectionEnd))).toBe(text);
+    await page.locator('[data-cancel-pending]').click();
+    expect(await readList(page)).toEqual(before);
+  });
+
+  test(lang + ' · language or preparation cannot reassign the same beans or tortillas to a different unit', async ({page}) => {
+    await page.goto(pantry[index]);
+    const row = sheet(page).nth(1);
+    const choose = row.locator('[data-bean-choice] select');
+    const count = row.getByRole('textbox').nth(1);
+    const held = row.getByRole('textbox').nth(3);
+    await choose.selectOption(es ? 'cooked' : 'canned');
+    await count.fill(es ? '150' : '3');
+    await held.fill(es ? '20' : '1');
+    await sheet(page).first().getByRole('textbox').nth(1).fill('7');
+    const type = sheet(page).first().locator('[data-preparation=tortilla] select');
+    await expect(type).toHaveValue(es ? 'corn':'flour');
+    await page.goto(pantry[1-index]);
+    await expect(type).toHaveValue(es ? 'corn':'flour');
+    await expect(choose).toHaveValue(es ? 'cooked':'canned');
+    const match = page.locator('[data-pantry-for-dinner]');
+    await expect(match).not.toContainText(/Available for dinner|Disponible para la cena/);
+    await choose.selectOption(es ? 'canned' : 'cooked');
+    await page.reload();
+    await expect(count).toHaveValue(es ? '150 g':'3 cans');
+    await expect(held).toHaveValue(es ? '20 g':'1 can');
+    await expect(match).not.toContainText(/Available for dinner|Disponible para la cena/);
+    await count.fill(es ? '2':'150');
+    await expect(match).not.toContainText(/Available for dinner|Disponible para la cena/);
+    await held.fill(es ? '1':'50');
+    await expect(match).toContainText(es ? '1 can' : '100 g');
+    await page.locator('[data-counted-dinner]').click();
+    await expect(page.locator('.wm-food input')).toHaveCount(1);
+    await expect(page.locator('.wm-food input')).toHaveValue(es ? '1':'100');
+  });
+
+  test(lang + ' · the next ingredient stays in the same place as suggestions appear and disappear', async ({page}) => {
+    await page.goto(planners[index] + '#ingredient-dinners');
+    await page.locator('[data-personal-ingredients]').click();
+    await page.evaluate(() => document.fonts.ready);
+    const field = page.locator('.wm-food input').first();
+    const add = page.locator('[data-add-food]');
+    await field.focus();
+    await add.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+    const before = await add.boundingBox();
+    for (const value of ['4','','5']) {
+      await field.fill(value);
+      const after = await add.boundingBox();
+      expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+      expect(await add.evaluate((el, rect) => el.contains(document.elementFromPoint(rect.x + rect.width/2, rect.y + rect.height/2)),before)).toBe(true);
+    }
+    await add.click();
+    await expect(page.locator('.wm-food')).toHaveCount(2);
+  });
+
+  test(lang + ' · list-only estimate, optional earlier items and safe decimal input', async ({page}) => {
+    await page.goto(estimator[index]);
+    const rows = page.locator('[data-trip-row]');
+    await rows.first().locator('[data-item]').fill('Limes');
+    await rows.first().locator('[data-qty]').fill('6');
+    await rows.first().locator('[data-price]').fill(es ? '9' : '0.89');
+    await page.goto(lists[index]);
+    await entry(page).fill('Papaya');
+    await page.locator('input[name=amount]').fill('1');
+    await entry(page).press('Enter');
+    await page.locator('[data-sheet-estimate]').click();
+    await expect(rows).toHaveCount(1);
+    const price = rows.first().locator('[data-price]');
+    await price.fill('18,50');
+    await expect(price).toHaveValue('18.50');
+    await price.fill('1,000');
+    await expect(price).toHaveAttribute('aria-invalid','true');
+    await price.fill(es ? '50' : '4.99');
+    const total = page.locator('[data-subtotal]');
+    await expect(total).toHaveText(es ? 'MXN 50.00':'USD 4.99');
+    const earlier = page.locator('[data-earlier]');
+    await expect(earlier.locator('summary')).toContainText(es ? '54.00' : '5.34');
+    await earlier.locator('button').click();
+    await expect(total).toHaveText(es ? 'MXN 104.00':'USD 10.33');
+    await page.reload();
+    await expect(rows).toHaveCount(2);
+    await earlier.locator('button').click();
+    await expect(total).toHaveText(es ? 'MXN 50.00':'USD 4.99');
+    await page.goto(estimator[index] + '?from=checklist');
+    await page.locator('[data-return-review]').click();
+    await expect(page.locator('[data-return-lines] li')).toHaveCount(1);
+    await page.locator('[data-return-cancel]').click();
+    await earlier.locator('button').click();
+    await expect(rows).toHaveCount(2);
+  });
+
+  test(lang + ' · a winning mix stays beside both alternatives, then clears on a different preset', async ({page}) => {
+    await page.goto(packs[index]);
+    await page.locator('[data-need="18"]').click();
+    const mix = page.locator('[data-offer=mix]');
+    await expect(mix.locator('[data-value=cost]')).toHaveText(es ? 'MXN 80.00' : 'USD 6.00');
+    await expect(page.locator('[data-mix-scope]')).toBeVisible();
+    for (const id of ['A','B']) {
+      await expect(page.locator('[data-offer='+id+'] [data-value=cost]')).toHaveText(es ? 'MXN 96.00' : 'USD 7.20');
+    }
+    await page.locator('[data-need="6"]').click();
+    await expect(mix).toHaveCount(0);
+    await expect(page.locator('[data-mix-scope]')).toBeHidden();
+  });
+
+  test(lang + ' · an imported total requires a side and the verdict follows the chosen costs', async ({page}) => {
+    await page.goto(trips[index] + '#estimate=' + (es ? 'MXN':'USD') + ',53.00');
+    const one = page.locator('#ss-one'), split = page.locator('#ss-split');
+    await expect(one).toBeEmpty();
+    await expect(split).toBeEmpty();
+    await page.locator('[name=estimateStores][value=split]').check();
+    await expect(split).toHaveValue('53.00');
+    await one.fill('60');
+    for (const id of ['distance','rate']) await page.locator('#ss-' + id).fill('0');
+    await page.locator('#ss-fees').fill('12');
+    await page.locator('#ss-complete').check();
+    const verdict = page.locator('[data-ss-heading]');
+    await expect(verdict).toContainText(/(Una sola parada|One stop).*5\.00/);
+    await page.locator('#ss-fees').fill('3');
+    await page.locator('#ss-count-time').check();
+    await page.locator('#ss-minutes').fill('45');
+    await page.locator('#ss-hourly').fill('12');
+    await expect(verdict).toContainText(/(una parada|one stop).*5\.00/);
+    await expect(page.locator('[data-ss-note]')).toContainText(/(Dos paradas|Two stops).*4\.00/);
+    await page.emulateMedia({media:'print'});
+    await expect(verdict).toBeVisible();
+  });
+}

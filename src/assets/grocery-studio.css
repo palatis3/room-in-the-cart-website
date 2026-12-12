@@ -286,3 +286,33 @@
     #main .fg-list #worksheet > table :is(th,td) {padding:.25rem;font-size:.82rem}
   }
 }
+
+/* Enter an optional amount in the same row as the name, even on a phone. */
+@media screen {
+  #main .fg-list #worksheet .fg-quick-fields {
+    display:grid; grid-template-columns:minmax(0,2.35fr) minmax(7.3rem,1fr) auto;
+  }
+  #main .fg-list #worksheet .fg-quick-fields input {width:100%; min-width:0; padding-inline:.68rem}
+  #main #worksheet [data-split-entry] { text-align:left; overflow-wrap:anywhere; }
+  #main #worksheet [data-show-pending] {color:white; background:var(--gr-plum); font-weight:700}
+  #main [data-pending-preview] {
+    background:var(--gr-violet); padding:1rem; border-radius:1rem;
+    margin:.55rem 0 1rem; color:var(--gr-plum);
+  }
+  #main [data-pending-preview] label {font-weight:750; font-size:1.12rem}
+  #main [data-pending-preview] p {margin:.36rem 0 .75rem}
+  #main [data-pending-preview] p:empty {margin:0}
+  #main [data-pending-preview] textarea {
+    font:inherit; padding:.75rem; resize:vertical; display:block; background:white;
+    color:var(--ink); width:100%; border:1px solid #8e818a; border-radius:.65rem; margin-bottom:.6rem;
+  }
+}
+@media screen and (max-width:49rem) {
+  #main .fg-list #worksheet .fg-quick-fields {grid-template-columns:minmax(0,1.45fr) minmax(6.65rem,1fr)}
+  #main .fg-list #worksheet .fg-quick-fields button {grid-column:1 / -1}
+}
+@media screen and (max-width:22rem) {
+  #main .fg-list #worksheet .fg-quick-fields {grid-template-columns:minmax(0,1fr)}
+}
+@media print { [data-pending-preview], [data-show-pending] {display:none !important} }
+#main #worksheet [data-wrap-packs] {display:block; margin-block-start:.35rem; line-height:1.35; color:#365527; font-weight:640}

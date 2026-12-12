@@ -569,3 +569,21 @@
     #main .ss-allowance strong {font-size:1.23rem; overflow-wrap:normal; word-break:normal}
   }
 }
+
+@container reading-page (max-width: 23em) {
+  #main .ks-steps li p {hyphens:manual}
+}
+@container reading-page (max-width: 15em) {
+  #main .ks-steps li, #main .ss-example-steps li {padding-inline:0}
+  #main .ks-steps li::before, #main .ss-example-steps li::before {position:static;display:block}
+  #main .ss-example-steps li {grid-template-columns:minmax(0,1fr)}
+}
+
+@container reading-page (max-width: 13em) {
+  #main #pack-challenge header h2 {font-size:1.16rem}
+  #main #second-store-calculator :is(.ss-example,.ss-example-steps,.ss-time-math) {padding-inline:.15rem;hyphens:manual}
+}
+
+@container reading-page (max-width: 13em) {
+  #main #second-store-calculator #ss-result {padding-inline:.4rem}
+}

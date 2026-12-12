@@ -28,6 +28,33 @@ export function estimateTrip(rows, limit) {
   return { lines, subtotal, cap, balance: cap === null ? null : cap - subtotal };
 }
 
+// Keep the earlier estimate accessible without charging a different list for it.
+// Joining by the stable source ID keeps independent purchases and both currencies intact.
+function earlierRows(draft) {
+  return validTrip({...draft, rows:draft.earlier}) ? draft.earlier : [];
+}
+
+export function scopeWorksheet(draft, rows) {
+  const pool = new Map([...earlierRows(draft), ...draft.rows].map(item => [item.id,item]));
+  const previous = [...pool.values()].map(({earlierItem, ...row}) => row);
+  const imported = new Set(mergeWorksheet([], rows).map(item => item.id));
+  const current = [], earlier = [];
+  const merged = mergeWorksheet(previous, rows);
+  for (const entry of merged) {
+    // Duplicate names and changed packs already have an individual review step.
+    if (imported.has(entry.id) || entry.reviewHold) current.push(entry);
+    else if (entry.name.trim() || Object.values(entry.prices).some(Boolean)) earlier.push(entry);
+  }
+  // A replaced grocery list may itself have been priced. Preserve those prices
+  // for the next visit without reviving items marked as already at home.
+  const sheetIds = new Set(rows.map(row => 'sheet:' + row.id));
+  for (const entry of previous) {
+    if (entry.id.startsWith('sheet:') && !sheetIds.has(entry.id) && !imported.has(entry.id)
+        && entry.name.trim() && Object.values(entry.prices).some(Boolean)) earlier.push(entry);
+  }
+  return {...draft, rows:current, earlier};
+}
+
 function money(cents, currency, locale) {
   const digits = new Intl.NumberFormat(locale).format(cents / 100n);
   return currency + '\u00a0' + digits + '.' + String(cents % 100n).padStart(2, '0');
@@ -402,6 +429,41 @@ export function enhanceEstimate(section) {
     button.hidden = !basis;
     if (basis) setText(button, confirmed ? c.otherUnit : c.confirmUnit.replace('{unit}', unit));
   }
+  const parked = section.querySelector('[data-earlier]');
+  const switchScope = parked.querySelector('button');
+  function showScope() {
+    const extras = earlierRows(draft).filter(row => !draft.rows.some(active => active.id === row.id));
+    const included = draft.rows.filter(row => row.earlierItem);
+    const items = [...included,...extras];
+    parked.hidden = !items.length;
+    if (!items.length) return;
+    const together = !!included.length;
+    const totals = estimateTrip(items.map(row => ({qty:row.qty, price:row.prices[draft.currency]})), '');
+    setText(parked.querySelector('strong'), together ? c.combined : c.thisList);
+    setText(switchScope, together ? c.excludeEarlier : c.includeEarlier);
+    setText(parked.querySelector('summary'), c.earlier + ' · ' + format(totals.subtotal) +
+      (totals.lines.some(line => line.cents === null) ? ' · ' + c.partial : ''));
+    parked.querySelector('ul').replaceChildren(...items.map((entry,i) => {
+      const item = document.createElement('li');
+      const cents = totals.lines[i].cents;
+      item.textContent = [entry.name || c.item, entry.qty, entry.basisLabel, cents === null ? c.unpriced : format(cents)].filter(Boolean).join(' · ');
+      return item;
+    }));
+  }
+  switchScope.addEventListener('click', () => {
+    const included = draft.rows.filter(row => row.earlierItem);
+    if (included.length) {
+      draft.earlier = included.map(({earlierItem, ...entry}) => entry);
+      draft.rows = draft.rows.filter(row => !row.earlierItem);
+    } else {
+      draft.rows.push(...earlierRows(draft).filter(row => !draft.rows.some(active => active.id === row.id))
+        .map(entry => ({...entry, earlierItem:true})));
+      draft.earlier = [];
+    }
+    lastEditedRow = null;
+    showDraft();
+    persist();
+  });
   function showDraft() {
     currency.value = draft.currency;
     limit.value = draft.limits[draft.currency] ?? '';
@@ -422,6 +484,7 @@ export function enhanceEstimate(section) {
     render(true);
   }
   function render(announceNow = false) {
+    showScope();
     returnReview.hidden = !draft.rows.some(entry => !entry.example && entry.name.trim());
     returnPanel.hidden = true;
     returnReview.setAttribute('aria-expanded', 'false');
@@ -444,7 +507,7 @@ export function enhanceEstimate(section) {
         continue;
       }
       const { validQuantity, unitPrice, invalidPrice, cents } = result.lines[i];
-      const id = c.item + ' ' + (i + 1);
+      const id = c.item + ' ' + (i + 1) + (draft.rows[i].earlierItem ? ' · ' + c.earlier : '');
       const label = name || id;
       const pendingSource = !qty && !row.querySelector('[data-source-controls]').hidden;
       const quantityMessage = pendingSource ? c.pendingQty : c.invalidQty;
@@ -590,6 +653,13 @@ export function enhanceEstimate(section) {
   });
   section.addEventListener('input', ({ target }) => {
     if (target === currency) return;
+    // A single comma with one or two trailing digits is an unambiguous
+    // decimal price. Never interpret a thousands separator as a decimal.
+    if ((target === limit || target.matches('[data-price]')) && /^\d+,\d{1,2}$/.test(target.value)) {
+      const caret = target.selectionStart;
+      target.value = target.value.replace(',', '.');
+      target.setSelectionRange(caret, caret);
+    }
     if (target === limit) draft.limits[draft.currency] = target.value;
     else {
       const entry = draft.rows.find(row => row.id === target.closest('[data-trip-row]')?.dataset.rowId);
@@ -719,7 +789,7 @@ export function enhanceEstimate(section) {
   if (url.searchParams.get('from') === 'checklist') {
     const sheet = readDraft(worksheetKey('list'));
     if (validSheet(sheet, 'list')) {
-      draft.rows = mergeWorksheet(saved ? draft.rows : [], sheet.rows);
+      draft = scopeWorksheet(saved ? draft : {...draft, rows:[]}, sheet.rows);
       if (!saved) {
         draft.limits = {};
         const codes = [...new Set(sheet.rows.flatMap(row => Object.keys(sheetPricing(row)?.prices || {})))];

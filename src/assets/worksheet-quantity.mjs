@@ -68,14 +68,28 @@ const countLabels = {
 
 // Counted units need at least two whole items to allow a partial pickup.
 export function pickupBasis(quantity) {
+  const basis = quantityBasis(quantity);
+  return basis?.whole && basis.total < 2 ? null : basis;
+}
+
+// A fully picked singleton still has a quantity if the target is later increased.
+export function quantityBasis(quantity) {
   const text = quantity.trim();
   const basis = /^\d+$/.test(text) ? {qty:text, unit:''} : explicitBasis(text, pickupUnits);
   if (!basis) return null;
   const total = Number(basis.qty);
   const whole = !basis.unit || Object.hasOwn(countLabels, basis.unit);
   if (total <= 0 || !Number.isSafeInteger(Math.round(total * 1e6)) ||
-      (whole && (!Number.isInteger(total) || total < 2))) return null;
+      (whole && !Number.isInteger(total))) return null;
   return {total, unit:basis.unit, whole};
+}
+
+// Offer a split only for a leading number, a supported unit and a named item.
+// Keep the original text unless the shopper explicitly accepts the suggestion.
+export function entrySuggestion(text) {
+  const parsed = /^((?:\d+(?:\.\d+)?|[¼½¾]|[13]\/[24]|\d+\s+[13]\/[24])\s+\p{L}+)\s+(?:of\s+|de\s+)?([\p{L}].*)$/iu.exec(text.trim());
+  if (!parsed || !quantityBasis(parsed[1])?.unit || /^(?:of|de)$/i.test(parsed[2])) return null;
+  return {quantity:parsed[1], name:parsed[2]};
 }
 
 export function pickupLabel(number, unit, locale) {

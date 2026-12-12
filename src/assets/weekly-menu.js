@@ -320,7 +320,7 @@ function ingredientFinder(locale, state, personal) {
     <a class="wm-results-jump" data-enter-amounts hidden href="#wm-first-amount">${t('Enter ingredient amounts', 'Anotar cantidades')} <span aria-hidden="true">↓</span></a>
     <div class="wm-quick-match" ${first ? '' : 'hidden'} data-quick-match><strong>${h(first?.title || '')}</strong><span>${first ? h(summary) : ''}</span></div>
     <div class="wm-finder-head">
-    <p>${t('Leave out anything you’ve set aside.', 'Descuenta lo que ya apartaste.')} <span data-finder-example>${t('Example for two · 1 can of beans and 4 tortillas leave just the cheddar to buy.', 'Ejemplo para dos · Con tortillas, queso y cebolla solo faltan los frijoles para las enfrijoladas.')}</span></p>
+    <p>${t('Choose from 13 foods. Enter 0 for none. Leave out anything you’ve set aside.', 'Elige entre 13 alimentos. Usa 0 si no tienes. Descuenta lo que ya apartaste.')} <span data-finder-example>${t('Example for two · 1 can of beans and 4 tortillas leave just the cheddar to buy.', 'Ejemplo para dos · Con tortillas, queso y cebolla solo faltan los frijoles para las enfrijoladas.')}</span></p>
     <p class="wm-locale-note">${t('Menus and dinner amounts are saved separately for each language in this browser.', 'Este navegador guarda el menú y las cantidades de cada idioma por separado.')}</p></div>
     <p class="wm-pantry-source" data-finder-source hidden></p>
     <section data-finder-date-help hidden></section>
@@ -571,6 +571,11 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     if (chosen && chosen !== cards[0]) matchResultsBox.prepend(chosen);
     const first = chosen || cards[0];
     const preview = root.querySelector('[data-quick-match]');
+    // Keep dynamic results below the entry controls when typing. A pantry
+    // handoff or an untouched example can still open with a ready-made result.
+    if (!pantryEntry && !finder.querySelector('[data-example-amount]') && finder.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_PRECEDING) {
+      finder.after(preview, resultsJump);
+    }
     preview.hidden = !first;
     if (first) {
       preview.querySelector('strong').textContent = first.querySelector('h3').textContent;
@@ -781,6 +786,16 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const manualIds = new Set(manualPairs.map(([id]) => id));
     pairs = [...manualPairs, ...pantry.foods.filter(([id]) => !manualIds.has(id)).map(([id,n]) => [id,n,'pantry'])];
     source.textContent = pantrySummary(locale, pantry);
+    const countedIds = new Set(pantry.foods.map(([id]) => id));
+    const separate = manualPairs.filter(([id, amount]) => !countedIds.has(id) && Number(amount) > 0);
+    if (separate.length) {
+      const labels = separate.map(([id, amount]) => {
+        const [, name, unit] = weeks[locale].groceries.find(food => food[0] === id);
+        return name + ' · ' + quantity(locale, Number(amount), unit);
+      });
+      source.textContent += ' ' + t('Still using earlier dinner entries', 'Seguimos usando tus cantidades anteriores para la cena') +
+        ' (' + labels.join(', ') + '). ' + t('Your pantry did not update these. Enter 0 below to leave them out.', 'Tu inventario no cambió estas cantidades. Escribe 0 abajo para quitarlas.');
+    }
     const includedIds = new Set(pairs.map(([id]) => id));
     const examples = savedPairs.filter(([id, amount, origin]) =>
       origin === 'example' && Number(amount) > 0 && !includedIds.has(id)).map(([id, amount]) => {

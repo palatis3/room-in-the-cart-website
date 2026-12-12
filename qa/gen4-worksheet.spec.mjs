@@ -15,7 +15,7 @@ for (const market of markets) {
     await page.goto(market.list);
     const es = market.list.startsWith('/es/');
     const form = page.locator('[data-quick-grocery]');
-    const entry = form.getByRole('textbox');
+    const entry = form.locator('input[name=grocery]');
     const rows = page.locator('#worksheet > table tbody tr');
     const itemLabel = es ? '¿Qué necesitas comprar?' : 'What do you need?';
     await expect(entry).toHaveAccessibleName(itemLabel);
@@ -70,7 +70,7 @@ for (const market of markets) {
       }, sessionOnly);
       await page.goto(market.list + '#worksheet');
       const form = page.locator('[data-quick-grocery]');
-      const entry = form.getByRole('textbox');
+      const entry = form.locator('input[name=grocery]');
       const es = market.list.startsWith('/es/');
       await entry.fill('Guayabas');
       await entry.press('Enter');
@@ -80,7 +80,7 @@ for (const market of markets) {
         ? (es ? 'duran en esta pestaña' : 'last in this tab')
         : (es ? 'no puede guardar' : 'cannot save');
       await expect(feedback).toContainText(expected);
-      await expect(form.getByRole('textbox')).toBeFocused();
+      await expect(form.locator('input[name=grocery]')).toBeFocused();
       await expect(page.locator('[data-sheet-status]')).toHaveCount(1);
     });
   }
@@ -92,7 +92,7 @@ for (const market of markets) {
       {id:'empty', values:['', '', '']},
     ]})));
     await page.reload();
-    const entry = page.locator('[data-quick-grocery] input');
+    const entry = page.locator('[data-quick-grocery] input[name=grocery]');
     await entry.fill('Café');
     await entry.press('Enter');
     const rows = page.locator('#worksheet > table tbody tr');
