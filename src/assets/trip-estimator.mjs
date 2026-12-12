@@ -746,11 +746,11 @@ export function enhanceEstimate(section) {
       && draft.rows.some(row => !row.example);
     const amount = (result.subtotal / 100n) + '.' + String(result.subtotal % 100n).padStart(2, '0');
     const sameCurrency = draft.currency === defaultCode;
-    const canCompare = completeList && !mixed && !short.length && sameCurrency && amount.length <= 24;
-    comparisonLink.hash = canCompare ? 'estimate=' + draft.currency + ',' + amount : 'worked-example';
+    const canCompare = completeList && !short.length && sameCurrency && amount.length <= 24;
+    comparisonLink.hash = canCompare ? 'estimate=' + draft.currency + ',' + amount + (mixed ? ',sample' : '') : 'worked-example';
     const linkLabel = canCompare ? comparisonLink.dataset.compare.replace('{amount}', format(result.subtotal))
       : sameCurrency ? exampleLinkLabel : comparisonLink.dataset.currencyNote.replace('{code}', draft.currency);
-    setText(comparisonLink.firstElementChild, linkLabel);
+    setText(comparisonLink.firstElementChild, canCompare && mixed ? c.sampleMark + ' · ' + linkLabel : linkLabel);
     const included = !count ? c.noneIncluded : total === 1 ? c.includedOne
       : c.included.replace('{count}', count).replace('{total}', total);
     const details = section.querySelector('[data-priced-details]');
@@ -810,7 +810,12 @@ export function enhanceEstimate(section) {
     }
     const message = missing.length === 1 ? c.missingOne : c.missingMany.replace('{n}', missing.length);
     const packNote = section.dataset.locale === 'es-MX' ? 'Revisa los paquetes.' : 'Check pack quantities.';
-    const subtotalNote = [missing.length ? message : '', short.length ? packNote : '',exampleNote].filter(Boolean).join(' ');
+    // The origin of a price is independent of whether a price is missing.
+    for (const sample of section.querySelectorAll('[data-subtotal-example]')) {
+      sample.hidden = !mixed;
+      setText(sample,exampleNote);
+    }
+    const subtotalNote = [missing.length ? message : '', short.length ? packNote : ''].filter(Boolean).join(' ');
     for (const note of section.querySelectorAll('[data-subtotal-missing]')) {
       note.hidden = !subtotalNote;
       setText(note, subtotalNote);

@@ -105,7 +105,7 @@ export function enhanceSecondStore(section) {
       }
     } catch { /* The editable blank form remains usable. */ }
   }
-  const transfer = /^#estimate=(USD|MXN),(\d+\.\d{2})$/.exec(location.hash);
+  const transfer = /^#estimate=(USD|MXN),(\d+\.\d{2})(,sample)?$/.exec(location.hash);
   const fromEstimate = transfer && transfer[1] === currency && transfer[2].length <= fields.one.maxLength;
   const edited = new Set();
   function usePersonalAmounts() {
@@ -117,8 +117,13 @@ export function enhanceSecondStore(section) {
     if (!edited.has('countTime') && !edited.has('hourly')) fields.countTime.checked = false;
   }
   let placement = '';
+  let includesExample = Boolean(fromEstimate && transfer[3]);
   if (fromEstimate) {
     usePersonalAmounts();
+    if (includesExample) {
+      const legend = estimateNote.querySelector('legend');
+      legend.prepend(locale === 'es-MX' ? 'Incluye productos de ejemplo. ' : 'Includes sample items. ');
+    }
     estimateNote.querySelector('[data-ss-amount]').textContent = formatted(scaled(transfer[2], 2));
     fields.one.disabled = fields.split.disabled = fields.complete.disabled = true;
     estimateNote.hidden = false;
@@ -158,7 +163,7 @@ export function enhanceSecondStore(section) {
     const isDefault = name => fields[name].value === fields[name].defaultValue;
     const sampleCosts = !examples.hidden && complete && ['one', 'split', 'distance', 'rate', 'fees'].every(isDefault);
     const example = sampleCosts && countTime && !checkWindow && isDefault('minutes') && isDefault('hourly');
-    origin.textContent = examples.hidden ? copy.myResult :
+    origin.textContent = includesExample ? copy.mixedExample : examples.hidden ? copy.myResult :
       example ? copy.example : sampleCosts && checkWindow ? copy.sampleWithWindow : copy.mixedExample;
     for (const [name, digits] of Object.entries(places)) {
       const error = !examples.hidden || edited.has(name) ? result.errors[name] : undefined;
@@ -258,6 +263,7 @@ export function enhanceSecondStore(section) {
       fields.one.disabled = fields.split.disabled = fields.complete.disabled = false;
       fields.complete.checked = false;
     }
+    if (placement && event.target.name === placement) includesExample = false;
     edited.add(event.target.name);
     // Adjusting one sample value keeps the worked example, explicitly labeled.
     // Entering both of your own totals drops every untouched sample assumption.
@@ -283,6 +289,7 @@ export function enhanceSecondStore(section) {
     examples.hidden = false;
     estimateNote.hidden = localChoice.hidden = packWarning.hidden = true;
     placement = '';
+    includesExample = false;
     if (location.hash === '#compare-packs') history.replaceState(history.state, '', '#ss-inputs');
     if (fromEstimate && location.hash.startsWith('#estimate=')) history.replaceState(history.state, '', '#ss-inputs');
     update(true);

@@ -275,7 +275,7 @@ for (const es of [false,true]) {
     }
   });
 
-  test(currency + ' · a saved list is optional and the example cost stays out of a personal comparison', async ({page}) => {
+  test(currency + ' · a saved list is optional and the example cost stays labeled on comparison', async ({page}) => {
     const estimate = es?'/es/herramientas/calcular-gasto-del-super/':'/tools/grocery-cost-estimator/';
     await page.goto(estimate);
     const useList = page.locator('[data-use-checklist]');
@@ -293,7 +293,18 @@ for (const es of [false,true]) {
     await rows.last().locator('[data-price]').fill('0.35');
     await expect(page.locator('#trip-total [data-subtotal]')).toHaveText(total);
     await expect(page.locator('#trip-total [data-missing]')).toContainText(sample);
-    await expect(page.locator('[data-second-store]')).toHaveAttribute('href',/#worked-example/);
+    const compare = page.locator('[data-second-store]');
+    await expect(compare).toHaveAttribute('href',/,sample$/);
+    for (const note of await page.locator('[data-subtotal-example]').all()) await expect(note).toContainText(sample);
+    await compare.click();
+    await expect(page.locator('[data-ss-estimate] legend')).toContainText(es ? 'productos de ejemplo' : 'sample items');
+    await page.locator('[name=estimateStores][value=one]').check();
+    await expect(page.locator('#ss-one')).toHaveValue(total.slice(4));
+    await expect(page.locator('[data-ss-origin]')).toContainText(es?'ejemplo':'sample');
+    await page.locator('#ss-one').fill('14.00');
+    await expect(page.locator('[data-ss-origin]')).not.toContainText(es?'ejemplo':'sample');
+    await page.goBack();
+    await expect(page.locator('#trip-estimator')).toHaveAttribute('data-enhanced','true');
     await page.locator('[data-return-review]').click();
     await expect(page.locator('[data-example-share]')).toContainText(sample);
     await expect(page.locator('[data-return-lines] li')).toHaveCount(1);
