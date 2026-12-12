@@ -36,7 +36,7 @@ function mealAmounts(locale, meal) {
     [h(name), quantity(locale, round(amount * meal.servings / 2), unit)]);
 }
 
-function instructions(locale, servings, next = '') {
+function instructions(locale, servings, {next = '', showYield = true} = {}) {
   const es = locale === 'es-MX';
   const meal = recipe(locale, es ? 'enfrijoladas' : 'quesadillas', servings);
   const steps = es ? [
@@ -48,7 +48,8 @@ function instructions(locale, servings, next = '') {
     'Spread beans over half of each tortilla. Divide the cheddar among them and fold the tortillas closed.',
     'Warm a skillet over medium heat. Toast the folded tortillas in batches, about 2–3 minutes on each side, until golden and the cheese melts. Serve two per person.',
   ];
-  return `<div><p>${es ? 'Para ' + servings + (servings === 1 ? ' persona' : ' personas') : 'Serves ' + servings}</p>
+  const serves = es ? 'Para ' + servings + (servings === 1 ? ' persona' : ' personas') : 'Serves ' + servings;
+  return `<div>${showYield ? '<p>' + serves + '</p>' : ''}
     <h3>${es ? 'Ingredientes' : 'Ingredients'}</h3><ul>${mealAmounts(locale, meal).map(([name, amount]) => '<li>' + name + ' · ' + amount + '</li>').join('')}</ul></div>
     <div class="cook-directions"><h3>${es ? 'Preparación' : 'How to cook it'}</h3><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>${next}</div>`;
 }
@@ -58,7 +59,7 @@ function featuredRecipe(locale, servings = 2) {
   const id = es ? 'enfrijoladas' : 'black-bean-quesadillas';
   const meal = recipe(locale, es ? 'enfrijoladas' : 'quesadillas', servings);
   return `<section class="wm-cook" data-servings="${servings}" data-language-anchor="#${es ? 'black-bean-quesadillas' : 'enfrijoladas'}" aria-labelledby="${id}"><h2 id="${id}" tabindex="-1">${h(meal.title)}</h2>
-    ${instructions(locale, servings, `<a href="#ingredient-dinners">${es ? 'Ver qué me falta para cenar' : 'Check what I still need for dinner'} ↑</a>`)}</section>`;
+    ${instructions(locale, servings, {next: `<a href="#ingredient-dinners">${es ? 'Ver qué me falta para cenar' : 'Check what I still need for dinner'} ↑</a>`})}</section>`;
 }
 
 export {units, tr, h, round, number, quantity, recipe, mealAmounts, featuredRecipe};
@@ -108,7 +109,7 @@ export function showDinnerSteps(panel, rows, language) {
     }
     card.lang = locale;
     const body = document.createElement('div');
-    body.innerHTML = instructions(locale, count || 2);
+    body.innerHTML = instructions(locale, count || 2, {showYield:false});
     card.append(button, body);
     panel.append(card);
   }

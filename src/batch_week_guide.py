@@ -106,7 +106,7 @@ def render(locale):
     # screenshot alongside its actual task, reserving a serving in the app.
     pot = f"""<figure class="soup-serving">
 <img src="/assets/tool-pear-cook.webp" width="144" height="144" alt="">
-<figcaption>{t("Example · 9 bowls of soup", "Ejemplo · 9 platos de sopa")}</figcaption>
+<figcaption>{t("Sunday’s lentil soup · 9 bowls in this example", "Ejemplo de sopa de lentejas · 9 platos")}</figcaption>
 <div><strong>{t("2 for lunch", "2 para el almuerzo")}</strong><span aria-hidden="true">{"<i></i>" * 2}</span></div>
 <div><strong>{t("7 for dinner", "7 para la cena")}</strong><span aria-hidden="true">{"<i></i>" * 7}</span></div>
 <p>{t("Tuesday still needs two more bowls.", "Para el martes faltan dos platos.")}</p></figure>"""
