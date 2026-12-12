@@ -40,7 +40,7 @@ def render(locale):
           <div class="moment-copy"><p class="moment-plan">{plan}</p><h3>{title}</h3><p>{body}</p>
           <a class="overview-text" href="{route(page, locale)}{fragment}">{link} <span aria-hidden="true">→</span></a></div>
           <a class="moment-screen" data-zoom data-zoom-alt="{alt}" href="{base}.webp">
-            <img src="{base}-detail-360.webp" srcset="{base}-detail-360.webp 360w, {base}-detail-720.webp 720w" sizes="(max-width: 450px) 82vw, (max-width: 760px) 33vw, 28vw" width="720" height="660" loading="lazy" decoding="async" alt="{alt}">
+            <img src="{base}-detail-360.webp" srcset="{base}-detail-360.webp 360w, {base}-detail-720.webp 720w" sizes="(max-width: 450px) 82vw, (max-width: 760px) 33vw, 28vw" width="720" height="{local(locale, 497, 510) if key == "pickup" else 660}" loading="lazy" decoding="async" alt="{alt}">
             <span>{t("Enlarge screen", "Ampliar pantalla")} <span aria-hidden="true">↗</span></span>
           </a></article>''')
     return f'''<section class="overview-width shopper-moments" aria-labelledby="shopper-moments-title">

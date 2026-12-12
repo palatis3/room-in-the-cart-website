@@ -1,47 +1,84 @@
 {
-  "original": "period-planning-es-MX.png",
-  "source_sha256": "f2cc3a8975e1abebdbc8bd03c53fc90c1ade71bb049a939cfb6ed859811c1355",
+  "original": "es-budget.png",
+  "source_sha256": "5b715f3207e8621b4de609d2c9d7de4a253046fbd721fcb97d2b5bdc62aca9f1",
   "source_size": [
-    1206,
-    2622
+    1320,
+    2868
   ],
-  "captured": "2026-12-02",
-  "device": "iPhone 17 simulator, iOS 27.0",
-  "application": "dev.roominthecart.app.debug, version 1.0 (4)",
-  "application_debug_dylib_sha256": "8f7c6e93779d635c50cd0406bc7eac86f407a87eeea71edf7ab0763c9e22cd51",
+  "captured": "2026-12-11",
+  "device": "iPhone 18 Pro Max simulator, iOS 27.0",
+  "application": "Simulator built from 71cbaee033dcbdd40f543c92755145428d05c9b2",
+  "application_debug_dylib_sha256": "5d66168d2c38612b9c67b7bf456cdece92613376f91395bd0bdfdcacb2d77e77",
   "launch_arguments": [
     "--ui-testing",
     "--history-grant-read-fixture",
+    "--history-paid-basket",
     "-AppleLanguages",
-    "(es-MX, es)",
+    "(es)",
     "-AppleLocale",
     "es_MX",
     "-UIPreferredContentSizeCategoryName",
     "UICTContentSizeCategoryL"
   ],
   "screen": "HistoryRecordsEntryView → HistoryEntryView → Presupuestos por período",
-  "fixture": "H09HistoryGrantFixtureRoot, the guarded Free saved-record transport for native connected History.",
-  "capture": "xcrun simctl io screenshot after opening the native period budgets segment. An accessibility snapshot records the same screen.",
+  "fixture": "H09 History fixture with localized sample data and no test controls in the captured view.",
+  "capture": "XCUIScreen after refresh. The thumbnail and zoom use the same capture.",
   "native_labels": {
     "history.loadPeriods": "Actualizar períodos guardados",
     "history.newPeriod": "Planificar un período nuevo"
   },
   "crop": [
-    34,
-    1272,
-    1172,
-    2410
+    50,
+    1200,
+    1270,
+    2600
   ],
-  "derivatives": "Single contiguous rectangle in original left/top/right/bottom pixel coordinates. Lossless WebP at original pixel resolution.",
+  "derivatives": "Proportional WebP detail and JPEG full-screen preview. No overlays.",
   "outputs": [
+    {
+      "image": "es-MX/period-planning-screen.jpg",
+      "size": [
+        1320,
+        2868
+      ],
+      "bytes": 340154,
+      "sha256": "92dddcb503a99dd0192d96f8c25ae1e7233e4b76788e29a3f4c6746cf9ec1779"
+    },
     {
       "image": "es-MX/period-planning-actions.webp",
       "size": [
-        1138,
-        1138
+        976,
+        1120
       ],
-      "bytes": 27276,
-      "sha256": "c2f163a5c9efbe2460bfaa646390fab0a38e7c55564ec6e7205cbd081bdbd129"
+      "bytes": 73986,
+      "sha256": "4d004f33d38d084370f692d4556af3b93be0ccf1c4b18a0870c65e15e0fa0030"
+    },
+    {
+      "image": "es-MX/period-planning-actions-320.webp",
+      "size": [
+        320,
+        367
+      ],
+      "bytes": 18108,
+      "sha256": "db2d4e65699a7c0e9d83ca3009e974e92e2bbc1da62f3811348ab44e2a5ef273"
+    },
+    {
+      "image": "es-MX/period-planning-actions-560.webp",
+      "size": [
+        560,
+        643
+      ],
+      "bytes": 38284,
+      "sha256": "4068f3b70204f3f694b0819b11fb52e99817c733bb6be60cdca376701d953665"
+    },
+    {
+      "image": "es-MX/period-planning-actions-720.webp",
+      "size": [
+        720,
+        826
+      ],
+      "bytes": 54094,
+      "sha256": "8bcd5bd65a756a6b61de2324da7728ae13dbcce9682eaf990b0de9f6707312a0"
     }
   ]
 }

@@ -73,24 +73,24 @@
   },
   {
     "image": "en-US/period-planning-actions.webp",
-    "source": "room-in-the-cart/docs/evidence/native/library-history-civil-20261103/screenshots/E09-free-paid-analysis-and-write-denied-without-mutation.png",
-    "source_sha256": "ad21ddfbf545e9aecd40eaa6d02951cfc550f5a73cb37a73a0fb6fd68c2dc32e",
+    "source": "Build 14 simulator · en-budget",
+    "source_sha256": "0dcd2f7558b591c0689a9e5842f8558b93e88bc8805f1cb8b99fcefdbcb9a45c",
     "source_size": [
-      1170,
-      2532
+      1320,
+      2868
     ],
     "crop": [
-      38,
-      592,
-      1132,
-      1728
+      50,
+      1200,
+      1270,
+      2600
     ],
     "published_size": [
-      800,
-      831
+      976,
+      1120
     ],
-    "bytes": 61028,
-    "sha256": "044bdccf28e3f0be4393daabdede13d93faf0442b79bf8fcad5ee24a1635f38d",
-    "evidence": "HistoryGrantReadUITests/testFreeGrantDiscoversReadOnlyShopOpensRawRecordsAndRejectsPaidAndForeignAccess. Production controls in a guarded local test with a fictional, currently authorized data source."
+    "bytes": 61532,
+    "sha256": "70bb1d6771668ea0dba70de3b0995956216e60dfc7937e80a703de64031d86e5",
+    "evidence": "iPhone 18 Pro Max simulator. History, Period budgets. The period is a fictional weekly shop. Test actions are outside the app view."
   }
 ]

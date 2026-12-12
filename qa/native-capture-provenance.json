@@ -51,7 +51,9 @@
       "surface": "household",
       "webPath": "src/media/screens/en-US/10-reserved-lunch.webp",
       "pngSHA256": "7e9051f174609b2d326b9ebf0a4f9db3ecd799cc2a86f31fad95f3e823453a60",
-      "webpSHA256": "854ef496be90311485eb9ee742f40a24cdd0a1e1d4e9908433e7f25facb4b6f2"
+      "webpSHA256": "f342c851a6a38fa6ee1a5ea6692e2b4c05d8aa847cfdd7a5e1291622d18c13d6",
+      "replacedBy": "screen-review.json",
+      "basedOnWebpSHA256": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1"
     },
     {
       "locale": "es-MX",
@@ -72,7 +74,9 @@
       "surface": "household",
       "webPath": "src/media/screens/es-MX/10-reserved-lunch.webp",
       "pngSHA256": "5472663f79a11a1db99ff4140cf94672e2fc5b4c7c1a071740c562ce41ddf57a",
-      "webpSHA256": "22b9cab78409b0791f35a107117184502905bf3d48c60a3c3acbbef1c7136880"
+      "webpSHA256": "8a1c0ca18eb9d62dc328d187b76719b92064f5736b4e919da1d26d5524b4d3ab",
+      "replacedBy": "screen-review.json",
+      "basedOnWebpSHA256": "4e0dc3d6940be8dd14e70bcf7c4dc0aa7f972ac6d25f2535ff9870a8448fbbb9"
     },
     {
       "locale": "en-US",
@@ -110,24 +114,24 @@
     }
   ],
   "pickupRecovery": {
-    "sourceCommit": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
-    "fixture": "ios/UITestSupport/PrivatePickupRecoveryFixture.swift",
+    "sourceCommit": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+    "fixture": "Private native pickup workspace with fictional names, local receipt counts and no dietary exclusions.",
     "sample": "Private sample records in the Debug build on iPhone 17, iOS 27. The English guide uses these original captures. The Spanish guide now uses the localized samples documented under localizedGuideCaptures.",
-    "originalFolder": "Three-judge opportunity audit",
+    "originalFolder": "iPhone 18 Pro Max simulator. See screen-review.json.",
     "files": [
       {
         "locale": "en-US",
-        "original": "judge3-en-US-short-pickup.png",
+        "original": "Build 14 simulator · en-arrival",
         "asset": "screens/en-US/pickup-arrival.webp",
-        "pngSHA256": "862c05c60c147c64ad57ca2c29b1313ede1580a096932791cfc2c5bfb0b2c5b8",
-        "webpSHA256": "b7b04b57192b2ade8f6b9002d7fdf59a64cd07bb1000982b86c78b74d2740580"
+        "pngSHA256": "b58c11c5fbf25e2ffcd9b726dc9bec0b5e1ccace102994c594ce56763b8597cc",
+        "webpSHA256": "7b84e462bf092fda450dd3db2cfa64b03bfcc4feec1947b57c74a7e9277beeab"
       },
       {
         "locale": "en-US",
-        "original": "judge3-en-US-protected-portions.png",
+        "original": "Build 14 simulator · en-top",
         "asset": "screens/en-US/pickup-allocation.webp",
-        "pngSHA256": "16d8e3ef281d376bfa83ebd8c1b0f7a865d0489127df051fd25851e520a68c23",
-        "webpSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c"
+        "pngSHA256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+        "webpSHA256": "f7fae0efa086f7c5c3a72c42201d3bc223e24b6dc87bca05b93501d77a7ce514"
       }
     ]
   },
@@ -159,29 +163,29 @@
     ]
   },
   "householdScreenReview": {
-    "source": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
-    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46895092188",
-    "researchFolder": "Native feature and membership audit",
+    "source": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+    "workflow": "Native membership view with the US and Mexico storefront test fixtures. No purchase.",
+    "researchFolder": "See screen-review.json.",
     "screens": [
       {
         "locale": "en-US",
-        "sourcePNG": "Original screenshots/household-screen-en.png",
-        "capturedAtUTC": "2026-12-02T19:53:34.647941+00:00",
-        "pngSHA256": "09fa5fe1be5de11bee8739f9a32e9d7c9fedd08c2c20bd0f672a8a197b7931f7",
+        "sourcePNG": "Build 14 simulator · en-plan",
+        "capturedAtUTC": "2026-12-12T04:21:30.165000+00:00",
+        "pngSHA256": "4bf7b07daf6f16e4cf145f7283016045d8452b43140b22801ae5b018b3b8729c",
         "webPath": "src/media/screens/en-US/household-membership.webp",
-        "webpSHA256": "be17951b1ce291830378147731e1a47ec27c796823f4dfa46ca53bfb028de1a4",
+        "webpSHA256": "9ad464e2be965ce045e52d606dda061b3d18bcf126cddabcfb904c7f1e16a252",
         "detailPath": "src/media/screens/en-US/household-membership-detail.webp",
-        "detailSHA256": "1e765fcdb1458f18b18e78d728b1bf6235324b5c41329e025cfe0a80a5928529"
+        "detailSHA256": "5699f478563b2952118614c069bcd5577228b3d98334004403c2e3d3e9da4722"
       },
       {
         "locale": "es-MX",
-        "sourcePNG": "Original screenshots/household-screen-es.png",
-        "capturedAtUTC": "2026-12-02T19:53:07.737034+00:00",
-        "pngSHA256": "540e290a566e3c91d45dcc0d9d832ea8c3a7b3fb3b65d3c2c5dcf5291f1479fa",
+        "sourcePNG": "Build 14 simulator · mx-plan",
+        "capturedAtUTC": "2026-12-12T04:22:23.673000+00:00",
+        "pngSHA256": "8c1ee600d74090f81448732785757e1d0932e88ee16f260a49e6a7b6cc6235af",
         "webPath": "src/media/screens/es-MX/household-membership.webp",
-        "webpSHA256": "8d68c7ea1b3e6238c9f9687b7ea514e70f984d473295d4b9039c7911610f3ca0",
+        "webpSHA256": "919dd4193d4c7963ddf3496b0ceb92568a5494fe4464fdc5ad7df20ee6364088",
         "detailPath": "src/media/screens/es-MX/household-membership-detail.webp",
-        "detailSHA256": "2db1ed44313d98cf0568505866af3d496f44071ee90f254396fe0c2db08443aa"
+        "detailSHA256": "a4627a58a7ccfd55b57b45fa6f52629d004675e0728f32ce22e219f145b6f429"
       }
     ]
   },
@@ -201,7 +205,7 @@
   },
   "localizedGuideCaptures": {
     "nativeRevision": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
-    "capture": "Native iPhone 17 simulator on iOS 27.0 (24A434), light appearance and a 9:41 status bar. PNGs saved with xcrun simctl io screenshot and retained under the desktop Room in the Cart Website Research project. Full WebPs decode to the original RGB pixels. Responsive thumbnails are resized and compressed. Crops use left, top, right and bottom in original screenshot pixels.",
+    "capture": "Rice detail uses the earlier iPhone 17 simulator capture. Pickup images use the newer localized fixture and build recorded on each screen.",
     "builds": {
       "en-US": {
         "fixture": "ios/UITestSupport/DinnerDecisionUIFixture.swift",
@@ -214,28 +218,6 @@
           "Arroz": "Rice"
         },
         "reproduce": "Build Debug with DINNER_DECISION_UI_FIXTURE. Launch in en-US with --ui-testing --ui-testing-three-dinner-seat --ui-testing-guest-boundary. Open Three dinners, one basket and scroll to Existing holds."
-      },
-      "es-MX": {
-        "fixture": "ios/UITestSupport/PrivatePickupRecoveryFixture.swift",
-        "appDebugDylibSHA256": "dda377c51fe36d25667fb27484cf2d0e88b8f1e1295706d7451b72840e3ff199",
-        "sourceCIArtifact": 15614610563,
-        "fixtureFilesSHA256": {
-          "ledger-original.sqlite": "3d0a45be8dd69d8b1add84ba77a5dacac3c10cd0a2e3b5675be78ce85b2913a1",
-          "ledger-fixture.sqlite": "2af43eb0cfec70ca3453825c2a4e1d33fcb90f0d2dc02201d39f0bf7c71c131b",
-          "pickup-original.sqlite": "950b7e6d9f257a53b0f401f8104318640d5b14ec0b55c1a44a25f4d37134b3c6",
-          "pickup-fixture.sqlite": "70827c961a592ccad6c799e7902048bfe6a93e29c83c3860ac18afad109a618c"
-        },
-        "fixtureSampleNames": {
-          "Family pickup": "Pedido familiar",
-          "Main": "Tienda",
-          "Wraps": "Tortillas",
-          "Tuesday tacos": "Tacos del martes",
-          "Wednesday quesadillas": "Quesadillas del miércoles",
-          "garlic": "ajo",
-          "Lunch": "Almuerzo",
-          "Beans": "Frijoles"
-        },
-        "reproduce": "On the isolated simulator, launch the unchanged stock Debug binary in es-MX with --ui-testing --reset-test-workspace --seed-private-recovery. Stop it. Using the seeded records as input, create separate fixture databases with the same schema, identifiers, quantities, dispositions, reservations and dates. Translate the listed fictional names and quantity literals in all revisions and recompute the ledger payload digests. Load the translated fixture in the test workspace and relaunch with --ui-testing and es-MX. From Compras open Recogida, ajustes y entregas and Registrar lo que llegó a casa. Inspect the saved arrival, then open Revisar porciones protegidas y resolver comidas and scroll to the three food allocations."
       }
     },
     "screens": [
@@ -254,57 +236,79 @@
           1314
         ],
         "assetsSHA256": {
-          "batch-reserved-rice-full.webp": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1",
+          "batch-reserved-rice-full.webp": "f342c851a6a38fa6ee1a5ea6692e2b4c05d8aa847cfdd7a5e1291622d18c13d6",
           "batch-reserved-rice.webp": "db05264a8405abcd83b4a9fd28eab0108a549c2d7f158e5716a784133de01543",
           "batch-reserved-rice-320.webp": "c518e1c76a48fa5fd343942685926d31d87b67adeca1b6b175d462d4716d7885",
           "batch-reserved-rice-560.webp": "692d8e393c63de1f95f64233f983e915ed8c79a303b7181645704389d7c0ac1b",
           "batch-reserved-rice-720.webp": "69935b32248ccfc19f2c44732f0b3eff211dec2d41f7b3a098195363a74d160e"
         },
         "locale": "en-US",
-        "screen": "batch-reserved-rice-full"
+        "screen": "batch-reserved-rice-full",
+        "zoomCropLTRB": [
+          0,
+          950,
+          1206,
+          1310
+        ]
       },
       {
-        "sourcePNG": "Localized guide captures 2026-12-10/pickup-arrival.png",
-        "sourceSHA256": "001db57c21cbcceba71e4ded1e684ca9875080b5b199835c19bf4bab227bccca",
-        "capturedUTC": "2026-12-11T00:19:56.521135+00:00",
+        "sourcePNG": "Build 14 simulator · es-arrival",
+        "sourceSHA256": "fe79ab9ab6283a70f202509aca4784f127cda446e212238aac85f7835a23c397",
+        "capturedUTC": "2026-12-12T04:21:45.181000+00:00",
         "dimensions": [
-          1206,
-          2622
+          1320,
+          2868
         ],
         "detailCropLTRB": null,
         "assetsSHA256": {
-          "pickup-arrival.webp": "70cd9126ddfa4c4a151a95f8ccf9241ecab77796c1c87f10965b21df02fc0066",
-          "pickup-arrival-320.webp": "c9b84be86e0d0dcb96c486f4d19ab16b686040eab861b061796be93d2b5de424",
-          "pickup-arrival-560.webp": "7ac78eaf8fec770c53be13d1d32008ccc709e93b2c6337471a8fd4302ee57189",
-          "pickup-arrival-720.webp": "fe66f523fe841119d9c2155353a3e6373544355b87103af1130c0408f470e119"
+          "pickup-arrival.webp": "539c01149a492ce8af4a928d312d98f425dd175f7ff518f783846b38cbcc8be7",
+          "pickup-arrival-320.webp": "88fd7ed8272dd25209cc7e843d4e4a21ddb02b758bf93fb03bc3a17ba2887d9b",
+          "pickup-arrival-560.webp": "4d263b43eaa0788ae5a0ceda2d10e8b57e10517e099e299c66e17ddd59106030",
+          "pickup-arrival-720.webp": "2ad5c9985cdc2300c9f46422be17ec27dc3e7bdcc7620be956c9095e25181e3b"
         },
         "locale": "es-MX",
-        "screen": "pickup-arrival"
+        "screen": "pickup-arrival",
+        "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+        "exportCropLTRB": [
+          40,
+          1810,
+          1280,
+          2770
+        ],
+        "capture": "Replaces previous fixture. See screen-review.json."
       },
       {
-        "sourcePNG": "Localized guide captures 2026-12-10/pickup-allocation.png",
-        "sourceSHA256": "938ac73adb608a7f652478a4fec8fbd51330cd5f4868fa1bd214965fa433f0cf",
-        "capturedUTC": "2026-12-11T00:20:38.089614+00:00",
+        "sourcePNG": "Build 14 simulator · es-top",
+        "sourceSHA256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+        "capturedUTC": "2026-12-12T04:21:47.811000+00:00",
         "dimensions": [
-          1206,
-          2622
+          1320,
+          2868
         ],
         "detailCropLTRB": [
-          39,
-          495,
-          1167,
-          1529
+          40,
+          1932,
+          1280,
+          2810
         ],
         "assetsSHA256": {
-          "pickup-allocation.webp": "fc2bff1601a0f77afa5ff423bc26260535b941753c788bbd5a88954cd45d9789",
-          "pickup-allocation-detail-360.webp": "37bfe20376af6113d7e6b75210799fb0700c7cf8033e927f130f7e857629490a",
-          "pickup-allocation-detail-720.webp": "a4854e480b16954526fe420c4474ce7e6eec8f02358ad1c1a9a21120a5ad95a4",
-          "pickup-allocation-320.webp": "eaaf4ae7a4b653cc9aa37dd4d9b61c6efd7483f6046a6aa4760913466b2769c5",
-          "pickup-allocation-560.webp": "254eea68958b2622823a8d450019edcd2b8105ce89cc266f00b9041133e17420",
-          "pickup-allocation-720.webp": "285f582babdf4038e29d08e11ac4d7f6c7acbe9d08107795db0ff66ad39d0798"
+          "pickup-allocation.webp": "3c1caa14f8b447b6328f097a1f6aa2e0118d13255eae039fa289eb30117c3641",
+          "pickup-allocation-detail-360.webp": "5dc4d0ce6e110314ebe4bb6938f92da7a5d67f1a685ce25970e329bd30bf4bf3",
+          "pickup-allocation-detail-720.webp": "79f3e807f8f9e17a74ef7b2c11337007c33a7c4d093908b0d1a565e9d3c2ebb5",
+          "pickup-allocation-320.webp": "f2a8145b4cc6ac8e96834115d993eea447bbb026f0197ec2c01b225071e24bcf",
+          "pickup-allocation-560.webp": "d8d87431b8cf92f7663df197ec72c7847cf88efdc0a58e45384e4363b6efaae5",
+          "pickup-allocation-720.webp": "79f3e807f8f9e17a74ef7b2c11337007c33a7c4d093908b0d1a565e9d3c2ebb5"
         },
         "locale": "es-MX",
-        "screen": "pickup-allocation"
+        "screen": "pickup-allocation",
+        "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+        "exportCropLTRB": [
+          40,
+          1932,
+          1280,
+          2810
+        ],
+        "capture": "Replaces previous fixture. See screen-review.json."
       }
     ]
   }

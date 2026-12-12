@@ -18,9 +18,7 @@
 .pickup-capture { margin: 0; min-width: 0; }
 .pickup-capture > a { display: block; color: var(--plum); font-weight: 650; text-underline-offset: .2em; }
 .pickup-frame { background: #f6eee5; overflow: hidden; border: 1px solid var(--edge); border-radius: .7rem; margin-bottom: .55rem; }
-.pickup-frame img { display: block; width: 100%; height: auto; aspect-ratio: 1.82; object-fit: cover; }
-.pickup-frame.pickup-arrival img { object-position: center 69%; }
-.pickup-frame.pickup-allocation img { aspect-ratio: 1.06; object-position: center 26%; }
+.pickup-frame img { display: block; width: 100%; height: auto; object-fit: contain; }
 .pickup-capture figcaption { color: var(--muted); margin: .4rem 0 0; line-height: 1.5; }
 .pickup table { width: 100%; max-width: 34rem; border-collapse: collapse; margin: 1.5rem 0; font-variant-numeric: tabular-nums; }
 .pickup caption { text-align: start; font-weight: 650; margin-bottom: .4rem; }
@@ -104,7 +102,6 @@
 .pickup-starts dd { margin: 0; font: 650 1.65rem/1.1 "Barlow Condensed", system-ui, sans-serif; }
 .pickup-starts details p { margin-block: .55rem .85rem; }
 .pickup-backup-screen { max-width: 24rem; }
-.pickup-backup-screen .pickup-frame img { aspect-ratio: 1.25; object-position: center 70%; }
 .pickup-manual { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; border-top: 1px solid #a6b4a3; padding-block-start: 1rem; }
 .pickup-manual p { margin: 0; }
 .pickup-choice .pickup-region { margin: 0; }

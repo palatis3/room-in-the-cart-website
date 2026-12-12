@@ -4,15 +4,15 @@ from shopper_examples import example
 from html import escape
 
 from responsive_media import screen_sources
-from routes import local, route
+from routes import help_url, local, route
 
 
 def metadata(locale):
     return (
         local(locale, "Fridge, freezer and pantry inventory on iPhone", "Inventario del refrigerador, congelador y despensa en iPhone"),
         local(locale,
-              "Track groceries in your pantry, fridge and freezer on iPhone. Record what you used and what you set aside so you know how much is left for dinner.",
-              "Lleva en el iPhone la cuenta de lo que hay en la alacena, el refri y el congelador. Anota lo que usaste y lo que apartaste para saber cuánto queda para cenar."),
+              "Preview the iPhone pantry tracker. Check food in the fridge or freezer, set date reminders and see what’s left for dinner after packing lunch.",
+              "Ve cómo registrar lo que guardas en la despensa, el refri y el congelador. Programa recordatorios de fechas y consulta cuánto queda para la cena."),
     )
 
 
@@ -37,13 +37,10 @@ def render(locale):
     fridge_alt = t("My Pantry lists one cup of cooked beans, two cups of cooked rice and a quarter cup of corn in the fridge.",
                    "Mi despensa muestra cuatro huevos en el refrigerador y cuatro tortillas en la despensa.")
     # Lossless WebP from the Build14-Shopper-Audit simulator walkthroughs.
-    # US 71ff7271, us-kitchen/final-retest/37-stock-Baby-peas.png
-    # SHA256 acc060e04598394c7cadc876851bc219d68b747306494ff321de5b7dae5a3d79
-    # MX ba89929d, mx-everyday/102-final-heading-tree.png
-    # SHA256 ddbe6fd1c92a64873bbb88bf9b79b927d7fcdc1f5d2c8947ab683f3a66ca00d4
-    freezer_alt = t("The food review shows two cups of baby peas in the freezer, ready to confirm.",
-                    "En Mi despensa aparece arroz cocido en el congelador con la cantidad desconocida.")
-    freezer_width, freezer_height = t((1206, 2622), (750, 1334))
+    # A unit is one tub in this example. The pantry list, detail and link show the same batch.
+    freezer_alt = t("My Pantry shows three units of lentil soup in the freezer.",
+                    "En Mi despensa hay tres unidades de sopa de lentejas en el congelador.")
+    freezer_width, freezer_height = (720, 320)
     stock_action = t("Enlarge the iPhone screen", "Ampliar la pantalla del iPhone")
     use_action = t("Open the full iPhone review", "Ver la revisión completa en el iPhone")
     receipt_action = t("Open the full receipt line", "Ver el renglón completo")
@@ -75,7 +72,7 @@ def render(locale):
         t("Do we still have spinach?", "¿Todavía hay espinacas en el refri?"),
         t("Type spinach on your list. Your iPhone shows the bag you counted in the fridge on December 9. Used some since then? Check what’s left before buying more.",
           "Escribe «espinacas» en tu lista. El 9 de diciembre contaste una bolsa en el refri. Si ya cocinaste con ella, revisa cuánto queda antes de comprar más."),
-        f'<a class="button" href="#talk-or-type">{t("Try a pantry count", "Probar un recuento")} ↓</a> '
+        f'<a class="button" href="#talk-or-type">{t("Try the tortilla example", "Probar el ejemplo de las tortillas")} ↓</a> '
         f'<a class="text-link" href="{route("pantry", locale)}#worksheet">{t("Edit my pantry inventory", "Editar mi despensa")}</a>', fridge_hint)
     return f'''<article class="pickup food-guide wrap">
 {opening}
@@ -89,7 +86,7 @@ def render(locale):
 {shelf_photo}</section>
 
 <section class="pickup-block food-voice" id="talk-or-type"><div>
-<p class="pickup-kicker">{t("Try it here · Pantry count", "Prueba aquí · Recuento de la despensa")}</p>
+<p class="pickup-kicker">{t("New example · Try it here", "Otro ejemplo · Pruébalo aquí")}</p>
 <h2>{t("How many tortillas are left for dinner?", "¿Cuántas tortillas quedan para la cena?")}</h2>
 <p>{t("You have eight tortillas in the cupboard. Two are for tomorrow’s lunch. Try using two now. How many are free for tonight’s tacos?", "Tienes ocho tortillas en la alacena. Ya apartaste dos para el almuerzo de mañana. Prueba qué pasa si usas otras dos ahora. ¿Cuántas quedan para los tacos de hoy?")}</p>
 <div data-food-demo><dl class="food-counts"><div><dt>{t("In the cupboard", "En la alacena")}</dt><dd data-food-total>6</dd></div>
@@ -100,7 +97,7 @@ def render(locale):
 <script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <div class="food-actions"><a class="text-link" href="#record-food">{t("Say or type what you used", "Di o escribe cuánto usaste")} ↓</a>
 {link("pantry", "Open the printable inventory", "Abrir el inventario para imprimir", "#worksheet")}</div></div>
-<figure class="pickup-capture food-phone guide-detail"><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
+<figure class="pickup-capture food-phone guide-detail"><div class="guide-snapshot">{t("Before · 8 tortillas on iPhone", "Antes · 8 tortillas en el iPhone")}</div><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
 <div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" loading="lazy" decoding="async" alt="{escape(stock_alt)}"></div>
 <span>{stock_action} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("Your private cupboard record starts with eight tortillas.", "Tu registro privado empieza con ocho tortillas en la alacena.")}</figcaption></figure></section>
@@ -139,9 +136,9 @@ def render(locale):
 {link("pantry", "Count and print just the freezer", "Cuenta e imprime solo lo del congelador", "#freezer-sheet")}</div>
 <figure class="pickup-capture food-frozen guide-handset">
 <a data-zoom href="{asset}/pantry-freezer.webp" data-zoom-alt="{escape(freezer_alt)}">
-<div class="pickup-frame"><img src="{asset}/pantry-freezer.webp" width="{freezer_width}" height="{freezer_height}" loading="lazy" decoding="async" alt="{escape(freezer_alt)}"></div>
+<div class="pickup-frame"><img src="{asset}/pantry-freezer-detail.webp" width="{freezer_width}" height="{freezer_height}" loading="lazy" decoding="async" alt="{escape(freezer_alt)}"></div>
 <span>{t("See the freezer entry on iPhone", "Ver el registro del congelador en el iPhone")} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("Check the amount and place before saving. Here, the shopper measured two cups of peas.", "Puedes guardar el arroz aunque todavía no sepas cuánto hay. Revisa la cantidad antes de contar con él para la cena.")}</figcaption></figure></section>
+<figcaption>{t("Three tubs are in the freezer. Each unit here is one tub.", "El congelador tiene tres recipientes de sopa. Aquí cada unidad es un recipiente.")}</figcaption></figure></section>
 
 <section class="pickup-block food-putaway"><div><h2>{t("Count groceries as you unpack", "Cuenta la compra al guardarla")}</h2>
 <p>{t("For a new food, tap <strong>Add food</strong>, give it a name and pick cupboard, fridge or freezer. Enter a count if you know it. You can also scan a package barcode and check its name and usable amount.",
@@ -158,6 +155,7 @@ def render(locale):
 <p>{t("A check date for an open jar, a drawer name for frozen peas, or a reminder to look for beans can save you a search next time.",
         "Una fecha para revisar un frasco abierto, el nombre del cajón donde guardas los chícharos o un recordatorio para buscar frijoles te ayudan en la siguiente compra.")}</p></div>
 <div>{''.join(details)}
+<p><a class="text-link" href="{help_url("support",locale).replace("#", "#food-reminder-")}">{t("Set a reminder to check a food date", "Configura un recordatorio para revisar una fecha")} <span aria-hidden="true">→</span></a></p>
 {link("restock", "Try a restock list with your own foods", "Haz tu lista de lo que falta reponer")}</div></section>
 <section class="pickup-choice food-next"><h2>{t("Where to start", "Por dónde empezar")}</h2>
 <div><h3>{t("On your iPhone", "En tu iPhone")}</h3><p>{t("Your private pantry is free. With Household in the U.S., one planner can ask the other to check the rice at home. You choose which counts to share.", "Tu despensa privada es gratis. Con Hogar en EE. UU., una de las dos personas que planean puede pedirle a la otra que revise cuánto arroz queda en casa. Tú eliges qué cantidades compartes.")}</p>

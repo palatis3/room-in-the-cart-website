@@ -10,8 +10,8 @@ from routes import local, route
 def metadata(locale):
     return (
         local(locale, "Grocery shopping on iPhone, from list to receipt", "Cómo usar tu lista del súper en el iPhone"),
-        local(locale, "Follow an iPhone grocery list example. Mark two of three cans as picked, compare tortilla packs, and check the shelf price against the receipt.",
-              "Ve cómo usar una lista del súper en el iPhone. Anota que llevas dos de tres latas, compara paquetes de tortillas y revisa en el ticket cuánto pagaste."),
+        local(locale, "See how the iPhone grocery list keeps one missing can on your list after you pick up two. Compare packs and check the price against your receipt.",
+              "¿Encontraste dos de tres latas? Mira cómo dejar una pendiente en tu lista del iPhone, comparar paquetes y revisar el precio en el ticket."),
     )
 
 
@@ -57,7 +57,7 @@ def render(locale):
         t("Did you remember the milk?", "¿Te acordaste de la leche?"),
         t("Mark the one thing you came for. Your iPhone checks it before you finish. If you only find part of what you need, keep the rest on your list.",
           "Marca el producto por el que viniste. Antes de terminar, el iPhone te recuerda si falta. Si solo encuentras una parte, deja el resto en tu lista."),
-        f'<a class="button" href="#shopping-count">{t("Count the cans you found", "Contar las latas que encontraste")} ↓</a>'
+        f'<a class="button" href="#shopping-count">{t("Try a second example with cans", "Probar otro ejemplo con latas")} ↓</a>'
         + link("list", "My list in this browser", "Abrir mi lista en el navegador", "#worksheet"),
         milk_reminder, fragment="trip-priority")
     return f'''<article class="fg fg-shopping gg-guide"><div class="wrap">
@@ -86,13 +86,14 @@ def render(locale):
 <div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
 <output data-shop-next for="shopping-cans">{t("For the next store: 1 can.", "Para la siguiente tienda: 1 lata.")}</output></div><script type="module" src="/assets/grocery-guide-examples.mjs"></script>
 <nav class="guide-jumps" aria-label="{t("Shopping examples", "Ejemplos de compra")}">
+{link("list", "Use my own browser list", "Usar mi lista del navegador", "#worksheet")}
 <a class="gg-link" href="#aisle-title">{t("How to mark the cans on iPhone", "Cómo marcar las latas en el iPhone")} <span aria-hidden="true">↓</span></a>
 <a href="#pack-title">{t("Compare tortilla packs", "Comparar paquetes de tortillas")} <span aria-hidden="true">↓</span></a></nav>
 <section class="shop-pick" aria-labelledby="aisle-title"><h2 id="aisle-title" tabindex="-1">{t("Record what you found", "Anota cuántas latas encontraste")}</h2>
 <p>{t("Your private list works offline with", "Tu lista privada funciona sin conexión con")} <a class="guide-plan-link" href="{route('free', locale)}#free-example">{t("Free on iPhone", "el plan gratis para iPhone")}</a>.</p>
 <p data-shop-instruction>{t("Open Black beans, tap “Pick part” and enter two cans. One can stays on the list for your next stop.", "Abre Frijoles negros, toca «Agregar una parte» y anota las dos latas que llevas. Queda una pendiente para la siguiente tienda.")}</p>
 {link("list", "Make my own free grocery list in this browser", "Hacer mi propia lista del súper gratis en el navegador", "#worksheet")}</section></div>
-<figure class="shop-native-detail guide-handset"><figcaption>{t("Example · iPhone screenshot · 2 of 3 cans in the cart", "Ejemplo · Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
+<figure class="shop-native-detail guide-handset"><div class="guide-snapshot">{t("Before · The iPhone example stays at 2 cans", "Antes · El ejemplo del iPhone se queda en 2 latas")}</div><figcaption>{t("Example · iPhone screenshot · 2 of 3 cans in the cart", "Ejemplo · Captura del iPhone · 2 de 3 latas en el carrito")}</figcaption>
 <a data-zoom href="{asset}.webp" data-zoom-alt="{escape(partial_alt)}"><img {screen_sources(locale, "08-beans-partial", "(max-width: 400px) 82vw, 316px")} width="1206" height="2622" loading="lazy" decoding="async" alt="{escape(partial_alt)}">
 <span>{t("Open the full iPhone screen", "Ver la pantalla completa del iPhone")} <span aria-hidden="true">↗</span></span></a>
 </figure></section>

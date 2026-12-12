@@ -15,6 +15,11 @@ for (const locale of ['en-US', 'es-MX']) {
     ]) {
       await page.goto(path(route));
       await page.addStyleTag({ content: 'html { font-size: 125%; }' });
+      // Finish text reflow before tapping a control below the screenshot.
+      await page.evaluate(async () => {
+        document.documentElement.getBoundingClientRect();
+        await document.fonts.ready;
+      });
       if (counts === '.food-counts') {
         await page.locator('[data-food-use]').click();
         await expect(page.locator('[data-food-free]')).toHaveText('4');

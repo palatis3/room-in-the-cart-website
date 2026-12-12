@@ -21,7 +21,7 @@ def render(locale):
     limit, paid, upcoming, reserve, actual = (1600, 610, 350, 280, 305) if locale == "es-MX" else (120, 46, 24, 20, 22)
     currency = t("USD", "MXN")
     proof_url = f"/assets/screens/{locale}/period-planning-screen.jpg"
-    proof_size = t('width="800" height="831"', 'width="1138" height="1138"')
+    proof_size = 'width="976" height="1120"'
 
     def money(value):
         return f"{currency} {value:,}"
@@ -90,13 +90,13 @@ def render(locale):
 <a data-zoom href="{proof_url}"><img {screen_sources(locale, "period-planning-actions", "(max-width: 832px) min(78vw, 488px), min(34vw, 452px)")} {proof_size} decoding="async"
 alt="{t('History offers Refresh saved periods and Plan a new period, and describes planning access.', 'Historial del iPhone con las opciones «Actualizar períodos guardados» y «Planificar un período nuevo».')}">
 <span>{t("Enlarge screen", "Ampliar captura")} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("In History, choose “Plan a new period” to set the dates for a week of shared trips.", "En Historial, elige «Planificar un período nuevo» para indicar qué días cubre el presupuesto.")}</figcaption></figure>'''
+<figcaption>{t("In History, open “Period budgets.” Tap “Plan a new period” to set dates for the week.", "En Historial, abre «Presupuestos por período». Toca «Planificar un período nuevo» para elegir las fechas de la semana.")}</figcaption></figure>'''
     actions = f"""<div class="period-actions"><a class="button" href="#budget-choices">{t("Try the Saturday shop", "Probar la compra del sábado")} ↓</a>
 <a class="text-link" href="{route("estimate", locale)}">{t("Estimate one trip here", "Calcular una sola compra aquí")} →</a></div>"""
     opening = stories.intro(locale, "period",
         t("What’s left for this week’s groceries?", "¿Cuánto queda para el súper esta semana?"),
-        t(f"You have {money(after_monday)} of your {full} left after spending {money(paid)} on Monday. How much can you spend on Wednesday and still buy produce on Saturday?",
-          f"De tus {full} gastaste {money(paid)} el lunes. Te quedan {money(after_monday)}. ¿Cuánto puedes gastar el miércoles si vas a comprar fruta y verdura el sábado?"),
+        t(f"Your limit is {full}. You spent {money(paid)} on Monday and expect to spend {money(upcoming)} on Wednesday. What if Saturday’s groceries cost more than the {money(reserve)} you set aside?",
+          f"Tu límite es de {full}. Gastaste {money(paid)} el lunes y calculas {money(upcoming)} para el miércoles. ¿Qué pasa si el sábado gastas más de los {money(reserve)} que apartaste?"),
         actions, screen, access="exercise")
     return f'''<article class="period-guide wrap">
 {opening}
@@ -109,6 +109,7 @@ alt="{t('History offers Refresh saved periods and Plan a new period, and describ
 {case_html}{budget_method}</div></section>
 <section class="period-reading" id="partial-budget"><h2>{t("When is the balance still an estimate?", "¿Cuándo falta confirmar cuánto queda?")}</h2>
 <div class="guide-check guide-money"><h3>{t("A price is missing", "Falta un precio")}</h3>
+<p class="period-assumption">{t(f"Separate example · Back to the original {money(reserve)} for Saturday.", f"Otro ejemplo · Volvemos a los {money(reserve)} del plan original para el sábado.")}</p>
 <p>{t(f"What if Wednesday’s ${upcoming} covers only the items with prices? With Saturday’s money set aside, you have at most ${left} left. Check the missing prices before spending that balance.",
       f"¿Y si los {upcoming} pesos del miércoles solo cubren los productos con precio? Si guardas el dinero del sábado, te quedan como máximo {left} pesos. Para saber cuánto puedes gastar con confianza, calcula cuánto podrían costar como máximo los productos pendientes.")}</p></div>
 <div class="guide-check guide-money"><h3>{t("A refund is pending", "Hay un reembolso pendiente")}</h3>

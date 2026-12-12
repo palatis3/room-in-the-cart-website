@@ -51,6 +51,20 @@ EXAMPLES = {
 }
 
 
+def zoom_note(stem, locale):
+    notes = {
+        "spinach-history": (
+            "Spinach · 1 unit discarded on December 9. The batch code tells you which bag it was.",
+            "Espinacas · Se desechó una unidad el 9 de diciembre. El código del lote identifica la bolsa."),
+        "receipt-again": (
+            "The receipt says “Black beans USD 2.40.” The saved line has no confirmed price. Compare both entries before adding more beans.",
+            "«Black beans» es el texto del ticket para los frijoles negros. Los USD 2.40 impresos no están confirmados como precio pagado. Compara los dos registros."),
+    }
+    if stem not in notes:
+        return ""
+    return f' data-zoom-note="{escape(local(locale, *notes[stem]))}"'
+
+
 def example(stem, locale, *, homepage=False):
     page, title, body, description = EXAMPLES[stem]
 
@@ -69,7 +83,7 @@ def example(stem, locale, *, homepage=False):
     tag = "h3" if homepage else "h2"
     return f'''<section class="shopper-example se-{stem}" id="{stem}" aria-labelledby="{stem}-title">
     <div class="se-copy"><p class="se-plan">{t(plan)}</p><{tag} id="{stem}-title">{t(title)}</{tag}><p>{t(body)}</p>{link}</div>
-    <a class="se-screen" data-zoom data-zoom-alt="{t(description)}" href="{base}.webp">
+    <a class="se-screen" data-zoom{zoom_note(stem, locale)} data-zoom-alt="{t(description)}" href="{base}.webp">
       <img src="{base}-detail.webp" width="720" height="480" loading="lazy" decoding="async" alt="{t(description)}">
       <span>{t(("Enlarge screen", "Ampliar pantalla"))} <span aria-hidden="true">↗</span></span></a></section>'''
 

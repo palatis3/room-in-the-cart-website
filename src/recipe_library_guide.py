@@ -9,8 +9,8 @@ def metadata(locale):
     return (
         local(locale, "Recipe organizer and step-by-step cooking on iPhone",
               "Cómo hacer un recetario familiar en el iPhone"),
-        local(locale, "See how to save a recipe from a text on iPhone. Keep Elena’s note about the soup pot and the salt to taste. The free plan lets you save one dinner to repeat.",
-              "Ve cómo guardar en el iPhone una receta que te mandaron por mensaje, con sus porciones, la sal al gusto y hasta la nota sobre qué olla usar."),
+        local(locale, "See how to save a family recipe on iPhone with the original notes. Follow the steps for lentil soup and keep the cook’s tip about which pot to use.",
+              "Arma tu recetario digital en el iPhone. Guarda la receta de sopa de lentejas que recibiste por mensaje, con las porciones y la nota sobre qué olla usar."),
     )
 
 
@@ -99,6 +99,7 @@ def render(locale):
 
 
     actions = f"""<div class="rg-entry-links"><a class="button" href="#recipe-review">{t("How to save the soup recipe", "Cómo guardar la receta")} ↓</a>
+<a class="text-link" href="#recipe-sources">{t("Start with a photo, a link or a file", "Empezar con una foto, un enlace o un archivo")} ↓</a>
 <a class="text-link" href="{route("recipes", locale)}#recipe-card">{t("Try a recipe in your browser", "Probar una receta en el navegador")} →</a></div>"""
     opening = stories.intro(locale, "library",
         t("Where’s Elena’s lentil soup recipe?", "¿Dónde quedó la receta de lentejas de Elena?"),
@@ -107,8 +108,9 @@ def render(locale):
         actions, dinner_screen)
     return f'''<article class="wrap rg-article">
 {opening}
-<section id="recipe-review" class="rg-spread"><div><h2>{t("Save the ingredients, steps and Elena’s note", "Guarda los ingredientes, los pasos y la nota de Elena")}</h2>
+<section id="recipe-review" class="rg-spread"><div><p class="guide-snapshot">{t("iPhone preview · Dinners", "Vista previa en iPhone · Cenas")}</p><h2>{t("Save the ingredients, steps and Elena’s note", "Guarda los ingredientes, los pasos y la nota de Elena")}</h2>
 <p>{t("With", "Con")} <a class="guide-plan-link" href="{route('free', locale)}#free-tools">{t("Free on iPhone", "el plan gratis para iPhone")}</a>{t(", bookmark several ideas and choose one dinner to repeat. Let’s save Elena’s soup as that shortcut.", ", marca varias ideas como favoritas y elige una cena para repetir. Guarda la sopa de Elena como acceso directo.")}</p>
+<p>{t("The one-dinner limit applies to the repeat shortcut. It doesn’t limit how many ideas you can bookmark.", "El límite de una cena es para el acceso directo que repites. Puedes marcar varias ideas como favoritas.")}</p>
 <details class="rg-sorted" open><summary>{t("Elena’s soup, sorted for Sunday dinner", "La receta de Elena, lista para la cena del domingo")}</summary>
 <ul>{note}</ul><p>{t("Four servings · Source saved with the recipe", "Cuatro porciones · El mensaje queda guardado con la receta")}</p></details>
 <p>{t("In Dinners, choose the option to paste ingredients and steps. Paste Elena’s whole message, then check how the app read it. Keep the lentils and broth as measured ingredients. For the salt, choose “Use without a measured amount.”", "En Cenas, elige la opción de pegar ingredientes y pasos. Pega el mensaje completo de Elena y revisa cómo lo interpretó la app. Guarda las lentejas y el caldo con sus cantidades. Para la sal, elige usarla sin una cantidad medida.")}</p>
@@ -127,7 +129,7 @@ def render(locale):
 <details><summary>{t("A photo of a recipe card", "Una foto de una receta")}</summary>
 <p>{t("Open recipe review from text or photo. Take a picture or choose a photo, then compare the proposed title, servings and ingredients with the card. Check fractions and units before accepting the recipe. You can reopen the original wording and a saved photo from its source.", "Abre la revisión de recetas a partir de texto o foto. Toma una foto o elige una que ya tengas. Compara el título, las porciones y los ingredientes con el original. Revisa las fracciones y las unidades antes de aceptar. Después puedes volver a consultar el texto original y la foto guardada.")}</p></details>
 <details><summary>{t("A website or a link from a friend", "Una página web o un enlace que te mandaron")}</summary>
-<p>{t("Paste an HTTPS address or choose a recipe link you shared from your browser in the past seven days. Tap Read recipe to contact the site. If the page lacks readable recipe details, keep the link in a draft and fill them in yourself.", "Pega una dirección HTTPS o elige un enlace que hayas compartido desde tu navegador en los últimos siete días. Toca Leer receta para consultar la página. Si la app no puede leer los datos, guarda el enlace en un borrador y completa la receta a mano.")}</p></details>
+<p>{t("Paste an HTTPS address or choose a recipe link you shared from your browser in the past seven days. Tap <strong>Read recipe</strong> to contact the site. If the page lacks readable recipe details, keep the link in a draft and fill them in yourself.", "Pega una dirección HTTPS o elige un enlace que hayas compartido desde tu navegador en los últimos siete días. Toca <strong>Leer receta</strong> para consultar la página. Si la app no puede leer los datos, guarda el enlace en un borrador y completa la receta a mano.")}</p></details>
 <details><summary>{t("A cookbook you already keep in Paprika", "Un recetario que ya tienes en Paprika")}</summary>
 <p>{t("Choose the .paprikarecipes collection you exported. Review the recipes and their categories before saving private copies on this iPhone. You can filter the saved collection by category. Recipe JSON-LD files and saved recipe drafts can also be imported.", "Elige el archivo .paprikarecipes que exportaste. Revisa las recetas y sus categorías antes de guardar copias privadas en este iPhone. Después puedes filtrar el recetario por categoría. También puedes importar archivos de recetas en formato JSON-LD y borradores guardados.")}</p></details>
 </section>
