@@ -860,10 +860,22 @@ if (worksheet) {
       copyStatus.textContent = '';
       copyText.value = '';
     }
+    function showPreviewArea() {
+      // Include the copy and close actions in the reveal. At large text sizes
+      // keep the focused message on screen if the whole card cannot fit.
+      const root = document.documentElement;
+      const style = getComputedStyle(root);
+      const space = root.clientHeight - (parseFloat(style.scrollPaddingTop) || 0)
+        - (parseFloat(style.scrollPaddingBottom) || 0);
+      const fallback = document.activeElement === copyButton ? copyStatus : copyText;
+      const target = preview.offsetHeight <= space ? preview : fallback;
+      target.scrollIntoView({block:'nearest', behavior:'instant'});
+    }
     previewButton.addEventListener('click', () => {
       if (!preview.hidden) return closePreview();
       const lines = remainingLines();
       copyText.value = lines.join('\n');
+      copyText.rows = Math.min(4, Math.max(2, lines.length));
       const note = preview.querySelector('#remaining-size');
       const count = lines.length;
       const title = t(count === 1 ? '1 item' : count + ' items', count === 1 ? '1 producto' : count + ' productos');
@@ -876,27 +888,33 @@ if (worksheet) {
       if (copyText.scrollHeight > copyText.clientHeight + 1) {
         note.textContent += t(' · Scroll to see the full list.', ' · Desliza para ver la lista completa.');
       }
-      copyText.focus();
+      copyText.focus({preventScroll:true});
       copyText.scrollTop = 0;
+      showPreviewArea();
     });
     function cancelPreview() {
       closePreview();
-      previewButton.focus();
+      previewButton.focus({preventScroll:true});
+      previewButton.scrollIntoView({block:'nearest', behavior:'instant'});
     }
     preview.querySelector('[data-cancel-pending]').addEventListener('click', cancelPreview);
     preview.addEventListener('keydown', e => { if (e.key === 'Escape') cancelPreview(); });
     copyButton.addEventListener('click', async () => {
       const text = copyText.value;
       if (preview.hidden || !text || text !== remainingLines().join('\n')) return;
+      // WebKit can put focus on <main> after a touch instead of the button.
+      copyButton.focus({preventScroll:true});
       try {
         await navigator.clipboard.writeText(text);
-        if (text === copyText.value) copyStatus.textContent = t('Copied. Paste it into a message.', 'Listo. Pega la lista en un mensaje.');
+        if (text !== copyText.value) return;
+        copyStatus.textContent = t('Copied. Paste it into a message.', 'Listo. Pega la lista en un mensaje.');
       } catch {
         if (text !== copyText.value) return;
-        copyText.focus();
+        copyText.focus({preventScroll:true});
         copyText.select();
         copyStatus.textContent = t('Use Copy on the selected text.', 'Elige Copiar en el texto seleccionado.');
       }
+      if (preview.contains(document.activeElement)) showPreviewArea();
     });
     function updateProgress() {
       closePreview();

@@ -95,7 +95,7 @@ def render(locale):
 <button type="button" class="button" data-food-use hidden>{t("Use two tortillas", "Usar dos tortillas")}</button>
 <output data-food-message></output></div>
 <script type="module" src="/assets/grocery-guide-examples.mjs"></script>
-<div class="food-actions"><a class="text-link" href="#record-food">{t("Say or type what you used", "Di o escribe cuánto usaste")} ↓</a>
+<div class="food-actions"><a class="text-link" href="#record-food">{t("How to log what you used on iPhone", "Cómo anotar en el iPhone lo que usaste")}&nbsp;↓</a>
 {link("pantry", "Open the printable inventory", "Abrir el inventario para imprimir", "#worksheet")}</div></div>
 <figure class="pickup-capture food-phone guide-detail"><div class="guide-snapshot">{t("Before · 8 tortillas on iPhone", "Antes · 8 tortillas en el iPhone")}</div><a href="{asset}/01-pantry.webp" data-zoom data-zoom-alt="{escape(stock_alt)}" aria-label="{stock_action}">
 <div class="pickup-frame food-screen"><img src="{asset}/01-pantry-guide-detail.webp" width="1136" height="720" loading="lazy" decoding="async" alt="{escape(stock_alt)}"></div>

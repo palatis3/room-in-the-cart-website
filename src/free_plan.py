@@ -71,7 +71,7 @@ def quick_plans(locale, household):
 <span>{t("Plan dinners together. Share checkmarks on rows you choose.", "Planeen las cenas. Compartan lo que marcan en los renglones que elijan.")}</span>
 <span class="plan-pick-cta">{t("Explore Household", "Conoce Hogar")} <span aria-hidden="true">→</span></span></a>
 <a href="#cross-border-invite" class="plan-invite"><strong>{t("Invited by a U.S. household?", "¿Te invitaron desde EE. UU.?")}</strong>
-<span>{t("Adults in Mexico can join. Ask for a planning spot to share a menu.", "Puedes unirte si eres mayor de edad. Pide un lugar para planear el menú.")} <b aria-hidden="true">→</b></span></a>
+<span>{t("Adults in Mexico can join. Ask for a planning spot to share a menu.", "Puedes unirte si eres mayor de edad. Pide un lugar para planear el menú.")}&nbsp;<b aria-hidden="true">→</b></span></a>
 </nav>
 <p class="plan-fine">{t("Apple shows the final price. Renews yearly until canceled.", "Apple muestra el precio final. Hogar se renueva cada año hasta que lo canceles.")}</p>
 <nav class="plan-paths" aria-label="{t("Plan questions", "Dudas sobre los planes")}">
