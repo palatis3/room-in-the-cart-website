@@ -63,8 +63,22 @@ for (const lang of ['en','es']) {
       await search.fill(query);
       await expect(results.first(), query).toHaveAttribute('id',expected);
     }
-    for (const phrase of mx ? ['mover mi lista','cambiar de dispositivo','mover mi lista a otro celular'] :
-      ['move my list','move devices','move my shopping list to another phone']) {
+    await search.fill(mx ? 'precios' : 'prices');
+    expect(await results.evaluateAll(nodes => nodes.map(el => el.id).sort())).toEqual(
+      ['estimate-list','household','past-price','two-stores'].map(key => key + '-' + lang));
+    for (const [question, key] of [
+      [mx ? 'precios de mi lista' : 'prices on my grocery list', 'estimate-list'],
+      [mx ? '¿Cuánto costó la leche la semana pasada?' : 'What was milk last week?', 'past-price'],
+      [mx ? '¿Qué precio tiene?' : 'How much does it cost?', 'household'],
+      [mx ? 'perdí mi lista de Safari' : 'my Safari list disappeared', 'browser'],
+      [mx ? 'perdí mi lista en el iPhone' : 'lost my list in the app', 'recovery'],
+    ]) {
+      await search.fill(question);
+      await expect(results, question).toHaveCount(1);
+      await expect(results.first(), question).toHaveAttribute('id',key + '-' + lang);
+    }
+    for (const phrase of mx ? ['lista perdida','se me perdió la lista del súper','mover mi lista','cambiar de dispositivo','mover mi lista a otro celular'] :
+      ['my grocery list is missing','lost shopping list','move my list','move devices','move my shopping list to another phone']) {
       await search.fill(phrase);
       await expect(results).toHaveCount(2);
       await expect(results.first()).toHaveAttribute('id', 'browser-' + lang);

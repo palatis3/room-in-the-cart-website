@@ -377,6 +377,79 @@ for (const es of [false,true]) {
     await expect(message).not.toHaveValue(/USD|MXN/);
   });
 
+  test(currency + ' · a lone short carton follows the shopper before pickup, after the last check and after Undo', async ({page}) => {
+    await page.setViewportSize({width:375,height:760});
+    await page.goto(pack);
+    await page.locator('[data-need="18"]').click();
+    const eggs = es ? 'Huevos' : 'Eggs';
+    const gap = es ? 'Falta comprar 6 huevos' : 'Still needed 6 eggs';
+    await page.locator('#pack-item-name').fill(eggs);
+    await page.locator('[data-transfer-choice]').first().click();
+    await page.locator('[data-row-id$=":A"] [data-remove]').click();
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-save]').click();
+    await page.locator('[data-list-view=store]').click();
+    const pick = page.locator('[data-store-id]');
+    const open = page.locator('[data-show-pending]');
+    const message = page.locator('#remaining-text');
+    await open.click();
+    const before = await message.inputValue();
+    expect(before).toContain(es ? '1 × 12 huevos' : '1 × 12 eggs');
+    expect(before.split(gap)).toHaveLength(2);
+    expect(before).not.toMatch(/USD|MXN|\$/);
+    await page.locator('[data-cancel-pending]').click();
+    await pick.check();
+    await page.reload();
+    await expect(pick).toBeChecked();
+    await page.evaluate(() => {
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async s => { window.copied = s; }}});
+      window.print = () => window.dispatchEvent(new Event('beforeprint'));
+    });
+    await open.click();
+    const remaining = eggs + ' · ' + gap;
+    await expect(message).toHaveValue(remaining);
+    await page.locator('[data-copy-pending]').click();
+    await expect.poll(() => page.evaluate(() => window.copied)).toBe(remaining);
+    await page.locator('[data-cancel-pending]').click();
+    await page.locator('[data-print-pending]').click();
+    await page.emulateMedia({media:'print'});
+    const sheet = page.locator('#worksheet');
+    await expect(sheet.locator('[data-unmet-packs]')).toBeVisible();
+    await expect(sheet.locator('[data-unmet-packs]')).toHaveText(remaining);
+    await expect(page.locator('#worksheet > table')).toBeHidden();
+    expect(await sheet.innerText()).not.toMatch(/USD|MXN|12 (huevos|eggs)/);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(page.locator('#worksheet > table')).toBeVisible();
+    await expect(sheet.locator('[data-unmet-packs]')).toBeHidden();
+    await page.emulateMedia({media:'screen'});
+    await pick.uncheck();
+    await open.click();
+    await expect(message).toHaveValue(before);
+  });
+
+  test(currency + ' · one picked and one pending bag still leave half a kilo outside the pack order', async ({page}) => {
+    await compare(page,false);
+    await page.locator('[data-trip-row] [data-qty]').fill('2');
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-save]').click();
+    await page.locator('[data-list-view=store]').click();
+    await page.locator('[data-partial-for]').click();
+    const editor = page.locator('[data-pick-editor]');
+    await editor.getByRole('spinbutton').fill('1');
+    await editor.locator('[type=submit]').click();
+    await page.locator('[data-show-pending]').click();
+    const remaining = await page.locator('#remaining-text').inputValue();
+    expect(remaining).toContain('1 × 500 g');
+    expect(remaining.split(deficit)).toHaveLength(2);
+    expect(remaining).not.toMatch(/USD|MXN|\$/);
+    await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
+    await page.locator('[data-print-pending]').click();
+    await page.emulateMedia({media:'print'});
+    const paper = page.locator('#worksheet');
+    expect((await paper.innerText()).split(deficit)).toHaveLength(2);
+    await expect(paper.locator('[data-unmet-packs]')).toBeHidden();
+  });
+
   test(currency + ' · show one shared total for 6 and 12 eggs and identify a retained carton', async ({page}) => {
     await page.goto(pack);
     await page.locator('[data-need="18"]').click();

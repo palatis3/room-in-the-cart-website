@@ -14,6 +14,10 @@ test('prices are attached to the right question even with punctuation or extra w
     ['app-cost','plans','How much does the app cost?','¿Cuánto cuesta usar la app?','Precio de la suscripción','app membership fee','¿Tengo que pagar por la aplicación?','Is this app free?'],
     ['app-cost','plans','What would it cost for both of us to plan together per year?', '¿Cuánto cuesta al año planear juntos?'],
     ['join-household','plans','I was invited to join from Mexico','Me invitaron a un hogar de Estados Unidos'],
+    ['app-cost','plans','How much is it?', 'How much does it cost?', '¿Cuánto cuesta?', '¿Qué precio tiene?'],
+    ['list-cost','estimate','prices on my shopping list', 'precios de mi lista', 'the prices for my grocery list','precios de la lista del súper'],
+    ['lost-list','listHelp','lista perdida', 'lost shopping list', 'no encuentro mi lista', 'Se me perdió la lista del súper'],
+    ['last-price','priceHistory','What was milk last week?', '¿Cuánto costó la leche la semana pasada?'],
     ['list-cost','estimate','Can I keep my groceries under $75?','¿Me alcanza para el súper?'],
     ['old-receipt','receipt','Check a grocery receipt from last week','Ver el ticket de hace tres semanas'],
     ['receipt-fee','receipt','Keep shipping on my receipt only', 'Registrar el cargo por envío en el ticket'],
@@ -38,6 +42,15 @@ test('prices are attached to the right question even with punctuation or extra w
   }
 });
 
+test('a broad request for prices offers choices without inferring a purchase', () => {
+  for (const term of ['prices', 'precios']) {
+    assert.equal(shoppingQuestion(term), 'price-options');
+    for (const language of ['en-US','es-MX']) {
+      assert.deepEqual(searchIntent(term,language).ids, ['task-estimate','task-pricebook','task-calculator','task-free']);
+    }
+  }
+});
+
 test('protect other meanings of missing, list, price, transfer and delivery', () => {
   for (const query of ['restore purchases','restore my subscription on another phone','ya pagué Hogar y cambié de teléfono']) {
     assert.equal(shoppingQuestion(query),'restore-paid');
@@ -48,6 +61,7 @@ test('protect other meanings of missing, list, price, transfer and delivery', ()
     'pasa el autobús mañana','a reminder to pay for my subscription','se venció la invitación de México','I didn’t get my code','I lost my phone',
     'why doesn’t my shared list sync','lost my list prices','perdí los precios de mi lista','is my list available offline',
     'how do I get a refund for missing items in my order','precio en pesos','copy what’s left','how do I get an invitation',
+    'what was my password last week', 'lost my list of prices', 'cuánto cuesta cancelar', 'how much was my refund',
     'I already paid','I reinstalled the app','grocery price book','free tools','reminders','no signal','help with my privacy']) {
     assert.equal(shoppingQuestion(query),'',query);
   }

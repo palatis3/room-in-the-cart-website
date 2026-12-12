@@ -282,6 +282,7 @@ function ingredientFinder(locale, state, personal) {
     <div class="wm-count-review wm-interactive" data-count-review hidden>
       <strong data-count-choice tabindex="-1"></strong>
       <ul data-count-differences></ul>
+      <span>${t('This changes dinner only. Your pantry stays the same.', 'Solo cambia la cena. Tu despensa queda igual.')}</span>
       <button type="button" class="wm-action" data-use-counts>${t('Use the pantry counts saved here', 'Usar las cantidades que guardé aquí en la despensa')}</button>
       <button type="button" class="wm-text" data-keep-counts>${t('Keep the amounts I entered for dinner', 'Conservar lo que anoté para la cena')}</button>
     </div>
@@ -293,6 +294,12 @@ function ingredientFinder(locale, state, personal) {
     <p>${t('Choose from 13 foods. Enter 0 for none. Leave out anything you’ve set aside.', 'Elige entre 13 alimentos. Usa 0 si no tienes. Descuenta lo que ya apartaste.')} <span data-finder-example>${t('Example for two · 1 can of beans and 4 tortillas leave just the cheddar to buy.', 'Ejemplo para dos · Con tortillas, queso y cebolla solo faltan los frijoles para las enfrijoladas.')}</span></p>
     <p class="wm-locale-note">${t('Menus and dinner amounts are saved separately for each language in this browser.', 'Este navegador guarda el menú y las cantidades de cada idioma por separado.')}</p></div>
     <p class="wm-pantry-source" data-finder-source hidden></p>
+    <div class="wm-count-review wm-interactive" role="group" aria-labelledby="wm-tortilla-kind" data-tortilla-choice hidden>
+      <strong id="wm-tortilla-kind">${t('Which tortillas did you count?', '¿Qué tortillas contaste?')}</strong>
+      <p data-tortilla-count></p>
+      <button type="button" class="wm-action" data-confirm-tortillas></button>
+      <button type="button" class="wm-text" data-skip-tortillas>${t('Corn or mixed · Leave them out', 'De harina o surtidas · No usarlas')}</button>
+    </div>
     <a class="wm-results-jump" data-jump-matches tabindex="0" ${first ? 'href="#wm-result-' + h(first.id) + '"' : 'hidden'}>${t('See dinner suggestions', 'Ver las cenas sugeridas')} <span aria-hidden="true">↓</span></a>
     <fieldset class="wm-static wm-finder-lock" disabled>
     <form class="wm-match-form">${foodFields(locale,foods)}
@@ -521,8 +528,8 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     if (chosen && chosen !== cards[0]) matchResultsBox.prepend(chosen);
     const first = chosen || cards[0];
     const preview = root.querySelector('[data-quick-match]');
-    // Keep dynamic results below the entry controls when typing. A pantry
-    // handoff or an untouched example can still open with a ready-made result.
+    // Keep dynamic results below the entry controls when typing. Only the
+    // untouched example can open with a preview above them.
     if (!pantryEntry && !finder.querySelector('[data-example-amount]') && finder.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_PRECEDING) {
       finder.after(preview, resultsJump);
     }
@@ -770,12 +777,31 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     help.hidden = !counts.skipped.some(row => row.reason === 'food');
     if (!help.hidden) help.innerHTML = dateHelp(locale);
   }
+  const tortillaChoice = root.querySelector('[data-tortilla-choice]');
+  const confirmTortillas = tortillaChoice.querySelector('[data-confirm-tortillas]');
+  function offerTortillas(counts, entries) {
+    const offer = counts.tortillaChoice;
+    tortillaChoice.hidden = !offer || entries.some(([id]) => id === 'tortilla');
+    if (tortillaChoice.hidden) return;
+    const {available, held} = offer;
+    const total = available + held;
+    // Ask the question once, before unrelated prep notes.
+    const skipped = counts.skipped.filter(item => item.id !== offer.id);
+    source.hidden = !skipped.length && !counts.foods.length;
+    source.textContent = source.hidden ? '' : pantrySummary(locale, {...counts, skipped});
+    root.querySelector('[data-enter-amounts]').after(tortillaChoice);
+    tortillaChoice.querySelector('[data-tortilla-count]').textContent = t(
+      total + ' counted − ' + held + ' set aside = ' + available + ' for dinner. This menu uses flour tortillas. Your pantry stays the same.',
+      total + ' en total − ' + held + ' aparte = ' + available + ' para cenar. Este menú usa tortillas de maíz. Tu despensa queda igual.');
+    confirmTortillas.textContent = t('Flour · Use ' + available + ' for dinner', 'De maíz · Usar ' + available + ' para la cena');
+  }
   if (pantryEntry) {
     showPantryDateHelp(pantry);
     const manualPairs = savedPairs.filter(([, ,origin]) => origin === 'manual');
     const manualIds = new Set(manualPairs.map(([id]) => id));
     pairs = [...manualPairs, ...pantry.foods.filter(([id]) => !manualIds.has(id)).map(([id,n]) => [id,n,'pantry'])];
     source.textContent = pantrySummary(locale, pantry);
+    offerTortillas(pantry, pairs);
     const countedIds = new Set(pantry.foods.map(([id]) => id));
     const separate = manualPairs.filter(([id, amount]) => !countedIds.has(id) && Number(amount) > 0);
     if (separate.length) {
@@ -794,11 +820,11 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     });
     if (examples.length) source.textContent += ' ' + t('We left out unchanged examples', 'Omitimos las cantidades de ejemplo sin editar') + ' (' + examples.join(', ') + '). ' +
       t('Add any you have below.', 'Si tienes alguno de esos alimentos, agrégalo abajo.');
-    if (!pairs.length) {
+    if (!pairs.length && tortillaChoice.hidden) {
       pairs = starterFoods(locale).map(([id]) => [id, 0]);
       source.textContent += ' ' + t('Choose a food below and enter what you can use.', 'Elige un alimento abajo y anota cuánto puedes usar.');
     }
-    source.hidden = false;
+    source.hidden = !source.textContent.trim();
   }
   if (searchedFoods) {
     // Keep deliberate entries, including duplicate rows and unfinished counts.
@@ -817,12 +843,21 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       : t('Choose the foods you have and enter their amounts.', 'Elige los alimentos que tienes y anota sus cantidades.');
     source.hidden = false;
   }
-  if (pairs.length || searchedFoods) {
+  if (pairs.length || searchedFoods || !tortillaChoice.hidden) {
     finder.querySelectorAll('.wm-food').forEach(row => row.remove());
     finder.insertAdjacentHTML('afterbegin', foodFields(locale, pairs));
   }
-  const pantryDescription = source.textContent;
   const countReview = root.querySelector('[data-count-review]');
+  if (pantryEntry) {
+    // Neither the comparison nor a disappearing match should move the
+    // quantity being corrected or the next entry target. Keep the summary
+    // of the original pantry stable while typing, even for an empty field.
+    finder.querySelector('[data-add-food]').after(countReview, root.querySelector('[data-quick-match]'), resultsJump);
+    if (pairs.some(([, ,kind]) => kind === 'manual') && pantry.foods.length) {
+      source.textContent += ' ' + t('Your saved dinner amounts stay as entered unless you choose new counts below.',
+        'Tus cantidades para la cena se conservan hasta que elijas las nuevas.');
+    }
+  }
   const freshCounts = new Map(pantry?.foods);
   let differences = [];
   function reviewPantryCounts() {
@@ -833,7 +868,6 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const unfinished = new Set(fields.filter(row => !row.querySelector('input').validity.valid).map(row => row.querySelector('select').value));
     differences = [...manualIds].filter(id => freshCounts.has(id) && (unfinished.has(id) || totals.get(id) !== freshCounts.get(id)));
     countReview.hidden = !differences.length;
-    source.textContent = pantryDescription;
     if (!differences.length) return;
     const details = differences.map(id => {
       const [,name,unit] = weeks[locale].groceries.find(food => food[0] === id);
@@ -841,7 +875,6 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       return '<li>' + h(name) + ' · ' + t('Dinner amount ', 'Para la cena ') + saved +
         ' · ' + t('New count ', 'Recuento ') + quantity(locale, freshCounts.get(id), unit) + '</li>';
     }).join('');
-    source.textContent += ' ' + t('Your saved dinner amounts stay as entered. Either choice leaves your pantry unchanged.', 'Se conservan las cantidades que ya anotaste para la cena. Ninguna opción cambia tu inventario.');
     const list = countReview.querySelector('[data-count-differences]');
     list.innerHTML = details;
     const kept = work.keptCounts === list.textContent;
@@ -971,13 +1004,39 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
         source.hidden = false;
         showPantryDateHelp(counts);
       }
-      if (!entered.length) entered.push(['tortilla', '', 'manual']);
+      offerTortillas(counts, entered);
+      if (!entered.length && tortillaChoice.hidden) entered.push(['tortilla', '', 'manual']);
       for (const row of rows) row.remove();
       finder.insertAdjacentHTML('afterbegin', foodFields(locale, entered));
       updateFinder();
       remember(finder);
-      focusWithHeading(finder.querySelector('select'), root.querySelector('#wm-match-heading'));
+      focusWithHeading(tortillaChoice.hidden ? finder.querySelector('select') : confirmTortillas, root.querySelector('#wm-match-heading'));
       announce(t('Using your ingredients for dinner.', 'Ya puedes planear la cena con tus ingredientes.'));
+    }
+    if (btn === confirmTortillas || btn.matches('[data-skip-tortillas]')) {
+      if (tortillaChoice.hidden) return;
+      const {id, available, held} = pantry.tortillaChoice;
+      const latest = savedPantry(locale).tortillaChoice;
+      const current = latest && latest.id === id && latest.available === available && latest.held === held;
+      const foods = new FormData(finder).getAll('food');
+      const use = btn === confirmTortillas && current && !foods.includes('tortilla');
+      // This is a deliberate dinner entry. Never replace a value already
+      // entered here, write into the pantry or accept a stale count.
+      const add = finder.querySelector('[data-add-food]');
+      if (use) add.insertAdjacentHTML('beforebegin', foodFields(locale, [['tortilla', available, 'manual']], foods.length));
+      const note = !current ? t('Your count changed. Check the pantry before using it.', 'Cambió el recuento. Revisa la despensa antes de usarlo.')
+        : use ? t('Added flour tortillas for dinner only.', 'Agregamos las tortillas de maíz solo para la cena.')
+        : foods.includes('tortilla') ? t('We kept the amount you entered.', 'Conservamos la cantidad que anotaste.')
+        : t('We left those tortillas out of dinner.', 'No usamos esas tortillas para la cena.');
+      source.hidden = false;
+      // Preserve warnings about other manual entries or examples.
+      source.textContent = [source.textContent.trim(), note].filter(Boolean).join(' ');
+      tortillaChoice.hidden = true;
+      updateFinder();
+      if (use) remember(finder);
+      announce(note);
+      (use ? add.previousElementSibling.querySelector('input') : add.disabled ? finder.querySelector('select') : add).focus();
+      return;
     }
     if (btn.matches('[data-use-counts]')) {
       const replace = new Set(differences);
