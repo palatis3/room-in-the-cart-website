@@ -560,6 +560,19 @@
   #main .hh-guide #saved-week .hh-week-choices small {grid-column:2}
 }
 
+/* At 200% on small phones, keep both storefronts in reach of the heading. */
+@media screen {
+  html[data-return-strip="large-text"] #main .plan-page h2#compare-plans {
+    font-size: 1.35rem; line-height: 1.06; scroll-margin-top: .16rem;
+  }
+  html[data-return-strip="large-text"] #main .plan-page .plan-controls { row-gap: .4rem; }
+  html[data-return-strip="large-text"] #main .plan-page .plan-market {
+    padding: .16rem; gap: .1rem; border-radius: .95rem;
+  }
+  html[data-return-strip="large-text"] #main .plan-page .plan-market label { padding-block: .18rem; }
+  html[data-return-strip="large-text"] #main .plan-page .plan-market legend { bottom: .16rem; }
+}
+
 @container reading-page (max-width: 13em) {
   #main .plan-page #milk-check, #main .hh-guide #saved-week .hh-week-panel {padding-inline:.35rem}
   #main .hh-guide #saved-week .hh-week-choices label {padding-inline:.2rem;gap:.22rem}

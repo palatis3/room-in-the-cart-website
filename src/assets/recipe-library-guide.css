@@ -143,6 +143,19 @@
   font-size: 1.18rem;
   line-height: 1.5;
 }
+.rg-save-steps { display: grid; gap: .85rem; counter-reset: save; margin: 0 0 1.1rem; padding: 0; list-style: none; }
+.rg-save-steps > li {
+  position: relative; counter-increment: save; padding: .9rem 1rem .9rem 3.3rem;
+  line-height: 1.48; color: #352337; background: #f7f1fa; border-radius: 1rem;
+}
+.rg-save-steps > li:nth-child(2) { background: #eef5e1; }
+.rg-save-steps > li:nth-child(3) { background: #fff0dc; }
+.rg-save-steps > li::before {
+  content: counter(save); position: absolute; inset: .9rem auto auto .78rem;
+  width: 1.9rem; height: 1.9rem; background: #4a234a; border-radius: 50%;
+  display: grid; place-items: center; color: white; font-weight: 715;
+}
+.rg-save-steps > li strong { display: block; }
 .rg-sorted { border-block: 1px solid var(--divider); margin-bottom: 1rem; }
 .rg-sorted summary { padding: .8rem .1rem; font-weight: 650; color: var(--plum); }
 .rg-sorted ul { margin: 0; padding: 0; list-style: none; }

@@ -114,7 +114,10 @@
     margin: 0;
     font-size: 1.08rem;
   }
-  #main .gg-guide #shopping-cans { width: min(100%, 5.5rem); min-height: 46px; font-size: 1.16rem; font-weight: 730; }
+  #main .gg-guide #shopping-cans {
+    width: min(100%, 7rem); min-height: 54px; text-align: center; padding-inline: .65rem;
+    font-size: 1.2rem; font-weight: 730; border: 2px solid var(--plum); border-radius: 1rem;
+  }
   #main .gg-guide .shop-counts { width: 100%; max-width: none; margin: 1rem 0 .75rem; border: 0; background: white; }
   #main .gg-guide .shop-counts > div:last-child { color: white; background: var(--gg-positive); }
   #main .gg-guide .shop-counts > div:last-child :is(dd,dt) { color: inherit; }

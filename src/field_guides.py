@@ -592,11 +592,12 @@ def receipt_sorting_example(page, locale):
     return f'''<section id="example" class="fg-example" aria-labelledby="case-heading" data-receipt-demo>
 <div class="fg-example-intro"><p class="fg-proof-label">{t("Your browser · Sample receipt", "En tu navegador · Ticket de ejemplo")}</p><h2 id="case-heading">{escape(page.example_heading)}</h2>
 <p>{escape(page.example_intro)}</p>
-<p><a class="guide-plan-link" href="{route('free', locale)}#free-confirm-putaway">{t("What if both cans arrived and you used one for lunch?", "¿Y si llegaron las dos latas y usaste una para el almuerzo?")}</a></p></div>
+<p class="fg-receipt-lunch"><strong>{t("Used a can for lunch?", "¿Usaste una lata para el almuerzo?")}</strong> {t("If two cans arrived and you used one, store just one. In the example below, you keep every can that arrived.", "Si recibiste dos latas y usaste una, guarda solo una. En el ejemplo de abajo guardas todas las latas que recibiste.")}</p>
+<p><a class="guide-plan-link" href="{route('free', locale)}#free-confirm-putaway">{t("How to confirm what you put away on iPhone", "Cómo confirmar en el iPhone lo que guardaste")}</a></p></div>
 <div class="fg-example-ledger"><table aria-labelledby="case-heading"><thead><tr>{columns}</tr></thead><tbody>{"".join(rows)}</tbody></table>
 <p class="fg-takeaway" data-receipt-static>{escape(page.takeaway)}</p>
 <div hidden data-receipt-input class="fg-receipt-review"><button type="button" class="button" data-receipt-confirm>{t("Check my pantry amounts", "Revisar cuánto guardar")}</button>
-<p role="status" data-receipt-message></p></div>
+<p id="receipt-result" role="status" tabindex="-1" data-receipt-message></p></div>
 <p class="fg-receipt-outcome">{t("Keep only what came home and is still left. This example won’t change your pantry.", "Guarda solo lo que llegó y te queda en casa. Este ejemplo no cambia tu despensa.")}</p>
 </div>
 <section class="guide-check guide-access" id="receipt-interruption" aria-labelledby="receipt-interruption-title">

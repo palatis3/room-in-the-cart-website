@@ -44,6 +44,14 @@ function describeExisting(row) {
   return [sourceName(row.recipeSource?.recipeKey), languageName(rowLocale(row)), ...row.values.slice(0,2), state].filter(Boolean).join(' · ') + amounts;
 }
 
+// This key can only ask for a review. Leave amounts, names and package
+// sizes intact. An uncertain match must never enable a combined purchase.
+function restockName(name) {
+  const part = /^([^()]+)\(([^()]+)\)\s*$/u.exec(name);
+  if (!part || !/\b(?:bags?|boxes|box|packs?|cartons?|cans?|bottles?|bolsas?|cajas?|paquetes?|latas?|botellas?|kg|g|ml|l|lb|oz)\b/i.test(part[2])) return itemKey(name);
+  return itemKey(part[1]);
+}
+
 function inspection(lines, recipe, sheet) {
   const active = validSheet(sheet, 'list') && !sheet.sampleOnly ? sheet.rows.filter(row => row.values[0].trim()) : [];
   const key = recipe.recipeKey || JSON.stringify([recipe.locale,recipe.name.trim().normalize('NFC')]);
@@ -55,14 +63,16 @@ function inspection(lines, recipe, sheet) {
     const prior = joined && contribution(joined,key,line.id);
     const included = !!prior && prior.quantity === line.quantity && prior.name === line.name;
     const same = own || legacy || joined;
-    const matches = same ? [] : active.filter(row => itemKey(row.values[0]) === itemKey(line.name));
+    const matches = same ? [] : active.filter(row => itemKey(row.values[0]) === itemKey(line.name) ||
+      (key.startsWith('restock:') && restockName(row.values[0]) === restockName(line.name)));
     if (same && (same.values[0] !== line.name.trim() || same.values[1] !== line.quantity.trim()) &&
         (same.checked || same.picked || same.partial || same.values[0] !== same.recipeSource?.name ||
          same.values[1] !== same.recipeSource?.quantity)) matches.push(same);
     if (joined && !included && !matches.includes(joined)) matches.push(joined);
     if (included) matches.length = 0;
     const targets = matches.filter(row => (row !== own || prior?.base) && row !== legacy && combinedQuantity(row,line,key,recipe.locale));
-    return {line, matches, same, included, targets};
+    const packageCheck = key.startsWith('restock:') && matches.some(row => itemKey(row.values[0]) !== itemKey(line.name));
+    return {line, matches, same, included, targets, packageCheck};
   });
   const foreign = active.some(row => rowLocale(row) && rowLocale(row) !== recipe.locale);
   const withdrawals = obsoleteParts(active,key,lines);
@@ -109,6 +119,14 @@ function chooseImports(plan, recipe, anchor, changed) {
       label.append(input,document.createTextNode(action + ' · ' + line.name + ' · ' + line.quantity + describePrice(line.pricing)));
       group.append(label);
       if (matches.length) group.append(element('small',t('Keep on list','Se conserva en la lista') + ' · ' + matches.map(describeExisting).join(' / ')));
+      if (entry.packageCheck) {
+        const notice = element('p',t(
+          'Check the pack size. Leave this unchecked if the item on your list already covers it.',
+          'Revisa el tamaño del paquete. Si ya tienes lo necesario en tu lista, deja la casilla sin marcar.'));
+        notice.id = 'review-size-' + inputs.length;
+        input.setAttribute('aria-describedby', notice.id);
+        group.append(notice);
+      }
       let select;
       if (targets.length) {
         const wrap = element('label');

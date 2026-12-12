@@ -12,6 +12,10 @@ if (receipt) {
   const message = receipt.querySelector('[data-receipt-message]');
 
   function updateAmounts() {
+    if (fee.value === 'receipt') {
+      fee.removeAttribute('aria-invalid');
+      fee.removeAttribute('aria-describedby');
+    }
     const beans = Number(cans.value);
     const avocados = 4 - Number(eaten.value);
     beansResult.textContent = beans + ' ' + (beans === 1 ? t('can', 'lata') : t('cans', 'latas'));
@@ -19,7 +23,7 @@ if (receipt) {
     feeResult.textContent = fee.value === 'pantry'
       ? t('A fee is a charge. Keep it on the receipt.', 'Es un cobro. Déjalo en el ticket.')
       : t('No food to add', 'No hay alimento que guardar');
-    message.textContent = '';
+    if (!fee.hasAttribute('aria-invalid')) message.textContent = '';
   }
 
   receipt.querySelectorAll('[data-receipt-static]').forEach(element => { element.hidden = true; });
@@ -29,13 +33,18 @@ if (receipt) {
   receipt.querySelector('[data-receipt-confirm]').addEventListener('click', () => {
     if (fee.value !== 'receipt') {
       message.textContent = t('Keep the bag fee on the receipt only, then check your amounts.', 'Deja el cargo por bolsa solo en el ticket y vuelve a revisar las cantidades.');
-      fee.focus();
+      fee.setAttribute('aria-invalid','true');
+      fee.setAttribute('aria-describedby', message.id);
+      fee.focus({preventScroll:true});
+      fee.scrollIntoView({block:'center',behavior:'instant'});
       return;
     }
     message.textContent = t(
       `For this pantry: ${beansResult.textContent} of beans and ${avocadoResult.textContent}.`,
       `Para esta despensa: ${beansResult.textContent} de frijoles y ${avocadoResult.textContent}.`
     );
+    message.focus({preventScroll:true});
+    message.scrollIntoView({block:'center',behavior:'instant'});
   });
 }
 
@@ -70,7 +79,7 @@ if (shop) {
   const instruction = document.querySelector('[data-shop-instruction]');
   const instructions = [
     t('Leave the beans unchecked. All three cans stay on the list for your next stop.', 'Deja los frijoles sin marcar. Las tres latas quedan pendientes para la siguiente tienda.'),
-    t('Open the beans and enter the one can you picked. Two cans stay on the list for your next stop.', 'Abre los detalles de los frijoles y anota la lata que llevas. Quedan dos pendientes para la siguiente tienda.'),
+    t('Open Black beans, tap “Pick part” and enter one can. Two cans stay on the list for your next stop.', 'Abre Frijoles negros, toca «Agregar una parte» y anota una lata. Quedan dos pendientes para la siguiente tienda.'),
     instruction.textContent,
     t('Check off the beans. You have all three cans and can move on to the next item.', 'Marca los frijoles con la palomita. Ya llevas las tres latas y puedes pasar al siguiente producto.'),
   ];

@@ -127,3 +127,39 @@ for (const market of markets) {
     }
   });
 }
+
+for (const m of markets) {
+  const es = m.locale === 'es-MX';
+  test('a size in the restock name asks for review and never merges blindly · ' + m.locale, async ({page}) => {
+    await page.setViewportSize({width:360,height:740});
+    const food = es ? 'Arroz' : 'Rice';
+    const packed = food + (es ? ' (bolsas de 500 g)' : ' (500 g bags)');
+    const quantity = es ? '3 bolsas de 500 g' : '3 bags of 500 g';
+    await page.goto(m.list + '#worksheet');
+    await page.locator('#fg-grocery-name').fill(food);
+    await page.locator('#fg-grocery-name').press('Enter');
+    const rows = page.locator('#worksheet > table tbody tr');
+    await rows.first().getByRole('textbox').nth(1).fill(quantity);
+    await page.goto(m.restock);
+    await page.locator('#restock-1-food').fill(packed);
+    await page.locator('#restock-1-minimum').fill('5');
+    const send = page.locator('[data-restock-add]');
+    await send.click();
+    const review = page.locator('[data-import-review]');
+    const proposal = review.getByRole('checkbox');
+    await expect(review).toBeVisible();
+    await expect(review).toContainText(quantity);
+    await expect(proposal).toHaveAccessibleDescription(/pack size|tamaño del paquete/);
+    await expect(proposal).not.toBeChecked();
+    await expect(review.locator('[data-combine-with]')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(review).toBeHidden();
+    await send.click();
+    await proposal.check();
+    await review.locator('[data-confirm-import]').click();
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first().getByRole('textbox').nth(1)).toHaveValue(quantity);
+    await expect(rows.last().getByRole('textbox').first()).toHaveValue(packed);
+    await expect(rows.last().getByRole('textbox').nth(1)).toHaveValue('2');
+  });
+}

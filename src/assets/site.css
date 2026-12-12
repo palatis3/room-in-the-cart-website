@@ -132,6 +132,10 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
 }
 /* At 200% text on a 320px phone, keep the cart and “Lista del súper”
    together while retaining the 44px targets and the full Spanish label. */
+@container masthead (max-width:16rem){
+  .site-header .header-row{min-height:64px;row-gap:4px;padding-block:6px}
+  .site-header a.list-shortcut{padding-block:.12rem}
+}
 @container masthead (max-width:12rem){
   .header-row{width:calc(100% - 1rem)}
 }
@@ -213,6 +217,11 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
     z-index: 7; background: var(--paper); border-top: 1px solid var(--divider);
   }
   html[data-return-strip] .floating-top { bottom: calc(6px + env(safe-area-inset-bottom)); }
+  /* Preserve focus clearance, but keep more of the reader’s line visible. */
+  html[data-return-strip="large-text"] body:has(.floating-top:not([hidden]))::after {
+    height: calc(48px + env(safe-area-inset-bottom)); pointer-events: none;
+  }
+  html[data-return-strip="large-text"] .floating-top { bottom: calc(2px + env(safe-area-inset-bottom)); }
 }
 @media screen {
   html[data-sticky-header] { scroll-padding-top: calc(var(--site-header-height) + 8px); }

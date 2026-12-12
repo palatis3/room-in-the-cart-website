@@ -387,6 +387,12 @@
 
 .fg-receipt-output-label { display: none; }
 .fg-receipt-review { margin-block: 1rem; }
+#main .fg-example-intro .fg-receipt-lunch {
+  background: #f0f6e2; color: #263f2b; padding: .8rem 1rem;
+  border-radius: 1rem; font-size: 1.03rem; line-height: 1.5;
+}
+.fg-receipt-lunch strong { display: block; }
+[data-receipt-message]:focus-visible { outline: 3px solid var(--plum); outline-offset: .15rem; }
 .fg-receipt-review [role=status]:not(:empty) { padding: .75rem 1rem; border-inline-start: .22rem solid var(--plum); background: var(--paper); }
 [data-receipt-input] select { display: block; max-inline-size: 100%; margin-block-start: .3rem; }
 @media screen and (max-width: 39rem) {

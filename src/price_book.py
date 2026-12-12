@@ -102,8 +102,8 @@ def render(locale):
         t("Open Item prices to see whether a saved amount came from the shelf, a quote or a purchase.", "Abre Precios por producto para ver si el importe viene del estante, de una cotización o de una compra."))
     opening = stories.intro(locale, "pricebook",
         t("Which store costs less for tortillas and beans?", "¿Dónde cuestan menos las tortillas y los frijoles?"),
-        t("Park sells bags of 12 tortillas. Elm sells bags of 10. Change how many you need to compare the totals with two cans of beans.",
-          "El Parque vende bolsas de medio kilo y el Olmo de 400 g. Cambia la cantidad para comparar cuánto pagas por las tortillas y dos latas de frijoles."),
+        t("Park sells bags of 12 tortillas. Elm sells bags of 10. Switch between 12 and 48 tortillas. Both totals include two cans of beans.",
+          "El Parque vende bolsas de medio kilo y el Olmo de 400 g. Elige entre 500 g y 2 kg de tortillas. Ambos totales incluyen dos latas de frijoles."),
         picker, history, access="exercise")
     return f'''<article class="pb-page wrap">
 <section id="compare-basket" aria-labelledby="pb-work-title">{opening}
@@ -118,7 +118,7 @@ def render(locale):
 <dl><div><dt><span><time datetime="2026-11-01">{t("Nov 1", "1 nov")}</time> · {t("Receipt", "Ticket")}</span>{first_store}</dt><dd><strong>{money(first_price)}</strong><span>{first_pack} · {unit_price(first_price, first_size)}</span></dd></div>
 <div><dt><span><time datetime="2026-11-08">{t("Nov 8", "8 nov")}</time> · {t("Shelf tag", "Estante")}</span>{second_store}</dt><dd><strong>{money(second_price)}</strong><span>{second_pack} · {unit_price(second_price, second_size)}</span></dd></div></dl>
 <p class="pb-date-note">{t("These are saved examples from November 2026. Check today’s prices with the store.", "Estos precios de ejemplo se anotaron en noviembre de 2026. Confirma los precios de hoy en la tienda.")}</p>{public_prices}
-<p><a class="text-link" href="#compare-basket">{t("Compare these prices for a different quantity", "Compara estos precios con otra cantidad de tortillas")}</a></p>
+<p><a class="text-link" href="#compare-basket">{t("Compare 12 or 48 tortillas", "Comparar 500 g o 2 kg de tortillas")}</a></p>
 <p class="pb-method">{link("contact", "Report a correction to this calculation", "Avisar de un error en este cálculo")}</p></section></div></section>
 <section class="pb-private pb-section" aria-labelledby="pb-paid"><div class="pb-instructions">
 <h2 id="pb-paid">{t("What did you actually pay?", "¿Cuánto pagaste de verdad?")}</h2>

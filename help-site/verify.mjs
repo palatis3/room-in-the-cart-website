@@ -71,6 +71,9 @@ try {
         assert.match(draftText, lang === 'es' ? /Solo se conserva la última versión que guardaste/ : /Only the last saved version is kept/);
       }
       if (topic === 'privacy') {
+        const firstAnswer = article.locator('#household-' + lang + ' + p');
+        assert.match(await firstAnswer.innerText(), lang === 'es'
+          ? /^Unirte a un hogar no sube tus listas privadas/ : /^Joining a household does not upload your private lists/);
         const date = article.locator('time');
         const isoDate = await date.getAttribute('datetime');
         assert.match(isoDate, /^\d{4}-\d{2}-\d{2}$/);

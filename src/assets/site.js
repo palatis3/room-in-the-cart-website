@@ -126,6 +126,16 @@ if (headerMenu) {
   headerMenu.dataset.menuReady = '';
 }
 
+// Opening one budget scenario closes another. Let the layout settle to its
+// new height before the browser places the link target under the header.
+for (const link of document.querySelectorAll('.period-jumps a[href^="#"]')) {
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const choice = document.getElementById(link.hash.slice(1));
+    if (choice?.matches('details[name="budget-outcome"]')) choice.open = true;
+  });
+}
+
 const languageLink = document.querySelector('.switch-lang');
 if (languageLink) {
   const translatedPage = new URL(languageLink.href);

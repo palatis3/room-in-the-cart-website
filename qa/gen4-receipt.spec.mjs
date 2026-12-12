@@ -8,6 +8,7 @@ for (const market of [
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto(market.path);
     const example = page.locator('[data-receipt-demo]');
+    await expect(example.locator('.fg-receipt-lunch')).toContainText(/store just one|guarda solo una/);
     const message = example.locator('[data-receipt-message]');
     const fee = example.locator('#receipt-fee');
     const check = example.locator('[data-receipt-confirm]');
@@ -17,9 +18,14 @@ for (const market of [
     await fee.selectOption('pantry');
     await check.click();
     await expect(fee).toBeFocused();
+    await expect(fee).toHaveAttribute('aria-invalid','true');
+    await expect(fee).toHaveAccessibleDescription(market.path.startsWith('/es/') ? /cargo por bolsa/ : /bag fee/);
     await expect(message).toContainText(market.fee);
     await fee.selectOption('receipt');
     await check.click();
+    await expect(fee).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(message).toBeFocused();
+    await expect(message).toBeInViewport({ratio:1});
     await expect(message).toContainText(market.cans);
     await expect(message).toContainText(market.avocado);
     await example.locator('#receipt-eaten').selectOption('4');
