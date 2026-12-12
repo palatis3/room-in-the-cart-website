@@ -173,3 +173,8 @@
 .rg-scale { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: .5rem 2rem; border-top: 1px solid var(--divider); padding-block: clamp(1.5rem,4vw,3rem); }
 .rg-scale :is(h2,p) { margin: 0; }
 .rg-article :is(.rg-intro,.rg-revisit,.rg-scale) { min-width: 0; overflow-wrap: anywhere; }
+
+@media screen {
+  html[data-return-strip="large-text"] .rg-save-steps > li { padding: .6rem .45rem; }
+  html[data-return-strip="large-text"] .rg-save-steps > li::before { position: static; margin-bottom: .35rem; }
+}

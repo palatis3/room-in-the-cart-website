@@ -66,3 +66,30 @@ for (const [index,path] of ['/free/', '/es/plan-gratis/'].entries()) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 }
+
+for (const [index,{library}] of pairs.entries()) {
+  test('recipe steps and contact names stay readable on a 320px phone at double text · '+library, async ({page}) => {
+    await page.setViewportSize({width:320,height:640});
+    for (const [url, part] of [[library, '.rg-save-steps'],[index ? '/es/contacto/' : '/contact/', '.contact-address']]) {
+      await page.goto(url);
+      await page.addStyleTag({content:'html{font-size:200%!important}'});
+      await expect(page.locator('html')).toHaveAttribute('data-return-strip','large-text');
+      await page.evaluate(() => document.fonts.ready);
+      const breaks = await page.locator(part).evaluate(element => {
+        const tree = document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        const split = [];
+        for(let node=tree.nextNode();node;node=tree.nextNode()) {
+          for (const word of node.data.matchAll(/\p{L}{5,}/gu)) {
+            range.setStart(node,word.index);
+            range.setEnd(node,word.index+word[0].length);
+            if (new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size>1) split.push(word[0]);
+          }
+        }
+        return split;
+      });
+      expect(breaks).toEqual([]);
+      if (part === '.contact-address') expect((await page.locator(part).textContent()).trim()).toBe('hello@roominthecart.com');
+    }
+  });
+}

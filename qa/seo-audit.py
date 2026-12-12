@@ -171,7 +171,9 @@ def run(indexing="prelaunch"):
             assert contact['isPartOf']['@id'] == ORIGIN + '/#website', path
             assert contact['mainEntity']['@id'] == contact['publisher']['@id'] == publisher['@id'] == ORIGIN + '/#publisher', path
             assert publisher['name'] == PUBLISHER and publisher['email'] == EMAIL, path
-            assert all(s in ' '.join(p.main_text) for s in (PUBLISHER, EMAIL)), path
+            assert PUBLISHER in ' '.join(p.main_text), path
+            # An optional line break in a long address adds no space to the text you copy.
+            assert EMAIL in ''.join(p.main_text), path
             lang = 'es' if p.lang == 'es-MX' else 'en'
             contact_actions = {'mailto:' + EMAIL, 'https://help.roominthecart.com/support' + suffix,
                                f'https://help.roominthecart.com/privacy?lang={lang}#rights-{lang}'}

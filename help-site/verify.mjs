@@ -55,6 +55,9 @@ try {
         await article.locator('.topics a[href="#receipt-photo-' + lang + '"]').click();
         const fallback = article.locator('#receipt-photo-' + lang + ' ol');
         assert.equal(await fallback.locator('li').count(), 3);
+        const renewal = article.locator('#renewal-' + lang + ' .answer-copy');
+        assert.match(await renewal.textContent(), lang === 'es'
+          ? /Configuración.*tu nombre.*Suscripciones.*Room in the Cart/ : /Settings.*your name.*Subscriptions.*Room in the Cart/);
         const links = await article.locator('#receipt-photo-' + lang).locator('a').evaluateAll(anchors => anchors.map(link => link.hash));
         assert.deepEqual(links, ['#receipt-draft-' + lang, '#contact-' + lang]);
         const nativeLabels = await fallback.locator('b').allTextContents();
@@ -84,7 +87,12 @@ try {
         const policyDates = await page.locator('article time').evaluateAll(dates => dates.map(d => d.dateTime));
         assert.deepEqual(policyDates, [isoDate, isoDate]);
       }
-      assert.equal(await article.locator('a[href^="mailto:"]').first().getAttribute('href'), 'mailto:hello@roominthecart.com');
+      const addresses = article.locator('a[href^="mailto:"]');
+      assert.ok(await addresses.count());
+      for (const address of await addresses.all()) {
+        assert.equal(await address.getAttribute('href'), 'mailto:hello@roominthecart.com');
+        assert.equal(await address.textContent(),'hello@roominthecart.com');
+      }
       const quickLinks = await article.locator('footer .help-next a').evaluateAll(links => links.map(link => link.href));
       const quickPaths = lang === 'es' ? ['/es/lista-del-super/#worksheet','/es/funciones/#web-tools','/es/plan-gratis/#compare-plans']
                                         : ['/grocery-list/#worksheet','/features/#web-tools','/free/#compare-plans'];
