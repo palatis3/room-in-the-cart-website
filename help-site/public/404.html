@@ -67,12 +67,16 @@ html:not(.localized):not(:has(:target)) article + article { border-top: 1px soli
 <body><header><span class="brand"><img src="/icon.png" width="32" height="32" alt="">Room in the Cart</span>
 <nav aria-label="Language / Idioma"><a href="?lang=en#en" hreflang="en" lang="en">English</a><a href="?lang=es#es" hreflang="es" lang="es">Español</a></nav></header>
 <main><article id="en" lang="en"><h1>Help page not found</h1>
-<p>Looking for help with the iPhone app or information about your data?</p>
+<p>You can find a saved list, get help with the iPhone app or read how your data is used.</p>
 <ul><li><a href="/support?lang=en#en">Get help with the app</a></li>
+<li><a href="/support?lang=en#browser-en">Find my browser list</a></li>
+<li><a href="https://roominthecart.com/">Home</a></li>
 <li><a href="/privacy?lang=en#en">Read the privacy policy</a></li></ul></article>
 <article id="es" lang="es"><h1>No encontramos esa página de ayuda</h1>
-<p>¿Buscas ayuda con la app para iPhone o información sobre tus datos?</p>
+<p>Puedes buscar tu lista, consultar la ayuda del iPhone o leer cómo se usan tus datos.</p>
 <ul><li><a href="/support?lang=es#es">Consultar la ayuda de la app</a></li>
+<li><a href="/support?lang=es#browser-es">Buscar mi lista en el navegador</a></li>
+<li><a href="https://roominthecart.com/es/">Inicio</a></li>
 <li><a href="/privacy?lang=es#es">Leer la política de privacidad</a></li></ul></article></main>
 <script>const languages = ['en', 'es'];
 const query = new URLSearchParams(location.search).get('lang')?.toLowerCase().split('-')[0];

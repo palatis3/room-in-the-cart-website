@@ -82,7 +82,7 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     const open = page.locator('#story-shopping').getByRole('link');
     await open.click();
     await expect(page).toHaveURL(url => url.pathname + url.hash === list);
-    const entry = page.locator('[data-quick-grocery] input');
+    const entry = page.locator('[data-quick-grocery] input[name=grocery]');
     const custom = es ? 'Chile guajillo' : 'Smoked paprika';
     await entry.fill(custom);
     await entry.press('Enter');

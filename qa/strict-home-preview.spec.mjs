@@ -7,7 +7,8 @@ for (const [locale, path, shopping] of [
   const es = locale === 'es-MX';
   test('the dinner preview clears both actions from compact through desktop in ' + locale, async ({page}) => {
     await page.goto(path);
-    await expect(page.locator('.hero-intro .context-label')).toHaveText(es ? 'Gratis en tu navegador' : 'Free in your browser');
+    await expect(page.locator('.hero-intro .context-label')).toHaveText(es ? 'Gratis en tu navegador · Sin cuenta' : 'Free in your browser · No account needed');
+    await expect(page.locator('.hero-scene .phone-caption')).toHaveText(es ? 'Vista previa en iPhone' : 'iPhone preview');
     const phone = page.locator('.hero-phone');
     await expect(phone).toHaveAccessibleName(es ? /Ampliar.*iPhone/ : /Enlarge.*iPhone/);
     await expect(phone).toHaveAttribute('href', new RegExp('/' + locale + '/build14-dinners-1000.webp$'));

@@ -102,6 +102,9 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     const draftKey = 'roominthecart:trip:v1';
     const draft = await page.evaluate(key => localStorage.getItem(key), draftKey);
     await link.click();
+    await expect(page.locator('#ss-one')).toBeEmpty();
+    await expect(page.locator('#ss-split')).toBeEmpty();
+    await page.locator('input[name=estimateStores][value=one]').check();
     await expect(page.locator('#ss-one')).toHaveValue('10.50');
     await expect(page.locator('[data-ss-estimate]')).toBeVisible();
     for (const name of ['split', 'distance', 'rate', 'fees']) await expect(page.locator('#ss-' + name)).toBeEmpty();
@@ -136,7 +139,8 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     expect(cashVerdict.y).toBeGreaterThan(firstPrice.y + firstPrice.height);
     await section.locator('#ss-one').fill(mx ? '720' : '55');
     await expect(section.locator('#ss-outcome')).toBeInViewport({ ratio: 1 });
-    await expect(section.locator('#ss-outcome')).toContainText(mx ? /MXN.10.00/ : /USD.3.00/);
+    await expect(section.locator('#ss-outcome')).toContainText(mx ? /MXN.40.00/ : /USD.6.00/);
+    await expect(section.locator('[data-ss-note]')).toContainText(mx ? /MXN.10.00/ : /USD.3.00/);
     await section.locator('#ss-one').fill(mx ? '780' : '62');
 
     await section.locator('#ss-count-time').uncheck();

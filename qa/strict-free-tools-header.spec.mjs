@@ -21,8 +21,9 @@ for (const m of markets) {
       await expect(trigger).toHaveAccessibleName(m.tools);
       await trigger.press('Enter');
       const shortcuts = nav.locator('.nav-tools-links a');
-      await expect(shortcuts).toHaveCount(5);
-      const entries = await shortcuts.evaluateAll(links => links.slice(0, 4).map(link => link.getAttribute('href')));
+      await expect(shortcuts).toHaveCount(6);
+      await expect(shortcuts.nth(4)).toHaveAttribute('href', /#second-store-calculator$/);
+      const entries = await shortcuts.evaluateAll(links => links.slice(0, 5).map(link => link.getAttribute('href')));
       for (const href of entries) {
         const destination = await page.context().newPage();
         await destination.goto(href);

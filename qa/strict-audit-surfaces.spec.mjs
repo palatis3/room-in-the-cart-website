@@ -20,7 +20,12 @@ for (const [url, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
 
   test('a missing page offers the full localized directory including dinner, list and prices in ' + lang, async ({page}) => {
     await page.goto(url + 'no-such-dinner/');
-    await page.locator('.missing-page .button').click();
+    const missing = page.locator('.missing-page');
+    await expect(missing.locator('.button')).toHaveAttribute('href', /#worksheet$/);
+    await missing.locator('a[href$="#worksheet"]').click();
+    await expect(page.locator('#worksheet')).toBeVisible();
+    await page.goBack();
+    await missing.locator('a[href$="/features/"], a[href$="/funciones/"]').click();
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
     await expect(page.locator('.fl-quick li a')).toHaveCount(9);
     await expect(page.locator('.fl-quick a[href*="ingredient-dinners"]')).toBeVisible();

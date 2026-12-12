@@ -17,7 +17,12 @@ const queries = {
   'food-reminder': ['notifications stopped', 'no me llegan las notificaciones', 'food expiration tracker', 'fecha de caducidad', 'not getting reminders', 'no recibo notificaciones'],
   'message-safety': ['someone is bothering me', 'me molesta', 'block or report a message', 'bloquear o reportar un mensaje'],
   'delete-account': ['delete my account', 'eliminar mi cuenta'],
-  contact: ['it crashes', 'la app se cierra', 'privacy', 'privacidad'],
+  contact: ['it crashes', 'la app se cierra'],
+  'data-rights': ['privacy', 'privacidad'],
+  browser: ['browser','navegador','lost my web list','perdí mi lista del navegador'],
+  currency: ['dollars','pesos','price in pesos','cambiar moneda'],
+  download: ['download','descargar','install on iPhone','dónde descargo la app'],
+  barcode: ['barcode','código de barras','barcode won’t scan','no lee el código de barras'],
   summary: ['send diagnostics', 'enviar diagnóstico'],
   'lost-phone': ['lost my iPhone', 'perdí mi celular'],
   backup: ['my pantry backup', 'pasar mi despensa'],
@@ -38,7 +43,7 @@ for (const lang of ['en','es']) {
     const results = article.locator('.answers > section:visible');
     const links = await article.locator('.topics a').evaluateAll(items => items.map(a => [a.textContent, a.hash.slice(1)]));
     expect(links).toHaveLength(6);
-    await expect(results).toHaveCount(20);
+    await expect(results).toHaveCount(25);
     const cases = Object.entries(queries).flatMap(([key,phrases]) =>
       phrases.filter((_,i) => i % 2 === Number(mx)).map(q => [q, key + '-' + lang]));
     for (const [query, expected] of [...links, ...cases]) {
@@ -50,7 +55,7 @@ for (const lang of ['en','es']) {
     expect(page.url()).not.toContain('private-phrase');
     await article.locator('.clear').click();
     await expect(search).toBeFocused();
-    await expect(results).toHaveCount(20);
+    await expect(results).toHaveCount(25);
   });
 
   test('Help keeps the page usable on Back during a translated image in ' + lang, async ({page}) => {

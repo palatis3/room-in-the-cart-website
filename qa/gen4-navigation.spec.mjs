@@ -51,7 +51,8 @@ for (const market of markets) {
     await expect(page.locator('.skip')).toBeFocused();
 
     const footer = page.getByRole('contentinfo');
-    await expect(footer.getByRole('navigation')).toHaveCount(2);
+    await expect(footer.getByRole('navigation')).toHaveCount(3);
+    await expect(footer.locator('a[href*="#download-"]')).toHaveAttribute('href', new RegExp('#download-' + (market.home === '/' ? 'en' : 'es') + '$'));
     const tour = footer.getByRole('link', { name: market.tour, exact: true });
     await expect(tour).toHaveAttribute('href', market.home + '#tonight');
     await tour.click();

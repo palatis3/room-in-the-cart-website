@@ -19,12 +19,12 @@ async function appearance(locator) {
   });
 }
 
-// A 180px PNG scaled to a small icon can be sampled differently on the GPU.
+// The same PNG scaled to a small icon can be sampled differently on the GPU.
 // Check the actual image bytes and rendered styles separately from the other
 // header pixels. The comparison also covers the desktop Help active state.
 async function openWithIcon(page, url) {
   const [response] = await Promise.all([
-    page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/app-icon.png')
+    page.waitForResponse(r => /\/(app-icon|favicon|icon)\.png$/.test(new URL(r.url()).pathname)
       && r.request().resourceType() === 'image'),
     page.goto(url),
   ]);

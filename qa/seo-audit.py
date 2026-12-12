@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.verify_site import Markup as ReleaseMarkup
+from qa.check_site_links import verify as check_site_links
 
 DIST = ROOT / 'dist'
 ORIGIN = 'https://roominthecart.com'
@@ -204,7 +205,7 @@ def run(indexing="prelaunch"):
         for path in guides:
             related = guides.intersection(urlsplit(link).path for link in pages[path].main_links) - {path}
             assert len(related) >= 2, (path, 'related guides in the same language')
-    print(json.dumps({'status': 'passed', 'html_documents': len(pages), 'canonical_documents': len(urls), 'guide_and_tool_pages': len(urls) - 4, 'contact_pages': 2, '404_noindex': True, 'sitemap_advertised': public, 'pages': result}, ensure_ascii=False, indent=2))
+    print(json.dumps({'status': 'passed', 'navigation': check_site_links(ALTERNATES, output), 'html_documents': len(pages), 'canonical_documents': len(urls), 'guide_and_tool_pages': len(urls) - 4, 'contact_pages': 2, '404_noindex': True, 'sitemap_advertised': public, 'pages': result}, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

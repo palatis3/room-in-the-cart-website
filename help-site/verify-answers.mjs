@@ -3,15 +3,23 @@ import {expect} from '@playwright/test';
 
 const tasks = {
   en: [
+    ['browser',['browser','lost my browser list'],['Restore previous list','Copy what’s left','clear site data'],'https://roominthecart.com/grocery-list/#worksheet'],
+    ['download',['download','where can I install the app'],['no public App Store download'],'https://roominthecart.com/features/#web-tools'],
+    ['barcode',['barcode','barcode won’t scan'],['type the digits'],'../privacy?lang=en#barcode-en'],
+    ['currency',['pesos','dollars'],['USD or MXN'],'https://roominthecart.com/tools/grocery-cost-estimator/#trip-estimator'],
     ['signin-code', ['my code didn’t arrive', "didn't get my code", 'resend login code'], ['Email me a code', 'Verify code'], '#contact-en'],
-    ['message-safety', ['block sender', 'report an unwanted message'], ['My requests', 'Review family requests', 'Include an excerpt', 'Confirm block'], '../privacy/?lang=en#reporting-en'],
+    ['message-safety', ['block sender', 'report an unwanted message'], ['My requests', 'Review family requests', 'Include an excerpt', 'Confirm block'], '../privacy?lang=en#reporting-en'],
     ['food-reminder', ['remind me before food expires', 'reminder', 'food'], ['My check day', 'Save check date', 'Turn on daily notifications'], 'https://roominthecart.com/iphone/food-inventory/#package-date'],
     ['household-invite', ['my partner invited me', 'join a US household from Mexico'], ['two planning spots', 'trip accepts requests'], 'https://roominthecart.com/free/#cross-border-invite'],
     ['recovery', ['get my lists back', 'old receipts'], ['Generate recovery key', 'Import reviewed copies', 'Share prepared text', 'original iPhone'], '#receipt-draft-en'],
   ],
   es: [
+    ['browser',['navegador','perdí mi lista del navegador'],['Recuperar lista anterior','Copiar lo que falta','elimina los datos'],'https://roominthecart.com/es/lista-del-super/#worksheet'],
+    ['download',['descargar','dónde instalar la app'],['no está disponible para descargar'],'https://roominthecart.com/es/funciones/#web-tools'],
+    ['barcode',['código de barras','no lee el codigo de barras'],['escribe los números'],'../privacy?lang=es#barcode-es'],
+    ['currency',['pesos','dólares'],['MXN o USD'],'https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator'],
     ['signin-code', ['no me llega el código', 'no me llega el codigo', 'código'], ['Enviarme un código por correo', 'Verificar código'], '#contact-es'],
-    ['message-safety', ['mensaje', 'bloquear', 'reportar un mensaje', 'mensaje molesto'], ['Mis solicitudes', 'Revisar solicitudes de la familia', 'Incluir un fragmento', 'Confirmar bloqueo'], '../privacy/?lang=es#reporting-es'],
+    ['message-safety', ['mensaje', 'bloquear', 'reportar un mensaje', 'mensaje molesto'], ['Mis solicitudes', 'Revisar solicitudes de la familia', 'Incluir un fragmento', 'Confirmar bloqueo'], '../privacy?lang=es#reporting-es'],
     ['food-reminder', ['recordatorio', 'fecha de caducidad', 'avísame antes de que caduque'], ['Mi día de revisión', 'Guardar fecha de revisión', 'Activar las notificaciones diarias'], 'https://roominthecart.com/es/iphone/inventario-de-alimentos/#package-date'],
     ['household-invite', ['mi pareja me invitó', 'unirme a un hogar de Estados Unidos desde México'], ['dos lugares', 'acepta solicitudes'], 'https://roominthecart.com/es/plan-gratis/#cross-border-invite'],
     ['recovery', ['recuperar mis listas', 'mis tickets anteriores', 'mis recibos viejos'], ['Generar clave de recuperación', 'Importar las copias revisadas', 'Compartir texto preparado', 'iPhone original'], '#receipt-draft-es'],

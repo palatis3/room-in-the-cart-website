@@ -189,7 +189,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (searching && !beforeSearch) beforeSearch = new Set(page.querySelectorAll(".fl-feature[open]"));
 
     for (const {group, detail, link, words, keywords} of features) {
-      const matched = (!activeTopic || activeTopic === group.id) && (contains(words) || intent.ids.includes(detail.id));
+      const matched = (!activeTopic || activeTopic === group.id) && ((!intent.specific && contains(words)) || intent.ids.includes(detail.id));
       detail.hidden = !matched;
       if (searching) detail.open = matched;
       else if (beforeSearch) detail.open = beforeSearch.has(detail);
@@ -204,9 +204,9 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     for (const section of groups) section.hidden = !section.querySelector(".fl-feature:not([hidden])");
     for (const {row, link, words, title, href} of tasks) {
       const selected = intent.action && intent.action === row.dataset.action;
-      link.href = selected ? row.dataset.actionUrl : href;
+      link.href = selected || (intent.webId === link.id && row.dataset.actionUrl) ? row.dataset.actionUrl : href;
       link.firstElementChild.textContent = selected ? (intent.title || row.dataset.actionTitle) : title;
-      row.hidden = Boolean(activeTopic) || !(contains(words) || intent.ids.includes(link.id));
+      row.hidden = Boolean(activeTopic) || !((!intent.specific && contains(words)) || intent.ids.includes(link.id));
       if (!row.hidden) {
         matches++;
         candidates.set(link.id, link);

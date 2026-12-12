@@ -30,7 +30,7 @@ The existing Vercel project is `room-in-the-cart-help`, owned by the Room in the
 node help-site/verify.mjs --live
 ```
 
-The packager copies the route configuration, both bilingual documents, the fallback page, the header stylesheet, the app icons and the Figtree and Bitter typefaces with their licenses into the isolated build directory. Production accepts the two routes with or without a trailing slash and gives each policy response a browser revalidation requirement. Both help hostnames carry a `noindex` header. The live check compares both with the reviewed source, checks all six marketing shortcuts for their exact redirect and indexing headers, opens the localized website links and confirms that the root, Terms and unknown routes return the bilingual recovery document with HTTP 404.
+The packager copies the route configuration, both bilingual documents, the fallback page, the header stylesheet, the app icons and the Figtree and Bitter typefaces with their licenses into the isolated build directory. Production accepts the two routes with or without a trailing slash and gives each policy response a browser revalidation requirement. Both help hostnames carry a `noindex` header. The live check compares both with the reviewed source, checks all six marketing shortcuts for their exact redirect and indexing headers, opens the localized website links and checks the temporary redirect from the root to Support and confirms that Terms and unknown routes return the bilingual recovery document with HTTP 404.
 
 [Branded Privacy](https://help.roominthecart.com/privacy) · [Branded Support](https://help.roominthecart.com/support) · [Installed-app Privacy](https://room-in-the-cart-help.vercel.app/privacy) · [Installed-app Support](https://room-in-the-cart-help.vercel.app/support)
 
@@ -40,6 +40,6 @@ The header comparison in `qa/strict-help-shell.spec.mjs` uses the built website 
 
 ## Checking the answer guide
 
-Support has twenty answers per language. Keep the IDs in both articles in sync with the links from the app, Contact and Plans. The question search includes English and Spanish terms on the same device. Five answers in each language have a small screenshot and a larger version loaded on request. Keep both versions in `public/examples/` and document the original simulator crop, dimensions and checksums in `qa/help-captures.json`. Only the named files go into the Help release.
+Support has twenty-five answers per language. Keep the IDs in both articles in sync with the links from the app, Contact and Plans. The question search includes English and Spanish terms on the same device. Five answers in each language have a small screenshot and a larger version loaded on request. Keep both versions in `public/examples/` and document the original simulator crop, dimensions and checksums in `qa/help-captures.json`. Only the named files go into the Help release.
 
 After a change to inline CSS or JavaScript, update the corresponding CSP hashes. Run the host tests above and `npm run test:browser -- strict-help` against a fresh prelaunch website build. The browser tests cover language switching, the Back button with a screenshot open, answer visibility at large type sizes and the fallback if a shopper cannot copy the support address. Run `node --test tests/help-assets.test.mjs` to check artwork and capture integrity.

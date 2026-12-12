@@ -7,7 +7,7 @@ from html import escape
 from pathlib import Path
 
 from feature_chapters import CHAPTERS, SECTIONS
-from shopper_examples import EXAMPLES
+from shopper_examples import EXAMPLES, zoom_note
 from responsive_media import screen_sources
 from routes import WEB_TOOLS, help_url, label, local, route
 
@@ -157,6 +157,9 @@ def search_words(*fields):
 # When a search resolves a specific job, the directory can link straight to it.
 # The unfiltered index keeps its canonical destinations.
 SEARCH_ACTIONS = {
+    "shopping": ("offline", "shopping", "#aisle-title", "Shop offline with a private iPhone list", "Usa tu lista privada en el iPhone sin internet"),
+    "list": ("print", "list", "#worksheet", "Write and print a grocery list · Free web tool", "Haz e imprime tu lista del súper · Herramienta web gratis"),
+    "secondstore": ("stores", "secondstore", "", "Compare one stop with two · Free web tool", "Compara una tienda con dos · Herramienta web gratis"),
     "pantry": ("inventory", "pantry", "#worksheet", "Edit my pantry inventory · Free web tool", "Editar mi despensa · Herramienta web gratis"),
     "meals": ("dinner", "meals", "#ingredient-dinners", "Find dinner by ingredient · Free web tool", "Busca qué cenar por ingrediente · Herramienta web gratis"),
     "calculator": ("packs", "calculator", "", "Compare unit prices and checkout costs · Free web tool", "Compara el precio por unidad y el total · Herramienta web gratis"),
@@ -196,8 +199,8 @@ def task_index(locale):
 def metadata(locale):
     return (
         local(locale, "iPhone features and free grocery tools", "Funciones para iPhone y herramientas gratis para el súper"),
-        local(locale, "Explore the iPhone pantry, grocery list, dinner ideas, receipt review and shared planning. Compare Free and Household or try the free web tools.",
-              "Conoce la despensa, la lista del súper, las ideas para cenar y la revisión de tickets en el iPhone. Compara los planes o prueba las herramientas web gratis."),
+        local(locale, "Find an iPhone feature or a free web tool. Search for a task, from scanning a grocery receipt to planning dinner, and see which plan includes it.",
+              "Busca lo que quieres hacer, desde escanear un ticket hasta planear la cena. Ve qué puedes probar gratis aquí y qué incluye cada plan para iPhone."),
     )
 
 
@@ -411,7 +414,7 @@ def chapter_example(group_id, locale):
     base = f"/assets/screens/{locale}/"
     caption = escape(local(locale, *meaning))
     zoom = local(locale, "Enlarge iPhone screen", "Ampliar pantalla del iPhone")
-    shot = f'''<a href="{base}{original}.webp" data-zoom data-zoom-alt="{caption}" aria-label="{zoom} · {escape(local(locale, *title))}">
+    shot = f'''<a href="{base}{original}.webp" data-zoom{zoom_note(original, locale)} data-zoom-alt="{caption}" aria-label="{zoom} · {escape(local(locale, *title))}">
 <img src="{base}{crop}.webp" width="{width}" height="{local(locale, *heights)}" loading="lazy" decoding="async" alt="{caption}">
 <span aria-hidden="true">↗</span></a>'''
     return (f'<figure class="fl-case"><figcaption><strong>{escape(local(locale, *title))}</strong> {caption}</figcaption>'
@@ -500,6 +503,8 @@ def render(locale):
  data-none="{t("No matching results. Try fewer words or choose a link below.", "No se encontraron resultados. Prueba con menos palabras o elige un enlace.")}"></p>
 <button type="button" data-clear disabled>{t("Clear", "Borrar")}</button></div>
 <div class="fl-empty-links" data-no-results-links hidden>
+<a href="#web-tools">{t("Browse free tools", "Ver herramientas gratis")}</a>
+<a href="{route("free",locale)}#compare-plans">{t("Compare plans", "Comparar planes")}</a>
 <a href="{route("meals", locale)}#ingredient-dinners">{t("Find dinner by ingredient", "Busca qué cenar por ingrediente")}</a>
 <a href="{help_url("support", locale)}">{t("Search iPhone Help", "Busca en Ayuda para iPhone")}</a></div>
 <p class="fl-plan-answer" data-plan-answer hidden>{plan_summary}</p>

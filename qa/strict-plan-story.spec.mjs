@@ -36,6 +36,8 @@ for (const m of [
     const result = page.locator('#saved-week-result');
     await expect(result.locator('.hh-week-outcome:visible')).toContainText(m.confirm);
     await expect(result.locator('strong:visible')).toContainText('400 g');
+    await expect(result.locator('.hh-week-outcome:visible')).toContainText('500 g');
+    await expect(result.locator('.hh-week-outcome:visible')).toContainText('100 g');
     await expect(result.locator('p:visible').last()).toContainText('200 g');
     await page.locator('.hh-region a[href="#hh-restore"]').click();
     const restore = page.locator('#hh-restore p');
