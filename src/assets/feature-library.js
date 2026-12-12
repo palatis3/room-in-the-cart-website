@@ -264,7 +264,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       matchesLink.href = direct ? firstResult.href : "#" + firstResult.id;
       matchesLink.lastElementChild.textContent = direct ? "→" : "↓";
       matchesLink.querySelector("[data-result-title]").textContent =
-        (intent.ids[0] === firstResult.id && intent.title) || firstResult.firstElementChild.textContent;
+        (candidates.get(intent.ids[0]) === firstResult && intent.title) || firstResult.firstElementChild.textContent;
     }
     const message = !searching && !topic ? count.dataset.all
       : !matches ? count.dataset.none : matches === 1 ? count.dataset.one : count.dataset.some;

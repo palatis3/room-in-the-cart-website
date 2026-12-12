@@ -11,9 +11,9 @@ if (html.match(block)?.length !== 1) throw Error('Expected one generated questio
 const rules = shoppingQuestion.toString();
 if (/<\/script/i.test(rules)) throw Error('Cannot embed this function in a script');
 const updated = html.replace(block, () => '// Shared question rules (generated)\n' + rules + '\n// End question rules');
-const [script] = [...updated.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-if (!script) throw Error('Missing inline Help script');
-const digest = createHash('sha256').update(script[1]).digest('base64');
+const scripts = [...updated.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+if (scripts.length !== 1 || !scripts[0][1].includes(rules)) throw Error('Expected one inline Help script with the shared rules');
+const digest = createHash('sha256').update(scripts[0][1]).digest('base64');
 const saved = updated.replace(/script-src 'sha256-[^']+'/, "script-src 'sha256-" + digest + "'");
 if (!saved.includes("script-src 'sha256-" + digest + "'")) throw Error('Missing script policy');
 if (saved !== html) await writeFile(url,saved);

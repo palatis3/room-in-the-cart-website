@@ -13,7 +13,12 @@ test('CI shard lists run each discovered project and test exactly once', t => {
   function list(...args) {
     return execFileSync(process.execPath, [cli, 'test', '--list', ...args], {
       cwd: new URL('../', import.meta.url),
-      env: { ...process.env, RUNNER_TEMP: directory, FORCE_COLOR: '0' },
+      // Other builds on this Mac can be collecting the same test files.
+      // Keep source locations stable across this comparison's six listings.
+      env: {
+        ...process.env, RUNNER_TEMP: directory, FORCE_COLOR: '0',
+        PLAYWRIGHT_TRANSFORM_CACHE_DIR: join(directory, 'transforms'),
+      },
       encoding: 'utf8',
     }).split('\n').map(line => line.trim()).filter(line => line.startsWith('['));
   }
