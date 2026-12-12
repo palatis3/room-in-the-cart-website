@@ -76,9 +76,36 @@ for (const es of [false,true]) {
     await show.click();
     await expect(message).toBeFocused();
     await clearOfChrome(message);
+    await clearOfChrome(copy);
+    await clearOfChrome(close);
     await copy.click();
     await expect(confirmation).toContainText(es ? 'Listo' : 'Copied');
     await clearOfChrome(confirmation);
+  });
+
+  test(locale + ' · see the missing ingredient and go straight from a recipe to its shelf price', async ({page}) => {
+    await page.setViewportSize({width:393,height:852});
+    await page.goto(tool);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('[data-dinner-preset=half]').click();
+    const gap = page.locator('[data-shortages]');
+    await expect(gap).toContainText(es ? 'jitomate' : 'tomato');
+    await clearOfChrome(gap);
+    await clearOfChrome(page.locator('[data-total]').first());
+    await page.locator('[data-transfer]').click();
+    await page.locator('[data-open-list]').click();
+    const quick = page.locator('[data-quick-estimate]');
+    await expect(quick).toBeVisible();
+    await clearOfChrome(quick);
+    await clearOfChrome(page.locator('#worksheet tbody input[type=text]').first());
+    await quick.click();
+    const jump = page.locator('[data-import-price]');
+    await expect(jump).toBeVisible();
+    await clearOfChrome(jump);
+    await jump.click();
+    const price = page.locator('[data-trip-row] [data-price]').first();
+    await expect(price).toBeFocused();
+    await clearOfChrome(price);
   });
 
   test(locale + ' · saving soup shows the outcome and next step without scrolling', async ({page,browserName}) => {

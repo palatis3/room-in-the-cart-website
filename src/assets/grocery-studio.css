@@ -97,7 +97,17 @@
   #main .fg-list #worksheet .trip-tools:not([hidden]) {
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.46rem; margin:.35rem 0 1rem;
   }
-  #main .fg-list #worksheet:has(.fg-import-receipt:not([hidden])) .trip-tools { display:none; }
+  /* For imported food, put the next step above the rows. The full set
+     of shortcuts would push the first grocery out of view on phones. */
+  #main .fg-list #worksheet[data-view=edit]:has(.fg-import-receipt:not([hidden])) .trip-tools {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #main .fg-list #worksheet[data-view=edit]:has(.fg-import-receipt:not([hidden])) .trip-tools > :not([data-quick-estimate]) {
+    display:none;
+  }
+  #main .fg-list #worksheet[data-view=edit]:has(.fg-import-receipt:not([hidden])) .trip-tools [data-quick-estimate] {
+    flex-direction:row; min-height:44px; gap:.5rem;
+  }
   #main .fg-list #worksheet .trip-tools > :is(a,button) {
     display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.34rem; width:100%;
     border:0; text-align:center; min-height:48px; min-width:0; padding:.6rem .27rem; border-radius:.88rem;
@@ -324,6 +334,12 @@
 }
 @media screen and (max-width:22rem) {
   #main .fg-list #worksheet .fg-quick-fields {grid-template-columns:minmax(0,1fr)}
+}
+[data-unmet-packs] { display:none; }
+@media print {
+  #worksheet[data-print-pending] [data-unmet-packs]:not(:empty) {
+    display:block; white-space:pre-line; overflow-wrap:anywhere; border:1pt solid; padding:.5rem; font-weight:700;
+  }
 }
 @media print { [data-pending-preview], [data-show-pending], [data-edit-picked], [data-cart-label] {display:none !important} }
 @media screen {

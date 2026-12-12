@@ -48,10 +48,25 @@ export function isShelfPack(entry) {
 }
 
 export function entryPurchase(entry) {
-  if (entry.sheetPricing?.purchase && entry.name === entry.sourceName) return entry.sheetPricing.purchase;
-  const source = entry.packSource;
-  if (!source?.purchase || source.name !== entry.name) return null;
-  return {...source.purchase, entryId:entry.id};
+  const sheet = entry.sheetPricing?.purchase;
+  const purchase = sheet || entry.packSource?.purchase;
+  if (!purchase) return null;
+  const sourceName = sheet ? entry.sourceName : entry.packSource.name;
+  const record = sheet ? sheet : {...purchase, entryId:entry.id};
+  if (entry.name === sourceName) return record;
+  if (entry.keepPackName !== entry.name || !entry.name.trim()) return null;
+  // Preserve the identity of a mixed comparison even after a spelling
+  // correction. Only the display name and matching suggestions change.
+  const suffix = ' · ' + entry.basisLabel;
+  const product = entry.name.endsWith(suffix) ? entry.name.slice(0,-suffix.length) : entry.name;
+  return {...record, correctedProduct:product.trim()};
+}
+
+// Only the two sizes from the same comparison share an order total. A
+// product name alone must never combine two separate requests.
+export function orderKey(purchase) {
+  if (!purchase?.mix || !purchase.entryId) return null;
+  return JSON.stringify([purchase.mix, purchase.product, purchase.need, purchase.needUnit]);
 }
 
 export function purchaseAmounts(purchase, count, locale, selection = []) {
@@ -64,11 +79,11 @@ export function purchaseAmounts(purchase, count, locale, selection = []) {
   // A mixed order has one target. Only add the other size from that exact
   // comparison. A similarly named grocery is never assumed to be part of it.
   let other = 0n;
-  if (purchase.mix && purchase.entryId) {
+  const key = orderKey(purchase);
+  if (key) {
     for (const part of selection) {
       const p = part?.purchase;
-      if (p?.mix !== purchase.mix || !p.entryId || p.entryId === purchase.entryId ||
-          p.need !== purchase.need || p.needUnit !== needUnit || p.product !== purchase.product ||
+      if (orderKey(p) !== key || p.entryId === purchase.entryId ||
           measures[p.packUnit]?.[0] !== measures[packUnit][0] || !wholePackCount(part.count)) continue;
       const amount = scaled(p.size,6);
       if (amount) other += amount * scaled(part.count,6) * measures[p.packUnit][1];
@@ -80,7 +95,8 @@ export function purchaseAmounts(purchase, count, locale, selection = []) {
   const format = value => amountLabel(value,bottom,needUnit,locale);
   const short = bought < requested;
   const total = short ? String((requested - other + perPack - 1n) / perPack) : null;
-  return {requested:format(requested), bought:format(bought), left:format(short ? requested - bought : bought - requested), short, total};
+  return {requested:format(requested), bought:format(bought), left:format(short ? requested - bought : bought - requested),
+    exact:bought === requested, combined:other ? key : null, short, total};
 }
 
 export function purchaseGap(purchase,count,locale,selection) {
@@ -90,17 +106,34 @@ export function purchaseGap(purchase,count,locale,selection) {
   return {message:(locale === 'es-MX' ? 'Falta comprar ' : 'Still needed ') + amounts.left + '.', total:amounts.total};
 }
 
-export function purchaseText(purchase, count, price, currency, locale, selection) {
+// Each surface owns its own set. The per-size price stays on every row,
+// even when a preceding size already gave the total for this order.
+function coverage(amounts, es, shown, charge = '') {
+  if (amounts.combined && shown?.has(amounts.combined)) return charge;
+  if (amounts.combined) shown?.add(amounts.combined);
+  const amount = amounts.combined
+    ? (es ? 'Ambos tamaños juntos' : 'Both sizes together') + ' · ' + amounts.bought
+    : (es ? 'Compras ' : 'Buying ') + amounts.bought;
+  const balance = amounts.short ? (es ? 'Falta comprar ' : 'Still needed ') : (es ? 'Sobrante ' : 'Left over ');
+  const requested = amounts.combined && amounts.exact ? '' : (es ? 'Necesitas ' : 'Requested ') + amounts.requested;
+  const parts = amounts.combined ? [charge, requested, amount] : [requested, amount, charge];
+  return [...parts, balance + amounts.left].filter(Boolean).join(' · ');
+}
+
+export function purchaseCoverage(purchase, count, locale, selection, shown) {
+  const amounts = purchaseAmounts(purchase, count, locale, selection);
+  return amounts ? coverage(amounts, locale === 'es-MX', shown) : '';
+}
+
+export function purchaseText(purchase, count, price, currency, locale, selection, shown) {
   const amounts = purchaseAmounts(purchase,count,locale,selection);
   if (!amounts) return '';
   const es = locale === 'es-MX';
   const cents = scaled(price,2);
   const total = cents === null ? null : (cents * scaled(count,6) + 500_000n) / 1_000_000n;
   const cash = total === null ? (es ? 'Falta el precio' : 'Price needed') : currency + ' ' + new Intl.NumberFormat(locale).format(total / 100n) + '.' + String(total % 100n).padStart(2,'0');
-  const bought = purchase.mix ? (es ? 'Total de la compra ' : 'Total amount ') : (es ? 'Compras ' : 'Buying ');
-  const charge = purchase.mix ? (es ? 'Este tamaño ' : 'This size ') : (es ? 'Total en caja ' : 'Checkout ');
-  return [(es ? 'Necesitas ' : 'Requested ') + amounts.requested, bought + amounts.bought,
-    charge + cash, (amounts.short ? (es ? 'Falta comprar ' : 'Still needed ') : (es ? 'Sobrante ' : 'Left over ')) + amounts.left].join(' · ');
+  const charge = amounts.combined ? (es ? 'Este tamaño ' : 'This size ') : (es ? 'Total en caja ' : 'Checkout ');
+  return coverage(amounts, es, shown, charge + cash);
 }
 
 // Shelf-pack counts and recipe quantities are different. Compare them only

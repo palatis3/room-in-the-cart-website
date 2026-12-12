@@ -40,6 +40,11 @@ COPY = {
         "pendingQty": "Waiting for quantity", "needsQty": "Enter a quantity to include this price.",
         "missingCount": "Enter a quantity before saving this price", "pendingSubtotal": "No items counted yet",
         "units": {"egg":"egg", "tomato":"tomato", "tortilla":"tortilla", "lime":"lime", "can":"can", "bag":"bag", "box":"box", "pack":"pack", "tub":"tub", "piece":"piece", "kg":"kilo", "l":"liter", "g":"gram", "ml":"milliliter"},
+        "sampleAmount":"This total includes {amount} of sample items. Only your own items go on the list.",
+        "sampleMark":"Example",
+        "renamePack":"Is this the same food? The original pack was {pack}.",
+        "keepPack":"Keep the amount and price", "differentPack":"New item · clear amount and price",
+        "checkName":"Confirm the item name", "undoName":"Use original name",
         "emptyQty": "No quantity entered", "reset": "Reset estimate", "resetConfirm": "Replace this estimate and both currencies’ prices with the original example?",
         "storage": "Your estimate stays in this browser.", "temporary": "Your estimate lasts in this tab. Print a copy to keep it.", "unsaved": "This browser cannot save your estimate. Print a copy to keep it.",
         "priceError": "Not included. Try 18.50 or 18,50 without thousands separators.",
@@ -84,6 +89,11 @@ COPY = {
         "pendingQty": "Falta la cantidad", "needsQty": "Anota la cantidad para sumar este precio.",
         "missingCount": "Falta la cantidad para guardar este precio", "pendingSubtotal": "Aún no se suma ningún producto",
         "units": {"egg":"huevo", "tomato":"jitomate", "tortilla":"tortilla", "lime":"limón", "can":"lata", "bag":"bolsa", "box":"caja", "pack":"paquete", "tub":"bote", "piece":"pieza", "kg":"kilo", "l":"litro", "g":"gramo", "ml":"mililitro"},
+        "sampleAmount":"El total incluye {amount} de productos de ejemplo. Solo se guardan tus productos en la lista.",
+        "sampleMark":"Ejemplo",
+        "renamePack":"¿Es el mismo producto? El paquete original era {pack}.",
+        "keepPack":"Conservar cantidad y precio", "differentPack":"Otro producto · borrar cantidad y precio",
+        "checkName":"Confirma el nombre del producto", "undoName":"Usar el nombre original",
         "emptyQty": "Sin cantidad", "reset": "Restablecer cuenta", "resetConfirm": "¿Restablecer esta cuenta y los precios en ambas monedas con los datos del ejemplo?",
         "storage": "Tu cuenta se queda en este navegador.", "temporary": "Tu cuenta dura en esta pestaña. Imprime una copia para conservarla.", "unsaved": "Este navegador no puede guardar tu cuenta. Imprime una copia para conservarla.",
         "priceError": "No se incluye. Prueba con 18.50 o 18,50 sin separar los miles.",
@@ -127,6 +137,10 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
       <button type="button" data-price-basis hidden></button><button type="button" data-checkout-pack hidden></button>
       <div class="te-field" data-pack-size-field hidden><label for="trip-{index}-pack-size">{c["optionalSize"]}</label>
       <input type="text" id="trip-{index}-pack-size" data-known-pack-size maxlength="60" placeholder="{c["sizeExample"]}"></div></div>
+      <div class="te-pack-gap" data-pack-name hidden><p id="trip-{index}-rename"></p>
+      <button type="button" data-keep-pack>{c["keepPack"]}</button>
+      <button type="button" data-different-pack>{c["differentPack"]}</button>
+      <button type="button" data-undo-name>{c["undoName"]}</button></div>
       <div class="te-pack-gap" data-pack-gap hidden><p></p><button type="button" data-cover-dinner></button></div>
       <div data-row-review hidden><p>{c["extra"]}</p><button type="button" data-include-separate>{c["keepExtra"]}</button></div>
       <div class="te-row-bottom"><span>{c["line"]} <strong data-line-total>{amount or c["unpriced"]}</strong></span>
@@ -176,6 +190,8 @@ def render(locale):
     <section id="trip-estimator" data-locale="{locale}" aria-labelledby="trip-heading">
       <h2 id="trip-heading">{c["heading"]}</h2>
       <div class="te-entry-notes"><p data-trip-pending>{c["opening"]}</p><p data-entry-note>{c["example"]}</p></div>
+      <a class="text-link" data-use-checklist hidden>{t("Use my saved grocery list", "Usar mi lista del súper guardada")} <span aria-hidden="true">→</span></a>
+      <a class="text-link" data-import-price hidden>{t("Edit prices on my list", "Anotar precios en mi lista")} <span aria-hidden="true">↓</span></a>
       <aside class="te-earlier" data-earlier hidden>
         <div><strong role="status"></strong><details><summary></summary><ul></ul></details></div>
         <button type="button"></button>
@@ -196,7 +212,7 @@ def render(locale):
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div>
-        <a class="te-entry-total" href="#trip-summary-heading"><span><span data-cost-label>Subtotal</span> <strong data-entry-subtotal>{money(subtotal)}</strong>{missing_note}</span>
+        <a class="te-entry-total" href="#trip-summary-heading"><span><span data-cost-label>Subtotal</span> <strong data-entry-subtotal>{money(subtotal)}</strong>{missing_note}<small data-subtotal-example hidden></small></span>
         <span>{local(locale, "See breakdown", "Ver desglose")} <span aria-hidden="true">↓</span></span></a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
@@ -204,12 +220,13 @@ def render(locale):
         <p class="te-scope">{c["scope"]}</p>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
-        <a href="#trip-total" class="te-result-link"><span><span data-cost-label>Subtotal</span> <strong data-editor-subtotal>{money(subtotal)}</strong>{missing_note}</span>
+        <a href="#trip-total" class="te-result-link"><span><span data-cost-label>Subtotal</span> <strong data-editor-subtotal>{money(subtotal)}</strong>{missing_note}<small data-subtotal-example hidden></small></span>
         <span>{local(locale, "Review my total", "Revisar el total")} <span aria-hidden="true">→</span></span></a>
+        <a class="te-edit-jump" data-confirm-name hidden>{c["checkName"]}</a>
         <button type="button" data-return-review aria-expanded="false" aria-controls="return-panel" aria-describedby="trip-review-hint" hidden>{c["returnReview"]}</button>
         <p id="trip-review-hint">{t("Your grocery list changes only when you save the items you review here.", "Tu lista del súper solo cambia cuando guardas los productos que revisas aquí.")}</p>
         <section id="return-panel" data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
-        <p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p>
+        <p data-example-share hidden></p><p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p>
         <div data-return-prices></div>
         <div class="gh-cart" data-return-cart hidden>
           <strong></strong>

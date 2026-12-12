@@ -109,6 +109,10 @@
     font-size: 1.09rem;
     line-height: 1.4;
   }
+  #main #trip-estimator :is([data-import-price],[data-use-checklist]):not([hidden]) {
+    display:inline-flex; align-items:center; gap:.4rem; min-height:44px; margin-bottom:.5rem; color:var(--ft-primary); font-weight:730;
+  }
+  #main #trip-estimator:has(:is([data-import-price],[data-use-checklist]):not([hidden])) [data-entry-note] { margin-bottom:0; }
   #main #trip-estimator .te-settings { margin: 0; gap: .75rem 1rem; }
   #main #trip-estimator .te-settings input { font-size: 1.2rem; font-weight: 700; }
   #main #trip-price-help { max-width: 59ch; margin-bottom: .85rem; font-size: 1rem; line-height: 1.42; }
@@ -389,7 +393,10 @@
   #main #pack-calculator .pc-heading-line { align-items: center; }
   #main #pack-calculator .pc-heading-line a { font-weight: 710; }
   #main #pack-calculator .pc-heading p { margin: .4rem 0 1.1rem; line-height: 1.35; }
-  #main #pack-calculator .pc-offers { gap: 1rem; align-items: stretch; }
+  #main #pack-calculator .pc-offers {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12.75rem),1fr));
+    gap:1rem; align-items:stretch;
+  }
   #main #pack-calculator .pc-offer {
     align-content: start;
     padding: clamp(.9rem, 1.55vw, 1.3rem);
@@ -512,11 +519,15 @@
   @container (max-width: 27rem) {
     #main #pack-calculator .pc-controls { grid-template-columns: minmax(0,1fr); }
   }
-  @container pack-input (min-width: 14.65rem) {
-    #main #pack-calculator .pc-offer-quantity { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); }
+  /* Leave room for the localized label and the native selector arrow. */
+  @container pack-input (width >= 16rem) {
+    #main #pack-calculator .pc-offer-quantity { gap:.5rem; grid-template-columns: minmax(5rem,.65fr) minmax(10.5rem,1.35fr); }
   }
-  @container pack-input (max-width: 14.6rem) {
+  @container pack-input (width < 16rem) {
     #main #pack-calculator .pc-offer-quantity { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container pack-input (width < 10rem) {
+    #main #pack-calculator .pc-offer-quantity select { font-size:1rem; padding-inline:.25rem; }
   }
   /* The five-column table must reserve space for the currency and cents
      before assigning the remaining width to the longer translated labels. */
@@ -551,6 +562,9 @@
   #main #pack-calculator .pc-heading p { margin: .15rem 0 .65rem; }
   #main #pack-calculator .pc-offers { gap: .65rem; }
   #main #pack-calculator .pc-offer { padding: .8rem; }
+  @media (max-width:20rem) {
+    #main #pack-calculator .pc-offer { padding-inline:.45rem; }
+  }
   #main #pack-calculator .pc-offer select { padding-inline: .25rem; }
   #main #pack-calculator .pc-offer legend { font-size: 1.16rem; }
   #main #pack-calculator .pc-result-summary { padding: .8rem; }
