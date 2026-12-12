@@ -37,3 +37,9 @@ The packager copies the route configuration, both bilingual documents, the fallb
 The Help and Privacy mastheads keep the website’s localized grocery list, features, free tools and plans within reach on both support hostnames. The compact menu also works without JavaScript. The cross-host regression in `qa/strict-help-navigation.spec.mjs` starts on the website, opens Help, jumps to a purchase answer, and uses the sticky navigation to return to Plans.
 
 The header comparison in `qa/strict-help-shell.spec.mjs` uses the built website as the reference for both locales, including the sticky navigation, menu and return link. The shopper regressions in `help-site/verify-answers.mjs` exercise ordinary search phrases, the first matching answer, its instructions and its localized destination.
+
+## Checking the answer guide
+
+Support has twenty answers per language. Keep the IDs in both articles in sync with the links from the app, Contact and Plans. The question search includes English and Spanish terms on the same device. Five answers in each language have a small screenshot and a larger version loaded on request. Keep both versions in `public/examples/` and document the original simulator crop, dimensions and checksums in `qa/help-captures.json`. Only the named files go into the Help release.
+
+After a change to inline CSS or JavaScript, update the corresponding CSP hashes. Run the host tests above and `npm run test:browser -- strict-help` against a fresh prelaunch website build. The browser tests cover language switching, the Back button with a screenshot open, answer visibility at large type sizes and the fallback if a shopper cannot copy the support address. Run `node --test tests/help-assets.test.mjs` to check artwork and capture integrity.

@@ -1,3 +1,4 @@
+import { helpAssets as types } from './assets.mjs';
 import assert from 'node:assert/strict';
 import { verifyHelpAnswers } from './verify-answers.mjs';
 import { readFile } from 'node:fs/promises';
@@ -12,8 +13,6 @@ assert.equal(fallback.status, 404);
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
   const topic = /^\/(privacy|support)\/?$/.exec(path)?.[1];
-  const types = { '/icon.png': 'image/png', '/app-icon.png': 'image/png', '/shell.css': 'text/css',
-    '/fonts/figtree-latin-wght-normal.woff2': 'font/woff2', '/fonts/bitter-latin-800.woff2': 'font/woff2' };
   if (Object.hasOwn(types, path)) {
     const asset = new URL('./public' + path, import.meta.url);
     return response.writeHead(200, { 'Content-Type': types[path] }).end(await readFile(asset));
@@ -112,7 +111,7 @@ async function verifyMenuPosition(browser, base, options, lang, magnified) {
     const url = base + '/support/?lang=' + lang;
     const fragment = '#receipt-draft-' + lang;
     await loadMenuPage(page, url + '#' + lang, magnified);
-    const heading = page.locator(fragment + ' h2');
+    const heading = page.locator(fragment + ' h3');
     const layout = await readingPosition(heading, scripted);
     // Start at the menu for a native scrolling header. For a sticky header, navigate
     // through the shopper's shortcut so an initial page-load fragment cannot move it later.
@@ -302,9 +301,9 @@ async function verifyTopicSearch(browser, base) {
       const language = lang => page.locator('header .switch-lang[hreflang="' + lang + '"]');
       for (const [word, expected] of [
         ['receipt', ['receipt-photo', 'receipt-draft', 'recovery']], ['ticket', ['receipt-photo', 'receipt-draft', 'recovery']],
-        ['recibo', ['receipt-photo', 'receipt-draft', 'recovery']], ['pantry', ['food-reminder', 'receipt-photo', 'offline', 'receipt-draft', 'recovery']],
-        ['despensa', ['food-reminder', 'receipt-photo', 'offline', 'receipt-draft', 'recovery']], ['offline', ['offline']],
-        ['sin conexión', ['offline']], ['restore purchases', ['restore']], ['cancel renewal', ['renewal']],
+        ['recibo', ['receipt-photo', 'receipt-draft', 'recovery']], ['pantry', ['receipt-photo', 'receipt-draft', 'recovery', 'backup', 'offline', 'food-reminder']],
+        ['despensa', ['receipt-photo', 'receipt-draft', 'recovery', 'backup', 'offline', 'food-reminder']], ['offline', ['offline', 'summary']],
+        ['sin conexión', ['offline', 'summary']], ['restore purchases', ['restore']], ['cancel renewal', ['renewal']],
         ['reinstall', ['restore']], ['I reinstalled the app', ['restore']], ['reinstalé la app', ['restore']],
         ['new phone', ['restore', 'recovery']], ['iPhone nuevo', ['restore', 'recovery']],
         ['cambié de teléfono', ['restore', 'recovery']],
@@ -354,7 +353,7 @@ async function verifyTopicSearch(browser, base) {
       assert.ok(await visible.locator('.empty').isVisible());
       await visible.locator('.empty button').click();
       assert.ok(await search.evaluate(input => input === document.activeElement));
-      assert.equal((await matches()).length, 14);
+      assert.equal((await matches()).length, 20);
       await search.fill('zzzz');
       await visible.locator('.empty a').click();
       assert.equal(await search.inputValue(), '');
@@ -366,6 +365,11 @@ async function verifyTopicSearch(browser, base) {
           ? 'fixed' : 'static',
       }));
       assert.equal(returnStrip.actual, returnStrip.expected);
+      // A language change can reveal below-the-fold examples for the first time.
+      await page.evaluate(async () => {
+        const shown = [...document.images].filter(img => img.getBoundingClientRect().width > 0);
+        await Promise.all(shown.map(img => { img.loading = 'eager'; return img.decode(); }));
+      });
       assert.equal(await page.evaluate(() => [...document.images].filter(img => img.getBoundingClientRect().width > 0).every(img => img.complete && img.naturalWidth > 0)), true);
     }
   } finally {

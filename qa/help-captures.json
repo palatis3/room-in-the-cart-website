@@ -1,0 +1,336 @@
+{
+  "source": "Native iPhone simulator captures of Room in the Cart in US English and Mexican Spanish. The shoppers, receipts, stores and grocery lists are fictional. No messages were sent and no purchases were restored.",
+  "method": "Each WebP shows one continuous crop. Coordinates are left, top, right and bottom in the original PNG. Each capture has a 300-pixel preview and a larger version up to 900 pixels wide. No image was enlarged or retouched.",
+  "captures": [
+    {
+      "topic": "restore",
+      "lang": "en",
+      "locale": "en-US",
+      "captured": "2026-12-07",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "d59812b03dce68df89c51ea42dfd873dad0f8f93b3190414a00a25926f46ce19",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        420,
+        1206,
+        1168
+      ],
+      "sizes": {
+        "restore-en-300.webp": [
+          300,
+          186
+        ],
+        "restore-en-900.webp": [
+          900,
+          558
+        ]
+      },
+      "assetsSHA256": {
+        "restore-en-300.webp": "15003aac681345afbaeee16b5395e49261d1d4c015b7ae2b073be3acb2eefcc3",
+        "restore-en-900.webp": "9246cad738d7552a43bdfb0c94422ba19c9eb66b7e3fd7d7786a204777e8bd3a"
+      }
+    },
+    {
+      "topic": "restore",
+      "lang": "es",
+      "locale": "es-MX",
+      "captured": "2026-12-07",
+      "device": "iPhone 18 Pro Max simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "0eac6d04b9065fea024b8329809b53585e5a94aab0bf5f2c0e310b3f0dc02b8b",
+      "sourceSize": [
+        1320,
+        2868
+      ],
+      "crop": [
+        0,
+        460,
+        1320,
+        1143
+      ],
+      "sizes": {
+        "restore-es-300.webp": [
+          300,
+          155
+        ],
+        "restore-es-900.webp": [
+          900,
+          466
+        ]
+      },
+      "assetsSHA256": {
+        "restore-es-300.webp": "73bb3d3006f555d8eca8460dedb9c1de4a4ec96c52792f8276a0180229ec9c94",
+        "restore-es-900.webp": "4468357d457656e36e9d47ed53806e52e02d93ec430ab56bff4c78798c76f4aa"
+      }
+    },
+    {
+      "topic": "receipt-photo",
+      "lang": "en",
+      "locale": "en-US",
+      "captured": "2026-12-06",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "c53fcfdcfca2d442b66a4ce1e1df672a75da04f07b0899c0407c29c6b3d3d3cb",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        25,
+        441,
+        1181,
+        1247
+      ],
+      "sizes": {
+        "receipt-photo-en-300.webp": [
+          300,
+          209
+        ],
+        "receipt-photo-en-900.webp": [
+          900,
+          628
+        ]
+      },
+      "assetsSHA256": {
+        "receipt-photo-en-300.webp": "0a61bd72eaba3a59a91e4ef7d35ddf9331348226cc0c2ea909044a20038e531b",
+        "receipt-photo-en-900.webp": "52807b58b8180d162695d54637e77af5df818fa0471ebc80cf28ea0c4522b642"
+      }
+    },
+    {
+      "topic": "receipt-photo",
+      "lang": "es",
+      "locale": "es-MX",
+      "captured": "2026-12-07",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "41871cec3fe9c9dbb5618c0503febbfbe2a29ee5bc89feae39438ecd3596ac47",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        25,
+        450,
+        1181,
+        1247
+      ],
+      "sizes": {
+        "receipt-photo-es-300.webp": [
+          300,
+          207
+        ],
+        "receipt-photo-es-900.webp": [
+          900,
+          621
+        ]
+      },
+      "assetsSHA256": {
+        "receipt-photo-es-300.webp": "b12f53d60dd5baf60437e6e4a0c53c20a9c0d213684a16da0987c9c412789556",
+        "receipt-photo-es-900.webp": "40d5fbe165d4549f4fed3c8dcc7351f9d2f710d5d0a779d5bca904893d9f4b35"
+      }
+    },
+    {
+      "topic": "receipt-draft",
+      "lang": "en",
+      "locale": "en-US",
+      "captured": "2026-12-06",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "45d7c2157413ed94101e1b916601fbc6a6ad7681f6c165493e0acbc82ec62f19",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        150,
+        1206,
+        1040
+      ],
+      "sizes": {
+        "receipt-draft-en-300.webp": [
+          300,
+          221
+        ],
+        "receipt-draft-en-900.webp": [
+          900,
+          664
+        ]
+      },
+      "assetsSHA256": {
+        "receipt-draft-en-300.webp": "1b52990f43ad2f5e8feeba455bae9ce2f9820c0c7f8d3f8d51f984742e2bb9fe",
+        "receipt-draft-en-900.webp": "797d03924a1b7fb89f3f5c2e90b3cecc00f68b165a71add9af34383211633186"
+      }
+    },
+    {
+      "topic": "receipt-draft",
+      "lang": "es",
+      "locale": "es-MX",
+      "captured": "2026-12-07",
+      "device": "iPhone SE (3rd generation) simulator",
+      "runtime": "iOS 17.5",
+      "originalSHA256": "71b04854d485a112870c189f667e5372be12456fa24791eb4393cd4412436543",
+      "sourceSize": [
+        750,
+        1334
+      ],
+      "crop": [
+        0,
+        166,
+        750,
+        707
+      ],
+      "sizes": {
+        "receipt-draft-es-300.webp": [
+          300,
+          216
+        ],
+        "receipt-draft-es-750.webp": [
+          750,
+          541
+        ]
+      },
+      "assetsSHA256": {
+        "receipt-draft-es-300.webp": "ba0f32cf9483ddf9411551a495c5e457d571777cf8f37a76477b60e8c8e74c9e",
+        "receipt-draft-es-750.webp": "bdc85e9993dfc491d5ea330e8555ae4963497eeba5733274538bb9b16de6f53e"
+      }
+    },
+    {
+      "topic": "share-list",
+      "lang": "en",
+      "locale": "en-US",
+      "captured": "2026-12-07",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "773fe3dbe404b15919290cf11f031c4ce7453a8f16ea92499c42862edb0a4817",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        290,
+        222,
+        966,
+        690
+      ],
+      "sizes": {
+        "share-list-en-300.webp": [
+          300,
+          208
+        ],
+        "share-list-en-676.webp": [
+          676,
+          468
+        ]
+      },
+      "assetsSHA256": {
+        "share-list-en-300.webp": "651bd2e24b05ab061402c1cfe5175deb668f583141837bca951a4d95b2fe4f35",
+        "share-list-en-676.webp": "061276d19b1de10c651ee883a6cdebc11bec020a8a314151f645d34173e7f344"
+      }
+    },
+    {
+      "topic": "share-list",
+      "lang": "es",
+      "locale": "es-MX",
+      "captured": "2026-12-07",
+      "device": "iPhone 18 Pro Max simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "50f71a9ef290e6ab41a0c76acb704fa6d056a6e8b96da21808923b1326526cda",
+      "sourceSize": [
+        1320,
+        2868
+      ],
+      "crop": [
+        58,
+        230,
+        1214,
+        690
+      ],
+      "sizes": {
+        "share-list-es-300.webp": [
+          300,
+          119
+        ],
+        "share-list-es-900.webp": [
+          900,
+          358
+        ]
+      },
+      "assetsSHA256": {
+        "share-list-es-300.webp": "a01a18d02826d5698bd03ce0dcdf4d3165415ee55262c0be72b875aa3248fb53",
+        "share-list-es-900.webp": "81cc99ca00b7ee76efc972af99060526aa6b70cd44ed15b88ff5da54db0c7e3a"
+      }
+    },
+    {
+      "topic": "recovery",
+      "lang": "en",
+      "locale": "en-US",
+      "captured": "2026-12-06",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "6e4615af75f308033d8ee3f6de7f3e46c0d360666c87d747519562cde3e8c8f6",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        25,
+        421,
+        1181,
+        924
+      ],
+      "sizes": {
+        "recovery-en-300.webp": [
+          300,
+          131
+        ],
+        "recovery-en-900.webp": [
+          900,
+          392
+        ]
+      },
+      "assetsSHA256": {
+        "recovery-en-300.webp": "43f345343f0dd9343d87bd79b2423b71fadbbefb7f9a70a63a88c02d4467e2f6",
+        "recovery-en-900.webp": "9ba11d2be7013310cedb9e4f27029b32cfbdccadc7ac8e438640e66ffd03e35a"
+      }
+    },
+    {
+      "topic": "recovery",
+      "lang": "es",
+      "locale": "es-MX",
+      "captured": "2026-12-07",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "originalSHA256": "4aa699c475283fa85fe9c77f53e107ba71c71b822e5f8110aa6ded552fb96788",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        25,
+        421,
+        1181,
+        923
+      ],
+      "sizes": {
+        "recovery-es-300.webp": [
+          300,
+          130
+        ],
+        "recovery-es-900.webp": [
+          900,
+          391
+        ]
+      },
+      "assetsSHA256": {
+        "recovery-es-300.webp": "3b6e51685b5b962d5a6bc7247cddb6428cd70f4468f5aa4d77d8f92fad7d1b9e",
+        "recovery-es-900.webp": "b11dab96cb6102542c68d60b323bbb52a26dcca0edfed88cae21428d3afaf941"
+      }
+    }
+  ]
+}

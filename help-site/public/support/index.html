@@ -2,99 +2,211 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, follow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-DUb7d12F+EyTPSzxOV/yyvVseWgMciaMblgQDEnv4+Q=' 'self'; font-src 'self'; script-src 'sha256-DdyFjWSd3lQLyG+IAlRmSJTdq2+Okn7AYfSsqOuZbzo='; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-1NwM/f4qvibqRNejDcNPRjhgs+WI98do/7+ouGa1Srs=' 'self'; font-src 'self'; script-src 'sha256-BBldJG0wVjfwSOAr8c2VqfPKgXH8H6yXm+wbaZoqieU='; img-src 'self' data:">
 <link rel="preload" href="../fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:,"><title>Support | Room in the Cart</title>
+<link rel="icon" href="../app-icon.png">
+<meta property="og:title" content="Room in the Cart · Help center · Centro de ayuda">
+<meta property="og:image" content="https://help.roominthecart.com/share-help.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Room in the Cart · iPhone Help · Ayuda para iPhone">
+<meta name="twitter:card" content="summary_large_image"><title>Support | Room in the Cart</title>
 <style>@font-face {
   font-family: Figtree;
   src: url("../fonts/figtree-latin-wght-normal.woff2") format("woff2");
   font-style: normal;
   font-weight: 300 900;
-  font-display: optional;
+  font-display: swap;
 }
 :root {
-  color-scheme: only light;
-  --ink: #29262a; --muted: #615a60; --plum: #492443; --line: #ddd7dc; --tint: #f7f3f7;
-  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  color-scheme: only light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  --ink: #301f31; --plum: #782055; --muted: #5f5460; --line: #e6dfe5;
+  --leaf: #315927; --lilac: #f3ebf9; --pear: #edf5dc; --peach: #ffefdf;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; font: 1.0625rem/1.55 Figtree, system-ui, sans-serif; background: white; color: var(--ink); overflow-wrap: anywhere; }
+body { margin: 0; font: 1.0625rem/1.5 Figtree, system-ui, sans-serif; background: white; color: var(--ink); overflow-wrap: anywhere; }
 .wrap { width: min(calc(100% - clamp(32px, 8vw, 8rem)), 70rem); margin-inline: auto; }
-a { color: var(--plum); text-underline-offset: .18em; }
+a { color: var(--plum); font-weight: 710; text-underline-offset: .18em; text-decoration-thickness: .075em; }
+a:hover { text-decoration-thickness: .14em; }
 button, input { font: inherit; }
-:focus-visible { outline: 3px solid #713463; outline-offset: 3px; }
-.topics a:hover, .peer:hover { text-decoration: underline; }
+button, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid #215a85; outline-offset: 3px; }
 main:not(:has(article[hidden])) article[lang=es]:not(:target):not(:has(:target)),
 main:not(:has(article[hidden])):has(#es:target, #es :target) article[lang=en] { display: none; }
 article { display: flow-root; }
 article:focus { outline: none; }
-.page-intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .6rem 2rem; margin-block: clamp(1.25rem, 3.5vw, 3rem) 0; padding: clamp(1.2rem, 3.5vw, 3rem); background: var(--tint); border-radius: 1rem; }
-.page-intro > div:first-child { flex: 1 1 24rem; }
-h1, h2 { color: var(--plum); font-weight: 620; line-height: 1.13; letter-spacing: -.04em; hyphens: auto; }
-h1 { font-size: clamp(2.25rem, 1.57rem + 3.3vw, 4.4rem); margin: 0; text-wrap: balance; }
-h2 { margin: 0 0 .55em; font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); }
-p { margin: 0 0 .85rem; }
-.page-intro p { max-width: 57ch; margin: .45rem 0 0; }
-.page-intro small { color: var(--muted); font-size: .9rem; }
-.intro { font-size: clamp(1.08rem, 1rem + .5vw, 1.3rem); line-height: 1.42; }
-.peer { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; color: var(--plum); font-weight: 670; }
-.reading { display: grid; grid-template-columns: minmax(12rem, .8fr) minmax(0, 1.75fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; padding-block: clamp(1.6rem, 4vw, 3rem); }
+p, h1, h2, h3 { margin: 0; }
+h1, h2, h3 { line-height: 1.11; text-wrap: balance; letter-spacing: -.037em; }
+svg { flex: none; }
+.page-intro { margin-top: clamp(1.1rem, 2.6vw, 2.25rem); }
+.find { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) min(26%,13rem); align-items: center; column-gap: 4%; padding: .2rem 0 .6rem; }
+.kicker { display: flex; align-items: center; gap: .65rem; color: var(--leaf); font-size: .95rem; font-weight: 770; margin-bottom: .55rem; }
+.kicker::before { content: ""; width: 1rem; height: .85rem; background: #91bc34; border-radius: 100% 0; transform: rotate(-8deg); }
+.find::before { content: ""; width: 90%; aspect-ratio: 1; grid-column: 2; grid-row: 1 / 3; place-self: center; z-index: -1; background: var(--lilac); border-radius: 50%; }
+.find h1 { font-size: clamp(2.65rem, 4.9vw, 4.5rem); line-height: .99; letter-spacing: -.048em; font-weight: 810; max-width: 17ch; }
+h1 em { color: var(--plum); font-style: normal; }
+.find img { display: block; width: 100%; height: auto; grid-column: 2; grid-row: 1 / 3; }
+.topic-search { margin-top: 1rem; max-width: 40rem; }
+.topic-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.search-field { display: flex; align-items: center; gap: .65rem; padding: .3rem .65rem .3rem 1.05rem; background: white; border: 1.5px solid #706570; box-shadow: 0 4px 0 #37460f0c; border-radius: 1.15rem; color: var(--plum); }
+.search-field:focus-within { outline: 3px solid #215a85; outline-offset: 2px; }
+.search-field input { appearance: none; min-width: 0; flex: 1; width: 100%; padding: .5rem 0; min-height: 46px; border: 0; outline: none; color: var(--ink); background: transparent; }
+.search-field input::placeholder { color: var(--muted); opacity: 1; }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.clear { padding: 0; border: 0; border-radius: 50%; min-width: 44px; min-height: 44px; display: grid; place-items: center; color: var(--ink); background: var(--lilac); }
+.help-links, .help-links a { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.help-links { justify-content: flex-end; gap: 0 1.5rem; margin: .35rem 0; }
+.help-links a { min-height: 44px; font-size: .97rem; }
+.help-links .peer { margin-inline-end: auto; }
+.reading { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.65fr); gap: clamp(1.75rem, 5vw, 4.5rem); align-items: start; padding: 1.5rem 0 3rem; }
 .index, .answers { min-width: 0; background: white; }
-.index h2, .answer-count { margin: 0 0 .7rem; font-weight: 680; font-size: 1.06rem; letter-spacing: -.01em; color: var(--muted); }
-.topics a, .topics summary { display: flex; align-items: center; justify-content: space-between; gap: .45rem; min-height: 44px; border-top: 1px solid var(--line); padding-block: .55rem; color: var(--plum); font-size: 1rem; line-height: 1.35; text-decoration: none; }
-.topics summary { display: list-item; cursor: pointer; font-weight: 650; }
-.topics a::after { content: "↓" / ""; flex: none; }
-.answers { max-width: 72ch; }
-.answers section + section { border-top: 1px solid var(--line); padding-top: 1.5rem; margin-top: 1.5rem; }
-.answers section p:last-child, .answers section ol:last-child { margin-bottom: 0; }
-.answers ol, .answers ul { padding-inline-start: 1.55rem; }
-.answers li { margin-bottom: .5rem; }
-.answers ol li::marker { font-weight: 700; color: var(--plum); }
-.answers :is(h2,section):target h2, .answers h2:target { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .2em; }
-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem clamp(.8rem, 2vw, 1.8rem); border-top: 1px solid var(--line); padding-block: 1rem; font-size: .94rem; }
+.index h2, .category { display: flex; align-items: center; gap: .58rem; color: var(--ink); font-size: clamp(1.5rem, 2.2vw, 2rem); letter-spacing: -.038em; font-weight: 780; }
+.category { margin-top: 2.2rem; padding-bottom: .85rem; }
+.category:first-of-type { margin-top: 0; }
+.swatch { display: inline-grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: .8rem; color: #69264e; background: var(--lilac); flex: none; }
+[data-hue=leaf] { --tone: var(--leaf); --tint: var(--pear); }
+[data-hue=berry] { --tone: #6b285c; --tint: #f3e9f7; }
+[data-hue=apricot] { --tone: #824015; --tint: var(--peach); }
+[data-hue=pond] { --tone: #235256; --tint: #ddf3f1; }
+[data-hue=rose] { --tone: #822c4b; --tint: #fce9ef; }
+.swatch, .topics a { background: var(--tint); color: var(--tone); }
+.topics { display: grid; gap: .5rem; margin-top: .95rem; }
+.topics a { padding: .82rem 1rem; display: flex; align-items: center; gap: .68rem; min-height: 3.5rem; line-height: 1.18; border-radius: 1rem; font-weight: 760; letter-spacing: -.017em; text-decoration: none; }
+.topics a span { flex: 1; }
+.topics a:hover { box-shadow: inset 0 0 0 2px currentColor; }
+.topics a::after { content:""; width: .43rem; height: .43rem; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.reading:has(.index[hidden]) { grid-template-columns: minmax(0, 1fr); padding-top: .5rem; }
+.index:not([hidden]) + .answers .answer-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.index[hidden] + .answers { max-width: 50rem; width: 100%; }
+.answer-count { margin: 0 0 .75rem; color: var(--muted); font-weight: 680; }
+/* Keep the previous shortcut out from under a deep link's sticky header.
+   Give the row its own gutter and retain a full 44px summary target. */
+.answers > section { border-top: 1px solid var(--line); }
+html[data-sticky-header] .answers > section { scroll-margin-top: -8px; }
+/* A deep link focuses the section. Frame its title clear of the article text. */
+.answers > section:focus-visible { outline: none; }
+.answers > section:focus-visible > .answer > summary { outline: 3px solid #215a85; outline-offset: 3px; border-radius: .45rem; }
+.answer { padding-block: .5rem; }
+.answer > summary { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .5rem .1rem; min-height: 44px; list-style: none; }
+.answer > summary::-webkit-details-marker { display: none; }
+.answer > summary::after { content: "+" / ""; display: grid; place-items: center; flex: none; font-size: 1.35rem; font-weight: 620; line-height: 1; color: var(--plum); width: 1.6rem; height: 1.6rem; }
+.answer[open] > summary::after { content: "−" / ""; }
+.answer h3 { font-size: clamp(1.14rem, 1rem + .35vw, 1.34rem); line-height: 1.25; font-weight: 670; letter-spacing: -.02em; text-wrap: pretty; }
+.answer[open] > summary, .answer > summary:hover { color: var(--plum); }
+.answer[open] h3 { font-weight: 800; }
+.search-hint { display: none; }
+.index[hidden] + .answers .answer:not([open]) .search-hint { display: block; margin-top: .3rem; font-size: 1rem; font-weight: 470; line-height: 1.32; letter-spacing: normal; color: var(--muted); }
+.answer-copy { padding-block: .05rem 1.3rem; color: #3a323a; max-width: 64ch; }
+.answer-copy > * + * { margin-top: .9rem; }
+.answer-copy b { color: var(--ink); font-weight: 760; }
+.answer-copy details summary { color: var(--plum); font-weight: 700; padding-block: .55rem; }
+.answer-copy ol, .answer-copy ul { padding-inline-start: 1.45rem; margin-bottom: 0; }
+.answer-copy li + li { margin-top: .55rem; }
+.answer-copy li::marker { font-weight: 800; color: var(--plum); }
+.answer-copy .route { background: #f5f7ec; border-radius: 1rem; padding: .9rem 1rem; }
+.focus-example { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); align-items: center; gap: .75rem 1.3rem; background: #f6f2f8; border-radius: 1.25rem; padding: .9rem; color: #432539; }
+.focus-example span { display: block; font-size: 1rem; line-height: 1.35; }
+.focus-example strong { display: block; font-size: 1.05rem; margin-bottom: .35rem; }
+.focus-example button { border: 0; background: transparent; color: var(--plum); font-size: .96rem; font-weight: 760; text-decoration: underline; text-underline-offset: .2em; min-height: 44px; padding: .5rem 0 0; text-align: left; }
+.focus-example img { display: block; border-radius: .72rem; width: 100%; height: auto; box-shadow: 0 1px 6px #37163714; }
+.focus-example:has(button:not([hidden])) img { cursor: zoom-in; }
+dialog { width: min(96vw,58rem); max-width: 98vw; max-height: 94dvh; border: none; border-radius: 1.25rem; color: var(--ink); background: white; padding: 1rem; }
+dialog::backdrop { background: #271425b5; }
+dialog header { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+dialog button, .empty button { background: var(--plum); color: white; border: 0; font-weight: 720; border-radius: 2rem; padding: .55rem 1.15rem; min-height: 44px; }
+dialog .pan { overflow: auto; max-height: 67dvh; max-height: min(67dvh, calc(94dvh - 6.5rem)); overscroll-behavior: contain; }
+dialog .pan img { display: block; width: auto; max-width: 100%; height: auto; margin: auto; }
+dialog .pan.full img { max-width: none; }
+dialog .magnify { background: var(--lilac); color: var(--plum); }
+dialog header { flex-wrap: wrap; }
+dialog header button { padding-inline: .8rem; }
+@media(max-width: 35em) {
+  dialog { padding: .6rem; }
+  dialog header strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media(max-height: 30em) {
+  dialog { padding: .5rem; }
+  dialog header { margin-bottom: .3rem; }
+  dialog header strong { display: none; }
+}
+.empty, .letter { padding: 1.4rem; background: var(--lilac); border-radius: 1.5rem; }
+.empty button { margin: .8rem 1rem .25rem 0; }
+.empty a { display: inline-flex; align-items: center; min-height: 44px; }
+.letter { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.6rem; background: var(--peach); padding: 1.2rem clamp(1.2rem,4vw,3rem); }
+.letter img { flex: none; width: min(24%,8rem); height: auto; }
+.letter h2 { font-size: clamp(1.55rem,3vw,2.15rem); letter-spacing: -.04em; font-weight: 830; }
+.letter p { margin: .35rem 0 .15rem; }
+.letter a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.6rem; border-top: 1px solid var(--line); padding: 1rem 0 1.8rem; font-size: .96rem; }
 footer span { margin-inline-end: auto; color: var(--muted); }
-footer a { display: inline-flex; align-items: center; min-height: 44px; }
-@media (max-width: 48em) {
-  .reading { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0 1rem; }
-  .topics details { grid-column: 1 / -1; }
+@media (min-width: 52em) and (min-height: 44em) {
+  .index[data-fits] { position: sticky; top: calc(var(--site-header-height, 0px) + 1.6rem); }
+}
+@media (max-width: 51.99em) {
+  .reading { grid-template-columns: minmax(0,1fr); gap: 1.8rem; padding-block: .95rem 2rem; }
+  .topics { grid-template-columns: repeat(auto-fit,minmax(min(100%,max(8.5rem, 46%)),1fr)); margin-top: .8rem; }
+  .topics a { padding: .78rem; gap: .55rem; font-size: 1rem; }
+  .topics a::after { display: none; }
+  .find { padding: 0; border-radius: 1.5rem; grid-template-columns: minmax(0,1fr) min(29%,8rem); gap: .45rem; }
+  .find h1 { font-size: clamp(2rem,7.8vw,3rem); }
+  .find::before { grid-row: 1; }
+  .find img { grid-row: 1; width: 100%; }
+  .topic-search { grid-column: 1/-1; margin-top: .2rem; }
+  .topic-search label { font-size: .97rem; }
+  .search-field { padding: .1rem .35rem .1rem .8rem; border-radius: 1rem; gap: .5rem; }
+  .search-field input { font-size: 1rem; }
+  .help-links { gap: 0 .7rem; }
+}
+@media (max-width: 35em) {
+  .focus-example { grid-template-columns: minmax(0,1fr); }
+  .focus-example img { max-width: 25rem; justify-self: center; }
+  .letter { align-items: flex-start; }
+}
+@media (max-width: 23em) {
+  .help-links a { font-size: .91rem; }
+  .find { padding: 0; }
+  .topics a { padding-inline: .56rem; font-size: .96rem; gap: .35rem; }
+  .topics svg { width: 1.1rem; }
+}
+@media (max-width: 19em) {
+  .topics { grid-template-columns: minmax(0,1fr); }
+  .find { display: block; }
+  .find::before, .find img, .letter img, .search-field > svg { display: none; }
+  .topic-search { margin-top: .75rem; }
+  .help-links, .letter { display: block; }
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .find img, .letter img { transition: transform .24s ease-out; transform-origin: 50% 85%; }
+  .find:hover img { transform: rotate(-5deg); }
+  .letter:hover img { transform: translateY(-5px) rotate(4deg); }
 }
 @media print {
-  .index, .peer, footer, [role=search] { display: none; }
-  .page-intro { margin: 0; padding: 0; }
+  .index, .help-links, footer, [role=search], .letter, .empty, .answer-count, .focus-example button { display: none; }
   .wrap { width: 100%; }
   .reading { display: block; }
-  .answers { max-width: none; }
-}
-.reading:has(.index[hidden]) { grid-template-columns: minmax(0, 1fr); }
-.topic-search { margin-block-start: 1rem; }
-.topic-search label { display: block; margin: .4rem 0 .3rem; font-size: .95rem; font-weight: 680; }
-.topic-search input { display: block; width: 100%; max-width: 35rem; min-height: 48px; border: 1px solid #8b7d89; border-radius: .55rem; padding: .55rem .85rem; background: white; color: var(--ink); }
-.topic-search input::placeholder { color: var(--muted); }
-.answer-count { min-height: 1.5em; }
-.answers section, .answers section + section { border-top: 1px solid var(--line); margin: 0; padding: 0; }
-.answers section:last-of-type { border-bottom: 1px solid var(--line); }
-.answer > summary { display: flex; align-items: baseline; gap: 1rem; justify-content: space-between; min-height: 48px; padding-block: 1rem; list-style: none; cursor: pointer; }
-.answer > summary::-webkit-details-marker { display: none; }
-.answer > summary::after { content: "+" / ""; flex: none; font-size: 1.35rem; line-height: 1; color: var(--plum); }
-.answer[open] > summary::after { content: "−" / ""; }
-.answer h2 { margin: 0; font-size: clamp(1.35rem, 1.17rem + .8vw, 1.75rem); }
-.answer > summary:hover h2 { text-decoration: underline; text-underline-offset: .2em; }
-.search-hint { display: none; }
-.reading:has(.index[hidden]) .answer:not([open]) .search-hint { display: block; margin-top: .3rem; font-size: .94rem; font-weight: 480; line-height: 1.4; letter-spacing: normal; color: var(--muted); }
-.answer-copy { padding-block: .05rem 1.25rem; }
-.answer-copy details { margin-block-start: 1rem; }
-.answer-copy details summary { cursor: pointer; color: var(--plum); font-weight: 650; }
-.answer-copy details p { padding-top: .4rem; }
-.contact-shortcut { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: .65rem; font-weight: 650; }
-.empty { padding: 1rem 1.25rem; border-inline-start: .25rem solid var(--plum); background: var(--tint); }
-.empty p { margin-bottom: .3rem; }
-.empty a { display: inline-flex; align-items: center; min-height: 44px; }
-.empty button { min-height: 44px; border: 0; padding: 0; margin-inline-end: 1rem; background: transparent; color: var(--plum); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
-@media print {
   .answer::details-content { display: block; content-visibility: visible; }
-  .answer > summary::after, .answer-count, .empty { display: none; }
+  .answer > summary::after { display: none; }
+}
+
+@media screen {
+  html[data-return-strip="large-text"] .find { display: block; }
+  html[data-return-strip="large-text"] :is(.find img, .find::before, .letter img, .search-field > svg) { display: none; }
+  html[data-return-strip="large-text"] .topic-search { margin-top: .75rem; }
+  html[data-return-strip="large-text"] :is(.letter, .help-links) { display: block; }
+  html[data-return-strip="large-text"] .letter { padding: .8rem; }
+}
+article { container-type: inline-size; }
+@container (max-width: 46rem) {
+  .reading { grid-template-columns: minmax(0,1fr); gap: 1.8rem; }
+  .topics { grid-template-columns: repeat(auto-fit,minmax(min(100%,max(8.5rem, 46%)),1fr)); }
+  .index[data-fits] { position: static; }
+  .topic-search { grid-column: 1/-1; }
+  .find img, .find::before { grid-row: 1; }
+}
+@container (max-width: 20rem) {
+  .letter { display: block; }
+  .letter img { display: none; }
 }
 </style><link rel="stylesheet" href="../shell.css"></head><body>
 <a class="skip" lang="en" href="#en">Skip to content</a>
@@ -115,89 +227,223 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 <details class="site-menu"><summary aria-label="Menú"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg></summary>
 <nav aria-label="Navegación principal"><details class="nav-tools"><summary>Herramientas gratis</summary><div class="nav-tools-links"><a href="https://roominthecart.com/es/plan-de-comidas/?from=tools#ingredient-dinners">Buscar qué cenar con lo que tengo</a><a href="https://roominthecart.com/es/inventario-de-despensa/#worksheet">Editar mi despensa</a><a href="https://roominthecart.com/es/herramientas/comparar-paquetes/#pack-calculator">Comparar precios de paquetes</a><a href="https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator">Calcular el gasto del súper</a><a href="https://roominthecart.com/es/funciones/#web-tools">Todas las herramientas gratis</a></div></details><a href="https://roominthecart.com/es/funciones/#iphone-features">Funciones para iPhone</a><a href="https://roominthecart.com/es/plan-gratis/#compare-plans">Planes</a><a href="../support/?lang=es#es" aria-current="page">Ayuda</a></nav></details></div>
 </header>
-<main class="wrap"><article lang="en" id="en" tabindex="-1"><header class="page-intro"><div><h1>Help with the iPhone app</h1><p class="intro">Find help with your household, food reminders, shopping lists and receipts.</p>
-<div class="topic-search" role="search" hidden><label for="search-en">What do you need help with?</label><input type="search" id="search-en" aria-controls="answers-en" placeholder="New phone, receipt photo…" autocomplete="off"></div></div><a class="peer" href="../privacy/?lang=en#en">Privacy policy <span aria-hidden="true">→</span></a></header>
-<div class="reading"><div class="index"><h2>Common problems</h2><nav class="topics" aria-label="Common problems"><a href="#restore-en">I already paid</a>
-<a href="#receipt-photo-en">My receipt photo won’t scan</a>
-<a href="#offline-en">Use my list offline</a>
-<a href="#receipt-draft-en">My iPhone locked during a receipt</a>
-<a href="#signin-code-en">My code hasn’t arrived</a>
-<a href="#message-safety-en">Block or report a message</a></nav><a class="contact-shortcut" href="#contact-en">Need to email us?</a></div><div class="answers" id="answers-en"><p class="answer-count" role="status">14 help topics</p>
-<section id="restore-en" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Restore a purchase after reinstalling</span><small class="search-hint">Get back paid Household access through Apple.</small></h2></summary><div class="answer-copy"><p>If you reinstall the app or change phones, use the Apple account that made the original purchase. Open <b>Household membership</b> when it appears and choose <b>Restore Purchases</b> to recover paid access.</p><p>To bring private records to your new iPhone, follow the <a href="#recovery-en">steps for moving records</a>.</p><p>Household Annual is planned for the U.S. App Store. Only Free is planned for Mexico.</p></div></details></section>
-<section id="signin-code-en" tabindex="-1"><details class="answer" open><summary><h2>My household sign-in code hasn’t arrived</h2></summary><div class="answer-copy"><p>Check the email address you entered and look in your spam or junk folder. If you need another code, wait at least a minute before asking again.</p>
+<main class="wrap"><article lang="en" id="en" tabindex="-1"><header class="page-intro">
+<div class="find">
+<div><p class="kicker">Help center</p><h1>Help with the <em>iPhone app</em></h1></div>
+<img src="../pear-help.webp" width="480" height="480" alt="" fetchpriority="high">
+<div class="topic-search" role="search" hidden>
+<label for="search-en">What do you need help with?</label>
+<div class="search-field"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6"/></svg>
+<input type="search" id="search-en" aria-controls="answers-en" placeholder="Search help, e.g. “new phone”" autocomplete="off" spellcheck="false" enterkeyhint="search">
+<button type="button" class="clear" aria-label="Clear search" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 6l12 12 M6 18L18 6"/></svg></button></div></div></div>
+<div class="help-links"><a class="peer" href="../privacy/?lang=en#en">Privacy policy</a>
+<a class="contact-shortcut" href="#contact-en">Email support <span aria-hidden="true">→</span></a></div></header>
+<div class="reading">
+<div class="index"><h2>Quick answers</h2>
+<nav class="topics" aria-label="Quick answers">
+<a href="#restore-en" data-hue="leaf"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 10h18 M7 15h3"/></svg><span>I already paid</span></a>
+<a href="#signin-code-en" data-hue="berry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span>No sign-in code</span></a>
+<a href="#receipt-photo-en" data-hue="apricot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V4h5 M16 4h5v5 M3 15v5h5 M16 20h5v-5 M7 12h10"/></svg><span>Receipt won’t scan</span></a>
+<a href="#receipt-draft-en" data-hue="apricot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4v5h5 M4 9a9 9 0 1 1 .3 7 M12 7v6l3 2"/></svg><span>Lost a draft</span></a>
+<a href="#offline-en" data-hue="leaf"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h3l3 12h10l3-8H6 M10 20h-1 M18 20h-1"/></svg><span>Shop offline</span></a>
+<a href="#message-safety-en" data-hue="berry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2L4 5v6q0 7 8 11 8-4 8-11V5z M8 12l3 3 5-6"/></svg><span>Block a sender</span></a>
+</nav></div>
+<div class="answers" id="answers-en"><p class="answer-count" role="status">20 help topics</p>
+<h2 class="category"><span class="swatch" data-hue="berry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 10h18 M7 15h3"/></svg></span>Plans & billing</h2>
+<section id="restore-en" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">Restore a purchase or get access back</span><small class="search-hint">Use the original purchase or refresh an assigned spot.</small></h3></summary>
+<div class="answer-copy"><p class="route"><b>If you paid,</b> sign in with the same adult account and choose the household you used for the purchase. In <b>Settings → Household membership</b>, choose <b>Restore Purchases</b> with the Apple Account that paid.</p>
+<p><b>Someone else paid?</b> Ask them to check your planning spot. Open Household membership and tap <b>Refresh my planning access</b>. Only the buyer can restore the purchase.</p>
+<p>Can’t see membership? Check your <a href="#signin-code-en">sign-in</a> and household first. If it’s still missing, <a href="#contact-en">contact support</a> before paying again.</p>
+<p>For your private lists on a new iPhone, follow the <a href="#recovery-en">steps for moving records</a>.</p>
+<div class="focus-example"><div><strong>On your iPhone</strong>
+<span>Restore Purchases uses the original Apple Account. If someone else paid, ask them to check your planning spot.</span><button type="button" hidden data-full="../examples/restore-en-900.webp" aria-haspopup="dialog">Enlarge screenshot</button></div>
+<img src="../examples/restore-en-300.webp" alt="" loading="lazy" width="300" height="186"></div></div></details></section>
+<section id="renewal-en" tabindex="-1"><details class="answer" open><summary><h3>Check or cancel a renewal</h3></summary>
+<div class="answer-copy"><p>The adult who paid can open <a href="https://apps.apple.com/account/subscriptions/">Apple Subscriptions</a> to see the renewal date or cancel. In the app, look for <b>Household membership → Manage Subscription</b>.</p>
+<p>Deleting your app account or turning off reminder emails leaves Apple billing active. For a past charge, see <a href="#refund-en">how to request a refund</a>.</p></div></details></section>
+<section id="refund-en" tabindex="-1"><details class="answer" open><summary><h3>Ask Apple for a refund</h3></summary>
+<div class="answer-copy"><p>Use the Apple Account that paid. At <a href="https://reportaproblem.apple.com/">reportaproblem.apple.com</a>, request a refund, pick the reason and select the purchase. Apple decides whether the charge qualifies.</p><p><a href="https://support.apple.com/en-us/118223">Can’t find the charge?</a> To stop future payments, <a href="#renewal-en">cancel the renewal</a> separately.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="pond"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M6 7a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0 M16 4a3.5 3.5 0 0 1 0 7 M17 13q4 1 4 6"/></svg></span>Your household</h2>
+<section id="signin-code-en" tabindex="-1"><details class="answer" open><summary><h3>My household sign-in code hasn’t arrived</h3></summary><div class="answer-copy"><p>Check the email address you entered and look in your spam or junk folder. If you need another code, wait at least a minute before asking again.</p>
 <ol><li>Open <b>Settings → Household requests</b>. Under <b>Adult sign-in</b>, choose <b>Sign in</b> if you already have an account. Check the address and tap <b>Email me a code</b>.</li><li>Enter the six digits in <b>Email sign-in code</b> and tap <b>Verify code</b>. If the app says you’ve tried too many times, wait before trying again.</li></ol>
-<p>Still waiting? <a href="#contact-en">Email support</a> and tell us what you saw. Keep your code and password private.</p></div></details></section>
-<section id="message-safety-en" tabindex="-1"><details class="answer" open><summary><h2>Block a sender or report a message</h2></summary><div class="answer-copy"><p>Open <b>Settings → Household requests</b>. If you’re the assigned shopper, open <b>Review family requests</b> and find the other person’s request. If you sent the request, look under <b>My requests</b> for the shopper’s clarification.</p>
-<p>Choose <b>Report or block</b> beside the message when available.</p>
-<ul><li>To block the sender, tap <b>Block sender → Confirm block</b>.</li><li>To report the message, tap <b>Report privately</b>, choose a reason and tap <b>Send private report</b>. Choose <b>Include an excerpt</b> only if you want to share those words.</li></ul>
-<p>Want to do both? Send the report first, then choose <b>Block sender</b> on the confirmation screen. If the control is missing, <a href="#contact-en">contact support</a>. <a href="../privacy/?lang=en#reporting-en">See what a report contains</a>.</p></div></details></section>
-<section id="food-reminder-en" tabindex="-1"><details class="answer" open><summary><h2>Remind me to check food before its package date</h2></summary><div class="answer-copy"><p>Choose the day <em>you</em> want to check the food. Saving a printed date alone does not turn on an alert.</p>
-<ol><li>In <b>My Pantry</b>, open the batch of food. Use <b>Add the package date</b> if you want to keep what the label says.</li><li>Open <b>My check day</b>. Under <b>Check this food on</b>, pick a day before the package date. Tap <b>Save check date</b>.</li><li>Tap <b>Set up daily alerts</b>, choose your <b>Digest time</b> and tap <b>Turn on daily notifications</b>. Allow notifications if iPhone asks. If permission is off, use <b>Open notification settings</b>.</li></ol>
-<p>The reminder tells you when to check the food. It can’t tell whether food is safe to eat. <a href="https://roominthecart.com/iphone/food-inventory/#package-date">See the package-date example</a>.</p></div></details></section>
-<section id="household-invite-en" tabindex="-1"><details class="answer" open><summary><h2>Can I join a U.S. household from the Mexico App Store?</h2></summary><div class="answer-copy"><p>Yes. If another adult invites you to a U.S.-paid household, accept the invitation in the app. You can join with a Mexico App Store account. You don’t need a second subscription.</p>
+<p>Still waiting? <a href="#contact-en">Email support</a> and tell us what you saw. Keep your code and password private.</p><p>First time? If sign-up is available, choose <b>Create an account</b> and confirm you’re 18 or older. The code sent by email signs you in. A <a href="#household-invite-en">household invitation code</a> comes from the organizer.</p></div></details></section>
+<section id="household-invite-en" tabindex="-1"><details class="answer" open><summary><h3>Can I join a U.S. household from the Mexico App Store?</h3></summary><div class="answer-copy"><p>Yes. If another adult invites you to a U.S.-paid household, accept the invitation in the app. You can join with a Mexico App Store account. You don’t need a second subscription.</p>
 <p>To plan dinners together, ask the person who pays for Household to give you one of the two planning spots. You can request groceries without a planning spot when the trip accepts requests and you have permission.</p>
-<p>New Household subscriptions are unavailable in the Mexico App Store. <a href="https://roominthecart.com/free/#cross-border-invite">See how household access works in both countries</a>. <a href="#signin-code-en">Missing your sign-in code?</a></p></div></details></section>
-<section id="receipt-photo-en" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Enter a receipt the camera can’t read</span><small class="search-hint">Enter the items from a photo you can’t read.</small></h2></summary><div class="answer-copy"><p>If the photo screen offers <b>Type receipt lines</b>, tap it. You can also start from your pantry and enter the items by hand or paste them from a store email.</p><ol><li>Open <b>My Pantry → Add a receipt</b>. Under <b>File or text</b>, choose <b>Type or paste receipt lines</b>.</li><li>Enter one printed item per line. Include the price and currency when shown.</li><li>Tap <b>Review printed lines</b>. Choose the items you received, check their amounts and storage locations, then confirm what goes into your pantry.</li></ol>
-<p>Have a clearer screenshot? Tap <b>Choose photo or screenshot</b> if it appears. For a compatible PDF, image or text file in Files, use <b>Read a receipt file</b> under <b>File or text</b>.</p>
-<p>If you saved a draft, <a href="#receipt-draft-en">resume it on this iPhone</a>. If you still need help, <a href="#contact-en">contact support</a>.</p></div></details></section>
-<section id="offline-en" tabindex="-1"><details class="answer" open><summary><h2>Shop with your list offline</h2></summary><div class="answer-copy"><p>In <b>Shop</b>, open your private grocery list to arrange the aisles and mark the quantities you pick. Your pantry, saved records, price comparisons and manual dinner planning also work on your iPhone without an account.</p><p>You can type a product name or recipe when a barcode lookup, dictation or recipe website is unavailable. Prices come from the amounts you enter or review. You place grocery orders through your retailer.</p></div></details></section>
-<section id="receipt-draft-en" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Save or reopen an unfinished receipt</span><small class="search-hint">Reopen an unfinished review on this iPhone.</small></h2></summary><div class="answer-copy"><p>Before locking your iPhone or leaving the app, tap <b>Save draft on this iPhone</b> if the option appears. Leaving the app clears an unsaved review. If you return and have no draft, reopen or rescan the receipt to start again.</p>
-<p>If you changed a saved draft, tap <b>Update saved draft</b> before you lock the screen or leave. Only the last saved version is kept.</p>
-<p>On the same iPhone, open <b>History → Receipts and drafts</b> to resume or discard it. Check the date, amounts and storage locations, then confirm the lines you received to add food to your pantry.</p></div></details></section>
-<section id="renewal-en" tabindex="-1"><details class="answer" open><summary><h2>Check the renewal date or cancel a subscription</h2></summary><div class="answer-copy"><p>The adult who paid can open <a href="https://apps.apple.com/account/subscriptions/">Apple Subscriptions</a> to check the renewal date or cancel future renewal. If you enabled Mexico renewal emails, turning them off or deleting your app account leaves Apple billing in place.</p></div></details></section>
-<section id="household-en" tabindex="-1"><details class="answer" open><summary><h2>Who can plan together in a household?</h2></summary><div class="answer-copy"><p>If your app offers <b>Household membership</b>, Apple shows your storefront’s annual price before you decide. The adult who pays can name up to two adults in total to plan. An adult needs separate permission to see a shop’s budget.</p><p><a href="#restore-en">Restore a purchase</a> or <a href="#renewal-en">manage annual renewal</a>.</p><p>Household Annual is planned for the U.S. App Store. Only Free is planned for Mexico.</p><p>If household access is available to you, open <b>Household requests</b> in Settings. A sign-in code verifies your email address. Your existing private lists stay on the iPhone. Each household action shows which household and what information you choose to send.</p><p>Child enrollment is closed. An adult sign-in code verifies control of an inbox and does not grant a child access. <a href="#contact-en">Email us</a> for help with access or withdrawing consent.</p><p><a href="#signin-code-en">Get help with a missing code</a> · <a href="#household-invite-en">Join a U.S. household from Mexico</a>.</p></div></details></section>
-<section id="share-list-en" tabindex="-1"><details class="answer" open><summary><h2>Send someone a copy of your grocery list</h2></summary><div class="answer-copy"><ol><li>In <b>Shop</b>, tap <b>Add a grocery</b> and enter the item. Include the amount or price if you know it.</li><li>Open <b>List options</b>, then <b>Preview list copy</b>. Select the groceries to send.</li><li>Check the message, then choose who gets the copy.</li></ol><p>Free sends a dated copy. Later checkmarks stay on the original list. In an eligible U.S. shared trip, the assigned shopper may be able to share selected rows for live picking with one other eligible adult.</p></div></details></section>
-<section id="recovery-en" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Move saved grocery lists to a new iPhone or find an old receipt</span><small class="search-hint">Move selected lists, or share a readable copy of a receipt.</small></h2></summary><div class="answer-copy"><p class="receipt-first"><b>Looking for an old receipt?</b> On the original iPhone, open <b>History → Receipts and drafts</b> and choose the reviewed receipt.</p>
-<p>To share a readable copy, choose <b>Choose receipt details to share → Preview receipt copy → Share prepared text…</b>. The recovery file can include selected receipt references from a shop, but it won’t recreate standalone receipts, original photos or unfinished drafts. A <a href="#receipt-draft-en">saved draft</a> stays on its original iPhone.</p>
+<p>New Household subscriptions are unavailable in the Mexico App Store. <a href="https://roominthecart.com/free/#cross-border-invite">See how household access works in both countries</a>. <a href="#signin-code-en">Missing your sign-in code?</a></p><p>In <b>Household requests → Use an invitation</b>, enter the <b>Household invitation code</b> and confirm you’re an adult. Check the household name and your role. Leave the option to keep lists and plans private selected. Tap <b>Join with invitation</b>. If the code expired, <a href="#invite-adult-en">ask for a new one</a>.</p></div></details></section>
+<section id="invite-adult-en" tabindex="-1"><details class="answer" open><summary><h3>Send or replace an invitation</h3></summary>
+<div class="answer-copy"><p>If you organize the household, open <b>Household requests → People and invitations</b>. Choose <b>Create adult invitation → Share invitation code</b>. Send the code privately to that adult.</p><p>If the invitation expired, create a new one. <a href="#household-invite-en">See how to accept it</a>.</p></div></details></section>
+<section id="household-en" tabindex="-1"><details class="answer" open><summary><h3>Who can plan together in a household?</h3></summary><div class="answer-copy"><p>If your app offers <b>Household membership</b>, Apple shows your storefront’s annual price before you decide. The adult who pays can name up to two adults in total to plan. The buyer can use one of the two spots or give both to others. To assign a spot, open <b>Named adult seats → Assign a planning seat</b>. Budget access needs separate permission.</p><p><a href="#restore-en">Restore a purchase</a> or <a href="#renewal-en">manage annual renewal</a>.</p><p>Household Annual is planned for the U.S. App Store. New Household purchases are unavailable in the Mexico App Store.</p><p>If household access is available to you, open <b>Household requests</b> in Settings. A sign-in code verifies your email address. Your existing private lists stay on the iPhone. Each household action shows which household and what information you choose to send.</p><p>Child enrollment is closed. An adult sign-in code verifies control of an inbox and does not grant a child access. <a href="#contact-en">Email us</a> for help with access or withdrawing consent.</p><p><a href="#signin-code-en">Get help with a missing code</a> · <a href="#household-invite-en">Join a U.S. household from Mexico</a>.</p><p><a href="https://roominthecart.com/free/#compare-plans">Compare availability and price by country</a>.</p><p>To change someone’s access, ask the organizer to review <b>People and invitations</b> in Household requests. <a href="#contact-en">Contact support</a> if you can’t change a role.</p></div></details></section>
+<section id="message-safety-en" tabindex="-1"><details class="answer" open><summary><h3>Block a sender or report a message</h3></summary><div class="answer-copy"><p>Open <b>Settings → Household requests</b>. If you’re the assigned shopper, open <b>Review family requests</b> and find the other person’s request. If you sent the request, look under <b>My requests</b> for the shopper’s clarification.</p>
+<p>Choose <b>Report or block</b> beside the message when available.</p>
+<ul><li>To block the sender, tap <b>Block sender → Confirm block</b>.</li><li>To report the message, tap <b>Report privately</b>, choose a reason and select <b>Include an excerpt</b> only if you want to share those words. Check the text, then tap <b>Send private report</b>.</li></ul>
+<p>Want to do both? Send the report first, then choose <b>Block sender</b> on the confirmation screen. If the control is missing, <a href="#contact-en">contact support</a>. <a href="../privacy/?lang=en#reporting-en">See what a report contains</a>.</p></div></details></section>
+<section id="lost-phone-en" tabindex="-1"><details class="answer" open><summary><h3>I lost my iPhone. Who can cut off access?</h3></summary>
+<div class="answer-copy"><p>Ask your organizer or authorized guardian to open <b>Household requests → Household devices</b>. Check the date the phone joined and the device reference before ending its online access.</p><p>This leaves files on the phone and copies already shared in place. If you saved a file and its key, see <a href="#recovery-en">how to recover your records</a>.</p></div></details></section>
+<section id="delete-account-en" tabindex="-1"><details class="answer" open><summary><h3>Leave a household or delete my account</h3></summary>
+<div class="answer-copy"><p>Open <b>Settings → Household requests</b> when connected accounts are available.</p>
+<ul><li><b>Leave a household</b> takes you out of one household.</li><li>To permanently delete your account across households, choose <b>Account deletion → Review current responsibilities</b>. Check what will change before confirming.</li></ul>
+<p>Private records stay on your iPhone. If you pay for Household, <a href="#renewal-en">cancel renewal with Apple</a> separately. <a href="../privacy/?lang=en#deletion-en">See what is kept after deletion</a>.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="apricot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3l2 1 2-1 3 1 3-1 2 1 2-1v18l-2-1-2 1-3-1-3 1-2-1-2 1z M9 9h6 M9 14h4"/></svg></span>Receipts & records</h2>
+<section id="receipt-photo-en" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">Scan a receipt or enter it by hand</span><small class="search-hint">Try a screenshot, a file or a line for each item.</small></h3></summary><div class="answer-copy"><p>If the photo screen offers <b>Type receipt lines</b>, tap it. You can also start from your pantry and enter the items by hand or paste them from a store email.</p><ol><li>Open <b>My Pantry → Add a receipt</b>. Under <b>File or text</b>, choose <b>Type or paste receipt lines</b>.</li><li>Enter one printed item per line. Include the price and currency when shown.</li><li>Tap <b>Review printed lines</b>. Choose the items you received, check their amounts and storage locations, then confirm what goes into your pantry.</li></ol>
+<p>Have a clearer screenshot? Tap <b>Choose photo or screenshot</b> if it appears. For a compatible PDF, image or text file in Files, use <b>Open receipt file</b> under <b>File or text</b>.</p>
+<p>If you saved a draft, <a href="#receipt-draft-en">resume it on this iPhone</a>. If you still need help, <a href="#contact-en">contact support</a>.</p><p>Camera access off? You can use a saved image or type the items.</p>
+<div class="focus-example"><div><strong>On your iPhone</strong>
+<span>The printed line “Black beans 2.40” appears above the editable wording.</span><button type="button" hidden data-full="../examples/receipt-photo-en-900.webp" aria-haspopup="dialog">Enlarge screenshot</button></div>
+<img src="../examples/receipt-photo-en-300.webp" alt="" loading="lazy" width="300" height="209"></div></div></details></section>
+<section id="receipt-draft-en" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">My receipt disappeared when my iPhone locked</span><small class="search-hint">Look for a saved draft on this iPhone.</small></h3></summary>
+<div class="answer-copy"><p class="route">On the same iPhone, open <b>History → Receipts and drafts</b>. If you see your saved draft, open it to continue.</p>
+<p><strong>No draft?</strong> Leaving the app clears an unsaved review. Reopen the file or <a href="#receipt-photo-en">scan or type the receipt again</a>.</p>
+<p>Before you leave next time, tap <b>Save draft on this iPhone</b> if available. After editing, tap <b>Update saved draft</b>. Only the last saved version is kept.</p>
+<p>A draft keeps the text and your choices, without the original photo. If another draft is in the way, finish it first. Discard it only if you no longer need it. Confirm the items you received to add food to your pantry.</p>
+<div class="focus-example"><div><strong>On your iPhone</strong>
+<span>Receipt history shows Resume receipt draft for Willow Farm. One line is saved and none are selected yet.</span><button type="button" hidden data-full="../examples/receipt-draft-en-900.webp" aria-haspopup="dialog">Enlarge screenshot</button></div>
+<img src="../examples/receipt-draft-en-300.webp" alt="" loading="lazy" width="300" height="221"></div></div></details></section>
+<section id="recovery-en" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">Move saved grocery lists to a new iPhone or find an old receipt</span><small class="search-hint">Move selected lists, or share a readable copy of a receipt.</small></h3></summary><div class="answer-copy"><p class="receipt-first"><b>Looking for an old receipt?</b> On the original iPhone, open <b>History → Receipts and drafts</b> and choose the receipt under <b>Reviewed purchases</b> if shown.</p>
+<p>To share a readable copy, tap <b>Choose receipt details to share</b>, select the details, then tap <b>Preview receipt copy → Share prepared text…</b>. The recovery file can include selected receipt references from a shop, but it won’t recreate standalone receipts, original photos or unfinished drafts. A <a href="#receipt-draft-en">saved draft</a> stays on its original iPhone.</p>
 <p><b>To move selected shopping records to another iPhone, use an encrypted recovery file.</b></p>
 <ol><li>On the original iPhone, open <b>History → Export or recover records → File tools → Save a copy</b>. Select the shopping records you want and tap <b>View copy options → Encrypted personal recovery</b>.</li><li>Choose <b>Generate recovery key</b>. Keep the key somewhere safe and separate from the file. Confirm you saved it, then tap <b>Prepare encrypted recovery file → Save file…</b>.</li><li>On the new iPhone, open <b>File tools → Restore from a file</b>. Enter the key before tapping <b>Choose recovery or helper file…</b>, then review the copies. Tap <b>Import reviewed copies</b>.</li></ol>
-<p>For paid access, <a href="#restore-en">restore your Apple purchase</a>.</p><p>To remove a record, open its deletion option and review the scope before confirming. For pantry items, choose <b>Delete pantry data</b>. Copies saved in Files, sent to someone, or kept in a device backup are managed separately.</p><details><summary>Using iPhone build 12?</summary><p>In build 12, this option is under <b>Records → Recovery, exports and saved records</b>.</p></details></div></details></section>
-<section id="contact-en" tabindex="-1"><details class="answer" open><summary><h2>Email support about a problem</h2></summary><div class="answer-copy"><p>Email Venture House Group LLC at <a href="mailto:hello@roominthecart.com">hello@roominthecart.com</a>.</p><p>Tell us what you tapped, what you expected and what appeared. You can use made-up grocery names or amounts. Leave out receipts, private notes, recovery files and recovery keys.</p></div></details></section>
-<section id="summary-en" tabindex="-1"><details class="answer" open><summary><h2>Preview a support summary before sending it</h2></summary><div class="answer-copy"><p>Open <b>Settings → Support → Review support summary</b>. If you choose to share it, you can preview the app version and build, iOS version, interface language, build environment and whether service and membership settings are present. You choose where to send it. For help while offline, open <b>Settings → Help</b>.</p></div></details></section>
-<div class="empty" hidden><p>Try a short phrase such as “new phone” or “receipt”. You can also tell us what happened.</p><button type="button">Show all topics</button><a href="#contact-en">How to email support</a></div></div></div>
+<p>Lost your key? You’ll need a new file from the original iPhone. For paid access, <a href="#restore-en">restore your Apple purchase</a>.</p><p>To remove a record, open its deletion option and review the scope before confirming. For pantry items, choose <b>Delete pantry data</b>. Copies saved in Files, sent to someone, or kept in a device backup are managed separately.</p><details><summary>Using iPhone build 12?</summary><p>In build 12, this option is under <b>Records → Recovery, exports and saved records</b>.</p></details>
+<div class="focus-example"><div><strong>On your iPhone</strong>
+<span>A reviewed receipt from Mira Market shows Choose receipt details to share.</span><button type="button" hidden data-full="../examples/recovery-en-900.webp" aria-haspopup="dialog">Enlarge screenshot</button></div>
+<img src="../examples/recovery-en-300.webp" alt="" loading="lazy" width="300" height="131"></div></div></details></section>
+<section id="backup-en" tabindex="-1"><details class="answer" open><summary><h3>Back up my pantry or open a saved copy</h3></summary>
+<div class="answer-copy"><p>Go to <b>History → Export or recover records → File tools</b>. Choose <b>Pantry backups</b> if available.</p>
+<ol><li>Generate a key. Keep it somewhere safe, separate from the file. Check the private details and choose <b>Save current pantry to Files</b>.</li><li>To recover a copy, use the same key and <b>Choose pantry package from Files</b>. Review the contents before you choose <b>Apply pantry import → Open recovered pantry</b>.</li></ol>
+<p>You get a separate copy. Without the key, the app can’t open the saved file.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="leaf"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h3l3 12h10l3-8H6 M10 20h-1 M18 20h-1"/></svg></span>Groceries & reminders</h2>
+<section id="offline-en" tabindex="-1"><details class="answer" open><summary><h3>Shop with your list offline</h3></summary><div class="answer-copy"><p>In <b>Shop</b>, open your private grocery list to arrange the aisles and mark the quantities you pick. Your pantry, saved records, price comparisons and manual dinner planning also work on your iPhone without an account.</p><p>You can type a product name or recipe when a barcode lookup, dictation or recipe website is unavailable. Prices come from the amounts you enter or review. You place grocery orders through your retailer.</p><p>For example, you can mark two cans as picked without a signal. Reconnect to send the copy or see changes from your household.</p></div></details></section>
+<section id="share-list-en" tabindex="-1"><details class="answer" open><summary><h3>Send a copy or shop from a live list</h3></summary><div class="answer-copy"><ol><li>In <b>Shop</b>, tap <b>Add a grocery</b> and enter the item. Include the amount or price if you know it.</li><li>Open <b>List options</b>, then <b>Preview list copy</b>. Select the groceries to send.</li><li>Tap <b>Preview message → Choose how to send</b>. Check who will get the copy.</li></ol><p>Free sends a dated copy. Later checkmarks stay on the original list. In an eligible U.S. shared trip, the assigned shopper may be able to share selected rows for live picking with one other eligible adult.</p><p>For a live trip, open <b>Live shared list → Choose adult and rows</b>. Set <b>Shared until</b> and tap <b>Share selected rows</b>. Only the assigned shopper checks out. <a href="https://roominthecart.com/free/#milk-check">See how checkmarks work</a>.</p>
+<div class="focus-example"><div><strong>On your iPhone</strong>
+<span>In List options, choose Preview list copy.</span><button type="button" hidden data-full="../examples/share-list-en-676.webp" aria-haspopup="dialog">Enlarge screenshot</button></div>
+<img src="../examples/share-list-en-300.webp" alt="" loading="lazy" width="300" height="208"></div></div></details></section>
+<section id="food-reminder-en" tabindex="-1"><details class="answer" open><summary><h3>Remind me to check food before its package date</h3></summary><div class="answer-copy"><p>Choose the day <em>you</em> want to check the food. Saving a printed date alone does not turn on an alert.</p>
+<ol><li>In <b>My Pantry</b>, open the batch of food. Use <b>Add the package date</b> if you want to keep what the label says.</li><li>Open <b>My check day</b>. Under <b>Check this food on</b>, pick a day before the package date. Tap <b>Save check date</b>.</li><li>Tap <b>Set up daily alerts</b>, choose your <b>Digest time</b> and tap <b>Turn on daily notifications</b>. Allow notifications if iPhone asks. If permission is off, use <b>Open notification settings</b>.</li></ol>
+<p>The reminder tells you when to check the food. It can’t tell whether food is safe to eat. <a href="https://roominthecart.com/iphone/food-inventory/#package-date">See the package-date example</a>.</p><p>Missing a reminder? Check that some food is left in that batch. If alerts are already on, use <b>Review daily alerts</b> and check your iPhone notification settings.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="rose"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg></span>Getting support</h2>
+<section id="contact-en" tabindex="-1"><details class="answer" open><summary><h3>Email support about a problem</h3></summary><div class="answer-copy"><p>Email Venture House Group LLC at <a href="mailto:hello@roominthecart.com">hello@roominthecart.com</a>.</p><p>Tell us what you tapped, what you expected and what appeared. You can use made-up grocery names or amounts. Leave out receipts, private notes, recovery files and recovery keys.</p><p>Never send a password or a sign-in code. <a href="https://roominthecart.com/contact/">Open Contact to copy the address</a> or <a href="../privacy/?lang=en#rights-en">ask about your privacy rights</a>.</p></div></details></section>
+<section id="summary-en" tabindex="-1"><details class="answer" open><summary><h3>Preview a support summary before sending it</h3></summary><div class="answer-copy"><p>Open <b>Settings → Contact support → Review support summary</b>. If you choose to share it, you can preview the app version and build, iOS version, interface language, build environment and whether service and membership settings are present. Tap <b>Share support summary</b> to choose where to send it. For help while offline, open <b>Settings → Search offline help</b>.</p></div></details></section>
+<section id="language-en" tabindex="-1"><details class="answer" open><summary><h3>Change the app language</h3></summary>
+<div class="answer-copy"><p>Open <b>Settings → App language → Open iPhone settings</b>. Choose the language for Room in the Cart. Prices you saved keep their original currency.</p></div></details></section>
+<div class="empty" hidden><p>Try “receipt”, “code” or “new phone”. You can also tell us what happened.</p>
+<button type="button">Show all topics</button><a href="#contact-en">How to email support</a></div></div></div>
+<div class="letter">
+<img src="../pear-letter.webp" alt="" width="480" height="480" loading="lazy">
+<div><h2>Still need help?</h2>
+<p>Tell us what you tapped and what happened. Keep receipts, codes and passwords private.</p>
+<a href="https://roominthecart.com/contact/">Contact us <span aria-hidden="true">→</span></a></div></div>
+<dialog aria-labelledby="zoom-en"><header><strong id="zoom-en">iPhone example</strong>
+<button class="magnify" type="button" data-zoom="Full size" data-fit="Fit to screen" hidden></button>
+<button type="button" autofocus>Close</button></header><div class="pan" role="region" tabindex="0" aria-labelledby="zoom-en"><img alt=""></div></dialog>
 <footer><span>Venture House Group LLC</span><a href="../privacy/?lang=en#en">Privacy policy</a>
 <a href="https://roominthecart.com/">Room in the Cart website</a>
 <a href="https://roominthecart.com/contact/">Contact us</a>
-</footer></article><article lang="es" id="es" tabindex="-1"><header class="page-intro"><div><h1>Ayuda con la app para iPhone</h1><p class="intro">Encuentra ayuda con tu hogar, recordatorios de alimentos, listas del súper y tickets.</p>
-<div class="topic-search" role="search" hidden><label for="search-es">¿Con qué necesitas ayuda?</label><input type="search" id="search-es" aria-controls="answers-es" placeholder="Ticket, iPhone nuevo…" autocomplete="off"></div></div><a class="peer" href="../privacy/?lang=es#es">Política de privacidad <span aria-hidden="true">→</span></a></header>
-<div class="reading"><div class="index"><h2>Problemas frecuentes</h2><nav class="topics" aria-label="Problemas frecuentes"><a href="#restore-es">Ya pagué</a>
-<a href="#receipt-photo-es">No se lee la foto de mi ticket</a>
-<a href="#offline-es">Usar mi lista sin conexión</a>
-<a href="#receipt-draft-es">Se bloqueó mi iPhone al revisar un ticket</a>
-<a href="#signin-code-es">No me llega el código</a>
-<a href="#message-safety-es">Bloquear o reportar un mensaje</a></nav><a class="contact-shortcut" href="#contact-es">¿Necesitas escribirnos?</a></div><div class="answers" id="answers-es"><p class="answer-count" role="status">14 temas de ayuda</p>
-<section id="restore-es" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Restaurar una compra después de reinstalar la app</span><small class="search-hint">Recupera el acceso de pago al hogar por medio de Apple.</small></h2></summary><div class="answer-copy"><p>Si reinstalaste la app o cambiaste de teléfono, usa la cuenta de Apple con la que pagaste. Abre <b>Membresía del hogar</b> cuando aparezca y toca <b>Restaurar compras</b> para recuperar el acceso de pago.</p><p>Para llevar tus registros privados al nuevo iPhone, sigue los <a href="#recovery-es">pasos para trasladar los registros</a>.</p><p>La membresía anual del hogar está prevista para la App Store de Estados Unidos. En México solo está previsto el plan gratis.</p></div></details></section>
-<section id="signin-code-es" tabindex="-1"><details class="answer" open><summary><h2>No me llega el código para entrar al hogar</h2></summary><div class="answer-copy"><p>Revisa que hayas escrito bien tu correo y busca el mensaje en la carpeta de correo no deseado o spam. Si necesitas otro código, espera al menos un minuto antes de pedirlo.</p>
+</footer></article><article lang="es" id="es" tabindex="-1"><header class="page-intro">
+<div class="find">
+<div><p class="kicker">Centro de ayuda</p><h1>Ayuda con la <em>app para iPhone</em></h1></div>
+<img src="../pear-help.webp" width="480" height="480" alt="" fetchpriority="high">
+<div class="topic-search" role="search" hidden>
+<label for="search-es">¿Con qué necesitas ayuda?</label>
+<div class="search-field"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6"/></svg>
+<input type="search" id="search-es" aria-controls="answers-es" placeholder="Busca ayuda, p. ej. “ticket”" autocomplete="off" spellcheck="false" enterkeyhint="search">
+<button type="button" class="clear" aria-label="Borrar búsqueda" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 6l12 12 M6 18L18 6"/></svg></button></div></div></div>
+<div class="help-links"><a class="peer" href="../privacy/?lang=es#es">Privacidad</a>
+<a class="contact-shortcut" href="#contact-es">Contactar a soporte <span aria-hidden="true">→</span></a></div></header>
+<div class="reading">
+<div class="index"><h2>Respuestas rápidas</h2>
+<nav class="topics" aria-label="Respuestas rápidas">
+<a href="#restore-es" data-hue="leaf"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 10h18 M7 15h3"/></svg><span>Ya pagué</span></a>
+<a href="#signin-code-es" data-hue="berry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span>No llega el código</span></a>
+<a href="#receipt-photo-es" data-hue="apricot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V4h5 M16 4h5v5 M3 15v5h5 M16 20h5v-5 M7 12h10"/></svg><span>No lee mi ticket</span></a>
+<a href="#receipt-draft-es" data-hue="apricot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4v5h5 M4 9a9 9 0 1 1 .3 7 M12 7v6l3 2"/></svg><span>Perdí mi borrador</span></a>
+<a href="#offline-es" data-hue="leaf"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h3l3 12h10l3-8H6 M10 20h-1 M18 20h-1"/></svg><span>Sin conexión</span></a>
+<a href="#message-safety-es" data-hue="berry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2L4 5v6q0 7 8 11 8-4 8-11V5z M8 12l3 3 5-6"/></svg><span>Bloquear a alguien</span></a>
+</nav></div>
+<div class="answers" id="answers-es"><p class="answer-count" role="status">20 temas de ayuda</p>
+<h2 class="category"><span class="swatch" data-hue="berry"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 10h18 M7 15h3"/></svg></span>Planes y pagos</h2>
+<section id="restore-es" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">Restaurar una compra o recuperar el acceso</span><small class="search-hint">Usa la compra original o actualiza tu acceso.</small></h3></summary>
+<div class="answer-copy"><p class="route"><b>Si tú pagaste,</b> entra con la misma cuenta de adulto y elige el hogar con el que hiciste la compra. En <b>Configuración → Membresía del hogar</b>, toca <b>Restaurar compras</b> con la cuenta de Apple que usaste para pagar.</p>
+<p><b>¿Pagó otra persona?</b> Pídele que revise tu lugar para planear. En Membresía del hogar, toca <b>Actualizar mi acceso a la planificación</b>. Solo quien pagó puede restaurar la compra.</p>
+<p>¿No ves la membresía? Revisa tu <a href="#signin-code-es">inicio de sesión</a> y el hogar que elegiste. Si no aparece, <a href="#contact-es">escribe a soporte</a> antes de volver a pagar.</p>
+<p>Para llevar tus listas privadas a otro iPhone, sigue los <a href="#recovery-es">pasos para trasladar los registros</a>.</p>
+<div class="focus-example"><div><strong>En tu iPhone</strong>
+<span>Usa la cuenta de Apple con la que pagaste. Si pagó otra persona, pídele que revise tu lugar para planear.</span><button type="button" hidden data-full="../examples/restore-es-900.webp" aria-haspopup="dialog">Ampliar captura</button></div>
+<img src="../examples/restore-es-300.webp" alt="" loading="lazy" width="300" height="155"></div></div></details></section>
+<section id="renewal-es" tabindex="-1"><details class="answer" open><summary><h3>Consultar o cancelar una renovación</h3></summary>
+<div class="answer-copy"><p>Quien pagó puede abrir <a href="https://apps.apple.com/account/subscriptions/">Suscripciones de Apple</a> para ver la fecha de renovación o cancelar. En la app, busca <b>Membresía del hogar → Administrar suscripción</b>.</p>
+<p>Si eliminas tu cuenta de la app o desactivas los avisos por correo, Apple seguirá cobrando la suscripción. Para un cobro anterior, consulta <a href="#refund-es">cómo pedir un reembolso</a>.</p></div></details></section>
+<section id="refund-es" tabindex="-1"><details class="answer" open><summary><h3>Pedir un reembolso a Apple</h3></summary>
+<div class="answer-copy"><p>Usa la cuenta de Apple con la que pagaste. En <a href="https://reportaproblem.apple.com/">reportaproblem.apple.com</a>, pide un reembolso, elige el motivo y selecciona la compra. Apple decide si procede.</p><p><a href="https://support.apple.com/es-mx/118223">¿No encuentras el cobro?</a> Para evitar más cargos, <a href="#renewal-es">cancela la renovación</a> por separado.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="pond"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M6 7a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0 M16 4a3.5 3.5 0 0 1 0 7 M17 13q4 1 4 6"/></svg></span>Tu hogar</h2>
+<section id="signin-code-es" tabindex="-1"><details class="answer" open><summary><h3>No me llega el código para entrar al hogar</h3></summary><div class="answer-copy"><p>Revisa que hayas escrito bien tu correo y busca el mensaje en la carpeta de correo no deseado o spam. Si necesitas otro código, espera al menos un minuto antes de pedirlo.</p>
 <ol><li>Abre <b>Configuración → Solicitudes del hogar</b>. En <b>Acceso para adultos</b>, elige <b>Iniciar sesión</b> si ya tienes una cuenta. Comprueba tu dirección y toca <b>Enviarme un código por correo</b>.</li><li>Escribe los seis dígitos en <b>Código de acceso del correo</b> y toca <b>Verificar código</b>. Si la app indica que ya hiciste demasiados intentos, espera antes de volver a probar.</li></ol>
-<p>¿Sigues sin recibirlo? <a href="#contact-es">Escríbenos a soporte</a> y cuéntanos qué apareció en la pantalla. Guarda tu código y tu contraseña en privado.</p></div></details></section>
-<section id="message-safety-es" tabindex="-1"><details class="answer" open><summary><h2>Bloquear a una persona o reportar un mensaje</h2></summary><div class="answer-copy"><p>Abre <b>Configuración → Solicitudes del hogar</b>. Si te toca hacer la compra, abre <b>Revisar solicitudes de la familia</b> y busca la solicitud de la otra persona. Si tú enviaste la solicitud, busca la aclaración de quien hace la compra en <b>Mis solicitudes</b>.</p>
-<p>Toca <b>Reportar o bloquear</b> junto al mensaje si aparece la opción.</p>
-<ul><li>Para bloquear a la persona, toca <b>Bloquear a quien envió el mensaje → Confirmar bloqueo</b>.</li><li>Para reportar el mensaje, toca <b>Reportar en privado</b>, elige el motivo y toca <b>Enviar reporte privado</b>. Elige <b>Incluir un fragmento</b> solo si quieres compartir esas palabras.</li></ul>
-<p>¿Quieres hacer las dos cosas? Envía primero el reporte. En la confirmación podrás bloquear a la persona. Si no ves la opción, <a href="#contact-es">escríbenos a soporte</a>. <a href="../privacy/?lang=es#reporting-es">Consulta qué incluye un reporte</a>.</p></div></details></section>
-<section id="food-reminder-es" tabindex="-1"><details class="answer" open><summary><h2>Recibir un recordatorio antes de la fecha del envase</h2></summary><div class="answer-copy"><p>Elige el día en que <em>tú</em> quieres revisar el alimento. Guardar la fecha impresa por sí sola no activa un aviso.</p>
-<ol><li>En <b>Mi despensa</b>, abre el lote del alimento. Usa <b>Añadir la fecha del envase</b> si quieres guardar lo que dice la etiqueta.</li><li>Abre <b>Mi día de revisión</b>. En <b>Revisar este alimento el</b>, elige un día anterior a la fecha del envase y toca <b>Guardar fecha de revisión</b>.</li><li>Toca <b>Configurar avisos diarios</b>, elige la <b>Hora del aviso</b> y toca <b>Activar las notificaciones diarias</b>. Si el iPhone te pide permiso, permite las notificaciones. Si están desactivadas, toca <b>Abrir la configuración de avisos</b>.</li></ol>
-<p>El aviso te recuerda cuándo revisar el alimento. No indica si aún es seguro comerlo. <a href="https://roominthecart.com/es/iphone/inventario-de-alimentos/#package-date">Ver el ejemplo de la fecha del envase</a>.</p></div></details></section>
-<section id="household-invite-es" tabindex="-1"><details class="answer" open><summary><h2>¿Puedo unirme a un hogar de EE. UU. si mi App Store es la de México?</h2></summary><div class="answer-copy"><p>Sí. Si una persona adulta te invita a un hogar con un plan de Estados Unidos, acepta la invitación en la app. Puedes unirte con una cuenta de la App Store de México. No necesitas otra suscripción.</p>
+<p>¿Sigues sin recibirlo? <a href="#contact-es">Escríbenos a soporte</a> y cuéntanos qué apareció en la pantalla. Guarda tu código y tu contraseña en privado.</p><p>¿Es tu primera vez? Si está disponible, elige <b>Crear una cuenta</b> y confirma que tienes al menos 18 años. El código del correo sirve para iniciar sesión. Quien organiza el hogar te da el <a href="#household-invite-es">código de invitación</a>.</p></div></details></section>
+<section id="household-invite-es" tabindex="-1"><details class="answer" open><summary><h3>¿Puedo unirme a un hogar de EE. UU. si mi App Store es la de México?</h3></summary><div class="answer-copy"><p>Sí. Si una persona adulta te invita a un hogar con un plan de Estados Unidos, acepta la invitación en la app. Puedes unirte con una cuenta de la App Store de México. No necesitas otra suscripción.</p>
 <p>Para planear cenas juntos, pídele a quien paga el plan Hogar que te asigne uno de los dos lugares. Puedes pedir productos sin ocupar un lugar si la compra acepta solicitudes y tienes permiso.</p>
-<p>En la App Store de México no puedes contratar un plan Hogar nuevo. <a href="https://roominthecart.com/es/plan-gratis/#cross-border-invite">Ver cómo funciona el acceso en ambos países</a>. <a href="#signin-code-es">¿No te llega el código de acceso?</a></p></div></details></section>
-<section id="receipt-photo-es" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Anotar un ticket que la cámara no puede leer</span><small class="search-hint">Anota los productos de una foto que no se lee.</small></h2></summary><div class="answer-copy"><p>Si ves <b>Escribir las líneas del recibo</b> al revisar la foto, toca esa opción. También puedes empezar desde tu despensa y escribir los productos o pegarlos de un correo de la tienda.</p><ol><li>Abre <b>Mi despensa → Añadir un recibo</b>. En <b>Archivo o texto</b>, toca <b>Escribe o pega las líneas del recibo</b>.</li><li>Escribe cada producto en un renglón distinto. Incluye el precio y la moneda si aparecen en el ticket.</li><li>Toca <b>Revisar líneas impresas</b>. Elige los productos que recibiste, revisa las cantidades y dónde vas a guardarlos, y confirma lo que agregarás a tu despensa.</li></ol>
+<p>En la App Store de México no puedes contratar un plan Hogar nuevo. <a href="https://roominthecart.com/es/plan-gratis/#cross-border-invite">Ver cómo funciona el acceso en ambos países</a>. <a href="#signin-code-es">¿No te llega el código de acceso?</a></p><p>En <b>Solicitudes del hogar → Usar una invitación</b>, pega el <b>Código de invitación al hogar</b> y confirma que eres mayor de edad. Verifica el nombre del hogar y tu función. Deja marcada la opción para mantener tus listas y planes privados. Toca <b>Unirse con una invitación</b>. Si venció el código, <a href="#invite-adult-es">pide otro</a>.</p></div></details></section>
+<section id="invite-adult-es" tabindex="-1"><details class="answer" open><summary><h3>Enviar o renovar una invitación</h3></summary>
+<div class="answer-copy"><p>Si organizas el hogar, abre <b>Solicitudes del hogar → Personas e invitaciones</b>. Toca <b>Crear invitación para un adulto → Compartir código de invitación</b>. Envía el código en privado a esa persona.</p><p>Si venció la invitación, crea otra. <a href="#household-invite-es">Cómo aceptarla</a>.</p></div></details></section>
+<section id="household-es" tabindex="-1"><details class="answer" open><summary><h3>¿Quién puede planear las compras del hogar?</h3></summary><div class="answer-copy"><p>Si ves <b>Membresía del hogar</b>, Apple muestra el precio anual de tu tienda antes de que decidas. Quien paga puede elegir por nombre a un máximo de dos personas adultas en total para planear las compras. Quien paga puede ocupar un lugar o asignar los dos a otras personas. Entra en <b>Lugares de planificación para adultos → Asignar un lugar para planear</b>. Para ver el presupuesto de una compra se necesita un permiso aparte.</p><p><a href="#restore-es">Restaura una compra</a> o <a href="#renewal-es">administra la renovación anual</a>.</p><p>La membresía anual del hogar está prevista para la App Store de Estados Unidos. La App Store de México no ofrece nuevas suscripciones a Hogar.</p><p>Si tienes acceso a un hogar conectado, abre <b>Solicitudes del hogar</b> en Configuración. Un código de acceso verifica tu correo. Tus listas privadas permanecen en el iPhone. Las acciones del hogar indican a qué hogar corresponden y qué información decides enviar.</p><p>La inscripción de menores está cerrada. El código que recibe una persona adulta verifica el acceso a su correo. El código no autoriza el acceso de un menor. <a href="#contact-es">Escríbenos</a> si necesitas ayuda con el acceso o para retirar el consentimiento.</p><p><a href="#signin-code-es">Qué hacer si no llega el código</a> · <a href="#household-invite-es">Unirme desde México a un hogar de EE. UU.</a>.</p><p><a href="https://roominthecart.com/es/plan-gratis/#compare-plans">Consulta el precio y la disponibilidad por país</a>.</p><p>Para cambiar el acceso de alguien, pide a quien organiza el hogar que revise <b>Personas e invitaciones</b> en Solicitudes del hogar. <a href="#contact-es">Escribe a soporte</a> si no puedes cambiar una función.</p></div></details></section>
+<section id="message-safety-es" tabindex="-1"><details class="answer" open><summary><h3>Bloquear a una persona o reportar un mensaje</h3></summary><div class="answer-copy"><p>Abre <b>Configuración → Solicitudes del hogar</b>. Si te toca hacer la compra, abre <b>Revisar solicitudes de la familia</b> y busca la solicitud de la otra persona. Si tú enviaste la solicitud, busca la aclaración de quien hace la compra en <b>Mis solicitudes</b>.</p>
+<p>Toca <b>Reportar o bloquear</b> junto al mensaje si aparece la opción.</p>
+<ul><li>Para bloquear a la persona, toca <b>Bloquear a quien envió el mensaje → Confirmar bloqueo</b>.</li><li>Para reportar el mensaje, toca <b>Reportar en privado</b>, elige el motivo. Marca <b>Incluir un fragmento</b> solo si quieres compartir esas palabras. Revisa el texto y toca <b>Enviar reporte privado</b>.</li></ul>
+<p>¿Quieres hacer las dos cosas? Envía primero el reporte. En la confirmación podrás bloquear a la persona. Si no ves la opción, <a href="#contact-es">escríbenos a soporte</a>. <a href="../privacy/?lang=es#reporting-es">Consulta qué incluye un reporte</a>.</p></div></details></section>
+<section id="lost-phone-es" tabindex="-1"><details class="answer" open><summary><h3>Perdí mi iPhone. ¿Quién puede quitarle el acceso?</h3></summary>
+<div class="answer-copy"><p>Pide a quien organiza el hogar o a tu tutor autorizado que abra <b>Solicitudes del hogar → Dispositivos del hogar</b>. Antes de quitarle el acceso en línea, revisen la fecha de registro y la referencia del dispositivo.</p><p>Los archivos del iPhone y las copias que ya compartiste se conservan. Si guardaste un archivo y su clave, consulta <a href="#recovery-es">cómo recuperar tus registros</a>.</p></div></details></section>
+<section id="delete-account-es" tabindex="-1"><details class="answer" open><summary><h3>Salir de un hogar o eliminar mi cuenta</h3></summary>
+<div class="answer-copy"><p>Abre <b>Configuración → Solicitudes del hogar</b> cuando las cuentas conectadas estén disponibles.</p>
+<ul><li><b>Salir de un hogar</b> solo te quita de ese hogar.</li><li>Para eliminar tu cuenta de forma permanente en todos los hogares, toca <b>Eliminación de la cuenta → Revisar mis responsabilidades actuales</b>. Revisa los cambios antes de confirmar.</li></ul>
+<p>Tus registros privados se quedan en tu iPhone. Si pagas el plan Hogar, <a href="#renewal-es">cancela la renovación con Apple</a> por separado. <a href="../privacy/?lang=es#deletion-es">Qué datos se conservan al eliminar la cuenta</a>.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="apricot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3l2 1 2-1 3 1 3-1 2 1 2-1v18l-2-1-2 1-3-1-3 1-2-1-2 1z M9 9h6 M9 14h4"/></svg></span>Tickets e historial</h2>
+<section id="receipt-photo-es" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">Escanear un ticket o escribirlo a mano</span><small class="search-hint">Anota los productos de una foto que no se lee.</small></h3></summary><div class="answer-copy"><p>Si ves <b>Escribir las líneas del recibo</b> al revisar la foto, toca esa opción. También puedes empezar desde tu despensa y escribir los productos o pegarlos de un correo de la tienda.</p><ol><li>Abre <b>Mi despensa → Añadir un recibo</b>. En <b>Archivo o texto</b>, toca <b>Escribe o pega las líneas del recibo</b>.</li><li>Escribe cada producto en un renglón distinto. Incluye el precio y la moneda si aparecen en el ticket.</li><li>Toca <b>Revisar líneas impresas</b>. Elige los productos que recibiste, revisa las cantidades y dónde vas a guardarlos, y confirma lo que agregarás a tu despensa.</li></ol>
 <p>¿Tienes una captura más clara? Si aparece <b>Elegir foto o captura de pantalla</b>, toca esa opción. Para usar un PDF, imagen o archivo de texto compatible desde Archivos, toca <b>Abrir archivo</b> en <b>Archivo o texto</b>.</p>
-<p>Si guardaste un borrador, <a href="#receipt-draft-es">retómalo en este iPhone</a>. Si aún necesitas ayuda, <a href="#contact-es">escríbenos</a>.</p></div></details></section>
-<section id="offline-es" tabindex="-1"><details class="answer" open><summary><h2>Usar mi lista del súper sin señal</h2></summary><div class="answer-copy"><p>En <b>Compras</b>, abre tu lista privada del súper para ordenar los pasillos y marcar las cantidades que llevas. La despensa, los registros guardados, la comparación de precios y la planificación manual de cenas también funcionan en el iPhone sin crear una cuenta.</p><p>Puedes escribir el nombre de un producto o una receta cuando no tengas acceso a la consulta de códigos de barras, al dictado o al sitio de recetas. Los precios salen de los importes que anotas o revisas. Los pedidos se hacen directamente con la tienda.</p></div></details></section>
-<section id="receipt-draft-es" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Guardar un ticket pendiente o volver a abrirlo</span><small class="search-hint">Retoma una revisión pendiente en este iPhone.</small></h2></summary><div class="answer-copy"><p>Antes de bloquear el iPhone o salir de la app, toca <b>Guardar borrador en este iPhone</b> si aparece esa opción. Al salir de la app se borra la revisión sin guardar. Si vuelves y no tienes un borrador, abre o escanea el ticket otra vez.</p>
-<p>Si cambiaste un borrador, toca <b>Actualizar el borrador guardado</b> antes de bloquear la pantalla o salir. Solo se conserva la última versión que guardaste.</p>
-<p>En el mismo iPhone, abre <b>Historial → Recibos y borradores</b> para retomar o descartar el borrador. Revisa la fecha, las cantidades y dónde vas a guardar cada alimento. Confirma los renglones de lo que recibiste para agregarlo a la despensa.</p></div></details></section>
-<section id="renewal-es" tabindex="-1"><details class="answer" open><summary><h2>Consultar la fecha de renovación o cancelar la suscripción</h2></summary><div class="answer-copy"><p>La persona adulta que pagó puede abrir <a href="https://apps.apple.com/account/subscriptions/">Suscripciones de Apple</a> para consultar la fecha de renovación o cancelar las renovaciones futuras. Si activaste los avisos de renovación en México, la facturación de Apple continúa aunque desactives los correos o elimines tu cuenta de la app.</p></div></details></section>
-<section id="household-es" tabindex="-1"><details class="answer" open><summary><h2>¿Quién puede planear las compras del hogar?</h2></summary><div class="answer-copy"><p>Si ves <b>Membresía del hogar</b>, Apple muestra el precio anual de tu tienda antes de que decidas. Quien paga puede elegir por nombre a un máximo de dos personas adultas en total para planear las compras. Para ver el presupuesto de una compra se necesita un permiso aparte.</p><p><a href="#restore-es">Restaura una compra</a> o <a href="#renewal-es">administra la renovación anual</a>.</p><p>La membresía anual del hogar está prevista para la App Store de Estados Unidos. En México solo está previsto el plan gratis.</p><p>Si tienes acceso a un hogar conectado, abre <b>Solicitudes del hogar</b> en Configuración. Un código de acceso verifica tu correo. Tus listas privadas permanecen en el iPhone. Las acciones del hogar indican a qué hogar corresponden y qué información decides enviar.</p><p>La inscripción de menores está cerrada. El código que recibe una persona adulta verifica el acceso a su correo. El código no autoriza el acceso de un menor. <a href="#contact-es">Escríbenos</a> si necesitas ayuda con el acceso o para retirar el consentimiento.</p><p><a href="#signin-code-es">Qué hacer si no llega el código</a> · <a href="#household-invite-es">Unirme desde México a un hogar de EE. UU.</a>.</p></div></details></section>
-<section id="share-list-es" tabindex="-1"><details class="answer" open><summary><h2>Enviar una copia de mi lista del súper</h2></summary><div class="answer-copy"><ol><li>En <b>Compras</b>, toca <b>Agregar un producto</b> y escribe su nombre. Si sabes la cantidad o el precio, también puedes anotarlos.</li><li>Abre <b>Opciones de la lista</b> y toca <b>Vista previa de la lista</b>. Selecciona los productos que vas a enviar.</li><li>Revisa el mensaje y elige a quién enviarle la copia.</li></ol><p>Con el plan gratis envías una copia con fecha. Las marcas que hagas después quedan en la lista original. En una compra compartida que lo admita en Estados Unidos, quien hace el súper puede compartir algunos renglones con otra persona adulta autorizada para marcarlos en tiempo real.</p></div></details></section>
-<section id="recovery-es" tabindex="-1"><details class="answer" open><summary><h2><span class="answer-title">Pasar mis listas del súper a otro iPhone o encontrar un ticket anterior</span><small class="search-hint">Pasa las listas que elijas o comparte una copia de un ticket.</small></h2></summary><div class="answer-copy"><p class="receipt-first"><b>¿Buscas un ticket anterior?</b> En el iPhone original, abre <b>Historial → Recibos y borradores</b> y elige el recibo que ya revisaste.</p>
-<p>Para compartir una copia que se pueda leer, toca <b>Elegir qué datos del recibo compartir → Ver la copia del recibo → Compartir texto preparado…</b>. El archivo de recuperación puede incluir referencias de recibos de una compra que hayas seleccionado. No recupera recibos independientes, fotos originales ni borradores pendientes. Un <a href="#receipt-draft-es">borrador guardado</a> se queda en el iPhone original.</p>
+<p>Si guardaste un borrador, <a href="#receipt-draft-es">retómalo en este iPhone</a>. Si aún necesitas ayuda, <a href="#contact-es">escríbenos</a>.</p><p>¿No tienes acceso a la cámara? Puedes usar una imagen guardada o escribir los productos.</p>
+<div class="focus-example"><div><strong>En tu iPhone</strong>
+<span>El renglón impreso “Tortillas de maíz MXN 24.00” aparece arriba del texto que puedes corregir.</span><button type="button" hidden data-full="../examples/receipt-photo-es-900.webp" aria-haspopup="dialog">Ampliar captura</button></div>
+<img src="../examples/receipt-photo-es-300.webp" alt="" loading="lazy" width="300" height="207"></div></div></details></section>
+<section id="receipt-draft-es" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">Mi ticket desapareció al bloquearse el iPhone</span><small class="search-hint">Busca un borrador guardado en este iPhone.</small></h3></summary>
+<div class="answer-copy"><p class="route">En el mismo iPhone, abre <b>Historial → Recibos y borradores</b>. Si ves el borrador guardado, ábrelo para continuar.</p>
+<p><strong>¿No aparece?</strong> Al salir de la app se borra la revisión sin guardar. Vuelve a abrir el archivo o <a href="#receipt-photo-es">escanea o escribe el ticket otra vez</a>.</p>
+<p>La próxima vez, antes de salir, toca <b>Guardar borrador en este iPhone</b> si aparece. Después de editarlo, toca <b>Actualizar el borrador guardado</b>. Solo se conserva la última versión que guardaste.</p>
+<p>El borrador conserva el texto y tus elecciones, sin la foto original. Si ya hay otro borrador, termínalo primero. Descártalo solo si ya no lo necesitas. Confirma lo que recibiste para agregarlo a tu despensa.</p>
+<div class="focus-example"><div><strong>En tu iPhone</strong>
+<span>El borrador ya está guardado en este iPhone. Toca Actualizar el borrador guardado para conservar los cambios.</span><button type="button" hidden data-full="../examples/receipt-draft-es-750.webp" aria-haspopup="dialog">Ampliar captura</button></div>
+<img src="../examples/receipt-draft-es-300.webp" alt="" loading="lazy" width="300" height="216"></div></div></details></section>
+<section id="recovery-es" tabindex="-1"><details class="answer" open><summary><h3><span class="answer-title">Pasar mis listas del súper a otro iPhone o encontrar un ticket anterior</span><small class="search-hint">Pasa las listas que elijas o comparte una copia de un ticket.</small></h3></summary><div class="answer-copy"><p class="receipt-first"><b>¿Buscas un ticket anterior?</b> En el iPhone original, abre <b>Historial → Recibos y borradores</b> y elige el ticket en <b>Compras revisadas</b> si aparece.</p>
+<p>Para compartir una copia que se pueda leer, toca <b>Elegir qué datos del recibo compartir</b>, selecciona los datos y toca <b>Ver la copia del recibo → Compartir texto preparado…</b>. El archivo de recuperación puede incluir referencias de recibos de una compra que hayas seleccionado. No recupera recibos independientes, fotos originales ni borradores pendientes. Un <a href="#receipt-draft-es">borrador guardado</a> se queda en el iPhone original.</p>
 <p><b>Para pasar los registros de compras que elijas a otro iPhone, usa un archivo de recuperación cifrado.</b></p>
 <ol><li>En el iPhone original, abre <b>Historial → Exportar o recuperar registros → Opciones de archivos → Guardar una copia</b>. Elige los registros y toca <b>Ver opciones de copia → Recuperación personal cifrada</b>.</li><li>Toca <b>Generar clave de recuperación</b>. Guarda la clave en un lugar seguro y separado del archivo. Confirma que la guardaste. Toca <b>Preparar archivo de recuperación cifrado → Guardar archivo…</b>.</li><li>En el nuevo iPhone, abre <b>Opciones de archivos → Recuperar desde un archivo</b>. Escribe la clave antes de tocar <b>Elegir archivo de recuperación o de ayuda…</b>. Revisa las copias. Toca <b>Importar las copias revisadas</b>.</li></ol>
-<p>Para recuperar el acceso de pago, <a href="#restore-es">restaura la compra de Apple</a>.</p><p>Para eliminar un registro, abre su opción de eliminación y revisa qué se borrará antes de confirmar. Para la despensa, elige <b>Eliminar datos de la despensa</b>. Las copias guardadas en Archivos, enviadas a otra persona o incluidas en un respaldo del dispositivo se gestionan por separado.</p><details><summary>¿Usas la compilación 12 para iPhone?</summary><p>En la compilación 12, busca <b>Recuperación, exportaciones y registros guardados</b> en Historial.</p></details></div></details></section>
-<section id="contact-es" tabindex="-1"><details class="answer" open><summary><h2>Escribir a soporte para avisar de un problema</h2></summary><div class="answer-copy"><p>Envía un correo a Venture House Group LLC a <a href="mailto:hello@roominthecart.com">hello@roominthecart.com</a>.</p><p>Cuéntanos qué opción tocaste, qué esperabas y qué apareció en pantalla. Puedes usar productos o cantidades ficticias para explicar el problema. Omite los recibos, las notas privadas, los archivos de recuperación y sus claves.</p></div></details></section>
-<section id="summary-es" tabindex="-1"><details class="answer" open><summary><h2>Revisar el resumen de soporte antes de enviarlo</h2></summary><div class="answer-copy"><p>Abre <b>Configuración → Soporte → Revisar resumen de soporte</b>. Antes de compartirlo puedes ver la versión y la compilación de la app, la versión de iOS, el idioma, el entorno de compilación y si están configurados el servicio y la membresía. Tú eliges a dónde se envía. Para consultar la ayuda sin conexión, abre <b>Configuración → Ayuda</b>.</p></div></details></section>
-<div class="empty" hidden><p>Prueba con una frase corta, como «teléfono nuevo» o «ticket». También puedes contarnos lo que pasó.</p><button type="button">Ver todos los temas</button><a href="#contact-es">Cómo escribir a soporte</a></div></div></div>
+<p>¿Perdiste la clave? Necesitarás un archivo nuevo del iPhone original. Para recuperar el acceso de pago, <a href="#restore-es">restaura la compra de Apple</a>.</p><p>Para eliminar un registro, abre su opción de eliminación y revisa qué se borrará antes de confirmar. Para la despensa, elige <b>Eliminar datos de la despensa</b>. Las copias guardadas en Archivos, enviadas a otra persona o incluidas en un respaldo del dispositivo se gestionan por separado.</p><details><summary>¿Usas la compilación 12 para iPhone?</summary><p>En la compilación 12, busca <b>Recuperación, exportaciones y registros guardados</b> en Historial.</p></details>
+<div class="focus-example"><div><strong>En tu iPhone</strong>
+<span>El ticket revisado de Abarrotes de la Esquina muestra la opción Elegir qué datos del recibo compartir.</span><button type="button" hidden data-full="../examples/recovery-es-900.webp" aria-haspopup="dialog">Ampliar captura</button></div>
+<img src="../examples/recovery-es-300.webp" alt="" loading="lazy" width="300" height="130"></div></div></details></section>
+<section id="backup-es" tabindex="-1"><details class="answer" open><summary><h3>Respaldar mi despensa o abrir una copia</h3></summary>
+<div class="answer-copy"><p>Abre <b>Historial → Exportar o recuperar registros → Opciones de archivos</b>. Elige <b>Respaldos de despensa</b> si aparece.</p>
+<ol><li>Genera una clave. Guárdala en un lugar seguro, aparte del archivo. Revisa los datos privados y elige <b>Guardar la despensa actual en Archivos</b>.</li><li>Para recuperar una copia, usa la misma clave y toca <b>Elegir un paquete de la despensa en Archivos</b>. Revisa el contenido antes de tocar <b>Aplicar la importación de la despensa → Abrir la despensa recuperada</b>.</li></ol>
+<p>Se abre una copia aparte. Sin la clave, la app no puede abrir el respaldo.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="leaf"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h3l3 12h10l3-8H6 M10 20h-1 M18 20h-1"/></svg></span>Compras y recordatorios</h2>
+<section id="offline-es" tabindex="-1"><details class="answer" open><summary><h3>Usar mi lista del súper sin señal</h3></summary><div class="answer-copy"><p>En <b>Compras</b>, abre tu lista privada del súper para ordenar los pasillos y marcar las cantidades que llevas. La despensa, los registros guardados, la comparación de precios y la planificación manual de cenas también funcionan en el iPhone sin crear una cuenta.</p><p>Puedes escribir el nombre de un producto o una receta cuando no tengas acceso a la consulta de códigos de barras, al dictado o al sitio de recetas. Los precios salen de los importes que anotas o revisas. Los pedidos se hacen directamente con la tienda.</p><p>Por ejemplo, puedes marcar dos latas sin tener señal. Vuelve a conectarte para enviar la copia o ver los cambios de tu hogar.</p></div></details></section>
+<section id="share-list-es" tabindex="-1"><details class="answer" open><summary><h3>Enviar una copia o compartir la lista en tiempo real</h3></summary><div class="answer-copy"><ol><li>En <b>Compras</b>, toca <b>Agregar un producto</b> y escribe su nombre. Si sabes la cantidad o el precio, también puedes anotarlos.</li><li>Abre <b>Opciones de la lista</b> y toca <b>Vista previa de la lista</b>. Selecciona los productos que vas a enviar.</li><li>Toca <b>Ver el mensaje → Elegir cómo enviarlo</b>. Revisa quién recibirá la copia.</li></ol><p>Con el plan gratis envías una copia con fecha. Las marcas que hagas después quedan en la lista original. En una compra compartida que lo admita en Estados Unidos, quien hace el súper puede compartir algunos renglones con otra persona adulta autorizada para marcarlos en tiempo real.</p><p>Para comprar juntos, abre <b>Lista compartida en tiempo real → Elegir la persona y los artículos</b>. Define <b>Se comparte hasta</b> y toca <b>Compartir los artículos seleccionados</b>. Solo quien tiene la compra asignada puede finalizarla. <a href="https://roominthecart.com/es/plan-gratis/#milk-check">Ver qué pasa al marcar un producto</a>.</p>
+<div class="focus-example"><div><strong>En tu iPhone</strong>
+<span>En Opciones de la lista, toca Vista previa de la lista.</span><button type="button" hidden data-full="../examples/share-list-es-900.webp" aria-haspopup="dialog">Ampliar captura</button></div>
+<img src="../examples/share-list-es-300.webp" alt="" loading="lazy" width="300" height="119"></div></div></details></section>
+<section id="food-reminder-es" tabindex="-1"><details class="answer" open><summary><h3>Recibir un recordatorio antes de la fecha del envase</h3></summary><div class="answer-copy"><p>Elige el día en que <em>tú</em> quieres revisar el alimento. Guardar la fecha impresa por sí sola no activa un aviso.</p>
+<ol><li>En <b>Mi despensa</b>, abre el lote del alimento. Usa <b>Añadir la fecha del envase</b> si quieres guardar lo que dice la etiqueta.</li><li>Abre <b>Mi día de revisión</b>. En <b>Revisar este alimento el</b>, elige un día anterior a la fecha del envase y toca <b>Guardar fecha de revisión</b>.</li><li>Toca <b>Configurar avisos diarios</b>, elige la <b>Hora del aviso</b> y toca <b>Activar las notificaciones diarias</b>. Si el iPhone te pide permiso, permite las notificaciones. Si están desactivadas, toca <b>Abrir la configuración de avisos</b>.</li></ol>
+<p>El aviso te recuerda cuándo revisar el alimento. No indica si aún es seguro comerlo. <a href="https://roominthecart.com/es/iphone/inventario-de-alimentos/#package-date">Ver el ejemplo de la fecha del envase</a>.</p><p>¿No te llegan avisos? Revisa que todavía quede alimento en ese lote. Si ya los activaste, toca <b>Revisar los avisos diarios</b> y revisa los permisos en tu iPhone.</p></div></details></section>
+<h2 class="category"><span class="swatch" data-hue="rose"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg></span>Habla con soporte</h2>
+<section id="contact-es" tabindex="-1"><details class="answer" open><summary><h3>Escribir a soporte para avisar de un problema</h3></summary><div class="answer-copy"><p>Envía un correo a Venture House Group LLC a <a href="mailto:hello@roominthecart.com">hello@roominthecart.com</a>.</p><p>Cuéntanos qué opción tocaste, qué esperabas y qué apareció en pantalla. Puedes usar productos o cantidades ficticias para explicar el problema. Omite los recibos, las notas privadas, los archivos de recuperación y sus claves.</p><p>No envíes contraseñas ni códigos de acceso. <a href="https://roominthecart.com/es/contacto/">Abre Contacto para copiar el correo</a> o <a href="../privacy/?lang=es#rights-es">consulta tus derechos de privacidad</a>.</p></div></details></section>
+<section id="summary-es" tabindex="-1"><details class="answer" open><summary><h3>Revisar el resumen de soporte antes de enviarlo</h3></summary><div class="answer-copy"><p>Abre <b>Configuración → Contactar a soporte → Revisar resumen de soporte</b>. Antes de compartirlo puedes ver la versión y la compilación de la app, la versión de iOS, el idioma, el entorno de compilación y si están configurados el servicio y la membresía. Toca <b>Compartir resumen de soporte</b> para elegir a dónde enviarlo. Para consultar la ayuda sin conexión, abre <b>Configuración → Buscar en la ayuda sin conexión</b>.</p></div></details></section>
+<section id="language-es" tabindex="-1"><details class="answer" open><summary><h3>Cambiar el idioma de la app</h3></summary>
+<div class="answer-copy"><p>Abre <b>Configuración → Idioma de la app → Abrir la configuración del iPhone</b>. Elige el idioma para Room in the Cart. Los precios guardados conservan su moneda original.</p></div></details></section>
+<div class="empty" hidden><p>Prueba con “ticket”, “código” o “iPhone nuevo”. También puedes contarnos qué pasó.</p>
+<button type="button">Ver todos los temas</button><a href="#contact-es">Cómo escribir a soporte</a></div></div></div>
+<div class="letter">
+<img src="../pear-letter.webp" alt="" width="480" height="480" loading="lazy">
+<div><h2>¿Aún necesitas ayuda?</h2>
+<p>Cuéntanos qué tocaste y qué pasó. No envíes tickets, códigos ni contraseñas.</p>
+<a href="https://roominthecart.com/es/contacto/">Contáctanos <span aria-hidden="true">→</span></a></div></div>
+<dialog aria-labelledby="zoom-es"><header><strong id="zoom-es">Ejemplo en iPhone</strong>
+<button class="magnify" type="button" data-zoom="Tamaño real" data-fit="Ajustar" hidden></button>
+<button type="button" autofocus>Cerrar</button></header><div class="pan" role="region" tabindex="0" aria-labelledby="zoom-es"><img alt=""></div></dialog>
 <footer><span>Venture House Group LLC</span><a href="../privacy/?lang=es#es">Política de privacidad</a>
 <a href="https://roominthecart.com/es/">Sitio web de Room in the Cart</a>
 <a href="https://roominthecart.com/es/contacto/">Contacto</a>
@@ -233,35 +479,86 @@ const aliases = {
   contact: 'email contact support message correo contacto ayuda escribir soporte',
   summary: 'version build support summary versión compilación resumen soporte'
 };
+// Match the language people use, including old shortcut labels and regional terms.
+// Neither the query nor the result leaves the page.
+Object.assign(aliases, {
+  'lost-phone': 'lost stolen phone iphone device replace missing revoke access devices perdi celular telefono robaron perdido dispositivo acceso',
+  'invite-adult': 'send create someone adult resend replace expired vencido invitation invite expired link replace code organizer enviar invitar crear compartir nueva expiro caduco vencio vencida invitacion codigo enlace',
+  refund: 'request get refunds subscription purchase payment refund refunding cobraron solicito solicitar compras suscripción charged charge twice double money back reembolso devolver dinero cobro doble dos veces',
+  'delete-account': 'delete account data erase remove close shut leave household exit borrar eliminar cerrar cuenta salir hogar abandonar datos personales',
+  backup: 'pantry backup back up transfer restore copy save file import move kitchen despensa respaldo respaldar seguridad copia guardar archivo importar pasar cambiar recuperar',
+  language: 'language spanish english change app idioma español ingles cambiar cambio aplicación',
+});
+const phrases = {
+  restore: 'already paid subscription missing disappeared locked still free unlock working not find family premium billing upgrade ya pague no aparece tengo veo suscripcion perdi acceso gratis pago sigue bloqueado',
+  renewal: 'help payments got charged charge cobro llego cobraron cancelo date automatic turn off stop payments plan dar baja dejar pagar cargos',
+  'household-invite': 'invitation code accept invite invited codigo invitacion acepto aceptar',
+  'signin-code': 'cant sign in log into account email code spam help failed invalid reset login password manda mandan clave no puedo entrar iniciar sesion contrasena',
+  'message-safety': 'someone bothering me unwanted molesta persona reportar alguien',
+  household: 'remove household member quitar miembro who see budget can view who sees pay much price cost family plan precio cuanto cuesta quien puede ver ve presupuesto plan',
+  'receipt-photo': 'from cant wont scan read camera permission permissions denied file email store receipt access foto lee no leer permiso camara correo importar archivo',
+  'receipt-draft': 'during where disappeared gone lost unfinished find back guardado bloqueado desaparecio perdio perdi borro borrador cerro revisar ticket',
+  offline: 'use shopping list have signal wifi data service usar lista hay conexion internet datos',
+  'share-list': 'live sync syncing updated updates checkmarks updating refresh my list syncs shared not working changes listas compartidas actualizar actualiza cambios sincronizar vivo',
+  'food-reminder': 'food expiration tracker expired alerts notifications stopped not getting turn on off working check use by best before dates vencida caducado recibo llegan avisan alertas avisos no funciona notificaciones echa perder',
+  contact: 'app crashed crashes crash keeps closing freezes frozen broken help technical bug privacy rights policy app cierra falla error ayuda privacidad derechos datos politica',
+  recovery: 'lost records data find search buscar encuentro donde esta recuperar perdidos datos',
+  summary: 'send diagnostics report enviar diagnostico datos version',
+};
 const fold = value => value.replace(/[’']/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-// Ignore conversational filler but keep intent words such as “before” and “sin”.
-const filler = new Set('a an the my me i we how can do did didnt dont has hasnt is its it to with for in on of and what no el la los las mi mis un una al del de en para que como se y por puedo han he ha'.split(' '));
+const filler = new Set('a an the my me i we how can do did didnt dont has hasnt is its it to with for in on of and what no el la los las mi mis un una al del de en para que como se y por puedo han he ha was why want need please would like but isnt quiero necesito quisiera'.split(' '));
 const words = value => fold(value).split(/[^a-z0-9]+/).filter(Boolean);
+// Prefer the task itself over incidental labels inside another answer, such
+// as “Reviewed purchases” in the instructions for an old paper receipt.
+function preferredTopic(tokens) {
+  const has = (...terms) => terms.some(word => tokens.includes(word));
+  if (has('locked','locks','bloqueo','bloqueado') && has('iphone','phone','screen','pantalla','telefono','celular')) return 'receipt-draft';
+  if (has('lost','perdi','stolen','robaron') && has('iphone','phone','celular','telefono') &&
+      !has('draft','borrador','ticket','receipt','recibo','when')) return 'lost-phone';
+  if (has('pantry','despensa') && has('backup','respaldo','restaurar','pasar','restore','recover','recuperar')) return 'backup';
+  if (has('list','lista','listas') && has('copy','share','send','shared','compartir','compartida','enviar','copia')) return 'share-list';
+  if (has('restore','restaurar') && has('purchase','purchases','compra','compras','subscription','suscripcion')) return 'restore';
+  if (has('draft','borrador') && has('ticket','receipt','recibo')) return 'receipt-draft';
+  return '';
+}
 const rows = new Map();
 for (const section of document.querySelectorAll('.answers > section')) {
   const key = section.id.slice(0, -3);
-  const row = rows.get(key) || { words: aliases[key], sections: [] };
-  const labels = [...section.querySelectorAll('h2, b')].map(element => (element.querySelector('.answer-title') || element).textContent);
-  row.words = fold([row.words, ...labels].join(' '));
+  const row = rows.get(key) || { labels: [aliases[key], phrases[key] || ''], sections: [] };
+  const title = section.querySelector('summary h3');
+  const shortcut = document.querySelector('.topics a[href="#' + section.id + '"]');
+  row.labels.push((title.querySelector('.answer-title') || title).textContent, shortcut?.textContent || '');
+  row.labels.push(...[...section.querySelectorAll('b')].map(b => b.textContent));
   row.sections.push(section);
   rows.set(key, row);
   section.querySelector('.answer').open = false;
 }
 let query = '';
-for (const row of rows.values()) row.terms = [...new Set(words(row.words))];
+for (const row of rows.values()) row.terms = [...new Set(words(row.labels.join(' ')))];
 function filterTopics() {
   const entered = words(query);
   const meaningful = entered.filter(token => !filler.has(token));
   const tokens = meaningful.length ? meaningful : entered;
-  let count = 0;
-  for (const row of rows.values()) {
-    const matches = tokens.every(word => row.terms.some(term => term === word || (word.length >= 4 && term.startsWith(word))));
-    if (matches) count++;
-    for (const section of row.sections) section.hidden = !matches;
+  const searching = tokens.length > 0;
+  const preferred = preferredTopic(tokens);
+  const matches = [];
+  for (const [key,row] of rows) {
+    if (!tokens.every(word => row.terms.some(term => term === word || (word.length >= 4 && term.startsWith(word))))) continue;
+    // “Recibo” by itself means receipt, but “no recibo avisos” is a notification problem.
+    if (key === 'food-reminder' && tokens.length === 1 && tokens[0] === 'recibo') continue;
+    matches.push(key);
+  }
+  const visible = new Set(matches.includes(preferred) ? [preferred] : matches);
+  const count = visible.size;
+  for (const [key,row] of rows) {
+    for (const section of row.sections) section.hidden = !visible.has(key);
   }
   for (const article of articles) {
-    article.querySelector('input').value = query;
-    article.querySelector('.index').hidden = tokens.length > 0;
+    const input = article.querySelector('input');
+    if (input.value !== query) input.value = query;
+    article.querySelector('.clear').hidden = !query;
+    article.querySelector('.index').hidden = searching;
+    for (const heading of article.querySelectorAll('.category')) heading.hidden = searching;
     const noun = article.lang === 'es' ? (count === 1 ? 'tema de ayuda' : 'temas de ayuda') : (count === 1 ? 'help topic' : 'help topics');
     article.querySelector('.answer-count').textContent = count + ' ' + noun;
     article.querySelector('.empty').hidden = count !== 0;
@@ -288,12 +585,87 @@ function openLinkedTopic(target) {
   }
   target.querySelector('.answer').open = true;
 }
+// A modal in a hidden language still makes the entire document inert.
+function closeExamples() {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+}
+window.addEventListener('pagehide', closeExamples);
 function followLocation() {
+  closeExamples();
   setLanguage();
-  openLinkedTopic(document.getElementById(location.hash.slice(1)));
+  const article = document.querySelector('article:not([hidden])');
+  let target = document.getElementById(location.hash.slice(1));
+  // A pasted link can name the other language or an answer hidden by a filter.
+  if (target?.closest('article[hidden]')) {
+    const key = target.id.replace(/-(en|es)$/, '-' + article.lang);
+    target = article.querySelector('#' + key) || article;
+    history.replaceState(null, '', '#' + target.id);
+    setLanguage();
+  }
+  openLinkedTopic(target);
+  if (target?.matches('.answers > section')) {
+    target.scrollIntoView({block:'start'});
+    target.focus({preventScroll:true});
+  }
 }
 for (const article of articles) {
   article.querySelector('.topic-search').hidden = false;
+  for (const button of article.querySelectorAll('.empty button, .clear')) {
+    button.addEventListener('click', () => {
+      query = '';
+      filterTopics();
+      input.focus();
+    });
+  }
+  const dialog = article.querySelector('dialog');
+  if (typeof dialog.showModal === 'function') {
+    const image = dialog.querySelector('img');
+    let opener;
+    dialog.addEventListener('close', () => {
+      const button = opener;
+      requestAnimationFrame(() => {
+        if (!button || dialog.open || article.hidden || button !== document.activeElement) return;
+        const box = button.getBoundingClientRect();
+        if (box.top < siteHeader.getBoundingClientRect().bottom || box.bottom > innerHeight - 60) {
+          button.scrollIntoView({block:'center'});
+        }
+      });
+    });
+    const close = dialog.querySelector('button[autofocus]');
+    const pan = dialog.querySelector('.pan');
+    const magnify = dialog.querySelector('.magnify');
+    function sizePreview(full) {
+      pan.classList.toggle('full', full);
+      pan.scrollTo(0,0);
+      magnify.textContent = full ? magnify.dataset.fit : magnify.dataset.zoom;
+    }
+    function updateZoom() {
+      if (!dialog.open || !image.naturalWidth) return;
+      magnify.hidden = image.naturalWidth <= pan.clientWidth;
+      if (magnify.hidden) sizePreview(false);
+    }
+    image.addEventListener('load', updateZoom);
+    new ResizeObserver(updateZoom).observe(pan);
+    magnify.addEventListener('click', () => sizePreview(!pan.classList.contains('full')));
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    for (const example of article.querySelectorAll('.focus-example')) {
+      const zoom = example.querySelector('button');
+      zoom.hidden = false;
+      zoom.addEventListener('click', () => {
+        opener = zoom;
+        image.src = zoom.dataset.full;
+        image.alt = example.querySelector('span').textContent;
+        sizePreview(false);
+        dialog.showModal();
+        updateZoom();
+      });
+      example.querySelector('img').addEventListener('click', () => { zoom.focus({preventScroll:true}); zoom.click(); });
+    }
+  }
+
   const input = article.querySelector('input');
   input.addEventListener('input', () => {
     query = input.value;
@@ -305,7 +677,7 @@ for (const article of articles) {
       setLanguage();
     }
   });
-  article.querySelector('.empty button').addEventListener('click', () => { query = ''; filterTopics(); input.focus(); });
+
   article.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
     if (link) openLinkedTopic(document.getElementById(link.hash.slice(1)));
@@ -315,6 +687,17 @@ for (const article of articles) {
     const next = summary.parentElement.open ? article.id : section.id;
     history.replaceState(null, '', '#' + next);
     setLanguage();
+    // Keep the first useful instruction clear of the bottom return strip.
+    if (!summary.parentElement.open) requestAnimationFrame(() => {
+      if (!summary.parentElement.open || section.hidden || location.hash !== '#' + section.id) return;
+      const first = section.querySelector('.answer-copy > :first-child').getBoundingClientRect();
+      const screen = window.visualViewport;
+      const available = (screen ? screen.offsetTop + screen.height : innerHeight)
+        - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0);
+      if (first.bottom > available || summary.getBoundingClientRect().top < siteHeader.getBoundingClientRect().bottom) {
+        section.scrollIntoView({block:'start'});
+      }
+    });
   });
 }
 // Keep an active search in memory while translating. New tabs still use ordinary language links.
@@ -374,6 +757,18 @@ function measureHeader() {
   root.style.setProperty('--site-header-height', height + 'px');
   updateReturn();
 }
+// Tall quick links must scroll with the page so keyboard focus stays in reach.
+const indexes = [...document.querySelectorAll('.index')];
+function fitIndex() {
+  for (const index of indexes) {
+    const margin = 2.5 * parseFloat(getComputedStyle(root).fontSize);
+    index.toggleAttribute('data-fits', index.offsetHeight + siteHeader.offsetHeight + margin < (window.visualViewport?.height ?? root.clientHeight));
+  }
+}
+const measureIndex = new ResizeObserver(fitIndex);
+for (const el of [siteHeader, ...indexes]) measureIndex.observe(el);
+window.addEventListener('resize', fitIndex);
+window.visualViewport?.addEventListener('resize', fitIndex);
 measureHeader();
 new ResizeObserver(measureHeader).observe(siteHeader);
 window.addEventListener('resize', measureHeader);

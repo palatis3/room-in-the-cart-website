@@ -129,7 +129,7 @@ def social_card(key, locale):
         "pantry": ("Printable pantry inventory with 8 tortillas on hand, 2 set aside for lunch and 6 available today.", "Inventario de despensa con 8 tortillas en la alacena, 2 apartadas para mañana y 6 disponibles hoy."),
         "list": ("Grocery checklist by aisle with 2 limes, 2 tomatoes and 3 cans of black beans.", "Lista del súper por pasillo con 3 limones, 2 jitomates y 3 latas de frijoles negros."),
         "meals": ("Weekly meal planner for two servings with sheet-pan chicken and broccoli on Monday and black bean quesadillas on Tuesday.", "Plan de comidas para dos porciones con enfrijoladas con queso fresco el lunes y tostadas de tinga de pollo el miércoles."),
-        "contact": ("Room in the Cart contact options for iPhone app support and guide corrections at hello@roominthecart.com.", "Opciones de contacto de Room in the Cart para recibir ayuda con la app o avisar de un error en una guía a hello@roominthecart.com."),
+        "contact": ("The Room in the Cart pear delivers a letter. Email hello@roominthecart.com for help.", "La pera de Room in the Cart entrega una carta. Escribe a hello@roominthecart.com si necesitas ayuda."),
         "secondstore": ("A two-store grocery comparison showing what the extra trip costs in money and time.", "Una comparación de dos tiendas que toma en cuenta el dinero y el tiempo del traslado adicional."),
         "batch": ("A weekly plan for dinners and lunches from two cooking sessions.", "Plan semanal de cenas y almuerzos a partir de dos días de cocina."),
         "pricebook": ("A grocery price book comparing dated observations from two stores.", "Un historial con precios del súper anotados en dos tiendas."),
@@ -296,23 +296,81 @@ def document(key, locale, body, indexing="prelaunch"):
 
 
 def contact(locale):
-    t = lambda en, es: local(locale, en, es)
-    return f'''<div class="wrap info-page contact-page"><a class="back-link" href="{route("home",locale)}">← {label("home",locale)}</a>
-<header class="contact-intro"><h1>{t("Contact Room in the Cart", "Contacta al equipo de Room in the Cart")}</h1></header>
-<div class="info-grid"><section><h2>{t("Email us", "Escríbenos")}</h2>
-<a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a>
-<p>{t("For help with the app, tell us what you tapped and what happened. Leave out receipts, private notes and recovery keys.", "Si necesitas ayuda con la app, cuéntanos qué tocaste y qué pasó. Omite los tickets, las notas privadas y las claves de recuperación.")}</p>
-<p>{t("For a correction to a guide, include the page link and the words or numbers we should check.", "Para avisarnos de un error en una guía, incluye el enlace de la página y las palabras o cifras que debemos revisar.")}</p>
-<p>{t("Your message goes to", "Tu mensaje llega a")} {OPERATOR}.</p></section>
-<section><h2>{t("Get help on your iPhone", "Ayuda con la app para iPhone")}</h2>
-<p>{t("Find the steps to finish a receipt, share a grocery list or move records to a new iPhone.", "Consulta cómo terminar de revisar un ticket, compartir tu lista del súper o pasar tus registros a otro iPhone.")}</p>
-<a class="button" href="{help_url("support",locale)}">{t("Search app support","Buscar en la ayuda de la app")}</a>
+    def t(en, es):
+        return local(locale, en, es)
+
+    lang = t("en", "es")
+    support = help_url("support", locale)
+    answers = support.split("#")[0]
+    privacy = help_url("privacy", locale).split("#")[0]
+    copy_label = t("Copy address", "Copiar dirección")
+
+    def icon(path):
+        return (f'<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" '
+                f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+                f'<path d="{path}"/></svg>')
+
+    topics = (
+        ("receipt-draft", t("Reopen a receipt draft", "Retomar el borrador de un ticket"),
+         "M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6m-6 5h4"),
+        ("share-list", t("Share a grocery list", "Compartir una lista del súper"),
+         "m3 7 2 2 4-4m-6 11 2 2 4-4m3-7h9m-9 9h9"),
+        ("recovery", t("Move records to a new iPhone", "Pasar mis datos a otro iPhone"),
+         "M7 3a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1ZM11 18h2"),
+    )
+    shortcuts = "".join(
+        f'<a class="contact-topic" href="{answers}#{topic}-{lang}"><span>{icon(path)}{name}</span>'
+        f'<span aria-hidden="true">→</span></a>'
+        for topic, name, path in topics
+    )
+    return f'''<div class="wrap info-page contact-page">
+<a class="back-link" href="{route("home", locale)}"><span aria-hidden="true">←</span> {label("home", locale)}</a>
+<header class="contact-intro">
+<div class="contact-title"><p class="contact-kicker">{t("Contact us", "Contacto")}</p>
+<h1>{t("How can we help?", "¿En qué te ayudamos?")}</h1></div>
+<img src="/assets/pear-letter.webp" alt="" width="480" height="480">
+<div class="contact-write">
+<p class="contact-lead">{t("Email us about the app, a grocery tool or a mistake in a guide.",
+"Escríbenos sobre la app, una herramienta del súper o un error en una guía.")}</p>
+<div class="contact-actions"><a class="contact-address" href="mailto:{EMAIL}">
+{icon("M3 5h18v14H3ZM3 6l9 7 9-7")}<span>{EMAIL}</span></a>
+<button type="button" class="contact-copy" hidden title="{copy_label}" aria-label="{copy_label}">
+{icon("M9 9h12v12H9ZM15 5V3H3v12h2")}<span>{copy_label}</span></button></div>
+<p class="copy-status" role="status" data-copied="{t("Email address copied.", "Dirección de correo copiada.")}"
+data-fallback="{t("Select the email address above and choose Copy.", "Selecciona la dirección de correo y elige Copiar.")}"></p>
+<p class="contact-recipient">{t("Your email goes to", "Tu correo llega a")} {OPERATOR}.</p>
+<p class="contact-safe">{icon("M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5ZM8.5 11.5l2.5 2.5 5-5")}
+<span>{t("Please leave out receipts, private notes, passwords, sign-in codes, recovery files and recovery keys.",
+"No envíes tickets, notas privadas, contraseñas, códigos de acceso ni archivos o claves de recuperación.")}</span></p>
+</div></header>
+<div class="contact-body">
+<section class="contact-advice" aria-labelledby="contact-advice-title">
+<h2 id="contact-advice-title">{t("What to include", "Qué incluir en tu correo")}</h2>
+<dl><div><dt>{t("App or website issues", "Problemas con la app o la web")}</dt>
+<dd>{t("Tell us what you tapped, what you expected and what appeared. Use made-up items and prices.",
+"Cuéntanos qué tocaste, qué esperabas y qué apareció en pantalla. Puedes inventar productos y precios para el ejemplo.")}</dd></div>
+<div><dt>{t("Guide corrections", "Correcciones a una guía")}</dt>
+<dd>{t("Include the public page link and the words or numbers you’d like us to check.",
+"Incluye el enlace de la página pública y las palabras o cifras que quieres que revisemos.")}</dd></div></dl>
+</section>
+<section class="contact-support" aria-labelledby="contact-support-title">
+<div class="contact-support-head"><h2 id="contact-support-title">{t("iPhone help", "Ayuda para iPhone")}</h2>
+<a href="{support}">{t("Search all topics", "Buscar en la ayuda")} <span aria-hidden="true">→</span></a></div>
+{shortcuts}
 <details class="restore-help" id="restore" data-language-detail>
-<summary>{t("Restore a paid purchase", "Restaurar una compra")}</summary>
-<p>{t("Use the Apple Account you paid with. In Household membership, choose <strong>Restore Purchases</strong>.", "Usa la cuenta de Apple con la que pagaste. En Membresía del hogar, elige <strong>Restaurar compras</strong>.")}</p>
-<a href="https://apps.apple.com/account/subscriptions/">{t("Manage renewal with Apple", "Administrar la renovación con Apple")} ↗</a></details></section></div>
-<section class="contact-policy"><h2>{t("Ask to see or correct your data", "Solicita acceso a tus datos o pide una corrección")}</h2>
-<a class="text-link" href="https://help.roominthecart.com/privacy?lang={t('en','es')}#rights-{t('en','es')}">{t("See what to include in a privacy request", "Ver qué incluir en una solicitud de privacidad")} →</a></section></div>'''
+<summary class="contact-topic"><span>{icon("M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6M12 7v5l3 2")}{t("Restore a paid purchase", "Restaurar una compra")}</span></summary>
+<p>{t("Sign in to the adult account and household you used for the purchase. Use the same Apple Account. In Household membership, choose <strong>Restore Purchases</strong>.",
+"Entra con tu cuenta de adulto y el hogar de la compra. Usa la misma cuenta de Apple que usaste para pagar. En Membresía del hogar, elige <strong>Restaurar compras</strong>.")}</p>
+<a href="https://apps.apple.com/account/subscriptions/">{t("Manage renewal with Apple", "Administrar la renovación con Apple")} <span aria-hidden="true">↗</span></a></details>
+<a class="contact-restore-guide" href="{answers}#restore-{lang}">{t("Still missing Household access?", "¿Sigues sin acceso al plan Hogar?")} <span aria-hidden="true">→</span></a>
+</section></div>
+<section class="contact-policy" aria-labelledby="contact-privacy-title">
+<div><h2 id="contact-privacy-title">{t("Privacy requests", "Solicitudes de privacidad")}</h2>
+<p>{t("To see or correct your data, check what to include in your first message. Leave out identity documents.",
+"Para consultar o corregir tus datos, revisa qué incluir en tu primer mensaje. Omite los documentos de identidad.")}</p></div>
+<a href="{privacy}#rights-{lang}">{t("How to make a request", "Cómo enviar una solicitud")} <span aria-hidden="true">→</span></a>
+</section></div>
+<script src="/assets/contact.js" defer></script>'''
 
 
 def calculator(locale):

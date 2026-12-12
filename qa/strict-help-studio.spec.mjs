@@ -1,0 +1,163 @@
+import {test, expect} from '@playwright/test';
+import {useLocalHelp} from './help-host.mjs';
+
+const help = 'https://help.roominthecart.com/support';
+const queries = {
+  restore: ['I already paid', 'ya pagué', 'paid but still free', 'no aparece mi suscripción', 'missing subscription', 'ya pagué y no tengo acceso'],
+  'signin-code': ['I can’t sign in', 'no me manda el código', 'my code hasn’t arrived', 'no me llega el codigo'],
+  'household-invite': ['invitation code', 'código de invitación'],
+  'invite-adult': ['my invitation expired', 'mi invitación caducó'],
+  renewal: ['I got charged', 'me cobraron', 'renewal date', 'cómo cancelo mi suscripción'],
+  refund: ['how do I get a refund', 'me cobraron dos veces', 'subscription refund', 'necesito un reembolso', 'charged twice', 'cobro doble'],
+  household: ['who can see my budget', 'quién ve mi presupuesto'],
+  'share-list': ['share a live list', 'la lista no se actualiza', 'shared list not syncing', 'compartir mi lista del súper'],
+  'receipt-photo': ['my receipt photo won’t scan', 'no se lee la foto de mi ticket', 'receipt from email', 'no lee mi ticket'],
+  'receipt-draft': ['my iPhone locked during a receipt', 'se me borró mi ticket', 'where is my draft', 'se bloqueó mi iPhone al revisar un ticket', 'phone locked', 'se bloqueó mi teléfono'],
+  offline: ['I have no signal', 'no hay señal', 'use my list offline', 'usar mi lista sin conexión'],
+  'food-reminder': ['notifications stopped', 'no me llegan las notificaciones', 'food expiration tracker', 'fecha de caducidad', 'not getting reminders', 'no recibo notificaciones'],
+  'message-safety': ['someone is bothering me', 'me molesta', 'block or report a message', 'bloquear o reportar un mensaje'],
+  'delete-account': ['delete my account', 'eliminar mi cuenta'],
+  contact: ['it crashes', 'la app se cierra', 'privacy', 'privacidad'],
+  summary: ['send diagnostics', 'enviar diagnóstico'],
+  'lost-phone': ['lost my iPhone', 'perdí mi celular'],
+  backup: ['my pantry backup', 'pasar mi despensa'],
+  recovery: ['recover old receipt', 'dónde está mi ticket'],
+  language: ['change my app language', '¿cómo cambio el idioma?'],
+};
+
+for (const lang of ['en','es']) {
+  const mx = lang === 'es';
+  const other = mx ? 'en' : 'es';
+  const url = help + '?lang=' + lang + '#';
+  const id = key => '#' + key + '-' + lang;
+  test('Help finds every shortcut and common questions in ' + lang, async ({page}) => {
+    await useLocalHelp(page);
+    await page.goto(url + lang);
+    const article = page.locator('article:visible');
+    const search = article.getByRole('searchbox');
+    const results = article.locator('.answers > section:visible');
+    const links = await article.locator('.topics a').evaluateAll(items => items.map(a => [a.textContent, a.hash.slice(1)]));
+    expect(links).toHaveLength(6);
+    await expect(results).toHaveCount(20);
+    const cases = Object.entries(queries).flatMap(([key,phrases]) =>
+      phrases.filter((_,i) => i % 2 === Number(mx)).map(q => [q, key + '-' + lang]));
+    for (const [query, expected] of [...links, ...cases]) {
+      await search.fill(query);
+      await expect(results.first(), query).toHaveAttribute('id',expected);
+    }
+    await search.fill('private-phrase-123');
+    await expect(article.locator('.empty')).toBeVisible();
+    expect(page.url()).not.toContain('private-phrase');
+    await article.locator('.clear').click();
+    await expect(search).toBeFocused();
+    await expect(results).toHaveCount(20);
+  });
+
+  test('Help keeps the page usable on Back during a translated image in ' + lang, async ({page}) => {
+    await useLocalHelp(page);
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(url + lang);
+    const search = page.getByRole('searchbox');
+    const q = mx ? 'ticket' : 'receipt';
+    await search.fill(q);
+    await page.locator(id('receipt-photo') + ' summary').click();
+    await page.locator('.switch-lang:visible').click();
+    const target = page.locator('#receipt-photo-' + other);
+    await target.locator('.focus-example button').click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(search).toHaveValue(q);
+    await search.click();
+    await expect(search).toBeFocused();
+    await search.fill(mx ? 'ya pagué' : 'I already paid');
+    await page.goto(url + 'recovery-' + lang);
+    await expect(page.locator(id('recovery') + ' summary').first()).toBeInViewport();
+    await expect(search).toHaveValue('');
+  });
+
+  test('Help keeps the preceding action clear of a linked answer in ' + lang, async ({page}) => {
+    await useLocalHelp(page);
+    await page.setViewportSize({width:390, height:844});
+    await page.goto(url + 'receipt-draft-' + lang);
+    await page.evaluate(() => document.fonts.ready);
+    const current = page.locator(id('receipt-draft') + ' summary').first();
+    const previous = page.locator(id('receipt-photo') + ' summary').first();
+    const header = page.locator('.site-header');
+    await expect.poll(async () => {
+      const before = await previous.boundingBox();
+      return before.y + before.height - (await header.boundingBox()).height;
+    }).toBeLessThanOrEqual(1);
+    expect((await current.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // When the browser paints a keyboard ring on a deep link, keep it around the
+    // heading and away from the first letter of each line in the answer body.
+    await current.focus();
+    await page.keyboard.press('Tab');
+    await page.locator(id('receipt-draft')).focus();
+    await expect(current).toHaveCSS('outline-style', 'solid');
+    await expect(current).toHaveCSS('outline-offset', '3px');
+    await current.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(previous).toBeFocused();
+    await expect(previous).toBeInViewport({ratio:1});
+    await expect.poll(async () => (await previous.boundingBox()).y - (await header.boundingBox()).height).toBeGreaterThanOrEqual(-1);
+  });
+
+  test('Help supports screenshot zoom, escape and keyboard return in ' + lang, async ({page}) => {
+    await useLocalHelp(page);
+    await page.setViewportSize({width: 320, height: 568});
+    for (const key of ['receipt-draft', 'receipt-photo', 'recovery', 'share-list', 'restore']) {
+      await page.goto(url + key + '-' + lang);
+      const row = page.locator(id(key));
+      const preview = row.locator('.focus-example');
+      await preview.scrollIntoViewIfNeeded();
+      await expect.poll(() => preview.locator('img').evaluate(img => img.naturalWidth)).toBe(300);
+      const button = preview.locator('button');
+      await button.focus();
+      await button.press('Enter');
+      const zoom = page.locator('dialog[open]');
+      await expect(zoom.locator('img')).toHaveAttribute('src',new RegExp('/'+key+'-'+lang+'-[0-9]+[.]webp$'));
+      await zoom.locator('.magnify').click();
+      expect(await zoom.locator('.pan').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(zoom).toHaveCount(0);
+      await expect(button).toBeFocused();
+      await expect(button).toBeInViewport();
+    }
+  });
+
+  test('Help reflows shortcuts and instructions at 200 percent in ' + lang, async ({page}) => {
+    await useLocalHelp(page);
+    await page.goto(url + 'restore-' + lang);
+    await page.evaluate(() => {document.documentElement.style.fontSize = '200%';});
+    const article = page.locator('article:visible');
+    for (const width of [320,390,844,1024,1440]) {
+      await page.setViewportSize({width, height: 768});
+      const sample = article.locator('.focus-example span').first();
+      await expect.poll(() => sample.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(170);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const last = article.locator('.topics a').last();
+      await last.focus();
+      await expect(last).toBeInViewport();
+      if (width <= 390) expect((await last.boundingBox()).width).toBeGreaterThan(245);
+      await article.locator('input').focus();
+    }
+  });
+
+  test('The Contact address stays usable if copy fails in ' + lang, async ({page}) => {
+    await page.setViewportSize({width:320,height:568});
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {value: {writeText:async value => {
+        window.receivedAddress = value;
+        throw new Error('Test clipboard denied');
+      }}});
+    });
+    await page.goto(mx ? '/es/contacto/' : '/contact/');
+    await page.locator('.contact-copy').click();
+    expect(await page.evaluate(() => window.receivedAddress)).toBe('hello@roominthecart.com');
+    await expect(page.locator('.copy-status')).toHaveText(mx ? /Selecciona/ : /Select/);
+    await expect(page.locator('.contact-address')).toHaveAttribute('href','mailto:hello@roominthecart.com');
+    await page.locator('#restore summary').click();
+    await expect(page.locator('.contact-restore-guide')).toHaveAttribute('href',new RegExp('#restore-'+lang+'$'));
+  });
+}

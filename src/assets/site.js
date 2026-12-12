@@ -40,8 +40,15 @@ if (dialog && typeof dialog.showModal === 'function') {
       const {x, y} = activeEntry;
       activeEntry = opener = null;
       // Fragment traversal can restore its own focus and scroll after popstate.
+      // If the shopper has already focused a different control, leave it in place.
+      const focusAtClose = document.activeElement;
       requestAnimationFrame(() => {
         if (dialog.open || !previousOpener.isConnected) return;
+        const current = document.activeElement;
+        // Chromium can place focus on the URL fragment itself (for example
+        // the Features heading). That is browser restoration, not a new choice.
+        if (current !== focusAtClose && current !== document.body && current !== previousOpener &&
+            !current?.matches(':target')) return;
         previousOpener.focus({preventScroll:true});
         window.scrollTo({left:x, top:y, behavior:'instant'});
       });
