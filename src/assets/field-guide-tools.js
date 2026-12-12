@@ -1,6 +1,6 @@
 import {showDinnerSteps} from './weekly-menu-recipe.mjs';
 import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
-import {dinnerPackNotice, orderKey, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
+import {dinnerPackNotice, displayPack, orderKey, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
 import { affectedGroceryIds, clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
@@ -200,7 +200,7 @@ if (worksheet) {
       const currency = pricing.purchase.currency;
       const decision = purchaseText(pricing.purchase,pricing.count,pricing.prices[currency],currency,document.documentElement.lang,selection,shownOrders);
       if (decision) {
-        const packs = pricing.count + ' × ' + pricing.basisLabel;
+        const packs = pricing.count + ' × ' + displayPack(pricing, document.documentElement.lang).basisLabel;
         return packs === shownAmount ? decision : packs + '\n' + decision;
       }
     }
@@ -728,6 +728,25 @@ if (worksheet) {
     const paperNeeds = worksheet.querySelector('[data-unmet-packs]');
     const currentPrices = () => new Map([...rows.rows].filter(row => row.dataset.pricing)
       .map(row => [row,JSON.parse(row.dataset.pricing)]));
+    // Print values are read-only copies. Keep the editable list unchanged,
+    // including its original wording for a subsequent price import.
+    const paperLabels = new Map();
+    window.addEventListener('beforeprint', () => {
+      const prices = currentPrices(), shown = new Set();
+      for (const [row,price] of prices) {
+        if (!price.purchase || (worksheet.hasAttribute('data-print-pending') && row.hasAttribute('data-skip-pending'))) continue;
+        const [nameField,amountField] = fields(row);
+        const name = nameField.nextElementSibling, amount = amountField.nextElementSibling;
+        const display = displayPack(price,document.documentElement.lang,amount.textContent);
+        name.textContent = display.name;
+        amount.textContent = display.quantity;
+        const label = row.querySelector('[data-saved-pricing]');
+        if (!paperLabels.has(label)) paperLabels.set(label,label.textContent);
+        // When a partial pick changes the displayed amount, retain the
+        // original count for the price, but do not print the same size twice.
+        label.textContent = priceText(price,dinnerRow(row),prices.values(),display.quantity,shown);
+      }
+    });
     printPending.hidden = false;
     const shortcuts = worksheet.querySelector('[data-trip-tools]');
     shortcuts.hidden = false;
@@ -755,6 +774,8 @@ if (worksheet) {
     const fullPrint = () => {
       delete worksheet.dataset.printPending;
       paperNeeds.textContent = '';
+      for (const [label,text] of paperLabels) label.textContent = text;
+      paperLabels.clear();
       for (const row of rows.rows) fields(row)[1].nextElementSibling.textContent = fields(row)[1].value;
     };
     window.addEventListener('afterprint', fullPrint);
@@ -911,6 +932,15 @@ if (worksheet) {
         const [name, quantity] = fields(row).map(field => savedValue(field).trim());
         const basis = row.dataset.partial && pickupBasis(quantity);
         const amount = basis ? pickupLabel(basis.total - Number(row.dataset.partial), basis, document.documentElement.lang) : quantity;
+        if (row.dataset.pricing) {
+          const price = JSON.parse(row.dataset.pricing);
+          if (price.purchase && amount) {
+            const display = displayPack(price,document.documentElement.lang,amount);
+            // If no food name was entered, the size is already the whole description.
+            if (price.name === price.basisLabel && display.quantity.endsWith(display.basisLabel)) return display.quantity;
+            return display.name + ' · ' + display.quantity;
+          }
+        }
         return amount ? name + ' (' + amount + ')' : name;
       }).concat(pickedShortfalls(notices));
     }
@@ -1116,7 +1146,9 @@ if (worksheet) {
           // Only cross out the grocery, never its amount or an unresolved warning.
           const title = document.createElement('span');
           title.className = 'fg-store-title';
-          title.textContent = name;
+          const saved = prices.get(row);
+          const display = saved?.purchase ? displayPack(saved,document.documentElement.lang,quantity) : {name,quantity};
+          title.textContent = display.name;
           product.append(title);
           if (row.dataset.demoAmount || row.dataset.recipeName) {
             const source = document.createElement('small');
@@ -1140,7 +1172,7 @@ if (worksheet) {
             price.toggleAttribute('data-check-pack', notices.has(row));
             // Full pack quantities also have a dedicated amount on the store row.
             // Retain the whole target when that amount shows a partial pickup.
-            const shownAmount = !dinnerRow(row) && !row.dataset.partial ? quantity : '';
+            const shownAmount = !dinnerRow(row) && !row.dataset.partial ? display.quantity : '';
             price.textContent = priceText(prices.get(row), dinnerRow(row), prices.values(), shownAmount, storeOrders);
             product.append(price);
           }
@@ -1148,10 +1180,13 @@ if (worksheet) {
           amount.className = 'fg-store-amount';
           const basis = pickupBasis(quantity);
           const picked = Number(row.dataset.partial || 0);
-          amount.textContent = dinnerRow(row) ? '' : quantity;
+          amount.textContent = dinnerRow(row) ? '' : display.quantity;
           if (basis && picked) {
             label.className = 'fg-partly-picked';
-            const format = number => pickupLabel(number, basis, document.documentElement.lang);
+            const format = number => {
+              const text = pickupLabel(number, basis, document.documentElement.lang);
+              return saved?.purchase ? displayPack(saved,document.documentElement.lang,text).quantity : text;
+            };
             amount.textContent = t('In cart: ', 'En el carrito: ') + format(picked) +
               t(' · Left: ', ' · Falta: ') + format(basis.total - picked);
           }

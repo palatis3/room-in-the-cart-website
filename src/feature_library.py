@@ -157,6 +157,7 @@ def search_words(*fields):
 # When a search resolves a specific job, the directory can link straight to it.
 # The unfiltered index keeps its canonical destinations.
 SEARCH_ACTIONS = {
+    "receipt": ("receipt", "receipt", "#example", "Keep a delivery fee on the receipt and out of the pantry", "Deja el costo del envío en el ticket sin agregarlo a tu despensa"),
     "scaler": ("scale", "scaler", "#card-servings", "Scale a recipe · Free web tool", "Ajusta las porciones · Herramienta web gratis"),
     "recipes": ("sample", "recipes", "#recipe-card", "Make tomato eggs for two · Free recipe", "Prepara huevos con jitomate para dos · Receta gratis"),
     "pickup": ("shortage", "pickup", "#unpack-order", "Check a short order · Try the example", "Revisa un pedido incompleto · Prueba el ejemplo"),
@@ -169,6 +170,7 @@ SEARCH_ACTIONS = {
     "meals": ("dinner", "meals", "#ingredient-dinners", "Find dinner by ingredient · Free web tool", "Busca qué cenar por ingrediente · Herramienta web gratis"),
     "calculator": ("packs", "calculator", "", "Compare unit prices and checkout costs · Free web tool", "Compara el precio por unidad y el total · Herramienta web gratis"),
     "free": ("plans", "free", "#compare-plans", "Compare Free and Household plans", "Compara el plan gratis y el plan Hogar"),
+    "pricebook": ("priceHistory", "pricebook", "#pb-paid", "Find a past price in your receipt history", "Busca lo que pagaste en tu historial de tickets"),
     "household": ("restore", "household", "#hh-restore", "Restore a Household purchase", "Restaura una compra del plan Hogar"),
     "shared": ("shared", "shared", "#web-copy", "Copy what’s left for free or see a live U.S. Household list", "Copia gratis lo que falta o ve la lista en vivo de Hogar de EE. UU."),
 }
@@ -182,7 +184,7 @@ def search_action(key, locale):
     if key == "list":
         lang = local(locale, "en", "es")
         text = local(locale, "Find or move a browser list", "Busca o pasa tu lista del navegador")
-        browser = f' data-browser-help="https://help.roominthecart.com/support?lang={lang}#browser-{lang}" data-browser-title="{text}"'
+        browser = f' data-browser-help="https://help.roominthecart.com/support?lang={lang}#browser-{lang}" data-browser-title="{text}" data-record-help="https://help.roominthecart.com/support?lang={lang}#recovery-{lang}"'
     return (f'{browser} data-action="{action}" data-action-url="{route(page, locale)}{fragment}"'
             f' data-action-title="{escape(local(locale, en, es))}"')
 

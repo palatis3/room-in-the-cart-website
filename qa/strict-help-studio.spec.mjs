@@ -56,7 +56,7 @@ for (const lang of ['en','es']) {
     const results = article.locator('.answers > section:visible');
     const links = await article.locator('.topics a').evaluateAll(items => items.map(a => [a.textContent, a.hash.slice(1)]));
     expect(links).toHaveLength(6);
-    await expect(results).toHaveCount(27);
+    await expect(results).toHaveCount(34);
     const cases = Object.entries(queries).flatMap(([key,phrases]) =>
       phrases.filter((_,i) => i % 2 === Number(mx)).map(q => [q, key + '-' + lang]));
     for (const [query, expected] of [...links, ...cases]) {
@@ -92,7 +92,7 @@ for (const lang of ['en','es']) {
     expect(page.url()).not.toContain('private-phrase');
     await article.locator('.clear').click();
     await expect(search).toBeFocused();
-    await expect(results).toHaveCount(27);
+    await expect(results).toHaveCount(34);
   });
 
   test('Help keeps the page usable on Back during a translated image in ' + lang, async ({page}) => {

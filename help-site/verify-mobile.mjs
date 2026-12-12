@@ -372,7 +372,7 @@ async function verifyTopicSearch(browser, base) {
       assert.ok(await visible.locator('.empty').isVisible());
       await visible.locator('.empty button').click();
       assert.ok(await search.evaluate(input => input === document.activeElement));
-      assert.equal((await matches()).length, 27);
+      assert.equal((await matches()).length, 34);
       await search.fill('zzzz');
       await expect(visible.locator('.empty a[href*="#web-tools"]')).toHaveAttribute('href', 'https://roominthecart.com/es/funciones/#web-tools');
       await visible.locator('.empty a[href="#contact-es"]').click();

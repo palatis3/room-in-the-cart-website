@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {shoppingQuestion,searchIntent} from '../src/assets/feature-library-search.js';
+
+test('Help and Features ship identical bilingual question rules', async () => {
+  const html = await readFile(new URL('../help-site/public/support/index.html',import.meta.url),'utf8');
+  const source = html.split('// Shared question rules (generated)\n')[1]?.split('\n// End question rules')[0];
+  assert.equal(source,shoppingQuestion.toString(),'Run node tools/sync-help-questions.mjs');
+});
+
+test('prices are attached to the right question even with punctuation or extra words', () => {
+  for (const [task,action,...queries] of [
+    ['app-cost','plans','How much does the app cost?','¿Cuánto cuesta usar la app?','Precio de la suscripción','app membership fee','¿Tengo que pagar por la aplicación?','Is this app free?'],
+    ['app-cost','plans','What would it cost for both of us to plan together per year?', '¿Cuánto cuesta al año planear juntos?'],
+    ['join-household','plans','I was invited to join from Mexico','Me invitaron a un hogar de Estados Unidos'],
+    ['list-cost','estimate','Can I keep my groceries under $75?','¿Me alcanza para el súper?'],
+    ['old-receipt','receipt','Check a grocery receipt from last week','Ver el ticket de hace tres semanas'],
+    ['receipt-fee','receipt','Keep shipping on my receipt only', 'Registrar el cargo por envío en el ticket'],
+    ['dinner-ideas','dinner','What could I make for dinner?','¿Qué puedo hacer de cenar con lo que queda?'],
+    ['scale-recipe','scale','Adjust this recipe for eight people', 'Cambiar las porciones de una receta'],
+    ['phone-list','listHelp','Bring my saved lists to a different phone', 'Cómo paso las listas a otro iPhone'],
+    ['restore-paid','restore','I paid for Household. Do I buy it again on another phone?', 'Pagué Hogar y tengo otro teléfono'],
+    ['list-cost','estimate','How much will my shopping list cost','¿Cuánto cuesta mi lista del súper?', 'estimate the cost of my basket', '¿Cuánto sale el mandado?'],
+    ['last-price','priceHistory','What did I pay last time?', '¿Cuánto pagué la última vez?', 'what was the price on my last trip?'],
+    ['pack-size','packs','Which size should I buy?', '¿Cómo decido qué tamaño comprar?','Cuál presentación me conviene'],
+    ['stores','stores','Prices at two supermarkets','precios en dos supermercados','compare both stores','savings after driving to another supermarket','¿vale la pena ir a otro súper con la gasolina?'],
+    ['short-order','shortage','Some groceries weren’t delivered','No llegaron todos mis productos','Missing items in my order','me faltan productos de mi pedido'],
+    ['send-copy','shared','Can I send my list for free?','text someone what I still need','mandar por mensaje lo que falta', '¿Puedo mandar mi lista sin pagar?', 'can I share my shopping list without a subscription'],
+    ['lost-list','listHelp','My grocery list is missing', 'No aparece mi lista', 'se me perdió la lista del súper'],
+    ['move-list','listHelp','my list on another phone','mi lista en otro teléfono','how do I get my list onto my new phone','¿Cómo paso mi lista a mi nuevo celular?', 'restore my list on a new phone'],
+    ['browser-list','listHelp','Transfer my list between browsers','transferir mi lista de un navegador a otro']
+  ]) {
+    for (const query of queries) {
+      assert.equal(shoppingQuestion(query),task,query);
+      for (const locale of ['en-US','es-MX']) assert.equal(searchIntent(query,locale).action,action,query);
+    }
+  }
+});
+
+test('protect other meanings of missing, list, price, transfer and delivery', () => {
+  for (const query of ['restore purchases','restore my subscription on another phone','ya pagué Hogar y cambié de teléfono']) {
+    assert.equal(shoppingQuestion(query),'restore-paid');
+    assert.equal(searchIntent(query,'es-MX').action,'restore');
+  }
+  for (const query of ['missing subscription','no aparece mi suscripción',
+    'where is my grocery receipt','mi ticket no aparece','no me llegó el código','how do I get another expired invitation in Mexico','will it snow tomorrow',
+    'pasa el autobús mañana','a reminder to pay for my subscription','se venció la invitación de México','I didn’t get my code','I lost my phone',
+    'why doesn’t my shared list sync','lost my list prices','perdí los precios de mi lista','is my list available offline',
+    'how do I get a refund for missing items in my order','precio en pesos','copy what’s left','how do I get an invitation',
+    'I already paid','I reinstalled the app','grocery price book','free tools','reminders','no signal','help with my privacy']) {
+    assert.equal(shoppingQuestion(query),'',query);
+  }
+});
+
+test('a receipt image and a date alert have different destinations from a draft or a coupon', () => {
+  for (const [en,es,key] of [
+    ['Do they get my pantry when I share a list?','Si comparto mi lista, ¿también se ve mi alacena?', 'send-list-copy'],
+    ['Remind me about milk before checkout','Un aviso de la leche antes de pagar','trip-priority'],
+    ['Can I scan this receipt photo?', 'Guardar la foto de un ticket', 'review-receipt-photo'],
+    ['Remind me before the food expires', 'Avisarme cuando venza un alimento', 'check-a-food-date'],
+    ['My phone locked with a receipt draft','Se bloqueó el teléfono con mi borrador de ticket','finish-receipt-draft'],
+    ['coupon expiry','vencimiento del cupón','check-a-coupon']
+  ]) {
+    for (const phrase of [en,es]) assert.equal(searchIntent(phrase,'en-US').ids[0],key,phrase);
+  }
+});

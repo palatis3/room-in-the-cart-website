@@ -76,6 +76,6 @@ for (const lang of ['en','es']) {
     await article.locator('.clear').click();
     await expect(search).toBeFocused();
     await expect(category).toBeVisible();
-    await expect(article.locator('.answers > section:visible')).toHaveCount(27);
+    await expect(article.locator('.answers > section:visible')).toHaveCount(34);
   });
 }

@@ -206,11 +206,11 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     for (const {row, link, words, title, href} of tasks) {
       const selected = intent.action && intent.action === row.dataset.action;
       link.href = selected || (intent.webId === link.id && row.dataset.actionUrl) ? row.dataset.actionUrl : href;
-      if (selected && intent.recipe) link.hash = intent.recipe;
+      if (selected && (intent.recipe || intent.fragment)) link.hash = intent.recipe || intent.fragment;
       link.firstElementChild.textContent = selected ? (intent.title || row.dataset.actionTitle) : title;
       if (intent.action === "listHelp" && row.dataset.browserHelp) {
-        link.href = row.dataset.browserHelp;
-        link.firstElementChild.textContent = row.dataset.browserTitle;
+        link.href = intent.phoneFirst ? row.dataset.recordHelp : row.dataset.browserHelp;
+        link.firstElementChild.textContent = intent.phoneFirst ? iphoneMatch.dataset.recordTitle : row.dataset.browserTitle;
       }
       row.hidden = Boolean(activeTopic) || !((!intent.specific && contains(words)) || intent.ids.includes(link.id));
       if (!row.hidden) {
@@ -247,11 +247,13 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     const nativeMatch = direct && candidates.get(intent.nativeId);
     iphoneMatch.hidden = !nativeMatch;
     if (nativeMatch) {
-      iphoneMatch.firstElementChild.textContent = listHelp ? iphoneMatch.dataset.recordTitle : iphoneTitle;
+      const paired = listHelp && firstResult.closest("li").dataset;
+      const browserFirst = listHelp && !intent.phoneFirst;
+      iphoneMatch.firstElementChild.textContent = !listHelp ? iphoneTitle
+        : browserFirst ? iphoneMatch.dataset.recordTitle : paired.browserTitle;
       iphoneMatch.lastElementChild.textContent = listHelp ? "→" : "↓";
-      iphoneMatch.href = listHelp
-        ? nativeMatch.closest("details").querySelector('a[href*="#recovery-"]').href
-        : "#" + nativeMatch.id;
+      iphoneMatch.href = !listHelp ? "#" + nativeMatch.id
+        : browserFirst ? paired.recordHelp : paired.browserHelp;
     }
     const webAlternative = !direct && candidates.get(intent.webId);
     webMatch.hidden = !webAlternative;
@@ -261,7 +263,8 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     if (!matchesLink.hidden) {
       matchesLink.href = direct ? firstResult.href : "#" + firstResult.id;
       matchesLink.lastElementChild.textContent = direct ? "→" : "↓";
-      matchesLink.querySelector("[data-result-title]").textContent = firstResult.firstElementChild.textContent;
+      matchesLink.querySelector("[data-result-title]").textContent =
+        (intent.ids[0] === firstResult.id && intent.title) || firstResult.firstElementChild.textContent;
     }
     const message = !searching && !topic ? count.dataset.all
       : !matches ? count.dataset.none : matches === 1 ? count.dataset.one : count.dataset.some;

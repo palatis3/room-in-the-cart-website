@@ -1,5 +1,5 @@
 import {sheetPricing, validTrip, returnEstimate, packTargets, packOverlaps, priceOnlyMatches} from './shopping-prices.mjs';
-import {dinnerPackNotice, entryPurchase, isShelfPack, orderKey, purchaseCoverage, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
+import {dinnerPackNotice, displayPack, entryPurchase, isShelfPack, orderKey, purchaseCoverage, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
 import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
 export {worksheetPriceBasis};
@@ -253,11 +253,12 @@ export function enhanceEstimate(section) {
       const price = line.price === '' ? c.unpriced : money(scaled(line.price, 2), line.currency, section.dataset.locale) + ' / ' + unit;
       const amounts = line.dinnerNeed ? [c.dinnerNeed + ' · ' + line.quantity, c.checkoutQty + ' · ' + (line.count || '—')] : [c.qty + ' · ' + (line.quantity || '—')];
       const name = document.createElement('strong');
-      name.textContent = line.name;
+      const display = displayPack(line,section.dataset.locale);
+      name.textContent = display.name;
       li.append(name);
       if (line.checkoutPack) amounts.push(packSize(line.basisLabel));
       const gap = line.dinnerNeed && line.checkoutPack && dinnerPackNotice(line.quantity,line.basisLabel,line.count,section.dataset.locale);
-      const details = line.purchase ? [line.count + ' × ' + line.basisLabel] : [...amounts, price];
+      const details = line.purchase ? [line.count + ' × ' + display.basisLabel] : [...amounts, price];
       if (gap) details.push(gap.message);
       for (const detail of details.filter(Boolean)) {
         const part = document.createElement('span');
@@ -277,7 +278,7 @@ export function enhanceEstimate(section) {
             const label = row.picked ? (es ? 'Ya en tu carrito' : 'Already in your cart')
               : row.checked ? (es ? 'Ya en casa' : 'Already at home') : (es ? 'Ya en tu lista' : 'Already on your list');
             const retained = document.createElement('span');
-            retained.textContent = label + ' · ' + saved.count + ' × ' + saved.basisLabel;
+            retained.textContent = label + ' · ' + saved.count + ' × ' + displayPack(saved,section.dataset.locale).basisLabel;
             li.append(retained);
           }
         }
@@ -724,14 +725,18 @@ export function enhanceEstimate(section) {
         entry.checkoutPack ? packSize(entry.basisLabel) : '',gap?.message].filter(Boolean).join(' / ') : original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
       // A direct comparison has purchase measurements, not a typed list
       // quantity. Keep the count per size and show shared coverage once.
+      const display = displayPack({name:marked, purchase, basisLabel:entry.basisLabel},section.dataset.locale);
       const printedCount = purchase && validQuantity
-        ? [qty + ' × ' + entry.basisLabel, purchaseCoverage(purchase,qty,section.dataset.locale,selection,printedOrders),
+        ? [qty + ' × ' + display.basisLabel, purchaseCoverage(purchase,qty,section.dataset.locale,selection,printedOrders),
             selection[i].pendingName ? c.checkName : ''].filter(Boolean).join(' / ')
         : entry.dinnerNeed || !gap ? printQty : printQty + ' / ' + gap.message;
       const unitLabel = row.querySelector('[data-price-label]').textContent;
       let printPrice = unitPrice === null ? c.unpriced : format(unitPrice);
-      if (unitPrice !== null && unitLabel !== c.price) printPrice = unitLabel + ' · ' + printPrice;
-      for (const [col, value] of [marked, printedCount, printPrice, lineTotal].entries()) {
+      if (unitPrice !== null && unitLabel !== c.price) {
+        const caption = purchase && validQuantity ? c.unitPrice.replace('{unit}', c.units.pack) : unitLabel;
+        printPrice = caption + ' · ' + printPrice;
+      }
+      for (const [col, value] of [display.name, printedCount, printPrice, lineTotal].entries()) {
         const cell = document.createElement(col === 0 ? 'th' : 'td');
         if (col === 0) cell.scope = 'row';
         cell.textContent = value;
