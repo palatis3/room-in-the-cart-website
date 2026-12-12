@@ -1,4 +1,4 @@
-import {needsBeanChoice} from './bean-preparation.mjs';
+import {needsBeanChoice, preparationKind} from './bean-preparation.mjs';
 import {weeks} from './weekly-menu-food.js';
 import {readDraft, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
@@ -53,7 +53,16 @@ export function matchPantryRows(locale, rows) {
     const [label, amount, , held] = row.values;
     if (!label.trim()) continue;
     let food;
-    if (needsBeanChoice(label)) {
+    const kind = preparationKind(label);
+    if (kind === 'tortilla' || kind === 'rice') {
+      const es = locale === 'es-MX';
+      const expected = kind === 'tortilla' ? (es ? 'corn' : 'flour') : (es ? 'rawRice' : 'longGrain');
+      if (row.foodForm !== expected) {
+        skipped.push({label, reason:row.foodForm ? kind : 'confirm'});
+        continue;
+      }
+      food = foods.find(item => item.id === (es && kind === 'rice' ? 'arroz' : kind));
+    } else if (needsBeanChoice(label)) {
       const es = locale === 'es-MX';
       if (row.beanForm !== (es ? 'cooked' : 'canned')) {
         skipped.push({label, reason: row.beanForm ? 'preparation' : 'confirm'});
@@ -65,7 +74,7 @@ export function matchPantryRows(locale, rows) {
     }
     // Only a deliberately selected preparation supplies an implicit unit.
     // A typed unit must still match, and a bare amount on any other row stays ambiguous.
-    const confirmedUnit = needsBeanChoice(label);
+    const confirmedUnit = kind === 'beans' || kind === 'rice';
     const left = food && measured(amount, food.unit, food.names, false, confirmedUnit);
     const reserved = !held.trim() ? 0 : food && measured(held, food.unit, food.names, true, confirmedUnit);
     if (!food || left == null || reserved == null || reserved > left) {
@@ -97,6 +106,8 @@ export function pantrySummary(locale, pantry) {
     ['food', es ? 'Aún no hay recetas aquí con' : 'This finder has no recipes for'],
     ['confirm', es ? 'Antes de buscar una cena, elige la preparación de' : 'Before finding dinner, choose the preparation for'],
     ['preparation', es ? 'Estas cenas usan el peso cocido y escurrido. Dejamos fuera' : 'These dinners count cooked beans in 15 oz cans. Left out'],
+    ['tortilla', es ? 'Estas cenas usan tortillas de maíz. Dejamos fuera' : 'These dinners use flour tortillas. Left out'],
+    ['rice', es ? 'Este menú usa arroz crudo en gramos. Dejamos fuera' : 'This menu uses dry long-grain rice in ounces. Left out'],
     ['amount', es ? 'Revisa la cantidad y la unidad, incluso lo apartado, para' : 'Check the amount and unit, including any set aside, for'],
   ]) {
     const labels = pantry.skipped.filter(row => row.reason === reason).map(row => row.label);
@@ -135,6 +146,7 @@ if (typeof document !== 'undefined') {
       const rows = tableRows.map(row => ({
         id: row.dataset.id || 'example-', edited: row.dataset.edited === 'true',
         beanForm: row.querySelector('[data-bean-choice] select')?.value,
+        foodForm: row.querySelector('[data-preparation]:not([data-bean-choice]) select')?.value,
         values: [...row.querySelectorAll('input[type=text]')].map(input => input.value),
       }));
       const pantry = matchPantryRows(locale, rows);
@@ -157,7 +169,7 @@ if (typeof document !== 'undefined') {
       const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
       worksheet.querySelector('[data-counted-dinner]').hidden = !foodAvailable;
       const needsAmounts = pantry.skipped.some(row => row.reason === 'amount');
-      const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'confirm', 'preparation'].includes(row.reason));
+      const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'confirm', 'preparation', 'rice', 'tortilla'].includes(row.reason));
       datePanel.hidden = !pantry.skipped.some(row => row.reason === 'food');
       link.href = unsupported ? link.dataset.weekMenu : pantryLink;
       if (unsupported) {

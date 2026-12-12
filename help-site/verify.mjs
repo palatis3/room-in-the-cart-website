@@ -34,17 +34,24 @@ try {
       const article = page.locator('article:visible');
       assert.equal(await article.count(), 1);
       assert.equal(await article.getAttribute('id'), lang);
-      const heading = topic === 'support' ? (lang === 'es' ? 'Ayuda con la app para iPhone' : 'Help with the iPhone app') : locale.privacy;
+      const heading = topic === 'support' ? (lang === 'es' ? 'Ayuda con la app y el sitio' : 'Help with the app and website') : locale.privacy;
       assert.equal(await article.locator('h1').textContent(), heading);
       assert.equal(await page.locator('.site-header .brand:visible').getAttribute('href'), website + locale.home);
       assert.equal(await page.title(), locale[topic] + ' | Room in the Cart');
+      const snippet = await page.locator('meta[name=description]').getAttribute('content');
+      const theme = topic === 'privacy'
+        ? (lang === 'es' ? /datos.*dispositivo/ : /information.*device/)
+        : (lang === 'es' ? /lista.*ticket/ : /grocery list.*receipt/);
+      assert.match(snippet, theme, topic + ' reader description in ' + lang);
       const sectionIds = await article.locator('.answers > section').evaluateAll(sections =>
         sections.map(section => section.id || section.querySelector('h2').id));
       const indexIds = await article.locator('.topics a').evaluateAll(links => links.map(link => link.hash.slice(1)));
       if (topic === 'privacy') assert.deepEqual([...sectionIds].sort(), [...indexIds].sort(), lang + ' privacy topic index');
       if (topic === 'support') {
         assert.deepEqual(indexIds, ['restore', 'signin-code', 'receipt-photo', 'receipt-draft', 'offline', 'message-safety'].map(id => id + '-' + lang));
-        assert.equal(sectionIds.length, 20);
+        assert.equal(sectionIds.length, 25);
+        assert.equal(new Set(sectionIds).size, 25);
+        assert.equal(await article.locator('.web-list-help').getAttribute('href'), '#browser-' + lang);
         await article.locator('.topics a[href="#receipt-photo-' + lang + '"]').click();
         const fallback = article.locator('#receipt-photo-' + lang + ' ol');
         assert.equal(await fallback.locator('li').count(), 3);
@@ -75,9 +82,13 @@ try {
         assert.deepEqual(policyDates, [isoDate, isoDate]);
       }
       assert.equal(await article.locator('a[href^="mailto:"]').first().getAttribute('href'), 'mailto:hello@roominthecart.com');
-      const footer = await article.locator('footer a').evaluateAll(links => links.map(link => [link.textContent, link.getAttribute('href')]));
+      const quickLinks = await article.locator('footer .help-next a').evaluateAll(links => links.map(link => link.href));
+      const quickPaths = lang === 'es' ? ['/es/lista-del-super/#worksheet','/es/funciones/#web-tools','/es/plan-gratis/#compare-plans']
+                                        : ['/grocery-list/#worksheet','/features/#web-tools','/free/#compare-plans'];
+      assert.deepEqual(quickLinks, quickPaths.map(path => website + path));
+      const footer = await article.locator('footer > a').evaluateAll(links => links.map(link => [link.textContent, link.getAttribute('href')]));
       assert.deepEqual(footer, [
-        [locale[otherTopic], '../' + otherTopic + '/?lang=' + lang + '#' + lang],
+        [locale[otherTopic], '../' + otherTopic + '?lang=' + lang + '#' + lang],
         [locale.website, website + locale.home],
         [locale.contactLabel, website + locale.contact]
       ]);
@@ -94,7 +105,7 @@ try {
       await page.locator('header a[hreflang="' + alternate + '"]').click();
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
-    const relevant = topic === 'support' ? ['signin-code', 'message-safety', 'food-reminder', 'household-invite', 'restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary', 'language', 'invite-adult', 'lost-phone', 'refund', 'delete-account', 'backup'] :
+    const relevant = topic === 'support' ? ['download', 'browser', 'currency', 'data-rights', 'barcode', 'signin-code', 'message-safety', 'food-reminder', 'household-invite', 'restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary', 'language', 'invite-adult', 'lost-phone', 'refund', 'delete-account', 'backup'] :
       ['private', 'household', 'rights', 'guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
     for (const lang of ['en', 'es']) {
       const other = lang === 'en' ? 'es' : 'en';
@@ -206,7 +217,13 @@ try {
         assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, url);
         assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL('./public/' + file, import.meta.url)), url);
       }
-      for (const path of ['/', '/terms', '/terms/', '/unknown-page']) {
+      const root = 'https://' + host + '/';
+      const entry = await fetch(root, {redirect:'manual'});
+      assert.equal(entry.status, 307, root);
+      assert.equal(new URL(entry.headers.get('location'),root).href, root + 'support');
+      assert.match(entry.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, root);
+      await entry.body?.cancel();
+      for (const path of ['/terms', '/terms/', '/unknown-page']) {
         const url = 'https://' + host + path;
         const response = await fetch(url, { redirect: 'manual' });
         assert.equal(response.status, 404, url);

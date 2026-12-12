@@ -9,8 +9,8 @@ from routes import local, route
 def metadata(locale):
     return (
         local(locale, "Missing groceries in a pickup order? Replan dinner", "¿Faltaron productos en tu pedido del súper? Ajusta la cena"),
-        local(locale, "Missing groceries from a pickup order? Count what you can use, set lunch aside and add what dinner still needs to your list. See the iPhone example.",
-              "¿Llegó incompleto tu pedido del súper? Cuenta lo que sí puedes usar, aparta el almuerzo y agrega a tu lista lo que falta para la cena. Ve el ejemplo en iPhone."),
+        local(locale, "Missing items in a grocery pickup order? Count what arrived, set lunch aside and put only the missing ingredients for dinner on your list.",
+              "¿Llegó incompleto tu pedido del súper? Cuenta lo que sí llegó, aparta el almuerzo y agrega a tu lista solo lo que falta para la cena."),
     )
 
 
@@ -109,7 +109,7 @@ def render(locale):
         (t("Wednesday’s quesadillas", "Quesadillas del miércoles"), 4, 0, 4),
         (t("Lunch set aside", "Almuerzo apartado"), 2, 2, 0),
     )
-    allocations = "".join(f'<tr><th scope="row">{name}</th><td>{need}</td><td>{allocated}</td><td><strong>{short}</strong></td></tr>' for name, need, allocated, short in rows)
+    allocations = "".join(f'<tr><th scope="row">{name}</th><td data-measure="{t("Needs", "Necesita")}">{need}</td><td data-measure="{t("Has", "Tiene")}">{allocated}</td><td data-measure="{t("Short", "Faltan")}"><strong>{short}</strong></td></tr>' for name, need, allocated, short in rows)
     stock = (
         ("12", t("Ordered", "Pedidas")), ("8", t("Received", "Recibidas")),
         ("6", t("Can use", "Se pueden usar")), ("2", t("Set aside for lunch", "Apartadas para el almuerzo")),
@@ -117,8 +117,9 @@ def render(locale):
     counts = "".join(f'<div><dt>{name}</dt><dd>{n}</dd></div>' for n, name in stock)
     def capture(stem, action, alt, caption):
         url = f"/assets/screens/{locale}/{stem}"
+        height = 960 if stem == "pickup-arrival" else t(856, 878)
         return f'''<figure class="pickup-capture guide-handset"><a data-zoom href="{url}.webp" aria-label="{escape(action)}" data-zoom-alt="{escape(alt)}">
-<div class="pickup-frame {stem}"><img {screen_sources(locale, stem, "(max-width: 400px) 82vw, 316px")} width="1206" height="2622" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
+<div class="pickup-frame {stem}"><img {screen_sources(locale, stem, "(max-width: 400px) 82vw, 316px")} width="1240" height="{height}" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{action} <span aria-hidden="true">↗</span></span></a><figcaption>{caption}</figcaption></figure>'''
     arrival = capture("pickup-arrival", t("Open the iPhone pickup record", "Abrir el registro de la compra en el iPhone"),
         t("The saved Wraps pickup row shows 8 received, partial, and 6 usable.", "El registro de las tortillas muestra una entrega parcial de 8 unidades, de las cuales se pueden usar 6."),
@@ -127,7 +128,7 @@ def render(locale):
         t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
 
-    allocation = stories.guide_preview(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, 660),
+    allocation = stories.guide_preview(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, t(497, 510)),
         t("Tuesday’s tacos have four wraps and need two more. Wednesday needs four. Lunch has both its wraps.", "Hay cuatro tortillas para los tacos del martes y faltan dos. Para el miércoles faltan cuatro. El almuerzo ya tiene sus dos tortillas."),
         t("Tuesday’s tacos need two more wraps. Wednesday’s quesadillas need four. Lunch is covered.", "Faltan dos tortillas para los tacos del martes y cuatro para las quesadillas del miércoles. El almuerzo ya está cubierto."))
     opening = stories.intro(locale, "pickup",
@@ -138,7 +139,7 @@ def render(locale):
 <div class="pickup-ticket" id="unpack-order"><div class="pickup-goods"><p class="pickup-kicker">{t("1 pack missing · 4 wraps per pack","Falta 1 paquete · 4 tortillas por paquete")}</p><h2>{t("Wraps","Tortillas")}</h2></div><dl>{counts}</dl><div class="pickup-answer"><strong>4</strong><span>{t("available for dinner","disponibles para la cena")}</span></div></div>
 <section class="pickup-block pickup-allocation" id="meal-count"><div><p class="pickup-kicker">{t("When you unpack", "Al guardar la compra")}</p><h2>{t("Which dinners are short?", "¿Cuántas tortillas faltan para cada comida?")}</h2>
 <p>{t("Of the eight wraps that arrived, six can hold a filling. Set two aside for lunch. The other four go to Tuesday’s tacos.", "De las ocho tortillas que llegaron, seis sirven para rellenar. Aparta dos para el almuerzo y usa las otras cuatro para los tacos del martes.")}</p>
-<table><caption>{t("Wraps by meal","Tortillas por comida")}</caption><thead><tr><th scope="col">{t("Meal","Comida")}</th><th scope="col">{t("Needs","Necesita")}</th><th scope="col">{t("Has","Tiene")}</th><th scope="col">{t("Short","Faltan")}</th></tr></thead><tbody>{allocations}</tbody></table>
+<table class="pickup-amounts" role="table"><caption>{t("Wraps by meal","Tortillas por comida")}</caption><thead><tr><th scope="col">{t("Meal","Comida")}</th><th scope="col">{t("Needs","Necesita")}</th><th scope="col">{t("Has","Tiene")}</th><th scope="col">{t("Short","Faltan")}</th></tr></thead><tbody>{allocations}</tbody></table>
 <p class="pickup-shortage">{t("<strong>You still need six wraps.</strong> Two for Tuesday and four for Wednesday. Replacing the missing four-pack leaves you two short. Buy two packs of four or change one dinner.", "<strong>Todavía te faltan seis tortillas.</strong> Dos para el martes y cuatro para el miércoles. Si repones el paquete de cuatro, aún te faltarán dos. Compra dos paquetes de cuatro o cambia una cena.")}</p>
 <a class="button" href="{list_url}#worksheet" data-pickup-handoff data-label="{t("Add the 6 missing wraps to my list","Agregar a mi lista las 6 tortillas que faltan")}">{t("Open a grocery list","Abrir una lista del súper")} →</a>
 <p>{t("Your browser list keeps one line for these six wraps, even if you add them again.", "En la lista del navegador, las seis tortillas quedan en un solo renglón aunque las vuelvas a agregar.")}</p>

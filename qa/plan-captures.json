@@ -98,11 +98,21 @@
       "width": 1206,
       "height": 2622,
       "assetsSHA256": {
-        "plan-soup.webp": "db4803a13c150c0d9a907f254b63bd2be5ae385dbe85607128702a9fa8fbe3ba",
+        "plan-soup.webp": "293aab86ad020d82d3c509188972a8daf9dc95c6be4848f059c11517fa5252b2",
         "plan-soup-320.webp": "76513b516f070c00e752f2dba4bd61a58da0b0d7c316c592ec53790be30d2017",
         "plan-soup-560.webp": "687cb3d04b9b1c85b3b8feebdc4450fac82b16c178d613bf1f3cf5d0b5711163",
         "plan-soup-720.webp": "5e29570a57161fbdefee4b9986794dfafb5870646347487b30b4072f21098509"
-      }
+      },
+      "zoomCrop": [
+        0,
+        0,
+        1206,
+        2520
+      ],
+      "zoomPixels": [
+        1206,
+        2520
+      ]
     },
     {
       "locale": "es-MX",
@@ -198,11 +208,21 @@
       "width": 1320,
       "height": 2868,
       "assetsSHA256": {
-        "plan-soup.webp": "bb18ad793bffe23566d14dfa671a4c86fac0b3fc1fc4def932a4147ee440e937",
+        "plan-soup.webp": "3fdebf84961f97e5f801ae5acb98761356b42a7039f054c470eda91b08b205c6",
         "plan-soup-320.webp": "c2915f18a8408cc0d51278b4b05641317e2e29aeec8c01c56f81c79fa45b1d60",
         "plan-soup-560.webp": "dfa2413f5bd950ca86344e3a5e8f98f67c0cb3d35b0e5a188cde0a68b64b71f9",
         "plan-soup-720.webp": "9c5591fa3b159eb0d1d8228bb169d3940281fb12b3ff50b32e060a270369eb23"
-      }
+      },
+      "zoomCrop": [
+        0,
+        0,
+        1320,
+        2628
+      ],
+      "zoomPixels": [
+        1320,
+        2628
+      ]
     }
   ]
 }

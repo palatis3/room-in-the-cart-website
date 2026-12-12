@@ -132,6 +132,12 @@
   }
   #main .ks-copy > .ks-access { color: var(--muted); font-size: .94rem; margin: .9rem 0 0; }
   #main .ks-access a { color: inherit; }
+  /* A whole action should be as easy to touch as the nearby step links.
+     Leave links embedded in prose in the normal text flow. */
+  #main .ks-access:not(.sl-availability) > a:only-child,
+  #main article a.guide-plan-link, #main article a.text-link:not([hidden]):not(.button) {
+    display:inline-block; min-height:44px; align-content:center; max-width:100%;
+  }
   #main .ks-actions :is(.text-link, .pb-picker a) { color: var(--plum); font-weight: 730; gap: .45em; }
   #main .ks-actions > * { min-width: 0; }
   #main .ks-hero .ks-evidence {
@@ -190,7 +196,7 @@
     object-fit: cover;
   }
   #main .ks-shopping .ks-evidence a > img { aspect-ratio: 1.19; object-fit: cover; }
-  #main .ks-pickup .ks-evidence a > img { aspect-ratio: 1.17; object-fit: cover; }
+  #main .ks-pickup .ks-evidence a > img { object-fit: contain; }
   #main .ks-hero .ks-evidence a::after {
     content: "";
     position: absolute;
@@ -251,7 +257,8 @@
   #main .guide-end { border-bottom: 0; margin-block: 2.4rem 1.6rem; }
 
   /* Photo, close-up and complete handset are different reading tasks.
-     In particular, a tall phone must never inherit a landscape crop. */
+     Keep width/height presentational hints for lazy screenshots. Overriding
+     aspect-ratio with auto drops the reserved space until the image arrives. */
   #main .guide-photo {
     width: 100%;
     margin: 0;
@@ -331,7 +338,6 @@
     max-width: none;
     max-height: none;
     height: auto;
-    aspect-ratio: auto;
     object-fit: contain;
     object-position: center;
     background: #211924;
@@ -339,7 +345,7 @@
     border-radius: 11.5% / 5.3%;
     box-shadow: 0 0 0 2px #b7b2ba, 0 0 0 3px #382e3b, 0 18px 32px -16px #31133763;
   }
-  #main .guide-detail > a img { aspect-ratio: auto; object-fit: contain; }
+  #main .guide-detail > a img { object-fit: contain; }
   #main .food-voice .guide-detail > a { background: #fff; }
   #main .food-dinner .guide-handset > a::before,
   #main .pickup-backup .guide-handset > a::before { background: #fff; }
@@ -610,3 +616,82 @@
   #main .ks-evidence a:is(:hover, :focus-visible)::after { transform: translateY(-4%) rotate(4deg); }
 }
 @media print { .guide-sections, .guide-end, .guide-photo, .ks-hero .ks-kicker { display: none; } }
+
+@media screen {
+  #main :is([data-receipt-demo], [data-shopping-demo]) select {
+    box-sizing:border-box; min-height:44px; max-width:100%; padding:.42rem .75rem;
+    color:#471c40; background-color:white; border:1px solid #96738f; border-radius:.75rem;
+    font:680 1rem/1.3 var(--text-face);
+  }
+  #main [data-receipt-demo] [data-receipt-input] label {display:grid; gap:.32rem; font-weight:630}
+  #main [data-receipt-demo] select {justify-self:start; min-inline-size:min(100%,5.8rem)}
+}
+
+/* The arithmetic at the start of the soup story is a fixed example. */
+#main .soup-serving {position:relative; width:100%; max-width:30rem; margin:auto; background:#f3eefa; color:#3e213f; padding:clamp(1rem,4vw,2.15rem); border-radius:2rem}
+#main .soup-serving img {width:min(26%,7rem);display:block;float:right; margin:0 0 .7rem .7rem;object-fit:contain;height:auto}
+#main .soup-serving figcaption {font:760 clamp(1.5rem,2.8vw,2.25rem)/1.09 var(--text-face); letter-spacing:-.03em; margin:.25rem 0 1rem; color:#451c3e}
+#main .soup-serving div {clear:both;background:white; border-radius:1rem;margin:.7rem 0; padding:.95rem 1.12rem}
+#main .soup-serving span {display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+#main .soup-serving i {display:block; width:1.56rem; height:1rem; border-radius:.24rem .24rem .9rem .9rem; background:#6e235c; border-top:.24rem solid #dd7736}
+#main .soup-serving div:first-of-type i {background:#396a40}
+#main .soup-serving p {font-weight:690; margin:.95rem 0 0; font-size:1.05rem}
+#main .guide-snapshot {display:block; padding:.65rem 1rem;border-radius:.9rem;background:#e5f1d4;color:#244922; margin:0 0 .8rem; font-size:1rem;font-weight:710; line-height:1.4}
+#main .bw-kitchen figure.ks-evidence {margin:1.4rem auto;max-width:26rem}
+#main .bw-kitchen figure.ks-evidence img {border-radius:1rem}
+#main .bw-reading > span {display:block;margin-bottom:.5rem}
+#main .period-assumption, #main .pb-scope {max-width:42ch;background:#fff7e4; color:#57371d; font-size:1rem; padding:.7rem 1rem; border-radius:.82rem; font-weight:650; margin:.65rem 0}
+#main .period-cases details {overflow-anchor:none}
+#main .period-cases summary {scroll-margin-block-start:1rem}
+#main .gg-try-rice label:focus-within {outline:3px solid #632853; outline-offset:3px}
+@media screen and (max-width:32rem) {
+  #main .pickup-amounts, #main .pickup-amounts :is(caption, tbody, th, tr) {
+    display:block; width:100%; max-width:none; padding:0; text-align:start; border:0;
+  }
+  #main .pickup-amounts thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+  #main .pickup-amounts tbody tr {background:white; border:1px solid #e3d8e1; border-radius:1rem; margin:.7rem 0; padding:.75rem .9rem}
+  #main .pickup-amounts tbody th {font-weight:735; color:#562044; padding:.2rem 0 .4rem; line-height:1.27}
+  #main .pickup-amounts tbody td {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem;
+    width:100%; text-align:left; padding:.3rem 0; border:0; border-top:1px solid #e1dce0; font-weight:690; font-variant-numeric:tabular-nums}
+  #main .pickup-amounts td::before {content:attr(data-measure);color:#483843;font-weight:520}
+}
+
+@container reading-page (max-width: 15em) {
+  #main .rg-example .rg-letter-title, #main .rg-handoff-card .rg-handoff-request, #main .soup-serving figcaption {
+    font-size:1.2rem;line-height:1.15;
+  }
+  #main .rg-actions > li {padding-inline:.4rem}
+  #main .rg-actions > li::before {position:static;display:block}
+  #main .pickup-starts .text-link {max-width:100%}
+  #main :is(.backup-early,.backup-late,.step-accept,.step-release) {padding-inline:.18rem}
+  #main .period-result>div {padding-inline:0}
+}
+
+
+@container reading-page (max-width: 13em) {
+  #main article[class] :is(section,nav,footer,aside,.pickup-ticket) h2,
+  #main article[class] header.ks-hero .ks-copy.fg-hero-copy h1,
+  #main .pickup .pickup-backup-intro h2 {font-size:1.22rem;hyphens:manual}
+  #main article[class] :is(.pickup-backup,.pickup-choice,.rg-stove,.rg-actions,.pb-related>div,.rg-next,
+    .receipt-interruption,.pickup-backup-cost,.pickup-starts,.fg-related-link,.pickup-backup-screen a span) {
+    padding-inline:.26rem;
+    max-width:100%;
+    hyphens:manual;
+  }
+  #main .rg-stove .rg-actions {list-style-position:inside}
+  #main .rg-stove .rg-actions li {padding:0}
+  #main .rg-stove .rg-actions li h3 {display:inline}
+  #main .rg-article .rg-next .text-link, #main .pb-page .pb-related .text-link,
+  #main .fg-receipt .fg-related .fg-related-link {display:block;max-width:none;width:auto;padding-inline:.12rem;hyphens:manual}
+}
+
+@container reading-page (max-width: 13em) {
+  #main .pickup #backup-dinner {padding-inline:.38rem}
+  #main .pickup #backup-dinner .guide-access {padding-inline:.28rem}
+  #main .pickup #backup-dinner .text-link {hyphens:manual;display:block;width:auto;padding-inline:.1rem}
+  #main .pb-page #compare-basket .ks-copy h1, #main article.food-guide header.ks-hero .ks-copy.fg-hero-copy h1 {font-size:1.26rem;hyphens:manual}
+}
+
+#main .pickup .pickup-frame:is(.pickup-allocation,.pickup-arrival) img, #main .food-guide .food-frozen .pickup-frame img {
+  height:auto; object-fit:contain; object-position:50% 50%;
+}

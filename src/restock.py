@@ -12,7 +12,7 @@ SAMPLES = (
     ("Milk (half-gallon cartons)", "Leche (cajas de 1 L)", 2, 0, 0, 0),
 )
 FIELDS = (
-    ("minimum", "Packs I want available", "Cuántos quiero dejar sin apartar"),
+    ("minimum", "Packs I want available", "Paquetes que quiero tener disponibles"),
     ("shelf", "On the shelf now", "Hay en casa"),
     ("held", "Set aside", "Ya aparté"),
     ("incoming", "Still on the way", "Viene en camino"),
@@ -21,10 +21,10 @@ FIELDS = (
 
 def metadata(locale):
     return (
-        local(locale, "Pantry staples checklist to see what to restock",
-              "Qué falta en la despensa para tu próxima compra"),
-        local(locale, "Count the packs on your shelf, then mark any saved for meals or still on order. Print a checklist showing how many more to buy.",
-              "Cuenta los paquetes que tienes, los que apartaste y los que ya pediste. Imprime una lista con las cantidades que te falta comprar."),
+        local(locale, "Pantry restock checklist for everyday staples",
+              "Lista de despensa básica para saber qué reponer"),
+        local(locale, "Make a pantry restock list. Count what’s on the shelf, set aside food for meals and subtract packs already on order before you shop.",
+              "Prepara tu lista de despensa básica. Cuenta los paquetes que tienes, aparta los de la cena y descuenta los que ya vienen en camino."),
     )
 
 
@@ -149,7 +149,7 @@ def render(locale):
 <a class="text-link" data-restock-list href="{route('list',locale)}#worksheet">{t("Open my list as it is", "Abrir mi lista sin cambios")}&nbsp;<span aria-hidden="true">→</span></a></div>
 <div class="restock-snapshot" hidden>
 <div class="k-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
-<p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<span data-restock-sample-count> {t("(including examples)", "(incluye ejemplos)")}</span><strong data-available-foods></strong></p>
+<p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<span data-restock-sample-count> {t("(your counts only)", "(solo lo que contaste)")}</span><strong data-available-foods></strong></p>
 </div>
 <button type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
 <noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript>

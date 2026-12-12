@@ -9,8 +9,8 @@ def metadata(locale):
     return (
         local(locale, "How to share a grocery list on iPhone", "Cómo compartir la lista del súper en iPhone"),
         local(locale,
-              "Try sharing a grocery list in a web example. See who picks the last bag of rice, who can add cereal, and how to text a copy that shows the date.",
-              "Prueba una lista del súper compartida. Ve quién recoge la última bolsa de arroz, quién decide si llevan cereal y cómo mandar una copia por mensaje."),
+              "Learn how to send a grocery list by text for free. See why a copy stays the same and how two adults can share a shopping trip with Household.",
+              "Manda gratis una copia de la lista del súper. Descubre por qué esa copia no cambia y cómo dos personas adultas pueden hacer la compra con el plan Hogar."),
     )
 
 
@@ -37,15 +37,15 @@ def render(locale):
     art = '<div class="gg-share-art"><img src="/assets/grocery-pear-share.webp" width="480" height="480" alt=""></div>'
     opening = stories.intro(locale, "shared",
         t("Text a copy or shop together?", "¿Mandas una copia o compran juntos?"),
-        t("Luis has two bags of rice. Mar can pick up the last one. A dated copy tells her what’s missing. With Household, both see when it’s in the cart.",
-          "Luis lleva dos bolsas de arroz y Mar puede traer la tercera. Una copia con fecha le dice qué falta. Con Hogar, los dos ven cuándo está en el carrito."),
+        t("Send a copy with just the milk. Later checkmarks stay on your phone. Want both phones to update? Try the rice example below.",
+          "Manda una copia con solo los frijoles. Si los marcas después, la copia no cambia. Para ver cómo se actualizan dos teléfonos, prueba el ejemplo del arroz."),
         actions, stories.grocery_screen(locale, "shared"), access="shared")
     return f'''<article class="sl-guide gg-guide wrap">
 {opening}
 
 <section class="sl-copy" id="copy" tabindex="-1" aria-labelledby="sl-copy-title">
 <div class="gg-row gg-copy-how">
-<div><p class="sl-kicker"><a class="guide-plan-link" href="{route('free', locale)}#free-offline-list">{t("Free on iPhone", "Gratis en el iPhone")}</a> · {t("Dated copy", "Copia con fecha")}</p>
+<div><p class="sl-kicker"><a class="guide-plan-link" href="{route('free', locale)}#free-offline-list">{t("Free on iPhone", "Gratis en el iPhone")}</a> · {t("Dated copy · iPhone preview", "Copia con fecha · Vista previa para iPhone")}</p>
 <h2 id="sl-copy-title">{t("Send only what’s missing", "Manda solo lo que falta")}</h2>
 <p>{t("Shop offline and send a copy when you have a signal. The other person can read it without the app.", "Puedes hacer el súper sin señal y enviar una copia cuando recuperes la conexión. La otra persona puede leerla sin la app.")}</p>
 <ol class="gg-steps">
@@ -53,6 +53,7 @@ def render(locale):
 <li>{t("Select the groceries you still need. Tap <strong>Preview message</strong> to check the quantities and date.", "Selecciona los productos pendientes que quieras compartir. Toca <strong>Ver el mensaje</strong> para revisar las cantidades y la fecha.")}</li>
 <li>{t("Tap <strong>Choose how to send</strong> and pick a recipient. Send a new copy if anything changes.", "Toca <strong>Elegir cómo enviarlo</strong> y elige a quién mandarlo. Si algo cambia, envía otra copia.")}</li>
 </ol>
+<p>{t("Using the website now? In Store mode, choose “Copy what’s left.” Check the preview, then copy the text into your own message.", "¿Estás en el sitio web? En «En la tienda» elige «Copiar lo que falta». Revisa el texto y cópialo en tu mensaje.")}</p>
 {link("list", "Make my list in this browser", "Hacer mi lista en este navegador", "#worksheet")}</div>
 {art}</div>
 
@@ -65,11 +66,12 @@ def render(locale):
 <section class="sl-ticket gg-row" id="picking" tabindex="-1" aria-labelledby="sl-ticket-title">
 <div><p class="sl-kicker"><a class="guide-plan-link" href="{route('household', locale)}#hh-free-picking">{t("Household", "Plan Hogar")}</a> · {t("Live list", "Lista en vivo")}</p>
 <h2 id="sl-ticket-title">{t("Who has the last bag?", "¿Quién lleva la última bolsa?")}</h2>
-<p>{t("Try it here for free. Live updates on iPhone need an eligible U.S. Household subscription. Both adults need internet and permission for the trip.", "Pruébalo aquí gratis. En el iPhone se necesita una suscripción a Hogar de EE. UU. con lista en vivo. Ambos adultos necesitan conexión y permiso para esa compra.")}</p>
-<p>{t("Mar shares the rice with Luis. Both can mark what they pick. Only Mar checks out.", "Mar comparte el arroz con Luis. Ambos marcan lo que llevan. Solo Mar paga en caja.")}</p></div>
+<p>{t("Try it here for free. At launch, live updates on iPhone use a U.S. Household plan. Both adults need internet and permission for the trip.", "Pruébalo aquí gratis. En el iPhone se necesita una suscripción a Hogar de EE. UU. con lista en vivo. Ambos adultos necesitan conexión y permiso para esa compra.")}</p>
+<p>{t("Mar shares the rice with Luis. Both can mark what they pick. Only Mar checks out.", "Mar comparte el arroz con Luis. Ambos marcan lo que llevan. Solo Mar paga en caja.")}</p>
+<p class="sl-plan-note">{t("An invited adult in Mexico can join without buying a plan. A planning seat is for menus. Mar decides which groceries to share.", "Una persona adulta invitada desde México puede unirse sin pagar. El lugar para planear es para los menús. Mar elige los productos que comparte.")}</p></div>
 <div class="gg-try-rice">
 <fieldset class="sl-choose"><legend>{t("Luis marked two bags of rice. Mar found the third, so Luis releases it.", "Luis marcó dos bolsas de arroz. Mar encontró la tercera y Luis la dejó libre.")}</legend>
-<label><input id="sl-last" type="checkbox" aria-controls="sl-bag-result">{t("Let Mar pick the last bag", "Encargarle la última bolsa a Mar")}</label></fieldset>
+<label><input id="sl-last" type="checkbox" aria-controls="sl-bag-result">{t("Mark the last bag in Mar’s cart", "Marcar la última bolsa en el carrito de Mar")}</label></fieldset>
 <div id="sl-bag-result" role="status" aria-atomic="true"><div class="sl-bag-outcome sl-two"><strong>{t("2 of 3 picked", "2 de 3 en el carrito")}</strong>
 <p>{t("Both lists show one bag left. Mar can mark it when it’s in the cart.", "En ambas listas falta una bolsa. Mar puede marcarla en cuanto la ponga en el carrito.")}</p></div>
 <div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Both lists update. Mar handles checkout. The text Luis sent still shows one bag to buy.", "Las dos listas se actualizan. Mar se encarga de pagar. El mensaje de Luis aún muestra una bolsa pendiente.")}</p></div></div></div>

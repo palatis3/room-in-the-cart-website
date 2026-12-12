@@ -18,7 +18,7 @@ def hero(locale):
     sources = ", ".join(f"/assets/{dish}-{width}.avif {width}w" for width in (480, 800, 1200))
     return f'''<section class="overview-hero overview-width" aria-labelledby="hp-headline">
       <div class="hero-intro">
-        <p class="context-label"><span class="leaf" aria-hidden="true"></span>{t("Free in your browser", "Gratis en tu navegador")}</p>
+        <p class="context-label"><span class="leaf" aria-hidden="true"></span>{t("Free in your browser · No account needed", "Gratis en tu navegador · Sin cuenta")}</p>
         <h1 id="hp-headline">{t("What can I make <em><span>with</span> what I have?</em>", "¿Qué cocino <em>con lo que tengo?</em>")}</h1>
         <p class="hero-description">{t("Turn the food in your fridge into dinner ideas. Add only what’s missing to your grocery list.", "Encuentra ideas para cenar con lo que ya tienes. Agrega a tu lista del súper solo lo que te falta.")}</p>
         <div class="hero-actions">
@@ -44,6 +44,7 @@ def hero(locale):
             </svg>
           </span>
         </a>
+        <span class="phone-caption">{t("iPhone preview", "Vista previa en iPhone")}</span>
         <img class="kitchen-chef" src="/assets/pear-hello.webp" width="184" height="207" alt="">
       </div>
     </section>'''

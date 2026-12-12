@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const markets = [
   {lang:'en-US', path:'/tools/pantry-restock-checklist/', target:'Packs I want available', lead:'Count every pack on the shelf, including any saved for a meal.', food:'Pinto beans (cans)'},
-  {lang:'es-MX', path:'/es/herramientas/que-falta-en-la-despensa/', target:'Cuántos quiero dejar sin apartar', lead:'Cuenta todos los que hay en la alacena, incluso los apartados.', food:'Frijol bayo (latas)'},
+  {lang:'es-MX', path:'/es/herramientas/que-falta-en-la-despensa/', target:'Paquetes que quiero tener disponibles', lead:'Cuenta todos los que hay en la alacena, incluso los apartados.', food:'Frijol bayo (latas)'},
 ];
 
 test.use({viewport:{width:390, height:844}});

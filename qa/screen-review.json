@@ -1,0 +1,1286 @@
+{
+  "method": "A single contiguous source rectangle in left, top, right, bottom pixels per export. Native preview controls and text are preserved. No added text, overlays or composites. Only fictional groceries and accounts.",
+  "appSource": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+  "simulator": "iPhone 18 Pro Max, iOS 27",
+  "examples": {
+    "budget": "History > Period budgets. Localized saved week, testing controls omitted from the fixture container.",
+    "pickup": "Placed twelve wraps, eight arrived, six usable, two for lunch. Localized test data.",
+    "membership": "Regional examples in an isolated membership fixture. No transactions.",
+    "prior": "Existing native source captures and full WebP exports from the previous website release. Individual names and hashes identify their provenance."
+  },
+  "assets": {
+    "en-US/period-planning-screen.jpg": {
+      "sha256": "d429941b61fde5b13ea2cb6fac872968258ab464ed1ea3bda7c27c3623aaf4f8",
+      "pixels": [
+        1320,
+        2868
+      ],
+      "source": "Build 14 simulator · en-budget",
+      "sourceSha256": "0dcd2f7558b591c0689a9e5842f8558b93e88bc8805f1cb8b99fcefdbcb9a45c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        0,
+        0,
+        1320,
+        2868
+      ]
+    },
+    "en-US/period-planning-actions.webp": {
+      "sha256": "70bb1d6771668ea0dba70de3b0995956216e60dfc7937e80a703de64031d86e5",
+      "pixels": [
+        976,
+        1120
+      ],
+      "source": "Build 14 simulator · en-budget",
+      "sourceSha256": "0dcd2f7558b591c0689a9e5842f8558b93e88bc8805f1cb8b99fcefdbcb9a45c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "en-US/period-planning-actions-320.webp": {
+      "sha256": "b471289c47b534773bb34ce872e8b56f7d1e348219c722eb7d7b77ec3605b79c",
+      "pixels": [
+        320,
+        367
+      ],
+      "source": "Build 14 simulator · en-budget",
+      "sourceSha256": "0dcd2f7558b591c0689a9e5842f8558b93e88bc8805f1cb8b99fcefdbcb9a45c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "en-US/period-planning-actions-560.webp": {
+      "sha256": "6ceb3ae3cbdd69bb1a1a74289b3745cf19ed22891b187bdc595ff85f448ac761",
+      "pixels": [
+        560,
+        643
+      ],
+      "source": "Build 14 simulator · en-budget",
+      "sourceSha256": "0dcd2f7558b591c0689a9e5842f8558b93e88bc8805f1cb8b99fcefdbcb9a45c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "en-US/period-planning-actions-720.webp": {
+      "sha256": "2746d1895de90029fb0ab24f806db3b5edb69f2048d9deff39a6ffe61b0e2203",
+      "pixels": [
+        720,
+        826
+      ],
+      "source": "Build 14 simulator · en-budget",
+      "sourceSha256": "0dcd2f7558b591c0689a9e5842f8558b93e88bc8805f1cb8b99fcefdbcb9a45c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "en-US/pickup-arrival.webp": {
+      "sha256": "7b84e462bf092fda450dd3db2cfa64b03bfcc4feec1947b57c74a7e9277beeab",
+      "pixels": [
+        1240,
+        960
+      ],
+      "source": "Build 14 simulator · en-arrival",
+      "sourceSha256": "b58c11c5fbf25e2ffcd9b726dc9bec0b5e1ccace102994c594ce56763b8597cc",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "en-US/pickup-arrival-320.webp": {
+      "sha256": "3e37809394b95d1bfb7f674e7e0976aa291a46f38490a002da8b4fa5044d1de9",
+      "pixels": [
+        320,
+        248
+      ],
+      "source": "Build 14 simulator · en-arrival",
+      "sourceSha256": "b58c11c5fbf25e2ffcd9b726dc9bec0b5e1ccace102994c594ce56763b8597cc",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "en-US/pickup-arrival-560.webp": {
+      "sha256": "3511fba564e4a0ee273ef4d0327e5f829f45ee88b1d92517f41e63ddb6ef2b24",
+      "pixels": [
+        560,
+        434
+      ],
+      "source": "Build 14 simulator · en-arrival",
+      "sourceSha256": "b58c11c5fbf25e2ffcd9b726dc9bec0b5e1ccace102994c594ce56763b8597cc",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "en-US/pickup-arrival-720.webp": {
+      "sha256": "6f4cab450fbcb46c4e936cf9b4a8fbe1198e5e98c0d41d2e7b62c422259ca8bf",
+      "pixels": [
+        720,
+        557
+      ],
+      "source": "Build 14 simulator · en-arrival",
+      "sourceSha256": "b58c11c5fbf25e2ffcd9b726dc9bec0b5e1ccace102994c594ce56763b8597cc",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "en-US/pickup-allocation.webp": {
+      "sha256": "f7fae0efa086f7c5c3a72c42201d3bc223e24b6dc87bca05b93501d77a7ce514",
+      "pixels": [
+        1240,
+        856
+      ],
+      "source": "Build 14 simulator · en-top",
+      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1894,
+        1280,
+        2750
+      ]
+    },
+    "en-US/pickup-allocation-320.webp": {
+      "sha256": "a26e1b2f8a3fe7b0f30221965a00cd9d9c6299c7863181b1cbc2f2719f535304",
+      "pixels": [
+        320,
+        221
+      ],
+      "source": "Build 14 simulator · en-top",
+      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1894,
+        1280,
+        2750
+      ]
+    },
+    "en-US/pickup-allocation-560.webp": {
+      "sha256": "0546399ff3d67d46074465704db9eb39f4df733e11e6b7b875816c22ff5df020",
+      "pixels": [
+        560,
+        387
+      ],
+      "source": "Build 14 simulator · en-top",
+      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1894,
+        1280,
+        2750
+      ]
+    },
+    "en-US/pickup-allocation-720.webp": {
+      "sha256": "63c9d6e15e74723e7800ae9f6bd9576ecf7d9508b58be46ca180b15466de91d5",
+      "pixels": [
+        720,
+        497
+      ],
+      "source": "Build 14 simulator · en-top",
+      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1894,
+        1280,
+        2750
+      ]
+    },
+    "en-US/pickup-allocation-detail-360.webp": {
+      "sha256": "9429b3e35d1592db6b56463646ac93b5f90d2b538e9d8c8714575aac6ca145f8",
+      "pixels": [
+        360,
+        249
+      ],
+      "source": "Build 14 simulator · en-top",
+      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1894,
+        1280,
+        2750
+      ]
+    },
+    "en-US/pickup-allocation-detail-720.webp": {
+      "sha256": "63c9d6e15e74723e7800ae9f6bd9576ecf7d9508b58be46ca180b15466de91d5",
+      "pixels": [
+        720,
+        497
+      ],
+      "source": "Build 14 simulator · en-top",
+      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1894,
+        1280,
+        2750
+      ]
+    },
+    "en-US/household-membership.webp": {
+      "sha256": "9ad464e2be965ce045e52d606dda061b3d18bcf126cddabcfb904c7f1e16a252",
+      "pixels": [
+        1260,
+        1970
+      ],
+      "source": "Build 14 simulator · en-plan",
+      "sourceSha256": "4bf7b07daf6f16e4cf145f7283016045d8452b43140b22801ae5b018b3b8729c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        30,
+        280,
+        1290,
+        2250
+      ]
+    },
+    "en-US/household-membership-detail.webp": {
+      "sha256": "5699f478563b2952118614c069bcd5577228b3d98334004403c2e3d3e9da4722",
+      "pixels": [
+        850,
+        603
+      ],
+      "source": "Build 14 simulator · en-plan",
+      "sourceSha256": "4bf7b07daf6f16e4cf145f7283016045d8452b43140b22801ae5b018b3b8729c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        35,
+        478,
+        1285,
+        1365
+      ]
+    },
+    "en-US/trip-priority.webp": {
+      "sha256": "f17614f9b75369e9d4491d5b4e5fb41c4494e69fab110df4dd0ffb9352c695f4",
+      "pixels": [
+        942,
+        780
+      ],
+      "source": "e8384a44348408703edc9a431e35b3fa226d79c4553ed6781581518c7e5c0fe9.png",
+      "sourceSha256": "e8384a44348408703edc9a431e35b3fa226d79c4553ed6781581518c7e5c0fe9",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        132,
+        966,
+        1074,
+        1746
+      ]
+    },
+    "en-US/spinach-history.webp": {
+      "sha256": "c63346bab85a0a058b7494d85919c3154ca715dfc966362224f283e20bac423b",
+      "pixels": [
+        1206,
+        670
+      ],
+      "source": "4830ea8085f262a89f757df32e65284c5fa6a4c4e3853e5aca3e2b68b24f4f56.png",
+      "sourceSha256": "4830ea8085f262a89f757df32e65284c5fa6a4c4e3853e5aca3e2b68b24f4f56",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        136,
+        1206,
+        806
+      ]
+    },
+    "en-US/pantry-while-typing.webp": {
+      "sha256": "a310982604439193b35ed57b44dd89bf90aceb27cf80bb474fd113e610290fbb",
+      "pixels": [
+        1156,
+        1062
+      ],
+      "source": "1782327ed968f2447a2069276ce8b52051f5234c04186f95fb9961e98e670532.png",
+      "sourceSha256": "1782327ed968f2447a2069276ce8b52051f5234c04186f95fb9961e98e670532",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        25,
+        562,
+        1181,
+        1624
+      ]
+    },
+    "en-US/oats-substitute.webp": {
+      "sha256": "e28127ed9732446a5beb8d57f23a9c8c63ef59b4f01f0355b58265bae0fa2f94",
+      "pixels": [
+        1128,
+        810
+      ],
+      "source": "36f9c297759b223e502b5031d621672d3e1fdbd35b77917115aa4c433ab920c3.png",
+      "sourceSha256": "36f9c297759b223e502b5031d621672d3e1fdbd35b77917115aa4c433ab920c3",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        39,
+        1410,
+        1167,
+        2220
+      ]
+    },
+    "en-US/same-pack.webp": {
+      "sha256": "4d2bbf5ee0a1c6e2be21974d2fe5f239a97c709b0a8f481cd8f262a3d4597166",
+      "pixels": [
+        1150,
+        988
+      ],
+      "source": "35ee2ddf90e19cfa45be73760a2cf4a26c1f2e97a7bcfe3a2d2483ea3bce9f07.png",
+      "sourceSha256": "35ee2ddf90e19cfa45be73760a2cf4a26c1f2e97a7bcfe3a2d2483ea3bce9f07",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        28,
+        582,
+        1178,
+        1570
+      ]
+    },
+    "en-US/receipt-again.webp": {
+      "sha256": "6ade46cbdd79ed066184ee82f4cfbd957673e4da29137c0832aa933dc2224929",
+      "pixels": [
+        1086,
+        1421
+      ],
+      "source": "3e141abfb0b9d948f11fd1c60dde0b1affe1e16801da14e8287d6f5a04def18e.png",
+      "sourceSha256": "3e141abfb0b9d948f11fd1c60dde0b1affe1e16801da14e8287d6f5a04def18e",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        60,
+        950,
+        1146,
+        2371
+      ]
+    },
+    "en-US/batch-reserved-rice-full.webp": {
+      "sha256": "f342c851a6a38fa6ee1a5ea6692e2b4c05d8aa847cfdd7a5e1291622d18c13d6",
+      "pixels": [
+        1206,
+        360
+      ],
+      "source": "batch-reserved-rice-full.webp",
+      "sourceSha256": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        950,
+        1206,
+        1310
+      ]
+    },
+    "en-US/10-reserved-lunch.webp": {
+      "sha256": "f342c851a6a38fa6ee1a5ea6692e2b4c05d8aa847cfdd7a5e1291622d18c13d6",
+      "pixels": [
+        1206,
+        360
+      ],
+      "source": "batch-reserved-rice-full.webp",
+      "sourceSha256": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        950,
+        1206,
+        1310
+      ]
+    },
+    "en-US/10-reserved-lunch-360.webp": {
+      "sha256": "4833f0bb519abcf44e9a505f1a852d85f1a6209bf822f1e670235fe28199f0d2",
+      "pixels": [
+        360,
+        107
+      ],
+      "source": "batch-reserved-rice-full.webp",
+      "sourceSha256": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        950,
+        1206,
+        1310
+      ]
+    },
+    "en-US/10-reserved-lunch-720.webp": {
+      "sha256": "8bae0f25c798ff0333da0ed040f0afc1c7d8e82e872539466613c75525919555",
+      "pixels": [
+        720,
+        215
+      ],
+      "source": "batch-reserved-rice-full.webp",
+      "sourceSha256": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        950,
+        1206,
+        1310
+      ]
+    },
+    "en-US/serve-schedule.webp": {
+      "sha256": "4d65e7417fa8b7bed07cb0e2a537c71d94d672caaae056898915088d9b1dbe6a",
+      "pixels": [
+        1102,
+        897
+      ],
+      "source": "serve-schedule.webp",
+      "sourceSha256": "99869669e951da006ccf59ddc24fc0c6af21feb01f325038f3fd9804ecab9d40",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        52,
+        1151,
+        1154,
+        2048
+      ]
+    },
+    "en-US/build14-recipe-1000.webp": {
+      "sha256": "a43d5359612f4d808f5ce84c785afd64d930a1a64a05a4ddb9402128aca2dca3",
+      "pixels": [
+        1000,
+        1820
+      ],
+      "source": "build14-recipe-1000.webp",
+      "sourceSha256": "7514c71c941391e5e3ef7451a4370ebf18cf74ca5895c529135b79fe98dc1e44",
+      "sourcePixels": [
+        1000,
+        2173
+      ],
+      "bounds": [
+        0,
+        0,
+        1000,
+        1820
+      ]
+    },
+    "en-US/build14-packs-1000.webp": {
+      "sha256": "8d0c9f7fb8c4919af58a04998bc146b82de100afedf544d824d130bc8361f84f",
+      "pixels": [
+        1000,
+        1395
+      ],
+      "source": "build14-packs-1000.webp",
+      "sourceSha256": "ebb18f3275b45dad5ebe4f53a8cb199d73f835768bc53316c9fa9d911d35ec9a",
+      "sourcePixels": [
+        1000,
+        2172
+      ],
+      "bounds": [
+        0,
+        0,
+        1000,
+        1395
+      ]
+    },
+    "en-US/03-pack-comparison.webp": {
+      "sha256": "933e58dfee8abe7ae00201a07e0cbd4e647532ada63db1e63d52ed3731196044",
+      "pixels": [
+        1206,
+        1538
+      ],
+      "source": "03-pack-comparison.webp",
+      "sourceSha256": "e6f50e4542896c9ad0f7c97f88e6fd944cb06fefad33b105c1e6576b0a032990",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        0,
+        1206,
+        1538
+      ]
+    },
+    "en-US/plan-soup.webp": {
+      "sha256": "293aab86ad020d82d3c509188972a8daf9dc95c6be4848f059c11517fa5252b2",
+      "pixels": [
+        1206,
+        2520
+      ],
+      "source": "plan-soup.webp",
+      "sourceSha256": "db4803a13c150c0d9a907f254b63bd2be5ae385dbe85607128702a9fa8fbe3ba",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        0,
+        1206,
+        2520
+      ]
+    },
+    "en-US/pantry-freezer.webp": {
+      "sha256": "d73b887088dfdd41db2ded0ab61280f2c5cade37aea21d76b8c42624473e01df",
+      "pixels": [
+        1080,
+        2347
+      ],
+      "source": "Build 14 simulator · en-lot",
+      "sourceSha256": "b6ded2ab0ee56c9b7489f8bdafa7881147ae42efec51affe0eb284b52f902ded",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        0,
+        0,
+        1320,
+        2868
+      ]
+    },
+    "en-US/pantry-freezer-detail.webp": {
+      "sha256": "421e5c98bbdb7f97905e27f08982e509de11d236a06830594cfcb067d1754f1f",
+      "pixels": [
+        720,
+        320
+      ],
+      "source": "Build 14 simulator · en-lot",
+      "sourceSha256": "b6ded2ab0ee56c9b7489f8bdafa7881147ae42efec51affe0eb284b52f902ded",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        48,
+        1410,
+        1272,
+        1954
+      ]
+    },
+    "es-MX/period-planning-screen.jpg": {
+      "sha256": "92dddcb503a99dd0192d96f8c25ae1e7233e4b76788e29a3f4c6746cf9ec1779",
+      "pixels": [
+        1320,
+        2868
+      ],
+      "source": "Build 14 simulator · es-budget",
+      "sourceSha256": "5b715f3207e8621b4de609d2c9d7de4a253046fbd721fcb97d2b5bdc62aca9f1",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        0,
+        0,
+        1320,
+        2868
+      ]
+    },
+    "es-MX/period-planning-actions.webp": {
+      "sha256": "4d004f33d38d084370f692d4556af3b93be0ccf1c4b18a0870c65e15e0fa0030",
+      "pixels": [
+        976,
+        1120
+      ],
+      "source": "Build 14 simulator · es-budget",
+      "sourceSha256": "5b715f3207e8621b4de609d2c9d7de4a253046fbd721fcb97d2b5bdc62aca9f1",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "es-MX/period-planning-actions-320.webp": {
+      "sha256": "db2d4e65699a7c0e9d83ca3009e974e92e2bbc1da62f3811348ab44e2a5ef273",
+      "pixels": [
+        320,
+        367
+      ],
+      "source": "Build 14 simulator · es-budget",
+      "sourceSha256": "5b715f3207e8621b4de609d2c9d7de4a253046fbd721fcb97d2b5bdc62aca9f1",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "es-MX/period-planning-actions-560.webp": {
+      "sha256": "4068f3b70204f3f694b0819b11fb52e99817c733bb6be60cdca376701d953665",
+      "pixels": [
+        560,
+        643
+      ],
+      "source": "Build 14 simulator · es-budget",
+      "sourceSha256": "5b715f3207e8621b4de609d2c9d7de4a253046fbd721fcb97d2b5bdc62aca9f1",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "es-MX/period-planning-actions-720.webp": {
+      "sha256": "8bcd5bd65a756a6b61de2324da7728ae13dbcce9682eaf990b0de9f6707312a0",
+      "pixels": [
+        720,
+        826
+      ],
+      "source": "Build 14 simulator · es-budget",
+      "sourceSha256": "5b715f3207e8621b4de609d2c9d7de4a253046fbd721fcb97d2b5bdc62aca9f1",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        50,
+        1200,
+        1270,
+        2600
+      ]
+    },
+    "es-MX/pickup-arrival.webp": {
+      "sha256": "539c01149a492ce8af4a928d312d98f425dd175f7ff518f783846b38cbcc8be7",
+      "pixels": [
+        1240,
+        960
+      ],
+      "source": "Build 14 simulator · es-arrival",
+      "sourceSha256": "fe79ab9ab6283a70f202509aca4784f127cda446e212238aac85f7835a23c397",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "es-MX/pickup-arrival-320.webp": {
+      "sha256": "88fd7ed8272dd25209cc7e843d4e4a21ddb02b758bf93fb03bc3a17ba2887d9b",
+      "pixels": [
+        320,
+        248
+      ],
+      "source": "Build 14 simulator · es-arrival",
+      "sourceSha256": "fe79ab9ab6283a70f202509aca4784f127cda446e212238aac85f7835a23c397",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "es-MX/pickup-arrival-560.webp": {
+      "sha256": "4d263b43eaa0788ae5a0ceda2d10e8b57e10517e099e299c66e17ddd59106030",
+      "pixels": [
+        560,
+        434
+      ],
+      "source": "Build 14 simulator · es-arrival",
+      "sourceSha256": "fe79ab9ab6283a70f202509aca4784f127cda446e212238aac85f7835a23c397",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "es-MX/pickup-arrival-720.webp": {
+      "sha256": "2ad5c9985cdc2300c9f46422be17ec27dc3e7bdcc7620be956c9095e25181e3b",
+      "pixels": [
+        720,
+        557
+      ],
+      "source": "Build 14 simulator · es-arrival",
+      "sourceSha256": "fe79ab9ab6283a70f202509aca4784f127cda446e212238aac85f7835a23c397",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1810,
+        1280,
+        2770
+      ]
+    },
+    "es-MX/pickup-allocation.webp": {
+      "sha256": "3c1caa14f8b447b6328f097a1f6aa2e0118d13255eae039fa289eb30117c3641",
+      "pixels": [
+        1240,
+        878
+      ],
+      "source": "Build 14 simulator · es-top",
+      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1932,
+        1280,
+        2810
+      ]
+    },
+    "es-MX/pickup-allocation-320.webp": {
+      "sha256": "f2a8145b4cc6ac8e96834115d993eea447bbb026f0197ec2c01b225071e24bcf",
+      "pixels": [
+        320,
+        227
+      ],
+      "source": "Build 14 simulator · es-top",
+      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1932,
+        1280,
+        2810
+      ]
+    },
+    "es-MX/pickup-allocation-560.webp": {
+      "sha256": "d8d87431b8cf92f7663df197ec72c7847cf88efdc0a58e45384e4363b6efaae5",
+      "pixels": [
+        560,
+        397
+      ],
+      "source": "Build 14 simulator · es-top",
+      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1932,
+        1280,
+        2810
+      ]
+    },
+    "es-MX/pickup-allocation-720.webp": {
+      "sha256": "79f3e807f8f9e17a74ef7b2c11337007c33a7c4d093908b0d1a565e9d3c2ebb5",
+      "pixels": [
+        720,
+        510
+      ],
+      "source": "Build 14 simulator · es-top",
+      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1932,
+        1280,
+        2810
+      ]
+    },
+    "es-MX/pickup-allocation-detail-360.webp": {
+      "sha256": "5dc4d0ce6e110314ebe4bb6938f92da7a5d67f1a685ce25970e329bd30bf4bf3",
+      "pixels": [
+        360,
+        255
+      ],
+      "source": "Build 14 simulator · es-top",
+      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1932,
+        1280,
+        2810
+      ]
+    },
+    "es-MX/pickup-allocation-detail-720.webp": {
+      "sha256": "79f3e807f8f9e17a74ef7b2c11337007c33a7c4d093908b0d1a565e9d3c2ebb5",
+      "pixels": [
+        720,
+        510
+      ],
+      "source": "Build 14 simulator · es-top",
+      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1932,
+        1280,
+        2810
+      ]
+    },
+    "es-MX/household-membership.webp": {
+      "sha256": "919dd4193d4c7963ddf3496b0ceb92568a5494fe4464fdc5ad7df20ee6364088",
+      "pixels": [
+        1260,
+        2210
+      ],
+      "source": "Build 14 simulator · mx-plan",
+      "sourceSha256": "8c1ee600d74090f81448732785757e1d0932e88ee16f260a49e6a7b6cc6235af",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        30,
+        280,
+        1290,
+        2490
+      ]
+    },
+    "es-MX/household-membership-detail.webp": {
+      "sha256": "a4627a58a7ccfd55b57b45fa6f52629d004675e0728f32ce22e219f145b6f429",
+      "pixels": [
+        850,
+        541
+      ],
+      "source": "Build 14 simulator · mx-plan",
+      "sourceSha256": "8c1ee600d74090f81448732785757e1d0932e88ee16f260a49e6a7b6cc6235af",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        35,
+        478,
+        1285,
+        1273
+      ]
+    },
+    "es-MX/trip-priority.webp": {
+      "sha256": "acca286e1d096633436a733500e877830293a5bd163ce900a2541e2eabc6213d",
+      "pixels": [
+        942,
+        780
+      ],
+      "source": "46664eebb9b13861112dc70a47c4870dac32418d7a3eccbcdffdedc818cdf4bf.png",
+      "sourceSha256": "46664eebb9b13861112dc70a47c4870dac32418d7a3eccbcdffdedc818cdf4bf",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        132,
+        966,
+        1074,
+        1746
+      ]
+    },
+    "es-MX/spinach-history.webp": {
+      "sha256": "0a141a21b8c7541dd14d229e49e7f7118418f572374f9ec75e2eebb8416242da",
+      "pixels": [
+        1206,
+        670
+      ],
+      "source": "6b095c1b56276b3f56baa03cf135a772eddbc729010b8e064358675b6028cf08.png",
+      "sourceSha256": "6b095c1b56276b3f56baa03cf135a772eddbc729010b8e064358675b6028cf08",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        136,
+        1206,
+        806
+      ]
+    },
+    "es-MX/pantry-while-typing.webp": {
+      "sha256": "28becfa8ebb638f6e7456b15d1ca06fd148f63bc8c23b8c6203bbfdc59a36842",
+      "pixels": [
+        1156,
+        1062
+      ],
+      "source": "4980f41c6f5ca7d1c9c8c067e5674ac27cb3ba2aec55395ec596443dd2db6cb6.png",
+      "sourceSha256": "4980f41c6f5ca7d1c9c8c067e5674ac27cb3ba2aec55395ec596443dd2db6cb6",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        25,
+        565,
+        1181,
+        1627
+      ]
+    },
+    "es-MX/oats-substitute.webp": {
+      "sha256": "527ba6852b5720a7502106de51c95e81b03c12c246404c804e33af52913fbeb1",
+      "pixels": [
+        1128,
+        845
+      ],
+      "source": "eb58294de9b671ec82e68ee3bdebb69b316ed7174639fb993514deaff9946120.png",
+      "sourceSha256": "eb58294de9b671ec82e68ee3bdebb69b316ed7174639fb993514deaff9946120",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        39,
+        1415,
+        1167,
+        2260
+      ]
+    },
+    "es-MX/same-pack.webp": {
+      "sha256": "c8c0eaa1cca34173f89558730d6ce06d5bb2e5eada780821163d1dc875a2bab0",
+      "pixels": [
+        1150,
+        988
+      ],
+      "source": "65c358b1bcf178862c8dc3641fc5a815c5fae9b2ef8a84fe1541b25e340d49aa.png",
+      "sourceSha256": "65c358b1bcf178862c8dc3641fc5a815c5fae9b2ef8a84fe1541b25e340d49aa",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        28,
+        582,
+        1178,
+        1570
+      ]
+    },
+    "es-MX/receipt-again.webp": {
+      "sha256": "2a27ee39e59370905135d0641669dedf6e82c60f2a2a90f87081bdc3d09a8e09",
+      "pixels": [
+        1086,
+        1410
+      ],
+      "source": "9a1f0a474dad5b8c26d8addaa2a87ad4365466610c3e0ad7b5eee11d74daa6bb.png",
+      "sourceSha256": "9a1f0a474dad5b8c26d8addaa2a87ad4365466610c3e0ad7b5eee11d74daa6bb",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        60,
+        1010,
+        1146,
+        2420
+      ]
+    },
+    "es-MX/10-reserved-lunch.webp": {
+      "sha256": "8a1c0ca18eb9d62dc328d187b76719b92064f5736b4e919da1d26d5524b4d3ab",
+      "pixels": [
+        1136,
+        604
+      ],
+      "source": "batch-reserved-rice-zoom.webp",
+      "sourceSha256": "4e0dc3d6940be8dd14e70bcf7c4dc0aa7f972ac6d25f2535ff9870a8448fbbb9",
+      "sourcePixels": [
+        1136,
+        604
+      ],
+      "bounds": [
+        0,
+        0,
+        1136,
+        604
+      ]
+    },
+    "es-MX/10-reserved-lunch-360.webp": {
+      "sha256": "de67563ef05cccc94d472cbcadef57d1ef80d69ec420c11ea6c02c5ac4e9059e",
+      "pixels": [
+        360,
+        191
+      ],
+      "source": "batch-reserved-rice-zoom.webp",
+      "sourceSha256": "4e0dc3d6940be8dd14e70bcf7c4dc0aa7f972ac6d25f2535ff9870a8448fbbb9",
+      "sourcePixels": [
+        1136,
+        604
+      ],
+      "bounds": [
+        0,
+        0,
+        1136,
+        604
+      ]
+    },
+    "es-MX/10-reserved-lunch-720.webp": {
+      "sha256": "e64d0b551df92be606a57d59380c180da76a9842e6d72e68c2926bf6e8e3c179",
+      "pixels": [
+        720,
+        383
+      ],
+      "source": "batch-reserved-rice-zoom.webp",
+      "sourceSha256": "4e0dc3d6940be8dd14e70bcf7c4dc0aa7f972ac6d25f2535ff9870a8448fbbb9",
+      "sourcePixels": [
+        1136,
+        604
+      ],
+      "bounds": [
+        0,
+        0,
+        1136,
+        604
+      ]
+    },
+    "es-MX/serve-schedule.webp": {
+      "sha256": "def96e97fef19b3b95cc93fa1e71fa1f7763160427236f05cd1fcb04ce704e46",
+      "pixels": [
+        1102,
+        1469
+      ],
+      "source": "serve-schedule.webp",
+      "sourceSha256": "8dcfa649a4f032c4b23ceb86607d573729652220f4411ba59ffdcbf3a06e3c87",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        52,
+        791,
+        1154,
+        2260
+      ]
+    },
+    "es-MX/build14-recipe-1000.webp": {
+      "sha256": "81b23cdecb2ca8b7ad41dbb8d4be21dc09b65e2c1bb28503ac49077943da0162",
+      "pixels": [
+        1000,
+        1584
+      ],
+      "source": "build14-recipe-1000.webp",
+      "sourceSha256": "37128ee88f4ad3699e18448ae1fcddc5eaf0375ab65c6ae131b3915defa11e9d",
+      "sourcePixels": [
+        1000,
+        2173
+      ],
+      "bounds": [
+        0,
+        0,
+        1000,
+        1584
+      ]
+    },
+    "es-MX/build14-packs-1000.webp": {
+      "sha256": "43b617e40fe761827283fd5dc4bd314cadf4b3f0d065cf6e5484ddb5a64752f7",
+      "pixels": [
+        1000,
+        1347
+      ],
+      "source": "build14-packs-1000.webp",
+      "sourceSha256": "0e43e1710fa84396cfaf6609f09d07891627a4f7b06c182b1ec6f853c2312b5a",
+      "sourcePixels": [
+        1000,
+        2172
+      ],
+      "bounds": [
+        0,
+        0,
+        1000,
+        1347
+      ]
+    },
+    "es-MX/03-pack-comparison.webp": {
+      "sha256": "9fc6543387439ce7cee58101344b966c7f031e0e68aa7bdb7f5844cbe5701f08",
+      "pixels": [
+        1206,
+        1182
+      ],
+      "source": "03-pack-comparison.webp",
+      "sourceSha256": "6df68c6b5bf525ac83c608353e698b755d2be75596f874345b3e6758710596bc",
+      "sourcePixels": [
+        1206,
+        2622
+      ],
+      "bounds": [
+        0,
+        376,
+        1206,
+        1558
+      ]
+    },
+    "es-MX/plan-soup.webp": {
+      "sha256": "3fdebf84961f97e5f801ae5acb98761356b42a7039f054c470eda91b08b205c6",
+      "pixels": [
+        1320,
+        2628
+      ],
+      "source": "plan-soup.webp",
+      "sourceSha256": "bb18ad793bffe23566d14dfa671a4c86fac0b3fc1fc4def932a4147ee440e937",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        0,
+        0,
+        1320,
+        2628
+      ]
+    },
+    "es-MX/pantry-freezer.webp": {
+      "sha256": "046005844ea1dde8cabbabe842cd37270c294fa5e6ec69cc2d1a6070a9e91129",
+      "pixels": [
+        1080,
+        2347
+      ],
+      "source": "Build 14 simulator · es-lot",
+      "sourceSha256": "54264bf1240fb88e8cdb3c309ae3b21148d931ba6be9ee21079b4c706a63d87d",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        0,
+        0,
+        1320,
+        2868
+      ]
+    },
+    "es-MX/pantry-freezer-detail.webp": {
+      "sha256": "b176039853805439f216a8762adac635fe329449bff621e575250a2f06887652",
+      "pixels": [
+        720,
+        320
+      ],
+      "source": "Build 14 simulator · es-lot",
+      "sourceSha256": "54264bf1240fb88e8cdb3c309ae3b21148d931ba6be9ee21079b4c706a63d87d",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        48,
+        1410,
+        1272,
+        1954
+      ]
+    }
+  }
+}

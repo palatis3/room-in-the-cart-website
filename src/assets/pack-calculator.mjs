@@ -373,6 +373,12 @@ export function comparisonView(result, locale, code) {
     const { countA, countB, cents, remaining, saving } = result.mix;
     const count = new Intl.NumberFormat(locale);
     out.winner = 'mix';
+    const size = countA * A.commonSize.top + countB * B.commonSize.top;
+    out.mix = {
+      label:(locale === 'es-MX' ? 'Combinación' : 'Mix') + ' · ' + count.format(countA) + ' A + ' + count.format(countB) + ' B',
+      rate:rateDigits({top:cents * A.commonSize.bottom, bottom:100n * size}),
+      cost:money(cents, locale, code), packs:count.format(countA + countB), left:needLabel(remaining.top),
+    };
     out.summary = c.mixed(count.format(countA), count.format(countB), money(cents, locale, code));
     const left = remaining.top ? needLabel(remaining.top) : null;
     out.detail = [saving ? c.mixSaves(money(saving, locale, code)) : c.mixTies, c.mixLeft(left), rateDetail].join(' ');
@@ -485,6 +491,7 @@ export function enhanceCalculator(section) {
     status.parentElement.dataset.stale = 'true';
     section.querySelector('[data-checkout-math]').hidden = true;
     section.querySelector('[data-pack-quantities]').hidden = true;
+    section.querySelector('[data-mix-scope]').hidden = true;
     section.querySelector('[data-pack-metric]').hidden = true;
     section.querySelector('[data-rate-summary]').hidden = true;
     results.hidden = true;
@@ -608,7 +615,15 @@ export function enhanceCalculator(section) {
     section.querySelectorAll('[data-rate-label]').forEach((el) => {
       el.textContent = view.rateLabel;
     });
-    for (const id of ['A', 'B']) {
+    section.querySelector('[data-mix-scope]').hidden = !view.mix;
+    section.querySelector('[data-offer="mix"]')?.remove();
+    if (view.mix) {
+      const first = section.querySelector('[data-offer="A"]');
+      const mix = first.cloneNode(true);
+      mix.dataset.offer = 'mix';
+      first.before(mix);
+    }
+    for (const id of view.mix ? ['mix', 'A', 'B'] : ['A', 'B']) {
       const row = section.querySelector('[data-offer="' + id + '"]');
       row.dataset.winner = String(view.winner === id);
       row.querySelectorAll('[data-value]').forEach((el) => {

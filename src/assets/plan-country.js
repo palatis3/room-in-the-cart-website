@@ -76,6 +76,7 @@
     const outcome = document.getElementById('milk-outcome');
     const toggle = checked => {
       milk.setAttribute('aria-pressed', String(checked));
+      milk.lastChild.textContent = checked ? milk.dataset.on : milk.dataset.off;
       outcome.querySelector('[data-before]').hidden = checked;
       outcome.querySelector('[data-after]').hidden = !checked;
     };

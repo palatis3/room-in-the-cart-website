@@ -27,7 +27,8 @@ for (const [lang, home, help, menu, list, plans, features] of [
     await expect(nav.locator('[aria-current=page]')).toHaveText(help);
     const tools = nav.locator('.nav-tools');
     await tools.locator('summary').click();
-    await expect(tools.getByRole('link')).toHaveCount(5);
+    await expect(tools.getByRole('link')).toHaveCount(6);
+    await expect(tools.getByRole('link').nth(4)).toHaveAttribute('href', /#second-store-calculator$/);
     await expect(tools.getByRole('link').first()).toHaveAttribute('href', /#ingredient-dinners$/);
     await tools.locator('summary').click();
     for(const path of [plans, features]) await expect(nav.locator('a[href="https://roominthecart.com'+path+'"]')).toBeVisible();

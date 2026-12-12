@@ -90,6 +90,8 @@ for (const [path, currency] of [
         await expect(target).toBeInViewport({ratio:1});
         expect((await target.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
       }
+      await expect(page.locator('#ss-one')).toBeEmpty();
+      await page.locator('input[name=estimateStores][value=one]').check();
       await expect(page.locator('#ss-one')).toHaveValue(subtotal.split(/\s/).at(-1));
       await page.locator('#ss-split').fill('5');
       await page.reload();

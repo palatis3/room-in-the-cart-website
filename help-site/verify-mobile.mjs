@@ -17,6 +17,12 @@ const server = createServer(async (request, response) => {
     const asset = new URL('./public' + path, import.meta.url);
     return response.writeHead(200, { 'Content-Type': types[path] }).end(await readFile(asset));
   }
+  if (path === '/') {
+    const home = config.routes.find(r => r.src === '^/$');
+    assert.equal(home.status, 307);
+    assert.equal(home.headers.Location, '/support');
+    return response.writeHead(home.status, home.headers).end();
+  }
   if (!topic) {
     assert.match(path, new RegExp(fallback.src));
     const document = await readFile(new URL('./public' + fallback.dest, import.meta.url));
@@ -29,7 +35,14 @@ const server = createServer(async (request, response) => {
 async function verifyMissingLinks(browser, base, scripted) {
   const page = await browser.newPage({ javaScriptEnabled: scripted, locale: 'es-MX', viewport: { width: 320, height: 640 } });
   try {
-    for (const path of ['/', '/terms', '/missing/nested/page']) {
+    const root = await page.goto(base + '/');
+    assert.equal(root.status(), 200);
+    assert.equal(new URL(page.url()).pathname, '/support');
+    // With scripts disabled, CSS starts in English on an unqualified URL.
+    // The Spanish link must still select the Spanish article via its fragment.
+    if (!scripted) await page.locator('.switch-lang:visible').click();
+    await expect(page.locator('article:visible')).toHaveAttribute('lang', 'es');
+    for (const path of ['/terms', '/missing/nested/page']) {
       const response = await page.goto(base + path);
       assert.equal(response.status(), 404);
       assert.ok(await page.locator('#es h1').isVisible(), path + ' Spanish fallback');
@@ -39,9 +52,13 @@ async function verifyMissingLinks(browser, base, scripted) {
         await expect(article).toHaveAttribute('lang', lang);
         await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        for (const topic of ['support', 'privacy']) {
-          await article.locator('a[href^="/' + topic + '?"]').click();
-          await page.waitForURL(base + '/' + topic + '?lang=' + lang + '#' + lang, {waitUntil: 'load'});
+        const home = lang === 'en' ? 'https://roominthecart.com/' : 'https://roominthecart.com/es/';
+        await expect(article.locator('a[href="' + home + '"]')).toBeVisible();
+        for (const [topic, fragment] of [['support',lang],['support','browser-' + lang],['privacy',lang]]) {
+          const href = '/' + topic + '?lang=' + lang + '#' + fragment;
+          await article.locator('a[href="' + href + '"]').click();
+          await page.waitForURL(base + href, {waitUntil: 'load'});
+          await expect(page.locator('#' + fragment)).toBeVisible();
           await expect(page.locator('article:visible'), [path, topic, lang, scripted].join(' ')).toHaveAttribute('lang', lang);
           await page.goBack();
         }
@@ -231,10 +248,10 @@ async function exerciseMobile(browser, base, scripted, magnified) {
         }
         assert.equal(await peer.evaluate(el => el === document.activeElement), true, label + ' next keyboard stop');
         await peer.tap();
-        await page.waitForURL(base + '/' + otherTopic + '/?lang=' + lang + '#' + lang);
+        await page.waitForURL(base + '/' + otherTopic + '?lang=' + lang + '#' + lang);
         await expect(page.locator('article:visible'), label + ' translated policy link').toHaveAttribute('lang', lang);
         await page.locator('.switch-lang[hreflang="' + otherLang + '"]').tap();
-        await page.waitForURL(base + '/' + otherTopic + '/?lang=' + otherLang + '#' + otherLang);
+        await page.waitForURL(base + '/' + otherTopic + '?lang=' + otherLang + '#' + otherLang);
         await expect(page.locator('article:visible'), label + ' language change').toHaveAttribute('lang', otherLang);
         await page.locator('article:visible footer').scrollIntoViewIfNeeded();
         const translatedReturn = page.getByRole('link', {name: otherLang === 'es' ? 'Volver arriba' : 'Back to top', exact: true});
@@ -353,7 +370,7 @@ async function verifyTopicSearch(browser, base) {
       assert.ok(await visible.locator('.empty').isVisible());
       await visible.locator('.empty button').click();
       assert.ok(await search.evaluate(input => input === document.activeElement));
-      assert.equal((await matches()).length, 20);
+      assert.equal((await matches()).length, 25);
       await search.fill('zzzz');
       await visible.locator('.empty a').click();
       assert.equal(await search.inputValue(), '');

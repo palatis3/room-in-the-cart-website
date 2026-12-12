@@ -77,9 +77,11 @@ export function enhanceSecondStore(section) {
   const estimateNote = section.querySelector('[data-ss-estimate]');
   const transfer = /^#estimate=(USD|MXN),(\d+\.\d{2})$/.exec(location.hash);
   const fromEstimate = transfer && transfer[1] === currency && transfer[2].length <= fields.one.maxLength;
+  let placement = '';
   if (fromEstimate) {
     for (const name of Object.keys(places)) fields[name].value = '';
-    fields.one.value = transfer[2];
+    estimateNote.querySelector('[data-ss-amount]').textContent = formatted(scaled(transfer[2], 2));
+    fields.one.disabled = fields.split.disabled = fields.complete.disabled = true;
     fields.complete.checked = false;
     fields.countTime.checked = false;
     estimateNote.hidden = false;
@@ -128,7 +130,8 @@ export function enhanceSecondStore(section) {
     const feasible = !checkWindow || (result.remainingMinutes !== null && result.remainingMinutes >= 0n);
     const saves = result.net !== null && result.net > 0n && feasible;
     section.querySelector('.savings-basket').dataset.saves = String(saves);
-    heading.textContent = result.cash === null ? copy.pendingTitle : statement(result.cash, 'cash');
+    const cash = result.cash === null ? copy.pendingTitle : statement(result.cash, 'cash');
+    heading.textContent = countTime && result.net !== null ? statement(result.net, 'adjusted') : cash;
     timeMath.hidden = !countTime || result.time === null;
     if (!timeMath.hidden) {
       const minutes = scaled(values.minutes, 2);
@@ -141,7 +144,7 @@ export function enhanceSecondStore(section) {
     else if (result.cash === null) note.textContent = copy.pending;
     else if (!countTime) note.textContent = copy.cashOnly;
     else if (result.time === null) note.textContent = copy.timePending;
-    else note.textContent = statement(result.net, 'adjusted');
+    else note.textContent = cash;
     let windowMessage = '';
     if (checkWindow) {
       const gap = result.remainingMinutes;
@@ -149,6 +152,10 @@ export function enhanceSecondStore(section) {
       else if (gap === 0n) windowMessage = copy.windowExact;
       else windowMessage = (gap < 0n ? copy.windowShort : copy.windowSpare)
         .replace('{gap}', formatHundredths(gap, locale, true));
+    }
+    if (checkWindow && result.remainingMinutes < 0n && result.cash !== null) {
+      note.textContent = [heading.textContent, countTime ? note.textContent : ''].filter(Boolean).join(' ');
+      heading.textContent = locale === 'es-MX' ? 'No hay tiempo para la segunda parada.' : 'There isn’t time for the second stop.';
     }
     for (const element of windowResults) {
       element.hidden = !checkWindow;
@@ -162,12 +169,23 @@ export function enhanceSecondStore(section) {
   }
 
   form.addEventListener('input', event => {
+    if (event.target.name === 'estimateStores') {
+      const selected = event.target.value;
+      // Reversing the choice swaps both entered totals without erasing edits.
+      if (!placement) fields[selected].value = transfer[2];
+      else if (selected !== placement) [fields.one.value, fields.split.value] = [fields.split.value, fields.one.value];
+      placement = selected;
+      fields.one.disabled = fields.split.disabled = fields.complete.disabled = false;
+      fields.complete.checked = false;
+    }
     edited.add(event.target.name);
     update(true);
   });
   form.addEventListener('submit', event => event.preventDefault());
   reset.addEventListener('click', () => {
     form.reset();
+    fields.one.disabled = fields.split.disabled = fields.complete.disabled = false;
+    edited.clear();
     estimateNote.hidden = true;
     if (fromEstimate && location.hash.startsWith('#estimate=')) history.replaceState(history.state, '', '#ss-inputs');
     update(true);

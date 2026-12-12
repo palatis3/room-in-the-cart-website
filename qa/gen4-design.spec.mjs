@@ -45,11 +45,11 @@ for (const locale of ['en-US', 'es-MX']) {
           };
         });
 
+        expect(type.face).toBe('Figtree');
         if (missing) {
-          expect(type.face).toBe('Bitter');
-          expect(type.weight).toBe(800);
+          expect(type.weight).toBe(760);
+          await expect(page.locator('.missing-lead img')).toBeVisible();
         } else {
-          expect(type.face).toBe('Figtree');
           expect(type.weight).toBeGreaterThan(400);
         }
         expect(type.loadedFace, type.face).toBe(true);

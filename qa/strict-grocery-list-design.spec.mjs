@@ -10,7 +10,7 @@ for (const market of markets) {
     await page.setViewportSize({width:320, height:568});
     const banner = page.getByRole('banner');
     const form = page.locator('[data-quick-grocery]');
-    const textbox = form.getByRole('textbox');
+    const textbox = form.locator('input[name=grocery]');
     const submit = form.getByRole('button');
     for (const entry of ['direct', 'homepage shortcut']) {
       if (entry === 'direct') {

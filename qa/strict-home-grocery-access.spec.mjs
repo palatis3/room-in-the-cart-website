@@ -32,9 +32,20 @@ for (const market of markets) {
     await expect(page).toHaveURL(url => url.pathname === market.home);
     await expect(list).toBeInViewport({ ratio: 1 });
     const feature = page.locator('.capability-shop');
+    await page.evaluate(() => document.fonts.ready);
     await feature.scrollIntoViewIfNeeded();
     // The body of this single-purpose card is also part of its one native link.
-    await feature.locator('p').click({position:{x:10,y:10},force:true});
+    const body = feature.locator('p');
+    await body.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
+    // Test the overlay itself. A forced click can land under a moving header
+    // during history restoration and hides a genuinely obstructed target.
+    const point = await body.evaluate(el => {
+      const {left,top} = el.getBoundingClientRect();
+      const x = left + 10, y = top + 10;
+      return {x,y,link:document.elementFromPoint(x,y)?.closest('a')?.hash};
+    });
+    expect(point.link).toBe('#pack-title');
+    await page.mouse.click(point.x,point.y);
     await expect(page).toHaveURL(url => url.hash === '#pack-title');
   });
 }

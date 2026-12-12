@@ -131,3 +131,19 @@
 #trip-estimator [data-pack-target] { min-width: 0; margin: .5rem 0 0; padding: 0; border: 0; }
 #trip-estimator [data-pack-target] label { display: flex; align-items: center; gap: .5rem; min-height: 44px; overflow-wrap: anywhere; }
 #trip-estimator [data-pack-target] input { width: auto; flex: none; accent-color: var(--plum); }
+
+@media screen {
+  #trip-estimator .te-earlier:not([hidden]) {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:.4rem 1rem; padding:.95rem 1.15rem; margin-block:1rem;
+    background:#f1f7e4; border:1px solid #d6e4bf; border-radius:1.2rem; color:#284822;
+  }
+  #trip-estimator .te-earlier strong {font-size:1.13rem}
+  #trip-estimator .te-earlier summary {cursor:pointer; padding-block:.6rem; font-weight:620}
+  #trip-estimator .te-earlier ul {padding-inline-start:1.3rem; overflow-wrap:anywhere}
+  #trip-estimator .te-earlier button {
+    background:white; border:1px solid currentColor; border-radius:2rem; padding:.62rem 1rem;
+    font:inherit; font-weight:710; color:var(--plum); min-height:44px; cursor:pointer;
+  }
+}
+@media print { #trip-estimator .te-earlier {display:none} }

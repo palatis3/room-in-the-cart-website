@@ -64,6 +64,7 @@ function initRestock(root) {
     root.querySelector('[data-restock-scope]').hidden = !mixed;
     root.querySelector('[data-restock-sample-count]').hidden = !mixed;
     let stocked = 0;
+    let considered = 0;
     let complete = true;
     rows.forEach((row, i) => {
       const card = cards[i];
@@ -83,7 +84,8 @@ function initRestock(root) {
       summary.querySelector('[data-restock-use]').hidden = !offerExample;
       // Incoming packs count toward the shopping list, never the shelf.
       if (result.error) complete = false;
-      jars[i].hidden = !(result.available > 0);
+      if (!omitted) considered++;
+      jars[i].hidden = omitted || !(result.available > 0);
       if (!jars[i].hidden) stocked++;
       fields.forEach(field => {
         const input = card.elements.namedItem(field);
@@ -125,7 +127,7 @@ function initRestock(root) {
       setText(summary.querySelector('[data-amount="available"]'), result.error ? '—' : String(result.available));
     });
     shelfView.hidden = !complete;
-    setText(shelfView.querySelector('[data-available-foods]'), stocked + ' / ' + rows.length);
+    setText(shelfView.querySelector('[data-available-foods]'), stocked + ' / ' + considered);
   }
 
   const saved = readDraft(key);

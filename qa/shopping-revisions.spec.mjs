@@ -55,6 +55,14 @@ for (const [index, market] of markets.entries()) {
     await page.goto(markets[1-index].list);
     await page.locator('[data-sheet-estimate]:visible').first().click();
     const rows = page.locator('[data-trip-row]');
+    // A different list starts with its own items. The two older entries
+    // can be inspected and included without recreating either of them.
+    await expect(rows).toHaveCount(8);
+    const earlier = page.locator('[data-earlier]');
+    await earlier.locator('summary').click();
+    await expect(earlier.locator('li')).toHaveCount(2);
+    await expect(earlier.locator('li').last()).toContainText('Coffee');
+    await earlier.locator('button').click();
     await expect(rows).toHaveCount(10);
     await expect(rows.locator('[data-price]').nth(8)).toHaveValue('7.25');
     await expect(rows.locator('[data-item]').last()).toHaveValue('Coffee');

@@ -52,7 +52,7 @@ NATIVE_PAGES = {
 
 
 def brand(locale):
-    return f'<a class="brand" href="{route("home", locale)}"><img src="/assets/app-icon.png" alt="" width="40" height="40"><span>{BRAND}</span></a>'
+    return f'<a class="brand" href="{route("home", locale)}"><img src="/assets/app-icon.png" srcset="/assets/favicon.png 64w, /assets/app-icon.png 180w" sizes="40px" alt="" width="40" height="40"><span>{BRAND}</span></a>'
 
 
 def navigation_groups(locale, current):
@@ -65,7 +65,7 @@ def navigation_groups(locale, current):
     elif current in ROUTES and current not in tool_pages | {"home", "free", "household", "contact"}:
         feature_state = ' aria-current="location"'
     shortcuts = []
-    for key, fragment, en, es in WEB_TOOLS[:4]:
+    for key, fragment, en, es in (entry for entry in WEB_TOOLS if entry[0] in {"meals", "pantry", "calculator", "estimate", "secondstore"}):
         state = ' aria-current="page"' if current == key else ""
         shortcuts.append(f'<a href="{route(key, locale)}{fragment}"{state}>{t(en, es)}</a>')
     shortcuts.append(f'<a href="{route("features", locale)}#web-tools">{t("All free tools", "Todas las herramientas gratis")}</a>')
@@ -103,23 +103,27 @@ def header(key, locale, alternate):
 def footer(locale):
     t = lambda en, es: local(locale, en, es)
     home_url = route("home", locale)
-    how_it_works = "tonight"
-    return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div>{brand(locale)}
-<p>{t("Grocery lists and meal planning for iPhone.", "Listas del súper y planes de comidas para iPhone.")}</p></div>
-<nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Explore", "Explora")}</strong>
+    store_help = help_url("support", locale).replace("#", "#download-")
+    return f'''<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div class="footer-identity">{brand(locale)}
+<p>{t("Try the free tools in your browser. The iPhone app is in preview.", "Prueba las herramientas gratis en tu navegador. La app para iPhone está en preparación.")}</p></div>
+<nav aria-labelledby="footer-explore"><strong id="footer-explore">{t("Free on the web", "Gratis en la web")}</strong>
 <a href="{route("list", locale)}#worksheet">{label("list", locale)}</a>
-<a href="{home_url}#{how_it_works}">{t("See a dinner example", "Ver un ejemplo de cena")}</a>
-<a href="{route("features", locale)}#web-tools">{t("All free tools", "Todas las herramientas gratis")}</a>
+<a href="{route("meals", locale)}?from=tools#ingredient-dinners">{t("Find dinner by ingredient", "Busca qué cenar con lo que tienes")}</a>
+<a href="{route("features", locale)}#web-tools">{t("All free tools", "Todas las herramientas gratis")}</a></nav>
+<nav aria-labelledby="footer-app"><strong id="footer-app">{t("On iPhone", "En el iPhone")}</strong>
 <a href="{route("features", locale)}#iphone-features">{label("features", locale)}</a>
-<a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Compara los planes")}</a></nav>
-<nav aria-labelledby="footer-support"><strong id="footer-support">{t("Support and privacy", "Soporte y privacidad")}</strong>
-<a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a><a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>
+<a href="{home_url}#tonight">{t("See a dinner example", "Ver un ejemplo de cena")}</a>
+<a href="{route("free", locale)}#compare-plans">{t("Compare plans", "Compara los planes")}</a>
+<a href="{store_help}">{t("When can I download it?", "¿Cuándo podré descargarla?")}</a></nav>
+<nav aria-labelledby="footer-support"><strong id="footer-support">{t("Help &amp; privacy", "Ayuda y privacidad")}</strong>
+<a href="{help_url("support",locale)}">{t("App support","Soporte de la app")}</a>
+<a href="{route("contact",locale)}">{t("Contact us","Contacto")}</a>
 <a href="{help_url("privacy",locale)}">{t("Privacy policy","Política de privacidad")}</a></nav></div>
 <div class="footer-base"><span>© 2026 {OPERATOR}</span><span class="footer-pear" aria-hidden="true"><img src="/assets/kitchen/pear.webp" width="48" height="54" loading="lazy" decoding="async" alt=""></span></div></div></footer>
 <dialog id="screen-dialog" aria-label="{t("App screenshot", "Captura de la app")}">
 <div class="screen-toolbar"><button type="button" data-close-zoom>{t("Close", "Cerrar")} <span aria-hidden="true">×</span></button>
 <button type="button" data-toggle-zoom aria-controls="screen-viewport" aria-pressed="false">{t("Full size", "Tamaño original")}</button></div>
-<div id="screen-viewport" role="region" aria-label="{t("Screenshot details", "Detalles de la captura")}"><img alt=""></div></dialog>
+<div id="screen-viewport" role="region" aria-label="{t("Screenshot details", "Detalles de la captura")}"><p id="screen-note" hidden></p><img alt=""></div></dialog>
 <script src="/assets/site.js" defer></script>'''
 
 
@@ -161,8 +165,8 @@ def metadata(key, locale):
         return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
         return (t("Pantry tracker, dinner ideas and grocery lists for iPhone", "Despensa, ideas para cenar y lista del súper para iPhone"),
-                t("Track food in your pantry, fridge and freezer. Check package dates, find recipes for what you have, and shop for missing ingredients.",
-                  "Organiza lo que tienes en la despensa, el refri y el congelador. Revisa fechas, encuentra ideas para cenar y anota lo que te falta."))
+                t("Use the free dinner planner to find a meal with what you have. Preview the iPhone app for pantry dates, grocery lists and receipt review.",
+                  "Prueba el menú gratis con lo que tienes en casa. Conoce la app para iPhone, con recordatorios de fechas, lista del súper y revisión de tickets."))
     if key == "scaler":
         return recipe_scaler.metadata(locale)
     if key == "pickup":
@@ -175,10 +179,10 @@ def metadata(key, locale):
         return trip_estimator.metadata(locale)
     if key == "calculator":
         return (t("Grocery unit price calculator for comparing packs", "Calculadora de precio por kilo, litro o pieza"),
-                t("Compare the price per ounce, pound or item, then see which whole packs cost less at checkout for the amount you need and how much you’ll have left.", "Compara el precio por kilo, litro o pieza de dos paquetes. Según cuánto necesites, ve qué combinación cuesta menos en caja y cuánto te sobra."))
+                t("Compare prices per ounce, pound or item. See which whole packs cost less at checkout, even when mixing two sizes saves you money.", "Calcula el precio por kilo, litro o pieza. Descubre qué combinación de paquetes cuesta menos en caja y cuánto producto te sobrará."))
     if key == "contact":
         return (t("App support and guide corrections · Room in the Cart", "Ayuda con la app y correcciones · Room in the Cart"),
-                t("Get help with Room in the Cart lists, receipts, or your app account. Report an error in a guide or find out how to make a privacy request.", "Encuentra ayuda con tu lista del súper, tus tickets o tu cuenta. Avisa si una guía tiene un error o consulta cómo hacer una solicitud de privacidad."))
+                t("Contact Room in the Cart about the app, a free web tool or a mistake in a guide. See what to include and which private details to leave out.", "Pide ayuda con la app o una herramienta gratis, o avisa de un error en una guía. Revisa qué datos incluir en tu mensaje y cuáles dejar fuera."))
     return field_guides.metadata(key, locale)
 
 
@@ -342,6 +346,9 @@ def contact(locale):
 <div class="contact-write">
 <p class="contact-lead">{t("Email us about the app, a grocery tool or a mistake in a guide.",
 "Escríbenos sobre la app, una herramienta del súper o un error en una guía.")}</p>
+<p class="contact-safe">{icon("M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5ZM8.5 11.5l2.5 2.5 5-5")}
+<span>{t("Please leave out receipts, private notes, passwords, sign-in codes, recovery files and recovery keys.",
+"No envíes tickets, notas privadas, contraseñas, códigos de acceso ni archivos o claves de recuperación.")}</span></p>
 <div class="contact-actions"><a class="contact-address" href="mailto:{EMAIL}">
 {icon("M3 5h18v14H3ZM3 6l9 7 9-7")}<span>{EMAIL}</span></a>
 <button type="button" class="contact-copy" hidden title="{copy_label}" aria-label="{copy_label}">
@@ -349,9 +356,7 @@ def contact(locale):
 <p class="copy-status" role="status" data-copied="{t("Email address copied.", "Dirección de correo copiada.")}"
 data-fallback="{t("Select the email address above and choose Copy.", "Selecciona la dirección de correo y elige Copiar.")}"></p>
 <p class="contact-recipient">{t("Your email goes to", "Tu correo llega a")} {OPERATOR}.</p>
-<p class="contact-safe">{icon("M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5ZM8.5 11.5l2.5 2.5 5-5")}
-<span>{t("Please leave out receipts, private notes, passwords, sign-in codes, recovery files and recovery keys.",
-"No envíes tickets, notas privadas, contraseñas, códigos de acceso ni archivos o claves de recuperación.")}</span></p>
+
 </div></header>
 <div class="contact-body">
 <section class="contact-advice" aria-labelledby="contact-advice-title">
@@ -369,8 +374,10 @@ data-fallback="{t("Select the email address above and choose Copy.", "Selecciona
 {shortcuts}
 <details class="restore-help" id="restore" data-language-detail>
 <summary class="contact-topic"><span>{icon("M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6M12 7v5l3 2")}{t("Restore a paid purchase", "Restaurar una compra")}</span></summary>
-<p>{t("Sign in to the adult account and household you used for the purchase. Use the same Apple Account. In Household membership, choose <strong>Restore Purchases</strong>.",
-"Entra con tu cuenta de adulto y el hogar de la compra. Usa la misma cuenta de Apple que usaste para pagar. En Membresía del hogar, elige <strong>Restaurar compras</strong>.")}</p>
+<p>{t("Already paid? On iPhone, sign in with the adult account, household and Apple Account you used to buy the plan. In Household membership, choose <strong>Restore Purchases</strong>.",
+"¿Ya pagaste? En el iPhone, usa la misma cuenta de adulto y la misma cuenta de Apple con las que pagaste. Elige el hogar donde contrataste el plan. En Membresía del hogar, toca <strong>Restaurar compras</strong>.")}</p>
+<p>{t("If someone else paid, ask them to check your planning seat. An invitation to shop alone doesn’t include a planning seat.",
+"Si pagó otra persona, pídele que revise si tienes un lugar para planear. Una invitación para hacer la compra no te da ese lugar.")}</p>
 <a href="https://apps.apple.com/account/subscriptions/">{t("Manage renewal with Apple", "Administrar la renovación con Apple")} <span aria-hidden="true">↗</span></a></details>
 <a class="contact-restore-guide" href="{answers}#restore-{lang}">{t("Still missing Household access?", "¿Sigues sin acceso al plan Hogar?")} <span aria-hidden="true">→</span></a>
 </section></div>
@@ -451,14 +458,19 @@ def build(indexing="prelaunch"):
         t = lambda en, es: local(locale, en, es)
         home_url = route("home", locale)
         body = f'''<div class="wrap info-page missing-page">
-<div class="utility-heading"><h1>{t("We couldn’t find that page", "Página no encontrada")}</h1><img class="market-cart" src="/assets/market-cart.webp" alt="" width="260" height="238"></div>
-<h2>{t("Which tool were you looking for?", "¿Qué herramienta buscabas?")}</h2>
-<ul><li><a class="text-link" href="{route("list", locale)}#worksheet">{t("Make a grocery list", "Hacer mi lista del súper")}</a></li>
-<li><a class="text-link" href="{route("meals", locale)}#weekly-menu">{t("Plan dinners for the week", "Planear las cenas de la semana")}</a></li>
-<li><a class="text-link" href="{route("calculator", locale)}#pack-calculator">{t("Compare two package prices", "Comparar el precio de dos paquetes")}</a></li></ul>
-<a class="button" href="{route("features", locale)}">{t("Browse all tools and guides", "Ver todas las herramientas y guías")}</a>
-<a class="text-link" href="{home_url}">{t("Go to the home page", "Volver al inicio")}</a>
-<p><a href="{help_url("support", locale)}">{t("Get help with the iPhone app", "Consultar la ayuda de la app para iPhone")}</a></p>
+<div class="missing-lead">
+<img src="/assets/feature-pear-detective.webp" width="180" height="180" alt="">
+<div><p>404 · Room in the Cart</p>
+<h1>{t("We couldn’t find that page", "Página no encontrada")}</h1>
+<p>{t("The link may have changed. You can still find your list in this browser.", "Es posible que el enlace haya cambiado. Puedes volver a tu lista en este navegador.")}</p>
+<a class="button" href="{route("list", locale)}#worksheet">{t("Open my grocery list", "Abrir mi lista del súper")} →</a></div></div>
+<h2>{t("Where would you like to go?", "¿A dónde quieres ir?")}</h2>
+<nav class="missing-next" aria-label="{t("Other destinations", "Otros destinos")}">
+<a href="{route("meals", locale)}#weekly-menu">{t("Plan dinners for the week", "Planear las cenas de la semana")}</a>
+<a href="{route("calculator", locale)}#pack-calculator">{t("Compare two package prices", "Comparar el precio de dos paquetes")}</a>
+<a href="{route("features", locale)}">{t("Browse all tools and guides", "Ver todas las herramientas y guías")}</a>
+<a href="{help_url("support",locale)}">{t("Get help", "Buscar ayuda")}</a>
+<a href="{home_url}">{t("Go to the home page", "Volver al inicio")}</a></nav>
 </div>'''
         target = output / home_url.lstrip("/") / "404.html"
         target.write_text(document(None, locale, body).replace("/assets/", asset_prefix), encoding="utf-8")

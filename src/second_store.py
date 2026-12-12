@@ -19,8 +19,8 @@ def metadata(locale):
     return (
         local(locale, "Is a second grocery stop worth it? Calculator",
               "¿Conviene ir a otra tienda? Calculadora"),
-        local(locale, "Would a second grocery store save you money? Compare the same list at one store and at two. Add extra miles, parking and fees. You can count your time too.",
-              "¿Conviene ir a otra tienda? Compara lo que pagarías por la misma lista en una tienda o en dos. Cuenta también el traslado, las casetas y el estacionamiento."),
+        local(locale, "Compare one grocery stop with two. Subtract the extra drive, tolls and parking from the savings, then decide whether to count your time too.",
+              "Compara el costo de comprar en una o dos tiendas. Resta gasolina, casetas y estacionamiento del ahorro. Tú decides si también cuentas tu tiempo."),
     )
 
 
@@ -75,8 +75,8 @@ def render(locale):
     def link(key, en, es):
         return f'<a class="text-link" href="{route(key, locale)}">{t(en, es)}&nbsp;<span aria-hidden="true">→</span></a>'
 
-    initial_heading = copy["cashSave"].format(value=amount("cash"))
-    initial_note = copy["adjustedSave"].format(value=amount("net"))
+    initial_heading = copy["adjustedSave"].format(value=amount("net"))
+    initial_note = copy["cashSave"].format(value=amount("cash"))
     time_math = copy["timeMath"].format(minutes=e["minutes"], hourly=amount("hourly"), cost=amount("time")).replace("≈", "=")
 
     action = f'<a class="text-link" data-ss-start href="#worked-example"><span>{t("See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">↓</span></a>'
@@ -91,7 +91,11 @@ def render(locale):
 <span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
 <form class="ss-layout" id="ss-inputs" tabindex="-1" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">
 <fieldset class="ss-baskets" data-ss-edit hidden><legend class="ss-sr">{t("Grocery totals", "Totales del súper")}</legend>
-<p class="ss-help" data-ss-estimate hidden>{t("The first total comes from your estimate. Enter the combined grocery price for both stores, then add the detour below.", "El primer precio viene de tu cálculo. Anota el total de las dos tiendas y el costo del desvío.")}</p>
+<fieldset class="ss-transfer" data-ss-estimate hidden>
+<legend>{t("Does your estimate cover one store or both?", "¿Tu cálculo es de una tienda o de las dos?")} <strong data-ss-amount></strong></legend>
+<label><input type="radio" name="estimateStores" value="one">{t("One store", "Una tienda")}</label>
+<label><input type="radio" name="estimateStores" value="split">{t("Both stores", "Las dos tiendas")}</label>
+</fieldset>
 <div class="ss-pair">{field("one", t("One store (USD)", "Una tienda (MXN)"))}
 {field("split", t("Both stores combined (USD)", "Las dos juntas (MXN)"))}</div>
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("Both totals cover the same items and quantities.", "Ambos totales incluyen los mismos productos y cantidades.")}</span></label>

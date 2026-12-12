@@ -21,7 +21,17 @@ for (const locale of ['en-US', 'es-MX']) {
       expect(await question.evaluate(el => el.children.length)).toBe(0);
       const photo = hero.getByRole('figure');
       await expect(photo.locator('figcaption')).toHaveText(/\S/);
-      const link = photo.locator('a[data-zoom]');
+      // The soup story shows the 2 + 7 split first. Its separate rice
+      // screenshot belongs next to the iPhone directions, not over the soup.
+      const batch = pair['en-US'].path === '/iphone/batch-cooking-planner/';
+      if (batch) {
+        await expect(photo.locator('figcaption')).toHaveText(mx ? /lentejas.*9/ : /lentil.*9/);
+        await expect(photo.locator('i')).toHaveCount(9);
+        await expect(photo.locator('a[data-zoom]')).toHaveCount(0);
+      }
+      const example = batch ? page.locator('.bw-kitchen figure') : photo;
+      if (batch) await expect(example.locator('figcaption')).toHaveText(mx ? /arroz/i : /rice/i);
+      const link = example.locator('a[data-zoom]');
       await expect(link).toHaveAttribute('href', new RegExp('/screens/' + locale + '/'));
       expect(await link.locator('img').evaluate(async img => {
         await img.decode();

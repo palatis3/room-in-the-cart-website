@@ -375,3 +375,23 @@
     #main .se-smaller-dinner .se-screen[data-zoom] span[aria-hidden] { display:none; }
   }
 }
+
+@container reading-page (max-width: 15em) {
+  #main .fg-meals .fg-example-ledger :is(table,tbody,tr,th,td) {display:block;width:100%}
+  #main .fg-meals .fg-example-ledger thead {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+  }
+  #main .fg-meals .fg-example-ledger tr {padding:.6rem 0;border-top:2px solid var(--edge)}
+  #main .fg-meals .fg-example-ledger :is(tbody th,td) {padding:.35rem 0;text-align:left}
+  #main .fg-meals .fg-example-ledger td::before {content:attr(data-heading); display:block; color:var(--muted)}
+  #main .wm-quick-match strong, #main .rs-shopping-summary b {font-size:1rem}
+  #main .wm-quick-match {display:flex; flex-direction:column;align-items:stretch}
+  #main .wm-dinner-recipe summary, #main .wm-finder-head button, #main .rs-controls button {padding-inline:.2rem}
+}
+
+@container reading-page (max-width: 13em) {
+  #main .fg-meals .wm-entry .text-link {padding-inline:.15rem;text-wrap:pretty;hyphens:manual}
+  #main .fg-recipes #recipe-card .fg-recipe-heading h2 {font-size:1.25rem}
+  html:root body #main .fg-recipes .ks-workspace-intro .ks-copy h1 {font-size:1.52rem;hyphens:manual}
+  #main .fg-meals .ks-workspace-intro .wm-entry a.text-link {display:block;padding-inline:.1rem;hyphens:manual;line-height:1.35;text-align:center}
+}

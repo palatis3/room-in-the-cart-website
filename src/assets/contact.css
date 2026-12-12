@@ -204,3 +204,12 @@
   .contact-page :is(h2, dt) { margin-top: 1rem; }
   .contact-topic { display: block; }
 }
+
+@container reading-page (max-width: 13em) {
+  #main .contact-page .contact-advice dl {padding-inline:.2rem}
+  #main .contact-page .contact-advice dt {font-size:1.03rem}
+}
+
+@container reading-page (max-width: 13em) {
+  #main .contact-page .contact-advice {padding-inline:.28rem}
+}

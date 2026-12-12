@@ -1,3 +1,76 @@
+/* Tool workspaces, import review and missing-page recovery only appear inside the site. */
+.info-page,.calc-page{padding-block:clamp(2rem,5vw,5rem)}
+.info-page{min-height:55vh}
+.info-page h1,.tool-intro h1{font-size:clamp(2.8rem,6.5vw,6.8rem);font-weight:670;line-height:.98;margin:1.3rem 0}
+.info-page h1,.tool-intro h1{font-weight:660;line-height:1.03;letter-spacing:-.043em}
+.calc-page{padding-block:clamp(1rem,3vw,3rem)}
+.tool-intro h1{font-size:clamp(2.2rem,4.5vw,4.3rem);margin:.45rem 0 .6rem}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,6vw,6rem);padding-block:2rem}
+.info-grid section,.tool-next{border-top:1px solid var(--edge);padding-top:1.5rem}
+.info-grid h2,.tool-next h2{font-size:clamp(1.65rem,3vw,2.5rem)}
+.contact-page .info-grid{padding-block:.7rem 1.25rem;gap:clamp(1.2rem,4vw,3.5rem)}
+.contact-page,.missing-page{max-width:64rem}
+.contact-page h1,.missing-page h1{max-width:19ch;font-size:clamp(2.45rem,5vw,4.25rem)}
+.contact-page .info-grid{gap:clamp(.8rem,2.5vw,2rem);padding-block:.8rem 1.4rem}
+.contact-page .info-grid section{padding:clamp(1.15rem,3vw,2.2rem);border:1px solid var(--divider);border-radius:1rem}
+.contact-page .info-grid section:first-child{background:var(--pear);color:var(--selection-ink)}
+.contact-page .info-grid h2{margin:0 0 .4rem;font-size:clamp(1.35rem,2.3vw,2rem);line-height:1.15}
+.contact-page .button,.missing-page .button{border-radius:2rem}
+.contact-page .text-link,.missing-page .text-link{display:inline-flex;align-items:center;min-height:44px}
+.missing-page .button{margin-inline-end:1rem}
+.contact-page .info-grid .text-link{word-break:break-word;display:inline-block;padding-block:.6rem;max-width:100%}
+.contact-page .info-grid p{margin:.4rem 0 .9rem}
+.contact-policy{border-top:1px solid var(--edge);padding-top:1rem}
+.info-grid p,.tool-next p,.tool-intro p{max-width:58ch}
+.info-page a{overflow-wrap:anywhere}
+.tool-intro p{font-size:clamp(1.15rem,2vw,1.5rem);line-height:1.4}
+.tool-next{margin-top:3.5rem}
+.back-link{font-size:1rem}
+.list-import-review {
+  width: min(34rem, calc(100% - 2rem)); max-height: 82dvh; overflow: auto; box-sizing: border-box;
+  padding: clamp(1rem, 4vw, 2rem); border: 1px solid #a9ac99; border-radius: .65rem;
+  color: #23372d; background: #fffdf7; overscroll-behavior: contain;
+}
+.list-import-review::backdrop { background: rgb(21 35 29 / .52); }
+.list-import-review h2 { font-size: 1.55rem; margin: 0 0 .6rem; }
+.list-import-review fieldset { min-width: 0; padding: .6rem .8rem; border: 1px solid #bec2ad; }
+.list-import-review legend { font-weight: 700; }
+.list-import-review label { display: flex; gap: .55rem; align-items: center; min-height: 44px; }
+.list-import-review input { flex: none; width: 1.2rem; height: 1.2rem; }
+.list-import-review small { display: block; margin: 0 0 .65rem 1.75rem; }
+.list-import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .65rem 0 0; }
+.list-import-actions :is(a,button) { min-height: 44px; display: inline-flex; align-items: center; font: inherit; }
+.list-import-actions button { padding: .45em .85em; background: #fffdf7; color: #23372d; border: 1px solid #677765; border-radius: .35em; }
+.list-import-review [data-confirm-import] { background: #244c3b; color: white; }
+.fg-import-receipt:not([hidden]) { padding: .65rem .85rem; border-inline-start: 3px solid #688260; background: #f3f5eb; }
+.fg-import-receipt p { margin: 0; }
+.fg-import-receipt [data-receipt-row] { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+@media print { .fg-import-receipt, .list-import-review { display: none !important; } }
+.list-import-review select { min-width: 0; max-width: 100%; min-height: 44px; font: inherit; }
+.list-import-review label:has(select) { display: grid; gap: .2rem; margin-bottom: .65rem; }
+[data-combined-origin] { display: block; font-size: .85rem; overflow-wrap: anywhere; }
+
+/* Each rendered layer has the same camera and a fixed footprint. */
+.k-shelf { display:block; position:relative; aspect-ratio:540/328 }
+.k-shelf i { position:absolute; inset:0 }
+.k-shelf,.k-shelf i { background:center/contain no-repeat }
+:is(.restock-snapshot,[data-painted]) .k-shelf { background-image:url("/assets/kitchen/shelf.webp") }
+:is(.restock-snapshot,[data-painted]) .k-shelf i:first-child { background-image:url("/assets/kitchen/jar-1.webp") }
+:is(.restock-snapshot,[data-painted]) .k-shelf i:nth-child(2) { background-image:url("/assets/kitchen/jar-2.webp") }
+:is(.restock-snapshot,[data-painted]) .k-shelf i:last-child { background-image:url("/assets/kitchen/jar-3.webp") }
+/* Keep the quick decisions together without another top-level tab. */
+#main .missing-page {padding-block:clamp(2rem,5vw,5rem);max-width:60rem}
+#main .missing-lead {display:flex; flex-wrap:wrap; gap:1rem 2rem; padding:clamp(1rem,4vw,3rem);border-radius:2rem; background:#f5eff9; align-items:center}
+.missing-lead > div {flex:1 1 23rem; min-width:0}
+.missing-lead img {width:clamp(5rem,16vw,11rem);height:auto;object-fit:contain}
+#main .missing-lead h1, #main .missing-page h2 {font:760 clamp(2.1rem,4.6vw,3.7rem)/1.07 var(--text-face);letter-spacing:-.036em; color:#362035; margin:.25em 0}
+#main .missing-lead p {font:540 1.075rem/1.42 var(--text-face);color:#534454; margin:0 0 1rem}
+#main .missing-lead p:first-child {font-weight:720;color:var(--plum)}
+#main .missing-page h2 {font-size:clamp(1.4rem,3.5vw,2rem); margin:1.7em 0 .8em}
+.missing-next {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:.65rem}
+.missing-next a {display:flex;align-items:center;min-height:3rem; padding:.85rem 1rem; background:#f2f7e9; color:#284322; border-radius:1rem; font-weight:680;text-underline-offset:.19em}
+
+
 /* Public guides and tools use the same white canvas as the product overview.
    Keep worksheet geometry and all print rules with their respective tools. */
 @media screen {

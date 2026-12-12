@@ -77,7 +77,8 @@ for (const es of [false, true]) {
     test('the hourly estimate can change without changing cash savings', async ({page}) => {
       await page.goto(tool('second-store-trip-calculator', 'conviene-ir-a-otra-tienda'));
       const cash = page.locator('[data-ss-heading]');
-      const original = await cash.innerText();
+      const original = await page.locator('[data-ss-note]').innerText();
+      await expect(cash).toContainText(/Including time|Si cuentas tu tiempo/);
       await page.locator('.ss-time-jump').click();
       await expect(page.locator('#ss-count-time')).toBeFocused();
       await page.locator('#ss-minutes').fill('5');

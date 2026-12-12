@@ -28,7 +28,7 @@ GUIDE_PATHS = {
     )),
     "batch": ("cooking", (
         ("bw-list-title", "Buy the ingredients", "Calcular la compra"),
-        ("bw-after-title", "Divide the soup", "Repartir la sopa"),
+        ("portion-calendar", "Divide the soup", "Repartir la sopa"),
         ("pollo-deshebrado", "Cook the tinga", "Preparar la tinga"),
     )),
     "pricebook": ("shopping", (
@@ -118,10 +118,9 @@ def guide_end(locale, key):
     group = GUIDE_PATHS[key][0]
     more = local(locale, "More iPhone features", "Más funciones para iPhone")
     chapter = local(locale, *CHAPTERS[group].title)
-    back = local(locale, "Back to the top", "Volver al inicio")
     return f'''<nav class="guide-end" aria-label="{more}">
 <a href="{route("features", locale)}#{group}"><span aria-hidden="true">←</span> {more} · {chapter}</a>
-<a href="#main">{back} <span aria-hidden="true">↑</span></a></nav>'''
+</nav>'''
 
 
 def intro(locale, key, question, lead, actions, figure, *, access="free", fragment=""):

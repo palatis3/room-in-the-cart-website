@@ -7,7 +7,7 @@
     1320,
     2868
   ],
-  "method": "Native simulator screenshots using fictional groceries and prices in US English or Mexican Spanish. Each WebP preserves the screen contents and aspect ratio. The simulator binaries use the reviewed release source.",
+  "method": "Real native iPhone previews with fictional groceries and prices. Inline previews preserve their native aspect ratio. Enlarged pack and recipe views end after the last complete ingredient or pack. See screen-review.json for source bounds.",
   "screens": [
     {
       "locale": "en-US",
@@ -59,7 +59,14 @@
         360,
         640,
         1000
-      ]
+      ],
+      "zoomCrop": [
+        0,
+        0,
+        1000,
+        1395
+      ],
+      "zoomSHA256": "8d0c9f7fb8c4919af58a04998bc146b82de100afedf544d824d130bc8361f84f"
     },
     {
       "locale": "es-MX",
@@ -111,7 +118,14 @@
         360,
         640,
         1000
-      ]
+      ],
+      "zoomCrop": [
+        0,
+        0,
+        1000,
+        1347
+      ],
+      "zoomSHA256": "43b617e40fe761827283fd5dc4bd314cadf4b3f0d065cf6e5484ddb5a64752f7"
     },
     {
       "locale": "en-US",
@@ -121,7 +135,14 @@
         360,
         640,
         1000
-      ]
+      ],
+      "zoomCrop": [
+        0,
+        0,
+        1000,
+        1820
+      ],
+      "zoomSHA256": "a43d5359612f4d808f5ce84c785afd64d930a1a64a05a4ddb9402128aca2dca3"
     },
     {
       "locale": "es-MX",
@@ -131,7 +152,14 @@
         360,
         640,
         1000
-      ]
+      ],
+      "zoomCrop": [
+        0,
+        0,
+        1000,
+        1584
+      ],
+      "zoomSHA256": "81b23cdecb2ca8b7ad41dbb8d4be21dc09b65e2c1bb28503ac49077943da0162"
     }
   ]
 }

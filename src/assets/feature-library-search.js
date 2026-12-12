@@ -78,6 +78,34 @@ function mealSearch(text, locale) {
 // Specific jobs take precedence over incidental words in examples or plan badges.
 // All other queries continue to search the complete bilingual catalog.
 const intents = [
+  // Common shopper phrases have a short, deliberate result set. Don't let
+  // a mention in example copy (e.g. a substitute for oats) outrank a plan.
+  {terms:/^(?:subscriptions?|subscribe|membership|pricing|plans?|paid|paid plan|how much(?: does it cost)?|family|couple|suscripciones?|suscripcion|suscribirme|membresia|cuanto cuesta|planes|plan de pago|familia|pareja|mi pareja)$/,
+    ids:['task-free','task-household','assign-planners','plan-privately'], action:'plans', specific:true},
+  {terms:/^(?:food going bad|food spoiling|going bad|about to (?:expire|spoil)|comida por vencer|se va a echar a perder|proximo a vencer|alimentos por caducar)$/,
+    ids:['check-a-food-date','printed-package-date'], specific:true},
+  {terms:/^(?:reminders?|alerts?|remind me|food reminders?|expiration reminders?|recordatorios?|recordarme|avisos?|alertas?|recordatorios? de (?:caducidad|alimentos))$/,
+    ids:['check-a-food-date','copy-reminders','printed-package-date','alerts-shortcuts'], specific:true},
+  {terms:/^(?:apple reminders|iphone reminders|recordatorios (de |del )?(iphone|apple))$/,
+    ids:['copy-reminders','check-a-food-date'], specific:true},
+  {terms:/^(?:(?:how (?:can|do) i )?(?:send|share) (?:my|our|a|the|this) (?:grocery |shopping )?list(?: with .+)?|compartir (?:las )?compras|(?:mandar|enviar|compartir) (mi |una |la )?lista(?: .+)?)$/,
+    ids:['task-shared','send-list-copy','shared-grocery-list','assign-planners'], action:'shared', specific:true},
+  {terms:/^(?:compare (?:grocery |food |pack )?prices?|price comparison|comparar (?:los )?precios(?: de paquetes)?|comparacion de precios|precio por kilo)$/,
+    ids:['task-calculator','compare-pack-sizes','task-secondstore','grocery-price-book'], action:'packs', nativeId:'compare-pack-sizes', specific:true},
+  {terms:/^(?:cheape(?:r|st) store|cheap store|which store(?: is cheaper)?|two stores|second store|compare stores|tienda (?:mas )?barata|que tienda (?:me )?conviene|dos tiendas|comparar tiendas)$/,
+    ids:['task-secondstore','compare-two-stores','task-calculator'], action:'stores', nativeId:'compare-two-stores', specific:true},
+  {terms:/\b(?:offline|without (?:a signal|internet|wifi)|no signal|sin (?:internet|conexion|senal|datos|wifi))\b/,
+    ids:['task-shopping','task-free','send-list-copy'], action:'offline', specific:true},
+  {terms:/^(?:print|printable|print (?:my |the |a )?(?:shopping |grocery )?list|imprimir|imprimir (?:la |mi )?lista(?: del super)?|lista para imprimir)$/,
+    ids:['task-list','task-pantry','task-meals','task-estimate'], action:'print', specific:true},
+  {terms:/^(?:free (?:web )?tools?|herramientas? (?:web )?(?:gratis|gratuitas?)|calculadoras?)$/,
+    ids:['task-list','task-meals','task-pantry','task-estimate','task-calculator','task-secondstore','task-restock','task-scaler'], specific:true},
+  {terms:/^(?:preparar la semana|organizar la semana|plan de comidas|planear la semana|menu semanal|weekly meal plan|meal planning|plan my week)$/,
+    ids:['task-meals','batch-cooking','prep-calendar','reschedule-dinner'], specific:true},
+  {terms:/^(?:que (?:hago|preparo|cocino) con lo que (?:tengo|hay|me queda)|que (?:puedo )?hacer de comer|what to (?:make|cook) with what i have)$/,
+    ids:['task-meals','what-can-i-make'], action:'dinner', nativeId:'what-can-i-make', foods:[]},
+  {terms:/^(?:pesos?|dollars?|dolares?|mxn|usd|currency|moneda)$/, ids:['language-and-currency','task-estimate'], specific:true},
+
   {
     terms: /^(?=.*\b(mexico|us|u s|usa|united states|ee uu|estados unidos)\b)(?=.*\b(free|paid|plans?|household|gratis|gratuito|planes|hogar|suscripcion|precio de la app|app pric(?:e|ing))\b)/,
     ids: ['task-free', 'plan-privately', 'assign-planners'], action: 'plans',

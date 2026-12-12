@@ -4,6 +4,7 @@ if (dialog && typeof dialog.showModal === 'function') {
   const links = [...document.querySelectorAll('a[data-zoom]')];
   const image = dialog.querySelector('img');
   const viewport = dialog.querySelector('#screen-viewport');
+  const note = dialog.querySelector('#screen-note');
   const fullSize = dialog.querySelector('[data-toggle-zoom]');
   let activeEntry;
   let opener;
@@ -31,6 +32,8 @@ if (dialog && typeof dialog.showModal === 'function') {
       if (image.src !== link.href) image.src = link.href;
       const thumbnail = link.querySelector('img') || Array.from(document.images).find(item => item.src === link.href);
       image.alt = link.dataset.zoomAlt || thumbnail?.alt || link.getAttribute('aria-label') || link.textContent.trim();
+      note.textContent = link.dataset.zoomNote || '';
+      note.hidden = !note.textContent;
       if (!dialog.open) dialog.showModal();
       setFullSize(entry.full === true);
     } else if (activeEntry) {

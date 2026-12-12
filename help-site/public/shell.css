@@ -168,3 +168,56 @@ body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .head
 body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .skip[lang=es] { display: inline; }
 body:has(#en[hidden], #es:not([hidden]):target, #es:not([hidden]) :target) .floating-top[lang=es]:not([hidden]) { display: grid; }
 @media print { .site-header, .skip { display: none; } }
+
+.privacy-web {
+  background:#f0f7e6; color:#284227; border-radius:1rem; padding:.6rem 1.25rem; margin:1rem 0;
+}
+.privacy-web a, .help-links .web-list-help {
+  display:inline-flex; align-items:center; min-height:44px; color:#335325; font-weight:700; text-underline-offset:.22rem;
+}
+@media print { .privacy-web {display:none} }
+
+@media screen and (max-width:15rem) {
+  main.wrap :is(.category,.answers h2) {font-size:1.2rem;line-height:1.21}
+  main.wrap .answer-copy ul {padding-inline-start:1rem}
+}
+
+html[data-return-strip="large-text"] .wrap .answers :is(h2,.category) {font-size:1.2rem;line-height:1.21}
+html[data-return-strip="large-text"] main .answer-copy ul {padding-inline-start:1rem}
+
+/* Free kitchen tools first, price tools together. Keep the same landmarks
+   when a visitor crosses to the separately hosted support pages. */
+.site-header .nav-tools-links a {gap:.65rem; border-radius:.36rem}
+.site-header .nav-tools-links a:not(:last-child)::before {
+  content:""; flex:none; width:.55rem; height:.7rem; border-radius:85% 10% 85% 10%;
+  background:#60812c; transform:rotate(18deg)
+}
+.site-header .nav-tools-links a:nth-child(n+3)::before {background:#bb5c1a; border-radius:50%; height:.55rem}
+.site-header .nav-tools-links a:nth-child(3) {border-top:2px solid #d7c5d4}
+.site-header .nav-tools-links a:last-child {color:var(--plum);font-weight:740}
+.site-header .site-menu .nav-tools-links a {justify-content:flex-start;padding-inline:.65rem}
+.site-header .site-menu .nav-tools-links a::after {margin-inline-start:auto;flex:none}
+.site-header .nav-tools-links a:is(:focus-visible,:hover,[aria-current="page"]),
+.site-header nav a[aria-current="page"] {background:#f7eff6;color:#5e2a50}
+.site-header .desktop-links .nav-tools-links {width:18.5rem;padding:.6rem;max-width:calc(100vw - 2rem)}
+.site-header .desktop-links .nav-tools-links a {padding-inline:.55rem}
+.site-header .nav-tools-links a:last-child {background:#f7eff6;margin-block-start:.25rem;border-top:none}
+@media (forced-colors: active) {
+  .site-header .nav-tools-links a[aria-current="page"] {border:2px solid CanvasText}
+}
+
+@media screen {
+  main footer .help-next {display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-bottom:.65rem}
+  main footer .help-next a {padding:.65rem .75rem;min-width:0;line-height:1.2;display:flex;align-items:center;justify-content:space-between;
+    background:#eff5e4;color:#32532f;border-radius:.82rem;gap:.45rem;text-decoration:none;font-weight:720}
+  main footer .help-next a:nth-child(2) {background:#fff2e6;color:#803e20}
+  main footer .help-next a:last-child {background:#f6eef6;color:#5e2a50}
+  main footer .help-next a::after {content:"";flex:none;width:.48em;height:.48em;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg)}
+  main footer .help-next a:is(:focus-visible,:hover) {text-decoration:underline}
+}
+@media screen and (max-width:44rem) { main footer .help-next {grid-template-columns:minmax(0,1fr)} }
+html[data-return-strip="large-text"] main footer .help-next {grid-template-columns:minmax(0,1fr)}
+html[data-return-strip="large-text"] main footer .help-next a {padding:.48rem .3rem}
+
+html[data-return-strip="large-text"] main .answers .category {font-size:1.06rem; hyphens:manual; flex-wrap:wrap; text-wrap:pretty}
+html[data-return-strip="large-text"] main .answer-copy ul {list-style-position:inside; padding-inline-start:.25rem}

@@ -5,6 +5,10 @@ const markets = [
     cook:'Cook with eggs', expression:'What can I cook with eggs and rice?',
     generic:'What can I cook with eggplant and cooked rice?', private:'What can I cook without eggs and rice?',
     cases:[
+      ['subscription','task-free'], ['reminders','check-a-food-date'], ['Apple Reminders','copy-reminders'],
+      ['print','task-list'], ['works offline','task-shopping'], ['cheap store','task-secondstore'],
+      ['free tools','task-list'], ['share my list','task-shared'], ['compare prices','task-calculator'],
+      ['family','task-free'], ['food going bad','check-a-food-date'], ['plan my week','task-meals'],
       ['dates','printed-package-date'], ['food dates','printed-package-date'], ['sharing','task-shared'],
       ['expiration date','printed-package-date'], ['expiry','printed-package-date'], ['what should I use first','check-a-food-date'], ['use soon','check-a-food-date'],
       ['coupon expiry','check-a-coupon'], ['draft','finish-receipt-draft'], ['phone locks','finish-receipt-draft'], ["yesterday’s receipt",'finish-receipt-draft'],
@@ -16,6 +20,11 @@ const markets = [
     cook:'Ver qué cocinar con huevo', expression:'¿Qué puedo cocinar con cuatro huevos y arroz?',
     generic:'¿Qué cocino con berenjena y arroz cocido?', private:'¿Qué puedo cocinar sin huevos y arroz?',
     cases:[
+      ['suscripción','task-free'], ['recordatorios','check-a-food-date'], ['recordatorios de Apple','copy-reminders'],
+      ['imprimir','task-list'], ['sin internet','task-shopping'], ['tienda barata','task-secondstore'],
+      ['herramientas gratis','task-list'], ['compartir mi lista','task-shared'], ['comparar precios','task-calculator'],
+      ['familia','task-free'], ['pareja','task-free'], ['comida por vencer','check-a-food-date'],
+      ['preparar la semana','task-meals'], ['qué hago con lo que tengo','task-meals'],
       ['fecha de caducidad','printed-package-date'], ['vencimiento','printed-package-date'], ['por caducar','check-a-food-date'],
       ['usar primero','check-a-food-date'], ['primero','check-a-food-date'], ['¿qué uso primero?','check-a-food-date'],
       ['vencimiento de un cupón','check-a-coupon'], ['borrador','finish-receipt-draft'], ['bloqueé la pantalla','finish-receipt-draft'], ['ticket de ayer','finish-receipt-draft'],
@@ -27,16 +36,17 @@ const markets = [
 ];
 
 for (const m of markets) {
-  test('common questions land on the right action in ' + m.directory, async ({page}) => {
+  for (let start = 0; start < m.cases.length; start += 10) test('common questions ' + (start+1) + '–' + Math.min(m.cases.length,start+10) + ' land on the right action in ' + m.directory, async ({page}) => {
     await page.goto(m.directory);
     const input = page.getByRole('searchbox');
-    for (const [query, id] of m.cases) {
+    for (const [query, id] of m.cases.slice(start, start + 10)) {
       await input.fill(query);
       await input.press('Enter');
       const target = page.locator('#' + id + (id.startsWith('task-') ? '' : ' > summary'));
       await expect(target, query).toBeFocused();
     }
-    await input.fill(m.cases[0][0]);
+    if (start !== 0) return;
+    await input.fill(m.cases.find(([,id]) => id === 'printed-package-date')[0]);
     await page.locator('#printed-package-date a').click();
     await expect(page).toHaveURL(/#package-date$/);
     await expect(page.locator('#package-date')).toHaveAttribute('open', '');

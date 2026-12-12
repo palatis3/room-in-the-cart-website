@@ -11,8 +11,8 @@ def metadata(locale):
     return (
         local(locale, "Grocery price book for comparing stores on iPhone",
               "Historial de precios del súper y comparación de tiendas en iPhone"),
-        local(locale, "Try a store price comparison here. Then see how the free iPhone plan keeps your own price history and how Household compares prices from two shared shops.",
-              "Compara aquí el precio de las tortillas y los frijoles. Ve cómo consultar tu historial de precios en el iPhone y qué agrega el plan Hogar."),
+        local(locale, "Compare your own receipts in an iPhone grocery price book. See what Free remembers and how Household compares a basket across two stores.",
+              "Consulta el historial de precios de tus tickets en el iPhone. Ve qué guarda el plan gratis y cómo comparar dos tiendas con el plan Hogar."),
     )
 
 
@@ -89,18 +89,19 @@ def render(locale):
         if locale == "es-MX" else ""
     )
     choices, previews, answers = zip(basket_choice(1), basket_choice(4))
-    offer = guide_offer(locale, "On iPhone, save private prices for free. Compare shared baskets with Household.",
-                        "En el iPhone, guarda tus precios gratis. Con Hogar, compara canastas compartidas.")
+    offer = guide_offer(locale, "Free on iPhone in the U.S. and Mexico at launch. Save prices for yourself or compare a shared shop with U.S. Household.",
+                        "Al salir la app, guarda precios gratis en México y EE. UU. Para comparar compras compartidas necesitas Hogar de EE. UU.")
     picker = f'''<div class="pb-picker">{offer}
 <h2 id="pb-work-title">{t("How many tortillas are you buying?", "¿Cuánta tortilla vas a llevar?")}</h2>
 <fieldset class="pb-quantities" aria-labelledby="pb-work-title">{"".join(choices)}</fieldset>
-<div role="status" aria-atomic="true">{"".join(previews)}</div><a href="#pb-store-totals">{t("See the calculation", "Ver el cálculo")}</a></div>'''
+<div role="status" aria-atomic="true">{"".join(previews)}</div>
+<p class="pb-scope">{t("2 of 3 items · Tortillas and two cans of beans. Yogurt is left out because one price is for members only.", "2 de 3 productos · Tortillas y dos latas de frijoles. No contamos el yogur porque un precio es solo para socios.")}</p><a href="#pb-store-totals">{t("See the calculation", "Ver el cálculo")}</a></div>'''
 
     history = stories.guide_preview(locale, "item-prices-detail.jpg", "build14-history-1000.webp", (640, 350),
         t("History lists receipts and drafts, item prices and saved comparisons.", "En Historial puedes consultar los recibos, precios por producto y comparaciones guardadas."),
         t("Open Item prices to see whether a saved amount came from the shelf, a quote or a purchase.", "Abre Precios por producto para ver si el importe viene del estante, de una cotización o de una compra."))
     opening = stories.intro(locale, "pricebook",
-        t("Which store costs less for tortillas?", "¿Dónde conviene comprar las tortillas?"),
+        t("Which store costs less for tortillas and beans?", "¿Dónde cuestan menos las tortillas y los frijoles?"),
         t("Park sells bags of 12 tortillas. Elm sells bags of 10. Change how many you need to compare the totals with two cans of beans.",
           "El Parque vende bolsas de medio kilo y el Olmo de 400 g. Cambia la cantidad para comparar cuánto pagas por las tortillas y dos latas de frijoles."),
         picker, history, access="exercise")
@@ -152,7 +153,7 @@ def render(locale):
 {stories.guide_photo("guide-pantry", t("Tortillas, black beans and a lime.", "Tortillas, frijoles negros y un limón."))}</section>
 <nav class="pb-related" aria-labelledby="pb-next"><h2 id="pb-next">{t("For your next shop", "Para tu próxima compra")}</h2><div>
 {link("secondstore", "Would a second stop save you money?", "¿Cuánto ahorrarías con otra parada?")}
-
+{link("period", "See what’s left in the weekly budget", "Cuánto queda para el resto de la semana")}
 {link("shopping", "Take your list through the store", "Lleva tu lista al súper")}
 {link("household", "Compare Free and Household", "Compara el plan gratuito y el plan Hogar", "#hh-plans")}</div></nav>
 {stories.guide_end(locale, "pricebook")}
