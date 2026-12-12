@@ -113,9 +113,26 @@ export function matchPantryRows(locale, rows) {
   return {allocations, reserved: Object.fromEntries(reservedCounts), foods:[...available].map(([id,n]) => [id, Math.round(n * 1e6) / 1e6]), skipped};
 }
 
+// A plain "tortillas" row is a question, never a match. A single
+// unambiguous whole count can be offered without changing the inventory.
+export function dinnerTortillas(locale, rows) {
+  const candidates = rows.filter(row => (row.edited || !row.id.startsWith('example-')) &&
+    /\btortillas?\b/i.test(row.values[0]));
+  if (candidates.length !== 1) return null;
+  const [row] = candidates;
+  if (row.foodForm || preparationKind(row.values[0]) !== 'tortilla') return null;
+  const foodForm = locale === 'es-MX' ? 'corn' : 'flour';
+  const checked = matchPantryRows(locale, [{...row, foodForm}]);
+  const available = checked.foods[0]?.[1];
+  const held = checked.reserved.tortilla || 0;
+  if (!Number.isInteger(available) || available <= 0 || !Number.isInteger(held)) return null;
+  return {id:row.id, available, held};
+}
+
 export function savedPantry(locale) {
   const draft = readDraft(worksheetKey('pantry'));
-  return matchPantryRows(locale, validSheet(draft, 'pantry') ? draft.rows : []);
+  const rows = validSheet(draft, 'pantry') ? draft.rows : [];
+  return {...matchPantryRows(locale, rows), tortillaChoice:dinnerTortillas(locale, rows)};
 }
 
 export function pantrySummary(locale, pantry) {
