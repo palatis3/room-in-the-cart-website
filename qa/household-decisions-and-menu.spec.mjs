@@ -68,7 +68,8 @@ for (const locale of locales) {
       await expect(page.locator('.hh-seat')).toContainText(mx ? 'hasta dos lugares, cada uno a nombre de una persona adulta' : 'up to two named adult planners');
       const billing = page.locator('#hh-billing details').filter({hasText: mx ? 'actualizar su propio acceso' : 'refresh their own planning access'});
       await billing.locator('summary').press('Enter');
-      await expect(billing.locator('p')).toContainText(mx ? 'cuenta de Apple que pagó' : 'Apple Account that paid');
+      await expect(billing.locator('p').first()).toContainText(mx ? 'cuenta de Apple con la que pagaste' : 'Apple Account that paid');
+      await expect(billing.locator('p').nth(1)).toContainText(mx ? 'actualizar su propio acceso' : 'refresh their own planning access');
     });
 
     test('a five-minute delay makes only the extra store stop miss dinner', async ({ page }) => {

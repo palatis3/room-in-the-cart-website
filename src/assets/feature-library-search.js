@@ -92,6 +92,8 @@ const intents = [
     ids:['task-scaler'], action:'scale', specific:true},
   {terms:/^(?:grocery pickup(?: missing items)?|missing (?:groceries|items)(?: in (?:my )?order)?|short (?:pickup|order)|pedido incompleto|(?:mi )?pedido (?:me )?llego incompleto|faltan productos en mi pedido)$/,
     ids:['task-pickup','record-shortages','choose-backup-dinner','track-a-refund'], action:'shortage', specific:true},
+  {terms:/^(?:pantry restock|que falta en (?:mi |la )?despensa)$/,
+    ids:['restock-staples','task-restock','task-pantry'], webId:'task-restock', specific:true},
   {terms:/^(?:pantry (?:restock|staples)(?: (?:list|checklist))?|restock (?:list|checklist)|(?:lista de )?despensa basica|(?:que )?(?:comprar para|reponer) (?:la )?despensa)$/,
     ids:['task-restock','restock-staples','task-pantry'], action:'restock', specific:true},
   {terms:/^(?:grocery (?:(?:bill|list|cost) )?(?:calculator|estimator)|calculadora de (?:compras|supermercado|gastos del super)|(?:calcular )?(?:el )?gasto del super|lista del super con precios)$/,

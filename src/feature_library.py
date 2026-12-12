@@ -170,7 +170,7 @@ SEARCH_ACTIONS = {
     "calculator": ("packs", "calculator", "", "Compare unit prices and checkout costs · Free web tool", "Compara el precio por unidad y el total · Herramienta web gratis"),
     "free": ("plans", "free", "#compare-plans", "Compare Free and Household plans", "Compara el plan gratis y el plan Hogar"),
     "household": ("restore", "household", "#hh-restore", "Restore a Household purchase", "Restaura una compra del plan Hogar"),
-    "shared": ("shared", "shared", "#web-copy", "Copy what’s left for free or see a live Household list", "Copia gratis lo que falta o conoce la lista en vivo de Hogar"),
+    "shared": ("shared", "shared", "#web-copy", "Copy what’s left for free or see a live U.S. Household list", "Copia gratis lo que falta o ve la lista en vivo de Hogar de EE. UU."),
 }
 
 
