@@ -170,18 +170,26 @@ for (const locale of ['en-US', 'es-MX']) {
 
 test('Back retains the manually scrolled cost row after the directory settles', async ({page}) => {
   await page.setViewportSize({width:393,height:659});
+  async function settleDirectory() {
+    // The directory aligns its hash after font layout and two paint frames.
+    // Use the same settled position for the outbound and return measurements.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+    });
+  }
   await page.goto('/es/funciones/#web-tools');
-  await page.evaluate(() => document.fonts.ready);
+  await settleDirectory();
   const link = page.locator('.fl-quick a[href*="gasto-del-super"]');
   await link.evaluate(el => window.scrollBy({top:el.getBoundingClientRect().top - 225, behavior:'instant'}));
+  await settleDirectory();
   const top = (await link.boundingBox()).y;
+  expect(Math.abs(top - 225)).toBeLessThanOrEqual(1);
+  await expect(link).toBeInViewport({ratio:1});
   await link.click();
   await expect(page.locator('#trip-estimator')).toBeVisible();
   await page.goBack();
   await expect(link).toBeFocused();
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
-  });
+  await settleDirectory();
   expect(Math.abs((await link.boundingBox()).y - top)).toBeLessThanOrEqual(3);
 });
