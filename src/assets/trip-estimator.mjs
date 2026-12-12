@@ -813,7 +813,7 @@ export function enhanceEstimate(section) {
     // The origin of a price is independent of whether a price is missing.
     for (const sample of section.querySelectorAll('[data-subtotal-example]')) {
       sample.hidden = !mixed;
-      setText(sample,exampleNote);
+      setText(sample,mixed ? c.sampleMark + ' · ' + format(sampleAmount) : '');
     }
     const subtotalNote = [missing.length ? message : '', short.length ? packNote : ''].filter(Boolean).join(' ');
     for (const note of section.querySelectorAll('[data-subtotal-missing]')) {
