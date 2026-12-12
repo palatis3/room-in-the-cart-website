@@ -236,7 +236,9 @@
   #main .ss-topline > span { color: var(--ft-accent); font-weight: 720; }
   #main .ss-layout { gap: 1.45rem clamp(1.45rem, 4vw, 3.5rem); }
   #main .ss-layout .ss-baskets { padding-bottom: .8rem; }
-  #main .ss-baskets .ss-pair { align-items: stretch; }
+  /* A subgrid inherits half the parent row gap on each edge. Let the
+     field margins space stacked prices, including while WebKit sizes them. */
+  #main .ss-baskets .ss-pair { align-items: stretch; row-gap: 0; }
   #main .ss-baskets .ss-field {
     display: grid;
     grid-row: span 3;
@@ -340,7 +342,7 @@
   #main .ss-example > p { margin: 0; border-top: 1px solid #d8ccdf; padding-top: 1rem; }
   #main .ss-example a { font-weight: 720; }
   @container (min-width: 15rem) {
-    #main .ss-baskets .ss-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+    #main .ss-baskets .ss-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .7rem; }
   }
 }
 @media screen and (max-width: 50rem) {

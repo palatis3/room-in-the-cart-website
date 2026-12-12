@@ -105,7 +105,9 @@ def render(locale):
     }
     config = json.dumps(copy, ensure_ascii=False).replace("<", "\\u003c")
 
-    actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
+    loading = t("Opening your shelf counts…", "Abriendo tu inventario…")
+    actions = f"""<div class="restock-links"><span aria-hidden="true" class="restock-opening">{loading}</span>
+<a class="text-link" href="#restock-results" data-restock-start data-edit-label="{copy['edit']}"><span>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</span></a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
     plans = stories.tool_plan_note(locale, "household", t(
         "Your counts stay in this browser. On iPhone, your pantry is private and you choose what to share.",
@@ -115,18 +117,6 @@ def render(locale):
           "Cuenta todos los que hay en la alacena, incluso los apartados. ¿Cuántos paquetes quieres que queden después de apartar los de tus comidas?"),
         actions, css_class="restock-intro", heading_id="restock-title", tool_key="restock")
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
-<script>
-{{
-  const checklist = document.currentScript.parentElement;
-  const key = 'roominthecart:restock:v1:' + checklist.dataset.restockLocale;
-  for (const store of ['sessionStorage', 'localStorage']) {{
-    try {{
-      if (window[store].getItem(key) !== null) {{ checklist.dataset.restoring = ''; break; }}
-    }} catch {{ /* The other browser store may still be available. */ }}
-  }}
-  document.addEventListener('DOMContentLoaded', () => delete checklist.dataset.restoring, {{once:true}});
-}}
-</script>
 {opening}
 <div class="restock-work">
 <section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{copy["exampleCounts"]}</h2>
@@ -134,7 +124,7 @@ def render(locale):
 <div class="restock-rows">{"".join(cards)}</div><p>{t("Under Still on the way, count only packs you’ve already ordered. When one arrives, mark it received to move it to the shelf.", "En «Viene en camino», cuenta solo los paquetes que ya pediste. Cuando llegue uno, márcalo como recibido para sumarlo a lo que hay en casa.")}</p><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
 <p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section>
 <section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{copy["exampleList"]}</h2>
-<p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
+<p class="restock-loading" role="status">{loading}</p>
 <button type="button" class="restock-breakdown" data-restock-breakdown hidden aria-expanded="false" aria-controls="restock-ledger">{t("Show shelf counts", "Mostrar cantidades de la despensa")}</button>
 <ul class="restock-ledger" id="restock-ledger">{"".join(summaries)}</ul>
 
@@ -152,7 +142,7 @@ def render(locale):
 <p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<span data-restock-sample-count> {t("(your counts only)", "(solo lo que contaste)")}</span><strong data-available-foods></strong></p>
 </div>
 <button type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
-<noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript>
+<p data-restock-example-note>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p>
 {plans}</section>
 </div>
 <section id="restock-iphone" class="restock-native" aria-labelledby="restock-native-title">

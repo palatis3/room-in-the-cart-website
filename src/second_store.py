@@ -81,7 +81,7 @@ def render(locale):
     initial_note = copy["cashSave"].format(value=amount("cash"))
     time_math = copy["timeMath"].format(minutes=e["minutes"], hourly=amount("hourly"), cost=amount("time")).replace("≈", "=")
 
-    action = f'<a class="text-link" data-ss-start href="#worked-example"><span>{t("See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">↓</span></a>'
+    action = f'<span class="ss-loading" role="status">{t("Opening the calculator…", "Abriendo la calculadora…")}</span><a class="text-link" data-ss-start href="#worked-example"><span>{t("See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">↓</span></a>'
     opening = stories.tool_intro(locale,
         t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?"),
         t("Price the same list at one store and at two. Add the extra drive and fees to see which trip costs less.",

@@ -296,7 +296,7 @@
     color: var(--ft-primary); font-size: 1rem; font-weight: 700; white-space: nowrap;
   }
   #main .restock-work:has([data-restock-editor][hidden]) .stock-edit { display: none; }
-  #main .restock:not([data-restoring]) .restock-work:has([data-restock-editor][hidden]) { grid-template-columns: minmax(0,48rem); justify-content: center; }
+  html:not([data-opening-controls]) #main .restock-work:has([data-restock-editor][hidden]) { grid-template-columns: minmax(0,48rem); justify-content: center; }
   #main #restock-results .restock-transfer { margin: 1rem 0 .35rem; }
   #main #restock-results .restock-transfer a { text-decoration: underline; color: var(--ft-primary); }
   #main #restock-results [data-restock-feedback]:not(:empty) { font-weight: 690; color: var(--ft-deep); }

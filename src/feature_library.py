@@ -477,6 +477,11 @@ def render(locale):
     groups = {group["id"]: group for group in GROUPS}
     if groups.keys() != CHAPTERS.keys():
         raise ValueError("Every iPhone chapter needs a place in the topic index")
+    # The no-query count also reserves the right number of lines while search starts.
+    all_label = t("{total} iPhone tasks · {tasks} tools, guides and plans",
+                  "{total} tareas para iPhone · {tasks} herramientas, guías y planes")
+    counts = all_label.format(total=sum(len(group['items']) for group in GROUPS),
+                              tasks=sum(len(rows) for _, _, sections in TASKS for _, rows in sections))
     topic_links = "".join(
         f'<li class="fl-{chapter.tone}"><a href="#{key}" data-topic-filter="{key}" '
         f'aria-label="{escape(t(*chapter.title))} · {escape(t(*groups[key]["location"]))} · {escape(t(*chapter.hint))} · '
@@ -496,6 +501,7 @@ def render(locale):
 <h1 id="iphone-features" tabindex="-1">{t("What’s next on <em>your list?</em>", "¿Qué sigue en <em>tu lista?</em>")}</h1>
 <p class="fl-deck">{t("Plan a meal, check a price or see what’s left in your fridge.", "Planea la cena, compara precios o revisa qué queda en el refri.")}</p></div>
 
+<p class="fl-search-wait" role="status">{t("Opening search…", "Abriendo la búsqueda…")}</p>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
 <label id="fl-search-label" for="fl-search-input">{t("Search tools and features", "Buscar herramientas y funciones")}</label>
 <div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Try dates or sharing", "Prueba fechas o compartir")}">
@@ -503,9 +509,9 @@ def render(locale):
 <button type="button" class="fl-scope" data-search-scope aria-pressed="false" hidden data-only="{t("Search only", "Buscar solo en")}" data-remove="{t("Remove filter", "Quitar filtro")}"></button>
 <div class="fl-feedback">
 <p class="fl-count" role="status" aria-atomic="true"
- data-all="{t("{total} iPhone tasks · {tasks} tools, guides and plans", "{total} tareas para iPhone · {tasks} herramientas, guías y planes")}"
+ data-all="{all_label}"
  data-one="{t("1 result", "1 resultado")}" data-some="{t("{n} results", "{n} resultados")}"
- data-none="{t("No matching results. Try fewer words or choose a link below.", "No se encontraron resultados. Prueba con menos palabras o elige un enlace.")}"></p>
+ data-none="{t("No matching results. Try fewer words or choose a link below.", "No se encontraron resultados. Prueba con menos palabras o elige un enlace.")}">{counts}</p>
 <button type="button" data-clear disabled>{t("Clear", "Borrar")}</button></div>
 <div class="fl-empty-links" data-no-results-links hidden>
 <a href="#web-tools">{t("Browse free tools", "Ver herramientas gratis")}</a>

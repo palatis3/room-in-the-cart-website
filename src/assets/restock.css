@@ -16,10 +16,25 @@
 @media (scripting: none) {
   .restock-work { grid-template-columns: minmax(0,48rem); }
 }
-.restock-loading { display: none; }
+.restock-opening, .restock-loading,
+[data-restock-editor]:not([hidden]) ~ #restock-results [data-restock-example-note] { display: none; }
+@media screen {
+  html[data-opening-controls] #main .restock [data-restock-editor][hidden] {
+    display: block !important; visibility: hidden;
+  }
+  html[data-opening-controls] #main .restock .restock-loading { display: block; position: absolute; }
+  html[data-opening-controls] #main #restock-results > :not(h2,.restock-loading),
+  html[data-opening-controls] #main .restock-links a { visibility: hidden; }
+  html[data-opening-controls] #main .restock-links { position: relative; }
+  html[data-opening-controls] #main .restock-opening {
+    display: flex; align-items: center; position: absolute; min-height: 44px;
+    max-width: 100%; color: var(--plum); font-weight: 660;
+  }
+  html[data-opening-controls] #main [data-restock-start] span { display: none; }
+  html[data-opening-controls] #main [data-restock-start]::before { content: attr(data-edit-label); }
+  html[data-opening-controls] #main .restock-links [data-restock-review][hidden] { display: inline-flex !important; }
+}
 .restock-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.restock[data-restoring] .restock-loading { display: block; position: absolute; }
-.restock[data-restoring] .restock-ledger { visibility: hidden; }
 .restock-work > section { border-top: 3px solid var(--plum); padding-top: .75rem; }
 .restock-work p { max-width: 65ch; margin: .35rem 0 .9rem; }
 .restock-rows { display: grid; gap: .8rem; }
@@ -55,20 +70,12 @@
 @media print {
   .restock { background: white; color: black; padding: 0; }
   .restock .back-link, .restock .text-link, .restock-intro p, .restock [data-restock-editor],
-  .restock-native, .restock-next, .restock button, .restock noscript { display: none !important; }
+  .restock-native, .restock-next, .restock button, .restock [data-restock-example-note] { display: none !important; }
   .restock-work { display: block; }
   .restock :is(h1,h2,h3), .restock-line > span { color: black; background: white; }
   .restock-intro h1, .restock-intro h2 { font-size: 24pt; }
   .restock-work h2, .restock-work h3 { font-size: 17pt; }
   .restock-ledger li { border-bottom: 1px solid #777; padding-block: .4rem; }
-}
-
-/* Keep space for the saved editor while its counts are being restored. */
-@media screen {
-  .restock[data-restoring] [data-restock-editor][hidden] {
-    display: block !important;
-    visibility: hidden;
-  }
 }
 
 .restock-transfer { margin-block: 1rem; }
