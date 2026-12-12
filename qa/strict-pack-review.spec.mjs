@@ -60,6 +60,12 @@ for (const mx of [false,true]) {
     expect(rows).toHaveLength(4);
     expect(rows.slice(0,3)).toEqual(before);
     expect(rows[3].values[1]).toContain('3 × 500 g');
+    const purchased = page.locator('#worksheet tbody tr').nth(3);
+    await expect(purchased.locator('[data-saved-pricing]')).toContainText(rows[3].values[1]);
+    await page.setViewportSize({width:1280,height:800});
+    await page.evaluate(() => document.fonts.ready);
+    const amountField = purchased.locator('input[type=text]').nth(1);
+    expect(await amountField.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await page.goto(estimate);
     await review.click();
     await expect(similar).toHaveCount(0);

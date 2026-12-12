@@ -45,6 +45,7 @@ COPY = {
         "priceError": "Not included. Try 18.50 or 18,50 without thousands separators.",
         "earlier":"Earlier items", "partial":"Some amounts are missing", "thisList":"This list only", "combined":"This list plus earlier items",
         "includeEarlier":"Include earlier items", "excludeEarlier":"Use this list only",
+        "wholePack": "Use whole packs. Enter a number like 2.",
         "qtyError": "Enter a quantity above 0, with up to 6 decimal places.",
         "fallback": "You can read or print this example. Reload the page with JavaScript enabled to enter your own list.",
         "scope": "Add tax, delivery or a bottle deposit as separate items.",
@@ -88,6 +89,7 @@ COPY = {
         "priceError": "No se incluye. Prueba con 18.50 o 18,50 sin separar los miles.",
         "earlier":"Productos anteriores", "partial":"Faltan cantidades o precios", "thisList":"Solo esta lista", "combined":"Esta lista y los productos anteriores",
         "includeEarlier":"Incluir productos anteriores", "excludeEarlier":"Usar solo esta lista",
+        "wholePack": "Indica cuántos paquetes completos vas a comprar. Por ejemplo, 2.",
         "qtyError": "Ingresa una cantidad mayor que 0, con hasta 6 decimales.",
         "fallback": "Puedes leer o imprimir este ejemplo. Para editar tu lista, vuelve a cargar la página con JavaScript activado.",
         "scope": "Agrega los impuestos, el envío o el depósito por envases en renglones aparte.",
@@ -235,6 +237,12 @@ def render(locale):
       </div>
       <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
     </section>
+    <div class="te-links">
+    <a class="text-link te-next" data-second-store href="{route("secondstore", locale)}#worked-example"
+      data-compare="{local(locale, 'Compare my {amount} estimate with a two-store trip', 'Usar mi cálculo de {amount} para comparar dos tiendas')}"
+      data-currency-note="{local(locale, 'See the two-store example in USD (your estimate uses {code})', 'Ver el ejemplo de las dos tiendas en MXN (tu cálculo está en {code})')}"><span>{local(locale, "See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">→</span></a>
+    <a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]}&nbsp;<span aria-hidden="true">→</span></a>
+    </div>
     <section class="gh-step gh-estimate" aria-labelledby="trip-list-title">
       <h2 id="trip-list-title">{t("Ready for the store?", "¿Todo listo para ir al súper?")}</h2>
       <p>{t("Open your list without copying prices. Your estimate stays in this browser.", "Abre tu lista sin copiar precios. Tu cálculo se queda en este navegador.")}</p>
@@ -243,11 +251,6 @@ def render(locale):
         <a data-trip-store href="{route("list", locale)}#store-mode">{t("Open Store mode", "Abrir «En la tienda»")} <span aria-hidden="true">→</span></a>
       </div>
     </section>
-    <div class="te-links">
-    <a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]}&nbsp;<span aria-hidden="true">→</span></a>
-    <a class="text-link te-next" data-second-store href="{route("secondstore", locale)}#worked-example"
-      data-compare="{local(locale, 'Compare my {amount} estimate with a two-store trip', 'Usar mi cálculo de {amount} para comparar dos tiendas')}"
-      data-currency-note="{local(locale, 'See the two-store example in USD (your estimate uses {code})', 'Ver el ejemplo de las dos tiendas en MXN (tu cálculo está en {code})')}"><span>{local(locale, "See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">→</span></a></div>
     <section class="gh-iphone" aria-labelledby="trip-app-title">
       <p class="gh-kicker">{t("iPhone price comparison", "Comparación de precios en el iPhone")}</p>
       <h2 id="trip-app-title">{t("What would 18 eggs cost?", "¿Cuánto costarían 18 tortillas?")}</h2>

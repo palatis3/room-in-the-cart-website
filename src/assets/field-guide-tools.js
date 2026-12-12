@@ -1,6 +1,6 @@
 import {showDinnerSteps} from './weekly-menu-recipe.mjs';
 import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
-import {dinnerPackNotice, purchaseText} from './pack-amounts.mjs';
+import {dinnerPackNotice, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
 import { affectedGroceryIds, clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
@@ -181,17 +181,29 @@ if (worksheet) {
     delete row.dataset.pricing;
     row.querySelector('[data-saved-pricing]')?.remove();
   }
-  function priceText(pricing, dinner) {
+  function savedPackWarning(pricing) {
+    // Preserve older drafts for repair without presenting a fractional
+    // shelf pack as an amount the store will charge.
+    if (pricing.count && (pricing.checkoutPack || pricing.purchase) && !wholePackCount(pricing.count)) {
+      return t('Check the number of whole packs in your estimate.', 'Revisa la cantidad de paquetes completos en tu cálculo.');
+    }
+    return '';
+  }
+  function priceText(pricing, dinner, selection) {
+    const warning = savedPackWarning(pricing);
+    if (warning) return warning;
     const prices = Object.entries(pricing.prices).filter(([,value]) => value !== '').map(([code,value]) =>
       code + ' ' + (value.split('.')[0] || '0') + '.' + (value.split('.')[1] || '').padEnd(2, '0'));
     const unit = pricing.checkoutPack ? t('pack', 'paquete') : pricing.basisLabel || t('unit', 'unidad');
     const price = (prices.length ? prices.join(' · ') : t('Price needed', 'Falta el precio')) + ' / ' + unit;
     if (pricing.purchase) {
       const currency = pricing.purchase.currency;
-      const decision = purchaseText(pricing.purchase,pricing.count,pricing.prices[currency],currency,document.documentElement.lang);
+      const decision = purchaseText(pricing.purchase,pricing.count,pricing.prices[currency],currency,document.documentElement.lang,selection);
       if (decision) return pricing.count + ' × ' + pricing.basisLabel + '\n' + decision;
     }
-    if (!dinner) return price;
+    // Older comparisons saved the quantity and letter without a target.
+    // Let the whole label wrap below the single-line field on small screens.
+    if (!dinner) return quantityBasis(pricing.quantity)?.packSize ? pricing.quantity + '\n' + price : price;
     const count = t('Checkout quantity', 'Cantidad a comprar') + ' · ' + (pricing.count || '—');
     const size = pricing.checkoutPack && (pricing.basisLabel !== 'pack' && pricing.basisLabel
       ? t('Pack size', 'Tamaño del paquete') + ' · ' + pricing.basisLabel : t('Pack size unknown.', 'Tamaño del paquete sin especificar.'));
@@ -671,6 +683,26 @@ if (worksheet) {
       focusTitle();
     });
     const printPending = worksheet.querySelector('[data-print-pending]');
+    // Checking the last planned bag means it is in the cart. It doesn't
+    // guarantee that the requested weight or dinner amount is covered.
+    function packWarnings(prices) {
+      const alerts = new Map();
+      for (const [row, price] of prices) {
+        if (checkFor(row).checked) continue;
+        const locale = document.documentElement.lang;
+        const invalid = savedPackWarning(price);
+        const gap = invalid ? {message:invalid} : price.checkoutPack
+          ? dinnerPackNotice(price.quantity,price.basisLabel,price.count,locale)
+          : purchaseGap(price.purchase,price.count,locale,prices.values());
+        if (!gap) continue;
+        const key = price.purchase?.mix || row.dataset.id;
+        const name = price.purchase?.product || price.name;
+        alerts.set(key, name + ' · ' + gap.message);
+      }
+      return [...alerts.values()].join(' ');
+    }
+    const currentPrices = () => new Map([...rows.rows].filter(row => row.dataset.pricing)
+      .map(row => [row,JSON.parse(row.dataset.pricing)]));
     printPending.hidden = false;
     const shortcuts = worksheet.querySelector('[data-trip-tools]');
     shortcuts.hidden = false;
@@ -686,7 +718,7 @@ if (worksheet) {
         }
       }
       if (!count) {
-        status.textContent = t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
+        status.textContent = packWarnings(currentPrices()) || t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
         status.scrollIntoView({block:'nearest'});
         return;
       }
@@ -916,7 +948,7 @@ if (worksheet) {
       }
       if (preview.contains(document.activeElement)) showPreviewArea();
     });
-    function updateProgress() {
+    function updateProgress(prices) {
       closePreview();
       const named = [...groups.querySelectorAll('[data-store-id]')];
       const checked = named.filter(box => box.checked).length;
@@ -926,7 +958,8 @@ if (worksheet) {
       meter.hidden = !named.length;
       meter.max = named.length || 1;
       meter.value = checked;
-      panel.toggleAttribute('data-trip-complete', named.length > 0 && !left);
+      const warning = named.length && !left ? packWarnings(prices) : '';
+      panel.toggleAttribute('data-trip-complete', named.length > 0 && !left && !warning);
       const count = spanish ? checked + ' de ' + named.length + ' en el carrito' : checked + ' of ' + named.length + ' in cart';
       const rest = spanish ? left + (left === 1 ? ' pendiente' : ' pendientes') : left + ' left';
       const partialCount = named.filter(box => sheetRow(box.dataset.storeId).dataset.partial).length;
@@ -938,7 +971,7 @@ if (worksheet) {
         progress.textContent = t('Still needed', 'Falta comprar') + ' · ' + remaining.join(' · ');
       } else if (partialCount) {
         progress.textContent = rest + ' · ' + t('Partly picked: ', 'Con compra parcial: ') + partialCount;
-      } else if (named.length) progress.textContent = count + ' · ' + rest;
+      } else if (named.length) progress.textContent = count + ' · ' + (warning || rest);
       else if ([...rows.rows].some(row => fields(row)[0].value.trim())) {
         progress.textContent = t('You already have everything on this list at home.', 'Ya tienes en casa todos los productos de esta lista.');
       } else {
@@ -1009,6 +1042,13 @@ if (worksheet) {
       status.textContent = t('Rows grouped by aisle. ', 'Se agruparon los renglones por pasillo. ') + status.textContent;
     });
     refreshStore = function () {
+      const prices = currentPrices();
+      // Removing or replacing one size changes the quantity covered by the
+      // remaining size, including while still in Edit list.
+      for (const [row,price] of prices) {
+        if (price.purchase?.mix) row.querySelector('[data-saved-pricing]').textContent =
+          priceText(price,dinnerRow(row),prices.values());
+      }
       if (panel.hidden) {refreshReceiptLink(); return;}
       const sections = groupRows(false);
       const content = document.createDocumentFragment();
@@ -1048,7 +1088,7 @@ if (worksheet) {
           if (row.dataset.pricing) {
             const price = document.createElement('small');
             price.className = 'fg-store-price';
-            price.textContent = priceText(JSON.parse(row.dataset.pricing), dinnerRow(row));
+            price.textContent = priceText(prices.get(row), dinnerRow(row), prices.values());
             product.append(price);
           }
           const amount = document.createElement('span');
@@ -1082,7 +1122,7 @@ if (worksheet) {
       }
       groups.replaceChildren(content);
       refreshReceiptLink();
-      updateProgress();
+      updateProgress(prices);
     };
 
     // Put the imported groceries in reach before secondary list and print actions.

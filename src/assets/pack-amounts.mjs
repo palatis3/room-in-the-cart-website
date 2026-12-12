@@ -36,28 +36,71 @@ export function listPackNeed(quantity, purchase) {
   return {need:match[1], needUnit:unit};
 }
 
-export function purchaseAmounts(purchase, count, locale) {
+// Allow a decimal measurement of loose food, but never charge for part of
+// a sealed pack. Accept whole counts written with trailing zeros.
+export function wholePackCount(value) {
+  const count = scaled(value,6);
+  return count > 0n && count % 1_000_000n === 0n;
+}
+
+export function isShelfPack(entry) {
+  return Boolean(entry.checkoutPack || entry.packSource || entry.sheetPricing?.purchase);
+}
+
+export function entryPurchase(entry) {
+  if (entry.sheetPricing?.purchase && entry.name === entry.sourceName) return entry.sheetPricing.purchase;
+  const source = entry.packSource;
+  if (!source?.purchase || source.name !== entry.name) return null;
+  return {...source.purchase, entryId:entry.id};
+}
+
+export function purchaseAmounts(purchase, count, locale, selection = []) {
   if (!purchase) return null;
   const {needUnit, packUnit} = purchase;
   if (!Object.hasOwn(measures, needUnit) || !Object.hasOwn(measures, packUnit) || measures[needUnit][0] !== measures[packUnit][0]) return null;
   const size = scaled(purchase.size,6), packs = scaled(count,6), need = scaled(purchase.need,6);
   if (!size || !packs || need === null) return null;
   const bottom = 1_000_000_000_000n * measures[needUnit][1];
-  const bought = size * packs * measures[packUnit][1];
+  // A mixed order has one target. Only add the other size from that exact
+  // comparison. A similarly named grocery is never assumed to be part of it.
+  let other = 0n;
+  if (purchase.mix && purchase.entryId) {
+    for (const part of selection) {
+      const p = part?.purchase;
+      if (p?.mix !== purchase.mix || !p.entryId || p.entryId === purchase.entryId ||
+          p.need !== purchase.need || p.needUnit !== needUnit || p.product !== purchase.product ||
+          measures[p.packUnit]?.[0] !== measures[packUnit][0] || !wholePackCount(part.count)) continue;
+      const amount = scaled(p.size,6);
+      if (amount) other += amount * scaled(part.count,6) * measures[p.packUnit][1];
+    }
+  }
+  const perPack = size * measures[packUnit][1] * 1_000_000n;
+  const bought = other + size * packs * measures[packUnit][1];
   const requested = need * 1_000_000n * measures[needUnit][1];
   const format = value => amountLabel(value,bottom,needUnit,locale);
-  return {requested:format(requested), bought:format(bought), left:format(bought < requested ? requested - bought : bought - requested), short:bought < requested};
+  const short = bought < requested;
+  const total = short ? String((requested - other + perPack - 1n) / perPack) : null;
+  return {requested:format(requested), bought:format(bought), left:format(short ? requested - bought : bought - requested), short, total};
 }
 
-export function purchaseText(purchase, count, price, currency, locale) {
-  const amounts = purchaseAmounts(purchase,count,locale);
+export function purchaseGap(purchase,count,locale,selection) {
+  if (!purchase) return null;
+  const amounts = purchaseAmounts(purchase,count,locale,selection);
+  if (!amounts?.short) return null;
+  return {message:(locale === 'es-MX' ? 'Falta comprar ' : 'Still needed ') + amounts.left + '.', total:amounts.total};
+}
+
+export function purchaseText(purchase, count, price, currency, locale, selection) {
+  const amounts = purchaseAmounts(purchase,count,locale,selection);
   if (!amounts) return '';
   const es = locale === 'es-MX';
   const cents = scaled(price,2);
   const total = cents === null ? null : (cents * scaled(count,6) + 500_000n) / 1_000_000n;
   const cash = total === null ? (es ? 'Falta el precio' : 'Price needed') : currency + ' ' + new Intl.NumberFormat(locale).format(total / 100n) + '.' + String(total % 100n).padStart(2,'0');
-  return [(es ? 'Necesitas ' : 'Requested ') + amounts.requested, (es ? 'Compras ' : 'Buying ') + amounts.bought,
-    (es ? 'Total en caja ' : 'Checkout ') + cash, (amounts.short ? (es ? 'Falta comprar ' : 'Still needed ') : (es ? 'Sobrante ' : 'Left over ')) + amounts.left].join(' · ');
+  const bought = purchase.mix ? (es ? 'Total de la compra ' : 'Total amount ') : (es ? 'Compras ' : 'Buying ');
+  const charge = purchase.mix ? (es ? 'Este tamaño ' : 'This size ') : (es ? 'Total en caja ' : 'Checkout ');
+  return [(es ? 'Necesitas ' : 'Requested ') + amounts.requested, bought + amounts.bought,
+    charge + cash, (amounts.short ? (es ? 'Falta comprar ' : 'Still needed ') : (es ? 'Sobrante ' : 'Left over ')) + amounts.left].join(' · ');
 }
 
 // Shelf-pack counts and recipe quantities are different. Compare them only

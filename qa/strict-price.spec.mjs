@@ -163,6 +163,17 @@ for (const m of markets) {
     await expect(gap).toContainText(es ? 'No podemos comparar' : 'We can’t compare');
     await expect(gap.locator('button')).toBeHidden();
     await size.fill(es ? '30 gramos' : '2 ounces');
+    // Even when one and a half packs cover the exact dinner amount, the
+    // checkout price must not silently assume the store will split a pack.
+    const packages = item.locator('[data-qty]');
+    await packages.fill('1.5');
+    await expect(packages).toHaveAttribute('aria-invalid','true');
+    await expect(item.locator('[data-line-total]')).not.toContainText('4.50');
+    await expect(page.locator('#trip-total [data-budget-balance]')).toBeHidden();
+    await page.locator('[data-return-review]').click();
+    await expect(page.locator('[data-return-save]')).toBeDisabled();
+    await packages.fill('1');
+    await expect(packages).not.toHaveAttribute('aria-invalid','true');
     await expect(gap).toContainText(short);
     await expect(gap.locator('button')).toContainText(m.code + ' 6.00');
     await expect(page.locator('#trip-total [data-budget-balance]')).toBeHidden();
