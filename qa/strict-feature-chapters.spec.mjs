@@ -9,6 +9,9 @@ for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/
     await page.setViewportSize({width:390, height:844});
     await page.goto(path + '#iphone-features');
     const directory = page.locator('.fl-topic-nav');
+    await expect(directory).toHaveAccessibleName(locale === 'es-MX' ? 'Elige una tarea' : 'Browse by task');
+    await expect(page.locator('.fl-shortcuts')).toHaveAccessibleName(
+      locale === 'es-MX' ? 'Accesos rápidos a funciones' : 'Feature shortcuts');
     const links = directory.locator('[data-topic-filter]:not([data-topic-filter=""])');
     expect(await links.evaluateAll(nodes => nodes.map(node => node.dataset.topicFilter))).toEqual(chapters);
     for (const id of chapters) {
@@ -16,6 +19,15 @@ for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/
       const section = page.locator('.fl-group#' + id);
       const link = directory.locator('[data-topic-filter="' + id + '"]');
       await expect(link.locator('.fl-topic-count')).toHaveText(group.items.length + (locale === 'en-US' ? ' tasks' : ' tareas'));
+      const title = await link.locator('strong').innerText();
+      const count = await link.locator('.fl-topic-count').innerText();
+      await expect(link).toHaveAccessibleName(title + ' ' + count);
+      const location = group.location[locale === 'es-MX' ? 1 : 0];
+      const hint = await page.locator('#fl-topic-hint-' + id).textContent();
+      expect(hint.length).toBeGreaterThan(0);
+      if (location !== title) expect(hint).toContain(location);
+      else expect(hint.startsWith(title + '. ')).toBe(false);
+      await expect(link).toHaveAccessibleDescription(hint);
       await link.click();
       await expect(section.getByRole('heading', {level:2})).toBeFocused();
       await expect(page.locator('.fl-group:visible')).toHaveCount(1);
