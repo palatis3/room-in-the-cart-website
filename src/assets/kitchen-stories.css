@@ -195,6 +195,9 @@
     align-items: start;
   }
   #main .ks-pack-story h2 { font-size: clamp(2.65rem, 4.8vw, 4.75rem); }
+  #main .ks-pack-story .text-link {
+    display: inline-flex; align-items: center; min-height: 44px; gap: .32rem; max-width: 100%;
+  }
   #main .ks-steps { padding: 0; margin: 1.2rem 0; list-style: none; counter-reset: egg-step; }
   #main .ks-steps li {
     position: relative;

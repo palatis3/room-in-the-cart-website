@@ -16,6 +16,9 @@ for (const [lang, path, query] of [
     const firstStep = answer.locator('.answer-copy > :first-child');
     await expect(firstStep).toContainText(path);
     await expect(firstStep).toBeInViewport({ratio:1});
+    const recovery = answer.locator('.answer-copy');
+    await expect(recovery.locator('> :nth-child(2)')).toContainText(/move selected shopping records|pasar los registros/i);
+    await expect(recovery.locator('> ol li').first()).toContainText(/Save a copy|Guardar una copia/);
     const header = await page.locator('.site-header').boundingBox();
     expect((await firstStep.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
   });

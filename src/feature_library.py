@@ -157,15 +157,20 @@ def search_words(*fields):
 # When a search resolves a specific job, the directory can link straight to it.
 # The unfiltered index keeps its canonical destinations.
 SEARCH_ACTIONS = {
+    "scaler": ("scale", "scaler", "#card-servings", "Scale a recipe · Free web tool", "Ajusta las porciones · Herramienta web gratis"),
+    "recipes": ("sample", "recipes", "#recipe-card", "Make tomato eggs for two · Free recipe", "Prepara huevos con jitomate para dos · Receta gratis"),
+    "pickup": ("shortage", "pickup", "#unpack-order", "Check a short order · Try the example", "Revisa un pedido incompleto · Prueba el ejemplo"),
+    "restock": ("restock", "restock", "#restock-checklist", "Make a pantry restock list · Free web tool", "Calcula qué reponer en la despensa · Herramienta web gratis"),
+    "estimate": ("estimate", "estimate", "#trip-estimator", "Estimate one grocery trip · Free web tool", "Calcula el gasto de una compra · Herramienta web gratis"),
     "shopping": ("offline", "shopping", "#aisle-title", "Shop offline with a private iPhone list", "Usa tu lista privada en el iPhone sin internet"),
-    "list": ("print", "list", "#worksheet", "Write and print a grocery list · Free web tool", "Haz e imprime tu lista del súper · Herramienta web gratis"),
+    "list": ("print", "list", "#worksheet", "Write, save or print a grocery list · Free web tool", "Haz, guarda o imprime tu lista del súper · Herramienta web gratis"),
     "secondstore": ("stores", "secondstore", "", "Compare one stop with two · Free web tool", "Compara una tienda con dos · Herramienta web gratis"),
     "pantry": ("inventory", "pantry", "#worksheet", "Edit my pantry inventory · Free web tool", "Editar mi despensa · Herramienta web gratis"),
     "meals": ("dinner", "meals", "#ingredient-dinners", "Find dinner by ingredient · Free web tool", "Busca qué cenar por ingrediente · Herramienta web gratis"),
     "calculator": ("packs", "calculator", "", "Compare unit prices and checkout costs · Free web tool", "Compara el precio por unidad y el total · Herramienta web gratis"),
     "free": ("plans", "free", "#compare-plans", "Compare Free and Household plans", "Compara el plan gratis y el plan Hogar"),
     "household": ("restore", "household", "#hh-restore", "Restore a Household purchase", "Restaura una compra del plan Hogar"),
-    "shared": ("shared", "shared", "#picking", "Send a free copy or use a live list with U.S. Household", "Manda una copia gratis o usa la lista en vivo con Hogar de EE. UU."),
+    "shared": ("shared", "shared", "#web-copy", "Copy what’s left for free or see a live U.S. Household list", "Copia gratis lo que falta o ve la lista en vivo de Hogar de EE. UU."),
 }
 
 
@@ -482,8 +487,8 @@ def render(locale):
         '</a></li>'
         for key, chapter in CHAPTERS.items()
     )
-    plan_summary = t("At launch, use Free on one iPhone in the U.S. or Mexico. Household adds planning for two adults, only in the U.S.",
-                     "Al lanzamiento, el plan gratis funciona en un iPhone en México y EE. UU. Hogar permite planear entre dos adultos y solo está disponible en EE. UU.")
+    plan_summary = t("Free is for one iPhone in the U.S. or Mexico. You’ll be able to buy Household only in the U.S. App Store. An invited adult in Mexico can have one of the two planning spots.",
+                     "El plan gratis es para un iPhone en México o EE. UU. Al lanzamiento, la compra de Hogar solo está disponible en EE. UU. Un adulto invitado en México puede ocupar uno de los dos lugares para planear.")
     return f'''<article class="fl-page wrap">
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Features", "Funciones")}</span></nav>
 <header class="fl-hero" id="topics">

@@ -317,6 +317,8 @@ async function verifyTopicSearch(browser, base) {
         sections.map(section => section.id.slice(0, -3)));
       const language = lang => page.locator('header .switch-lang[hreflang="' + lang + '"]');
       for (const [word, expected] of [
+        ['copy what’s left', ['copy-list']], ['copiar lo que falta', ['copy-list']],
+        ['two stores', ['two-stores']], ['dos tiendas', ['two-stores']],
         ['receipt', ['receipt-photo', 'receipt-draft', 'recovery']], ['ticket', ['receipt-photo', 'receipt-draft', 'recovery']],
         ['recibo', ['receipt-photo', 'receipt-draft', 'recovery']], ['pantry', ['receipt-photo', 'receipt-draft', 'recovery', 'backup', 'offline', 'food-reminder']],
         ['despensa', ['receipt-photo', 'receipt-draft', 'recovery', 'backup', 'offline', 'food-reminder']], ['offline', ['offline', 'summary']],
@@ -370,9 +372,10 @@ async function verifyTopicSearch(browser, base) {
       assert.ok(await visible.locator('.empty').isVisible());
       await visible.locator('.empty button').click();
       assert.ok(await search.evaluate(input => input === document.activeElement));
-      assert.equal((await matches()).length, 25);
+      assert.equal((await matches()).length, 27);
       await search.fill('zzzz');
-      await visible.locator('.empty a').click();
+      await expect(visible.locator('.empty a[href*="#web-tools"]')).toHaveAttribute('href', 'https://roominthecart.com/es/funciones/#web-tools');
+      await visible.locator('.empty a[href="#contact-es"]').click();
       assert.equal(await search.inputValue(), '');
       assert.ok(await visible.locator('#contact-es .answer-copy').isVisible());
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);

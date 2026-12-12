@@ -103,7 +103,7 @@ GUIDES = {
             "¿Qué quedó después del desayuno?",
             "Anota la cantidad si la sabes. Si solo sabes más o menos cuánto queda, escribe eso.",
             ("Alimento", "Lo que sabes", "Qué anotar"),
-            (("Huevos", "Usaste 2 de 6", "Quedan 4"), ("Avena", "La bolsa se ve a la mitad", "Queda media bolsa, aproximadamente"), ("Arroz", "Usaste un poco sin medir", "Se usó hoy · cantidad desconocida")),
+            (("Huevos", "Usaste 2 de 6", "Quedan 4"), ("Avena", "La bolsa se ve a la mitad", "Queda más o menos media bolsa"), ("Arroz", "Usaste un poco sin medir", "Se usó hoy · cantidad desconocida")),
             "Si mañana necesitas una taza de avena, mídela antes de contar con ella. Media bolsa puede representar cantidades muy distintas.",
             "Lleva un inventario fácil de actualizar",
             (("Elige un espacio pequeño", "Empieza con una repisa de la alacena, un cajón del refri o una sección del congelador. Anota el alimento, el lugar y la cantidad que conozcas."),

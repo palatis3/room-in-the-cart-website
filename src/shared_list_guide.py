@@ -32,14 +32,14 @@ def render(locale):
     oats = stories.guide_preview(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
         t("A shared request for oats shows that the requester accepted plain store-brand oats as a substitute.", "En la solicitud compartida, la persona que pidió avena aceptó avena natural de la marca del súper como sustituto."),
         t("The person who asked for oats approved the store brand.", "Quien pidió avena aceptó la marca del súper."))
-    actions = f"""<nav class="sl-jumps" aria-label="{t("Live list", "Lista en vivo")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a></nav>"""
-    actions += link("list", "My grocery list on the web", "Abrir mi lista en el navegador", "#worksheet")
+    actions = link("list", "Open my list in Store mode", "Abrir mi lista para copiar", "#store-mode")
+    actions += f"""<nav class="sl-jumps" aria-label="{t("Live list", "Lista en vivo")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a></nav>"""
     art = '<div class="gg-share-art"><img src="/assets/grocery-pear-share.webp" width="480" height="480" alt=""></div>'
     opening = stories.intro(locale, "shared",
         t("Text a copy or shop together?", "¿Mandas una copia o compran juntos?"),
-        t("Send a copy with just the milk. Later checkmarks stay on your phone. Want both phones to update? Try the rice example below.",
-          "Manda una copia con solo los frijoles. Si los marcas después, la copia no cambia. Para ver cómo se actualizan dos teléfonos, prueba el ejemplo del arroz."),
-        actions, stories.grocery_screen(locale, "shared"), access="shared")
+        t("Copy what’s left for free in your browser. In <strong>Store mode</strong>, choose <strong>Copy what’s left</strong>. Check the items, then paste the text into a message. Later checkmarks won’t change the copy.",
+          "Copia gratis los pendientes en tu navegador. Elige <strong>En la tienda</strong> y luego <strong>Copiar lo que falta</strong>. Revisa los productos y pega el texto en un mensaje. Si marcas algo después, la copia no cambia."),
+        actions, stories.grocery_screen(locale, "shared"), access="shared", fragment="web-copy")
     return f'''<article class="sl-guide gg-guide wrap">
 {opening}
 
@@ -53,7 +53,7 @@ def render(locale):
 <li>{t("Select the groceries you still need. Tap <strong>Preview message</strong> to check the quantities and date.", "Selecciona los productos pendientes que quieras compartir. Toca <strong>Ver el mensaje</strong> para revisar las cantidades y la fecha.")}</li>
 <li>{t("Tap <strong>Choose how to send</strong> and pick a recipient. Send a new copy if anything changes.", "Toca <strong>Elegir cómo enviarlo</strong> y elige a quién mandarlo. Si algo cambia, envía otra copia.")}</li>
 </ol>
-<p>{t("Using the website now? In Store mode, choose “Copy what’s left.” Check the preview, then copy the text into your own message.", "¿Estás en el sitio web? En «En la tienda» elige «Copiar lo que falta». Revisa el texto y cópialo en tu mensaje.")}</p>
+<p>{t("On the web, you can send a copy now. You don’t need the iPhone app.", "En el sitio web ya puedes enviar una copia sin tener la app para iPhone.")}</p>
 {link("list", "Make my list in this browser", "Hacer mi lista en este navegador", "#worksheet")}</div>
 {art}</div>
 

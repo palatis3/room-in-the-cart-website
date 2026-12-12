@@ -96,7 +96,8 @@ for (const [index, locale] of locales.entries()) {
         await page.locator('.plan-comparison a[href$="#free-example"]').first().click();
       } else {
         await page.goto(household + '?market=mx&skip=tuesday&reply=unknown#hh-restore');
-        await expect(page.locator('#hh-restore p')).toBeVisible();
+        await expect(page.locator('#hh-restore p')).toHaveCount(2);
+        await expect(page.locator('#hh-restore p strong')).toBeVisible();
         await page.locator('.hh-entry-actions a[href$="#hh-plans"]').click();
       }
       await expect(page.locator(target)).toBeInViewport();

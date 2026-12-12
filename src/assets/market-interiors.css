@@ -144,6 +144,9 @@
   }
 
   #main .fl-crumb span { color: var(--muted); }
+  #main :is(.fl-crumb, .free-breadcrumb, .hh-crumb) a {
+    display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
+  }
 
   /* Use the filled plum action at the entry point and quieter links beside it. */
   #main :is(.button:not(.hh-demo-link), .pb-hero .text-link, .pickup-jumps a:first-child,
