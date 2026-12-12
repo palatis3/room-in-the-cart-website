@@ -685,7 +685,7 @@ if (worksheet) {
     const printPending = worksheet.querySelector('[data-print-pending]');
     // Checking the last planned bag means it is in the cart. It doesn't
     // guarantee that the requested weight or dinner amount is covered.
-    function packWarnings(prices) {
+    function packNotices(prices) {
       const alerts = new Map();
       for (const [row, price] of prices) {
         if (checkFor(row).checked) continue;
@@ -697,8 +697,14 @@ if (worksheet) {
         if (!gap) continue;
         const key = price.purchase?.mix || row.dataset.id;
         const name = price.purchase?.product || price.name;
-        alerts.set(key, name + ' · ' + gap.message);
+        alerts.set(row, {key, text:name + ' · ' + gap.message});
       }
+      return alerts;
+    }
+    function packWarnings(notices) {
+      // A mixed purchase has a row per size but only one shopping goal.
+      const alerts = new Map();
+      for (const {key,text} of notices.values()) alerts.set(key, text);
       return [...alerts.values()].join(' ');
     }
     const currentPrices = () => new Map([...rows.rows].filter(row => row.dataset.pricing)
@@ -718,7 +724,7 @@ if (worksheet) {
         }
       }
       if (!count) {
-        status.textContent = packWarnings(currentPrices()) || t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
+        status.textContent = packWarnings(packNotices(currentPrices())) || t('Nothing left to buy on this list.', 'Ya no queda nada por comprar en esta lista.');
         status.scrollIntoView({block:'nearest'});
         return;
       }
@@ -948,17 +954,23 @@ if (worksheet) {
       }
       if (preview.contains(document.activeElement)) showPreviewArea();
     });
-    function updateProgress(prices) {
+    function updateProgress(notices) {
       closePreview();
       const named = [...groups.querySelectorAll('[data-store-id]')];
       const checked = named.filter(box => box.checked).length;
       const left = named.length - checked;
       previewButton.hidden = !left;
       const meter = panel.querySelector('[data-cart-meter]');
-      meter.hidden = !named.length;
+      // Checking off every planned bag can still leave a shortage. Keep
+      // the pick, show what is missing and offer a way back to the estimate.
+      const affected = [...notices.keys()];
+      const warning = named.length && !left ? packWarnings(notices) : '';
+      panel.toggleAttribute('data-check-packs', Boolean(warning));
+      panel.querySelector('[data-picked-pack-hint]').hidden = !affected.some(row => row.dataset.picked === 'true');
+      panel.querySelector('[data-review-packs]').hidden = !affected.some(row => row.dataset.picked !== 'true');
+      meter.hidden = !named.length || Boolean(warning);
       meter.max = named.length || 1;
       meter.value = checked;
-      const warning = named.length && !left ? packWarnings(prices) : '';
       panel.toggleAttribute('data-trip-complete', named.length > 0 && !left && !warning);
       const count = spanish ? checked + ' de ' + named.length + ' en el carrito' : checked + ' of ' + named.length + ' in cart';
       const rest = spanish ? left + (left === 1 ? ' pendiente' : ' pendientes') : left + ' left';
@@ -971,7 +983,7 @@ if (worksheet) {
         progress.textContent = t('Still needed', 'Falta comprar') + ' · ' + remaining.join(' · ');
       } else if (partialCount) {
         progress.textContent = rest + ' · ' + t('Partly picked: ', 'Con compra parcial: ') + partialCount;
-      } else if (named.length) progress.textContent = count + ' · ' + (warning || rest);
+      } else if (named.length) progress.textContent = warning || count + ' · ' + rest;
       else if ([...rows.rows].some(row => fields(row)[0].value.trim())) {
         progress.textContent = t('You already have everything on this list at home.', 'Ya tienes en casa todos los productos de esta lista.');
       } else {
@@ -1051,6 +1063,7 @@ if (worksheet) {
       }
       if (panel.hidden) {refreshReceiptLink(); return;}
       const sections = groupRows(false);
+      const notices = packNotices(prices);
       const content = document.createDocumentFragment();
       for (const [index, aisle] of sections.entries()) {
         const section = document.createElement('section');
@@ -1068,7 +1081,11 @@ if (worksheet) {
           box.checked = row.dataset.picked === 'true';
           const product = document.createElement('span');
           product.className = 'fg-store-name';
-          product.textContent = name;
+          // Only cross out the grocery, never its amount or an unresolved warning.
+          const title = document.createElement('span');
+          title.className = 'fg-store-title';
+          title.textContent = name;
+          product.append(title);
           if (row.dataset.demoAmount || row.dataset.recipeName) {
             const source = document.createElement('small');
             if (row.dataset.id === 'pickup-wraps') source.textContent = t('For Tuesday and Wednesday', 'Para el martes y el miércoles') + ' · ' + (wrapAdvice(row) || t('Wraps', 'Tortillas'));
@@ -1088,6 +1105,7 @@ if (worksheet) {
           if (row.dataset.pricing) {
             const price = document.createElement('small');
             price.className = 'fg-store-price';
+            price.toggleAttribute('data-check-pack', notices.has(row));
             price.textContent = priceText(prices.get(row), dinnerRow(row), prices.values());
             product.append(price);
           }
@@ -1122,7 +1140,7 @@ if (worksheet) {
       }
       groups.replaceChildren(content);
       refreshReceiptLink();
-      updateProgress(prices);
+      updateProgress(notices);
     };
 
     // Put the imported groceries in reach before secondary list and print actions.
@@ -1368,8 +1386,8 @@ if (worksheet) {
     const estimatePath = worksheet.dataset.estimateUrl;
     const links = document.querySelectorAll('main a[href="' + estimatePath + '"]');
     for (const link of links) {
-      if (!link.matches('[data-sheet-estimate], [data-quick-estimate], .fg-related-link')) continue;
-      link.href = estimatePath + '?from=checklist';
+      if (!link.matches('[data-sheet-estimate], [data-quick-estimate], [data-review-packs], .fg-related-link')) continue;
+      link.href = estimatePath + '?from=checklist' + (link.hasAttribute('data-review-packs') ? '#trip-total' : '');
       link.addEventListener('contextmenu', persist);
       link.addEventListener('auxclick', persist);
       link.addEventListener('click', event => {
