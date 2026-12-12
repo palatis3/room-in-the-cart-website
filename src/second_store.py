@@ -102,7 +102,7 @@ def render(locale):
 <p class="ss-from-packs" data-ss-no-packs hidden>{t("The pack prices didn’t carry over. Enter your totals below.", "No se pudieron pasar los precios. Anota tus totales abajo.")}</p>
 <fieldset class="ss-transfer" id="compare-packs" data-ss-packs hidden>
 <legend>{t("Which pack is at your usual store?", "¿Qué paquete hay en tu tienda habitual?")}</legend>
-<label><input type="radio" name="localPack" value="0">{t("Only A", "Solo A")} <strong data-ss-price></strong></label>
+<label><input type="radio" name="localPack" value="0" id="ss-pack-a">{t("Only A", "Solo A")} <strong data-ss-price></strong></label>
 <label><input type="radio" name="localPack" value="1">{t("Only B", "Solo B")} <strong data-ss-price></strong></label>
 <p class="ss-from-packs">{t("Before travel, the mix at two stores costs", "Antes del traslado, la combinación de dos tiendas cuesta")} <strong data-ss-mix></strong>.</p>
 <p class="ss-from-packs" data-ss-extra hidden></p>
@@ -125,6 +125,7 @@ def render(locale):
 <p class="ss-time-math" data-ss-time-math>{time_math}</p>
 <p class="ss-verdict-note" data-ss-note>{initial_note}</p>
 <p class="ss-trip-math" data-ss-trip-math>{copy["drive"].format(distance=e["distance"], rate=amount("rate"), fees=amount("fees"))}</p><p class="ss-window-result" data-ss-window-result hidden></p>
+<a class="ss-fee-jump" data-ss-pack-link hidden href="#ss-pack-a">{t("Choose the pack at your store", "Elige el paquete de tu tienda")} ↑</a>
 <a class="ss-fee-jump" data-ss-check-link hidden href="#ss-complete">{copy["confirm"]} ↑</a>
 <a class="ss-fee-jump" data-ss-fees-link hidden href="#ss-fees">{t("Enter fees", "Anotar cargos")} ↓</a>
 <a class="ss-time-jump" data-ss-edit hidden href="#ss-count-time">{t("Adjust my time", "Ajustar mi tiempo")}&nbsp;↓</a></section>

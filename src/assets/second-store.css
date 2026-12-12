@@ -143,7 +143,9 @@ html:not([data-opening-controls]) #second-store-calculator:not([data-enhanced]) 
   font-size: 1rem; margin: .65rem 0 .2rem; font-variant-numeric:tabular-nums;
   line-height:1.4; text-wrap:pretty; overflow-wrap:anywhere;
 }
-#main .ss-result [data-ss-check-link]:not([hidden]) {
+#main .ss-result :is([data-ss-check-link],[data-ss-pack-link]):not([hidden]) {
   display:block; width:fit-content; padding-block:.7rem; font-weight:720;
 }
+#main #ss-pack-a { scroll-margin-top: 12rem; }
+.ss-transfer .ss-chosen-pack { color:var(--plum); text-decoration:underline .12em; text-underline-offset:.17em; }
 @media print { [data-ss-fees-link] { display:none !important; } }
