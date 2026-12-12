@@ -1,3 +1,4 @@
+import {showDinnerSteps} from './weekly-menu-recipe.mjs';
 import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
 import {dinnerPackGap, purchaseText} from './pack-amounts.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
@@ -63,6 +64,7 @@ if (worksheet) {
     if (quickButton.textContent !== actionLabel) quickButton.textContent = actionLabel;
     previousButton.hidden = !previousLists.length;
     const named = [...rows.rows].filter(row => fields(row)[0].value.trim());
+    showDinnerSteps(worksheet.querySelector('[data-saved-dinner]'), named, document.documentElement.lang);
     const recovery = worksheet.querySelector('[data-list-recovery]');
     recovery.hidden = sampleOnly || !named.length;
     const blank = worksheet.querySelector('[data-blank-sheet]');
@@ -113,6 +115,7 @@ if (worksheet) {
       row.dataset.recipeQuantity = record.recipeSource.quantity;
       if (record.recipeSource.unitLabel) row.dataset.sourceUnit = record.recipeSource.unitLabel;
       if (record.recipeSource.mealTitle) row.dataset.mealTitle = record.recipeSource.mealTitle;
+      if (record.recipeSource.mealServings) row.dataset.mealServings = String(record.recipeSource.mealServings);
       if (record.recipeSource.aisle !== undefined) row.dataset.recipeAisle = record.recipeSource.aisle;
       if (record.recipeSource.recipeKey && record.recipeSource.ingredientId) {
         row.dataset.recipeKey = record.recipeSource.recipeKey;
@@ -329,7 +332,8 @@ if (worksheet) {
       partial: row.dataset.partial ? {amount:Number(row.dataset.partial), quantity:savedValue(fields(row)[1])} : undefined,
       recipeSource: row.dataset.recipeName ? {
         name:row.dataset.recipeName, quantity:row.dataset.recipeQuantity, locale:row.dataset.recipeLocale,
-        recipeKey:row.dataset.recipeKey, ingredientId:row.dataset.ingredientId, aisle:row.dataset.recipeAisle, mealTitle:row.dataset.mealTitle, unitLabel:row.dataset.sourceUnit,
+        recipeKey:row.dataset.recipeKey, ingredientId:row.dataset.ingredientId, aisle:row.dataset.recipeAisle, mealTitle:row.dataset.mealTitle,
+        mealServings:Number(row.dataset.mealServings) || undefined, unitLabel:row.dataset.sourceUnit,
       } : undefined,
     }));
     const draft = {rows: records};
@@ -1291,6 +1295,8 @@ if (repeat) {
   const toggle = repeat.querySelector('input');
   const servings = document.querySelector('[data-recipe-servings]');
   const planServings = document.querySelector('[data-recipe-plan-servings]');
+  const adjustment = document.querySelector('[data-recipe-adjustment]');
+  const original = adjustment.textContent;
   function showRecipeList() {
     const twice = toggle.checked;
     const url = new URL(servings.href);
@@ -1298,6 +1304,10 @@ if (repeat) {
     else url.searchParams.delete('repeat');
     servings.href = url.href;
     if (planServings) planServings.href = servings.href;
+    adjustment.textContent = twice
+      ? (es ? 'La receta original rinde dos porciones. La calculadora abre con cuatro, dos para hoy y dos para mañana.'
+        : 'The original recipe serves two. The calculator opens with four servings, two for today and two for tomorrow.')
+      : original;
     document.querySelector('[data-recipe-once]').hidden = twice;
     document.querySelector('[data-recipe-twice]').hidden = !twice;
     document.querySelector('[data-recipe-total]').textContent = es

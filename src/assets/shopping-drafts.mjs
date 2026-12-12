@@ -134,6 +134,7 @@ export function addRecipeShortages(lines, recipe, decisions) {
     if (recipeKey === 'monthly:es-MX') recipeSource.locale = recipe.locale;
     if (line.unitLabel) recipeSource.unitLabel = line.unitLabel;
     if (typeof line.mealTitle === 'string') recipeSource.mealTitle = line.mealTitle;
+    if (Number.isInteger(line.mealServings)) recipeSource.mealServings = line.mealServings;
     if (recipe) Object.assign(recipeSource, {recipeKey, ingredientId:line.id});
     if (!row) {
       if (!decision && recipe?.plan && draft.rows.some(existing => existing.recipeSource?.recipeKey !== recipeKey &&
@@ -256,7 +257,7 @@ function rowSignature(row) {
   const source = row.recipeSource || {};
   return JSON.stringify([row.values, !!row.edited, !!row.checked, !!row.picked, row.partial || null,
     row.pricing || null, row.combined || null, row.estimateSource || null, row.demoAmount, source.name,
-    source.quantity, source.aisle || '', source.recipeKey, source.ingredientId, source.mealTitle, source.unitLabel]);
+    source.quantity, source.aisle || '', source.recipeKey, source.ingredientId, source.mealTitle, source.unitLabel, ...(source.mealServings ? [source.mealServings] : [])]);
 }
 
 export function undoListImport(receiptId) {

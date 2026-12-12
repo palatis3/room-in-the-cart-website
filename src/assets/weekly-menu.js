@@ -2,40 +2,11 @@ import {reviewPlanImport} from './list-import.mjs';
 import {readDraft, saveDraft, worksheetKey} from './shopping-drafts.mjs';
 import {savedPantry, pantrySummary, dateHelp} from './weekly-menu-pantry.js';
 import { weeks } from './weekly-menu-food.js';
+import {units, tr, h, round, number, quantity, recipe, mealAmounts, featuredRecipe} from './weekly-menu-recipe.mjs';
 import {starterFoods, matchDinners, foodAmounts} from './weekly-menu-matches.js';
 
-const units = {
-  each: ['each', 'pzas'], g: ['g', 'g'], kg: ['kg', 'kg'], oz: ['oz', 'oz'], lb: ['lb', 'lb'],
-  can: ['cans', 'latas'], cup: ['cups', 'tazas'], tbsp: ['tbsp', 'cdas'], tsp: ['tsp', 'cdtas'],
-  ml: ['mL', 'mL'], l: ['L', 'L'], bunch: ['bunches', 'manojos'], bag: ['bags', 'bolsas']
-};
-const tr = (locale, en, es) => locale === 'es-MX' ? es : en;
-const h = value => String(value).replace(/[&<>"']/g, token => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[token]);
-const round = value => Math.round(value * 1e6) / 1e6;
 const keyFor = (name, unit) => unit + '|' + name.trim().replace(/\s+/g, ' ').toLowerCase();
-const number = (locale, value) => value.toLocaleString(locale, { maximumFractionDigits: 4 });
 const money = (locale, amount) => amount.toLocaleString(locale, { style: 'currency', currency: weeks[locale].currency, currencyDisplay: 'code' });
-function quantity(locale, amount, unit) {
-  let unitName = units[unit][locale === 'es-MX' ? 1 : 0];
-  if (amount === 1) {
-    const singular = { pzas: 'pza', cans: 'can', latas: 'lata', cups: 'cup', tazas: 'taza', bunches: 'bunch', manojos: 'manojo', cdas: 'cda', cdtas: 'cdta', bags: 'bag', bolsas: 'bolsa' };
-    unitName = singular[unitName] || unitName;
-  }
-  return number(locale, amount) + ' ' + unitName;
-}
-
-function recipe(locale, id, servings) {
-  if (id === 'off' || id === 'custom') {
-    return { id, title: id === 'off' ? tr(locale, 'Night off', 'Sin cena planeada') : tr(locale, 'My dinner', 'Mi cena'), servings, note: '', ingredients: [] };
-  }
-  const week = weeks[locale];
-  const [, title, note, ingredients] = week.meals.find(meal => meal[0] === id);
-  return { id, title, note, servings, ingredients: ingredients.map(([food, amount]) => {
-    const [, name, unit] = week.groceries.find(item => item[0] === food);
-    return { name, unit, amount };
-  }) };
-}
-
 export function initialState(locale, personal = false) {
   const week = weeks[locale];
   const items = {};
@@ -164,8 +135,8 @@ function nightCard(locale, night, index, monday) {
     ${active ? `<form class="wm-interactive wm-night-form">
       <div class="wm-pair"><label>${t('Dinner name', 'Nombre de la cena')}<input name="title" maxlength="120" required value="${h(night.title)}"></label>
       <label>${t('Servings', 'Porciones')}<select name="servings">${servingOptions(night.servings)}</select></label></div>
-      <fieldset><legend>${t('Ingredients for 2 servings', 'Ingredientes para 2 porciones')}</legend>
-      <p class="wm-hint">${t('The list scales these amounts to the servings you choose.', 'La lista ajusta estas cantidades a las porciones que elijas.')}</p>
+      <fieldset><legend>${t('Original recipe for 2', 'Receta original para 2')}</legend>
+      <p class="wm-hint">${t('Enter enough for two. We’ll adjust each amount for your table.', 'Anota lo necesario para dos. Ajustamos las cantidades para tu mesa.')}</p>
       <div data-ingredients>${night.ingredients.map((ing, i) => ingredientRow(locale, ing, true, i + 1)).join('')}</div>
       <button type="button" class="wm-text" data-add-ingredient>+ ${t('Add ingredient', 'Agregar ingrediente')}</button></fieldset>
       <label>${t('Cooking notes', 'Notas de preparación')}<textarea name="note" maxlength="600" rows="2">${h(night.note)}</textarea></label>
@@ -244,13 +215,6 @@ function quickSummary(label, missing) {
   return [label, ...missing.map(line => line.replace(/ (\S+)$/, '\u00a0$1'))].join(' · ');
 }
 
-// Use the same two-serving recipes and units as the weekly menu. These
-// amounts describe the dish, separate from the quantities still to buy.
-function mealAmounts(locale, meal) {
-  return meal.ingredients.map(({name, amount, unit}) =>
-    [h(name), quantity(locale, round(amount * meal.servings / 2), unit)]);
-}
-
 function dinnerContext(locale, day, servings) {
   const label = weeks[locale].days[day];
   const heading = locale === 'es-MX' ? 'Cena del ' + label.toLowerCase() : label + ' dinner';
@@ -274,8 +238,9 @@ function matchResults(locale, foods, day, servings, priorImports = new Set(), sa
     const hasList = priorImports.has('dinner:' + meal.id + ':' + locale);
     return `<article class="wm-match" data-match-id="${meal.id}"><div class="wm-dinner-overview"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 id="wm-result-${h(meal.id)}" tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
       ${sample ? '<small>' + t('Uses example ingredients', 'Incluye ingredientes de ejemplo') + '</small>' : ''}
-      <strong data-match-shortage>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
-      ${missing ? '<ul>' + missing + '</ul>' : ''}</div>
+      <strong data-match-shortage>${missing ? hasList ? t('Before shopping', 'Antes de comprar') : t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
+      ${missing ? '<ul>' + missing + '</ul>' : ''}
+      ${hasList && missing ? '<small>' + t('Check your grocery list for what’s still missing.', 'Revisa en tu lista del súper lo que aún te falta.') + '</small>' : ''}</div>
       <div class="wm-dinner-actions">
       <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button>
       ${missing || hasList ? `<button type="button" class="wm-text wm-interactive" data-shop-match="${meal.id}" aria-label="${h(listAction + ' · ' + meal.title)}">${h(listAction)}</button><p data-match-feedback role="status" hidden></p>` : ''}
@@ -342,26 +307,6 @@ function ingredientFinder(locale, state, personal) {
     </fieldset>
     <p class="wm-finder-foot">${t('Add a dinner to include it in the week. We use the amounts on your weekly list first, then your dinner counts. Shopping for one dinner leaves the menu unchanged.', 'Al agregar una cena al menú, usamos primero las cantidades de la lista semanal y luego las que anotaste para cenar. Si compras solo para esa cena, el menú sigue igual.')}</p>
     </section>`;
-}
-
-function featuredRecipe(locale, servings = 2) {
-  const es = locale === 'es-MX';
-  const id = es ? 'enfrijoladas' : 'black-bean-quesadillas';
-  const meal = recipe(locale, es ? 'enfrijoladas' : 'quesadillas', servings);
-  const steps = es ? [
-    `Pica la cebolla y desmorona el queso. Licúa los frijoles cocidos con ${servings === 2 ? 'media taza' : servings * 60 + ' ml'} de agua. Agrega más agua, poco a poco, hasta que la salsa cubra una cuchara.`,
-    'Calienta la salsa en una olla a fuego medio. Mueve de vez en cuando hasta que burbujee suavemente. Calienta las tortillas por ambos lados en un comal para que se doblen sin romperse.',
-    'Pasa cada tortilla por la salsa y dóblala en un plato. Sirve tres por persona. Baña con la salsa restante y reparte el queso fresco y la cebolla encima.',
-  ] : [
-    'Drain and rinse the beans. Mash them with a fork. Grate the cheddar.',
-    'Spread beans over half of each tortilla. Divide the cheddar among them and fold the tortillas closed.',
-    'Warm a skillet over medium heat. Toast the folded tortillas in batches, about 2–3 minutes on each side, until golden and the cheese melts. Serve two per person.',
-  ];
-  return `<section class="wm-cook" data-servings="${servings}" data-language-anchor="#${es ? 'black-bean-quesadillas' : 'enfrijoladas'}" aria-labelledby="${id}"><h2 id="${id}" tabindex="-1">${h(meal.title)}</h2>
-    <div><p>${es ? 'Para ' + servings + (servings === 1 ? ' persona' : ' personas') : 'Serves ' + servings}</p>
-    <h3>${es ? 'Ingredientes' : 'Ingredients'}</h3><ul>${mealAmounts(locale, meal).map(([name, amount]) => '<li>' + name + ' · ' + amount + '</li>').join('')}</ul></div>
-    <div class="cook-directions"><h3>${es ? 'Preparación' : 'How to cook it'}</h3><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>
-    <a href="#ingredient-dinners">${es ? 'Ver qué me falta para cenar' : 'Check what I still need for dinner'} ↑</a></div></section>`;
 }
 
 function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy = false) {
@@ -599,7 +544,8 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const servings = state.nights[Number(finder.elements.matchDay.value)].servings;
     const meal = matchDinners(locale, foods, servings).find(match => match.id === button.dataset.shopMatch);
     if (!meal || !finder.reportValidity()) return;
-    const saved = await reviewPlanImport(dinnerShortages(locale, meal), 'dinner:' + meal.id, locale, button);
+    const lines = dinnerShortages(locale, meal).map(line => ({...line, mealServings:servings}));
+    const saved = await reviewPlanImport(lines, 'dinner:' + meal.id, locale, button);
     if (saved === 'cancelled') return;
     if (saved && saved !== 'unchanged') {
       location.assign(t('/grocery-list/#worksheet', '/es/lista-del-super/#worksheet'));
@@ -677,11 +623,34 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
   function printLabel() {
     printButton.textContent = hasDrafts() ? t('Apply edits and print', 'Aplicar cambios e imprimir') : t('Print menu and list', 'Imprimir menú y lista');
   }
+  function showRecipeAmounts(form) {
+    if (!form) return;
+    const servings = Number(form.elements.servings.value);
+    for (const row of form.querySelectorAll('.wm-ingredient')) {
+      const amount = row.querySelector('[name=amount]');
+      let label = row.querySelector('[data-for-table]');
+      if (servings === 2 || !amount.validity.valid || !row.querySelector('[name=ingredient]').value.trim()) {
+        label?.remove();
+        continue;
+      }
+      if (!label) {
+        label = document.createElement('small');
+        label.dataset.forTable = '';
+        row.append(label);
+      }
+      const unit = row.querySelector('[name=unit]').value;
+      const needed = quantity(locale, round(amount.valueAsNumber * servings / 2), unit);
+      const text = t('For ', 'Para ') + servingCount(locale, servings) + ' · ' + needed;
+      if (label.textContent !== text) label.textContent = text;
+    }
+  }
   function remember(form) {
     if (!form) return;
     const values = formValues(form);
-    if (form.matches('.wm-night-form')) work.nights[form.closest('[data-night]').dataset.night] = values;
-    else if (form.matches('.wm-item-form')) work.items[form.closest('[data-grocery]').dataset.grocery] = values;
+    if (form.matches('.wm-night-form')) {
+      work.nights[form.closest('[data-night]').dataset.night] = values;
+      showRecipeAmounts(form);
+    } else if (form.matches('.wm-item-form')) work.items[form.closest('[data-grocery]').dataset.grocery] = values;
     else if (form === extraForm) work.extra = values;
     else if (form === finder) {
       work.finder = values;
@@ -709,6 +678,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const card = dishAt(index);
     const draft = work.nights[index];
     fill(card.querySelector('form'), draft);
+    showRecipeAmounts(card.querySelector('form'));
     card.open = keepOpen || !!draft;
     return card;
   }
@@ -757,7 +727,10 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     });
   }
   showDates();
-  for (let index = 0; index < 7; index++) if (work.nights[index]) updateNight(index, true);
+  for (let index = 0; index < 7; index++) {
+    if (work.nights[index]) updateNight(index, true);
+    else showRecipeAmounts(dishAt(index).querySelector('form'));
+  }
   for (const [key, values] of Object.entries(work.items)) {
     const row = findRow(key);
     if (row) { fill(row.querySelector('form'), values); row.querySelector('details').open = true; }
@@ -901,6 +874,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const form = card.querySelector('.wm-night-form');
     if (form) {
       form.elements.servings.value = String(servings);
+      showRecipeAmounts(form);
       if (work.nights[index]) work.nights[index] = formValues(form);
       card.querySelector('summary small').textContent = servingCount(locale, servings);
     }

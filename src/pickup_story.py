@@ -117,7 +117,7 @@ def render(locale):
     counts = "".join(f'<div><dt>{name}</dt><dd>{n}</dd></div>' for n, name in stock)
     def capture(stem, action, alt, caption):
         url = f"/assets/screens/{locale}/{stem}"
-        height = 960 if stem == "pickup-arrival" else t(856, 878)
+        height = 960 if stem == "pickup-arrival" else 690
         return f'''<figure class="pickup-capture guide-handset"><a data-zoom href="{url}.webp" aria-label="{escape(action)}" data-zoom-alt="{escape(alt)}">
 <div class="pickup-frame {stem}"><img {screen_sources(locale, stem, "(max-width: 400px) 82vw, 316px")} width="1240" height="{height}" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{action} <span aria-hidden="true">↗</span></span></a><figcaption>{caption}</figcaption></figure>'''
@@ -128,7 +128,7 @@ def render(locale):
         t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
 
-    allocation = stories.guide_preview(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, t(497, 510)),
+    allocation = stories.guide_preview(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, 401),
         t("Tuesday’s tacos have four wraps and need two more. Wednesday needs four. Lunch has both its wraps.", "Hay cuatro tortillas para los tacos del martes y faltan dos. Para el miércoles faltan cuatro. El almuerzo ya tiene sus dos tortillas."),
         t("Tuesday’s tacos need two more wraps. Wednesday’s quesadillas need four. Lunch is covered.", "Faltan dos tortillas para los tacos del martes y cuatro para las quesadillas del miércoles. El almuerzo ya está cubierto."))
     opening = stories.intro(locale, "pickup",

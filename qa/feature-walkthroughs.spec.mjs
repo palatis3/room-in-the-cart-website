@@ -132,6 +132,10 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
         const choice = example.locator(`input[value="${yieldCount}"]`);
         await expect(choice).toBeFocused();
         await expect(choice).toBeChecked();
+        const intro = example.locator('.bw-table-key');
+        await expect(intro).toContainText(mx ? 'hasta dos porciones' : 'up to two bowls');
+        await expect(example.locator('.bw-sunday:visible .bw-gap')).toHaveCount(yieldCount === 1 ? 4 : yieldCount === 9 ? 1 : 0);
+        if (yieldCount < 11) await expect(example.locator('.bw-sunday:visible .bw-gap').first()).toHaveCSS('text-decoration-line', 'none');
         const tables = example.getByRole('table');
         await expect(tables).toHaveCount(2);
         const tuesday = tables.first().getByRole('row', { name: mx ? /martes/i : /tuesday/i });

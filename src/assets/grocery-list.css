@@ -157,3 +157,23 @@
 }
 #fg-choice-keep { background: var(--plum); color: white; border-color: var(--plum); }
 #fg-choice-replace { border: none; color: #883228; }
+
+/* One recipe per dinner. The disclosure stays separate from the pick target. */
+#main #worksheet [data-saved-dinner]:not([hidden]) { margin-block: .75rem; }
+#main #worksheet [data-saved-dinner] details {
+  margin-block: .5rem; padding-inline: 1rem; background: #eff6df; border-radius: 1rem;
+  color: #293d26; overflow-wrap: anywhere; line-height: 1.5;
+}
+#main #worksheet [data-saved-dinner] summary {
+  cursor: pointer; min-height: 48px; padding-block: .8rem; font-size: 1.05rem;
+  color: #4f2251; font-weight: 720; line-height: 1.35;
+}
+#main #worksheet [data-saved-dinner] summary small { display: block; color: #40562f; }
+#main #worksheet [data-saved-dinner] details > div {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem; padding: 1rem 0; border-top: 1px solid #c5d6ad;
+}
+#main #worksheet [data-saved-dinner] :is(h3,p) { margin: 0 0 .5rem; font-size: 1.05rem; }
+#main #worksheet [data-saved-dinner] :is(ol,ul) { padding-left: 1.3rem; margin: 0; }
+#main #worksheet [data-saved-dinner] li + li { margin-top: .45rem; }
+@media print { #worksheet [data-saved-dinner] { display: none !important; } }

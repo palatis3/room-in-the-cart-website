@@ -162,7 +162,7 @@ def dinner_list(locale, stem, alt):
     )
     subtotal = plan_detail(
         f"/assets/screens/{locale}/{stem}.webp",
-        screen_sources(locale, stem, "(max-width: 768px) 83vw, 475px") + ' width="1206" height="2622"',
+        screen_sources(locale, stem + "-home", "(max-width: 768px) 83vw, 475px", (360, 720, 1080)) + t(' width="1240" height="474"', ' width="1240" height="558"'),
         t("Known grocery subtotal USD 7.20. One price is missing.", "Subtotal de USD 7.20. Falta un precio."),
         t("Enlarge the dinner list", "Ampliar la lista de cenas"),
         style="hh-subtotal", zoom_alt=alt,
@@ -207,7 +207,7 @@ def dinner_list(locale, stem, alt):
 <figure><figcaption><strong>{t("Save a serving for lunch", "Aparta una porción para el almuerzo")}</strong>
 {t("Check “Existing holds” before counting how much rice is left for dinner.", "La porción de arroz aparece en «Reservas existentes».")}</figcaption>{lunch}</figure>
 <figure><figcaption><strong>{t("Check the subtotal", "Revisa el subtotal")}</strong>
-{t("The U.S. example still needs a price for beans.", "Este ejemplo está en dólares de EE. UU. Falta el precio de los frijoles. «Bean soup» es la sopa de frijoles del menú.")}</figcaption>{subtotal}</figure>
+{t("In this U.S. example, the subtotal leaves out beans until you enter their price.", "Este ejemplo usa dólares de EE. UU. El subtotal no incluye los frijoles porque aún falta su precio.")}</figcaption>{subtotal}</figure>
 <p>{t("The estimate leaves out tax and fees. It still counts ingredients you may have at home.",
 "El cálculo no incluye impuestos ni cargos. Todavía cuenta los ingredientes que podrías tener en casa.")}</p></div></section>'''
 
@@ -363,8 +363,8 @@ def render(locale):
 
     home = route("home", locale)
     stem = "09-three-dinners"
-    alt = t("Shopping list for three dinners. Arroz (rice), Tacos and Bean soup on December 2–4. Known grocery subtotal USD 7.20. One grocery has no price.",
-            "Lista del súper para tres cenas. Arroz, Tacos y Bean soup (sopa de frijoles) del 2 al 4 de diciembre. Subtotal conocido de USD 7.20. Falta un precio.")
+    alt = t("Rice, tacos and bean soup on December 12–14. One serving of rice is set aside for lunch. The USD 7.20 subtotal leaves out unpriced beans.",
+            "Arroz, tacos y sopa de frijoles del 12 al 14 de diciembre. Una porción de arroz está apartada para el almuerzo. Al subtotal de USD 7.20 le falta el precio de los frijoles.")
     return f'''<article class="plan-page hh-guide wrap">
 <nav class="hh-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{home}">{t("Home", "Inicio")}</a> / {t("Household Annual", "Plan Hogar anual")}</nav>
 <header class="hh-offer">
