@@ -443,6 +443,11 @@ export function enhanceScaler(root) {
       fields.dinner.value = dinner;
       refresh({ changed: fields.original });
       rememberCard();
+      // Show the changed total and the food still missing together, even
+      // if the preset was tapped near the lower edge of a phone.
+      const need = root.querySelector('[data-shortages]');
+      if (need.getBoundingClientRect().height < document.documentElement.clientHeight / 2)
+        need.scrollIntoView({block:'nearest', behavior:'instant'});
     });
   }
   form.addEventListener('input', event => {

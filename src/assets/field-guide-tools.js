@@ -1,6 +1,6 @@
 import {showDinnerSteps} from './weekly-menu-recipe.mjs';
 import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
-import {dinnerPackNotice, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
+import {dinnerPackNotice, orderKey, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
 import { affectedGroceryIds, clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
@@ -189,7 +189,7 @@ if (worksheet) {
     }
     return '';
   }
-  function priceText(pricing, dinner, selection, shownAmount) {
+  function priceText(pricing, dinner, selection, shownAmount, shownOrders) {
     const warning = savedPackWarning(pricing);
     if (warning) return warning;
     const prices = Object.entries(pricing.prices).filter(([,value]) => value !== '').map(([code,value]) =>
@@ -198,7 +198,7 @@ if (worksheet) {
     const price = (prices.length ? prices.join(' · ') : t('Price needed', 'Falta el precio')) + ' / ' + unit;
     if (pricing.purchase) {
       const currency = pricing.purchase.currency;
-      const decision = purchaseText(pricing.purchase,pricing.count,pricing.prices[currency],currency,document.documentElement.lang,selection);
+      const decision = purchaseText(pricing.purchase,pricing.count,pricing.prices[currency],currency,document.documentElement.lang,selection,shownOrders);
       if (decision) {
         const packs = pricing.count + ' × ' + pricing.basisLabel;
         return packs === shownAmount ? decision : packs + '\n' + decision;
@@ -698,9 +698,13 @@ if (worksheet) {
           ? dinnerPackNotice(price.quantity,price.basisLabel,price.count,locale)
           : purchaseGap(price.purchase,price.count,locale,prices.values());
         if (!gap) continue;
-        const key = price.purchase?.mix || row.dataset.id;
-        const name = price.purchase?.product || price.name;
-        alerts.set(row, {key, text:name + ' · ' + gap.message});
+        const key = orderKey(price.purchase) || row.dataset.id;
+        const name = price.purchase?.correctedProduct || price.purchase?.product || price.name;
+        // Export only the missing quantity, never a proposed pack, the
+        // amount already picked, a price, an aisle or a private note.
+        const missing = gap.left ? t('Still needed ', 'Falta comprar ') + gap.left :
+          price.purchase && !invalid ? gap.message.replace(/\.$/,'') : t('Check amount', 'Revisa la cantidad');
+        alerts.set(row, {key, text:name + ' · ' + gap.message, remainder:name + ' · ' + missing});
       }
       return alerts;
     }
@@ -710,6 +714,18 @@ if (worksheet) {
       for (const {key,text} of notices.values()) alerts.set(key, text);
       return [...alerts.values()].join(' ');
     }
+    function pickedShortfalls(notices) {
+      // A size still on the shopping list already carries its own warning.
+      // Only add a separate line when every listed size has been picked.
+      const picked = new Map(), pending = new Set();
+      for (const [row, {key,remainder}] of notices) {
+        if (row.dataset.picked === 'true') picked.set(key, remainder);
+        else pending.add(key);
+      }
+      for (const key of pending) picked.delete(key);
+      return [...picked.values()];
+    }
+    const paperNeeds = worksheet.querySelector('[data-unmet-packs]');
     const currentPrices = () => new Map([...rows.rows].filter(row => row.dataset.pricing)
       .map(row => [row,JSON.parse(row.dataset.pricing)]));
     printPending.hidden = false;
@@ -731,11 +747,14 @@ if (worksheet) {
         status.scrollIntoView({block:'nearest'});
         return;
       }
+      const missing = pickedShortfalls(packNotices(currentPrices()));
+      paperNeeds.textContent = missing.join('\n');
       worksheet.dataset.printPending = '';
       window.print();
     });
     const fullPrint = () => {
       delete worksheet.dataset.printPending;
+      paperNeeds.textContent = '';
       for (const row of rows.rows) fields(row)[1].nextElementSibling.textContent = fields(row)[1].value;
     };
     window.addEventListener('afterprint', fullPrint);
@@ -886,14 +905,14 @@ if (worksheet) {
     const copyButton = preview.querySelector('[data-copy-pending]');
     const copyText = preview.querySelector('textarea');
     const copyStatus = preview.querySelector('[role=status]');
-    function remainingLines() {
+    function remainingLines(notices = packNotices(currentPrices())) {
       return [...groups.querySelectorAll('[data-store-id]:not(:checked)')].map(box => {
         const row = sheetRow(box.dataset.storeId);
         const [name, quantity] = fields(row).map(field => savedValue(field).trim());
         const basis = row.dataset.partial && pickupBasis(quantity);
         const amount = basis ? pickupLabel(basis.total - Number(row.dataset.partial), basis, document.documentElement.lang) : quantity;
         return amount ? name + ' (' + amount + ')' : name;
-      });
+      }).concat(pickedShortfalls(notices));
     }
     function closePreview() {
       preview.hidden = true;
@@ -908,8 +927,11 @@ if (worksheet) {
       const style = getComputedStyle(root);
       const space = root.clientHeight - (parseFloat(style.scrollPaddingTop) || 0)
         - (parseFloat(style.scrollPaddingBottom) || 0);
-      const fallback = document.activeElement === copyButton ? copyStatus : copyText;
-      const target = preview.offsetHeight <= space ? preview : fallback;
+      const actions = preview.querySelector('[data-preview-actions]');
+      const afterCopy = !!copyStatus.textContent;
+      const target = preview.offsetHeight <= space ? preview
+        : !afterCopy && actions.offsetHeight <= space ? actions
+        : afterCopy && document.activeElement === copyButton ? copyStatus : copyText;
       target.scrollIntoView({block:'nearest', behavior:'instant'});
     }
     previewButton.addEventListener('click', () => {
@@ -967,7 +989,8 @@ if (worksheet) {
       // Checking off every planned bag can still leave a shortage. Keep
       // the pick, show what is missing and offer a way back to the estimate.
       const affected = [...notices.keys()];
-      const warning = named.length && !left ? packWarnings(notices) : '';
+      const missing = pickedShortfalls(notices);
+      const warning = named.length && !left ? packWarnings(notices) : missing.join(' · ');
       panel.toggleAttribute('data-check-packs', Boolean(warning));
       panel.querySelector('[data-picked-pack-hint]').hidden = !affected.some(row => row.dataset.picked === 'true');
       panel.querySelector('[data-review-packs]').hidden = !affected.some(row => row.dataset.picked !== 'true');
@@ -982,11 +1005,15 @@ if (worksheet) {
       label.hidden = !partialCount;
       label.textContent = partialCount ? meter.getAttribute('aria-label') + ' · ' + checked + '/' + named.length : '';
       if (partialCount && left <= 3) {
-        const remaining = remainingLines();
+        const remaining = remainingLines(notices);
         progress.textContent = t('Still needed', 'Falta comprar') + ' · ' + remaining.join(' · ');
       } else if (partialCount) {
-        progress.textContent = rest + ' · ' + t('Partly picked: ', 'Con compra parcial: ') + partialCount;
-      } else if (named.length) progress.textContent = warning || count + ' · ' + rest;
+        progress.textContent = [rest, t('Partly picked: ', 'Con compra parcial: ') + partialCount, warning].filter(Boolean).join(' · ');
+      } else if (named.length) {
+        progress.textContent = warning
+          ? (left ? count + ' · ' : '') + warning
+          : count + ' · ' + rest;
+      }
       else if ([...rows.rows].some(row => fields(row)[0].value.trim())) {
         progress.textContent = t('You already have everything on this list at home.', 'Ya tienes en casa todos los productos de esta lista.');
       } else {
@@ -1060,13 +1087,15 @@ if (worksheet) {
       const prices = currentPrices();
       // Removing or replacing one size changes the quantity covered by the
       // remaining size, including while still in Edit list.
+      const editOrders = new Set();
       for (const [row,price] of prices) {
         if (price.purchase?.mix) row.querySelector('[data-saved-pricing]').textContent =
-          priceText(price,dinnerRow(row),prices.values());
+          priceText(price,dinnerRow(row),prices.values(),null,editOrders);
       }
       if (panel.hidden) {refreshReceiptLink(); return;}
       const sections = groupRows(false);
       const notices = packNotices(prices);
+      const storeOrders = new Set();
       const content = document.createDocumentFragment();
       for (const [index, aisle] of sections.entries()) {
         const section = document.createElement('section');
@@ -1112,7 +1141,7 @@ if (worksheet) {
             // Full pack quantities also have a dedicated amount on the store row.
             // Retain the whole target when that amount shows a partial pickup.
             const shownAmount = !dinnerRow(row) && !row.dataset.partial ? quantity : '';
-            price.textContent = priceText(prices.get(row), dinnerRow(row), prices.values(), shownAmount);
+            price.textContent = priceText(prices.get(row), dinnerRow(row), prices.values(), shownAmount, storeOrders);
             product.append(price);
           }
           const amount = document.createElement('span');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compareOffers,comparisonView} from '../src/assets/pack-calculator.mjs';
 import {packEstimateChoices,packEstimateLines} from '../src/assets/pack-estimate-transfer.mjs';
-import {entryPurchase,purchaseAmounts,purchaseGap,purchaseText,wholePackCount} from '../src/assets/pack-amounts.mjs';
+import {entryPurchase,purchaseAmounts,purchaseCoverage,purchaseGap,purchaseText,wholePackCount} from '../src/assets/pack-amounts.mjs';
 import {mergePackEstimate,packTargets,returnEstimate,sheetPricing} from '../src/assets/shopping-prices.mjs';
 import {estimateTrip,scopeWorksheet} from '../src/assets/trip-estimator.mjs';
 import {entrySuggestion} from '../src/assets/worksheet-quantity.mjs';
@@ -79,6 +79,24 @@ test('a two-size order meets its target once and never borrows from an unrelated
   assert.equal(purchaseGap(part.purchase,part.count,'en-US',selection(remaining)).message,'Still needed 500 g.');
   const repeat = returnEstimate(both.draft,restored,'unidad');
   assert.deepEqual(repeat.draft.rows,both.draft.rows);
+});
+
+test('a shared target is counted once per view and a separate request keeps its own total', () => {
+  const saved = ['one','two'].flatMap(id => prices(transfer(mergePackEstimate(null,bags(id)).rows).draft.rows));
+  for (const locale of ['en-US','es-MX']) {
+    const seen = new Set();
+    const rows = saved.map(p => purchaseText(p.purchase,p.count,p.prices.MXN,'MXN',locale,saved.values(),seen));
+    assert.equal(rows.filter(t => t.includes('1,500 g')).length,2);
+    assert.equal(rows.filter(t => t.includes('MXN')).length,4);
+    assert.equal(rows.filter(t => t.includes('27.00')).length,2);
+    const paper = new Set();
+    const text = saved.map(p => purchaseCoverage(p.purchase,p.count,locale,saved,paper));
+    assert.deepEqual(text.map(Boolean),[true,false,true,false]);
+    const single = purchaseCoverage(saved[1].purchase,'1',locale,[saved[1]],seen);
+    assert.match(single,/1,500 g/);
+    assert.match(single,/1,000 g/);
+    assert.match(single,/ 500 g$/);
+  }
 });
 
 test('one size preserves the exact unit and never suggests joining another quantity on rename', () => {

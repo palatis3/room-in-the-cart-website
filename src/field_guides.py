@@ -469,9 +469,9 @@ def worksheet(key, locale):
 <label for="remaining-text">{t("Preview your message", "Revisa el mensaje")}</label>
 <p id="remaining-hint">{t("Only the names and amounts below will be copied. Nothing is sent.", "Solo se copiarán estos productos y cantidades. No se enviará nada.")}</p>
 <p id="remaining-size"></p>
-<textarea id="remaining-text" rows="4" readonly aria-describedby="remaining-size remaining-hint"></textarea>
+<div data-preview-actions><textarea id="remaining-text" rows="4" readonly aria-describedby="remaining-size remaining-hint"></textarea>
 <button type="button" class="button" data-copy-pending>{t("Copy text", "Copiar texto")}</button>
-<button type="button" class="fg-add-row" data-cancel-pending>{t("Close", "Cerrar")}</button>
+<button type="button" class="fg-add-row" data-cancel-pending>{t("Close", "Cerrar")}</button></div>
 <p role="status"></p></div>
 <div data-store-groups></div>
 <template data-pick-template><form class="fg-pick-editor" data-pick-editor>
@@ -487,6 +487,7 @@ def worksheet(key, locale):
 {trip_tools}
 {'<div data-saved-dinner hidden></div>' if key == 'list' else ''}
 {store_panel}
+{'<p data-unmet-packs></p>' if key == 'list' else ''}
 <p class="fg-sheet-loading" role="status">{t("Opening your worksheet…", "Abriendo tu hoja…")}</p>
 {sample_label if key == "list" else ""}
 <table aria-labelledby="worksheet-title"><thead><tr>{columns}</tr></thead><tbody>{rows}</tbody>{paper_rows}</table>

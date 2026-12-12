@@ -172,11 +172,11 @@ def render(locale):
 <div class="rs-presets"><button type="button" data-dinner-preset="half" aria-describedby="rs-preset-help">{c["half"]}</button><button type="button" data-dinner-preset="double" aria-describedby="rs-preset-help">{c["double"]}</button></div>
 <p class="rs-hint" id="rs-preset-help">{c["servingHelp"]}</p>
 <div class="rs-shopping-summary" aria-live="polite" aria-atomic="true"><strong data-total>{yield_line}</strong>
+<p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b></p>
 <p data-first-amount>{c["firstAmount"].format(item=c["egg"], original="4 " + c["eggUnit"], amount="6 " + c["eggUnit"])}</p>
 <p data-stock-summary>{c["stock"].format(items=c["sampleStock"])}</p>
 <p data-whole-items>{local(locale, "If sold whole, pick up 2 tomatoes. The list keeps the exact amount.", "Si compras por pieza, lleva 2 jitomates. La lista conserva la cantidad exacta.")}</p>
-<p><span>{c["shortHeading"]}</span> <b data-shortages>{c["sampleGaps"]}</b>
-<a class="rs-jump" href="#rs-ingredients">{c["edit"]} ↓</a></p></div>
+<p><a class="rs-jump" href="#rs-ingredients">{c["edit"]} ↓</a></p></div>
 <div class="rs-controls"><button class="button rs-show-result" type="submit">{c["apply"]}</button></div></div>
 
 <h2 class="rs-edit-title" id="rs-ingredients" tabindex="-1">{c["ingredients"]}</h2>{field("recipeName", c["name"], c["recipeName"], length=150)}<p class="rs-hint" id="rs-amount-help">{c["formatHelp"]} {c["amountHelp"]}</p>

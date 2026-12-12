@@ -1,5 +1,5 @@
 import {itemKey, packageName} from './list-quantities.mjs';
-import {isShelfPack, listPackNeed, purchaseAmounts, wholePackCount} from './pack-amounts.mjs';
+import {entryPurchase, isShelfPack, listPackNeed, purchaseAmounts, wholePackCount} from './pack-amounts.mjs';
 
 // Keep the checkout quantity separate from the ingredient amount (e.g. 2 × 12 oz).
 const currencyCodes = ['USD', 'MXN'];
@@ -74,9 +74,10 @@ function isEditedPack(row) {
 // A similar name can justify a warning, never an inferred pack count.
 export function packOverlaps(sheet, entry) {
   const source = entry?.packSource;
-  if (!sheet || sheet.sampleOnly || !source || entry.name !== source.name ||
-      !source.basisLabel || !entry.name.endsWith(' · ' + source.basisLabel)) return [];
-  const name = packageName(entry.name.slice(0, -source.basisLabel.length - 3));
+  if (!sheet || sheet.sampleOnly || !source || !source.basisLabel) return [];
+  const corrected = entryPurchase(entry)?.correctedProduct;
+  if (!corrected && (entry.name !== source.name || !entry.name.endsWith(' · ' + source.basisLabel))) return [];
+  const name = packageName(corrected || entry.name.slice(0, -source.basisLabel.length - 3));
   if (!name) return [];
   return sheet.rows.filter(row => {
     if (row.id === 'estimate:' + entry.id) return false;
@@ -92,10 +93,11 @@ export function packOverlaps(sheet, entry) {
 
 // Only suggest unpicked groceries with an explicit, compatible quantity.
 export function packTargets(rows, entry) {
-  const purchase = entry.packSource?.purchase;
-  if (purchase?.mix || !purchase?.product || entry.name !== entry.packSource.name || entry.listReturn && !entry.listReturn.rowId) return [];
+  const purchase = entry.packSource && entryPurchase(entry);
+  const product = purchase?.correctedProduct || purchase?.product;
+  if (purchase?.mix || !product || entry.listReturn && !entry.listReturn.rowId) return [];
   return rows.filter(row => !row.checked && !row.picked && !row.partial &&
-    itemKey(row.values[0]) === itemKey(purchase.product) &&
+    itemKey(row.values[0]) === itemKey(product) &&
     listPackNeed(row.values[1], purchase));
 }
 
@@ -213,8 +215,8 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     }
     const sameBasis = old?.basisLabel === basisLabel;
     next.pricing = {name, quantity, count:qty, basisLabel, prices:{...(sameBasis ? old.prices : {}), [currency]:price}};
-    const source = entry.packSource?.purchase || entry.sheetPricing?.purchase;
-    if (source && (!entry.packSource || entry.name === entry.packSource.name || entry.sheetPricing?.purchase && entry.name === entry.sourceName)) {
+    const source = entryPurchase(entry);
+    if (source) {
       const need = keepRequest && listPackNeed(quantity,source);
       const purchase = {...source,...need,entryId:entry.id,currency};
       if (purchaseAmounts(purchase,qty,'en-US')) next.pricing.purchase = purchase;

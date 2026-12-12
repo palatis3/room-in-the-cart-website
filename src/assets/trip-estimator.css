@@ -154,7 +154,7 @@
     font:inherit; font-weight:710; color:var(--plum); min-height:44px; cursor:pointer;
   }
 }
-@media print { #trip-estimator .te-earlier {display:none} }
+@media print { #trip-estimator :is(.te-earlier,[data-import-price],[data-use-checklist]) {display:none} }
 
 /* Checkout costs can be accurate for a pack that still leaves dinner short. */
 #main #trip-total[data-short-pack] { background: #fff0db; color: #68300c; }
