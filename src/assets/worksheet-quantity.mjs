@@ -41,8 +41,16 @@ const foodCounts = {
   tortilla: [['tortilla', 'tortillas'], ['tortilla', 'tortillas']],
   lime: [['lime', 'limes'], ['limón', 'limones']],
 };
+const foodUnits = Object.fromEntries(Object.entries(foodCounts).map(([unit, labels]) => [unit, labels.flat()]));
+
+// Per-item pricing is an option even for one item. It still needs confirmation.
+export function foodPriceOption(quantity) {
+  const basis = explicitBasis(quantity, foodUnits);
+  return basis && scaled(basis.qty, 6) % 1_000_000n === 0n ? basis : null;
+}
+
 const pickupUnits = {
-  ...Object.fromEntries(Object.entries(foodCounts).map(([unit, labels]) => [unit, labels.flat()])),
+  ...foodUnits,
   ...priceUnits,
   piece: [...priceUnits.piece, 'pza', 'pzas', 'each'],
   oz: ['oz', 'ounce', 'ounces', 'onza', 'onzas'],

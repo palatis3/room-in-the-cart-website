@@ -1,5 +1,5 @@
 // Regenerate the two preview images for each feature page from bundled assets.
-// Usage: node tools/render-feature-cards.mjs [page keys ...]
+// Usage: node tools/render-feature-cards.mjs [--tools | page keys ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
@@ -16,6 +16,7 @@ function cards(locale) {
   const guide = t('iPhone guide', 'Guía para iPhone');
   const shared = t('Household · U.S. preview', 'Hogar · Vista previa para EE. UU.');
   return {
+    ...toolCards(locale),
     features: {
       tone: 'lilac', pear: 'detective', label: preview,
       headline: t('What’s next on|your list?', '¿Qué sigue en|tu lista?'),
@@ -79,48 +80,6 @@ function cards(locale) {
         'Revisa el total con la caja de cereal antes de agregarla a la lista compartida.'),
       type: 'detail', image: `screens/${locale}/shared-cereal-review-720.webp`,
     },
-    recipes: {
-      tone: 'apricot', pear: 'dinner', label: t('Recipe for two', 'Receta para dos'),
-      headline: t('Tomato eggs|for dinner.', 'Huevos|con jitomate.'),
-      caption: t('Four eggs, one tomato and a pinch of oregano.',
-        'Cuatro huevos, un jitomate y una pizca de orégano.'),
-      type: 'dish', image: 'tomato-eggs.webp',
-    },
-    pantry: {
-      tone: 'leaf', pear: 'detective', label: t('Printable pantry inventory', 'Inventario de despensa para imprimir'),
-      headline: t('What’s on|the shelf?', '¿Cuánto|te queda?'),
-      caption: t('Count what you have and mark what you’ve set aside.',
-        'Anota cuánto tienes y cuánto apartaste para después.'),
-      ...note('Tortillas', [t('On hand', 'En casa'), '8'], [t('Saved for lunch', 'Para mañana'), '2'],
-        [t('Available today', 'Disponibles hoy'), '6']),
-    },
-    list: {
-      tone: 'leaf', pear: 'shop', label: t('Free grocery list', 'Lista del súper gratis'),
-      headline: t('Your grocery list,|aisle by aisle.', 'Tu lista del súper,|por pasillo.'),
-      caption: t('Write your list, print it or check things off on your phone.',
-        'Haz tu lista, imprímela o marca lo que llevas desde tu celular.'),
-      aisles: [t('Produce', 'Frutas y verduras'), t('Canned food', 'Abarrotes')],
-      ...note(t('My list', 'Mi lista'), [t('Limes', 'Limones'), t('2', '3')],
-        [t('Tomatoes', 'Jitomates'), '2'], [t('Black beans', 'Frijoles negros'), t('3 cans', '3 latas')]),
-    },
-    restock: {
-      tone: 'leaf', pear: 'shop', label: t('Pantry restock checklist', 'Lista para reponer la despensa'),
-      headline: t('How many cans|should I buy?', '¿Cuántas latas|me faltan?'),
-      caption: t('Count what’s on the way before buying more.',
-        'Toma en cuenta lo que viene en camino antes de comprar más.'),
-      ...note(t('Need 4 cans', 'Necesitas 4 latas'), [t('At home', 'En casa'), '3'],
-        [t('Set aside', 'Apartadas'), '1'], [t('On the way', 'En camino'), '1'],
-        [t('Buy', 'Compra'), t('1 can', '1 lata')]),
-    },
-    meals: {
-      tone: 'lilac', pear: 'dinner', label: t('Meal planner', 'Plan de comidas'),
-      headline: t('What’s for dinner|this week?', '¿Qué cenamos|esta semana?'),
-      caption: t('Pick your meals, set the servings and make one grocery list.',
-        'Elige tus comidas, ajusta las porciones y arma una sola lista del súper.'),
-      ...note(t('Dinner for two', 'Cenas para dos'),
-        [t('Monday', 'Lunes'), t('Sheet-pan chicken and broccoli', 'Enfrijoladas con queso fresco')],
-        [t('Tuesday', 'Miércoles'), t('Black bean quesadillas', 'Tostadas de tinga de pollo')]),
-    },
     batch: {
       tone: 'apricot', pear: 'dinner', label: t('Meal prep · iPhone guide', 'Cocina por tandas · Guía para iPhone'),
       headline: t('Cook twice.|Plan the week.', 'Cocina dos días.|Planea la semana.'),
@@ -129,40 +88,6 @@ function cards(locale) {
       ...note(t('This week', 'Esta semana'),
         [t('Sunday', 'Domingo'), t('Lentil soup', 'Sopa de lentejas')],
         [t('Wednesday', 'Miércoles'), t('Chicken tinga', 'Tinga de pollo')]),
-    },
-    scaler: {
-      tone: 'apricot', pear: 'dinner', label: t('Recipe serving calculator', 'Calculadora de porciones'),
-      headline: t('Dinner for two.|Lunch for one.', 'Cena para dos.|Un almuerzo más.'),
-      caption: t('Adjust each ingredient to make one extra serving for tomorrow.',
-        'Ajusta las cantidades para que te alcance para mañana.'),
-      ...note(t('Tomato eggs', 'Huevos con jitomate'), [t('Servings', 'Porciones'), '3'],
-        [t('Eggs', 'Huevos'), '6'], [t('Tomatoes', 'Jitomates'), '1½']),
-    },
-    calculator: {
-      tone: 'apricot', pear: 'detective', label: t('Unit price calculator', 'Calculadora de precio por unidad'),
-      headline: t('Which bag|costs less?', '¿Qué bolsa|cuesta menos?'),
-      caption: t('You need 400 g of rice. Compare the price per kilo and the checkout total.',
-        'Necesitas 400 g de arroz. Compara el precio por kilo y el total en caja.'),
-      ...note(t('Rice · USD', 'Arroz · MXN'), ['2 × 250 g', t('$3.00', '$40')], ['1 × 400 g', t('$2.00', '$28')],
-        [t('Per kilo', 'Por kilo'), t('$6 vs. $5', '$80 vs. $70')]),
-    },
-    estimate: {
-      tone: 'apricot', pear: 'shop', label: t('Grocery cost estimator', 'Calculadora de gastos del súper'),
-      headline: t('Will it fit|my budget?', '¿Me alcanza|para el súper?'),
-      caption: t('One price is missing. How much can you spend on limes?',
-        'Falta un precio. ¿Cuánto puedes gastar en limones?'),
-      ...note(t('Groceries · USD', 'Compra · MXN'), [t('Spending limit', 'Presupuesto'), t('$10.00', '$100')],
-        ['Subtotal', t('$4.90', '$58')], [t('Left for limes', 'Para limones'), t('$5.10', '$42')]),
-    },
-    secondstore: {
-      tone: 'apricot', pear: 'shop', label: t('Two-store calculator', 'Comparador de dos tiendas'),
-      headline: t('Is a second stop|worth it?', '¿Conviene ir a|otra tienda?'),
-      caption: t('Compare your savings with the cost of an extra 15 minutes.',
-        'Compara lo que ahorras con el valor de 15 minutos más de camino.'),
-      ...note(t('Extra stop · USD', 'Otra tienda · MXN'),
-        [t('Cash saved', 'Ahorro en dinero'), t('$4', '$50')],
-        [t('Cost of time', 'Valor del tiempo'), t('$3', '$30')],
-        [t('Net savings', 'Ahorro final'), t('$1', '$20')]),
     },
     period: {
       tone: 'lilac', pear: 'share', label: t('Weekly grocery budget', 'Presupuesto semanal del súper'),
@@ -182,6 +107,42 @@ function cards(locale) {
         [t('Park Market · Nov 1', 'Mercado del Parque · 1 nov'), t('12 tortillas for $3.60', '500 g por $18')],
         [t('Elm Market · Nov 8', 'Súper del Olmo · 8 nov'), t('10 tortillas for $2.80', '400 g por $14')]),
     },
+  };
+}
+
+function toolCards(locale) {
+  const tool = (tone, en, es) => {
+    const [label, headline, caption] = locale === 'es-MX' ? es : en;
+    return { type: 'tool', pear: 'tool-pear-' + tone, tone, label, headline, caption };
+  };
+  return {
+    meals: tool('cook',
+      ['Dinner finder', 'Beans and|tortillas?', 'Try black bean quesadillas for two.'],
+      ['Ideas para cenar', '¿Frijoles y|tortillas?', 'Prepara enfrijoladas con queso fresco.']),
+    pantry: tool('stock',
+      ['Pantry inventory', 'How many|are left?', '8 tortillas − 2 for lunch = 6 for dinner'],
+      ['Inventario de despensa', '¿Cuántas|te quedan?', '8 tortillas − 2 para mañana = 6 para cenar']),
+    calculator: tool('math',
+      ['Pack calculator', 'Six eggs|or a dozen?', '6 for $2.40  ·  12 for $3.60'],
+      ['Calculadora de paquetes', '¿Seis huevos|o la docena?', '6 por $32  ·  12 por $48 MXN']),
+    estimate: tool('math',
+      ['Grocery cost estimator', '$5.10 left|for limes', '$10 budget  ·  $4.90 for beans and tortillas'],
+      ['Cuenta del súper', 'Quedan $42|para limones', 'Frijoles y tortillas  ·  $58 de $100 MXN']),
+    list: tool('stock',
+      ['Grocery list', 'Shop by|aisle', '2 limes  ·  2 tomatoes  ·  3 cans of beans'],
+      ['Lista del súper', 'Compra por|pasillo', '3 limones  ·  2 jitomates  ·  3 latas de frijoles']),
+    restock: tool('stock',
+      ['Pantry restock checklist', 'What’s|running low?', 'Buy 1 can of beans and 2 cartons of milk.'],
+      ['Lista para reponer la despensa', '¿Qué hace|falta?', 'Compra 1 lata de frijoles y 2 cajas de leche.']),
+    secondstore: tool('math',
+      ['Two-store comparison', 'Is the detour|worth it?', '$8 less at checkout  ·  6 more miles'],
+      ['Comparación de dos tiendas', '¿Conviene ir|a otra tienda?', '$90 MXN menos en caja  ·  8 km más']),
+    scaler: tool('cook',
+      ['Recipe scaler', 'Cooking for|one more?', '2 servings need 4 eggs. For 3, use 6.'],
+      ['Calculadora de porciones', '¿Una porción|más?', '4 huevos para 2 personas  ·  6 para 3']),
+    recipes: tool('cook',
+      ['Recipe for two', 'Scrambled eggs|with tomato', '4 eggs  ·  1 tomato  ·  oregano'],
+      ['Receta para dos', 'Huevos con|jitomate', '4 huevos  ·  1 jitomate  ·  orégano']),
   };
 }
 
@@ -221,8 +182,6 @@ const template = `<!doctype html><meta charset="utf-8"><style>
   .phone .pear { width:278px; right:-18px; bottom:9px; }
   .detail .proof { width:364px; border:6px solid white; border-radius:25px; left:32px; top:46px; }
   .detail .pear { width:211px; right:-30px; bottom:-24px; }
-  .dish .proof { width:100%; height:100%; object-fit:cover; transform:none; border-radius:inherit; box-shadow:none; }
-  .dish .pear { width:242px; right:-25px; bottom:-40px; }
   article { position:absolute; top:48px; left:31px; width:415px; padding:31px 26px 23px; background:#fffcf8;
     border-radius:11px; font-size:26px; font-weight:530; letter-spacing:-.016em; }
   article::before { content:""; position:absolute; top:-15px; left:131px; width:150px; height:34px;
@@ -235,14 +194,12 @@ const template = `<!doctype html><meta charset="utf-8"><style>
   .compact .row { min-height:44px; }
   .schedule .row { flex-direction:column; align-items:start; gap:4px; padding-block:12px; }
   small { font-size:20px; font-weight:720; color:#395c25; }
-  .aisles .row { min-height:40px; }
-  .aisles small { display:block; margin:3px 0; }
 </style><header><img src="${icon}" alt="">Room in the Cart</header>
 <section><p class="label"></p><h1></h1><p class="caption"></p></section>
 <aside><article></article><img class="proof" alt=""><img class="pear" alt=""></aside>`;
 
 async function render(card) {
-  const { key, locale, tone, type, label, headline, caption, image, pear, title, rows, aisles } = card;
+  const { key, locale, tone, type, label, headline, caption, image, pear, title, rows } = card;
   const $ = selector => document.querySelector(selector);
   const el = (tag, value) => Object.assign(document.createElement(tag), { textContent: value });
   document.documentElement.lang = locale;
@@ -259,10 +216,9 @@ async function render(card) {
   paper.hidden = !rows;
   if (rows) {
     const schedule = rows.length === 2;
-    paper.className = aisles ? 'aisles' : schedule ? 'schedule' : rows.length > 3 ? 'numbers compact' : 'numbers';
+    paper.className = schedule ? 'schedule' : rows.length > 3 ? 'numbers compact' : 'numbers';
     paper.replaceChildren(el('h2', title));
-    rows.forEach(([name, value], index) => {
-      if (aisles && index !== 1) paper.append(el('small', aisles[index / 2]));
+    rows.forEach(([name, value]) => {
       const row = el('div', '');
       row.className = 'row';
       row.append(el(schedule ? 'small' : 'span', name), el('b', value));
@@ -286,26 +242,92 @@ async function render(card) {
   }
 }
 
+// Free tools use a large pear and a worked example instead of a phone frame.
+const toolTemplate = `<!doctype html><meta charset="utf-8"><style>
+  @font-face { font-family:Figtree; src:url("${figtree}"); font-weight:300 900; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:white; color:#2c192d; font:700 34px/1 Figtree,sans-serif; }
+  .stock { --tone:#edf6d9; --accent:#315724; }
+  .cook { --tone:#f4edfc; --accent:#702356; }
+  .math { --tone:#fff1df; --accent:#823e14; }
+  header { position:absolute; top:54px; left:72px; display:flex; align-items:center; gap:16px;
+    letter-spacing:-1.5px; font-weight:850; }
+  header img { width:68px; height:68px; border-radius:15px; }
+  main { position:absolute; top:177px; left:72px; }
+  .label { font-size:30px; letter-spacing:-.6px; color:var(--accent); display:flex; align-items:center;
+    gap:12px; font-weight:760; }
+  .label::before { content:""; width:28px; height:24px; border-radius:100% 0; background:#93bc3c; }
+  h1 { font-weight:820; line-height:.995; letter-spacing:-.051em; font-size:108px; margin:22px 0 0; }
+  h1 span { display:block; width:max-content; white-space:nowrap; }
+  h1 span+span { color:#7c2159; }
+  footer { position:absolute; left:73px; bottom:67px; white-space:pre; font-size:34px; letter-spacing:-.8px;
+    color:#543d52; font-weight:635; }
+  aside { position:absolute; right:64px; top:107px; width:416px; height:416px; border-radius:50%; background:var(--tone); }
+  aside img { width:455px; height:455px; position:absolute; top:-20px; left:-20px; }
+</style><header><img src="${icon}" alt="">Room in the Cart</header>
+<main><div class="label"></div><h1><span></span><span></span></h1></main>
+<aside><img alt=""></aside><footer></footer>`;
+
+async function renderTool({ key, locale, tone, pear, label, headline, caption }) {
+  const $ = selector => document.querySelector(selector);
+  const bounds = selector => $(selector).getBoundingClientRect();
+  document.documentElement.lang = locale;
+  document.body.className = tone;
+  $('.label').textContent = label;
+  const [start, accent] = headline.split('|');
+  $('h1 span').textContent = start;
+  $('h1 span+span').textContent = accent;
+  $('footer').textContent = caption;
+  $('aside img').src = pear;
+  await Promise.all([...document.images].map(image => image.decode()));
+  await document.fonts.ready;
+
+  // Refit both lines from their original sizes even when rendering a single key.
+  for (const [selector, maxWidth] of [['h1', 590], ['footer', 685]]) {
+    const node = $(selector);
+    node.style.fontSize = '';
+    const scale = Math.min(1, maxWidth / node.scrollWidth);
+    node.style.fontSize = Math.floor(parseFloat(getComputedStyle(node).fontSize) * scale) + 'px';
+  }
+  $('main').style.top = (177 + (288 - bounds('main').height) / 2) + 'px';
+  const heading = bounds('h1'), footer = bounds('footer'), art = bounds('aside img');
+  if (!start || !accent || heading.right + 20 > art.left || heading.bottom + 38 > footer.top ||
+      bounds('.label').top < bounds('header').bottom + 28 || footer.right > 765 ||
+      parseFloat($('h1').style.fontSize) < 74 || parseFloat($('footer').style.fontSize) < 27) {
+    throw Error(`${key} ${locale} exceeds its frame`);
+  }
+}
+
 const keys = process.argv.slice(2);
-const selected = keys.length ? keys : Object.keys(cards(locales[0]));
+const selected = keys.length === 1 && keys[0] === '--tools'
+  ? Object.keys(toolCards(locales[0]))
+  : keys.length ? keys : Object.keys(cards(locales[0]));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BINARY });
 try {
   const page = await browser.newPage({
     viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, offline: true,
   });
-  await page.setContent(template);
+  let currentTemplate;
   const previews = new Map();
   for (const locale of locales) {
     const catalog = cards(locale);
     for (const key of selected) {
       if (!Object.hasOwn(catalog, key)) throw Error('Unknown feature card: ' + key);
       const card = catalog[key];
-      await page.evaluate(render, {
+      const isTool = card.type === 'tool';
+      const layout = isTool ? toolTemplate : template;
+      // Repaint the whole tool card so no glyph edges remain from a wider previous headline.
+      if (isTool || layout !== currentTemplate) {
+        await page.setContent(layout);
+        currentTemplate = layout;
+      }
+      const pear = isTool || card.pear.startsWith('plan-') ? card.pear : 'feature-pear-' + card.pear;
+      await page.evaluate(isTool ? renderTool : render, {
         ...card, locale, key,
         image: card.image && await asset(card.image),
-        pear: await asset((card.pear.startsWith('plan-') ? '' : 'feature-pear-') + card.pear + '.webp'),
+        pear: await asset(pear + '.webp'),
       });
-      const bytes = await page.screenshot({ type: 'jpeg', quality: card.type === 'dish' ? 86 : 92 });
+      const bytes = await page.screenshot({ type: 'jpeg', quality: 92 });
       const file = `share-${key}-${locale}.jpg`;
       if (bytes.length >= 220_000) throw Error(file + ' exceeds 220 KB');
       previews.set(file, bytes);

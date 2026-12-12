@@ -1,8 +1,12 @@
 import {sheetPricing, validTrip, returnEstimate, packTargets} from './shopping-prices.mjs';
 import {purchaseText} from './pack-amounts.mjs';
-import {scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
-export {worksheetPriceBasis};
+import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
+export {worksheetPriceBasis};
+
+function priceOption(quantity) {
+  return worksheetPriceBasis(quantity) || foodPriceOption(quantity);
+}
 
 // Quantities have six decimal places. Round each purchased line to the nearest cent.
 const quantityScale = 1_000_000n;
@@ -68,7 +72,7 @@ export function mergeWorksheet(previous, worksheetRows) {
       for (const [code, price] of Object.entries(pricing.prices)) {
         if (!sameBasis || prices[code] === undefined || prices[code] === previousPricing?.prices[code]) prices[code] = price;
       }
-      const editedQty = sameBasis && previousPricing && old.qty !== previousPricing.count;
+      const editedQty = sameBasis && previousPricing && old.qty.trim() && old.qty !== previousPricing.count;
       return {...old, id, name:!replacedBasis && old && old.sourceName && old.name !== old.sourceName ? old.name : name,
         qty:editedQty ? old.qty : pricing.count, prices, basisLabel:pricing.basisLabel, sheetPricing:pricing,
         sourceName:name, sourceQty:originalQty, listReturn:pricing.purchase?.entryId && !row.id.startsWith('estimate:') ? {...pricing,rowId:row.id} : undefined, reviewHold:false,
@@ -81,9 +85,11 @@ export function mergeWorksheet(previous, worksheetRows) {
     const entry = {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
     if (dinnerNeed) entry.dinnerNeed = true;
     if (old?.sourceName === name && old.priceBasis) {
-      const basis = worksheetPriceBasis(originalQty);
+      const basis = priceOption(originalQty);
       if (basis?.unit === old.priceBasis) {
         entry.priceBasis = basis.unit;
+        if (old.unitLabel) entry.unitLabel = old.unitLabel;
+        if (old.sourceCount) entry.sourceCount = basis.qty;
         entry.qty = basis.qty;
         entry.prices = old.prices;
       }
@@ -147,13 +153,28 @@ export function enhanceEstimate(section) {
   let reviewedSheet;
   let lastEditedRow;
   let packChoices = new Map();
+  let savedPrices = new Map();
+  // A count applies to all currencies. Clearing it cannot invalidate a price
+  // already attached to the list or entered in a different currency.
+  function missingCount(entry) {
+    if (entry.qty.trim()) return false;
+    const rowId = entry.listReturn?.rowId || (entry.id.startsWith('sheet:') ? entry.id.slice(6) : 'estimate:' + entry.id);
+    return [entry.prices, entry.listReturn?.prices, entry.sheetPricing?.prices, entry.packPrices, savedPrices.get(rowId)]
+      .some(prices => prices && Object.values(prices).some(price => typeof price === 'string' && price.trim()));
+  }
+  function reviewedReturn(sheet) {
+    const rows = draft.rows.filter(entry => !missingCount(entry));
+    return returnEstimate(sheet, {...draft, rows}, c.each, packChoices);
+  }
   function previewReturn(message = '', changedChoice = '') {
     if (!changedChoice) {
       reviewedSheet = existingDraft(listKey, data => validSheet(data, 'list'));
+      savedPrices = new Map((reviewedSheet?.rows || []).map(row => [row.id, sheetPricing(row)?.prices]));
       packChoices = new Map();
     }
     const candidates = new Map();
     for (const entry of draft.rows) {
+      if (missingCount(entry)) continue;
       const options = packTargets(reviewedSheet && !reviewedSheet.sampleOnly ? reviewedSheet.rows : [], entry);
       if (!options.length) continue;
       candidates.set(entry.id,options);
@@ -162,7 +183,7 @@ export function enhanceEstimate(section) {
       if (!packChoices.has(entry.id) && suggested && ![...packChoices.values()].includes(suggested.id))
         packChoices.set(entry.id, suggested.id);
     }
-    const result = reviewedSheet === undefined ? null : returnEstimate(reviewedSheet, draft, c.each, packChoices);
+    const result = reviewedSheet === undefined ? null : reviewedReturn(reviewedSheet);
     const lines = result?.included || [];
     const items = lines.map(line => {
       const li = document.createElement('li');
@@ -217,7 +238,17 @@ export function enhanceEstimate(section) {
     returnPanel.querySelector('[data-return-lines]').replaceChildren(...items);
     const skipped = result?.skipped || [];
     setText(returnPanel.querySelector('[data-return-skipped]'), skipped.length ? c.returnSkip + ' · ' + skipped.join(', ') : '');
-    setText(returnPanel.querySelector('[data-return-message]'), message || (result ? lines.length ? '' : c.returnNone : c.returnError));
+    const pending = returnPanel.querySelector('[data-return-pending]');
+    pending.replaceChildren();
+    for (const [i, entry] of draft.rows.entries()) {
+      if (entry.example || entry.reviewHold || !entry.name.trim() || !missingCount(entry)) continue;
+      const link = document.createElement('a');
+      link.href = '#' + list.children[i].querySelector('[data-qty]').id;
+      link.textContent = c.missingCount + ' · ' + entry.name;
+      pending.append(link);
+    }
+    const empty = !lines.length && !pending.childElementCount;
+    setText(returnPanel.querySelector('[data-return-message]'), message || (!result ? c.returnError : empty ? c.returnNone : ''));
     returnSave.disabled = !lines.length;
     returnPanel.hidden = false;
     returnReview.setAttribute('aria-expanded', 'true');
@@ -244,7 +275,7 @@ export function enhanceEstimate(section) {
       previewReturn(c.returnChanged);
       return;
     }
-    const result = returnEstimate(current, draft, c.each, packChoices);
+    const result = reviewedReturn(current);
     if (result.included.length) {
       const prior = new Map((current?.rows || []).map(row => [row.id,row]));
       result.draft.rows = result.draft.rows.map(row => sameReturnedPurchase(prior.get(row.id),row) ? prior.get(row.id) : row);
@@ -347,7 +378,7 @@ export function enhanceEstimate(section) {
     }
     controls.hidden = entry.sourceQty === undefined || (!entry.dinnerNeed && scaled(entry.sourceQty, 6) > 0n);
     if (controls.hidden) return;
-    const basis = worksheetPriceBasis(entry.sourceQty);
+    const basis = priceOption(entry.sourceQty);
     const confirmed = basis && entry.priceBasis === basis.unit;
     const unit = basis ? c.units[basis.unit] : '';
     const original = sourceLabel + ' · ' + (entry.sourceQty || c.emptyQty);
@@ -408,7 +439,8 @@ export function enhanceEstimate(section) {
       if (unitPrice === null) missing.push({label, field: row.querySelector('[data-price]')});
       if (!validQuantity) incomplete.push({label, field: row.querySelector('[data-qty]')});
       markError(row.querySelector('[data-price]'), invalidPrice ? c.priceError : '');
-      markError(row.querySelector('[data-qty]'), validQuantity || pendingSource ? '' : c.qtyError);
+      const needsCount = pendingSource && unitPrice !== null;
+      markError(row.querySelector('[data-qty]'), needsCount ? c.needsQty : validQuantity || pendingSource ? '' : c.qtyError);
       row.querySelector('legend').textContent = id;
       row.querySelector('[data-remove]').setAttribute('aria-label', c.remove + ' ' + label);
       row.querySelector('[data-line-total]').textContent = lineTotal;
@@ -455,13 +487,20 @@ export function enhanceEstimate(section) {
       : c.included.replace('{count}', count).replace('{total}', total);
     const details = section.querySelector('[data-priced-details]');
     details.hidden = !count;
-    section.querySelector('[data-none-included]').hidden = Boolean(count);
+    section.querySelector('[data-none-included]').hidden = Boolean(count || incomplete.length);
     setText(details.querySelector('[data-included]'), included);
     details.querySelector('[data-priced-lines]').replaceChildren(priced);
     const invalidLimit = result.cap === null && limit.value.trim() !== '';
     markError(limit, invalidLimit ? c.priceError : '');
     const under = result.balance === null || result.balance >= 0n;
     section.querySelector('#trip-total').toggleAttribute('data-over-budget', !under);
+    // The visual gauge mirrors the exact amounts below. A zero limit has no ratio.
+    const spent = section.querySelector('.te-spent');
+    spent.hidden = !result.cap;
+    if (result.cap) {
+      spent.max = Number(result.cap);
+      spent.value = Number(under ? result.subtotal : result.cap);
+    }
     const balanceKey = under ? 'available' : 'over';
     let label = c[balanceKey];
     if (result.balance !== null && (missing.length || incomplete.length)) {
@@ -473,6 +512,16 @@ export function enhanceEstimate(section) {
     setSummaryAmount(section.querySelector('[data-subtotal]'), format(result.subtotal));
     setSummaryAmount(section.querySelector('[data-editor-subtotal]'), format(result.subtotal));
     setSummaryAmount(section.querySelector('[data-entry-subtotal]'), format(result.subtotal));
+    // An unconfirmed purchase is different from a confirmed free item.
+    const pending = !count && incomplete.length > 0 &&
+      (missing.length < total || list.querySelector('[data-price-basis]:not([hidden])') !== null);
+    for (const field of section.querySelectorAll('[data-cost-label]')) {
+      setText(field, pending ? c.pendingSubtotal : field.tagName === 'DT' ? c.known : 'Subtotal');
+    }
+    for (const amount of section.querySelectorAll('[data-subtotal], [data-editor-subtotal], [data-entry-subtotal]')) {
+      amount.hidden = pending;
+    }
+    if (pending) spent.hidden = true;
     setText(section.querySelector('#trip-summary-heading'), result.cap === null ? c.costHeading : c.summaryHeading);
     section.querySelector('[data-budget-balance]').hidden = result.balance === null;
     setText(section.querySelector('[data-balance-label]'), label);
@@ -508,7 +557,8 @@ export function enhanceEstimate(section) {
     }
     const detail = missingNote.textContent;
     const budget = result.balance === null ? (invalidLimit ? c.priceError : c.noLimit) : label + ' ' + balance;
-    const summary = [c.known + ' ' + format(result.subtotal), budget, included, detail].join('. ');
+    const summary = pending ? [c.pendingSubtotal, budget, detail].join('. ')
+      : [c.known + ' ' + format(result.subtotal), budget, included, detail].join('. ');
     clearTimeout(announcement);
     if (announceNow || !status.textContent) setText(status, summary);
     else if (status.textContent !== summary) announcement = setTimeout(() => setText(status, summary), 350);
@@ -607,7 +657,7 @@ export function enhanceEstimate(section) {
     if (basisButton) {
       const row = basisButton.closest('[data-trip-row]');
       const entry = draft.rows.find(item => item.id === row.dataset.rowId);
-      const basis = worksheetPriceBasis(entry.sourceQty);
+      const basis = priceOption(entry.sourceQty);
       const confirmed = entry.priceBasis === basis.unit;
       // A price entered for a different pack size cannot be reused for this unit.
       if (confirmed || entry.qty) entry.prices = {};

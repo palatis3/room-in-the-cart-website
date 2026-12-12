@@ -1048,12 +1048,14 @@ if (repeat) {
   const es = document.documentElement.lang === 'es-MX';
   const toggle = repeat.querySelector('input');
   const servings = document.querySelector('[data-recipe-servings]');
+  const planServings = document.querySelector('[data-recipe-plan-servings]');
   function showRecipeList() {
     const twice = toggle.checked;
     const url = new URL(servings.href);
     if (twice) url.searchParams.set('repeat', '1');
     else url.searchParams.delete('repeat');
     servings.href = url.href;
+    if (planServings) planServings.href = servings.href;
     document.querySelector('[data-recipe-once]').hidden = twice;
     document.querySelector('[data-recipe-twice]').hidden = !twice;
     document.querySelector('[data-recipe-total]').textContent = es
@@ -1076,6 +1078,7 @@ if (repeat) {
   }
   toggle.addEventListener('change', () => { showRecipeList(); rememberRepeat(); });
   servings.addEventListener('click', rememberRepeat);
+  planServings?.addEventListener('click', rememberRepeat);
   window.addEventListener('pageshow', restoreRepeat);
   restoreRepeat();
   repeat.hidden = false;

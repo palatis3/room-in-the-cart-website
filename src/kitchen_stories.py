@@ -1,5 +1,7 @@
 """Editorial openings for the bilingual iPhone guides and browser tools."""
 from html import escape
+import json
+from pathlib import Path
 
 from feature_chapters import CHAPTERS
 from responsive_media import screen_sources
@@ -56,7 +58,12 @@ GUIDE_PATHS = {
     )),
 }
 GUIDES = set(GUIDE_PATHS)
-TOOLS = {"pantry", "meals", "list", "recipes", "calculator", "estimate", "secondstore", "restock", "scaler"}
+TOOL_FAMILY = {
+    "pantry": "stock", "restock": "stock", "list": "stock",
+    "meals": "cook", "scaler": "cook", "recipes": "cook",
+    "calculator": "costs", "estimate": "costs", "secondstore": "costs",
+}
+TOOLS = set(TOOL_FAMILY)
 PAGES = GUIDES | TOOLS
 
 
@@ -145,10 +152,58 @@ def intro(locale, key, question, lead, actions, figure, *, access="free", fragme
 {guide_sections(locale, key)}'''
 
 
-def tool_intro(locale, heading, lead, actions="", *, css_class="", heading_id="", visual=""):
+TOOL_CAPTURES = {
+    (item["key"], item["locale"]): item
+    for item in json.loads(Path(__file__).with_name("webtool-screens.json").read_text(encoding="utf-8"))["captures"]
+}
+
+
+def tool_screen(locale, key):
+    capture = TOOL_CAPTURES[key, locale]
+    small, large = capture["preview"], capture["large"]
+    alt = escape(capture["alt"])
+    action = local(locale, "Enlarge iPhone example", "Ampliar ejemplo del iPhone")
+    return f'''<figure class="ft-example">
+<a href="{large['path']}" data-zoom data-zoom-alt="{alt}">
+<img src="{small['path']}" width="{small['width']}" height="{small['height']}"
+loading="lazy" decoding="async" alt="{alt}">
+<span>{action} <span aria-hidden="true">↗</span></span></a>
+<figcaption>{escape(capture["caption"])}</figcaption></figure>'''
+
+
+# The four field guides already show this illustration beside their own steps.
+TOOL_FOLLOWUPS = {
+    "restock": ("Count one shelf at a time", "Cuenta un estante a la vez"),
+    "scaler": ("Planning dinner for a few more?", "¿Vienen más personas a cenar?"),
+    "estimate": ("What’s missing from the total?", "¿Qué falta en el total?"),
+    "calculator": ("What if you need more eggs?", "¿Y si necesitas más huevos?"),
+    "secondstore": ("Include the extra drive", "Incluye la vuelta extra"),
+}
+
+
+def tool_followup(locale, key):
+    title = escape(local(locale, *TOOL_FOLLOWUPS[key]))
+    preview = local(locale, "iPhone preview", "Avance para iPhone")
+    note = local(locale, "The app and browser work separately. Your entries here won’t sync to the app.",
+                 "La app y el navegador funcionan por separado. Lo que anotes aquí no se pasa a la app.")
+    plans = local(locale, "See iPhone plans", "Ver planes para iPhone")
+    return f'''<section class="ft-next wrap" aria-labelledby="ft-next-title"><div>
+<p class="ft-label">{preview}</p><h2 id="ft-next-title">{title}</h2><p>{note}</p>
+<a class="text-link" href="{route("free",locale)}#compare-plans">{plans} <span aria-hidden="true">→</span></a>
+</div>{tool_screen(locale, key)}</section>'''
+
+
+def tool_intro(locale, heading, lead, actions="", *, tool_key, css_class="", heading_id="", visual=""):
     title_id = f' id="{heading_id}"' if heading_id else ""
-    return f'''<header class="ks-workspace-intro {css_class}"><div class="ks-copy fg-hero-copy">
-<p class="ks-kicker">{local(locale, "Free browser tool", "Herramienta gratis en el navegador")}</p>
+    family = TOOL_FAMILY[tool_key]
+    pear = "math" if family == "costs" else family
+    art = f'<img class="ft-pear" alt="" width="480" height="480" src="/assets/tool-pear-{pear}.webp">'
+    if tool_key == "list":
+        visual = art.replace("ft-pear", "grocery-cart-art")
+        art = ""
+    label = local(locale, "Free browser tools", "Herramientas gratis en el navegador")
+    return f'''<header class="ks-workspace-intro {css_class}"><div class="ks-copy fg-hero-copy">{art}
+<p class="ks-kicker"><a href="{route("features",locale)}#web-tools"><span aria-hidden="true">←</span> {label}</a></p>
 <h1{title_id}>{escape(heading)}</h1><p class="ks-lead">{escape(lead)}</p>{actions}</div>{visual}</header>'''
 
 
@@ -167,7 +222,7 @@ def pack_intro(locale):
     return tool_intro(locale,
         t("Which pack costs less?", "¿Qué paquete conviene?"),
         t("Unit price and checkout total.", "Precio por unidad y total en caja."),
-        actions, css_class="tool-intro ks-pack-intro", visual=art)
+        actions, css_class="tool-intro ks-pack-intro", visual=art, tool_key="calculator")
 
 
 def tool_plan_note(locale, plan, note):

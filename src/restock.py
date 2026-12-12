@@ -58,8 +58,8 @@ def render(locale):
             inputs.append(f'<label for="{field_id}">{label}<input id="{field_id}" name="{field}" '
                           f'type="text" inputmode="numeric" maxlength="15" value="{value}" '
                           f'aria-describedby="restock-error-{index}"></label>')
-        row_title = t(f"Food {index}", f"Alimento {index}")
-        cards.append(f'''<fieldset data-restock-row data-unit-one="{singular}" data-unit-many="{plural}"><legend>{row_title} · {escape(name)}</legend>
+        row_title = t(f"Example {index}", f"Ejemplo {index}")
+        cards.append(f'''<fieldset data-restock-row data-unit-one="{singular}" data-unit-many="{plural}"><legend><span data-row-label>{row_title}</span><span data-row-name>{escape(name)}</span></legend>
 <label for="restock-{index}-food">{t("Food and pack size", "Alimento y tamaño del paquete")}
 <input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
 <div class="restock-fields">{"".join(inputs)}</div>
@@ -71,8 +71,10 @@ def render(locale):
         counts = "".join(f'<div><dt>{label}</dt><dd data-amount="{key}">{value}</dd></div>'
                          for label, key, value in zip([*labels, t("Free to use now", "Disponible hoy")],
                                                       [*(field[0] for field in FIELDS), "available"], sums))
-        summaries.append(f'''<li data-restock-result><div class="restock-line"><strong data-result-name>{name}</strong>
-<span>{t("To buy", "Por comprar")} <b data-result-buy>{buy}</b> <span data-result-unit>{unit}</span></span></div><dl>{counts}</dl></li>''')
+        summaries.append(f'''<li data-restock-result><div class="restock-line"><strong data-result-name id="restock-food-{index}">{name}</strong>
+<span data-restock-quantity><span data-quantity-label>{t("To buy", "Por comprar")}</span> <b data-result-buy>{buy}</b> <span data-result-unit>{unit}</span></span>
+<button type="button" hidden data-restock-use aria-describedby="restock-food-{index}">{t("Use example", "Usar ejemplo")} · {buy} {unit}</button>
+<a href="#restock-{index}-food" class="stock-edit" id="stock-edit-{index}" aria-labelledby="stock-edit-{index} restock-food-{index}">{t("Edit", "Editar")}</a></div><dl>{counts}</dl></li>''')
 
     copy = {
         "equation": equation, "receive": receive, "shelfAction": shelf_action,
@@ -82,6 +84,9 @@ def render(locale):
         "yourCounts": t("Your shelf counts", "Tus cantidades"),
         "exampleList": t("What to buy in this example", "Qué comprar en este ejemplo"),
         "yourList": t("What to buy", "Lo que falta comprar"),
+        "example": t("Example", "Ejemplo"),
+        "addExamples": t("Add the example items to my list", "Agregar los ejemplos a mi lista"),
+        "add": t("Add what I need to my list", "Agregar lo que falta a mi lista"),
         "received": t("Moved one pack to the shelf. {shelf} on hand, {incoming} on the way.", "Pasaste un paquete a la alacena. Hay {shelf} en casa y {incoming} en camino."),
         "whole": t("Use whole packs. Enter 0, 1, 2 or more.", "Cuenta paquetes enteros. Escribe 0, 1, 2 o más."),
         "edit": t("Edit my counts", "Cambiar mis cantidades"),
@@ -90,7 +95,7 @@ def render(locale):
         "pending": t("Check this row", "Revisa este renglón"),
         "buy": t("To buy", "Por comprar"),
         "pack": t("pack", "paquete"), "packs": t("packs", "paquetes"),
-        "noShortage": t("You have enough of all three foods.", "Tienes suficiente de los tres alimentos."),
+        "noShortage": t("You have enough of the foods you counted.", "Tienes suficiente de los alimentos que contaste."),
         "fixRows": t("Check the marked amounts before adding food to your list.", "Revisa las cantidades marcadas antes de agregar alimentos a tu lista."),
         "transferError": t("We couldn’t update your list. Open it to enter the amounts yourself.", "No pudimos actualizar tu lista. Ábrela para anotar las cantidades."),
         "unnamed": t("Food", "Alimento"),
@@ -99,7 +104,6 @@ def render(locale):
         "unsaved": t("This browser can’t save these edits. Print a copy to keep them.", "Este navegador no puede guardar los cambios. Imprime una copia para conservarlos."),
     }
     config = json.dumps(copy, ensure_ascii=False).replace("<", "\\u003c")
-    crumb = f'<a class="back-link" href="{route("features", locale)}">{t("← Features", "← Funciones")}</a>'
 
     actions = f"""<div class="restock-links"><a class="text-link" href="#restock-results" data-restock-start>{t("See the three shelf counts", "Ver la cuenta de los tres alimentos")}</a>
 <a class="text-link" href="#restock-results" data-restock-review hidden>{t("See what to buy", "Ver qué comprar")}</a></div>"""
@@ -109,7 +113,7 @@ def render(locale):
     opening = stories.tool_intro(locale, title,
         t("Count every pack on the shelf, including any saved for a meal. How many packs do you want left after you set some aside?",
           "Cuenta todos los que hay en la alacena, incluso los apartados. ¿Cuántos paquetes quieres que queden después de apartar los de tus comidas?"),
-        actions, css_class="restock-intro", heading_id="restock-title")
+        actions, css_class="restock-intro", heading_id="restock-title", tool_key="restock")
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
 <script>
 {{
@@ -123,10 +127,10 @@ def render(locale):
   document.addEventListener('DOMContentLoaded', () => delete checklist.dataset.restoring, {{once:true}});
 }}
 </script>
-{crumb}{opening}
+{opening}
 <div class="restock-work">
 <section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{copy["exampleCounts"]}</h2>
-<p>{t("Check all three rows. Use one pack size per row and enter 0 for none.", "Revisa los tres renglones. Usa un tamaño de paquete por renglón y escribe 0 si no hay.")}</p>
+<p>{t("Change the foods and pack sizes to match your shelf. Count whole packs and enter 0 for none.", "Cambia los alimentos y tamaños según lo que tengas en casa. Cuenta paquetes enteros y escribe 0 si no hay.")}</p>
 <div class="restock-rows">{"".join(cards)}</div><p>{t("Under Still on the way, count only packs you’ve already ordered. When one arrives, mark it received to move it to the shelf.", "En «Viene en camino», cuenta solo los paquetes que ya pediste. Cuando llegue uno, márcalo como recibido para sumarlo a lo que hay en casa.")}</p><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
 <p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section>
 <section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{copy["exampleList"]}</h2>
@@ -134,11 +138,12 @@ def render(locale):
 <button type="button" class="restock-breakdown" data-restock-breakdown hidden aria-expanded="false" aria-controls="restock-ledger">{t("Show shelf counts", "Mostrar cantidades de la despensa")}</button>
 <ul class="restock-ledger" id="restock-ledger">{"".join(summaries)}</ul>
 
-<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{t("Add what I need to my list", "Agregar lo que falta a mi lista")}&nbsp;→</button>
+<div class="restock-transfer"><button class="button" type="button" data-restock-add hidden data-list-url="{route('list',locale)}#worksheet">{copy["addExamples"]}&nbsp;→</button>
+<p data-restock-scope hidden>{t("Only the foods you edit or choose go on your list.", "Solo se agregan los alimentos que cambies o elijas.")}</p>
 <p data-restock-feedback role="status"></p><a class="text-link" href="{route('list',locale)}#worksheet">{t("Enter an amount myself", "Anotar una cantidad a mano")}</a></div>
 <div class="restock-snapshot" hidden>
 <div class="k-shelf" aria-hidden="true"><i></i><i></i><i></i></div>
-<p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<strong data-available-foods></strong></p>
+<p>{t("Foods you can use now", "Alimentos que puedes usar ahora")}<span data-restock-sample-count> {t("(including examples)", "(incluye ejemplos)")}</span><strong data-available-foods></strong></p>
 </div>
 <button type="button" data-restock-print hidden>{t("Print my restock checklist", "Imprimir lo que falta comprar")}</button>
 <noscript><p>{t("Print this example from your browser. To use it on paper, cross out the sample counts and write your own.", "Imprime este ejemplo desde tu navegador. Para usarlo en papel, tacha las cantidades de muestra y anota las tuyas.")}</p></noscript>

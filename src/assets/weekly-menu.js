@@ -244,6 +244,19 @@ function quickSummary(label, missing) {
   return [label, ...missing.map(line => line.replace(/ (\S+)$/, '\u00a0$1'))].join(' · ');
 }
 
+// Use the same two-serving recipes and units as the weekly menu. These
+// amounts describe the dish, separate from the quantities still to buy.
+function mealAmounts(locale, meal) {
+  return meal.ingredients.map(({name, amount, unit}) =>
+    [h(name), quantity(locale, round(amount * meal.servings / 2), unit)]);
+}
+
+function dinnerContext(locale, day, servings) {
+  const label = weeks[locale].days[day];
+  const heading = locale === 'es-MX' ? 'Cena del ' + label.toLowerCase() : label + ' dinner';
+  return h(heading + ' · ' + servingCount(locale, servings));
+}
+
 function matchResults(locale, foods, day, servings, priorImports = new Set(), sample = false) {
   const t = (en, es) => tr(locale, en, es);
   const {days} = weeks[locale];
@@ -256,14 +269,19 @@ function matchResults(locale, foods, day, servings, priorImports = new Set(), sa
       '<li>' + h(line.name) + ' · ' + h(line.quantity) + '</li>').join('');
     const listAction = missing ? t('Shop for this dinner only', 'Comprar solo para esta cena')
       : t('Update this dinner’s list', 'Actualizar la lista de esta cena');
+    const amounts = mealAmounts(locale, recipe(locale, meal.id, servings))
+      .map(([name, amount]) => '<div><dt>' + name + '</dt><dd>' + amount + '</dd></div>').join('');
     const hasList = priorImports.has('dinner:' + meal.id + ':' + locale);
-    return `<article class="wm-match" data-match-id="${meal.id}"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 id="wm-result-${h(meal.id)}" tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
+    return `<article class="wm-match" data-match-id="${meal.id}"><div class="wm-dinner-overview"><span class="wm-draw-label" hidden>${t('Dinner draw', 'Ruleta de cenas')}</span><h3 id="wm-result-${h(meal.id)}" tabindex="-1">${h(meal.title)}</h3><p>${h(meal.note)}</p>
       ${sample ? '<small>' + t('Uses example ingredients', 'Incluye ingredientes de ejemplo') + '</small>' : ''}
       <strong data-match-shortage>${missing ? t('Still needed', 'Te falta') : t('You have enough for this dinner.', 'Te alcanza para esta cena.')}</strong>
-      ${missing ? '<ul>' + missing + '</ul>' : ''}
+      ${missing ? '<ul>' + missing + '</ul>' : ''}</div>
+      <div class="wm-dinner-actions">
       <button type="button" class="wm-action wm-interactive" data-use-match="${meal.id}" aria-label="${h(action + ' · ' + meal.title)}">${h(action)}</button>
       ${missing || hasList ? `<button type="button" class="wm-text wm-interactive" data-shop-match="${meal.id}" aria-label="${h(listAction + ' · ' + meal.title)}">${h(listAction)}</button><p data-match-feedback role="status" hidden></p>` : ''}
-      ${meal.id === 'quesadillas' ? '<a href="#black-bean-quesadillas">Cook the black bean quesadillas ↓</a>' : meal.id === 'enfrijoladas' ? '<a href="#enfrijoladas">Preparar las enfrijoladas ↓</a>' : ''}</article>`;
+      </div><div class="wm-dinner-recipe"><details class="wm-dinner-amounts"><summary>${t('Ingredients for ', 'Ingredientes para ')}${servingCount(locale, servings)}</summary>
+      <dl>${amounts}</dl></details>
+      ${meal.id === 'quesadillas' ? '<a href="#black-bean-quesadillas">Cook the black bean quesadillas ↓</a>' : meal.id === 'enfrijoladas' ? '<a href="#enfrijoladas">Preparar las enfrijoladas ↓</a>' : ''}</div></article>`;
   }).join('');
 }
 
@@ -317,11 +335,12 @@ function ingredientFinder(locale, state, personal) {
     </div>
     <fieldset class="wm-suggestions wm-finder-lock" disabled>
     <div class="wm-match-options">
+    <p data-dinner-context>${dinnerContext(locale, 0, state.nights[0].servings)}</p>
     <div class="wm-draw wm-interactive"><button type="button" class="wm-action" data-draw-dinner aria-controls="wm-match-results">${t('Pick a dinner for me', 'Elige una cena por mí')}</button>
     <span>${t('You decide whether to schedule it.', 'Tú decides si la programas.')}</span></div></div>
     <div class="wm-results" id="wm-match-results" data-match-results data-language-anchor="#ingredient-dinners">${matchResults(locale, foods, 0, state.nights[0].servings, new Set(), !personal)}</div>
     </fieldset>
-    <p class="wm-finder-foot">${t('Add a dinner to the menu to include it in the weekly list. We use the amounts already on that list first, then your dinner counts.', 'Agrega una cena al menú para incluirla en la lista semanal. Primero usamos lo que ya anotaste en esa lista. Para los demás alimentos, usamos lo que contaste para la cena.')}</p>
+    <p class="wm-finder-foot">${t('Add a dinner to include it in the week. We use the amounts on your weekly list first, then your dinner counts. Shopping for one dinner leaves the menu unchanged.', 'Al agregar una cena al menú, usamos primero las cantidades de la lista semanal y luego las que anotaste para cenar. Si compras solo para esa cena, el menú sigue igual.')}</p>
     </section>`;
 }
 
@@ -339,10 +358,10 @@ function featuredRecipe(locale, servings = 2) {
     'Warm a skillet over medium heat. Toast the folded tortillas in batches, about 2–3 minutes on each side, until golden and the cheese melts. Serve two per person.',
   ];
   return `<section class="wm-cook" data-servings="${servings}" data-language-anchor="#${es ? 'black-bean-quesadillas' : 'enfrijoladas'}" aria-labelledby="${id}"><h2 id="${id}" tabindex="-1">${h(meal.title)}</h2>
-    <p>${es ? 'Para ' + servings + (servings === 1 ? ' persona' : ' personas') : 'Serves ' + servings}</p>
-    <h3>${es ? 'Ingredientes' : 'Ingredients'}</h3><ul>${meal.ingredients.map(({name,amount,unit}) => '<li>' + h(name) + ' · ' + quantity(locale, round(amount * servings / 2), unit) + '</li>').join('')}</ul>
-    <h3>${es ? 'Preparación' : 'How to cook it'}</h3><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>
-    <a href="#ingredient-dinners">${es ? 'Ver qué me falta para cenar' : 'Check what I still need for dinner'} ↑</a></section>`;
+    <div><p>${es ? 'Para ' + servings + (servings === 1 ? ' persona' : ' personas') : 'Serves ' + servings}</p>
+    <h3>${es ? 'Ingredientes' : 'Ingredients'}</h3><ul>${mealAmounts(locale, meal).map(([name, amount]) => '<li>' + name + ' · ' + amount + '</li>').join('')}</ul></div>
+    <div class="cook-directions"><h3>${es ? 'Preparación' : 'How to cook it'}</h3><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>
+    <a href="#ingredient-dinners">${es ? 'Ver qué me falta para cenar' : 'Check what I still need for dinner'} ↑</a></div></section>`;
 }
 
 function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy = false) {
@@ -372,7 +391,8 @@ function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy
     <p class="wm-pantry-note">${pantryNote}</p>`}
     </section><section class="wm-list" id="weekly-groceries" aria-labelledby="wm-list-title">
     <div class="wm-panel-head"><h2 id="wm-list-title">${t('Weekly shopping list', 'Lista de compras semanal')}</h2>
-    <p>${t('Open a food to check what you have and what you’ll pay.', 'Abre un alimento para revisar cuánto tienes y cuánto pagarías.')}</p></div>
+    <p>${t('Open a food to check what you have and what you’ll pay.', 'Abre un alimento para revisar cuánto tienes y cuánto pagarías.')}</p>
+    <a class="wm-interactive" href="#wm-list-actions">${t('Shop or print this list', 'Usar o imprimir esta lista')} <span aria-hidden="true">↓</span></a></div>
     <div class="wm-subtotal" data-subtotal>${subtotal(locale, rows)}</div>
     <p class="wm-pricing">${personal ? t('Use the price for one pack or one unit. Leave a price blank if you still need to check it.', 'Anota el precio de un paquete o una unidad. Si todavía no sabes el precio, déjalo en blanco.') : t('These are sample US prices for December 2026. Prices you enter go with your grocery list. If you need 20 oz of broccoli and the bags hold 12 oz each, the list counts two bags.', 'Son precios de ejemplo en México, de diciembre de 2026. Los precios que anotes se guardan con tu lista del súper. Si te faltan 20 tortillas y el paquete trae 12, la lista cuenta dos paquetes.')}</p>
     <div class="wm-column-labels"><span>${t('Grocery', 'Producto')}</span><span>${t('To buy', 'Por comprar')}</span></div>
@@ -380,7 +400,7 @@ function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy
     <details class="wm-interactive wm-extra"><summary>+ ${t('Add a grocery', 'Agregar un producto')}</summary>
     <form data-extra-form>${ingredientRow(locale, undefined, false)}
     <button type="submit" class="wm-action">${t('Add to list', 'Agregar a la lista')}</button></form></details>
-    <div class="wm-actions wm-interactive"><button type="button" class="wm-action" data-weekly-shop>${t('Shop this week’s list', 'Llevar la lista al súper')}</button><button type="button" class="wm-action" data-weekly-print>${t('Print menu and list', 'Imprimir menú y lista')}</button><small data-storage></small></div>
+    <div class="wm-actions wm-interactive" id="wm-list-actions" tabindex="-1"><button type="button" class="wm-action" data-weekly-shop>${t('Shop this week’s list', 'Llevar la lista al súper')}</button><button type="button" class="wm-action" data-weekly-print>${t('Print menu and list', 'Imprimir menú y lista')}</button><small data-storage></small></div>
     </section></div>
     ${featuredRecipe(locale)}
     <p class="wm-print-warning" data-print-warning></p>
@@ -629,8 +649,13 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     root.querySelector('[data-enter-amounts]').hidden = !pantryEntry || !finder.querySelector('#wm-first-amount');
     const sheet = readDraft(worksheetKey('list'));
     const priorImports = new Set(Array.isArray(sheet?.rows) ? sheet.rows.map(row => row?.recipeSource?.recipeKey) : []);
+    root.querySelector('[data-dinner-context]').textContent = dinnerContext(locale, day, servings);
+    const expandedMeals = [...matchResultsBox.querySelectorAll('details[open]')].map(details => details.closest('[data-match-id]').dataset.matchId);
     matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings, priorImports, sample)
       : '<p>' + t('Enter a quantity of zero or more for each ingredient.', 'Anota una cantidad de cero o más para cada ingrediente.') + '</p>';
+    for (const card of matchResultsBox.querySelectorAll('[data-match-id]')) {
+      if (expandedMeals.includes(card.dataset.matchId)) card.querySelector('.wm-dinner-amounts').open = true;
+    }
     const cook = root.querySelector('.wm-cook');
     if (Number(cook.dataset.servings) !== servings) cook.outerHTML = featuredRecipe(locale, servings);
     showDraw();

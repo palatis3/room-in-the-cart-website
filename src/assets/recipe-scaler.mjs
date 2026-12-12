@@ -229,6 +229,14 @@ export function enhanceScaler(root) {
   start.href = '#rs-dinner';
   start.textContent = c.start + ' ↓';
 
+  const ingredientList = new Intl.ListFormat(root.dataset.locale);
+  function namedAmount(item, amount) {
+    const unit = item.unit.trim();
+    const name = item.name.trim();
+    const quantity = amountWithUnit(amount, unit);
+    return unit.toLowerCase() === name.toLowerCase() ? quantity : name + ' · ' + quantity;
+  }
+
   function outputRow(item, calc, index) {
     const card = element('li');
     card.append(element('h3', item.name.trim() || c.item + ' ' + (index + 1)));
@@ -291,19 +299,22 @@ export function enhanceScaler(root) {
         original: amountWithUnit(amount, item.unit.trim()),
       });
     }
+    const stock = [];
     const shortages = [];
     for (const [i, row] of calc.rows.entries()) {
-      if (!row.gap?.n) continue;
       const item = recipe.ingredients[i];
-      const quantity = amountWithUnit(row.gap, item.unit.trim());
-      shortages.push(item.unit.trim().toLowerCase() === item.name.trim().toLowerCase()
-        ? quantity : item.name.trim() + ' · ' + quantity);
+      // An explicit zero is known stock. Blank and to-taste amounts are unmeasured.
+      if (row.have) stock.push(namedAmount(item, row.have));
+      if (row.gap?.n) shortages.push(namedAmount(item, row.gap));
     }
+    const stockSummary = root.querySelector('[data-stock-summary]');
+    stockSummary.hidden = calc.errors.size > 0 || stock.length === 0;
+    stockSummary.textContent = stockSummary.hidden ? '' : fill(c.stock, { items: ingredientList.format(stock) });
     const unknown = calc.rows.filter(row => !row.taste && !row.hasStock).length;
     const summary = [];
     if (calc.errors.size) summary.push(c.unfinished);
     else {
-      if (shortages.length) summary.push(new Intl.ListFormat(root.dataset.locale).format(shortages));
+      if (shortages.length) summary.push(ingredientList.format(shortages));
       else if (!unknown) summary.push(calc.rows.every(row => row.taste) ? c.tasteOnly : c.fullyStocked);
       if (unknown) summary.push(unknown === 1 ? c.oneUnknown : fill(c.manyUnknown, { n: unknown }));
     }

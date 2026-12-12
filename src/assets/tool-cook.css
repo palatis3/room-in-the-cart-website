@@ -1,0 +1,377 @@
+/* Browser recipes, the dinner finder and the serving calculator. The original
+   print layouts keep their paper-specific rules and unenhanced examples. */
+@media screen {
+  [data-family="cook"] #main {
+    --cook-gap: clamp(1.1rem, 3vw, 2.65rem);
+    --cook-pad: clamp(1rem, 2.3vw, 2rem);
+    --cook-radius: clamp(1.2rem, 2vw, 1.75rem);
+    --cook-leaf: #edf6d9;
+  }
+  #main :is(.rs-layout, .fg-recipe-card, .fg-recipe-example, .weekly-menu) {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  #main :is(.rs-layout, .fg-recipe-card, .fg-recipe-example, .weekly-menu, .fg-imports) h2 {
+    font: 765 clamp(1.72rem, 2.7vw, 2.5rem)/1.1 var(--text-face);
+    color: var(--ft-deep);
+    letter-spacing: -.036em;
+    text-wrap: balance;
+  }
+  #main :is(.weekly-menu, .rs-layout) :is(select, input:not([type=checkbox]), textarea, .wm-food-value) {
+    border-radius: .75rem;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    min-height: 46px;
+    min-inline-size: 0;
+  }
+  #main :is(.weekly-menu, .rs-layout) :is(button, a) { overflow-wrap: anywhere; text-underline-offset: .19em; }
+  #main :is(.weekly-menu, .rs-layout) :is(button, summary) { cursor: pointer; }
+  #main :is(.weekly-menu, .rs-layout) :disabled { cursor: default; }
+  #main :is(.rs-controls, .rs-result-actions, .wm-cook, .fg-recipe-shortage) a {
+    display: inline-block;
+    max-width: 100%;
+    min-height: 44px;
+    align-content: center;
+    font-weight: 710;
+  }
+
+  /* The recipe sheet and the featured weeknight dinner use the same method. */
+  #main .fg-recipes .fg-recipe-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    width: 100%;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: white;
+  }
+  #main .fg-recipes .fg-recipe-card > * { grid-area: auto; min-width: 0; }
+  #main .fg-recipe-card .fg-recipe-heading { display: block; }
+  #main .fg-recipe-card .fg-yield, #main .wm-cook p {
+    margin: 0 0 .35rem;
+    font-weight: 720;
+    color: var(--ft-primary);
+  }
+  #main .fg-recipes .fg-recipe-card h2 { margin: 0; color: var(--ft-deep); font-size: clamp(2rem, 3.3vw, 3rem); }
+  #main .fg-recipe-card [data-recipe-servings] { margin: .3rem 0 0; font-weight: 730; }
+  #main .fg-recipe-card .fg-serving { margin: 0; }
+  #main .fg-recipes .fg-recipe-card .fg-finished-dish {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 1280 / 853;
+    border-radius: var(--cook-radius);
+  }
+  #main .fg-recipe-card .fg-recipe-shortage {
+    align-self: start;
+    margin: 0;
+    padding: 1rem 1.25rem .45rem;
+    color: var(--ft-positive);
+    background: var(--cook-leaf);
+    border: 0;
+  }
+  #main .fg-recipe-shortage strong { display: block; font-size: 1.15rem; }
+  #main .fg-recipe-shortage a { display: block; width: fit-content; }
+  #main .fg-recipe-card .fg-recipe-source { margin: 0; }
+  #main .fg-recipe-card #recipe-source:focus-visible { outline-offset: .35rem; }
+  #main .fg-recipe-card .fg-recipe-source button.button {
+    color: var(--ft-primary);
+    background: white;
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+  }
+  #main .cook-directions h3 { margin: .25rem 0 .6rem; font-size: 1.35rem; }
+  #main .cook-directions ul, #main .wm-cook ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.4rem;
+    margin: 0 0 1.25rem;
+    padding: .85rem 0;
+    border-block: 1px solid var(--ft-rule);
+    list-style: none;
+    font-weight: 670;
+  }
+  #main .cook-directions ul li { margin: 0; }
+  #main .cook-directions ol { margin: 0; padding-left: 2.15rem; }
+  #main .cook-directions ol li { margin: 0 0 1rem; line-height: 1.5; padding-inline-start: .5rem; }
+  #main .cook-directions ol li::marker {
+    color: var(--ft-primary);
+    font-size: 1.28rem;
+    font-weight: 790;
+    font-variant-numeric: tabular-nums;
+  }
+  #main .fg-recipes .fg-recipe-example, #main .weekly-menu .wm-cook {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    width: 100%;
+    max-width: none;
+    gap: var(--cook-gap);
+    margin-block: clamp(2rem, 5vw, 4.5rem);
+    padding: var(--cook-pad);
+    border: 0;
+    border-radius: var(--cook-radius);
+    color: var(--ft-deep);
+    background: var(--ft-tint);
+  }
+  #main .fg-recipe-example .fg-proof-label { margin: 0 0 .6rem; color: var(--ft-primary); }
+  #main .fg-recipe-example label { margin-top: .8rem; font-size: 1.1rem; font-weight: 725; }
+  #main .fg-recipe-example .cook-basket { padding: 1.15rem; background: white; border-radius: 1rem; }
+  #main .cook-basket dl { margin: 0 0 1rem; }
+  #main .cook-basket dl div { display: block; border: 0; padding: 0; }
+  #main .cook-basket dl div + div { border-top: 1px solid var(--ft-rule); padding-top: .6rem; margin-top: .6rem; }
+  #main .cook-basket dt { color: var(--muted); font-size: 1rem; }
+  #main .cook-basket dd { line-height: 1.25; margin: .2rem 0 0; }
+  #main .cook-basket [data-recipe-buy] { color: var(--ft-positive); font-size: 1.5rem; letter-spacing: -.02em; }
+  #main .cook-basket .button { max-width: 100%; text-align: center; border-radius: 2rem; }
+  #main .cook-basket .fg-sample-note { margin: .6rem 0 0; }
+  #main .fg-recipes .fg-imports { padding-top: 0; }
+  #main .fg-recipes .fg-imports section { border-top: 1px solid var(--ft-rule); }
+  #main .fg-imports section h3 { font-size: 1.38rem; }
+
+  /* Servings and shortages stay together while editing the full ingredient list. */
+  #main .rs .rs-layout { align-items: start; gap: var(--cook-gap); }
+  #main #card-servings .rs-editor { border: 0; background: white; padding: 0; box-shadow: none; }
+  #main .rs-serving-block {
+    background: var(--ft-tint);
+    border-radius: var(--cook-radius);
+    padding: var(--cook-pad);
+  }
+  #main .rs-serving-block .rs-servings { background: transparent; padding: 0; }
+  #main .rs-servings .rs-field input { font-size: 1.25rem; font-weight: 710; }
+  #main .rs-servings .rs-field, #main .rs-amount-fields .rs-field { gap: .4rem; }
+  #main .rs .rs-presets { gap: .5rem; margin-block: .75rem .45rem; }
+  #main .rs .rs-presets button { background: white; color: var(--ft-primary); border: 1px solid #b89ab0; }
+  #main .rs .rs-presets button:hover { border-color: var(--ft-primary); box-shadow: inset 0 0 0 1px var(--ft-primary); }
+  #main .rs-serving-block .rs-shopping-summary {
+    background: white;
+    color: var(--ft-deep);
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-block: 1rem;
+    box-shadow: none;
+  }
+  #main .rs-shopping-summary :is(strong, b) { letter-spacing: -.02em; line-height: 1.28; }
+  #main .rs-shopping-summary [data-first-amount] { margin-top: .25rem; color: var(--muted); }
+  #main .rs-shopping-summary p:last-child { border-top: 1px solid var(--ft-rule); margin-top: .6rem; padding-top: .45rem; }
+  #main .rs-shopping-summary b { display: block; font-size: 1.35rem; color: var(--ft-positive); }
+  #main .rs-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+  #main .rs form .rs-edit-title { margin-top: 2.25rem; }
+  #main .rs-ingredient { padding-block: .25rem .6rem; margin-top: 1.35rem; }
+  #main .rs-ingredient legend { font-size: 1.03rem; font-weight: 750; }
+  #main .rs .rs-taste { font-weight: 600; }
+  #main .rs .rs-taste input { accent-color: var(--ft-primary); }
+  #main #card-servings .rs-result { background: white; padding: var(--cook-pad); border: 1px solid var(--ft-rule); border-radius: var(--cook-radius); box-shadow: none; }
+  #main .rs .rs-result-head { padding: 0; border: 0; }
+  #main .rs-result .rs-label { font-size: 1.05rem; }
+  #main .rs-result .rs-yield { border: 0; padding: 1rem; background: var(--cook-leaf); color: var(--ft-positive); border-radius: 1rem; }
+  #main .rs-ledger li { border-color: var(--ft-rule); padding-block: 1rem; }
+  #main .rs-ledger li h3 { font-weight: 750; font-size: 1.3rem; }
+  #main .rs-ledger dl { gap: .65rem 1rem; }
+  #main .rs-ledger .rs-key dd { font-size: 1.15rem; font-weight: 735; color: var(--ft-deep); }
+  #main .rs-ledger .rs-key:last-child dd { color: var(--ft-primary); }
+  #main .rs-result-actions [data-transfer] { width: 100%; }
+  #main .rs-result-actions .rs-hint { width: 100%; }
+  #main .rs-result-actions [data-print], #main .rs-editor :is([data-add], [data-reset]) { border-radius: 2rem; }
+  #main .rs-transfer-feedback [role=status]:not(:empty) {
+    margin-top: 1rem;
+    padding: 1rem;
+    color: var(--ft-deep);
+    background: var(--ft-tint);
+    border-radius: 1rem;
+  }
+}
+
+@media screen {
+  /* The finder, weekly editor and shopping list share one set of amounts. */
+  #main .weekly-menu .wm-finder { gap: 1.2rem var(--cook-gap); }
+  #main .wm-finder .wm-finder-inputs {
+    border-radius: var(--cook-radius);
+    background: var(--ft-tint);
+    padding: var(--cook-pad);
+  }
+  #main .wm-finder-head h2 { margin: 0 0 .65rem; }
+  #main .wm-finder-head p { margin-top: .6rem; color: var(--ft-deep); line-height: 1.45; }
+  #main .wm-finder-head .wm-locale-note { font-size: .96rem; color: var(--muted); }
+  #main .wm-finder .wm-quick-match { background: white; border-radius: .95rem; }
+  #main .wm-food-value { align-items: center; line-height: 1.35; }
+  #main .wm-match-form .wm-food { padding-block: .4rem; }
+  #main .wm-match-form .wm-match-schedule {
+    border-top: 1px solid #dacbe3;
+    padding-top: .9rem;
+    gap: .7rem;
+  }
+  #main .wm-match-schedule label { flex: 1 1 8.5rem; }
+  #main .wm-suggestions .wm-match-options { margin: 0 0 1.1rem; gap: .65rem; }
+  #main .wm-match-options [data-dinner-context] {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+    line-height: 1.16;
+    font-weight: 760;
+    letter-spacing: -.035em;
+  }
+  #main .wm-suggestions:has(.wm-results > p:only-child) [data-dinner-context] { display: none; }
+  #main .wm-draw [data-draw-dinner] { background: white; color: var(--ft-primary); border: 1px solid currentColor; }
+  #main .wm-draw [data-draw-dinner]:enabled:hover { background: var(--ft-tint); }
+  #main .wm-results .wm-match {
+    min-width: 0;
+    gap: .3rem;
+    padding: clamp(1.05rem, 1.65vw, 1.45rem);
+    background: white;
+    color: var(--ft-deep);
+    border: 1px solid var(--ft-rule);
+    border-radius: var(--cook-radius);
+  }
+  #main .wm-results .wm-match:first-child {
+    color: var(--ft-deep);
+    background: var(--cook-leaf);
+    border-color: transparent;
+  }
+  #main .wm-results .wm-match h3 { font-size: clamp(1.5rem, 2vw, 1.85rem); letter-spacing: -.035em; line-height: 1.12; }
+  #main .wm-results .wm-match:first-child h3 { color: var(--ft-positive); }
+  #main .wm-match [data-match-shortage] { margin: .25rem 0 0; font-size: 1.05rem; }
+  #main .wm-dinner-overview { display: grid; align-content: start; gap: .3rem; }
+  #main .wm-dinner-overview > small { font-size: .94rem; color: var(--muted); }
+  #main .wm-dinner-overview ul { margin: 0; }
+  #main .wm-match .wm-dinner-actions { width: 100%; margin-top: auto; padding-top: 1rem; }
+  #main .wm-dinner-recipe { width: 100%; }
+  #main .wm-dinner-recipe > a { display: inline-block; min-height: 44px; align-content: center; margin-top: 0; font-weight: 670; }
+  #main .wm-dinner-recipe details { margin-top: .75rem; border-top: 1px solid #2c192d33; }
+  #main .wm-dinner-amounts summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 44px;
+    padding-block: .5rem;
+    font-weight: 730;
+  }
+  #main .wm-dinner-amounts summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .3rem .25rem 0; border: solid var(--ft-primary); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #main .wm-dinner-amounts[open] summary::after { transform: rotate(225deg); margin-block: .25rem 0; }
+  #main .wm-dinner-amounts dl { margin: 0; }
+  #main .wm-dinner-amounts dl div { display: flex; flex-wrap: wrap; gap: .25rem .5rem; padding: .5rem 0; border-top: 1px solid #2c192d22; }
+  #main .wm-dinner-amounts dt { flex: 1 1 8rem; }
+  #main .wm-dinner-amounts dd { margin: 0; font-weight: 730; }
+  #main .wm-finder .wm-finder-foot { max-width: 75ch; color: var(--muted); }
+
+  #main .weekly-menu .wm-layout { gap: var(--cook-gap); align-items: start; border-block-start: 1px solid var(--ft-rule); padding-top: var(--cook-gap); }
+  #main #weekly-menu :is(.wm-plan, .wm-list) { padding: 0; border: 0; background: white; box-shadow: none; }
+  #main .weekly-menu .wm-panel-head { padding: 0; border: 0; }
+  #main .wm-panel-head h2 { margin: 0; }
+  #main .wm-plan .wm-week-controls { padding: 1rem; background: var(--ft-tint); border-radius: 1rem; }
+  #main .wm-week-controls .wm-household, #main .wm-week-controls .wm-week-of { margin: 0; padding: 0; background: transparent; color: var(--ft-deep); }
+  #main .wm-nights .wm-night > summary, #main .wm-items .wm-grocery summary { min-height: 4.5rem; }
+  #main .wm-nights .wm-night[open] { border-color: var(--ft-primary); }
+  #main .wm-nights .wm-night[open] .wm-dish strong { color: var(--ft-primary); }
+  #main .wm-night .wm-night-body { padding-bottom: 1.5rem; }
+  #main .wm-night .wm-replace { background: var(--ft-tint); padding: 1rem; border-radius: 1rem; }
+  #main .weekly-menu .wm-subtotal {
+    padding: 1rem;
+    background: var(--cook-leaf);
+    color: var(--ft-positive);
+    border-radius: 1rem;
+    border: 0;
+  }
+  #main .wm-subtotal strong { color: inherit; font-weight: 770; letter-spacing: -.035em; }
+  #main .weekly-menu :is(.wm-pantry-note, .wm-pricing) { line-height: 1.5; margin: .9rem 0; }
+  #main .wm-list .wm-actions { gap: .8rem; align-items: center; border: 0; }
+  #main .wm-list .wm-actions [data-weekly-print] { background: white; color: var(--ft-primary); border: 1px solid currentColor; }
+  #main .wm-list .wm-actions small { width: 100%; }
+  #main .wm-grocery .wm-item-body { padding-bottom: 1.25rem; }
+  #main .wm-grocery .wm-item-body .wm-equation { background: var(--ft-tint); padding: .8rem; border-radius: .85rem; color: var(--ft-deep); }
+  #main .wm-item-body [data-short] { font-weight: 740; }
+  #main .wm-fields label { grid-template-rows: 1fr auto; }
+  #main .wm-panel-head [href="#wm-list-actions"] { gap: .25rem; }
+  #main .wm-cook h2 { margin: 0; }
+  #main .weekly-menu .wm-cook { row-gap: 1rem; }
+  #main .wm-cook ul { display: block; margin-bottom: 0; list-style: disc; padding-left: 1.25rem; }
+}
+@media screen and (min-width: 48rem) {
+  #main .fg-recipes .fg-recipe-example, #main .weekly-menu .wm-cook {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    padding: clamp(1.4rem, 3.6vw, 3.2rem);
+    column-gap: clamp(2rem, 5vw, 4rem);
+  }
+  #main .fg-recipes .fg-recipe-example { align-items: center; }
+  #main .wm-cook .cook-directions { grid-area: 1 / 2 / 3; }
+  #main .weekly-menu .wm-cook { grid-template-rows: auto 1fr; }
+  @supports (grid-template-rows: subgrid) {
+    #main .wm-results .wm-match {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #main .wm-dinner-actions { align-self: start; margin-top: 0; }
+  }
+}
+@media screen and (min-width: 55rem) {
+  #main .fg-recipes .fg-recipe-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas: "dish title" "dish directions" "shortage source";
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    gap: 1rem var(--cook-gap);
+  }
+  #main .fg-recipes .fg-recipe-card .fg-serving { grid-area: dish; }
+  #main .fg-recipes .fg-recipe-card .fg-recipe-heading { grid-area: title; }
+  #main .fg-recipes .fg-recipe-card .cook-directions { grid-area: directions; }
+  #main .fg-recipes .fg-recipe-card .fg-recipe-shortage { grid-area: shortage; }
+  #main .fg-recipes .fg-recipe-card .fg-recipe-source { grid-area: source; }
+}
+@media screen and (max-width: 35rem) {
+  #main .rs .rs-presets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #main .rs .rs-presets button { padding-inline: .4rem; }
+}
+@media screen and (max-width: 19rem) {
+  #main .rs .rs-presets, #main .rs .rs-ledger dl { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .fg-recipe-shortage a, .rs-result-actions .rs-hint { display: none; }
+}
+
+/* A large display with enlarged text can have less usable width than a phone.
+   Size the two panes by the reader's text size and each picker by its own shelf. */
+@media screen {
+  #main .wm-finder-inputs { container: ingredient-shelf / inline-size; }
+  @container reading-page (max-width: 58rem) {
+    #main .weekly-menu .wm-finder { grid-template-columns: minmax(0, 1fr); }
+    #main .wm-finder .wm-results-jump[data-enter-amounts]:not([hidden]) { display: inline-flex; }
+  }
+  @container reading-page (max-width: 39rem) {
+    #main .wm-finder .wm-results { grid-template-columns: minmax(0, 1fr); }
+    #main .weekly-menu .wm-cook { grid-template-columns: minmax(0,1fr); }
+    #main .wm-cook .cook-directions {grid-area:auto}
+  }
+  @container ingredient-shelf (max-width: 23rem) {
+    #main .wm-match-form .wm-food { grid-template-columns: minmax(0,1fr); }
+  }
+}
+
+@media screen {
+  @container reading-page (max-width: 48rem) {
+    #main .rs .rs-layout { grid-template-columns:minmax(0,1fr); }
+  }
+  @container reading-page (max-width: 19rem) {
+    #main .rs .rs-presets, #main .rs .rs-ledger dl, #main .rs .rs-servings, #main .rs .rs-amount-fields {
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+    }
+    #main .rs .rs-ledger dl > div { grid-area:auto; }
+    #main .rs .rs-ledger dl > :nth-child(3) dt::before { content:none; }
+  }
+}
+@media screen {
+  @container reading-page (max-width: 19rem) {
+    #main .fg-recipes .fg-recipe-example, #main .fg-recipe-example .cook-basket,
+    #main .se-smaller-dinner, #main .se-smaller-dinner .se-screen { padding:.4rem; }
+    #main .fg-recipe-example .cook-basket .button, #main .se-smaller-dinner .se-screen[data-zoom] > span {
+      display:block; padding:.45rem .28rem; border-radius:.6rem; line-height:1.25;
+    }
+    #main .fg-recipe-example .cook-basket .button [aria-hidden],
+    #main .se-smaller-dinner .se-screen[data-zoom] span[aria-hidden] { display:none; }
+  }
+}

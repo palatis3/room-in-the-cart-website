@@ -237,14 +237,6 @@ GUIDES = {
 }
 
 
-MEDIA = {
-    "list": ("02-shopping-list", "04-in-store"),
-    "pantry": ("guide-budget", "01-pantry"),
-    "meals": ("05-dinners", "07-two-dinner-example"),
-    "recipes": ("guide-pantry", "05-dinners"),
-    "receipt": ("guide-receipt", "receipt-line-review"),
-}
-
 RELATED = {
     "list": ("restock", "shared", "shopping", "pantry", "estimate"),
     "pantry": ("restock", "food", "meals", "receipt"),
@@ -304,11 +296,6 @@ def receipt_figure(page, locale):
 <img src="{source}-detail.webp" width="1110" height="1140" fetchpriority="high" decoding="async" alt="{escape(page.screen_alt)}">
 <span>{label} <span aria-hidden="true">⤢</span></span></a>
 <figcaption>{escape(page.screen_caption)}</figcaption></figure>'''
-
-
-def photo_figure(stem, alt):
-    return f'''<figure class="fg-hero-photo"><img src="/assets/{stem}-720.webp"
-width="720" height="450" alt="{escape(alt)}" loading="lazy" decoding="async"></figure>'''
 
 
 def example_table(page):
@@ -403,8 +390,8 @@ def worksheet(key, locale):
         toolbar_start = f'''<div id="freezer-sheet" class="fg-pantry-location">
 <div hidden data-pantry-location-controls>
 <label for="pantry-place">{t("Where are you counting?", "¿Qué lugar vas a revisar?")}</label>
-<span class="fg-place-picker"><select id="pantry-place"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select><span data-place-label aria-hidden="true"></span></span>
-<p>{t("Choose a place to see or print just those rows. For a single shelf or drawer, enter its name under Location.", "Elige un lugar para ver o imprimir solo esos renglones. Si cuentas una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
+<span class="fg-place-picker"><select id="pantry-place" aria-describedby="pantry-place-help"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select><span data-place-label aria-hidden="true"></span></span>
+<p id="pantry-place-help">{t("Choose a place to see or print just those rows. For a single shelf or drawer, enter its name under Location.", "Elige un lugar para ver o imprimir solo esos renglones. Si cuentas una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
 <p data-pantry-location-count role="status"></p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
@@ -412,7 +399,7 @@ def worksheet(key, locale):
 <p class="fg-pantry-print-heading" data-pantry-print-heading></p>'''
         toolbar_start += f'<div class="fg-sheet-toolbar fg-pantry-print"><div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Check what to restock", "Revisar qué falta comprar")} →</a></div>{draft_note}</div>'
     else:
-        store_switch = f'''<div class="fg-view-switch" data-list-views role="group" aria-label="{t("Checklist view", "Vista de la lista")}" hidden>
+        store_switch = f'''<div class="fg-view-switch" data-list-views role="group" aria-label="{t("Checklist view", "Vista de la lista")}" aria-describedby="fg-have-help" hidden>
 <button type="button" data-list-view="edit" aria-pressed="true">{t("Edit list", "Editar lista")}</button>
 <button type="button" data-list-view="store" aria-pressed="false">{t("Store mode", "En la tienda")}</button></div>'''
         quick_entry = f'''<form class="fg-quick-grocery fg-print-actions" hidden data-quick-grocery>
@@ -431,6 +418,7 @@ def worksheet(key, locale):
         reset_button = ""
         pending_print = f'<button class="fg-print-button" type="button" hidden data-print-pending>{t("Print what’s left", "Imprimir lo que falta")}</button>'
         toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button><button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p class="fg-print-scope">{print_scope}</p>{draft_note}'
+        toolbar_start += f'''<p id="fg-have-help">{t("Check “Have it” for food already at home. Use Store mode for what goes in your cart.", "Marca «Ya tengo» si el producto está en casa. Usa «En la tienda» para lo que va en el carrito.")}</p>'''
         group_button = f'<button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
 <p class="fg-store-instruction">{t("Check an item when you have enough. If you find less, enter how much is in your cart.", "Marca cada producto cuando tengas lo necesario. Si encuentras menos, anota cuánto llevas.")}</p>
@@ -479,21 +467,23 @@ def recipe_card(locale):
               "recipeIngredient": ingredients, "recipeInstructions": directions, "url": source}
     items = "".join(f"<li>{item}</li>" for item in ingredients)
     steps = "".join(f"<li>{step}</li>" for step in directions)
-    sizes = "(max-width: 48rem) calc(100vw - 5rem), (max-width: 78rem) calc(46vw - 3rem), 32rem"
+    sizes = "(max-width: 55rem) 90vw, (max-width: 86rem) 44vw, 36rem"
     widths = (400, 720, 1040)
     avif = ", ".join(f"/assets/tomato-eggs-{width}.avif {width}w" for width in widths)
     webp = ", ".join(f"/assets/tomato-eggs-{width}.webp {width}w" for width in (560, 720))
-    return f'''<div class="fg-recipe-card" id="recipe-card"><div class="fg-recipe-heading"><h2>{name}</h2><p class="fg-yield">{t("Serves 2", "Rinde 2 porciones")}</p></div>
-<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings and see what to buy", "Ajustar porciones y ver qué comprar")}&nbsp;<span aria-hidden="true">→</span></a>
+    return f'''<div class="fg-recipe-card" id="recipe-card" tabindex="-1"><div class="fg-recipe-heading">
+<p class="fg-yield">{t("Serves 2", "Rinde 2 porciones")}</p><h2>{name}</h2>
+<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings and see what to buy", "Ajustar porciones y ver qué comprar")}&nbsp;<span aria-hidden="true">→</span></a></div>
 <figure class="fg-serving"><picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">
 <img class="fg-finished-dish" src="{image}" srcset="{webp}, {image} 1280w" sizes="{sizes}" width="1280" height="853" fetchpriority="high" decoding="async" alt="{t("A bowl of scrambled eggs with tomato on a yellow checkered cloth.", "Un tazón de huevos revueltos con jitomate sobre un mantel de cuadros amarillos.")}"></picture>
 <figcaption>{t("Serving illustration · Tomato eggs for two", "Sugerencia de presentación · Huevos con jitomate para dos")}</figcaption></figure>
-<h3>{t("Ingredients", "Ingredientes")}</h3><ul>{items}</ul>
-<h3>{t("Method", "Preparación")}</h3><ol>{steps}</ol>
+<div class="cook-directions"><h3>{t("Ingredients", "Ingredientes")}</h3><ul>{items}</ul>
+<h3>{t("Method", "Preparación")}</h3><ol>{steps}</ol></div>
 <p class="fg-recipe-shortage"><strong>{t("Already have 4 eggs and oregano?", "¿Ya tienes 4 huevos y orégano?")}</strong>
 <span data-recipe-once>{t("Buy 1 tomato for two servings.", "Compra 1 jitomate para dos porciones.")}</span>
-<span data-recipe-twice hidden>{t("For both meals, buy 4 more eggs and 2 tomatoes.", "Para las dos comidas compra 4 huevos más y 2 jitomates.")}</span></p>
-<div class="fg-recipe-source"><button hidden class="button" type="button" data-copy-recipe="{source}">{t("Copy the recipe link", "Copiar el enlace de la receta")}</button>
+<span data-recipe-twice hidden>{t("For both meals, buy 4 more eggs and 2 tomatoes.", "Para las dos comidas compra 4 huevos más y 2 jitomates.")}</span>
+<a href="#example">{t("Plan tomorrow’s servings", "Planear las porciones de mañana")} <span aria-hidden="true">↓</span></a></p>
+<div class="fg-recipe-source" id="recipe-source" tabindex="-1"><button hidden class="button" type="button" data-copy-recipe="{source}">{t("Copy the recipe link", "Copiar el enlace de la receta")}</button>
 <a class="text-link" data-recipe-address href="{source}">{t("Recipe link", "Enlace de la receta")}</a><noscript>{t("Use the link’s menu to copy its address.", "Usa el menú del enlace para copiar la dirección.")}</noscript><span data-copy-result role="status"></span></div>
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></div>'''
 
@@ -501,26 +491,28 @@ def recipe_card(locale):
 def recipe_example(locale):
     t = lambda en, es: local(locale, en, es)
     return f'''<section class="fg-recipe-example" id="example" aria-labelledby="recipe-example-title">
-<p class="fg-proof-label">{t("Example shopping list", "Lista del súper de ejemplo")}</p>
-<h2 id="recipe-example-title">{t("What if you make it twice?", "¿Y si lo preparas dos veces?")}</h2>
-<p>{t("In this example, you have four eggs and oregano. Choose a second meal to see what else you’d buy.", "En este ejemplo tienes cuatro huevos y orégano. Marca la segunda comida para ver qué más comprarías.")}</p>
+<div><p class="fg-proof-label">{t("Example shopping list", "Lista del súper de ejemplo")}</p>
+<h2 id="recipe-example-title">{t("Making it again tomorrow?", "¿Repites la receta mañana?")}</h2>
+<p>{t("You have four eggs and oregano. See how many eggs and tomatoes to buy for one meal or two.", "Tienes cuatro huevos y orégano. Calcula cuántos huevos y jitomates comprar para una o dos comidas.")}</p>
 <label hidden data-repeat-recipe><input type="checkbox"> {t("Make it again tomorrow for two", "Repetir mañana para dos")}</label>
-<dl><div><dt>{t("Recipe total", "Total de la receta")}</dt><dd data-recipe-total>{t("4 eggs and 1 tomato", "4 huevos y 1 jitomate")}</dd></div>
+<noscript><p>{t("For two meals, buy four more eggs and two tomatoes.", "Para las dos comidas compra cuatro huevos más y dos jitomates.")}</p></noscript></div>
+<div class="cook-basket"><dl><div><dt>{t("Recipe total", "Total de la receta")}</dt><dd data-recipe-total>{t("4 eggs and 1 tomato", "4 huevos y 1 jitomate")}</dd></div>
 <div><dt>{t("To buy", "Por comprar")}</dt><dd data-recipe-buy aria-live="polite">{t("1 tomato", "1 jitomate")}</dd></div></dl>
-<noscript><p>{t("For two meals, buy four more eggs and two tomatoes.", "Para las dos comidas compra cuatro huevos más y dos jitomates.")}</p></noscript>
-<p class="fg-sample-note">{t("Your saved grocery list stays as it is.", "Tu lista guardada se queda como está.")}</p></section>'''
+<a class="button" data-recipe-plan-servings href="{route('scaler', locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings", "Ajustar porciones")} <span aria-hidden="true">→</span></a>
+<p class="fg-sample-note">{t("Your saved list only changes if you add the missing items.", "Tu lista guardada solo cambia si agregas lo que falta.")}</p></div></section>'''
 
 
 def recipe_imports(locale):
     t = lambda en, es: local(locale, en, es)
     heading = t("Two ways to save this recipe", "Dos formas de guardar esta receta")
     methods = t(
-        (("Paste a recipe link", "In Dinners, choose “Import and use recipes.” Paste the recipe’s public HTTPS link. If the app can’t read the page, keep the link in a draft and type the missing details."),
+        (("Paste a recipe link", "Copy the link to these eggs. In Dinners, choose “Import and use recipes.” Paste the public HTTPS link. If the app can’t read the page, keep the link in a draft and type the missing details."),
          ("Scan a card or photo", "Open the scanner in Dinners. Choose a card from Photos, or allow camera access and take a picture. You can try it with this sample card.")),
-        (("Pega el enlace de una receta", "En Cenas, elige importar una receta desde un enlace. Pega el enlace público de la receta, que empieza con https://. Si la app no puede leer la página, guarda el enlace en un borrador y anota lo que falte."),
+        (("Pega el enlace de una receta", "Copia el enlace de esta receta. En Cenas, elige la opción para importar una receta y pega el enlace público que empieza con https://. Si la app no puede leer la página, guarda el enlace en un borrador y anota lo que falte."),
          ("Escanea una tarjeta o una foto", "Abre el escáner en Cenas. Elige la tarjeta en Fotos o permite el acceso a la cámara para tomarle una foto. Puedes probar con esta tarjeta.")))
+    source_link = f'<a class="text-link" href="#recipe-source">{t("Go to the recipe link", "Ir al enlace de la receta")} <span aria-hidden="true">↑</span></a>'
     image_link = f'<a class="text-link" href="/assets/recipe-card-{locale}.png">{t("Open the recipe card image", "Abrir la imagen de la receta")}</a>'
-    cards = "".join(f"<section><h3>{title}</h3><p>{text}</p>{image_link if i == 1 else ''}</section>"
+    cards = "".join(f"<section><h3>{title}</h3><p>{text}</p>{image_link if i == 1 else source_link}</section>"
                     for i, (title, text) in enumerate(methods))
     return f'<section class="fg-imports" id="recipe-imports"><p class="fg-proof-label">{t("On iPhone when the app launches", "En el iPhone, cuando salga la app")}</p><h2>{heading}</h2><div>{cards}</div></section>'
 
@@ -613,7 +605,7 @@ def render(key, locale):
                                     "Toca las quesadillas para revisar qué ingredientes tienes y cuánto necesitas antes de cocinar."))
             dinner_link = route("meals", locale) + "?from=pantry#ingredient-dinners"
             dinner_label = t("Find dinner with my food", "Buscar una cena con lo que tengo")
-            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p data-pantry-for-dinner aria-live="polite">{t("The dinner finder checks all the places you counted and leaves out the food you set aside.", "Para buscar una cena usamos los alimentos de todos los lugares que contaste y descontamos lo que apartaste.")}</p><section data-pantry-date-help hidden></section><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#weekly-menu"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
+            side = f'<div class="fg-inventory-notes"><div class="fg-pantry-result"><h3>{t("What can I use for dinner?", "¿Qué puedo usar para la cena?")}</h3><p data-pantry-for-dinner aria-live="polite">{t("The dinner finder checks all the places you counted and leaves out the food you set aside.", "Para buscar una cena usamos los alimentos de todos los lugares que contaste y descontamos lo que apartaste.")}</p><section data-pantry-date-help hidden></section><a class="text-link fg-pantry-dinner" href="{dinner_link}" data-week-menu="{route("meals", locale)}#wm-plan-title"><span data-pantry-dinner-label>{dinner_label}</span> <span aria-hidden="true">→</span></a></div>{example}{proof}</div><script type="module" src="/assets/weekly-menu-pantry.js"></script>'
             example = ""
         else:
             heading = t("Found two cans instead of three?", "¿Encontraste dos latas en vez de tres?")
@@ -642,11 +634,9 @@ def render(key, locale):
         sheet = f'{example}<a class="text-link fg-receipt-next" href="{pantry}">{next_label} <span aria-hidden="true">→</span></a>'
         example = ""
     if key == "receipt":
-        workflow_art = stories.guide_photo(MEDIA[key][0], page.hero_alt)
-    elif key == "pantry":
-        workflow_art = photo_figure(MEDIA[key][0], page.hero_alt)
+        workflow_art = stories.guide_photo("guide-receipt", page.hero_alt)
     else:
-        workflow_art = device_figure(MEDIA[key][1], locale, page.screen_alt, page.screen_caption)
+        workflow_art = stories.tool_screen(locale, key)
     steps = "".join(f'<li><h3>{escape(title)}</h3><p>{escape(body)}</p></li>' for title, body in page.steps)
     answers = "".join(f'<details><summary>{escape(question)}</summary><p>{escape(answer)}</p></details>' for question, answer in page.followup)
     def related_link(dest):
@@ -693,14 +683,9 @@ def render(key, locale):
             t("What actually came home in the grocery bags?", "¿Qué llegó a casa en las bolsas del súper?"),
             escape(page.intro), action, receipt_figure(page, locale))
     else:
-        if key == "list":
-            hero_visual = '<img class="grocery-cart-art" src="/assets/feature-pear-shop.webp" width="520" height="520" alt="">'
         opening = stories.tool_intro(locale, " ".join(page.headline).strip(), page.intro, action,
-            css_class="fg-hero" + (" fg-compact" if key != "recipes" else ""), visual=hero_visual)
-    breadcrumb = '' if key == 'receipt' else f'''<nav class="fg-breadcrumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("features", locale)}">{t("Features", "Funciones")}</a>
-<span aria-hidden="true">/</span><span aria-current="page">{escape(page.topic)}</span></nav>'''
+            css_class="fg-hero" + (" fg-compact" if key != "recipes" else ""), visual=hero_visual, tool_key=key)
     return f'''<article class="fg fg-{key}"><div class="wrap">
-{breadcrumb}
 {opening}
 {sheet}{example}{recipe_imports(locale) if key == "recipes" else ""}
 <section class="fg-workflow" aria-labelledby="workflow-title"><div class="fg-workflow-copy">

@@ -68,9 +68,10 @@ for (const market of markets) {
     const link = page.locator('.fg-pantry-dinner');
     await expect(page.locator('[data-pantry-for-dinner]')).toContainText(es ? 'Verduras congeladas' : 'Frozen peas');
     await expect(link).toHaveAccessibleName(es ? 'Ver las cenas de la semana' : 'Browse this week’s dinners');
-    await expect(link).toHaveAttribute('href', /#weekly-menu$/);
+    await expect(link).toHaveAttribute('href', /#wm-plan-title$/);
     await link.click();
     await expect(page.locator('#weekly-menu')).toBeVisible();
+    await expect(page.locator('#wm-plan-title')).toBeInViewport();
     await page.goBack();
     await page.locator('#pantry-place').selectOption('fridge');
     await page.locator('#worksheet > table > tbody tr:visible').getByRole('textbox').nth(1).fill('4');

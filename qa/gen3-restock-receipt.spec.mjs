@@ -12,6 +12,28 @@ const markets = [
 test.use({viewport:{width:360, height:780}});
 
 for (const market of markets) {
+  test('receiving a personal order never sends untouched examples in ' + market.locale, async ({page}) => {
+    const es = market.locale === 'es-MX';
+    const coffee = es ? 'Bolsas de café' : 'Coffee bags';
+    await page.goto(market.restock);
+    const add = page.locator('[data-restock-add]');
+    await expect(add).toContainText(es ? 'ejemplos' : 'example');
+    await page.locator('#restock-1-food').fill(coffee);
+    await page.locator('[data-restock-receive]').first().click();
+    await page.reload();
+    const results = page.locator('[data-restock-result]');
+    await expect(results.first().locator('[data-result-buy]')).toHaveText('1');
+    await expect(results.last().locator('[data-restock-use]')).toBeVisible();
+    await expect(page.locator('[data-restock-row] legend').last()).toContainText(es ? 'Ejemplo' : 'Example');
+    await page.emulateMedia({media:'print'});
+    await expect(results.filter({visible:true})).toHaveCount(1);
+    await page.emulateMedia({media:'screen'});
+    await add.click();
+    const groceries = page.locator('#worksheet tbody tr');
+    await expect(groceries).toHaveCount(1);
+    await expect(groceries.locator('input[type=text]').first()).toHaveValue(coffee);
+  });
+
   test('shelf shortages update their own rows and keep shopper edits in ' + market.locale, async ({page}) => {
     const worksheet = page.locator('#worksheet');
     await page.goto(market.list);
@@ -21,6 +43,7 @@ for (const market of markets) {
     async function send(minimum, review = false) {
       await page.goto(market.restock);
       if (minimum) await page.locator('#restock-1-minimum').fill(minimum);
+      if (review === 'separate') await page.locator('[data-restock-use]').last().click();
       await page.locator('[data-restock-add]').click();
       if (review) {
         if (review === 'separate') {
@@ -59,6 +82,7 @@ for (const market of markets) {
     await expect(page.locator('#restock-1-held')).toBeFocused();
     await expect(page.locator('[data-restock-feedback]')).toContainText(/\S/);
     await page.locator('#restock-1-held').fill('1');
+    await page.locator('[data-restock-use]').last().click();
     await page.locator('[data-restock-add]').click();
     await expect(page.locator('#worksheet tbody tr')).toHaveCount(2);
     await page.goto(market.restock);
