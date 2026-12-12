@@ -139,7 +139,7 @@ def intro(locale, key, question, lead, actions, figure, *, access="free", fragme
         web = local(locale, "Free example here.", "Ejemplo gratis aquí.")
         app = local(locale, "On iPhone with Household · U.S. only at launch", "En iPhone con Hogar · Al inicio solo en EE. UU.")
         access_note = f'<p class="ks-access">{web} <a href="{route("free",locale)}#compare-plans">{app}</a></p>'
-    section_id = f' id="{fragment}"' if fragment else ""
+    section_id = f' id="{fragment}" aria-labelledby="{fragment}-title"' if fragment else ""
     heading_id = f' id="{fragment}-title"' if fragment else ""
     return f'''<header class="ks-hero ks-{key}"{section_id}><div class="ks-copy fg-hero-copy">
 <nav class="ks-kicker" aria-label="{local(locale, "Breadcrumb", "Ruta de navegación")}">

@@ -424,7 +424,8 @@ def worksheet(key, locale):
 <label for="pantry-place">{t("Where are you counting?", "¿Qué lugar vas a revisar?")}</label>
 <span class="fg-place-picker"><select id="pantry-place" aria-describedby="pantry-place-help"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select><span data-place-label aria-hidden="true"></span></span>
 <p id="pantry-place-help">{t("Only rows you edit count and print. To track a shelf or drawer, type its name under Location.", "Solo contamos e imprimimos las filas que cambies. Para revisar una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
-<p data-pantry-location-count role="status"></p></div>
+<p data-pantry-location-count role="status"></p>
+<p data-freezer-example hidden>{t("Looking for a dinner match? The finder can use frozen corn. If you have some, add a row with the ounces left.", "¿Buscas ideas para cenar? El buscador reconoce los frijoles cocidos y escurridos. Si tienes, anota los gramos que te quedan en otro renglón.")}</p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
 <a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners from all locations", "Buscar cenas con lo de todos los lugares")} →</a>
@@ -455,7 +456,7 @@ def worksheet(key, locale):
         reset_button = ""
         pending_print = f'<button class="fg-print-button" type="button" hidden data-print-pending>{t("Print what’s left", "Imprimir lo que falta")}</button>'
         toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button><button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p class="fg-print-scope">{print_scope}</p>{draft_note}'
-        toolbar_start += f'''<p id="fg-have-help">{t("“Have it” means it’s at home. Use Store mode to check off items in your cart.", "«Ya tengo» es para lo que hay en casa. Usa «En la tienda» para marcar lo que llevas.")}</p>'''
+        toolbar_start += f'''<p id="fg-have-help"><strong data-partial-recap hidden></strong>{t("“Have it” means it’s at home. Use Store mode to check off items in your cart.", "«Ya tengo» es para lo que hay en casa. Usa «En la tienda» para marcar lo que llevas.")}</p>'''
         group_button = f'<button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
 <p class="fg-store-instruction">{t("Check an item when you have enough. If you find less, enter how much is in your cart.", "Marca cada producto cuando tengas lo necesario. Si encuentras menos, anota cuánto llevas.")}</p>

@@ -799,7 +799,8 @@
 }
 
 /* The sticky document already leaves room above the dinner finder. */
-html[data-sticky-header] .fg #ingredient-dinners { scroll-margin-top: 0; }
+html[data-sticky-header] .fg #ingredient-dinners,
+html[data-sticky-header] .fg #example[data-receipt-demo] { scroll-margin-top: 0; }
 #main .fg-storage-help {font-size:.98rem; line-height:1.4; margin:.65rem 0}
 #main .fg-storage-help a {display:inline-flex;min-height:44px;align-items:center;text-underline-offset:.2em}
 @media print { .fg-storage-help {display:none} }

@@ -274,12 +274,21 @@
   #main .restock-rows fieldset > label { clear: both; }
   #main .restock-rows label { font-size: .99rem; font-weight: 660; line-height: 1.3; }
   #main .restock-rows input { margin-block: .32rem .7rem; font-weight: 625; }
-  #main .restock-rows [name=food] { scroll-margin-top: 5rem; }
+  #main .restock-rows [name=food] {
+    display: block; width: 100%; min-width: 0; min-height: 44px; resize: vertical;
+    field-sizing: content; overflow-wrap: anywhere; font: inherit; font-size: 1rem;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--edge);
+    border-radius: .75rem; padding: .58rem .66rem; margin-block: .32rem .7rem; scroll-margin-top: 5rem;
+  }
+  #main .restock-rows [name=food]:focus-visible { outline: 3px solid var(--ft-primary); outline-offset: 2px; }
+  #main .restock-rows [name=food][aria-invalid=true] { border: 2px solid #922348; }
   #main .restock-fields { gap: .15rem .8rem; }
   #main .restock-count-result { margin: 0; padding: .6rem .85rem .85rem; }
   /* Changing from one can to several shouldn't move the receive action to a new line. */
   #main .restock-result-line { display: grid; grid-template-columns: minmax(0,1fr) fit-content(38%); }
   #main .restock-count-result .restock-row-answer { font-weight: 760; font-size: 1.1rem; background: transparent; }
+  #main .restock-count-result .restock-row-answer { text-decoration: none; }
+  #main .restock-result-line [data-row-answer] { text-decoration: underline; text-underline-offset: .2em; }
   #main .restock-count-result [data-restock-math] { font-size: 1rem; }
   #main .restock-result-line [data-restock-receive] { color: var(--ft-primary); font-weight: 720; text-underline-offset: .22em; }
   #main .restock-error { color: #922348; font-weight: 700; }
@@ -314,6 +323,9 @@
   #main #restock-results .tool-plan-note { border-color: #c2d2af; }
   @container stock-counts (min-width: 34rem) {
     #main .restock-fields { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  }
+  @container stock-counts (max-width: 24rem) {
+    #main .restock-result-line { grid-template-columns: minmax(0,1fr); justify-items: start; }
   }
   @container stock-counts (max-width: 15rem) {
     #main .restock-fields, #main .restock-result-line { grid-template-columns: minmax(0,1fr); }

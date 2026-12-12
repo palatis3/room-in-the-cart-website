@@ -16,6 +16,11 @@
 .ss-topline > span, .ss-label { font: 600 1.05rem/1.24 "Barlow Condensed",sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .ss-layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.85fr); align-items: start; gap: clamp(1.6rem,5vw,4.8rem); }
 .ss-baskets { grid-column: 1; grid-row: 1; container-type: inline-size; }
+.ss-baskets .ss-pack-prices {
+  display: inline-flex; align-items: center; gap: .35em; min-height: 44px;
+  font-weight: 670; line-height: 1.35; text-underline-offset: .2em; padding-block: .35rem;
+}
+.ss-baskets:has([data-ss-packs]:not([hidden]),[data-ss-estimate]:not([hidden])) .ss-pack-prices { display: none; }
 .ss-baskets .ss-pair { align-items: end; }
 .ss-entry { grid-column: 1; grid-row: 2; min-width: 0; container-type: inline-size; }
 .ss-breakdown { grid-column: 2; grid-row: 2; min-width: 0; }

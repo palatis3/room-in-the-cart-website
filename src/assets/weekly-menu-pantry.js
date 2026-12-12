@@ -176,7 +176,16 @@ if (typeof document !== 'undefined') {
         place.dispatchEvent(new Event('change', {bubbles:true}));
       }
       field.focus({preventScroll:true});
-      field.scrollIntoView({block:'center'});
+      // On desktop the dinner summary sits beside the fields. Keep its
+      // heading with the choice whenever both fit below the navigation.
+      const heading = output.closest('.fg-pantry-result').querySelector('h3');
+      const box = field.getBoundingClientRect(), side = heading.getBoundingClientRect();
+      const root = document.documentElement, style = getComputedStyle(root);
+      const space = root.clientHeight - (parseFloat(style.scrollPaddingTop) || 0)
+        - (parseFloat(style.scrollPaddingBottom) || 0);
+      if (side.left >= box.right && side.top < box.top && box.bottom - side.top + 32 < space) {
+        heading.scrollIntoView({block:'start', behavior:'instant'});
+      } else field.scrollIntoView({block:'center', behavior:'instant'});
     });
     const datePanel = document.querySelector('[data-pantry-date-help]');
     datePanel.innerHTML = dateHelp(locale, true);

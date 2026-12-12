@@ -97,7 +97,7 @@ function initRestock(root) {
       const unit = name === defaults[i].food
         ? (result.buy === 1 ? card.dataset.unitOne : card.dataset.unitMany)
         : (result.buy === 1 ? copy.pack : copy.packs);
-      const answer = result.error ? copy.pending : copy.buy + ' · ' + result.buy + ' ' + unit;
+      const answer = result.error ? copy.pending : copy.buy + ' · ' + result.buy + '\u00a0' + unit;
       setText(card.querySelector('[data-row-answer]'), answer);
       const math = card.querySelector('[data-restock-math]');
       const incoming = wholePacks(row.incoming);
@@ -207,11 +207,18 @@ function initRestock(root) {
     saveCounts(rows, index, true);
   });
 
+  // Long package names wrap, but each card still names just one item.
+  editor.addEventListener('beforeinput', event => {
+    if (event.target.name === 'food' && event.inputType === 'insertLineBreak') event.preventDefault();
+  });
   editor.addEventListener('input', event => {
     const cardIndex = cards.indexOf(event.target.closest('[data-restock-row]'));
     const field = event.target.name;
     if (cardIndex < 0 || !fields.includes(field)) return;
     const rows = latestRows();
+    if (field === 'food' && /[\r\n]/.test(event.target.value)) {
+      event.target.value = event.target.value.replace(/[\r\n]+/g,' ');
+    }
     rows[cardIndex][field] = event.target.value;
     saveCounts(rows, cardIndex);
   });

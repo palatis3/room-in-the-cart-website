@@ -125,4 +125,4 @@
 .pickup-hero .pickup-answer strong { font-family: inherit; font-variant-numeric: tabular-nums; }
 .pickup-allocation .pickup-shortage { padding: 1rem 1.15rem; background: var(--guide-tint); border-radius: .9rem; }
 .pickup-shortage strong { display: block; color: var(--plum); font-size: 1.15em; }
-.pickup-allocation [data-pickup-handoff] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.pickup-allocation [data-pickup-handoff] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }

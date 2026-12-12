@@ -78,6 +78,7 @@ export const copy = {
     caption: 'Buying only pack A or only pack B',
     mixCaption: 'At checkout with A, B or a mix of both',
     compareTrip: 'Different stores? Include the extra trip',
+    tripTotals: 'Use these totals to compare two stores',
     tripPath: '/tools/second-store-trip-calculator/',
     unitCaption: 'Price per unit for each pack',
     mixed: (a, b, cost) => a === '1' && b === '1'
@@ -169,6 +170,7 @@ export const copy = {
     caption: 'Cuánto pagas si llevas solo A o solo B',
     mixCaption: 'Cuánto pagas por A, B o una combinación',
     compareTrip: '¿Son tiendas distintas? Suma el costo del viaje',
+    tripTotals: 'Usar estos totales para comparar tiendas',
     tripPath: '/es/herramientas/conviene-ir-a-otra-tienda/',
     unitCaption: 'Precio por unidad de cada paquete',
     mixed: (a, b, cost) => a === '1' && b === '1'
@@ -457,11 +459,11 @@ export function enhanceCalculator(section) {
   const results = section.querySelector('[data-pack-results]'),
     print = section.querySelector('[data-pack-print]');
   const transfer = section.querySelector('[data-pack-transfer]');
-  const detour = section.querySelector('[data-trip-compare]');
+  const detours = section.querySelectorAll('[data-trip-compare], [data-trip-outcome]');
   let storePrices;
   // Only the three checkout totals cross pages. Item names and amounts
   // stay out of URLs, and the receiving calculator checks the currency.
-  detour.addEventListener('click', event => {
+  for (const detour of detours) detour.addEventListener('click', event => {
     if (!storePrices || event.defaultPrevented || event.button !== 0 ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     try {
@@ -509,7 +511,7 @@ export function enhanceCalculator(section) {
     section.querySelector('[data-checkout-math]').hidden = true;
     section.querySelector('[data-pack-quantities]').hidden = true;
     section.querySelector('[data-mix-scope]').hidden = true;
-    detour.hidden = true;
+    for (const detour of detours) detour.hidden = true;
     storePrices = null;
     section.querySelector('[data-pack-metric]').hidden = true;
     section.querySelector('[data-rate-summary]').hidden = true;
@@ -645,10 +647,11 @@ export function enhanceCalculator(section) {
       const local = market === locale ? view : comparisonView(result, market, currency);
       storePrices = {currency, amounts:tripAmounts, leftovers:[local.A.left, local.B.left, local.mix.left]};
     }
-    detour.hidden = !storePrices;
-    if (storePrices) {
+    for (const detour of detours) {
+      detour.hidden = !storePrices;
+      if (!storePrices) continue;
       const language = locale === market ? '' : market === 'es-MX' ? ' · En español' : ' · In English';
-      detour.textContent = c.compareTrip + language;
+      detour.textContent = (detour.hasAttribute('data-trip-outcome') ? c.tripTotals : c.compareTrip) + language;
       detour.href = copy[market].tripPath + '#compare-packs';
       detour.hreflang = market;
     }

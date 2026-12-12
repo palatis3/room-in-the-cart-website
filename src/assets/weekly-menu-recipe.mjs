@@ -49,9 +49,14 @@ function instructions(locale, servings, {next = '', showYield = true} = {}) {
     'Warm a skillet over medium heat. Toast the folded tortillas in batches, about 2–3 minutes on each side, until golden and the cheese melts. Serve two per person.',
   ];
   const serves = es ? 'Para ' + servings + (servings === 1 ? ' persona' : ' personas') : 'Serves ' + servings;
+  // Two folded quesadillas fit in the example pan. Only the time per
+  // side is known. Keep the pan estimate separate from prep and preheat.
+  const timing = es
+    ? `Calienta la salsa mientras preparas las ${3 * servings} tortillas. Sirve 3 por persona.`
+    : `If two fit in your skillet, allow about ${4 * servings}–${6 * servings} minutes for ${servings === 1 ? '1 batch' : servings + ' batches'}. Add time for prep and heating the pan.`;
   return `<div>${showYield ? '<p>' + serves + '</p>' : ''}
     <h3>${es ? 'Ingredientes' : 'Ingredients'}</h3><ul>${mealAmounts(locale, meal).map(([name, amount]) => '<li>' + name + ' · ' + amount + '</li>').join('')}</ul></div>
-    <div class="cook-directions"><h3>${es ? 'Preparación' : 'How to cook it'}</h3><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>${next}</div>`;
+    <div class="cook-directions"><h3>${es ? 'Preparación' : 'How to cook it'}</h3><p data-batch-guide>${timing}</p><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>${next}</div>`;
 }
 
 function featuredRecipe(locale, servings = 2) {

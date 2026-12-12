@@ -105,6 +105,7 @@ export function packCalculator(locale) {
         )
         .join('')}</tbody>
     </table>
+      <a class="pc-trip-link pc-price-check" data-trip-outcome hidden href="${c.tripPath}#ss-inputs">${c.tripTotals}</a>
       <div class="pc-transfer" data-pack-transfer hidden>
         <div class="pc-field"><label for="pack-item-name">${c.productName}</label><input id="pack-item-name" maxlength="100" type="text" autocomplete="off"></div>
         <div data-transfer-actions></div><p role="status" data-transfer-note></p>
