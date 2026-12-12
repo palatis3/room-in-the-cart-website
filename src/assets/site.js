@@ -212,15 +212,32 @@ const backToTop = document.querySelector('.floating-top');
 const brandLink = siteHeader.querySelector('.brand');
 const homeHero = document.querySelector('.hp-hero');
 
-// Keep a fixed tap target. If a small control settles directly underneath
-// it, clear that control on the same edge without moving any page content.
+// Reserve a stable, separate touch target in the phone header. Keep the
+// floating left gutter on wide screens and when the header scrolls away.
 function placeReturnPear() {
   const links = [...document.querySelectorAll('.floating-top')];
   const root = document.documentElement;
   let timer;
+  const header = document.querySelector('.site-header');
+  function fitHeader() {
+    const dock = root.hasAttribute('data-sticky-header') && root.hasAttribute('data-return-strip');
+    for (const link of links) {
+      const row = header.querySelector(link.lang ? '.header-row[lang="'+link.lang+'"]' : '.header-row');
+      const brand = dock && row?.querySelector('.brand')?.getBoundingClientRect();
+      const list = dock && row?.querySelector('.list-shortcut')?.getBoundingClientRect();
+      const fits = brand && list && list.width && brand.width && list.left - brand.right >= 46 &&
+        Math.abs(brand.top - list.top) < 2 && Math.min(brand.height, list.height) >= 44;
+      link.toggleAttribute('data-pear-slot', Boolean(fits));
+      if (fits) {
+        link.style.setProperty('--pear-x', Math.floor((brand.right + list.left - 44) / 2) + 'px');
+        link.style.setProperty('--pear-y', Math.round(brand.top - header.getBoundingClientRect().top) + 'px');
+        link.style.removeProperty('--pear-lift');
+      }
+    }
+  }
   function position() {
     const pear = links.find(link => !link.hidden && link.getClientRects().length);
-    if (!pear || pear.matches(':active, :focus-visible')) return;
+    if (!pear || pear.hasAttribute('data-pear-slot') || pear.matches(':active, :focus-visible')) return;
     if (!root.hasAttribute('data-return-strip') || !window.scrollY) {
       pear.style.removeProperty('--pear-lift');
       return;
@@ -231,8 +248,7 @@ function placeReturnPear() {
     const controls = [];
     for (const item of document.querySelectorAll('main :is(a[href],input,select,button,textarea,summary),footer a')) {
       const r = item.getBoundingClientRect();
-      const x = r.left + r.width / 2;
-      if (!r.width || !r.height || x < box.left || x > box.right + 3) continue;
+      if (!r.width || !r.height || r.right <= box.left || r.left >= box.right + 3) continue;
       if (r.top < base && r.bottom > base - box.height - floor) controls.push(r);
     }
     // Read rectangles once. Do not chase every frame of a swipe.
@@ -248,6 +264,9 @@ function placeReturnPear() {
     clearTimeout(timer);
     timer = setTimeout(position, 85);
   }
+  const fit = new ResizeObserver(fitHeader);
+  for (const el of header.querySelectorAll('.header-row, .brand, .list-shortcut')) fit.observe(el);
+  new MutationObserver(fitHeader).observe(root, { attributeFilter: ['data-sticky-header','data-return-strip'] });
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule);
   window.addEventListener('pageshow', schedule);

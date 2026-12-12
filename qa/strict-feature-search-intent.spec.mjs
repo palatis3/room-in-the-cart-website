@@ -103,6 +103,7 @@ for (const m of markets) {
       await page.mouse.click(before.x+before.width/2, before.y+before.height/2);
       await expect(page).toHaveURL(url => url.pathname === m.directory);
       await expect(result).toBeFocused();
+      await expect(result).toHaveCSS('background-color','rgb(234, 245, 212)');
       await expect(input).toBeInViewport();
       await expect(result).toHaveAttribute('href',/compartida|shared-grocery|shared-list/);
       await input.clear();

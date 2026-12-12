@@ -63,9 +63,16 @@ for (const [lang,root,directory,guideName,backName,trip] of [
           scrollBy({top:r.bottom-innerHeight+26,behavior:'instant'});
         });
         await expect(up).toBeInViewport({ratio:1});
+        await expect(up).toHaveAttribute('data-pear-slot','');
         const r = await up.boundingBox();
-        const overlap = await labels.evaluateAll((list,right) => list.filter(label =>
-          label.getBoundingClientRect().left < right+2).map(label=>label.outerHTML.slice(0,65)), r.x+r.width);
+        const overlap = await labels.evaluateAll((list,pear) => {
+          const edge = document.querySelector('.site-header').getBoundingClientRect().bottom;
+          return list.filter(label => {
+            const box = label.getBoundingClientRect();
+            return box.right > pear.x && box.left < pear.x+pear.width &&
+              box.bottom > Math.max(edge,pear.y) && Math.max(edge,box.top) < pear.y+pear.height;
+          }).map(label=>label.outerHTML.slice(0,65));
+        }, r);
         expect(overlap).toEqual([]);
         await expect(row).toBeInViewport();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);

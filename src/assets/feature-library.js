@@ -296,7 +296,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       const room = root.clientHeight - (parseFloat(style.scrollPaddingTop) || 0)
         - (parseFloat(style.scrollPaddingBottom) || 0);
       const area = target === matchesLink && form.offsetHeight <= room ? form : target;
-      area.scrollIntoView({block:"nearest", behavior:"instant"});
+      area.scrollIntoView({block:area === form ? "start" : "nearest", behavior:"instant"});
     }
     else if (!input.value.trim()) {
       focusDestination(document.getElementById("fl-featured-title"));

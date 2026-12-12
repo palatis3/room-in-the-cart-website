@@ -92,6 +92,13 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
   .wm-ingredient { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .wm-remove { justify-self: start; min-width: 2.75rem; }
 }
+@container weekly-panel (max-width: 27rem) {
+  .wm-night > summary { grid-template-columns: minmax(0, 1fr) .7rem; gap: .2rem .4rem; }
+  .wm-night > summary :is(.wm-day, .wm-dish) { grid-column:1; }
+  .wm-night > summary .wm-chevron { grid-column:2; grid-row:1 / 3; }
+  .wm-ingredient, .wm-extra .wm-ingredient { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wm-ingredient label:first-child { grid-column:1/-1; }
+}
 @container weekly-panel (max-width: 15rem) {
   .wm-ingredient, .wm-extra .wm-ingredient, .wm-pair, .wm-fields, .wm-subtotal { grid-template-columns: minmax(0, 1fr); }
   .wm-household { align-items: start; flex-direction: column; }

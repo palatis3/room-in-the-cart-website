@@ -88,6 +88,14 @@
 .fl-scope {min-height:44px;border:0;padding:.35rem .6rem;background:#f4eaf2;color:var(--berry);border-radius:.5rem;font:inherit}
 .fl-scope[aria-pressed=true] {font-weight:700}
 .fl-matches {font-size:1.03rem}
+/* Tapping the search arrow can return to an already visible suggestion,
+   including after Back. Highlight the suggestion for touch as well. */
+.fl-matches:focus {
+  background:#eaf5d4;
+  color:#392136;
+  border-radius:.35rem;
+  box-shadow:0 0 0 4px #eaf5d4;
+}
 .fl-scope,.fl-matches {max-width:100%}
 .fl-plan-answer {max-width:48ch;margin:.4rem 0;padding:.75rem 1rem;border-inline-start:3px solid #70853c;background:#eff3dd}
 /* Keep the search field and submit button in place while people type.
@@ -455,10 +463,11 @@
 #main .fl-filtered .fl-chapter-top {margin-block-end:.55rem}
 .fl-access {margin:.45rem 0 0;font-size:.93rem;line-height:1.35}
 .fl-feature summary .fl-access {grid-column:1;margin:0;color:var(--berry)}
-/* Leave the lower-left pear a lane in long lists without losing the
-   tap area of a row. Access notes get the full width below the title. */
+/* The full row stays tappable. Reserve a gutter only when the return
+   link cannot float in the sticky header. */
 @media screen and (max-width:420px) and (min-width:16em) {
-  .fl-feature summary {padding-inline-start:calc(64px - 5vw);column-gap:.5rem}
+  .fl-feature summary {column-gap:.5rem}
+  html:not([data-sticky-header]) .fl-feature summary {padding-inline-start:calc(64px - 5vw)}
   .fl-feature summary .fl-access {grid-column:1/-1}
 }
 .fl-filtered .fl-group {padding-block:1.4rem}
@@ -522,6 +531,10 @@
   #main .fl-feature summary {gap:.25rem; grid-template-columns:minmax(0,1fr) 1.25rem}
   #main .fl-feature summary::after {height:1.18rem;width:1.18rem}
   #main .fl-feature p {padding-right:0}
+}
+@container reading-page (max-width: 11em) {
+  #main .fl-feature summary {padding-inline:0;grid-template-columns:minmax(0,1fr)}
+  #main .fl-feature summary::after {grid-column:1;grid-row:auto;justify-self:end}
 }
 
 @container reading-page (max-width: 13em) {

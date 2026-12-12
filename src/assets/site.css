@@ -30,6 +30,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 button,summary,select{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:4px;box-shadow:0 0 0 3px var(--paper)}
 main:focus{outline:0}
+/* These are reading destinations, not controls. Keep navigation focus
+   and mark the leading heading without boxing a multi-screen form. */
+main :is(form,section,div,article)[tabindex="-1"][id]:is(:not([role]),[role="region"]):focus:not([contenteditable]) {
+  outline: none;
+  box-shadow: none;
+}
+main :is(form,section,div,article)[tabindex="-1"][id]:focus-visible > :is(h2,h3):first-of-type,
+main :is(form,section,div,article)[tabindex="-1"][id]:focus-visible > :first-child > :is(h2,h3):first-of-type {
+  text-decoration: underline var(--focus);
+  text-underline-offset: .15em;
+}
 /* Preserve reading focus and Tab order without drawing a control around a heading. */
 main :is(h1,h2,h3,h4)[tabindex="-1"]:focus:not([role],[contenteditable]){outline:none;box-shadow:none}
 h1,h2,h3,p,figure{margin-block-start:0}
@@ -218,6 +229,32 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   .floating-top:not([hidden]) { border: 2px solid LinkText; color: LinkText; background: Canvas; }
   .floating-top img.ready { display: none; }
   .floating-top:has(img.ready) span { display: inline; }
+}
+/* Float in the existing gap between Home and Grocery list on a small
+   sticky header. No new row, and nothing covers the page being read. */
+@media screen and (max-width:420px) {
+  html[data-sticky-header][data-return-strip="phone"] .header-row {
+    width: calc(100% - 1rem);
+    column-gap: .25rem;
+  }
+  html[data-sticky-header][data-return-strip="phone"] .site-header a.list-shortcut {
+    padding-inline: clamp(.25rem, 10vw - 2.1rem, .65rem);
+  }
+  html[data-sticky-header][data-return-strip="phone"] .header-identity .brand {
+    font-size: 1rem;
+    gap: .22rem;
+  }
+}
+@media screen {
+  html[data-return-strip][data-sticky-header] .floating-top[data-pear-slot]:not([hidden]) {
+    z-index: 11;
+    width: 44px;
+    height: 44px;
+    left: var(--pear-x);
+    top: var(--pear-y);
+    bottom: auto;
+    translate: none;
+  }
 }
 @media print { .floating-top { display: none !important; } }
 @media screen and (scripting: none) and (max-width: 420px) {
