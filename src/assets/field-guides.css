@@ -42,7 +42,7 @@
 .fg-receipt-proof { width: 100%; max-width: 28rem; min-width: 0; }
 .fg-receipt-zoom { display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: .45rem; color: var(--plum); }
 .fg-receipt-zoom img { width: 100%; }
-.fg-receipt-zoom > span { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem .9rem; border-top: 1px solid var(--divider); font-weight: 650; }
+.fg-receipt-zoom > span { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem .9rem; background: #f2e9f8; border-bottom: 1px solid var(--divider); font-weight: 700; }
 .fg-receipt-zoom:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
 .fg-hero-photo { margin: 0; }

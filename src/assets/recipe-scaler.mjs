@@ -155,6 +155,7 @@ export function enhanceScaler(root) {
   const pairedExample = soup ? config.pairedSoup : config.pairedExample;
   const languageKey = soup ? 'roominthecart:recipe-soup-language:v1' : 'roominthecart:recipe-card-language:v1';
   if (soup) {
+    root.dataset.soup = '';
     const es = locale === 'es-MX';
     c.confirm = es ? '¿Restablecer la sopa de Elena para cuatro?' : 'Reset Elena’s soup to four servings?';
     c.resetDone = es ? 'La sopa para cuatro está lista.' : 'The soup for four is ready.';
@@ -504,7 +505,16 @@ export function enhanceScaler(root) {
     const result = validate();
     openList.hidden = true;
     if (!result) { transferStatus.textContent = c.transferInvalid; return; }
-    event.currentTarget.focus({preventScroll: true});
+    const button = event.currentTarget;
+    button.focus({preventScroll: true});
+    const showOutcome = message => {
+      transferStatus.textContent = message;
+      // A pending import can yield to another tab or a review dialog. Don't
+      // move a shopper who has already continued elsewhere.
+      if (document.activeElement === button) {
+        transferStatus.parentElement.scrollIntoView({block:'nearest', behavior:'instant'});
+      }
+    };
     const { calc, recipe } = result;
     const lines = [];
     let unknown = 0, seasonings = 0;
@@ -516,10 +526,10 @@ export function enhanceScaler(root) {
       lines.push({ id: ingredientLocale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
     }
     const parts = [];
-    const saved = await reviewRecipeImport(lines, {...recipe, locale: ingredientLocale}, event.currentTarget);
+    const saved = await reviewRecipeImport(lines, {...recipe, locale: ingredientLocale}, button);
     if (saved === 'cancelled') return;
     if (!saved) {
-      transferStatus.textContent = c.transferFail;
+      showOutcome(c.transferFail);
       return;
     }
     if (lines.length) {
@@ -533,7 +543,7 @@ export function enhanceScaler(root) {
     }
     if (unknown) parts.push(unknown === 1 ? c.oneUnknown : fill(c.manyUnknown, {n: unknown}));
     if (seasonings && seasonings < calc.rows.length) parts.push(seasonings === 1 ? c.oneSeasoning : fill(c.manySeasonings, {n: seasonings}));
-    transferStatus.textContent = parts.join(' ');
+    showOutcome(parts.join(' '));
   });
   printButton.addEventListener('click', () => { if (validate()) window.print(); });
   root.dataset.ready = '';

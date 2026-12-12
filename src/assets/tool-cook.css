@@ -196,7 +196,10 @@
     background: var(--ft-tint);
     padding: var(--cook-pad);
   }
-  #main .wm-finder-head h2 { margin: 0 0 .65rem; }
+  /* Keep the adjacent dinner heading and the unit above the focused quantity
+     in sight when jumping from pantry results. */
+  #main .wm-finder-head h2 { margin: 0 0 .65rem; scroll-margin-block-start: var(--cook-pad); }
+  #wm-first-amount { scroll-margin-block-start: min(4rem, 25vh); }
   #main .wm-finder-head p { margin-top: .6rem; color: var(--ft-deep); line-height: 1.45; }
   #main .wm-finder-head .wm-locale-note { font-size: .96rem; color: var(--muted); }
   #main .wm-finder .wm-quick-match { background: white; border-radius: .95rem; }
@@ -367,6 +370,7 @@
   }
   @container ingredient-shelf (max-width: 23rem) {
     #main .wm-match-form .wm-food { grid-template-columns: minmax(0,1fr); }
+    #wm-first-amount { scroll-margin-block-start: min(10rem, 36vh); }
   }
 }
 

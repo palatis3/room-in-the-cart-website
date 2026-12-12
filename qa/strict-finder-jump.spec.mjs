@@ -13,6 +13,13 @@ for (const [path, label] of [
     const amount = page.locator('[name=available]').first();
     await expect(amount).toBeFocused();
     await expect(amount).toBeInViewport({ratio:1});
+    const header = page.locator('.site-header');
+    const food = page.locator('.wm-food .wm-food-value').first();
+    const unit = page.locator('.wm-food [data-food-unit]').first();
+    for (const field of [food, unit]) {
+      const head = await header.boundingBox();
+      expect((await field.boundingBox()).y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+    }
     await amount.fill('4');
     await expect(page.locator('[data-jump-matches]')).toBeVisible();
   });

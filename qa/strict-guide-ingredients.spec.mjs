@@ -72,6 +72,7 @@ for (const [n, market] of recipes.entries()) {
     await expect(example).toContainText('6 ' + market.unit);
     await expect(page.locator('.rs-layout')).toBeHidden();
     await expect(page.locator('.rs-card-fallback')).toBeHidden();
+    await expect(page.locator('.rs-next a:visible').first()).toHaveAttribute('href',market.source + '#soup-example');
     await example.locator('a').click();
     await expect(page.locator('#soup-example')).toBeInViewport();
   });

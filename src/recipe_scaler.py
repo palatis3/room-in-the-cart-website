@@ -189,14 +189,15 @@ def render(locale):
 <div class="rs-yield"><p data-yield>{yield_line}</p><p data-factor>{c["scaleLine"].format(factor="1½")}</p></div>
 <ul class="rs-ledger" data-results>{sample_rows(c, locale)}</ul>
 <div class="rs-result-actions" data-result-actions inert><p class="rs-hint">{c["tip"]}</p>
-<button type="button" data-transfer>{c["send"]}</button>
+<div class="rs-transfer-step"><button type="button" data-transfer>{c["send"]}</button>
+<div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true"></p>
+<a href="{route("list", locale)}#worksheet" data-open-list hidden>{c["openList"]} →</a></div></div>
 <button type="button" data-print>{c["print"]}</button>
 <a href="#card-servings">{c["change"]} <span aria-hidden="true">↑</span></a></div>
-<div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true"></p>
-<a href="{route("list", locale)}#worksheet" data-open-list hidden>{c["openList"]} →</a></div>
 <noscript><p>{c["noJS"]}</p></noscript></section></div></div></div>
 <p class="rs-sr" role="status" aria-live="polite" data-status></p>
 <nav class="rs-next" aria-label="{c["related"]}"><h2>{c["related"]}</h2>
-<a href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a><a href="{route("list", locale)}">{c["listLink"]} →</a><a href="{route("meals", locale)}">{c["plannerLink"]} →</a></nav>
+<a class="rs-related-soup" href="{route("library", locale)}#soup-example">{local(locale, "Back to Elena’s soup", "Volver a la sopa de Elena")} →</a>
+<a class="rs-related-eggs" href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a><a href="{route("list", locale)}">{c["listLink"]} →</a><a href="{route("meals", locale)}">{c["plannerLink"]} →</a></nav>
 <template data-row-template>{ingredient(c)}</template><script type="application/json" data-scaler-config>{data}</script></div>
 <script type="module" src="/assets/recipe-scaler.mjs"></script>'''

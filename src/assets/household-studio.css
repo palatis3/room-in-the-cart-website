@@ -200,6 +200,7 @@
     font-weight: 750; letter-spacing: -.025em;
   }
   #main .hh-guide #hh-billing details + h3 { margin-top: 2.5rem; }
+  #main .hh-guide #hh-billing #hh-seats { scroll-margin-block-start: min(5rem, 18vh); }
   #main .hh-guide #hh-billing details:target {
     padding-inline: 1.1rem; background: var(--hh-pale); border-radius: 1.15rem; border-color: transparent;
   }

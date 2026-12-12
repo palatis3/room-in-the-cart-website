@@ -290,11 +290,11 @@ def device_figure(stem, locale, alt, caption, *, eager=False):
 
 def receipt_figure(page, locale):
     source = f"/assets/screens/{locale}/receipt-line-review"
-    label = local(locale, "Enlarge screen", "Ampliar captura")
+    label = local(locale, "Enlarge iPhone screenshot", "Ampliar captura del iPhone")
     return f'''<figure class="ks-evidence fg-device fg-receipt-proof">
 <a class="fg-receipt-zoom" data-zoom href="{source}.webp" aria-label="{label}" data-zoom-alt="{escape(page.screen_alt)}">
-<img src="{source}-detail.webp" width="1110" height="1140" fetchpriority="high" decoding="async" alt="{escape(page.screen_alt)}">
-<span>{label} <span aria-hidden="true">⤢</span></span></a>
+<span>{label} <span aria-hidden="true">⤢</span></span>
+<img src="{source}-detail.webp" width="1110" height="1140" fetchpriority="high" decoding="async" alt="{escape(page.screen_alt)}"></a>
 <figcaption>{escape(page.screen_caption)}</figcaption></figure>'''
 
 
