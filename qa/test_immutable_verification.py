@@ -3,6 +3,7 @@ from collections import Counter
 from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
+from http.client import HTTPMessage
 import json
 from pathlib import Path
 import sys
@@ -29,8 +30,10 @@ style = next(tag['href'] for tag in home.elements['link'] if tag.get('rel') == '
 image = next(tag['content'] for tag in home.elements['meta'] if tag.get('property') == 'og:image')
 image = urlsplit(image).path
 assert style.startswith('/assets/v/') and image.startswith('/assets/v/')
+favicon = '/assets/favicon.png'
+assert [tag['href'] for tag in home.elements['link'] if tag.get('rel') == 'icon'] == [favicon]
 manifest = {name: {'sha256': sha256((DIST / name).read_bytes()).hexdigest()}
-            for name in (style[1:], image[1:], 'es/index.html')}
+            for name in (style[1:], image[1:], favicon[1:], 'es/index.html')}
 
 
 def exercise(folder, faulty):
@@ -44,11 +47,15 @@ def exercise(folder, faulty):
         with lock:
             requests[path] += 1
             visit = requests[path]
-        headers = {'X-Robots-Tag': 'noindex,follow', 'Cache-Control': 'must-revalidate'}
+        headers = HTTPMessage()
+        headers['X-Robots-Tag'] = 'noindex,follow'
+        headers['Cache-Control'] = 'must-revalidate'
+        if faulty and path == '/features/':
+            headers['X-Robots-Tag'] = 'index,follow'
         if path in help_paths:
             headers['Location'] = HELP + help_paths[path]
             if faulty and path == '/support':
-                headers['Location'] = PREVIEW + '/'
+                headers.replace_header('Location', PREVIEW + '/')
             return 308, url, headers, b''
         if query:
             old = path.strip('/') in legacy
@@ -59,13 +66,20 @@ def exercise(folder, faulty):
             doc = 'es/404.html' if path.startswith('/es/') else '404.html'
             return 404, url, headers, (DIST / doc).read_bytes()
         if path.startswith('/assets/v/'):
-            headers['Cache-Control'] = 'public,max-age=31536000,immutable'
+            headers.replace_header('Cache-Control', 'public,max-age=31536000,immutable')
         name = path.lstrip('/') + ('index.html' if path.endswith('/') else '')
         data = (DIST / name).read_bytes()
         if faulty and (path == style or (path == '/es/' and visit == 2)):
             data += b'changed after packaging'
         if faulty and path == image and visit == 1:
-            headers.pop('X-Robots-Tag')
+            del headers['X-Robots-Tag']
+        if faulty and path == favicon and visit == 1:
+            headers.replace_header('Cache-Control', 'public,max-age=31536000,immutable')
+            data = data[:20] + (63).to_bytes(4, 'big') + data[24:]
+        if faulty and path == '/':
+            data = data.replace(b'rel="icon"', b'rel="broken-icon"')
+        if faulty and path == '/es/funciones/':
+            data = data.replace(b'</head>', b'<meta name="Googlebot" content="index"></head>')
         return 200, url, headers, data
 
     inventory = folder / 'manifest.json'
@@ -77,12 +91,15 @@ def exercise(folder, faulty):
         failed = verify_site.main()
     result = json.loads(report.read_text())
     assert failed == faulty, result['issues']
+    assert requests[favicon] == 2  # Revalidated files never reuse an immutable digest.
     assert requests[style] == 1 and requests['/es/'] == 2
     if faulty:
         assert requests[image] == 2 and result['reusedImmutableAssets'] == 1
-        assert len(result['issues']) == 4, result['issues']
-        for label in (style + ' packaged file', image + ' asset indexing policy',
-                      '/es/ packaged file', '/support one-hop redirect'):
+        assert len(result['issues']) == 9, result['issues']
+        for label in ('/ stable search icon', favicon + ' asset response', favicon + ' asset cache policy',
+                      style + ' packaged file', image + ' asset indexing policy',
+                      '/es/ packaged file', '/support one-hop redirect',
+                      '/features/ indexing response', '/es/funciones/ indexing meta'):
             assert any(label in issue for issue in result['issues']), label
     else:
         assert requests[image] == 1 and result['reusedImmutableAssets'] == 2

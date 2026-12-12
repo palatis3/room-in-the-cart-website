@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => delete document.documentElem
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">{recovery}
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#ffffff"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
-<link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">{style}{prepare}</head><body data-chapter="{chapter}"{tool_attribute}>{header(key,locale,other)}
 <main id="main" tabindex="-1">{body}</main>{footer(locale)}</body></html>'''
@@ -447,6 +447,12 @@ def build(indexing="prelaunch"):
     if output.exists():
         rmtree(output)
     asset_prefix = build_assets(SRC, output, indexing)
+
+    def page_assets(markup):
+        # Search engines identify the site by a stable favicon URL. Both the
+        # browser icon and the small wordmark source can reuse that same file.
+        return markup.replace("/assets/", asset_prefix).replace(asset_prefix + "favicon.png", "/assets/favicon.png")
+
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     hreflang = "http://www.w3.org/1999/xhtml"
     ET.register_namespace("",namespace)
@@ -479,7 +485,7 @@ def build(indexing="prelaunch"):
                 body=field_guides.render(key,locale)
             if key in kitchen_stories.TOOL_FOLLOWUPS:
                 body += kitchen_stories.tool_followup(locale, key)
-            (directory/"index.html").write_text(document(key,locale,body,indexing).replace("/assets/", asset_prefix), encoding="utf-8")
+            (directory/"index.html").write_text(page_assets(document(key,locale,body,indexing)), encoding="utf-8")
             entry = ET.SubElement(sitemap,f"{{{namespace}}}url")
             ET.SubElement(entry,f"{{{namespace}}}loc").text=ORIGIN+path
             for lang in (*LOCALES,"x-default"):
@@ -505,7 +511,7 @@ def build(indexing="prelaunch"):
 <a href="{home_url}">{t("Go to the home page", "Volver al inicio")}</a></nav>
 </div>'''
         target = output / home_url.lstrip("/") / "404.html"
-        target.write_text(document(None, locale, body).replace("/assets/", asset_prefix), encoding="utf-8")
+        target.write_text(page_assets(document(None, locale, body)), encoding="utf-8")
     ET.ElementTree(sitemap).write(output/"sitemap.xml",encoding="utf-8",xml_declaration=True)
     robots = "User-agent: *\nAllow: /\n"
     if indexing == "public":

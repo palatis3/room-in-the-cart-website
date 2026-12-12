@@ -50,6 +50,22 @@ class InspectRedirect(HTTPRedirectHandler):
         return None
 
 
+def robots_header(headers):
+    # HTTPMessage.get() returns just the first occurrence. An edge can
+    # append a stricter directive in a separate field.
+    return ','.join(value for name, value in headers.items() if name.lower() == 'x-robots-tag')
+
+
+def single_robots_meta(tags):
+    # All search engines receive the same policy. Duplicate declarations
+    # and crawler-specific overrides could silently deny part of the site.
+    names = {'robots', 'googlebot', 'googlebot-image', 'bingbot', 'yandex', 'duckduckbot', 'applebot'}
+    rules = [tag for tag in tags if (tag.get('name') or '').lower() in names]
+    if len(rules) != 1 or rules[0]['name'].lower() != 'robots':
+        return ''
+    return rules[0].get('content') or ''
+
+
 def fetch(url):
     request = Request(url, headers={'User-Agent': 'RITC-Site-Verification/1.0'})
     try:
@@ -103,11 +119,15 @@ def main():
         mapped = {link.get('hreflang'): link.get('href') for link in links}
         check(len(links) == 3 and all(link.get('rel') == 'alternate' for link in links)
               and mapped == expected.get(url), f'{url} sitemap alternates')
-    check(policy_matches(headers.get('X-Robots-Tag', '')), 'sitemap HTTP indexing policy')
+    check(policy_matches(robots_header(headers)), 'sitemap HTTP indexing policy')
     entries, assets, titles, descriptions = {}, set(), [], []
     def route(url):
         return urlsplit(url).path or '/'
     for url in pages:
+        if url not in expected:
+            # A mismatched sitemap has already failed above. Only request
+            # established canonical destinations in the release check.
+            continue
         status, final, head, body = get(url)
         html = body.decode('utf8')
         dom = Markup()
@@ -118,8 +138,10 @@ def main():
         canonical = [t.get('href') for t in tags['link'] if t.get('rel')=='canonical']
         check(status == 200 and final == url, url+' canonical returns 200 directly')
         check(canonical == [url], url+' canonical tag')
-        check(policy_matches(metas.get('robots','')), url+' indexing meta')
-        check(policy_matches(head.get('X-Robots-Tag','')), url+' indexing response')
+        icons = [link.get('href') for link in tags['link'] if link.get('rel') == 'icon']
+        check(icons == ['/assets/favicon.png'], url+' stable search icon')
+        check(policy_matches(single_robots_meta(tags['meta'])), url+' indexing meta')
+        check(policy_matches(robots_header(head)), url+' indexing response')
         check('must-revalidate' in head.get('Cache-Control',''), url+' HTML revalidates')
         check(len(tags['h1']) == 1 and len(dom.title.strip()) > 0, url+' h1/title')
         check(bool(metas.get('description')), url+' description')
@@ -164,7 +186,7 @@ def main():
         check(lang == ('es-MX' if route(url).startswith('/es/') else 'en-US'),url+' html language')
         check(metas.get('og:locale') == lang.replace('-', '_') and
               metas.get('og:locale:alternate') == ('en_US' if spanish else 'es_MX'), url+' social locales')
-        checks[url] = {'status':status,'lang':lang,'title':dom.title,'canonical':canonical,'alternate':alternates,'robots':head.get('X-Robots-Tag')}
+        checks[url] = {'status':status,'lang':lang,'title':dom.title,'canonical':canonical,'alternate':alternates,'robots':robots_header(head)}
         titles.append(dom.title);descriptions.append(metas.get('description'))
     check(len(set(titles))==len(pages),'unique page titles')
     check(len(set(descriptions))==len(pages),'unique descriptions')
@@ -190,22 +212,27 @@ def main():
         versioned = urlsplit(url).path.startswith('/assets/v/')
         cache = head.get('Cache-Control', '')
         immutable = versioned and 'immutable' in cache and 'max-age=31536000' in cache
-        robots_ok = policy_matches(head.get('X-Robots-Tag', ''))
-        ok = status == 200 and bool(body)
+        icon = url == origin + '/assets/favicon.png'
+        cache_ok = ('must-revalidate' in cache and 'immutable' not in cache) if icon else immutable
+        robots_ok = policy_matches(robots_header(head))
+        ok = status == 200 and final == url and bool(body)
+        if icon:
+            ok = (ok and body.startswith(b'\x89PNG\r\n\x1a\n') and
+                  body[12:16] == b'IHDR' and body[16:24] == (64).to_bytes(4, 'big') * 2)
         digest = None
         if args.manifest and ok and final == url and immutable and robots_ok:
             digest = sha256(body).hexdigest()
-        return url, ok, robots_ok, immutable, digest
+        return url, ok, robots_ok, cache_ok, digest
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for url, ok, robots_ok, immutable, digest in pool.map(verify_asset, local_assets):
+        for url, ok, robots_ok, cache_ok, digest in pool.map(verify_asset, local_assets):
             check(ok, url + ' asset response')
             check(robots_ok, url + ' asset indexing policy')
-            check(immutable, url + ' versioned, immutable asset')
+            check(cache_ok, url + ' asset cache policy')
             if digest is not None:
                 immutable_digests[url] = digest
     status, _, head, body = get(origin + '/robots.txt')
     robots = body.decode('utf8').lower()
-    check(status == 200 and policy_matches(head.get('X-Robots-Tag', '')), 'robots.txt status and indexing header')
+    check(status == 200 and policy_matches(robots_header(head)), 'robots.txt status and indexing header')
     check(robots.splitlines() == ['user-agent: *','allow: /'] + ([f'sitemap: {origin}/sitemap.xml'] if indexable else []),
           'robots.txt discovery and sitemap announcement')
     missing_documents = {}
@@ -298,7 +325,7 @@ def main():
             cache = head.get('Cache-Control', '')
             cache_ok = ('max-age=31536000' in cache and 'immutable' in cache) if name.startswith('assets/v/') else 'must-revalidate' in cache
             return (status == 200 and sha256(data).hexdigest() == expected_hash and cache_ok
-                    and policy_matches(head.get('X-Robots-Tag', ''))), path
+                    and policy_matches(robots_header(head))), path
         with ThreadPoolExecutor(max_workers=6) as pool:
             for ok, path in pool.map(verify_file, files):
                 check(ok, path + ' packaged file SHA-256 and indexing policy')
