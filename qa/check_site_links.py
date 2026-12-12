@@ -1,4 +1,5 @@
 """Verify ordinary, crawlable paths and deep links between the two public hosts."""
+from collections import deque
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -8,6 +9,8 @@ WEB = "roominthecart.com"
 HELP = "help.roominthecart.com"
 ORIGIN = "https://" + WEB
 ROOT = Path(__file__).resolve().parents[1]
+# Help serves two translated articles in each file, with distinct header rows.
+CONTAINERS = {"html", "header", "article", "main", "footer", "nav", "div", "template"}
 GENERIC = {"click here", "here", "link", "read more", "more", "learn more",
            "aquí", "haz clic aquí", "ver más", "leer más", "más información"}
 
@@ -23,7 +26,7 @@ class Links(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag in ("html", "header", "article", "main", "footer", "nav"):
+        if tag in CONTAINERS:
             self.context.append((tag, a.get("lang")))
         if "id" in a:
             assert a["id"] not in self.ids, ("duplicate id", a["id"])
@@ -38,7 +41,10 @@ class Links(HTMLParser):
             self.search_actions.append((action, url))
         if tag == "a" and "href" in a:
             assert self.anchor is None, ("nested link", a["href"])
-            self.anchor = (a, [a.get("aria-label", "")], self.language() or a.get("lang"))
+            lang = self.language()
+            if {"skip", "floating-top"} & set(a.get("class", "").split()):
+                lang = a.get("lang", lang).split("-")[0]
+            self.anchor = (a, [a.get("aria-label", "")], lang)
         elif self.anchor and tag == "img":
             self.anchor[1].append(a.get("alt", ""))
 
@@ -52,7 +58,7 @@ class Links(HTMLParser):
             text = " ".join(" ".join(name).split())
             self.links.append((attrs, text, language, {t for t, _ in self.context}))
             self.anchor = None
-        elif tag in ("html", "header", "article", "main", "footer", "nav"):
+        elif tag in CONTAINERS:
             self.context.pop()
 
     def language(self):
@@ -60,6 +66,27 @@ class Links(HTMLParser):
             if lang:
                 return lang.split("-")[0]
         return ""
+
+
+def check_paths_from_home(graph):
+    """Protect the current content paths even if the global menus still work."""
+    depth = {}
+    for lang, start in (("en", "/"), ("es", "/es/")):
+        home = (WEB, start, lang)
+        depth[home] = 0
+        pending = deque([home])
+        while pending:
+            source = pending.popleft()
+            for destination in graph[source]:
+                if destination not in depth:
+                    depth[destination] = depth[source] + 1
+                    pending.append(destination)
+    assert not graph.keys() - depth.keys(), ("unreachable from home content", graph.keys() - depth.keys())
+    # The public pages are up to two links away. A policy can be one
+    # link further via Help or Contact. These are site targets, not SEO rules.
+    for (host, path, lang), distance in depth.items():
+        assert distance <= (3 if host == HELP else 2), ("content path grew", path, lang, distance)
+    return {"views": len(depth), "max_content_links": max(depth.values())}
 
 
 def verify(paths, output):
@@ -70,6 +97,11 @@ def verify(paths, output):
     for topic in ("support", "privacy"):
         markup[HELP, "/" + topic] = Links((ROOT / "help-site/public" / topic / "index.html").read_text())
 
+    graph = {}
+    for host, path in markup:
+        languages = ("en", "es") if host == HELP else ("es" if path.startswith("/es/") else "en",)
+        for language in languages:
+            graph[host, path, language] = set()
     external = set()
     total, deep, captures, search_actions = 0, 0, set(), {}
     for (host, path), page in markup.items():
@@ -115,18 +147,22 @@ def verify(paths, output):
                 deep += 1
                 assert unquote(dest.fragment) in target.ids, (path, "broken section", href)
             if dest.netloc == HELP:
-                lang_arg = parse_qs(dest.query).get("lang", [])
-                if dest.query or host != HELP:
+                lang_arg = parse_qs(dest.query, keep_blank_values=True).get("lang", [])
+                if dest.query or host != HELP or dest.path != path:
                     assert lang_arg in (["en"], ["es"]), (path, "missing Help language", href)
-                    if dest.fragment:
-                        assert target.ids[dest.fragment] == lang_arg[0], (path, "wrong answer language", href)
+                dest_lang = lang_arg[0] if lang_arg else lang
+                if dest.fragment:
+                    assert target.ids[unquote(dest.fragment)] == dest_lang, (path, "wrong answer language", href)
+            else:
+                dest_lang = "es" if dest.path.startswith("/es/") else "en"
+            if "hreflang" in a:
+                assert a["hreflang"].split("-")[0] == dest_lang, (path, "wrong language label", href)
                 continue
-            if host == WEB and 'hreflang' not in a:
-                assert dest.path.startswith("/es/") == path.startswith("/es/"), (path, "language jump", href)
-            if host == HELP and "article" in regions:
-                assert dest.path.startswith("/es/") == (lang == "es"), (path, "wrong return language", href)
+            assert dest_lang == lang, ("language jump", path, text, href, lang)
+            if "main" in regions and not {"footer", "template"} & regions:
+                graph[host, path, lang].add((dest.netloc, dest.path, dest_lang))
     assert search_actions.get("/features/") and search_actions["/features/"] == search_actions.get("/es/funciones/"), (
         "different Features search actions by language", search_actions)
     return {"links": total, "section_links": deep, "external_https_destinations": len(external),
             "search_actions": sum(map(len, search_actions.values())),
-            "linked_images": len(captures)}
+            "linked_images": len(captures), "paths_from_home": check_paths_from_home(graph)}
