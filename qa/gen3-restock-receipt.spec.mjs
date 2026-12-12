@@ -92,25 +92,43 @@ for (const market of markets) {
     await expect(page.locator('#worksheet tbody tr input[type=text]').first()).toHaveValue(/Milk|Leche/);
   });
 
-  test('receipt sorting, missing delivery and dinner counts in ' + market.locale, async ({page}) => {
+  test('receipt sorting, missing delivery and dinner counts in ' + market.locale, async ({page, hasTouch}) => {
+    async function activate(control) {
+      await control.scrollIntoViewIfNeeded();
+      await expect(control).toBeInViewport();
+      if (hasTouch) await control.tap();
+      else await control.click();
+    }
     await page.goto(market.receipt);
     await page.locator('#receipt-cans').selectOption('2');
     await expect(page.locator('[data-receipt-stored]')).toHaveText('2 ' + market.cans);
     await expect(page.locator('#example tbody tr').first().locator('th')).toContainText('2');
-    await page.locator('#receipt-missing-delivery summary').click();
-    await page.locator('#receipt-missing-delivery a').click();
+    const missing = page.locator('#receipt-missing-delivery');
+    await activate(missing.locator('summary'));
+    await expect(missing).toHaveAttribute('open', '');
+    await activate(missing.locator('a'));
     await expect(page).toHaveURL(url => url.pathname === market.pickup && url.hash === '#meal-count');
-    await page.locator('[data-pickup-handoff]').click();
+    await activate(page.locator('[data-pickup-handoff]'));
     await expect(page.locator('#worksheet tbody tr')).toHaveCount(1);
     await page.goto(market.pickup);
-    await page.locator('[data-pickup-handoff]').click();
+    await activate(page.locator('[data-pickup-handoff]'));
     await expect(page.locator('#worksheet tbody tr')).toHaveCount(1);
     await expect(page.locator('#worksheet tbody tr input[type=text]').nth(1)).toHaveValue('6');
     await page.goto(market.food);
+    // Take the guide shortcut before using the example. An automatic scroll
+    // over several screens can send WebKit mouse-down to the preceding panel.
+    const use = page.locator('[data-food-use]');
+    await activate(page.locator('.ks-actions a[href="#talk-or-type"]'));
+    await expect(page).toHaveURL(url => url.hash === '#talk-or-type');
+    await expect(use).toBeInViewport({ratio:1});
     await expect(page.locator('[data-food-free]')).toHaveText('6');
-    await page.locator('[data-food-use]').click();
+    await activate(use);
     await expect(page.locator('[data-food-free]')).toHaveText('4');
     await expect(page.locator('[data-food-total]')).toHaveText('6');
+    await expect(page.locator('[data-food-message]')).toContainText(market.locale === 'es-MX' ? 'cuatro' : 'Four');
+    await use.press('Enter');
+    await expect(page.locator('[data-food-free]')).toHaveText('6');
+    await expect(page.locator('[data-food-total]')).toHaveText('8');
     await page.goto(market.shopping);
     const cans = page.locator('#shopping-cans');
     const instruction = page.locator('[data-shop-instruction]');
@@ -121,7 +139,7 @@ for (const market of markets) {
       await cans.selectOption(String(count));
       await expect(page.locator('[data-shop-short]')).toHaveText(String(3 - count));
       const shoppingExamples = page.getByRole('navigation', { name: market.locale === 'es-MX' ? 'Ejemplos de compra' : 'Shopping examples' });
-      await shoppingExamples.locator('a[href="#aisle-title"]').click();
+      await activate(shoppingExamples.locator('a[href="#aisle-title"]'));
       await expect(instruction).toContainText(answers[count]);
       await expect(instruction).toBeInViewport();
     }
