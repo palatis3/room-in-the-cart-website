@@ -33,8 +33,16 @@ function dimensions(bytes) {
 
 test('every reviewed thumbnail and zoom keeps its native crop, language and proportions', () => {
   const locales = new Map();
-  assert.ok(Object.keys(assets).length >= 67);
+  assert.ok(Object.keys(assets).length >= 81);
   for (const locale of ['en-US','es-MX']) {
+    const menu = assets[locale + '/09-three-dinners.webp'];
+    for (const size of ['320', '560', '720','home-360','home-720','home-1080']) {
+      const shot = assets[locale + '/09-three-dinners-' + size + '.webp'];
+      assert.equal(shot.sourceSha256, menu.sourceSha256);
+      if (size.startsWith('home-')) {
+        assert.ok(shot.bounds[1] > menu.bounds[1] && shot.bounds[3] <= menu.bounds[3]);
+      } else assert.deepEqual(shot.bounds, menu.bounds);
+    }
     const full = assets[locale + '/pickup-allocation.webp'];
     assert.deepEqual(full.pixels,[1240,690]);
     for (const size of ['320','560','720','detail-360','detail-720']) {

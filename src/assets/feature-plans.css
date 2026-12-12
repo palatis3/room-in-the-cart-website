@@ -214,9 +214,7 @@
     margin: 0; background: var(--mint); padding: clamp(1rem, 2.2vw, 2rem); border-radius: var(--radius);
   }
   .hh-basket-details figure + figure { background: var(--apricot); }
-  .hh-held-rice .plan-snippet img {height:auto}
-  .hh-subtotal .plan-snippet { aspect-ratio: 322 / 128; }
-  .hh-subtotal img { transform: translateY(-65.35%); }
+  .hh-held-rice .plan-snippet img, .hh-subtotal .plan-snippet img { height: auto; }
   #main .plan-page #free-tools { display: block; padding-block: var(--space); }
   #main .plan-page #free-tools h2 { max-width: none; margin-bottom: 1.75rem; }
   #free-tools dl > div {

@@ -27,7 +27,7 @@
   "reproduction": {
     "locale": "Launch with -AppleLanguages (en-US) and -AppleLocale en_US or -AppleLanguages (es-MX) and -AppleLocale es_MX.",
     "shopping": "In the ordinary app’s Shop tab, enter 3 Black beans or 3 Frijoles negros. Edit the quantity unit to cans or latas. Open Shop in store, open item details, pick a partial amount of 2, save, then reopen the item.",
-    "household": "Launch the dinner-decision app with --ui-testing --ui-testing-three-dinner-seat --ui-testing-guest-boundary. Open Three dinners, one basket. Frame 10 shows the existing Arroz lunch hold, one serving, and the three selected recipes. Review groceries, enable Use the same grocery for these needs in the peppers section, and choose Find dinner combinations. Return to the top of the results for frame 09.",
+    "household": "09 uses the Build 14 simulator with localized sample meal names. Choose three nights as a named planner, review groceries, confirm the shared ingredient and find combinations. Frame 10 is documented separately in screen-review.json.",
     "sampleValues": "The names Arroz, Tacos and Bean soup are fixture recipe titles in both locales. Twenty peppers (eight already on the list, eight for Arroz, four for Tacos) need three eight-count packs at USD 2.40. Beans have no price. USD 7.20 is the known grocery subtotal in both locales. The result excludes taxes, fees and stock deductions. The protected rice lunch appears on the setup screen.",
     "receipt": "In the ordinary app, open My Pantry, Add a receipt, then Type or paste receipt lines. Use the fictional printed line and confirm its two count units. After selecting the purchase date and food, open Edit amount. Change the amount actually received from 2 to 1 and the amount usable from 2 to 1. The original quantity remains 2. Capture the native fields before confirming. Both locale sessions then saved one can to the cupboard. The priced fields were left blank."
   },
@@ -43,8 +43,16 @@
       "locale": "en-US",
       "surface": "household",
       "webPath": "src/media/screens/en-US/09-three-dinners.webp",
-      "pngSHA256": "4e6003304718a6a6eb3ad7cff2e6aa5db637ba0c384a62a7c234f9e7784c529e",
-      "webpSHA256": "94b50410e1cc1c28b6e3aff21dad283591d16bae7409646d95700d5d2020b5a6"
+      "pngSHA256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "webpSHA256": "354de5bcbed6ce5e94db1b4afa1da331af65405267acf2081bdf0f24f85b642b",
+      "replacedBy": "screen-review.json",
+      "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+      "capturedUTC": "2026-12-12T06:38:16.519000+00:00",
+      "device": "iPhone 18 Pro Max simulator, iOS 27",
+      "dimensions": [
+        1320,
+        2868
+      ]
     },
     {
       "locale": "en-US",
@@ -66,8 +74,16 @@
       "locale": "es-MX",
       "surface": "household",
       "webPath": "src/media/screens/es-MX/09-three-dinners.webp",
-      "pngSHA256": "aea5eeda4b366a9ee51c830e820ae6f7b04009c91896e839c06b9edd9741bccd",
-      "webpSHA256": "9459200c84ad74f1007f628f23da8cebbede66d0ddfe6237bcf75102936981ed"
+      "pngSHA256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "webpSHA256": "485b472817c6ac883ba17ced0828cf32507d1250f9229d0a299620cd50b2c30e",
+      "replacedBy": "screen-review.json",
+      "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
+      "capturedUTC": "2026-12-12T06:38:58.011000+00:00",
+      "device": "iPhone 18 Pro Max simulator, iOS 27",
+      "dimensions": [
+        1320,
+        2868
+      ]
     },
     {
       "locale": "es-MX",

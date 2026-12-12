@@ -1281,6 +1281,272 @@
         1272,
         1954
       ]
+    },
+    "en-US/09-three-dinners.webp": {
+      "sha256": "354de5bcbed6ce5e94db1b4afa1da331af65405267acf2081bdf0f24f85b642b",
+      "pixels": [
+        1240,
+        1574
+      ],
+      "source": "Build 14 simulator · en-menu1",
+      "sourceSha256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1180,
+        1280,
+        2754
+      ]
+    },
+    "en-US/09-three-dinners-320.webp": {
+      "sha256": "a0bc8a61184487cff8a9dfb1699f362eca459dcfdd7d442f7ae971dffce46bb0",
+      "pixels": [
+        320,
+        406
+      ],
+      "source": "Build 14 simulator · en-menu1",
+      "sourceSha256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1180,
+        1280,
+        2754
+      ]
+    },
+    "en-US/09-three-dinners-560.webp": {
+      "sha256": "780d651414b37e99a38c208e6a76bca4f2ebbb84eda3f6756be67eb8d595e727",
+      "pixels": [
+        560,
+        711
+      ],
+      "source": "Build 14 simulator · en-menu1",
+      "sourceSha256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1180,
+        1280,
+        2754
+      ]
+    },
+    "en-US/09-three-dinners-720.webp": {
+      "sha256": "d82f79ee51e7b75f22fae739a164a3b4af24c26fb405fbc65891bf7cd634d12b",
+      "pixels": [
+        720,
+        914
+      ],
+      "source": "Build 14 simulator · en-menu1",
+      "sourceSha256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1180,
+        1280,
+        2754
+      ]
+    },
+    "en-US/09-three-dinners-home-360.webp": {
+      "sha256": "6dc4ca3752d760e2f6f19f2c267a3b74f8c8d938a019fa3e44cbfaf44a4b81a5",
+      "pixels": [
+        360,
+        138
+      ],
+      "source": "Build 14 simulator · en-menu1",
+      "sourceSha256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        2126,
+        1280,
+        2600
+      ]
+    },
+    "en-US/09-three-dinners-home-720.webp": {
+      "sha256": "70be02b779afafd61d6fbb27f72a613c737906acef0f2105ea2790ebeddf3c56",
+      "pixels": [
+        720,
+        275
+      ],
+      "source": "Build 14 simulator · en-menu1",
+      "sourceSha256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        2126,
+        1280,
+        2600
+      ]
+    },
+    "en-US/09-three-dinners-home-1080.webp": {
+      "sha256": "5a2c2254c9934a6ad84f7691403216505bd54bbeb88638b7ddb6d5cee08484fc",
+      "pixels": [
+        1080,
+        413
+      ],
+      "source": "Build 14 simulator · en-menu1",
+      "sourceSha256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        2126,
+        1280,
+        2600
+      ]
+    },
+    "es-MX/09-three-dinners.webp": {
+      "sha256": "485b472817c6ac883ba17ced0828cf32507d1250f9229d0a299620cd50b2c30e",
+      "pixels": [
+        1240,
+        1514
+      ],
+      "source": "Build 14 simulator · es-menu1",
+      "sourceSha256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1240,
+        1280,
+        2754
+      ]
+    },
+    "es-MX/09-three-dinners-320.webp": {
+      "sha256": "22ee237c7357bbba07cb481e5f96115677c00a72131dd95ec5154c65bf726f64",
+      "pixels": [
+        320,
+        391
+      ],
+      "source": "Build 14 simulator · es-menu1",
+      "sourceSha256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1240,
+        1280,
+        2754
+      ]
+    },
+    "es-MX/09-three-dinners-560.webp": {
+      "sha256": "d1aae54c67ec8d10448f3f0104a786044f4a4ec76a667c5321e38a7a2b535e2c",
+      "pixels": [
+        560,
+        684
+      ],
+      "source": "Build 14 simulator · es-menu1",
+      "sourceSha256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1240,
+        1280,
+        2754
+      ]
+    },
+    "es-MX/09-three-dinners-720.webp": {
+      "sha256": "1bf22cef48a4c35445bee3480ac39ca564d097126a54982316aaef7402608674",
+      "pixels": [
+        720,
+        879
+      ],
+      "source": "Build 14 simulator · es-menu1",
+      "sourceSha256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        1240,
+        1280,
+        2754
+      ]
+    },
+    "es-MX/09-three-dinners-home-360.webp": {
+      "sha256": "3634c55ae41f2d97b838b968597c8cdfbfda418cd198585b8d6abfd57d2d6b86",
+      "pixels": [
+        360,
+        162
+      ],
+      "source": "Build 14 simulator · es-menu1",
+      "sourceSha256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        2188,
+        1280,
+        2746
+      ]
+    },
+    "es-MX/09-three-dinners-home-720.webp": {
+      "sha256": "65396fe3fbc4557754da89a8f4eca24c96a92eb9a27e1882575a3eab98627b24",
+      "pixels": [
+        720,
+        324
+      ],
+      "source": "Build 14 simulator · es-menu1",
+      "sourceSha256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        2188,
+        1280,
+        2746
+      ]
+    },
+    "es-MX/09-three-dinners-home-1080.webp": {
+      "sha256": "b1da9b74ade830745ef3a237c5a6c3ff69495d463ab8b22b1f58c5a5b08dc11e",
+      "pixels": [
+        1080,
+        486
+      ],
+      "source": "Build 14 simulator · es-menu1",
+      "sourceSha256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
+      "sourcePixels": [
+        1320,
+        2868
+      ],
+      "bounds": [
+        40,
+        2188,
+        1280,
+        2746
+      ]
     }
   }
 }
