@@ -73,11 +73,12 @@
   gallery.addEventListener('pointerleave', () => { hovering = false; schedule(); });
   document.addEventListener('visibilitychange', schedule);
   reduced.addEventListener('change', () => setPlaying(false));
+  // Measure at most one screen. A tall card can never be 60% visible.
   new IntersectionObserver(entries => {
     const last = entries[entries.length - 1];
     inView = last.isIntersecting && last.intersectionRatio >= 0.6;
     schedule();
-  }, { threshold: 0.6 }).observe(gallery.querySelector('.gallery-stage'));
+  }, { threshold: 0.6 }).observe(gallery.querySelector('.gallery-window'));
   setPlaying(playing);
   toggle.hidden = false;
   gallery.querySelector('.gallery-choices').hidden = false;

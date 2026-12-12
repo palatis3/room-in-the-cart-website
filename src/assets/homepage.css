@@ -118,6 +118,7 @@
 }
 .gallery-choices button[aria-pressed=false]:hover {background:#e9dbea}
 .gallery-stage {position:relative;display:grid;margin-top:1.25rem;grid-template-columns:minmax(0,1fr)}
+.gallery-window {position:absolute;inset:0;max-height:100svh;pointer-events:none}
 .gallery-stage .gallery-play:not([hidden]) {
   display:grid;place-items:center;position:absolute;z-index:1;top:12px;right:calc(50% + 12px);
   padding:0;width:44px;height:44px;color:var(--plum);background:#fff;border:1px solid #41243a29;

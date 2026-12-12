@@ -61,6 +61,7 @@ def render(locale):
       <h2>{t("What’s on your mind?", "¿Qué necesitas hoy?")}</h2>
       <div class="gallery-choices" role="group" aria-label="{t('Choose a feature','Elige una función')}" hidden>{''.join(choices)}</div>
       <div class="gallery-stage">
+        <span class="gallery-window" aria-hidden="true"></span>
         <button class="gallery-play" type="button" hidden data-rotation data-play-name="{t('Play feature rotation','Reproducir los ejemplos')}" data-pause-name="{t('Pause feature rotation','Pausar los ejemplos')}">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M7 4v12m6-12v12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M6 3.8q0-1.3 1.2-.6l10 6.1q1.1.7 0 1.4l-10 6.1Q6 17.5 6 16.2Z"/></svg>
         </button>
