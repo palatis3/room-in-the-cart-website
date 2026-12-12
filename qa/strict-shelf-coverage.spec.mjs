@@ -71,6 +71,62 @@ for (const es of [false,true]) {
     await page.locator('#trip-limit').fill('60');
   }
 
+  test(currency + ' · the last bag leaves a readable shortage and a way to fix it', async ({page}) => {
+    await page.setViewportSize({width:360,height:780});
+    await compare(page,true);
+    await page.locator('[data-row-id$=":A"] [data-remove]').click();
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-save]').click();
+    await page.locator('[data-list-view=store]').click();
+    const panel = page.locator('#store-mode');
+    const pick = panel.locator('[data-store-id]');
+    const link = panel.locator('[data-review-packs]');
+    const hint = panel.locator('[data-picked-pack-hint]');
+    const meter = panel.locator('[data-cart-meter]');
+    await pick.check();
+    await page.reload();
+    await expect(pick).toBeChecked();
+    await expect(panel.locator('[data-store-progress]')).toContainText(deficit);
+    await expect(meter).toBeHidden();
+    await expect(panel).toHaveAttribute('data-check-packs','');
+    await expect(hint).toBeVisible();
+    await expect(link).toBeHidden();
+    const price = panel.locator('.fg-store-price');
+    await expect(price).toContainText(deficit);
+    await expect(panel.locator('.fg-store-title')).toHaveCSS('text-decoration-line','line-through');
+    const amount = await panel.locator('.fg-store-amount').innerText();
+    expect(amount).toContain('1 ×');
+    await expect(price).not.toContainText(amount);
+    // A line drawn by a parent still crosses the text of its children.
+    expect(await price.evaluate(el => {
+      for (let node = el; node; node = node.parentElement) {
+        if (getComputedStyle(node).textDecorationLine.includes('line-through')) return false;
+      }
+      return true;
+    })).toBe(true);
+    await pick.uncheck();
+    await expect(hint).toBeHidden();
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAccessibleName(es ? 'Revisar paquetes' : 'Review packs');
+    await link.click();
+    await expect(page.locator('#trip-total [data-missing]')).toContainText(deficit);
+    await expect(page.locator('#trip-total [data-missing]')).toBeInViewport();
+    const gap = page.locator('[data-trip-row] [data-pack-gap]');
+    await gap.locator('button').click();
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-save]').click();
+    await page.locator('[data-list-view=store]').click();
+    await expect(pick).not.toBeChecked();
+    await expect(panel).not.toHaveAttribute('data-check-packs','');
+    await expect(hint).toBeHidden();
+    await expect(link).toBeHidden();
+    await expect(meter).toBeVisible();
+    await expect(meter).toHaveAttribute('value','0');
+    await pick.check();
+    await expect(meter).toHaveAttribute('value','1');
+    await expect(panel).toHaveAttribute('data-trip-complete','');
+  });
+
   for (const mixed of [false,true]) {
     test(currency + ' · editing a ' + (mixed?'mixed':'single-size') + ' pack order keeps the original shortage visible', async ({page}) => {
       await page.setViewportSize({width:360,height:780});

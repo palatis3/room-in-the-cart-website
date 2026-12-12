@@ -132,6 +132,17 @@
   #main [data-cart-meter]::-webkit-progress-value {background:#427331; border-radius:.75rem}
   #main [data-cart-meter]::-moz-progress-bar { background:#427331 }
   #main .fg-list #worksheet [data-trip-complete] .fg-store-summary { background:#dff6ea; }
+  #main .fg-list #worksheet [data-check-packs] .fg-store-summary,
+  #main .fg-list #worksheet .fg-store li:has([data-check-pack]) {
+    background:var(--gr-gold); color:var(--gr-ink);
+  }
+  #main .fg-list #worksheet .fg-store [data-check-pack] {color:var(--gr-ink)}
+  #main #worksheet [data-picked-pack-hint] {
+    flex-basis:100%; color:var(--gr-ink); font-size:.96rem; line-height:1.4;
+  }
+  #main #worksheet [data-review-packs]:not([hidden]) {
+    display:inline-flex; align-items:center; min-height:44px; color:var(--gr-plum);
+  }
   #main .fg-list #worksheet .fg-store h3 {
     border:0; padding:.53rem .83rem; margin:1rem 0 .2rem;
     color:var(--gr-plum); background:var(--gr-violet);border-radius:.7rem;

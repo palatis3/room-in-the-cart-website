@@ -461,6 +461,8 @@ def worksheet(key, locale):
 <p class="fg-store-instruction">{t("Check an item when you have enough. If you find less, enter how much is in your cart.", "Marca cada producto cuando tengas lo necesario. Si encuentras menos, anota cuánto llevas.")}</p>
 <div class="fg-store-summary"><div class="trip-count"><p role="status" data-store-progress></p>
 <small data-cart-label hidden></small><progress hidden data-cart-meter value="0" max="1" aria-label="{t("Items fully picked", "Productos completos en el carrito")}"></progress></div>
+<small data-picked-pack-hint hidden>{t("To change the number of packs, uncheck the item first.", "Para cambiar la cantidad de paquetes, primero desmarca el producto.")}</small>
+<a class="text-link" data-review-packs href="{route('estimate',locale)}" hidden>{t("Review packs", "Revisar paquetes")}</a>
 <button type="button" data-store-undo disabled>{t("Undo last pick", "Deshacer último cambio")}</button>
 <button type="button" data-show-pending aria-expanded="false" aria-controls="remaining-preview" hidden>{t("Copy what’s left", "Copiar lo que falta")}</button></div>
 <div id="remaining-preview" data-pending-preview hidden>

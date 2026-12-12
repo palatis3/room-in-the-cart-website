@@ -312,7 +312,7 @@
 .fg-store-name { font-weight: 600; }
 .fg-store-name small { display: block; margin-top: .16rem; font-size: .88rem; font-weight: 450; color: var(--muted); }
 .fg-store-amount { text-align: end; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fg-store li label:has(:checked) .fg-store-name { text-decoration: line-through; }
+.fg-store li label:has(:checked) .fg-store-title { text-decoration: line-through; }
 @media screen {
   .fg-worksheet[data-view=store] > table,
   .fg-worksheet[data-view=store] :is([data-add-line], [data-group-aisles], [data-reset-sheet]) { display: none; }
