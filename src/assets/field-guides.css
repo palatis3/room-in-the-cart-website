@@ -617,8 +617,9 @@
     margin-top: .4rem;
     overflow-wrap: anywhere;
   }
-  .fg-list .fg-worksheet th:nth-child(2) { width: 38%; }
-  .fg-list .fg-worksheet th:last-child { width: 24%; }
+  /* Leave room for the pack size and letter in both languages. */
+  .fg-list .fg-worksheet th:nth-child(2) { width: 37%; }
+  .fg-list .fg-worksheet th:last-child { width: 20%; }
 }
 
 /* The worksheet can be a narrow column even on a tablet. Let long food names

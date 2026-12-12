@@ -227,6 +227,24 @@
 }
 @media print { #trip-estimator .te-spent { display: none; } }
 
+/* The estimate can still be used to compare two stores before shopping. */
+@media screen {
+  .te-links { margin-block: .75rem 1.5rem; }
+  .te-links [data-second-store][href*="#estimate="] {
+    padding: .8rem 1rem; border-radius: 1rem; line-height: 1.35;
+    background: var(--ft-tint); color: var(--ft-deep); font-weight: 740;
+  }
+}
+.ss-topline [data-ss-own] { display: none; }
+@media screen {
+  #second-store-calculator:target [data-ss-own]:not([hidden]) {
+    display: inline-flex; align-items: center; min-height: 44px;
+    padding:.6rem 1rem; font:inherit; font-weight:730; line-height:1.25;
+    background:var(--ft-primary); color:#fff; border:1px solid currentColor; border-radius:1.5rem;
+    cursor:pointer; text-align:start;
+  }
+}
+
 /* Compare the same basket, then see what the second stop costs in time. */
 @media screen {
   #main .ss-topline {

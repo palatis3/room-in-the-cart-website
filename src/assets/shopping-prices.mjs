@@ -1,5 +1,5 @@
 import {itemKey, packageName} from './list-quantities.mjs';
-import {listPackNeed, purchaseAmounts} from './pack-amounts.mjs';
+import {isShelfPack, listPackNeed, purchaseAmounts, wholePackCount} from './pack-amounts.mjs';
 
 // Keep the checkout quantity separate from the ingredient amount (e.g. 2 × 12 oz).
 const currencyCodes = ['USD', 'MXN'];
@@ -81,6 +81,8 @@ export function packOverlaps(sheet, entry) {
   return sheet.rows.filter(row => {
     if (row.id === 'estimate:' + entry.id) return false;
     const saved = sheetPricing(row);
+    if (source.purchase?.mix && source.purchase.mix === saved?.purchase?.mix &&
+        source.purchase.need === saved.purchase.need && source.purchase.needUnit === saved.purchase.needUnit) return false;
     const prior = row.values[0].trim();
     const plain = saved?.basisLabel && prior.endsWith(' · ' + saved.basisLabel)
       ? prior.slice(0, -saved.basisLabel.length - 3) : prior;
@@ -91,7 +93,7 @@ export function packOverlaps(sheet, entry) {
 // Only suggest unpicked groceries with an explicit, compatible quantity.
 export function packTargets(rows, entry) {
   const purchase = entry.packSource?.purchase;
-  if (!purchase?.product || entry.name !== entry.packSource.name || entry.listReturn && !entry.listReturn.rowId) return [];
+  if (purchase?.mix || !purchase?.product || entry.name !== entry.packSource.name || entry.listReturn && !entry.listReturn.rowId) return [];
   return rows.filter(row => !row.checked && !row.picked && !row.partial &&
     itemKey(row.values[0]) === itemKey(purchase.product) &&
     listPackNeed(row.values[1], purchase));
@@ -177,7 +179,8 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     }
     const currency = trip.currency;
     const price = entry.prices[currency] ?? '';
-    if ((entry.qty && !validCount(entry.qty)) || !validPrice(price)) {
+    if ((entry.qty && !validCount(entry.qty)) || !validPrice(price) ||
+        (isShelfPack(entry) && !wholePackCount(entry.qty))) {
       skip(name,'invalid');
       continue;
     }

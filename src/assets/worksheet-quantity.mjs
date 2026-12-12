@@ -112,9 +112,15 @@ export function quantityBasis(quantity) {
 // Offer a split only for a leading number, a supported unit and a named item.
 // Keep the original text unless the shopper explicitly accepts the suggestion.
 export function entrySuggestion(text) {
-  const parsed = /^((?:\d+(?:\.\d+)?|[¼½¾]|[13]\/[24]|\d+\s+[13]\/[24])\s+\p{L}+)\s+(?:of\s+|de\s+)?([\p{L}].*)$/iu.exec(text.trim());
-  if (!parsed || !quantityBasis(parsed[1])?.unit || /^(?:of|de)$/i.test(parsed[2])) return null;
-  return {quantity:parsed[1], name:parsed[2]};
+  const value = text.trim();
+  // Take the longest supported amount first. Strip a connector only after
+  // splitting, so "of 500 g" cannot backtrack into the grocery name.
+  const packed = /^(\d+\s*(?:\p{L}+\s+(?:de|of)\s+|[×x]\s*)\d+(?:[.,]\d+)?\s*\p{L}+)\s+(.+)$/iu.exec(value);
+  const parsed = packed || /^((?:\d+(?:\.\d+)?|[¼½¾]|[13]\/[24]|\d+\s+[13]\/[24])\s+\p{L}+)\s+(.+)$/iu.exec(value);
+  if (!parsed || !quantityBasis(parsed[1])?.unit) return null;
+  const name = parsed[2].replace(/^(?:of|de)\s+/i,'');
+  if (!/^\p{L}/u.test(name) || /^(?:of|de)(?:\s|$)/i.test(name)) return null;
+  return {quantity:parsed[1], name};
 }
 
 export function pickupLabel(number, basis, locale) {

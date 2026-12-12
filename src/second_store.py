@@ -95,7 +95,8 @@ def render(locale):
     return f'''<article class="ss-page wrap">
 {opening}
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
-<span><span data-ss-example>{t("Example", "Ejemplo")} · </span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
+<span><span data-ss-example>{t("Example", "Ejemplo")} · </span>{t("USD · Miles", "MXN · Kilómetros")}</span>
+<button type="button" data-ss-own hidden>{copy["start"]}</button></div>
 <form class="ss-layout" id="ss-inputs" tabindex="-1" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">
 <fieldset class="ss-baskets" data-ss-edit hidden><legend class="ss-sr">{t("Grocery totals", "Totales del súper")}</legend>
 <p class="ss-from-packs" data-ss-no-packs hidden>{t("The pack prices didn’t carry over. Enter your totals below.", "No se pudieron pasar los precios. Anota tus totales abajo.")}</p>

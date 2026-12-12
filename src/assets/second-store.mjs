@@ -76,6 +76,7 @@ export function enhanceSecondStore(section) {
   const formatted = value => formatMoney(value, currency, locale);
   const estimateNote = section.querySelector('[data-ss-estimate]');
   const examples = section.querySelector('[data-ss-example]');
+  const ownPrices = section.querySelector('[data-ss-own]');
   const localChoice = form.querySelector('[data-ss-packs]');
   const packWarning = form.querySelector('[data-ss-no-packs]');
   const feeLink = form.querySelector('[data-ss-fees-link]');
@@ -140,6 +141,7 @@ export function enhanceSecondStore(section) {
   }
 
   function update(announce) {
+    ownPrices.hidden = examples.hidden;
     const complete = fields.complete.checked;
     const countTime = fields.countTime.checked;
     const checkWindow = fields.checkWindow.checked;
@@ -296,6 +298,14 @@ export function enhanceSecondStore(section) {
   }
   start.addEventListener('click', event => {
     if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) startPersonalTrip();
+  });
+  // The tools menu lands below the hero. Offer the same starting point
+  // there without clearing any amount the shopper has already typed.
+  ownPrices.addEventListener('click', () => {
+    startPersonalTrip();
+    const target = edited.has('one') ? fields.split : fields.one;
+    target.focus({preventScroll:true});
+    target.closest('.ss-pair').scrollIntoView({block:'nearest',behavior:'instant'});
   });
   start.href = '#ss-inputs';
   start.firstElementChild.textContent = copy.start;
