@@ -92,6 +92,66 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     await expect(page.locator('#worksheet tbody input[type=text]').first()).toHaveValue(custom);
   });
 
+  test('Back returns to the preview that led to the guide in ' + lang, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(home);
+    const gallery = page.locator('[data-kitchen-gallery]');
+    const current = gallery.locator('[aria-pressed=true]');
+    await page.evaluate(() => history.replaceState({...history.state, example: 17}, ''));
+    const previous = await page.evaluate(() => history.length);
+    for (const index of [1, 2, 3, 0]) {
+      await gallery.getByRole('button', {name: topics[index], exact: true}).click();
+      const cta = gallery.getByRole('article').getByRole('link');
+      await cta.click();
+      await expect(page).toHaveURL(destinations[index]);
+      await page.goBack();
+      await expect(page).toHaveURL(home);
+      await expect(current).toHaveText(topics[index]);
+      await expect(gallery.getByRole('article')).toHaveAttribute('id', 'story-' + keys[index]);
+      await expect(cta).toHaveAttribute('href', destinations[index]);
+      await expect(gallery.getByRole('button', {name: play})).toBeVisible();
+      expect(await page.evaluate(() => history.state?.example)).toBe(17);
+      expect(await page.evaluate(() => history.length)).toBe(previous + 1);
+    }
+  });
+
+  test('an automatic preview keeps its place only on this visit in ' + lang, async ({page}) => {
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+    await page.clock.install();
+    await page.goto(home);
+    const gallery = page.locator('[data-kitchen-gallery]');
+    const current = gallery.locator('[aria-pressed=true]');
+    await gallery.locator('.gallery-stage').scrollIntoViewIfNeeded();
+    await expect(gallery).toHaveAttribute('data-rotating', '');
+    await page.clock.fastForward(5500);
+    await expect(current).toHaveText(topics[1]);
+    await gallery.getByRole('article').getByRole('link').click();
+    await expect(page).toHaveURL(reminder);
+    await page.goBack();
+    await expect(current).toHaveText(topics[1]);
+    await expect(gallery.getByRole('button', {name: play})).toBeVisible();
+    await page.clock.fastForward(11000);
+    await expect(current).toHaveText(topics[1]);
+    await page.goto(list);
+    await page.goto(home);
+    await expect(current).toHaveText(topics[0]);
+    await expect(gallery.getByRole('button', {name: pause})).toBeVisible();
+  });
+
+  test('a browser that blocks history writes can still open a guide in ' + lang, async ({page}) => {
+    await page.goto(home);
+    await page.evaluate(() => {
+      history.replaceState = () => { throw new DOMException('Unavailable', 'SecurityError'); };
+    });
+    const gallery = page.locator('[data-kitchen-gallery]');
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await gallery.getByRole('button', {name: topics[3], exact: true}).click();
+    await gallery.getByRole('article').getByRole('link').click();
+    await expect(page).toHaveURL(receipt);
+    expect(errors).toEqual([]);
+  });
+
   test('one icon on the artwork leaves grocery labels and tools readable in ' + lang, async ({page}) => {
     await page.goto(home);
     const gallery = page.locator('[data-kitchen-gallery]');
