@@ -194,6 +194,43 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     await expect(gallery.getByRole('button',{name:play})).toBeVisible();
   });
 
+  test('the picture actually advances in landscape and at double text in ' + lang, async ({page}) => {
+    const start = new Date('2026-01-03T12:00:00Z');
+    await page.clock.install({ time:start });
+    await page.emulateMedia({ reducedMotion:'reduce' });
+    await page.goto(home);
+    await page.evaluate(() => document.fonts.ready);
+    await page.clock.pauseAt(new Date(+start + 60_000));
+    const gallery = page.locator('[data-kitchen-gallery]');
+    const stage = gallery.locator('.gallery-stage');
+    const control = gallery.locator('[data-rotation]');
+    const active = gallery.getByRole('article');
+
+    for (const [width, height, scale, from, to] of [
+      [568, 320, 100, 'story-dinner', 'story-dates'],
+      [320, 568, 200, 'story-dates', 'story-shopping'],
+    ]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+      await stage.evaluate(el => {
+        const header = document.querySelector('.site-header').getBoundingClientRect();
+        window.scrollBy({top:el.getBoundingClientRect().top - Math.max(0,header.bottom) - 2,behavior:'instant'});
+      });
+      await expect(control).toHaveAccessibleName(play);
+      await expect(control).toBeInViewport({ratio:1});
+      await page.clock.fastForward(6000);
+      await expect(active).toHaveAttribute('id',from);
+      await control.click();
+      await expect(control).toHaveAccessibleName(pause);
+      await expect(gallery).toHaveAttribute('data-rotating','', {timeout:2000});
+      await page.clock.fastForward(5500);
+      await expect(active).toHaveAttribute('id',to);
+      await control.click();
+      await expect(control).toHaveAccessibleName(play);
+      await expect(gallery).not.toHaveAttribute('data-rotating');
+    }
+  });
+
   test('all four guides are reachable without animation or scripts in ' + lang, async ({browser,baseURL}) => {
     const page = await browser.newPage({baseURL,javaScriptEnabled:false,viewport:{width:320,height:568}});
     try {

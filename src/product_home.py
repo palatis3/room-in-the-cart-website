@@ -198,7 +198,7 @@ def more(locale):
 
 
 def render(locale):
-    return f'''<div class="overview">
+    page = f'''<div class="overview">
       {hero(locale)}
       {home_gallery(locale)}
       {shortcuts(locale)}
@@ -213,3 +213,5 @@ def render(locale):
         <a class="dinner-action" href="{route('list', locale)}#worksheet">{local(locale,"Start my list", "Crear mi lista")} <span aria-hidden="true">→</span></a>
       </section>
     </div>'''
+    # Save transfer space on the homepage without joining inline words.
+    return "\n".join(line.lstrip(" ") for line in page.split("\n"))
