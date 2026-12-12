@@ -44,6 +44,9 @@ for (const [index, market] of markets.entries()) {
     await expect(amounts.last()).toHaveAccessibleName(/Example|Ejemplo/);
     await expect(amounts.first()).not.toHaveAccessibleName(/Example|Ejemplo/);
     await page.goto(market.pantry);
+    const kind = page.locator('#worksheet [data-preparation=tortilla] select');
+    await expect(kind).toHaveValue('');
+    await kind.selectOption(index ? 'corn' : 'flour');
     const fields = page.locator('#worksheet tbody tr').first().getByRole('textbox');
     await fields.nth(1).fill('8');
     await fields.nth(3).fill('2');
@@ -77,6 +80,9 @@ for (const [index, market] of markets.entries()) {
     await page.goto(market.path);
     await page.locator('[name=matchDay]').selectOption('4');
     await page.goto(market.pantry);
+    const kind = page.locator('#worksheet [data-preparation=tortilla] select');
+    await expect(kind).toHaveValue('');
+    await kind.selectOption(index ? 'corn' : 'flour');
     const row = page.locator('#worksheet tbody tr').first().getByRole('textbox');
     await row.nth(1).fill('8');
     await row.nth(3).fill('2');
