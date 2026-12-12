@@ -1,0 +1,345 @@
+/* Each calculation keeps its inputs beside the amounts they change. */
+@media screen {
+  #main .fg-list :is(#mexico-monthly-pantry, #despensa-mensual) {
+    --month-ink: #2c192d;
+    --month-plum: #762460;
+    --month-leaf: #315724;
+    --month-note: #554b55;
+    --month-edge: #e4dfe4;
+    --month-pear: #edf6d9;
+    --month-round: clamp(1.3rem, 2.6vw, 2rem);
+    --month-pad: clamp(1.1rem, 2.45vw, 2rem);
+    container: month / inline-size;
+    margin: clamp(1.6rem, 3vw, 2.7rem) auto 0;
+    padding: 0;
+    max-width: 70rem;
+    color: var(--month-ink);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: white;
+    scroll-margin-block-start: .9rem;
+  }
+  #main .fg-month :is(h2,h3,p,table) { margin: 0; }
+  #main .fg-month :is(h2,h3) {
+    font-family: var(--text-face);
+    text-wrap: balance;
+    color: var(--month-ink);
+    scroll-margin-top: 1rem;
+  }
+  #main .fg-month .month-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 23%);
+    align-items: center;
+    column-gap: clamp(.9rem, 4vw, 4rem);
+    margin: 0 0 clamp(1.4rem, 2.6vw, 2.35rem);
+  }
+  #main .fg-month #month-heading {
+    max-width: 26ch;
+    font-size: clamp(2.25rem, 4vw, 3.9rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -.044em;
+    align-self: end;
+  }
+  #main .fg-month .month-head img {
+    grid-area: 1 / 2 / 3;
+    width: min(100%, 12.2rem);
+    height: auto;
+    justify-self: center;
+  }
+  #main .fg-month .month-head p {
+    align-self: start;
+    margin-top: .8rem;
+    max-width: 58ch;
+    color: var(--month-note);
+    line-height: 1.42;
+    font-size: clamp(1.1rem, 1.5vw, 1.32rem);
+    text-wrap: pretty;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.5fr);
+    gap: clamp(1.65rem, 4vw, 4rem);
+    align-items: start;
+    max-width: none;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) h3 {
+    margin: 0;
+    font-size: clamp(1.55rem, 2.25vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -.036em;
+    font-weight: 770;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) > * { min-width: 0; }
+  #main :is(#month-plan, #month-shopping, #month-copy) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    max-width: 100%;
+    min-height: 48px;
+    line-height: 1.25;
+    border-radius: 2rem;
+    padding: .75rem 1.18rem;
+    font-weight: 740;
+    font-size: 1.04rem;
+    text-wrap: balance;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #main .fg-month svg { flex: none; }
+  #main :is(#month-plan, #month-shopping) .button { background: var(--month-plum); color: white; }
+  #main .fg-month :is(#month-plan, #month-shopping, #month-copy) button:hover { background: var(--month-ink); color: white; }
+  #main .fg-month .month-house {
+    background: var(--month-pear);
+    padding: var(--month-pad);
+    border-radius: var(--month-round);
+    line-height: 1.38;
+  }
+  #main #month-plan .fg-month-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0 .85rem;
+    background: none;
+    margin: 1.3rem 0 .8rem;
+    padding: 0;
+  }
+  #main #month-plan .fg-month-controls > div {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    min-width: 0;
+  }
+  #main #month-plan .fg-month-controls label { align-self: end; font-size: 1rem; font-weight: 700; margin-bottom: .3rem; }
+  #main #month-plan .fg-month-controls input[type=number] {
+    width: 100%;
+    min-height: 50px;
+    padding-inline: .75rem;
+    font-size: 1.25rem;
+    font-weight: 720;
+  }
+  #main #month-plan [data-month-status] { color: var(--month-leaf); font-size: 1.04rem; font-weight: 670; }
+  #main #month-plan .fg-month-print { border: 1px solid var(--month-plum); margin-top: 1.25rem; }
+  #main #month-plan .month-memory {
+    display: flex;
+    gap: .4rem;
+    margin-top: 1.4rem;
+    border-top: 1px solid #c6d6b0;
+    padding-top: 1rem;
+    color: var(--month-leaf);
+    font-size: .98rem;
+    font-weight: 560;
+    line-height: 1.4;
+  }
+  #main #month-plan .month-memory[data-unavailable] { color: #7b2e12; }
+  .month-memory[data-unavailable] svg { display: none; }
+  #main .fg-month :is(#month-plan, #month-shopping) table {
+    width: 100%;
+    margin: 1rem 0;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) th, #main .fg-month :is(#month-plan, #month-shopping) td {
+    text-align: start;
+    vertical-align: middle;
+    padding: .55rem .6rem;
+    border: 0;
+    border-bottom: 1px solid var(--month-edge);
+    background: transparent;
+    font-size: 1.02rem;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) thead th {
+    background: #f8f4f8; color: var(--month-note); border: 0;
+    font-size: .95rem; font-weight: 660; letter-spacing: -.008em; padding-block: .8rem;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) tr > :last-child { text-align: end; }
+  #main .fg-month :is(#month-plan, #month-shopping) tbody th { font-weight: 700; }
+  #main .fg-month :is(#month-plan, #month-shopping) :is([data-month-total], [data-month-needed]) {
+    color: var(--month-leaf);
+    font-size: 1.16rem;
+    font-weight: 770;
+    letter-spacing: -.014em;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) .month-amount {
+    display: flex; gap: .45rem; align-items: center; max-width: 100%; margin: 0;
+    color: var(--month-note); font-weight: 570;
+  }
+  #main :is(#month-plan, #month-shopping) input[type=number] {
+    min-width: 0;
+    width: 6.1rem;
+    max-width: 100%;
+    padding-inline: .55rem;
+    color: var(--month-ink);
+    font-size: 1.08rem;
+    font-weight: 630;
+    scroll-margin-top: 3rem;
+  }
+  #main .fg-month :is(#month-plan, #month-shopping) [data-month-error]:not(:empty) {
+    display: block;
+    max-width: 21ch;
+    padding-top: .4rem;
+    font-size: .94rem;
+    color: #882615;
+    font-weight: 640;
+    line-height: 1.3;
+  }
+  #main #month-plan .fg-month-example {
+    background: #f7f9f2; color: var(--month-leaf); border: 0; border-radius: .85rem;
+    padding: .8rem 1rem; line-height: 1.4; font-variant-numeric: tabular-nums;
+  }
+  #main #month-plan .fg-month-actions { margin-top: 1.2rem; }
+  #main #month-shopping {
+    margin: clamp(2rem, 4vw, 3.65rem) 0 0;
+    border-top: 1px solid var(--month-edge);
+    padding-top: clamp(1.7rem, 3.5vw, 3rem);
+  }
+  #main .fg-month #month-shopping table { margin: 0 0 1.25rem; }
+  #main #month-shopping .month-stock-info p {
+    color: var(--month-note); margin: .9rem 0 .65rem; line-height: 1.5; text-wrap: pretty;
+  }
+  #main #month-shopping [data-month-adjust] {
+    background: none; border: none; padding-inline: 0;
+    color: var(--month-plum); font-size: 1rem; text-decoration: underline; text-underline-offset: .2em;
+  }
+  #main .fg-month #month-shopping [data-month-adjust]:hover { color: var(--month-ink); background: none; }
+  #main .fg-month #month-shopping [data-covered] [data-month-needed] { color: var(--month-note); font-weight: 540; }
+  #main #month-shopping .month-transfer {
+    display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
+    gap: .75rem 1.15rem; padding: 1rem 1.15rem;
+    border-radius: 1.25rem; background: var(--month-pear);
+  }
+  #main #month-shopping [data-month-count] { color: var(--month-leaf); font-weight: 760; font-size: 1.14rem; line-height: 1.3; }
+  #main #month-shopping [data-month-to-list] { margin: 0; }
+  #main #month-shopping [data-month-message]:not(:empty) { margin-top: 1rem; font-weight: 680; }
+  #main #month-copy {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: .8rem 1.5rem; margin-top: clamp(1.5rem, 3vw, 2.8rem); padding-block: 1.4rem;
+    border-block: 1px solid var(--month-edge);
+  }
+  #main #month-copy p { flex: 1 1 20rem; max-width: 55ch; color: var(--month-note); line-height: 1.4; }
+  #main #month-copy button { border-color: #ba9cb2; }
+  #main #month-plan .fg-month-example:empty, #main .fg-month [data-month-error]:empty,
+  #main .fg-month [hidden] { display: none !important; }
+}
+@media screen {
+  @container month (max-width: 55rem) {
+    #main .fg-month :is(#month-plan, #month-shopping) { grid-template-columns: minmax(0, 1fr); gap: 1.55rem; }
+    #main #month-plan .month-house {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .65rem 1rem;
+      align-items: end;
+    }
+    #main #month-plan .month-house :is(h3, .month-memory, [data-month-status]) { grid-column: 1/-1; }
+    #main #month-plan .fg-month-controls, #main #month-plan .fg-month-print { margin: 0; }
+    #main #month-plan .fg-month-print { grid-area: 2/2; }
+    #main #month-plan .month-memory { margin-top: .2rem; padding-top: .75rem; }
+    #main #month-shopping .month-stock-info p { max-width: 55ch; margin: .65rem 0 0; }
+  }
+  @container month (max-width: 39rem) {
+    #main .fg-month .month-head { grid-template-columns: minmax(0, 1fr) 26%; gap: .6rem; }
+    #main .fg-month .month-head img { grid-row: 1; }
+    #main .fg-month #month-heading { align-self: center; font-size: clamp(1.75rem, 8.15cqi, 2.4rem); }
+    #main .fg-month .month-head p { grid-column: 1/-1; margin: 0; font-size: 1.06rem; }
+    #main #month-plan .month-house { display: flex; align-items: stretch; flex-direction: column; }
+    #main #month-plan .fg-month-controls { margin-top: .2rem; }
+    #main #month-plan .fg-month-print { align-self: start; margin-top: .15rem; }
+    #main #month-plan .month-memory { margin-top: .25rem; }
+    #main .fg-month :is(#month-plan, #month-shopping) h3 { font-size: 1.43rem; }
+    #main .fg-month :is(#month-plan, #month-shopping) table { display: block; border: 0; margin-top: .65rem; }
+    #main .fg-month :is(#month-plan, #month-shopping) tbody { display: block; }
+    #main .fg-month :is(#month-plan, #month-shopping) thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    #main .fg-month :is(#month-plan, #month-shopping) tbody tr {
+      display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+      align-items: baseline; gap: .4rem .8rem;
+      padding: .85rem 0; border: 0; border-bottom: 1px solid var(--month-edge);
+    }
+    #main .fg-month :is(#month-plan, #month-shopping) tbody :is(th,td) {
+      display: block; min-width: 0; padding: 0; border: 0;
+    }
+    #main .fg-month :is(#month-plan, #month-shopping) tbody th {
+      grid-column: 1/-1; font-size: 1.13rem; line-height: 1.25; color: var(--month-ink);
+    }
+    #main .fg-month :is(#month-plan, #month-shopping) td::before {
+      content: attr(data-caption); display: block; margin-bottom: .3rem; line-height: 1.22;
+      font-weight: 600; color: var(--month-note); font-size: .94rem; letter-spacing: -.01em;
+    }
+    #main #month-shopping td label::before { content: none; }
+    #main .fg-month #month-shopping tbody th { grid-column: 1; }
+    #main .fg-month #month-shopping [data-month-planned] {
+      grid-column: 2; text-align: end; color: var(--month-note); font-size: .98rem;
+    }
+    #main .fg-month #month-shopping [data-month-planned]::before {
+      content: attr(data-caption) " "; display: inline;
+    }
+    #main #month-plan [data-month-review], #main #month-shopping [data-month-to-list],
+    #main #month-copy button { width: 100%; }
+    #main #month-shopping .month-transfer { text-align: center; justify-content: center; }
+    #main .fg-month #month-shopping table { margin-top: 0; }
+    #main .fg-month #month-shopping { gap: .4rem; }
+  }
+  @container month (min-width: 19rem) and (max-width: 39rem) {
+    /* Keep the shared labels visible once and preserve a readable input column. */
+    #main .fg-month #month-plan table { display: table; table-layout: fixed; }
+    #main .fg-month #month-plan thead {
+      display: table-header-group; position: static; width: auto; height: auto; clip-path: none; overflow: visible;
+    }
+    #main .fg-month #month-plan tbody { display: table-row-group; }
+    #main .fg-month #month-plan :is(thead,tbody) tr { display: table-row; border: 0; }
+    #main .fg-month #month-plan :is(thead,tbody) tr > :is(th,td) {
+      display: table-cell; padding: .52rem .24rem; font-size: 1rem;
+      border-bottom: 1px solid var(--month-edge);
+    }
+    #main .fg-month #month-plan thead tr th { border-bottom: 0; font-size: .91rem; }
+    #main .fg-month #month-plan th:first-child { width: 27%; }
+    #main .fg-month #month-plan thead tr > :last-child { width: 29%; }
+    #main .fg-month #month-plan td::before { content: none; }
+    #main .fg-month #month-plan .month-amount { flex-wrap: nowrap; gap: .3rem; font-size: .98rem; }
+    #main .fg-month #month-plan .month-amount input { width: min(5.1rem, 60%); padding-inline: .4rem; }
+  }
+  @container month (max-width: 19rem) {
+    #main .fg-month .month-head { grid-template-columns: minmax(0, 1fr); }
+    #main .fg-month .month-head img { display: none; }
+    #main .fg-month #month-heading { font-size: 1.65rem; }
+    #main #month-plan .fg-month-controls { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: .15rem .55rem; }
+    #main .fg-month :is(#month-plan, #month-shopping, #month-copy) button { font-size: 1rem; padding-inline: .75rem; }
+    #main .fg-month :is(#month-plan, #month-shopping) .month-amount { gap: .28rem; }
+    #main .fg-month :is(#month-plan, #month-shopping) .month-amount input { width: 5rem; }
+  }
+  @container month (max-width: 15rem) {
+    #main .fg-month #month-heading { font-size: 1.16rem; }
+    #main .fg-month .month-head p, #main .fg-month :is(#month-plan, #month-shopping) h3 { font-size: 1rem; }
+    #main #month-plan .month-house, #main #month-shopping .month-transfer { padding: .55rem; }
+    #main #month-plan .fg-month-controls { grid-template-columns: minmax(0,1fr); gap: .45rem; }
+    #main .fg-month :is(#month-plan, #month-shopping) tbody tr { display: block; }
+    #main .fg-month :is(#month-plan, #month-shopping) tbody td,
+    #main .fg-month #month-shopping [data-month-planned] { margin-top: .35rem; text-align: start; }
+    #main .fg-month :is(#month-plan, #month-shopping) td:last-child { text-align: start; }
+    #main .fg-month :is(#month-plan, #month-shopping) td:last-child::before { display: inline; margin-right: .4rem; }
+    #main .fg-month :is(#month-plan, #month-shopping, #month-copy) button { padding-inline: .25rem; font-size: .94rem; }
+    #main .fg-month svg { display: none; }
+  }
+}
+@media print {
+  /* Print just the chosen plan. All amounts and day counts come from live fields. */
+  .fg-list:has([data-month-planner]:target,.fg-list-choices [data-month-link][aria-current=true]) { padding: 0; }
+  #main [data-month-planner] :is(.month-head p, img, svg, [data-month-edit], [data-month-error], button,
+      .fg-month-example, .month-transfer, .month-stock-info p, noscript, [data-month-message]) { display: none !important; }
+  #main .fg-list [data-month-planner] { padding: 0; margin: 0; line-height: 1.22; color: black; border: 0; }
+  #main .fg-month #month-heading { max-width: none; margin: 0 0 .15in; font: 780 19pt/1.1 var(--text-face); color: black; }
+  #main .fg-month :is(form,header) { max-width: none; margin: 0; padding: 0; }
+  #main .fg-month [data-month-status] { margin: 0 0 .16in; font-size: 11pt; font-weight: 630; }
+  #main .fg-month h3 { font-size: 13pt; margin: 0 0 .06in; break-after: avoid; }
+  #main .fg-month table { margin: 0 0 .2in; font-size: 11pt; line-height: 1.25; }
+  #main .fg-month table :is(th,td) { padding: .09in; }
+  #main .fg-month tr { break-inside: avoid; }
+  #main .fg-month #month-shopping { margin: 0; break-inside: avoid; }
+  #main .fg-month [data-month-rate-text], #main .fg-month [data-month-stock-print] { display: inline; }
+}

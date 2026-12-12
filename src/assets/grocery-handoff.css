@@ -1,0 +1,92 @@
+/* The list links are separate from the controls that actually save items. */
+@media screen {
+  #main .gh-step {
+    display: flow-root; min-width: 0; margin-block: 1.2rem .25rem;
+    padding: clamp(1rem,2.2vw,1.65rem);
+    border-radius: 1.2rem; background: #edf6d9;
+    overflow-wrap: anywhere; color: var(--ft-deep);
+  }
+  #main .gh-step :is(h2,h3), #main .gh-iphone h2 {
+    margin: 0; color: var(--ft-deep); text-wrap: balance;
+    font: 780 clamp(1.4rem,2.4vw,2rem)/1.1 var(--text-face);
+    letter-spacing: -.03em;
+  }
+  #main .gh-step p, #main #restock-results .gh-restock p, #main #trip-review-hint {
+    max-width: 58ch; line-height: 1.45; margin: .55rem 0; font-size: 1rem;
+  }
+  #main .gh-links { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.3rem; }
+  #main :is(.gh-links a, .gh-cart a, [data-restock-list], .gh-restock summary) {
+    color: var(--ft-primary); font-size: 1rem; font-weight: 730;
+    padding-block: .62rem; line-height: 1.35; min-height: 44px;
+    text-decoration: underline; text-underline-offset: .22em;
+  }
+  #main :is(.gh-links, .gh-cart) a { display: block; max-width: 100%; }
+  #main .gh-pantry { background: white; border-top: 1px solid var(--ft-rule); border-radius: 0; padding: 1.1rem 0 0; }
+  #main .gh-pantry img { float: right; width: min(28%,9.5rem); height: auto; margin: 0 0 .4rem .65rem; }
+  #main .gh-pantry h3 { color: var(--ft-positive); }
+  @container shelf (max-width: 27rem) {
+    #main .gh-pantry p { clear: both; }
+  }
+
+  /* The shelf result stays compact until the shopper asks about duplicates. */
+  #main #restock-results .gh-restock p { color: #34452b; }
+  #main #restock-results:has(.gh-restock details[open]) { position: static; }
+  #main .gh-restock summary { cursor: pointer; }
+  #main #restock-results .gh-restock details[open] p {
+    background: white; padding: .8rem; border-radius: .9rem; margin: .2rem 0 .6rem;
+  }
+  #main #restock-results [data-restock-add][hidden] ~ .gh-restock { display: none; }
+  #main #restock-results [data-restock-list] { display: block; max-width: 100%; }
+  body[data-tool=restock] .list-import-review {
+    background: white; color: #2c192d; border: 0; border-radius: 1.2rem; overflow-wrap: anywhere;
+  }
+  body[data-tool=restock] .list-import-review h2 {
+    font: 780 1.65rem/1.1 var(--text-face); color: #2c192d; letter-spacing: -.025em;
+  }
+  body[data-tool=restock] .list-import-review fieldset {
+    min-width: 0; background: #edf6d9; border: 0; border-radius: 1rem;
+  }
+  body[data-tool=restock] .list-import-review input { accent-color: #315724; }
+  body[data-tool=restock] .list-import-actions button {
+    background: white; color: #762460; border: 1px solid #762460; border-radius: 2rem;
+    font-weight: 720; max-width: 100%; overflow-wrap: anywhere;
+  }
+  body[data-tool=restock] .list-import-review [data-confirm-import] { background: #762460; color: white; }
+
+  #main #trip-review-hint { margin-top: .1rem; color: #534452; }
+  #main [data-return-review][hidden] + #trip-review-hint { display: none; }
+  #main #trip-estimator .gh-cart { margin-block: .7rem; padding: .85rem; background: white; border-radius: .9rem; }
+  #main #trip-estimator .gh-cart p { margin: .35rem 0 0; }
+  #main #trip-estimator [data-return-skipped]:not(:empty) { font-weight: 690; }
+  #main #trip-estimator [data-return-save]:disabled { background: #e9e4ea; color: #5d535f; cursor: not-allowed; }
+  #main .gh-links :is([data-pantry-list], [data-trip-store]) {
+    color: white; background: var(--ft-primary); padding-inline: 1.1rem; border-radius: 2rem; text-decoration: none;
+    text-align: center; text-wrap: balance;
+  }
+  #main .gh-links :is([data-pantry-list], [data-trip-store]):hover { background: var(--ft-deep); }
+  @media (scripting: none) {
+    #main .gh-estimate [data-trip-store] { display: none; }
+  }
+  #main .gh-iphone, #main #restock-iphone {
+    max-width: 62rem; margin: 2rem auto 0; padding-top: 1.6rem;
+    border-top: 1px solid var(--ft-rule);
+  }
+  #main .gh-iphone a.te-next { display: block; line-height: 1.4; overflow-wrap: anywhere; }
+  #main .gh-iphone .gh-kicker { color: var(--ft-positive); font-weight: 740; margin: 0 0 .4rem; }
+  #main .gh-iphone h2 + p { margin: .75rem 0 1rem; max-width: 42ch; }
+}
+@media screen and (min-width: 52rem) {
+  #main .gh-estimate { display: grid; grid-template-columns: minmax(0,1fr) minmax(13rem,.72fr); gap: .45rem 1.5rem; }
+  #main .gh-estimate p { margin: 0; }
+  #main .gh-estimate .gh-links { grid-area: 1 / 2 / 3; align-self: center; justify-content: flex-end; }
+  #main .gh-iphone, #main #restock-iphone {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(16rem,.72fr);
+    column-gap: clamp(1.5rem,4vw,3rem); align-content: center;
+  }
+  #main :is(.gh-iphone,#restock-iphone) .grocery-shot { grid-column: 2; grid-row: 1/5; align-self: center; }
+  #main .gh-iphone { grid-template-rows: 1fr auto auto 1fr; }
+  #main .gh-iphone .gh-kicker { align-self: end; }
+}
+@media print {
+  .gh-step, .gh-iphone, #trip-review-hint { display: none !important; }
+}

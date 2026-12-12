@@ -1,0 +1,390 @@
+{
+  "source": "Native Room in the Cart iPhone simulator captures with fictional grocery lists, foods and prices. Each screen shows a related action in the app. Browser tools save their own data separately.",
+  "method": "One continuous rectangle per screenshot. Crop bounds are left, top, right and bottom in original PNG pixels. Each WebP was resized directly from the original crop.",
+  "captures": [
+    {
+      "key": "list",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "241ea39de8a418a7cfcb87b55225dda2e35daa11108f0b5287e81eed51e70847",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        679,
+        1206,
+        1564
+      ],
+      "alt": "Eggs appear under To buy, with an option to set the amount or undo the addition.",
+      "caption": "Type a grocery or paste a list. You can set the amount later.",
+      "preview": {
+        "path": "/assets/screens/en-US/grocery-list-350.webp",
+        "width": 350,
+        "height": 257,
+        "sha256": "7e62f3cf5077e5d3d4ec73ee3ccb44626528c78cdf5403fa518695bac4a33347"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/grocery-list-900.webp",
+        "width": 900,
+        "height": 660,
+        "sha256": "76d76efed0b491f2e7c483fd9134547dc98025c63408e8abcdd2def434b90fb6"
+      }
+    },
+    {
+      "key": "list",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "5a593e7ced6f88eebb7055159e7fc3c88581d48f49e1b88a5bcfa6f1a81b693b",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        679,
+        1206,
+        1564
+      ],
+      "alt": "Jitomate aparece en Por comprar. Puedes indicar la cantidad o deshacer el cambio.",
+      "caption": "Escribe un producto o pega una lista. Puedes anotar la cantidad después.",
+      "preview": {
+        "path": "/assets/screens/es-MX/grocery-list-350.webp",
+        "width": 350,
+        "height": 257,
+        "sha256": "0e76e82b7c90606ad26aaee05ae009b65111280b97348cc818380f33a230eae5"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/grocery-list-900.webp",
+        "width": 900,
+        "height": 660,
+        "sha256": "9ac0ad8f87908288986ee38157ddd63713f72d1d38b144e315bc2176336410b9"
+      }
+    },
+    {
+      "key": "shopping",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "338d2a759de59f7f11ff40c4ebe468201caf615c57b34c522d86af93e2149631",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        707,
+        1206,
+        1568
+      ],
+      "alt": "Eggs are checked off. The price is still unknown and milk is left to pick.",
+      "caption": "You can check off the eggs before entering a price. Milk stays under To pick.",
+      "preview": {
+        "path": "/assets/screens/en-US/grocery-shopping-350.webp",
+        "width": 350,
+        "height": 250,
+        "sha256": "8e5e4b56fdb39dc772ec52f36d8e8236a362d0270220af427cdcb005c0f18b3e"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/grocery-shopping-900.webp",
+        "width": 900,
+        "height": 643,
+        "sha256": "38b4aedece8a8bee69b749b47e2a2a42ece615f1c03fb664256cebafbf62f704"
+      }
+    },
+    {
+      "key": "shopping",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "4b037256fedd4a49e6f8f169d5ed92c0cb8de9b8944d05598485d36fb0217f54",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        1000,
+        1206,
+        1541
+      ],
+      "alt": "El jitomate está marcado y aparece la opción Deshacer la marca de Jitomate.",
+      "caption": "Si marcaste el jitomate por error, deshaz la marca para volver a ponerlo en la lista.",
+      "preview": {
+        "path": "/assets/screens/es-MX/grocery-shopping-350.webp",
+        "width": 350,
+        "height": 157,
+        "sha256": "5fdac80998aa572a30dc42f49f852ffe4ea830ed35f8ec04b10529a84d387224"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/grocery-shopping-900.webp",
+        "width": 900,
+        "height": 404,
+        "sha256": "943256d1dcc099256e7d8aa07f53a8dd9ce38c4f4ee33ee41c5127fd8255ca1f"
+      }
+    },
+    {
+      "key": "shared",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "731c0f10e66ccd0db5611cf60be5ba31e5479b808832ccb7ec3afc3565768111",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        411,
+        1206,
+        1180
+      ],
+      "alt": "The December 7 message preview lists milk as the only grocery to buy.",
+      "caption": "Check the dated copy before you send it. Later checkmarks stay on your list.",
+      "preview": {
+        "path": "/assets/screens/en-US/grocery-shared-350.webp",
+        "width": 350,
+        "height": 223,
+        "sha256": "1f53afc17292c081b9f7a2bf79efee178a2d2dfd36b04cf65235703db58c7dbb"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/grocery-shared-900.webp",
+        "width": 900,
+        "height": 574,
+        "sha256": "8da536d38154329e0a0766b1615df000d361413cc33faa72a3ba691944b856de"
+      }
+    },
+    {
+      "key": "shared",
+      "locale": "es-MX",
+      "device": "iPhone 18 Pro Max simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "4a633f3990dfbc7916edc321f3714fff6fb080aae8bf499750ef8e84675591a9",
+      "sourceSize": [
+        1320,
+        2868
+      ],
+      "crop": [
+        0,
+        410,
+        1320,
+        1236
+      ],
+      "alt": "La vista previa del 7 de diciembre incluye solo una unidad de frijoles.",
+      "caption": "Revisa la copia con fecha antes de enviarla. Los cambios posteriores se quedan en tu lista.",
+      "preview": {
+        "path": "/assets/screens/es-MX/grocery-shared-350.webp",
+        "width": 350,
+        "height": 219,
+        "sha256": "70146c4483a18233b65149f3e3501978a3acf526db7fd0fcfa9f46af93cd4604"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/grocery-shared-900.webp",
+        "width": 900,
+        "height": 563,
+        "sha256": "0c89033190abc697ac39899a24e109b9e66215042fe6c13f94127256bf476204"
+      }
+    },
+    {
+      "key": "restock",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "44a0237ce2b0f0574f49e0928ee3c560062b4336f63cbb0d53bde251ad749f8c",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        342,
+        1206,
+        1167
+      ],
+      "alt": "The minimum counts only food that’s still available after setting some aside.",
+      "caption": "Choose a food and a minimum amount. Keep this switch on to leave out food you’ve set aside.",
+      "preview": {
+        "path": "/assets/screens/en-US/grocery-restock-350.webp",
+        "width": 350,
+        "height": 239,
+        "sha256": "f66ac7f1c351d428ea6169d795b7b58097fd956b5068fbc58e4561f10af9a4da"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/grocery-restock-900.webp",
+        "width": 900,
+        "height": 616,
+        "sha256": "baea75b30486412546aa70f244dc825af509ef71651a7812145930f50962704b"
+      }
+    },
+    {
+      "key": "restock",
+      "locale": "es-MX",
+      "device": "iPhone 18 Pro Max simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-06",
+      "originalSHA256": "8a1cfb67981fb97d9f3b775b7518e89cf481286107f3bef413b8942f5766f529",
+      "sourceSize": [
+        1320,
+        2868
+      ],
+      "crop": [
+        0,
+        405,
+        1320,
+        1311
+      ],
+      "alt": "El recuento propone cambiar la cantidad de elote en lata de medio kilo a 425 gramos.",
+      "caption": "Antes de comprar más, revisa cuánto queda en el estante. Aquí hay 425 gramos de elote en lata.",
+      "preview": {
+        "path": "/assets/screens/es-MX/grocery-restock-350.webp",
+        "width": 350,
+        "height": 240,
+        "sha256": "001f97837c748418382e69e68e31adcbc80ed9f6d860dc4e40fb30e3d95d6c35"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/grocery-restock-900.webp",
+        "width": 900,
+        "height": 618,
+        "sha256": "56a4c55e05a082aab9a2058715615c4bcf72e6f0e7f9a556be46f231748b8ca8"
+      }
+    },
+    {
+      "key": "estimate",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "424893251c61c35fafacbd837ea39a755bab61eac0b50076734a16382a76a470",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        356,
+        1206,
+        1058
+      ],
+      "alt": "A saved comparison shows one dozen eggs for $3.50, a dollar less than the other option.",
+      "caption": "The iPhone shows one carton of 12 eggs at $3.50. For 18 eggs, buy two cartons.",
+      "preview": {
+        "path": "/assets/screens/en-US/grocery-estimate-350.webp",
+        "width": 350,
+        "height": 204,
+        "sha256": "62d5c13e103d322f5a9f093f32bc625ba26e512dcc5c343b2050b2a4a57b1304"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/grocery-estimate-900.webp",
+        "width": 900,
+        "height": 524,
+        "sha256": "b241f84400a099359c364d4de67dbf5a5534f640337ddb5d2934281370dc1aa2"
+      }
+    },
+    {
+      "key": "estimate",
+      "locale": "es-MX",
+      "device": "iPhone 18 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "c4dd015c191bead76c8aaae3bf33b360326f10ab8327f643159e3bb11fac6f30",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        356,
+        1206,
+        994
+      ],
+      "alt": "Un paquete de 12 tortillas cuesta MXN 42, seis pesos menos que la otra opción.",
+      "caption": "El iPhone muestra un paquete de 12 tortillas a 42 pesos. Para tener 18, compra dos paquetes.",
+      "preview": {
+        "path": "/assets/screens/es-MX/grocery-estimate-350.webp",
+        "width": 350,
+        "height": 185,
+        "sha256": "2eac758497a13abd6e52c1112c87a6280328418f6d3d1d1281cc58348d7da8b6"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/grocery-estimate-900.webp",
+        "width": 900,
+        "height": 476,
+        "sha256": "7d3d35e80b1895f6d6d2b9e7508a79fcf0d899a87ac6986502e0f395c985cbd8"
+      }
+    },
+    {
+      "key": "pantry",
+      "locale": "en-US",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "25da0480607ff4ba4de0724cc5eec377169ff986820d59c303d28d022284aaec",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        431,
+        1206,
+        1150
+      ],
+      "alt": "The freezer had two units of corn. After using one, one will remain.",
+      "caption": "Review the change before saving it. Using one of two leaves one in the freezer.",
+      "preview": {
+        "path": "/assets/screens/en-US/grocery-pantry-350.webp",
+        "width": 350,
+        "height": 209,
+        "sha256": "40c44c9ce8cb827aa74cf2933899b05400452f728136ecf5ec7d3cf53d9db01d"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/grocery-pantry-900.webp",
+        "width": 900,
+        "height": 537,
+        "sha256": "b7ae7652e68016fa2f72a0765189a04eda383c18930faab616d6db7ae0324cef"
+      }
+    },
+    {
+      "key": "pantry",
+      "locale": "es-MX",
+      "device": "iPhone 17 Pro simulator",
+      "runtime": "iOS 27.0",
+      "captured": "2026-12-07",
+      "originalSHA256": "8eb262918e70a70db036989121f887fccb53e8ccf5eca250c53356785d2ad179",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        436,
+        1206,
+        1219
+      ],
+      "alt": "Había seis huevos en el refrigerador. Ahora queda aproximadamente la mitad.",
+      "caption": "Si no contaste los huevos, puedes guardar una cantidad aproximada y revisar el cambio antes de confirmarlo.",
+      "preview": {
+        "path": "/assets/screens/es-MX/grocery-pantry-350.webp",
+        "width": 350,
+        "height": 227,
+        "sha256": "dcf7cc65e5c7dae6e92ab8d0c33e14cf7542adf6b0712e4bf59564a548555124"
+      },
+      "large": {
+        "path": "/assets/screens/es-MX/grocery-pantry-900.webp",
+        "width": 900,
+        "height": 584,
+        "sha256": "c2ff11a5a7b3492a70bf4243d28b06cafbf7ba7196b2c26eb8193a9fa45f0d27"
+      }
+    }
+  ]
+}

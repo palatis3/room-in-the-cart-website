@@ -37,7 +37,7 @@ GUIDES = {
             "Free printable grocery list by aisle",
             "Make your own grocery list, group it by aisle and check off what goes in your cart. Print what’s left to buy or estimate the cost of your trip.",
             "Grocery list", ("My grocery list", ""),
-            "Add what you need. At the store, check off what goes in your cart.",
+            "Add groceries by aisle. Check them off as you shop.",
             "Open my list",
             "The iPhone shopping list includes eggs and avocados, with a field to enter another grocery.",
             "Two stores. One can left to buy.",
@@ -57,7 +57,7 @@ GUIDES = {
             "Lista de compras por pasillo para editar e imprimir",
             "Haz tu lista de compras por pasillo, marca lo que ya llevas e imprime lo que te falta. También puedes planear la despensa del mes.",
             "Lista de compras", ("Mi lista del súper", ""),
-            "Anota lo que te falta. En el súper, marca lo que ya pusiste en el carrito.",
+            "Organiza tu lista de compras por pasillo y marca lo que llevas.",
             "Abrir mi lista",
             "La lista de compras en iPhone muestra huevo y aguacates. Hay un espacio para agregar otro producto.",
             "Dos tiendas y una lata pendiente",
@@ -238,7 +238,7 @@ GUIDES = {
 
 
 RELATED = {
-    "list": ("restock", "shared", "shopping", "pantry", "estimate"),
+    "list": ("pantry", "restock", "estimate", "shopping", "shared"),
     "pantry": ("restock", "food", "meals", "receipt"),
     "meals": ("batch", "household", "scaler", "recipes", "calculator"),
     "recipes": ("library", "scaler", "list", "meals"),
@@ -301,7 +301,9 @@ def receipt_figure(page, locale):
 def example_table(page):
     columns = "".join(f'<th scope="col">{escape(col)}</th>' for col in page.columns)
     rows = "".join(
-        f'<tr><th scope="row">{escape(food)}</th><td>{escape(known)}</td><td>{escape(result)}</td></tr>'
+        f'<tr><th scope="row">{escape(food)}</th>'
+        f'<td data-heading="{escape(page.columns[1])}">{escape(known)}</td>'
+        f'<td data-heading="{escape(page.columns[2])}">{escape(result)}</td></tr>'
         for food, known, result in page.rows
     )
     return f'''<section id="example" class="fg-example" aria-labelledby="case-heading">
@@ -357,6 +359,26 @@ def worksheet_row(key, fields, record, number, locale):
     return "<tr>" + "".join(cells) + "</tr>"
 
 
+def grocery_shortcuts(locale):
+    """The sticky header opens the worksheet below the page introduction."""
+    def t(en, es):
+        return local(locale, en, es)
+
+    def icon(path):
+        return (f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+                f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>')
+
+    month = t("mexico-monthly-pantry", "despensa-mensual")
+    calendar = icon("M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2")
+    tag = icon("M3 4h10l8 8-9 9-9-9zM8 8h.01")
+    paper = icon("M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1")
+    return f'''<div class="trip-tools" data-trip-tools role="group" aria-label="{t("Trip shortcuts", "Atajos para esta compra")}" hidden>
+<a data-quick-estimate href="{route('estimate',locale)}">{tag}{t("Estimate cost","Calcular gasto")}</a>
+<a data-quick-month href="#{month}">{calendar}{t("Plan a month","Plan del mes")}</a>
+<button type="button" data-quick-pending>{paper}{t("Print what’s left","Imprimir pendientes")}</button>
+</div>'''
+
+
 def worksheet(key, locale):
     heading, fields, records = WORKSHEETS[key][locale]
     t = lambda en, es: local(locale, en, es)
@@ -367,7 +389,11 @@ def worksheet(key, locale):
     add_label = t("Add a grocery", "Agregar un producto") if key == "list" else t("Add a food", "Agregar un alimento")
     reset_label = t("Use example checklist", "Usar lista de ejemplo") if key == "list" else t("Restore the example foods", "Volver a los alimentos de ejemplo")
     estimate_link = ""
+    trip_tools = ""
+    trip_pear = ""
     if key == "list":
+        trip_pear = '<img class="trip-pear" alt="" width="480" height="480" src="/assets/grocery-pear-check.webp">'
+        trip_tools = grocery_shortcuts(locale)
         estimate_link = f'''<div class="fg-estimate-next" hidden data-estimate-next>
 <a class="text-link" data-sheet-estimate href="{route("estimate", locale)}">{t("Estimate this shopping list", "Calcular el costo de esta lista")} <span aria-hidden="true">→</span></a>
 <p>{t("The estimate includes your cart and what you still need. It skips food marked Have it. For 3 cans, use the shelf price of one can.", "La cuenta incluye lo que llevas y lo que te falta. Omite lo que marcaste en «Ya tengo». Para medio kilo, usa el precio por kilo del estante.")}</p></div>'''
@@ -382,6 +408,12 @@ def worksheet(key, locale):
     reset_button = f'<button hidden class="fg-add-row" type="button" data-reset-sheet>{reset_label}</button>'
     paper_rows = ""
     if key == "pantry":
+        estimate_link = f'''<section class="gh-step gh-pantry" aria-labelledby="pantry-list-title">
+<img src="/assets/grocery-pear-cart.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+<h3 id="pantry-list-title">{t("What’s missing for this trip?", "¿Qué te falta para esta compra?")}</h3>
+<p>{t("Your counts stay in this browser. Open your list to enter what you need by hand, or check how many packs to buy first.", "Tu inventario se queda en este navegador. Abre tu lista para anotar lo que falta o calcula primero cuántos paquetes comprar.")}</p>
+<div class="gh-links"><a data-pantry-list href="{route("list", locale)}#worksheet">{t("Open my grocery list", "Abrir mi lista del súper")} <span aria-hidden="true">→</span></a>
+<a href="{route("restock", locale)}#restock-checklist">{t("Check pack counts", "Revisar paquetes")}</a></div></section>'''
         places = (("cupboard", t("Cupboard", "Alacena")), ("fridge", t("Fridge", "Refri")), ("freezer", t("Freezer", "Congelador")))
         options = "".join(f'<option value="{place}">{name}</option>' for place, name in places)
         empty_cells = "<td></td>" * len(fields)
@@ -399,12 +431,15 @@ def worksheet(key, locale):
 <p class="fg-pantry-print-heading" data-pantry-print-heading></p>'''
         toolbar_start += f'<div class="fg-sheet-toolbar fg-pantry-print"><div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Check what to restock", "Revisar qué falta comprar")} →</a></div>{draft_note}</div>'
     else:
+        hint = t("Start your list above to replace the examples.", "Empieza tu lista arriba para quitar los ejemplos.")
+        sample_label = f'<span data-sheet-example>{sample_note}<small class="trip-sample-tip">{hint}</small></span>'
         store_switch = f'''<div class="fg-view-switch" data-list-views role="group" aria-label="{t("Checklist view", "Vista de la lista")}" aria-describedby="fg-have-help" hidden>
 <button type="button" data-list-view="edit" aria-pressed="true">{t("Edit list", "Editar lista")}</button>
 <button type="button" data-list-view="store" aria-pressed="false">{t("Store mode", "En la tienda")}</button></div>'''
         quick_entry = f'''<form class="fg-quick-grocery fg-print-actions" hidden data-quick-grocery>
 <label for="fg-grocery-name">{t("What do you need?", "¿Qué necesitas comprar?")}</label>
-<div class="fg-quick-fields"><input id="fg-grocery-name" name="grocery" type="text" autocomplete="off" required enterkeyhint="done" placeholder="{t("One item, e.g. apples", "Un producto, p. ej. manzanas")}" aria-description="{t("Add one item at a time. You can set the quantity in your list.", "Agrega un producto a la vez. Puedes anotar la cantidad en tu lista.")}">
+<p class="trip-entry-tip">{t("One item at a time. Add amounts below.", "Agrega un producto a la vez. Anota la cantidad abajo.")}</p>
+<div class="fg-quick-fields"><input id="fg-grocery-name" name="grocery" type="text" autocomplete="off" required enterkeyhint="done" placeholder="{t("E.g. rice", "Ej. arroz")}" aria-description="{t("Add one item at a time. You can set the quantity in your list.", "Agrega un producto a la vez. Puedes anotar la cantidad en tu lista.")}">
 <button type="submit">{t("Start my list", "Empezar mi lista")}</button></div></form>'''
         blank_label = t("Blank list", "Lista en blanco")
         blank_sheet = "".join(worksheet_row(key, fields, ("", "", ""), n, locale) for n in range(1, len(records) + 1))
@@ -418,11 +453,12 @@ def worksheet(key, locale):
         reset_button = ""
         pending_print = f'<button class="fg-print-button" type="button" hidden data-print-pending>{t("Print what’s left", "Imprimir lo que falta")}</button>'
         toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button><button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p class="fg-print-scope">{print_scope}</p>{draft_note}'
-        toolbar_start += f'''<p id="fg-have-help">{t("Check “Have it” for food already at home. Use Store mode for what goes in your cart.", "Marca «Ya tengo» si el producto está en casa. Usa «En la tienda» para lo que va en el carrito.")}</p>'''
+        toolbar_start += f'''<p id="fg-have-help">{t("“Have it” means it’s at home. Use Store mode to check off items in your cart.", "«Ya tengo» es para lo que hay en casa. Usa «En la tienda» para marcar lo que llevas.")}</p>'''
         group_button = f'<button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
 <p class="fg-store-instruction">{t("Check an item when you have enough. If you find less, enter how much is in your cart.", "Marca cada producto cuando tengas lo necesario. Si encuentras menos, anota cuánto llevas.")}</p>
-<div class="fg-store-summary"><p role="status" data-store-progress></p>
+<div class="fg-store-summary"><div class="trip-count"><p role="status" data-store-progress></p>
+<progress hidden data-cart-meter value="0" max="1" aria-label="{t("Items fully picked", "Productos completos en el carrito")}"></progress></div>
 <button type="button" data-store-undo disabled>{t("Undo last pick", "Deshacer último cambio")}</button></div>
 <div data-store-groups></div>
 <template data-pick-template><form class="fg-pick-editor" data-pick-editor>
@@ -431,10 +467,11 @@ def worksheet(key, locale):
 <button type="submit">{t("Save amount", "Guardar cantidad")}</button>
 <button type="button" data-pick-cancel>{t("Cancel", "Cancelar")}</button></form></template></section>'''
     return f'''<section class="fg-worksheet" id="worksheet" data-kind="{key}" data-estimate-url="{route('estimate', locale)}" aria-labelledby="worksheet-title">
-<div class="fg-sheet-head"><h2 id="worksheet-title">{heading}</h2>
+<div class="fg-sheet-head"><h2 id="worksheet-title">{heading}</h2>{trip_pear}
 {sample_label if key == "pantry" else ""}</div>
 {quick_entry}
 {toolbar_start}
+{trip_tools}
 {store_panel}
 <p class="fg-sheet-loading" role="status">{t("Opening your worksheet…", "Abriendo tu hoja…")}</p>
 {sample_label if key == "list" else ""}
@@ -568,6 +605,30 @@ def receipt_next_trip(locale):
 <p>{t("Open a saved receipt and pick the foods you want again. If beans are already on your list, the app shows you. It copies the names you choose. You decide how much to buy this time.", "Abre un ticket guardado y elige qué quieres volver a comprar. Si ya anotaste frijoles en tu lista, la app te avisa. Solo copia los nombres que elijas. Tú decides cuánto comprar esta vez.")}</p></section></div></section>'''
 
 
+def grocery_story(key, locale):
+    if key not in ("list", "pantry"):
+        return ""
+    def t(en, es):
+        return local(locale, en, es)
+
+    if key == "list":
+        headline = t("Your list can start with a text.", "Tu lista puede empezar con un mensaje.")
+        detail = t("On iPhone, paste the groceries someone sent you. Check repeated items before you save. You can fill in amounts later.",
+                   "En el iPhone, pega la lista que te mandaron. Revisa los productos repetidos antes de guardarla. Puedes agregar las cantidades después.")
+        link = route("shared", locale) + "#copy"
+        action = t("See how to send a copy", "Cómo enviar una copia")
+    else:
+        headline = t("Count what’s left before you shop.", "Antes de comprar, revisa cuánto queda.")
+        detail = t("On iPhone, review a change to your pantry before saving it. If you’re short, add what you need to your list.",
+                   "En el iPhone, revisa el cambio antes de guardar la cantidad. Si hace falta algo, agrégalo a tu lista.")
+        link = route("food", locale) + "#talk-or-type"
+        action = t("Try updating a count", "Prueba cómo cambiar la cantidad")
+    return f'''<section class="grocery-story" aria-labelledby="trip-story-title">
+<div><p class="trip-kicker">{t("iPhone preview · Free", "Avance para iPhone · Gratis")}</p><h2 id="trip-story-title">{headline}</h2>
+<p>{detail}</p><a class="text-link" href="{link}">{action} <span aria-hidden="true">→</span></a></div>
+{stories.grocery_screen(locale,key)}</section>'''
+
+
 def render(key, locale):
     page = GUIDES[key][locale]
     t = lambda en, es: local(locale, en, es)
@@ -616,7 +677,10 @@ def render(key, locale):
             list_note = stories.tool_plan_note(locale, "free", t(
                 "Your web list stays in this browser. It doesn’t sync with private or shared lists on iPhone.",
                 "Tu lista web se queda en este navegador. No se sincroniza con las listas privadas ni compartidas del iPhone."))
-            side = f'<aside class="grocery-proof" aria-labelledby="grocery-proof-heading"><p class="fg-proof-label">{preview_label}</p><h2 id="grocery-proof-heading">{heading}</h2>{crop}{list_note}</aside>'
+            side = f'<aside class="grocery-proof">{grocery_story("list", locale)}{list_note}</aside>'
+            example = f'''<div class="trip-split">
+<section class="trip-partial" aria-labelledby="grocery-proof-heading"><p class="fg-proof-label">{preview_label}</p>
+<h2 id="grocery-proof-heading">{heading}</h2>{crop}</section>{example}</div>'''
         sheet = f'<div class="fg-tool-grid" data-trip-worksheet>{editable}{side}</div>'
         if key == "list":
             month_id = t("mexico-monthly-pantry", "despensa-mensual")
@@ -652,6 +716,16 @@ def render(key, locale):
         if key == "meals" and dest == "household":
             href += "#saved-week"
             name = t("See what stays on the list when two dinners change", "Ve qué queda en la lista si cancelas dos cenas")
+        if key == "list":
+            title, desc = {
+                "restock": (t("Restock staples","Repón lo básico"), t("Count what’s at home and on the way.","Cuenta lo que hay en casa y lo que viene en camino.")),
+                "shared": (t("Share your list","Comparte tu lista"), t("See a text copy and a live list on iPhone.","Compara una copia por mensaje con la lista en vivo en el iPhone.")),
+                "shopping": (t("Shop on iPhone","Compra con el iPhone"), t("Pick up part of an item and keep the rest on your list.","Anota cuánto llevas y deja pendiente lo que falta.")),
+                "pantry": (t("Check your pantry","Revisa tu despensa"), t("Count one shelf or the whole kitchen.","Cuenta lo que hay en una repisa o en toda la cocina.")),
+                "estimate": (t("Estimate this trip","Calcula tu compra"), t("Add shelf prices to see what fits your budget.","Anota precios y revisa cuánto te queda del presupuesto.")),
+            }[dest]
+            return (f'<a class="fg-related-link trip-{dest}" href="{href}"><strong>{title}</strong>'
+                    f'<span aria-hidden="true">→</span><small>{desc}</small></a>')
         return f'<a class="fg-related-link" href="{href}">{name}<span aria-hidden="true">→</span></a>'
 
     next_heading = local(locale, *{
@@ -667,6 +741,10 @@ def render(key, locale):
         help_link = f'''<details><summary>{t("Can two people use the same list?", "¿Dos personas pueden usar la misma lista?")}</summary>
 <p>{t("On iPhone, Free will let you send a dated copy. If you check off milk later, the other person’s copy will still show milk to buy. For live updates, both adults need internet and permission to edit those items on an eligible U.S. Household trip.", "En el iPhone podrás enviar gratis una copia con fecha. Si después marcas la leche, en la copia seguirá pendiente. Para ver los cambios en vivo, ambas personas necesitan internet y permiso para editar esos productos en una compra compartida del plan Hogar de EE. UU.")}</p>
 <a class="text-link" href="{route('shared', locale)}#copy">{t("See how sharing works on iPhone", "Ver cómo compartir una lista en el iPhone")} →</a></details>'''
+    if key == "list":
+        help_link = f'''<details><summary>{t("Where did my list go?", "¿Dónde quedó mi lista?")}</summary>
+<p>{t("Open this page in the same browser. If you opened a blank list or an example, choose Restore previous list. If you clear browser data, the list can disappear. You can print a copy to keep.",
+       "Abre esta página en el mismo navegador. Si abriste una lista en blanco o un ejemplo, elige Recuperar lista anterior. Si borras los datos del navegador, podrías perder tu lista. Imprime una copia para conservarla.")}</p></details>{help_link}'''
     if key == "receipt":
         lang = t("en", "es")
         help_link = f'''<details id="receipt-missing-delivery"><summary>{t("What if the receipt says two cans and only one arrived?", "¿El ticket dice dos latas y solo llegó una?")}</summary>
@@ -685,15 +763,18 @@ def render(key, locale):
     else:
         opening = stories.tool_intro(locale, " ".join(page.headline).strip(), page.intro, action,
             css_class="fg-hero" + (" fg-compact" if key != "recipes" else ""), visual=hero_visual, tool_key=key)
+    links = f'''<nav class="fg-related" aria-labelledby="more-guides"><h2 id="more-guides">{next_heading}</h2>{related}</nav>'''
     return f'''<article class="fg fg-{key}"><div class="wrap">
 {opening}
-{sheet}{example}{recipe_imports(locale) if key == "recipes" else ""}
+{sheet}{links if key == "list" else ""}
+{example}{recipe_imports(locale) if key == "recipes" else ""}
+{grocery_story(key, locale) if key == "pantry" else ""}
 <section class="fg-workflow" aria-labelledby="workflow-title"><div class="fg-workflow-copy">
 <p class="fg-proof-label">{preview_label}</p><h2 id="workflow-title">{escape(page.steps_heading)}</h2><ol>{steps}</ol>{week_note}</div>
 {workflow_art}</section>
 {example_card("smaller-dinner", locale) if key == "meals" else example_card("receipt-again", locale) if key == "receipt" else ""}{receipt_next_trip(locale) if key == "receipt" else ""}
 <section class="fg-faq" aria-labelledby="followup-title"><h2 id="followup-title">{t("Common questions", "Dudas frecuentes")}</h2>
 <div>{answers}{help_link}</div></section>
-<nav class="fg-related" aria-labelledby="more-guides"><h2 id="more-guides">{next_heading}</h2>{related}</nav>
+{links if key != "list" else ""}
 {stories.guide_end(locale, key) if key == "receipt" else ""}
 </div></article>{'<script type="module" src="/assets/field-guide-tools.js"></script>' if key in ("list", "pantry", "recipes") else ""}'''

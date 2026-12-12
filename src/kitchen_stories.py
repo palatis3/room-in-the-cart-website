@@ -159,11 +159,22 @@ TOOL_CAPTURES = {
 
 
 def tool_screen(locale, key):
-    capture = TOOL_CAPTURES[key, locale]
+    return capture_figure(locale, TOOL_CAPTURES[key, locale], "ft-example")
+
+
+def grocery_screen(locale, key):
+    """Real, localized iPhone detail for shopping instructions."""
+    source = Path(__file__).with_name("grocery-screens.json")
+    captures = json.loads(source.read_text(encoding="utf-8"))["captures"]
+    item = next(c for c in captures if c["key"] == key and c["locale"] == locale)
+    return capture_figure(locale, item, "grocery-shot")
+
+
+def capture_figure(locale, capture, css):
     small, large = capture["preview"], capture["large"]
     alt = escape(capture["alt"])
     action = local(locale, "Enlarge iPhone example", "Ampliar ejemplo del iPhone")
-    return f'''<figure class="ft-example">
+    return f'''<figure class="{css}">
 <a href="{large['path']}" data-zoom data-zoom-alt="{alt}">
 <img src="{small['path']}" width="{small['width']}" height="{small['height']}"
 loading="lazy" decoding="async" alt="{alt}">
@@ -199,7 +210,7 @@ def tool_intro(locale, heading, lead, actions="", *, tool_key, css_class="", hea
     pear = "math" if family == "costs" else family
     art = f'<img class="ft-pear" alt="" width="480" height="480" src="/assets/tool-pear-{pear}.webp">'
     if tool_key == "list":
-        visual = art.replace("ft-pear", "grocery-cart-art")
+        visual = '<img class="grocery-cart-art" width="480" height="480" src="/assets/grocery-pear-cart.webp" alt="">'
         art = ""
     label = local(locale, "Free browser tools", "Herramientas gratis en el navegador")
     return f'''<header class="ks-workspace-intro {css_class}"><div class="ks-copy fg-hero-copy">{art}

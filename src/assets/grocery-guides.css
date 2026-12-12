@@ -1,0 +1,347 @@
+/* Both iPhone guides use the same reading rhythm as the browser list. */
+@media screen {
+  #main .gg-guide {
+    --gg-gap: clamp(2.4rem, 5.4vw, 5rem);
+    --gg-pad: clamp(1.1rem, 2.7vw, 2.4rem);
+    --gg-round: clamp(1.25rem, 2.5vw, 2rem);
+    --gg-positive: #315724;
+    --gg-pear: #edf6d9;
+    --gg-warm: #fff0dc;
+    --gg-cost: #814415;
+    --gg-paper: #faf8fa;
+    --gg-plum: #762460;
+    overflow-wrap: anywhere;
+  }
+  #main .gg-guide .ks-hero { padding-block: clamp(1rem, 3.8vw, 3.5rem); }
+  #main .gg-guide .ks-hero h1 { line-height: 1.01; text-wrap: balance; }
+  #main .gg-guide .ks-copy .ks-lead { max-width: 44ch; }
+  #main .gg-guide .ks-actions > :is(.sl-link, .text-link) { color: var(--gg-plum); font-weight: 705; }
+  #main .gg-guide .ks-shopping .ks-evidence {
+    --stage: var(--gg-pear);
+    --pear-art: url("/assets/grocery-pear-check.webp");
+    max-width: 32rem;
+  }
+  #main .gg-guide .ks-shopping .ks-evidence > a { gap: 1.6rem; padding: 6% 6% 8%; }
+  #main .gg-guide .ks-shopping .ks-evidence a::after { right: 2%; bottom: -3%; width: min(29%, 8.5rem); }
+  #main .gg-guide .ks-shopping .ks-evidence a > span { max-width: 64%; }
+  #main .gg-guide .ks-shopping .ks-evidence figcaption { margin-top: 1.7rem; }
+  #main .gg-share-art { position: relative; isolation: isolate; width: min(100%, 30rem); margin: 0 auto; }
+  #main .gg-share-art::before {
+    content: "";
+    position: absolute;
+    inset: 5% 1% 4%;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--gg-pear);
+  }
+  #main .gg-share-art img { display: block; width: 100%; height: auto; }
+  #main .gg-guide .gg-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 1.6rem clamp(2rem, 5vw, 5rem);
+    margin-block: var(--gg-gap);
+  }
+  #main .gg-guide :is(.gg-row, .gg-return, .gg-message, .sl-case-grid) > * { min-width: 0; }
+  #main .gg-guide .gg-row h2, #main .gg-guide .sl-section-head h2 { margin: 0 0 1rem; max-width: 23ch; }
+  #main .gg-guide :is(.gg-eyebrow, .sl-kicker) {
+    margin: 0 0 .55rem;
+    font-size: 1rem;
+    color: var(--gg-positive);
+    line-height: 1.35;
+    font-weight: 730;
+  }
+  #main .gg-guide :is(.gg-row, .sl-case, .gg-return) p { max-width: 53ch; line-height: 1.5; }
+  #main .gg-guide :is(.gg-row,.sl-case) p + p { margin-top: .75rem; }
+  #main .gg-guide :is(.gg-link, .text-link, .sl-link) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: .55em;
+    font-weight: 710;
+    line-height: 1.4;
+    max-width: 100%;
+    color: var(--gg-plum);
+  }
+  #main .gg-guide .gg-steps {
+    display: grid;
+    counter-reset: instruction;
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    gap: 1.25rem;
+  }
+  #main .gg-guide .gg-steps li {
+    position: relative;
+    padding: .13rem 0 0 3.05rem;
+    line-height: 1.5;
+    margin: 0;
+    border: 0;
+  }
+  #main .gg-guide .gg-steps li::before {
+    counter-increment: instruction;
+    content: counter(instruction);
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset: 0 auto auto 0;
+    background: var(--gg-pear);
+    color: var(--gg-positive);
+    width: 2.17rem;
+    height: 2.17rem;
+    border-radius: 50%;
+    border: 0;
+    font-size: 1.08rem;
+    font-weight: 780;
+  }
+  #main .gg-guide .gg-steps h3 { font-size: clamp(1.22rem, 1.9vw, 1.6rem); margin: 0 0 .4rem; }
+  #main .gg-guide .gg-steps p { margin-bottom: 0; }
+  #main .gg-guide .gg-steps + .sl-link { margin-top: .95rem; }
+
+  /* A full pick, then the quantities from an incomplete shop. */
+  #main .gg-guide .shop-route .guide-handset { --screen-mat: var(--gg-pear); }
+  #main .gg-guide .se-pantry-while-typing {
+    padding-block: var(--gg-gap);
+    margin: 0;
+    border-block: 1px solid var(--divider);
+  }
+  #main .gg-guide .gg-partial { padding-block: var(--gg-gap); border-block: 1px solid var(--divider); }
+  #main .gg-guide [data-shopping-demo] { padding: 1.1rem; background: var(--gg-pear); border-radius: 1.25rem; }
+  #main .gg-guide [data-shop-input]:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 1.08rem;
+  }
+  #main .gg-guide #shopping-cans { width: min(100%, 5.5rem); min-height: 46px; font-size: 1.16rem; font-weight: 730; }
+  #main .gg-guide .shop-counts { width: 100%; max-width: none; margin: 1rem 0 .75rem; border: 0; background: white; }
+  #main .gg-guide .shop-counts > div:last-child { color: white; background: var(--gg-positive); }
+  #main .gg-guide .shop-counts > div:last-child :is(dd,dt) { color: inherit; }
+  #main .gg-guide [data-shop-next] { color: var(--gg-positive); font-size: 1.08rem; }
+  #main .gg-guide .guide-jumps { display: flex; align-items: center; gap: .25rem 1.1rem; flex-wrap: wrap; margin-top: .45rem; }
+  #main .gg-guide .guide-jumps a { font-weight: 710; }
+  #main .gg-guide .shop-pick { background: white; padding: 1.35rem 0 0; border-top: 1px solid var(--divider); border-radius: 0; }
+  #main .gg-guide .shop-pick h2 { font-size: clamp(1.55rem, 2.3vw, 2rem); margin-bottom: .65rem; }
+  #main .gg-guide .shop-pick p { line-height: 1.45; }
+  #main .gg-guide .shop-native-detail.guide-handset { --screen-mat: var(--gg-paper); }
+
+  /* Whole packs at the shelf, followed by the receipt for the 16-pack. */
+  #main .gg-guide :is(.gg-packs, .gg-register) .gg-eyebrow { color: var(--gg-cost); }
+  #main .gg-guide .gg-pack-demo {
+    padding: var(--gg-pad);
+    border-radius: var(--gg-round);
+    background: var(--gg-warm);
+    container: shelf / inline-size;
+  }
+  #main .gg-pack-demo fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+  #main .gg-pack-demo legend { font-size: 1.08rem; font-weight: 730; padding: 0; }
+  #main .gg-pack-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .75rem; }
+  #main .gg-pack-options label {
+    display: flex;
+    gap: .7rem;
+    align-items: center;
+    cursor: pointer;
+    border: 1px solid #bfa489;
+    border-radius: 1rem;
+    background: white;
+    padding: .85rem;
+    font-weight: 660;
+  }
+  #main .gg-pack-options input { margin: 0; width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--gg-plum); }
+  #main .gg-pack-options strong { display: block; font-weight: 775; font-size: 1.45rem; }
+  #main .gg-pack-options label:has(:checked) { color: var(--gg-plum); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+  #main .gg-pack-options label:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+  #main .gg-pack-result > div { padding-block: 1rem; font-variant-numeric: tabular-nums; }
+  #main .gg-pack-result strong {
+    color: var(--gg-cost);
+    font-weight: 780;
+    font-size: clamp(2.5rem, 4.8vw, 4.4rem);
+    line-height: 1.12;
+    letter-spacing: -.045em;
+  }
+  #main .gg-pack-result p, #main .gg-pack-demo .gg-pack-note { margin: 0; }
+  #main .gg-pack-demo .gg-pack-note { font-weight: 715; border-top: 1px solid #dfc4a7; padding-top: .75rem; }
+  #main .gg-pack-demo:has([value="10"]:checked) [data-pack-size="16"],
+  #main .gg-pack-demo:has([value="16"]:checked) [data-pack-size="10"] { display: none; }
+  #main .gg-guide .gg-register { border-top: 1px solid var(--divider); padding-top: var(--gg-gap); }
+  #main .gg-guide .gg-register h3 { margin: 0 0 .45rem; }
+  #main .gg-guide .gg-register p + h3 { margin-top: 1.55rem; }
+  #main .gg-price-lines { border-block: 1px dashed #bfac9b; margin: 1rem 0; padding: .75rem 0; }
+  #main .gg-price-lines div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .9rem; }
+  #main .gg-price-lines dd { margin: 0; font-weight: 710; font-variant-numeric: tabular-nums; }
+  #main .gg-price-lines div:last-child { color: var(--gg-cost); font-weight: 740; padding-top: .35rem; font-size: 1.14rem; }
+  #main .gg-price-lines div:last-child dd { font-size: 1.72rem; font-weight: 770; letter-spacing: -.03em; }
+  #main .gg-guide .shop-lunch { padding: var(--gg-pad); border-radius: var(--gg-round); background: var(--gg-pear); }
+  #main .gg-guide .shop-lunch img { border-radius: 1.2rem; }
+}
+@container shelf (max-width: 22rem) {
+  #main .gg-pack-options { grid-template-columns: minmax(0, 1fr); }
+  #main .gg-pack-options label { padding: .65rem .85rem; }
+  #main .gg-pack-options span { flex: 1; display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .2rem .5rem; }
+}
+
+@media screen {
+  /* The message stays put. Only the live-list choice changes the rice count. */
+  #main .gg-guide .sl-copy { background: white; border: 0; }
+  #main .gg-guide .gg-copy-how { margin-bottom: clamp(1.8rem, 3vw, 2.5rem); }
+  #main .gg-guide .gg-message {
+    display: grid;
+    align-items: center;
+    gap: .65rem clamp(1.2rem, 3vw, 3rem);
+    padding: var(--gg-pad);
+    border-radius: var(--gg-round);
+    background: var(--gg-pear);
+  }
+  #main .gg-message p { margin: 0; line-height: 1.48; }
+  #main .gg-message blockquote {
+    margin: 0;
+    padding: 1.15rem 1.3rem;
+    font-size: clamp(1.15rem, 2vw, 1.55rem);
+    font-weight: 730;
+    line-height: 1.27;
+    color: var(--ink);
+    background: white;
+    border-radius: 1.15rem 1.15rem 1.15rem .22rem;
+    letter-spacing: -.015em;
+  }
+  #main .gg-message time { font-weight: 560; margin-bottom: .5rem; letter-spacing: 0; }
+  #main .gg-guide .sl-ticket {
+    background: var(--surface-plan);
+    color: var(--ink);
+    padding: var(--gg-pad);
+    max-width: none;
+    margin-top: 1.15rem;
+    border: 0;
+    box-shadow: none;
+    border-radius: var(--gg-round);
+  }
+  #main .gg-guide .sl-ticket :is(.sl-kicker, h2) { color: var(--gg-plum); }
+  #main .gg-try-rice { background: white; border-radius: 1.2rem; padding: clamp(.9rem, 2vw, 1.6rem); }
+  #main .gg-guide .sl-choose { margin: 0 0 .95rem; }
+  #main .gg-guide .sl-choose legend { font-size: 1.1rem; font-weight: 650; line-height: 1.4; margin-bottom: .85rem; }
+  #main .gg-guide .sl-choose label { gap: .7rem; min-height: 48px; }
+  #main .gg-guide .sl-choose input { width: 1.2rem; height: 1.2rem; }
+  #main .gg-guide .sl-bag-outcome strong { color: var(--gg-plum); font-size: clamp(1.65rem, 3vw, 2.5rem); }
+  #main .gg-guide .sl-bag-outcome::before { margin-bottom: .9rem; }
+  #main .gg-guide .sl-case { padding-block: var(--gg-gap); }
+  #main .gg-guide .sl-section-head { margin-bottom: 1.4rem; }
+  #main .gg-guide .sl-section-head h2 { max-width: 31ch; }
+  #main .gg-guide .gg-aisles { gap: 1.75rem clamp(1.5rem, 3.75vw, 3rem); }
+  #main .gg-guide .gg-aisles li::before { color: var(--gg-plum); background: var(--surface-plan); }
+  #main .gg-guide .sl-request-proof { align-items: center; margin: 0; }
+  #main .gg-guide .sl-request-proof .sl-proof { background: transparent; width: 100%; }
+  #main .gg-guide .sl-proof > :is(figcaption, p) { text-align: left; }
+  #main .gg-guide .sl-proof figcaption > span { color: var(--gg-cost); }
+  #main .gg-guide .sl-proof figcaption strong { font-size: clamp(1.4rem, 2.1vw, 1.8rem); margin-bottom: .65rem; }
+  #main .gg-guide .sl-proof a { --screen-mat: var(--gg-warm); }
+  #main .gg-guide .sl-case-grid {
+    margin-top: var(--gg-gap);
+    align-items: center;
+    column-gap: clamp(1.6rem, 5vw, 5rem);
+  }
+  #main .gg-guide .sl-case-grid .sl-budget {
+    padding: var(--gg-pad);
+    color: var(--ink);
+    background: var(--gg-warm);
+    border-radius: var(--gg-round);
+    border: 0;
+  }
+  #main .gg-guide .sl-case-grid h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  #main .gg-guide .sl-budget .sl-currency { text-transform: none; letter-spacing: 0; color: var(--gg-cost); }
+  #main .gg-guide .sl-budget .sl-over { margin: .9rem 0 .25rem; line-height: 1.2; }
+  #main .gg-guide .sl-over strong { color: var(--gg-cost); font-size: clamp(1.6rem, 2.9vw, 2.4rem); letter-spacing: -.035em; font-weight: 770; }
+  #main .gg-guide .sl-budget dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem 1rem; }
+  #main .gg-guide .sl-budget dd { margin: 0; font-weight: 710; }
+  #main .gg-guide .sl-budget .sl-total { border-top: 1px solid #dfc4a7; }
+  #main .gg-guide .sl-case-grid .sl-decisions { background: transparent; padding: 0; margin: 0; }
+  #main .gg-guide .sl-choices { margin-top: 1.25rem; }
+  #main .gg-guide .sl-choices details { border: 0; border-top: 1px solid var(--divider); border-radius: 0; }
+  #main .gg-guide .sl-choices details:last-child { border-bottom: 1px solid var(--divider); }
+  #main .gg-guide .sl-choices summary { padding-block: .9rem; font-size: 1.15rem; font-weight: 725; }
+  #main .gg-guide .gg-oats { padding-top: var(--gg-gap); margin-top: 0; border-top: 1px solid var(--divider); }
+  #main .gg-oats .ks-evidence { margin: 0 auto; max-width: 32rem; }
+  #main .gg-oats .ks-evidence > a { display: grid; justify-items: start; padding: 6%; gap: 1.15rem; border-radius: var(--gg-round); background: var(--gg-paper); }
+  #main .gg-oats .ks-evidence img { width: 100%; height: auto; object-fit: cover; aspect-ratio: 1.8; border-radius: 1rem; }
+  #main .gg-oats .ks-evidence figcaption { margin-top: .75rem; }
+  #main .gg-guide .sl-access { background: white; padding: var(--gg-gap) 0 0; border-top: 1px solid var(--divider); border-radius: 0; }
+  #main .gg-guide .sl-access h2 { margin: 0; }
+  #main .gg-guide .sl-access .guide-facts { padding: 0; margin: 0; }
+  #main .gg-guide .sl-access .guide-facts > div { padding-block: 1rem; border-color: var(--divider); }
+  #main .gg-guide .sl-access .guide-facts > div:first-child { padding-top: 0; }
+  #main .gg-guide .sl-related { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; margin-top: 1rem; }
+  #main .gg-guide .gg-return {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2.5rem;
+    align-items: center;
+    padding: var(--gg-pad);
+    border-radius: var(--gg-round);
+    background: var(--gg-pear);
+    margin-top: var(--gg-gap);
+  }
+  #main .gg-guide .gg-return > div:first-child { flex: 1 1 23rem; }
+  #main .gg-guide .gg-return :is(h2, p) { margin: 0; }
+  #main .gg-guide .gg-return h2 { font-size: clamp(1.6rem, 2.65vw, 2.35rem); margin-bottom: .45rem; color: var(--gg-positive); }
+  #main .gg-guide .gg-return > div + div { display: grid; justify-items: start; gap: .15rem; }
+}
+
+@media screen and (min-width: 52rem) {
+  #main .gg-guide .gg-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #main .gg-guide :is(#shopping-count, #pack-title, #paid-title) { scroll-margin-block-start: 5rem; }
+  #main .gg-guide .shop-route { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
+  #main .gg-guide .gg-mark > figure, #main .gg-guide .gg-oats > figure { grid-area: 1 / 1; }
+  #main .gg-guide .gg-partial { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
+  #main .gg-guide .gg-message { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #main .gg-guide .gg-message p:last-child { grid-area: 1 / 2 / 3; }
+  #main .gg-guide .sl-access { align-items: start; grid-template-rows: auto 1fr; }
+  #main .gg-guide .sl-access .guide-facts { grid-area: 1 / 2 / 3; }
+  #main .gg-guide .sl-related { margin: 0; align-content: start; }
+  #main .gg-guide .gg-aisles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #main .gg-guide .gg-aisles li { padding: 3.45rem 0 0; }
+  #main .gg-guide .gg-aisles li::before { font-size: 1.2rem; width: 2.6rem; height: 2.6rem; }
+}
+@media screen and (max-width: 51.99rem) {
+  #main .gg-guide .gg-row, #main .gg-guide .gg-message, #main .gg-guide .gg-aisles { max-width: 37rem; margin-inline: auto; }
+  #main .gg-guide .ks-actions > .sl-link { justify-content: center; text-align: center; }
+  #main .gg-share-art { width: min(68vw, 16.5rem); }
+  #main .gg-guide .ks-shopping .ks-evidence > a { gap: 1.3rem; }
+}
+@media screen and (max-width: 23em) {
+  #main .gg-guide .gg-steps li { padding-inline-start: 0; padding-top: 2.8rem; }
+  #main .gg-guide .sl-budget dt { flex: 1 1 9rem; }
+  #main .gg-guide .gg-try-rice { padding: .85rem; }
+}
+@media (forced-colors: active) {
+  #main .gg-pack-options label:has(:checked) { border: 3px double Highlight; }
+}
+@media print {
+  .gg-share-art, .gg-return, .gg-pack-options input { display: none; }
+  .gg-pack-demo, .gg-price-lines, .gg-message { break-inside: avoid; }
+}
+
+/* A 320 px phone at 200% text leaves just ten rem for every nested control.
+   Release the inner margins before the radio prices or a checkbox label wrap. */
+@media screen {
+  @container reading-page (max-width: 17rem) {
+    #main .gg-guide { --gg-pad: .42rem; --gg-round: .75rem; }
+    #main .gg-guide #trip-priority h1, #main .gg-guide #paid-title { hyphens: manual; }
+    #main .gg-guide .gg-try-rice { padding: 0; background: transparent; }
+    #main .gg-guide .sl-choose label, #main .gg-guide .gg-pack-options label {
+      padding: .38rem;
+      gap: .35rem;
+      border-radius: .55rem;
+      line-height: 1.25;
+    }
+    #main .gg-guide :is(.sl-choose, .gg-pack-options) input { width: 1rem; height: 1rem; }
+    #main .gg-guide .gg-pack-options span { display: block; }
+    #main .gg-guide .gg-pack-options strong { font-size: 1.25rem; }
+    #main .gg-guide [data-shopping-demo] { padding: .45rem; }
+    #main .gg-guide .shop-counts > div { padding: .45rem; }
+    #main .gg-guide .gg-message blockquote { padding: .5rem; }
+    #main .gg-guide .gg-return .button { border-radius: .75rem; padding-inline: .5rem; }
+    #main .gg-guide .gg-return .button [aria-hidden] { display: none; }
+    #main article.gg-guide :is(.gg-row, .gg-return, .fg-faq) h2 { font-size: 1.35rem; max-width: none; }
+  }
+}

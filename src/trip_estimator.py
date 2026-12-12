@@ -26,9 +26,10 @@ COPY = {
         "unpriced": "Unpriced", "invalidQty": "Check quantity",
         "print": "Print estimate", "items": "Shopping list", "entered": "Using your entries.",
         "enterCurrency": "Prices and spending limits are saved separately for USD and MXN. Enter your shelf prices in {code}.",
+        "importedSample": "These items came from the sample list. Check the amounts before adding prices.",
         "imported": "Your list is ready. Check what each shelf price covers.",
         "returnReview": "Review prices for my grocery list", "returnSave":"Save these items and open my list", "returnCancel":"Cancel",
-        "returnTitle":"Review what goes on your list", "returnSkip":"Kept separate for review", "returnNone":"No personal items are ready to save.",
+        "returnTitle":"Review what goes on your list", "returnSkip":"Items that won’t change on your list", "returnNone":"No personal items are ready to save.",
         "returnChanged":"Your grocery list changed. Review the updated items before saving.", "returnError":"This browser could not save the list.",
         "each":"unit", "excluded":"Excluded from total", "keepExtra":"Add this item to the total a second time", "changedBasis":"The list changed the item or pack size. Your earlier estimate is saved separately and excluded from the total.", "extra":"This saved estimate item also appears on your checklist. It is excluded until you choose to count it separately.",
         "reviewExtra":"Matching items from your earlier estimate are excluded. Review them at the end of the list.",
@@ -45,7 +46,7 @@ COPY = {
         "qtyError": "Enter a quantity above 0, with up to 6 decimal places.",
         "fallback": "You can read or print this example. Reload the page with JavaScript enabled to enter your own list.",
         "scope": "Add tax, delivery or a bottle deposit as separate items.",
-        "related": "Compare two pack sizes", "listLink": "Build a grocery list by aisle", "home": "Home",
+        "related": "Compare two pack sizes", "listLink": "Edit my grocery list", "home": "Home",
         "periodLink": "Budgeting for several trips? Follow a week of grocery spending on iPhone.",
     },
     "es-MX": {
@@ -66,9 +67,10 @@ COPY = {
         "unpriced": "Sin precio", "invalidQty": "Revisa la cantidad",
         "print": "Imprimir cuenta", "items": "Lista de compras", "entered": "Cálculo con tus datos.",
         "enterCurrency": "Los precios y presupuestos se guardan por separado en USD y MXN. Ingresa los precios de tu tienda en {code}.",
+        "importedSample": "Estos productos son de la lista de ejemplo. Revisa las cantidades antes de anotar precios.",
         "imported": "Aquí está tu lista. Revisa qué incluye cada precio.",
         "returnReview": "Revisar precios para mi lista del súper", "returnSave":"Guardar estos productos y abrir mi lista", "returnCancel":"Cancelar",
-        "returnTitle":"Revisa lo que se agrega a tu lista", "returnSkip":"Se conservan por separado para revisar", "returnNone":"Aún no hay productos propios para guardar.",
+        "returnTitle":"Revisa lo que se agrega a tu lista", "returnSkip":"Productos que se quedan igual en tu lista", "returnNone":"Aún no hay productos propios para guardar.",
         "returnChanged":"Tu lista cambió. Revisa los productos actualizados antes de guardar.", "returnError":"No se pudo guardar la lista en este navegador.",
         "each":"unidad", "excluded":"Fuera del total", "keepExtra":"Sumar este producto por segunda vez", "changedBasis":"Cambió el producto o el tamaño del paquete en tu lista. Tu cálculo anterior se conserva por separado y queda fuera del total.", "extra":"Este producto de tu cuenta anterior también está en tu lista. Queda fuera del total hasta que decidas contarlo por separado.",
         "reviewExtra":"Se dejaron fuera los productos de tu cuenta anterior que coinciden con tu lista. Revísalos al final.",
@@ -85,7 +87,7 @@ COPY = {
         "qtyError": "Ingresa una cantidad mayor que 0, con hasta 6 decimales.",
         "fallback": "Puedes leer o imprimir este ejemplo. Para editar tu lista, vuelve a cargar la página con JavaScript activado.",
         "scope": "Agrega los impuestos, el envío o el depósito por envases en renglones aparte.",
-        "related": "Comparar dos tamaños de paquete", "listLink": "Prepara tu lista por pasillo", "home": "Inicio",
+        "related": "Comparar dos tamaños de paquete", "listLink": "Editar mi lista del súper", "home": "Inicio",
         "periodLink": "¿Vas a hacer varias compras? Revisa el presupuesto de una semana en el iPhone.",
     },
 }
@@ -127,6 +129,8 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
 
 def render(locale):
     c = COPY[locale]
+    def t(en, es):
+        return local(locale, en, es)
     code, cap, rows = EXAMPLES[locale]
     def money(amount):
         return f'{code}\u00a0{amount:,.2f}'
@@ -187,9 +191,16 @@ def render(locale):
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
         <a href="#trip-total" class="te-result-link"><span><span data-cost-label>Subtotal</span> <strong data-editor-subtotal>{money(subtotal)}</strong></span>
         <span>{local(locale, "Review my total", "Revisar el total")} <span aria-hidden="true">→</span></span></a>
-        <button type="button" data-return-review aria-expanded="false" aria-controls="return-panel" hidden>{c["returnReview"]}</button>
+        <button type="button" data-return-review aria-expanded="false" aria-controls="return-panel" aria-describedby="trip-review-hint" hidden>{c["returnReview"]}</button>
+        <p id="trip-review-hint">{t("Your grocery list changes only when you save the items you review here.", "Tu lista del súper solo cambia cuando guardas los productos que revisas aquí.")}</p>
         <section id="return-panel" data-return-panel hidden aria-labelledby="return-title"><h3 id="return-title" tabindex="-1">{c["returnTitle"]}</h3>
-        <p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p><p data-return-pending></p>
+        <p data-return-message role="status"></p><ul data-return-lines role="list"></ul><p data-return-skipped></p>
+        <div class="gh-cart" data-return-cart hidden>
+          <strong></strong>
+          <p>{t("You already recorded a quantity in your cart. Keep the original name and quantity from your list to save just the price.", "Ya anotaste cuánto llevas en el carrito. Conserva el nombre y la cantidad de tu lista para guardar solo el precio.")}</p>
+          <a href="{route("list", locale)}#store-mode">{t("Check my cart quantities", "Revisar cuánto llevo en el carrito")} <span aria-hidden="true">→</span></a>
+        </div>
+        <p data-return-pending></p>
         <button type="button" data-return-save data-list-url="{route("list", locale)}#worksheet">{c["returnSave"]}</button>
         <button type="button" data-return-cancel>{c["returnCancel"]}</button></section>
         <p class="te-scope" data-storage-note>{c["storage"]}</p>
@@ -210,9 +221,23 @@ def render(locale):
       </div>
       <script type="application/json" data-trip-copy>{copy_json}</script><script type="module" src="/assets/trip-estimator.mjs"></script>
     </section>
-    <div class="te-links"><a class="text-link te-next" href="{route("list", locale)}#worksheet">{c["listLink"]} <span aria-hidden="true">→</span></a>
-    <a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]} <span aria-hidden="true">→</span></a>
+    <section class="gh-step gh-estimate" aria-labelledby="trip-list-title">
+      <h2 id="trip-list-title">{t("Ready for the store?", "¿Todo listo para ir al súper?")}</h2>
+      <p>{t("Open your list without copying prices. Your estimate stays in this browser.", "Abre tu lista sin copiar precios. Tu cálculo se queda en este navegador.")}</p>
+      <div class="gh-links">
+        <a data-trip-list href="{route("list", locale)}#worksheet">{c["listLink"]}</a>
+        <a data-trip-store href="{route("list", locale)}#store-mode">{t("Open Store mode", "Abrir «En la tienda»")} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <div class="te-links">
+    <a class="text-link te-next" href="{route("calculator", locale)}">{c["related"]}&nbsp;<span aria-hidden="true">→</span></a>
     <a class="text-link te-next" data-second-store href="{route("secondstore", locale)}#worked-example"
       data-compare="{local(locale, 'Compare my {amount} estimate with a two-store trip', 'Usar mi cálculo de {amount} para comparar dos tiendas')}"
-      data-currency-note="{local(locale, 'See the two-store example in USD (your estimate uses {code})', 'Ver el ejemplo de las dos tiendas en MXN (tu cálculo está en {code})')}"><span>{local(locale, "See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">→</span></a>
-    <a class="text-link te-next" href="{route("period", locale)}">{c["periodLink"]} <span aria-hidden="true">→</span></a></div></div>'''
+      data-currency-note="{local(locale, 'See the two-store example in USD (your estimate uses {code})', 'Ver el ejemplo de las dos tiendas en MXN (tu cálculo está en {code})')}"><span>{local(locale, "See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">→</span></a></div>
+    <section class="gh-iphone" aria-labelledby="trip-app-title">
+      <p class="gh-kicker">{t("iPhone price comparison", "Comparación de precios en el iPhone")}</p>
+      <h2 id="trip-app-title">{t("What would 18 eggs cost?", "¿Cuánto costarían 18 tortillas?")}</h2>
+      <p>{t("Two cartons of 12 eggs at $3.50 each come to $7.00. That leaves six eggs for another meal.", "Dos paquetes de 12 tortillas a 42 pesos cada uno suman 84 pesos. Te quedan seis tortillas para otra comida.")}</p>
+      {stories.grocery_screen(locale, 'estimate')}
+      <a class="text-link te-next" href="{route("period", locale)}">{c["periodLink"]} <span aria-hidden="true">→</span></a>
+    </section></div>'''

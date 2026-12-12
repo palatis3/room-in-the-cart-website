@@ -13,11 +13,25 @@ if (pantry) {
   const t = (en, es) => locale === 'es-MX' ? es : en;
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 5 });
   const valid = input => input.validity.valid && Number.isFinite(input.valueAsNumber);
+  const memory = pantry.querySelector('[data-month-memory]');
+  const printHint = pantry.querySelector('[data-print-hint]');
+  const planHint = printHint.textContent;
 
   const totalUnit = (food, amount) => amount === 1 && food.hasAttribute('data-whole-pieces')
     ? t('piece', 'pieza') : food.dataset.totalUnit;
 
-  function update(announce) {
+  const shopping = pantry.querySelector('[data-month-shopping-template]').content.firstElementChild.cloneNode(true);
+  shopping.hidden = true;
+  pantry.querySelector('.month-copy').before(shopping);
+  const shoppingRows = [...shopping.querySelectorAll('[data-month-buy]')];
+  const count = shopping.querySelector('[data-month-count]');
+  const message = shopping.querySelector('[data-month-message]');
+  const goTo = target => {
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start', behavior:'instant'});
+  };
+
+  function update() {
     const complete = [...form.querySelectorAll('input')].every(valid);
     for (const food of foods) {
       const rate = food.querySelector('input');
@@ -29,6 +43,7 @@ if (pantry) {
         food.dataset.amount = String(amount);
         total.textContent = number.format(amount) + ' ' + totalUnit(food, amount);
       } else {
+        delete food.dataset.amount;
         total.textContent = '—';
       }
     }
@@ -40,28 +55,23 @@ if (pantry) {
     } else {
       example.textContent = '';
     }
-    if (announce) {
-      status.textContent = complete
-        ? t('Quantities for ', 'Cantidades calculadas para ') + household + t(' over ', ' durante ') + duration + '.'
-        : t('Check the blank or out-of-range fields to finish the list.', 'Revisa los campos vacíos o fuera de rango para completar la lista.');
-    }
+    status.textContent = complete
+      ? t('Quantities for ', 'Cantidades para ') + household + t(' over ', ' durante ') + duration + '.'
+      : t('Check your household and daily amounts.', 'Revisa los datos de tu hogar y las cantidades diarias.');
+    if (!shopping.hidden) reviewShopping();
     return complete;
   }
 
-  for (const control of pantry.querySelectorAll('[data-month-edit]')) control.hidden = false;
-  pantry.dataset.monthEnhanced = '';
-  const shopping = pantry.querySelector('[data-month-shopping-template]').content.firstElementChild.cloneNode(true);
-  shopping.hidden = true;
-  pantry.append(shopping);
-  const shoppingRows = [...shopping.querySelectorAll('[data-month-buy]')];
   function purchase(row, food) {
     const home = row.querySelector('input');
-    if (!valid(home)) return null;
+    if (!valid(home) || food.dataset.amount === undefined) return null;
     const remainder = Math.max(0, Number((Number(food.dataset.amount) - home.valueAsNumber).toFixed(5)));
     const buy = food.hasAttribute('data-whole-pieces') ? Math.ceil(remainder) : remainder;
     return {buy, unit:totalUnit(food, buy)};
   }
   function reviewShopping() {
+    let needed = 0;
+    let incomplete = false;
     for (const [index, row] of shoppingRows.entries()) {
       const result = purchase(row, foods[index]);
       const home = row.querySelector('input');
@@ -69,65 +79,102 @@ if (pantry) {
         ? number.format(home.valueAsNumber) + ' ' + totalUnit(foods[index], home.valueAsNumber) : '—';
       row.querySelector('[data-month-planned]').textContent = foods[index].querySelector('[data-month-total]').textContent;
       row.querySelector('[data-month-needed]').textContent = result ? number.format(result.buy) + ' ' + result.unit : '—';
+      row.toggleAttribute('data-covered', result?.buy === 0);
+      if (result === null) incomplete = true;
+      else if (result.buy > 0) needed++;
     }
+    count.textContent = incomplete ? t('Check the missing amounts.', 'Revisa las cantidades pendientes.')
+      : !needed ? t('You have enough at home.', 'Ya tienes todo en casa.')
+      : needed === 1 ? t('1 item to buy', 'Falta 1 producto')
+      : t(needed + ' items to buy', 'Faltan ' + needed + ' productos');
   }
+  function showReview(open) {
+    shopping.hidden = !open;
+    printHint.textContent = open
+      ? t('Your printout includes daily amounts, stock at home and what to buy.',
+          'La impresión incluye las cantidades diarias, lo que tienes en casa y lo que falta comprar.')
+      : planHint;
+    if (open) reviewShopping();
+  }
+
   // Both language versions of the Mexico worksheet use the same food keys and units.
   const draftKey = 'roominthecart:monthly-pantry:es-MX:v1';
-  const fields = new Map([...form.querySelectorAll('input')].map(input => [input.id, input]));
-  for (const row of shoppingRows) fields.set('home-' + row.dataset.monthBuy, row.querySelector('input'));
+  const fields = new Map([...pantry.querySelectorAll('input')].map(input => [input.id, input]));
+  function storageUnavailable() {
+    memory.parentElement.dataset.unavailable = '';
+    memory.textContent = t('This tab can’t save edits. Print before you leave.', 'No se pueden guardar los cambios. Imprime antes de salir.');
+  }
   function rememberPlan() {
     try {
       const values = Object.fromEntries(Array.from(fields, ([key, input]) => [key, input.value]));
       sessionStorage.setItem(draftKey, JSON.stringify({values, reviewing:!shopping.hidden}));
-    } catch { /* The worksheet remains usable with storage disabled. */ }
+      delete memory.parentElement.dataset.unavailable;
+      memory.textContent = t('Changes saved in this tab.', 'Cambios guardados en esta pestaña.');
+    } catch { storageUnavailable(); }
   }
   function restorePlan() {
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(draftKey)); }
-    catch { return; }
+    catch { storageUnavailable(); return; }
+    memory.textContent = t('Edits save in this tab. Print a copy to keep.', 'Los cambios se guardan en esta pestaña. Imprime una copia para conservarla.');
     if (saved?.values) {
       for (const [key, input] of fields) {
         if (typeof saved.values[key] === 'string') {
-          input.setCustomValidity('');
           input.value = saved.values[key];
+          validate(input);
         }
       }
-      shopping.hidden = !update(true) || saved.reviewing !== true;
-      if (!shopping.hidden) reviewShopping();
+      update();
+      showReview(saved.reviewing === true);
+      memory.textContent = t('Plan restored from this tab.', 'Se recuperó el plan de esta pestaña.');
     }
   }
+  // Give the same local-language hint inline and in native validation.
+  function validate(field) {
+    field.setCustomValidity('');
+    let hint = '';
+    if (!valid(field)) {
+      const range = field.min + t(' and ', ' y ') + number.format(Number(field.max));
+      const precision = field.step === '0.01' ? 2 : 5;
+      hint = field.step === '1'
+        ? t('Enter a whole number between ', 'Escribe un número entero entre ') + range + '.'
+        : t('Enter a number between ', 'Escribe un número entre ') + range +
+          t(' with up to ', ' con hasta ') + precision + t(' decimals.', ' decimales.');
+    }
+    field.setCustomValidity(hint);
+    field.setAttribute('aria-invalid', String(Boolean(hint)));
+    document.getElementById(field.id + '-error').textContent = hint;
+  }
+
   restorePlan();
+  for (const control of pantry.querySelectorAll('[data-month-edit]')) control.hidden = false;
+  pantry.dataset.monthEnhanced = '';
   window.addEventListener('pageshow', event => { if (event.persisted) restorePlan(); });
-  // Native validation normally follows browser preferences. Use the worksheet language.
-  pantry.addEventListener('input', event => {
-    if (event.target.matches('input')) event.target.setCustomValidity('');
-  }, true);
   pantry.addEventListener('invalid', event => {
-    const field = event.target;
-    if (!field.matches('input')) return;
-    const whole = field.step === '1';
-    const range = field.min + t(' and ', ' y ') + field.max;
-    const message = whole
-      ? t('Enter a whole number between ', 'Escribe un número entero entre ') + range + '.'
-      : t('Enter a number between ', 'Escribe un número entre ') + range + t(' in increments of ', ' en incrementos de ') + field.step + '.';
-    field.setCustomValidity(message);
-    status.textContent = message;
+    if (event.target.matches('input')) validate(event.target);
   }, true);
-  pantry.addEventListener('input', rememberPlan);
-  shopping.addEventListener('input', reviewShopping);
-  form.addEventListener('input', () => { shopping.hidden = true; update(false); });
-  form.addEventListener('change', () => update(true));
-  form.addEventListener('submit', event => { event.preventDefault(); update(true); });
-  form.querySelector('[data-month-review]').addEventListener('click', () => {
-    if (!form.reportValidity() || !update(false)) return;
-    reviewShopping();
-    shopping.hidden = false;
+  pantry.addEventListener('input', event => {
+    if (!event.target.matches('input')) return;
+    validate(event.target);
+    message.textContent = '';
+    if (event.target.form === form) update();
+    else reviewShopping();
     rememberPlan();
-    shopping.querySelector('h3').focus();
   });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (update()) goTo(form.querySelector('#month-rates-title'));
+  });
+  form.querySelector('[data-month-review]').addEventListener('click', () => {
+    if (!form.reportValidity() || !update()) return;
+    showReview(true);
+    rememberPlan();
+    goTo(shopping.querySelector('h3'));
+  });
+  shopping.querySelector('[data-month-adjust]').addEventListener('click', () => goTo(people));
   shopping.addEventListener('submit', async event => {
     event.preventDefault();
-    if (shopping.hidden || !shopping.reportValidity()) return;
+    if (shopping.hidden || !form.reportValidity() || !shopping.reportValidity() || !update()) return;
     const lines = [];
     for (const [index, row] of shoppingRows.entries()) {
       const {buy, unit} = purchase(row, foods[index]);
@@ -136,19 +183,19 @@ if (pantry) {
     const saved = await reviewPlanImport(lines, 'monthly', locale, event.submitter);
     if (saved === 'cancelled') return;
     if (saved === 'unchanged') {
-      status.textContent = t('Nothing left to add to your list.', 'No hay cantidades pendientes para pasar a tu lista.');
-      status.scrollIntoView({block:'center'});
+      message.textContent = t('Nothing left to add to your list.', 'No hay cantidades pendientes para pasar a tu lista.');
     } else if (!saved) {
-      status.textContent = t('Could not save your list. You can print the quantities.', 'No se pudo guardar la lista. Puedes imprimir las cantidades.');
-      status.scrollIntoView({block:'center'});
+      message.textContent = t('Could not save your list. You can print the quantities.', 'No se pudo guardar la lista. Puedes imprimir las cantidades.');
     } else {
       document.querySelector('[data-monthly-choices] a[href="#worksheet"]').click();
       document.getElementById('worksheet').dispatchEvent(new Event('plan-transfer'));
+      return;
     }
+    message.scrollIntoView({block:'nearest'});
   });
-  form.querySelector('[data-month-print]').addEventListener('click', () => {
+  pantry.querySelector('[data-month-print]').addEventListener('click', () => {
     if (!form.reportValidity() || (!shopping.hidden && !shopping.reportValidity())) return;
-    update(true);
+    update();
     document.body.dataset.printMonthlyPantry = '';
     window.print();
   });
