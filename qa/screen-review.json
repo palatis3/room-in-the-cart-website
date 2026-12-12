@@ -181,117 +181,117 @@
       ]
     },
     "en-US/pickup-allocation.webp": {
-      "sha256": "f7fae0efa086f7c5c3a72c42201d3bc223e24b6dc87bca05b93501d77a7ce514",
+      "sha256": "eb43f7b1e69ddf6e26841692d892a1e228993d7b4bedb9ffc05b9cae7d683be6",
       "pixels": [
         1240,
-        856
+        690
       ],
       "source": "Build 14 simulator · en-top",
-      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourceSha256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1894,
+        1909,
         1280,
-        2750
+        2599
       ]
     },
     "en-US/pickup-allocation-320.webp": {
-      "sha256": "a26e1b2f8a3fe7b0f30221965a00cd9d9c6299c7863181b1cbc2f2719f535304",
+      "sha256": "fa2441488fccfe126bf00c642cca3437d37a20b5653caf08ddb4202651194ced",
       "pixels": [
         320,
-        221
+        178
       ],
       "source": "Build 14 simulator · en-top",
-      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourceSha256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1894,
+        1909,
         1280,
-        2750
+        2599
       ]
     },
     "en-US/pickup-allocation-560.webp": {
-      "sha256": "0546399ff3d67d46074465704db9eb39f4df733e11e6b7b875816c22ff5df020",
+      "sha256": "993285b0d47dad6cf08fa4762018e4cfed2d988d27f7332ac1ab20708e690a43",
       "pixels": [
         560,
-        387
+        312
       ],
       "source": "Build 14 simulator · en-top",
-      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourceSha256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1894,
+        1909,
         1280,
-        2750
+        2599
       ]
     },
     "en-US/pickup-allocation-720.webp": {
-      "sha256": "63c9d6e15e74723e7800ae9f6bd9576ecf7d9508b58be46ca180b15466de91d5",
+      "sha256": "42d7121ef237a5faf17dea84523965a2629cc608a16e9e7ae993ae91ff81a258",
       "pixels": [
         720,
-        497
+        401
       ],
       "source": "Build 14 simulator · en-top",
-      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourceSha256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1894,
+        1909,
         1280,
-        2750
+        2599
       ]
     },
     "en-US/pickup-allocation-detail-360.webp": {
-      "sha256": "9429b3e35d1592db6b56463646ac93b5f90d2b538e9d8c8714575aac6ca145f8",
+      "sha256": "aca31186a9a52d871f6b4a83feb20aac5f30ce400492e9f4058d8e6ca134c3e9",
       "pixels": [
         360,
-        249
+        200
       ],
       "source": "Build 14 simulator · en-top",
-      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourceSha256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1894,
+        1909,
         1280,
-        2750
+        2599
       ]
     },
     "en-US/pickup-allocation-detail-720.webp": {
-      "sha256": "63c9d6e15e74723e7800ae9f6bd9576ecf7d9508b58be46ca180b15466de91d5",
+      "sha256": "42d7121ef237a5faf17dea84523965a2629cc608a16e9e7ae993ae91ff81a258",
       "pixels": [
         720,
-        497
+        401
       ],
       "source": "Build 14 simulator · en-top",
-      "sourceSha256": "58b43c37b8bf8b850f578124a405c4988d89e26f1bf0e7291f3dd959f756733e",
+      "sourceSha256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1894,
+        1909,
         1280,
-        2750
+        2599
       ]
     },
     "en-US/household-membership.webp": {
@@ -827,117 +827,117 @@
       ]
     },
     "es-MX/pickup-allocation.webp": {
-      "sha256": "3c1caa14f8b447b6328f097a1f6aa2e0118d13255eae039fa289eb30117c3641",
+      "sha256": "2812a11416bc1723698dde21d1ef48eae8fc4cc119c3da4e77bc3d2b9dd70c02",
       "pixels": [
         1240,
-        878
+        690
       ],
       "source": "Build 14 simulator · es-top",
-      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourceSha256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1932,
+        1975,
         1280,
-        2810
+        2665
       ]
     },
     "es-MX/pickup-allocation-320.webp": {
-      "sha256": "f2a8145b4cc6ac8e96834115d993eea447bbb026f0197ec2c01b225071e24bcf",
+      "sha256": "6fdbff20f6628d783b5dc200c6a9eb097a0d2725a1e423b73dd56e2e544bfb30",
       "pixels": [
         320,
-        227
+        178
       ],
       "source": "Build 14 simulator · es-top",
-      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourceSha256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1932,
+        1975,
         1280,
-        2810
+        2665
       ]
     },
     "es-MX/pickup-allocation-560.webp": {
-      "sha256": "d8d87431b8cf92f7663df197ec72c7847cf88efdc0a58e45384e4363b6efaae5",
+      "sha256": "60f7de2f8e9094baf38b7b0a2973ba0de041bd8bf31b6fe737997b0f26f61f91",
       "pixels": [
         560,
-        397
+        312
       ],
       "source": "Build 14 simulator · es-top",
-      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourceSha256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1932,
+        1975,
         1280,
-        2810
+        2665
       ]
     },
     "es-MX/pickup-allocation-720.webp": {
-      "sha256": "79f3e807f8f9e17a74ef7b2c11337007c33a7c4d093908b0d1a565e9d3c2ebb5",
+      "sha256": "eb1b527d9f94a0c3793b941eae04f3454fe063c5d4001be43f63cd1271d94d86",
       "pixels": [
         720,
-        510
+        401
       ],
       "source": "Build 14 simulator · es-top",
-      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourceSha256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1932,
+        1975,
         1280,
-        2810
+        2665
       ]
     },
     "es-MX/pickup-allocation-detail-360.webp": {
-      "sha256": "5dc4d0ce6e110314ebe4bb6938f92da7a5d67f1a685ce25970e329bd30bf4bf3",
+      "sha256": "a3f0ec4785009d86f9827110a0bd2191c7639d33063123672388bcb7cac63bcd",
       "pixels": [
         360,
-        255
+        200
       ],
       "source": "Build 14 simulator · es-top",
-      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourceSha256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1932,
+        1975,
         1280,
-        2810
+        2665
       ]
     },
     "es-MX/pickup-allocation-detail-720.webp": {
-      "sha256": "79f3e807f8f9e17a74ef7b2c11337007c33a7c4d093908b0d1a565e9d3c2ebb5",
+      "sha256": "eb1b527d9f94a0c3793b941eae04f3454fe063c5d4001be43f63cd1271d94d86",
       "pixels": [
         720,
-        510
+        401
       ],
       "source": "Build 14 simulator · es-top",
-      "sourceSha256": "c93b1d4eebb200d0115de2538cc5787d0a13c27f433d98e8eb6002946506dca5",
+      "sourceSha256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
       "sourcePixels": [
         1320,
         2868
       ],
       "bounds": [
         40,
-        1932,
+        1975,
         1280,
-        2810
+        2665
       ]
     },
     "es-MX/household-membership.webp": {

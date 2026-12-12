@@ -84,7 +84,7 @@ def _worksheet(locale):
 {guide_offer(locale, "On iPhone, Free covers one dinner at a time. With Household, plan both cooking days at once.", "En el iPhone puedes planear una cena a la vez gratis. Con Hogar, organiza los dos días de cocina a la vez.")}
 <div class="bw-week-intro"><fieldset class="bw-switch"><legend id="bw-week-title">{t("How many portions did Sunday’s soup make?", "¿Cuántas porciones salieron de la olla del domingo?")}</legend>
 <div>{controls}</div></fieldset>
-<p class="bw-table-key">{t("Fill the two lunch containers first. Then serve three people each night from Sunday through Tuesday.", "Llena primero los dos recipientes para el martes. Luego reparte la sopa entre tres personas cada noche, de domingo a martes.")}</p></div>
+<p class="bw-table-key">{t("Lunch comes first. Save up to two bowls for Tuesday. See how many dinner plates the rest can fill.", "Primero aparta hasta dos porciones para el almuerzo del martes. Mira para cuántas cenas alcanza el resto.")}</p></div>
 <div class="bw-calendars"><div class="bw-first-pot">{"".join(sunday_tables)}</div>
 <div class="bw-second-pot">{wednesday}<p class="bw-reading">{t("Plan for ten portions of tinga. Serve two over rice on Wednesday and pack one for Thursday’s tostadas. Seven remain for the other six dinner portions and Friday’s lunch.",
     "Calcula diez porciones de tinga. Sirve dos con arroz el miércoles y aparta una para las tostadas del jueves. Quedan siete para los otros seis platos de cena y el almuerzo del viernes.")}</p><p class="bw-two-ways"><a href="#pollo-deshebrado">{t("Make the chicken tinga", "Prepara la tinga con pollo deshebrado")} ↓</a>
@@ -106,14 +106,14 @@ def render(locale):
     # screenshot alongside its actual task, reserving a serving in the app.
     pot = f"""<figure class="soup-serving">
 <img src="/assets/tool-pear-cook.webp" width="144" height="144" alt="">
-<figcaption>{t("Sunday’s lentil soup · 9 bowls", "Sopa de lentejas del domingo · 9 platos")}</figcaption>
+<figcaption>{t("Example · 9 bowls of soup", "Ejemplo · 9 platos de sopa")}</figcaption>
 <div><strong>{t("2 for lunch", "2 para el almuerzo")}</strong><span aria-hidden="true">{"<i></i>" * 2}</span></div>
 <div><strong>{t("7 for dinner", "7 para la cena")}</strong><span aria-hidden="true">{"<i></i>" * 7}</span></div>
 <p>{t("Tuesday still needs two more bowls.", "Para el martes faltan dos platos.")}</p></figure>"""
     opening = stories.intro(locale, "batch",
         t("Will Sunday’s soup last until Tuesday?", "¿Alcanza la sopa del domingo hasta el martes?"),
-        t("Your pot made nine bowls instead of eleven. Pack Tuesday’s two lunches before dividing the rest. Seven bowls are left for nine dinner plates.",
-          "De la olla salieron nueve porciones en vez de once. Aparta dos para el almuerzo del martes antes de repartir el resto. Quedan siete para servir nueve platos en las cenas."),
+        t("Start with nine bowls of soup instead of eleven. Pack Tuesday’s two lunches before dividing the rest. Seven bowls are left for nine dinner plates.",
+          "Empieza con nueve porciones en vez de once. Aparta dos para el almuerzo del martes antes de repartir el resto. Quedan siete para servir nueve platos en las cenas."),
         f'<a class="button" href="#portion-calendar">{t("Divide the soup here", "Repartir la sopa aquí")} ↓</a>', pot, access="exercise")
     return f'''<article class="bw-guide wrap">
 {opening}
@@ -121,7 +121,7 @@ def render(locale):
 {_worksheet(locale)}
 
 <section class="bw-list" aria-labelledby="bw-list-title">
-<div><p class="bw-kicker">{t("Before you shop · Sunday’s soup", "Antes de ir al súper · Sopa del domingo")}</p>
+<div><p class="bw-kicker">{t("Shopping for the original plan", "La compra para el plan original")}</p>
 <h2 id="bw-list-title">{t("Buy enough lentils for 11 bowls", "Calcula las lentejas para 11 platos")}</h2>
 <p>{t("Four bowls take 240 g of dry lentils. That’s 60 g per bowl. Check the cupboard before buying enough for eleven.",
        "Para cuatro platos necesitas 240 g de lentejas secas, o sea 60 g por plato. Revisa la alacena antes de comprar para once.")}</p>
@@ -147,7 +147,7 @@ def render(locale):
 <p>{t("Choose Review portions and groceries. Check that the soup calls for 660 g of lentils and adjust any amounts written into the cooking steps. Confirm to add both cooking sessions and their ingredients to the draft shop.",
     "Elige Revisar porciones y compras. Verifica que la sopa lleve 660 g de lentejas y ajusta las cantidades escritas en los pasos de la receta. Al confirmar, agregas los dos días de cocina y sus ingredientes al borrador de la compra.")}</p></li></ol></section>
 
-<section class="bw-after" aria-labelledby="bw-after-title"><div><h2 id="bw-after-title">{t("Sunday’s pot made nine bowls. Where do they go?", "El domingo salieron nueve platos. ¿Cómo los repartes?")}</h2></div>
+<section class="bw-after" aria-labelledby="bw-after-title"><div><h2 id="bw-after-title">{t("Example on iPhone · How to divide nine bowls", "Ejemplo en el iPhone · Cómo repartir nueve platos")}</h2></div>
 <div><p>{t("In My Pantry, open the saved cooking session. Choose Review actual cooking and portions. Enter all nine bowls, including tonight’s dinner.", "En Mi despensa, abre la sesión de cocina guardada. Toca Revisar lo que se cocinó y las porciones. Anota los nueve platos, incluidos los de la cena de hoy.")}</p>
 <dl class="guide-facts guide-food"><div><dt>{t("Serve tonight", "Sirve hoy")}</dt><dd>{t("3 bowls for Sunday dinner. Count the 6 left in the pot.", "3 platos para la cena del domingo. Cuenta las 6 porciones que quedaron.")}</dd></div>
 <div><dt>{t("Pack for Tuesday", "Aparta para el martes")}</dt><dd>{t("2 of those 6 go into lunch boxes.", "Guarda 2 de esas 6 porciones en las loncheras.")}</dd></div>

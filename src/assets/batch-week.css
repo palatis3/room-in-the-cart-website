@@ -76,7 +76,7 @@
 .bw-calendars tbody th { font-weight: 550; }
 .bw-calendars th:first-child { text-align: left; padding-left: 0; }
 .bw-calendars tbody tr { border-bottom: 1px solid var(--divider); }
-.bw-gap { text-decoration: underline double; text-underline-offset: .18em; color: var(--plum); font-weight: 750; }
+.bw-week td.bw-gap { background: #ffe9d4; color: #783313; font-weight: 750; box-shadow: inset .2rem 0 #b55821; }
 .bw-reading { margin: .9rem 0 0; line-height: 1.4; }
 .bw-sunday { display: none; }
 .bw-week:has(#bw-yield-1:checked) .bw-case-1,

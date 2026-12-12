@@ -65,12 +65,13 @@ export function applyCombination(row, line, key, locale) {
   const result = combinedQuantity(row,line,key,locale);
   if (!result) return false;
   const combo = row.combined || {base:row.values[1],name:row.values[0],parts:[]};
-  const part = {key, id:line.id, name:line.name, quantity:line.quantity, unitLabel:line.unitLabel, mealTitle:line.mealTitle, locale};
+  const part = {key, id:line.id, name:line.name, quantity:line.quantity, unitLabel:line.unitLabel, mealTitle:line.mealTitle, mealServings:line.mealServings, locale};
   const previous = combo.parts.findIndex(p => p.key === key && p.id === line.id);
   if (contribution(row,key,line.id)?.base) {
     combo.base = line.quantity;
     row.recipeSource.quantity = line.quantity;
     row.recipeSource.unitLabel = line.unitLabel;
+    row.recipeSource.mealServings = line.mealServings;
   } else if (previous < 0) combo.parts.push(part);
   else combo.parts[previous] = part;
   combo.total = result.label;
@@ -110,7 +111,7 @@ export function removeContribution(row, part) {
     // The remaining source inherits the same worksheet row ID and shopping history.
     const promoted = row.combined.parts.shift();
     Object.assign(row.recipeSource,{recipeKey:promoted.key, ingredientId:promoted.id, name:promoted.name,
-      quantity:promoted.quantity, unitLabel:promoted.unitLabel, mealTitle:promoted.mealTitle});
+      quantity:promoted.quantity, unitLabel:promoted.unitLabel, mealTitle:promoted.mealTitle, mealServings:promoted.mealServings});
     row.values[0] = promoted.name;
     row.combined.base = promoted.quantity;
     row.combined.name = promoted.name;

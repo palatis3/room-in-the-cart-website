@@ -16,13 +16,13 @@
     {
       "locale": "en-US",
       "screen": "pickup-allocation",
-      "sourceSHA256": "16d8e3ef281d376bfa83ebd8c1b0f7a865d0489127df051fd25851e520a68c23",
-      "fullSHA256": "b034a50ebece038205fa0008977c7d54eafe22e6ecec6e1c4f1430c65bd06c1c",
+      "sourceSHA256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
+      "fullSHA256": "eb43f7b1e69ddf6e26841692d892a1e228993d7b4bedb9ffc05b9cae7d683be6",
       "detailCrop": [
-        39,
-        463,
-        1167,
-        1497
+        40,
+        1909,
+        1280,
+        2599
       ]
     },
     {
@@ -52,13 +52,13 @@
     {
       "locale": "es-MX",
       "screen": "pickup-allocation",
-      "sourceSHA256": "938ac73adb608a7f652478a4fec8fbd51330cd5f4868fa1bd214965fa433f0cf",
-      "fullSHA256": "fc2bff1601a0f77afa5ff423bc26260535b941753c788bbd5a88954cd45d9789",
+      "sourceSHA256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
+      "fullSHA256": "2812a11416bc1723698dde21d1ef48eae8fc4cc119c3da4e77bc3d2b9dd70c02",
       "detailCrop": [
-        39,
-        495,
-        1167,
-        1529
+        40,
+        1975,
+        1280,
+        2665
       ]
     },
     {

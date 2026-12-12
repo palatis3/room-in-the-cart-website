@@ -17,6 +17,7 @@ for (const m of [
     await expect(page.locator('[data-recipe-buy]')).toHaveText(m.twice);
     await expect(page.locator('[data-recipe-twice]')).toBeVisible();
     await expect(page.locator('[data-recipe-once]')).toBeHidden();
+    await expect(page.locator('[data-recipe-adjustment]')).toContainText(/opens with four servings|abre con cuatro/);
     await link.click();
     await expect(page.locator('#rs-original')).toHaveValue('2');
     await expect(page.locator('#rs-dinner')).toHaveValue('2');

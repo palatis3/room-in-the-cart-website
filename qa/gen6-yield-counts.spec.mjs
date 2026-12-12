@@ -46,7 +46,12 @@ for (const market of markets) {
     await monday.locator('summary').click();
     await monday.locator('[data-switch-night]').selectOption('custom');
     const tuesday = page.locator('[data-night="1"]');
+    const base = tuesday.locator('[name=amount]');
+    const original = await base.evaluateAll(fields => fields.map(f => f.value));
     await tuesday.locator('[name=servings]').selectOption('3');
+    await expect(tuesday.locator('[data-for-table]')).toHaveText(market.ingredients.map(line =>
+      (market.planner.startsWith('/es/') ? 'Para 3 porciones · ' : 'For 3 servings · ') + line.split(' · ')[1]));
+    expect(await base.evaluateAll(fields => fields.map(f => f.value))).toEqual(original);
     await tuesday.locator('[data-save-night]').click();
     await expect(page.locator('#wm-household')).toHaveValue('0');
     await page.locator('[data-match-id="' + market.recipe + '"] a[href="#' + market.anchor + '"]').click();

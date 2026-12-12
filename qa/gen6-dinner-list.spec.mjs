@@ -76,3 +76,46 @@ for (const m of markets) {
     await expect(page.getByRole('heading', {name:/^(Other groceries|Otros productos)$/})).toHaveCount(0);
   });
 }
+
+for (const m of markets) {
+  const es = m.locale === 'es-MX';
+  for (const amount of [2, 3]) {
+    test('reopen directions on the list and in Store mode without changing picks · ' + amount + ' ' + m.locale, async ({page}) => {
+      await page.setViewportSize({width:320, height:670});
+      await page.goto(m.planner + '#ingredient-dinners');
+      const dish = page.locator('[data-match-id="' + m.meal + '"]');
+      if (amount !== 2) await page.locator('#wm-match-servings').selectOption(String(amount));
+      const source = page.locator('.wm-cook');
+      await expect(source).toHaveAttribute('data-servings', String(amount));
+      const ingredients = await source.locator('ul li').allTextContents();
+      const steps = await source.locator('ol li').allTextContents();
+      expect(steps).toHaveLength(3);
+      await dish.locator('[data-shop-match]').click();
+      await expect(page).toHaveURL(url => url.pathname === m.list);
+      const detail = page.locator('#worksheet [data-saved-dinner] details');
+      await expect(detail).toHaveCount(1);
+      await expect(detail.locator('summary')).toContainText(String(amount) + (es ? ' porciones' : ' servings'));
+      const picks = page.locator('[data-store-id]');
+      await page.locator('[data-list-view=store]').click();
+      const boxes = await picks.count();
+      expect(boxes).toBeGreaterThan(0);
+      for (const box of await picks.all()) await box.check();
+      await detail.locator('summary').click();
+      await expect(detail.locator('ol li')).toHaveText(steps);
+      await expect(detail.locator('ul li')).toHaveText(ingredients);
+      await expect(page.locator('[data-store-id]:checked')).toHaveCount(boxes);
+      await page.reload();
+      await detail.locator('summary').click();
+      await expect(detail.locator('ol li')).toHaveText(steps);
+      await expect(detail.locator('ul li')).toHaveText(ingredients);
+      await expect(page.locator('#worksheet > table tbody tr')).toHaveCount(boxes);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await page.goto(m.planner + '#ingredient-dinners');
+      await expect(dish.locator('[data-match-shortage]')).toHaveText(es ? 'Antes de comprar' : 'Before shopping');
+      await page.goto(m.list);
+      await expect(page.locator('#worksheet > table tbody tr')).toHaveCount(boxes);
+      await page.locator('[data-list-view=store]').click();
+      await expect(page.locator('[data-store-id]:checked')).toHaveCount(boxes);
+    });
+  }
+}
