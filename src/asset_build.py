@@ -4,6 +4,18 @@ from pathlib import Path
 from shutil import copytree
 
 
+def compact_shell(data, *, css=False):
+    """Keep source files readable and trim indentation on the shared shell.
+
+    Keep line boundaries and unversioned source intact. Opt out if a multiline
+    literal or block comment could make whitespace or a // line significant.
+    """
+    if b"\\\n" in data or b"\\\r" in data or (not css and (b"`" in data or b"/*" in data)):
+        return data
+    lines = (line.lstrip(b" \t") for line in data.split(b"\n"))
+    return b"\n".join(b"" if not css and line.startswith(b"//") else line for line in lines)
+
+
 def build_assets(source, output, indexing):
     assets = output / "assets"
     copytree(source / "media", assets)
@@ -27,5 +39,7 @@ def build_assets(source, output, indexing):
         data = source_file.read_bytes()
         if relative.suffix in {".css", ".js", ".mjs"}:
             data = data.replace(b"/assets/", prefix.encode("ascii"))
+        if relative.as_posix() in {"site.js", "kitchen-gallery.js", "site.css", "homepage.css", "product-overview.css"}:
+            data = compact_shell(data, css=relative.suffix == ".css")
         target.write_bytes(data)
     return prefix

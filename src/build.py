@@ -92,7 +92,7 @@ def header(key, locale, alternate):
     active = ' aria-current="page"' if key == "list" else ""
     shortcut = f'<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>'
     return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
-<a class="floating-top" href="#page-top" aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span><img src="/assets/pear-up.webp" width="168" height="158" alt="↑" aria-hidden="true" decoding="async" fetchpriority="low"></a>
+<a class="floating-top" href="#page-top" aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span><template><img src="/assets/pear-up.webp" width="168" height="158" alt="↑" aria-hidden="true" decoding="async"></template></a>
 <header class="site-header"><div class="wrap header-row"><div class="header-identity">{brand(locale)}</div>
 {shortcut}
 <nav class="desktop-links" aria-label="{navigation}">{links}</nav>

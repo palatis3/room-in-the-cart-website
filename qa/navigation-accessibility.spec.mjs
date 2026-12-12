@@ -8,9 +8,9 @@ const locales = [
 for (const [index, locale] of locales.entries()) {
   const other = locales[1 - index];
   const help = index ? 'https://help.roominthecart.com/support?lang=es#es' : 'https://help.roominthecart.com/support?lang=en#en';
-  const paths = [locale.features + '#iphone-features', (index ? '/es/plan-gratis/' : '/free/') + '#compare-plans', help];
+  const paths = [locale.features + '#iphone-features', locale.features + '#fl-other-title', (index ? '/es/plan-gratis/' : '/free/') + '#compare-plans', help];
   for (const width of [320, 1280]) {
-    test(`list shortcut and keyboard access to tools, plans and help at ${width}px in ${locale.name}`, async ({ page }) => {
+    test(`list shortcut and keyboard access to tools, guides, plans and help at ${width}px in ${locale.name}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 660 });
       await page.goto(locale.recipe);
       const header = page.getByRole('banner');
@@ -28,7 +28,7 @@ for (const [index, locale] of locales.entries()) {
         await page.keyboard.press('Enter');
       }
       const nav = header.getByRole('navigation');
-      await expect(nav.getByRole('link')).toHaveText(index ? ['Funciones para iPhone', 'Planes', 'Ayuda'] : ['iPhone features', 'Plans', 'Help']);
+      await expect(nav.getByRole('link')).toHaveText(index ? ['Funciones para iPhone', 'Guías', 'Planes', 'Ayuda'] : ['iPhone features', 'Guides', 'Plans', 'Help']);
       await page.keyboard.press('Tab');
       await expect(nav.locator('.nav-tools > summary')).toBeFocused();
       for (const path of paths) {

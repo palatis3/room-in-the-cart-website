@@ -16,7 +16,39 @@ async function expectReadable(locator) {
   })).toBe(true);
 }
 
+// Arrival via the feature directory deliberately sets reading focus. Only
+// controls should look interactive, even when WebKit restores the #fragment.
+async function expectPlainTitle(title) {
+  await expect(title).toHaveCSS('outline-style','none');
+  await expect(title).toHaveCSS('box-shadow','none');
+}
+
 for (const market of markets) {
+  for (const width of [390,1440]) {
+    test('plain title on reload and visible next keyboard control at ' + width + ' · ' + market.directory,
+      async ({page,browserName}) => {
+        await page.setViewportSize({width,height:width===390 ? 844 : 900});
+        await page.goto(market.directory + '#iphone-features');
+        const title = page.locator('main h1');
+        await expect(title).toBeFocused();
+        await expectPlainTitle(title);
+        await page.reload();
+        await expectReadable(title);
+        await expectPlainTitle(title);
+        // Some engines restore focus to the document. Test the intended
+        // reading position explicitly in those engines, too.
+        await title.focus();
+        await expect(title).toBeFocused();
+        await expectPlainTitle(title);
+        await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+        const next = page.getByRole('searchbox');
+        await expect(next).toBeFocused();
+        await expect(next).toBeInViewport();
+        await expect(next).toHaveCSS('outline-style','solid');
+        expect(await next.evaluate(el => parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2);
+      });
+  }
+
   for (const motion of ['no-preference', 'reduce']) {
     test('directory heading, search and full location labels at 320px / 200%, ' + market.directory + motion, async ({page}) => {
       await page.setViewportSize({width: 320, height: 640});
@@ -112,6 +144,7 @@ for (const market of markets) {
     const guide = page.locator('#task-shared');
     await guide.press('Enter');
     await expect(page.locator('main h1')).toBeFocused();
+    await expectPlainTitle(page.locator('main h1'));
     await page.goBack();
     await expect(guide).toBeFocused();
     await page.keyboard.press(nextLink);
@@ -164,6 +197,7 @@ test.describe('mobile guide history', () => {
       const before = await food.boundingBox();
       await tapVisibleLink(page, food);
       await expect(page.locator('main h1')).toBeFocused();
+      await expectPlainTitle(page.locator('main h1'));
       expect(await page.evaluate(() => history.scrollRestoration)).toBe('auto');
       await tapVisibleLink(page, page.locator('.button[href="#talk-or-type"]').first());
       await expect(page).toHaveURL(/#talk-or-type$/);

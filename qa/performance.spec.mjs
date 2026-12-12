@@ -47,6 +47,10 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
       ...performance.getEntriesByType('resource'),
     ].reduce((total, entry) => total + entry.encodedBodySize, 0));
     expect(initialBytes).toBeLessThan(195_000);
+    // Scrolling is the first time the back-to-top mascot is needed.
+    const pearLoads = () => page.evaluate(() => performance.getEntriesByType('resource')
+      .filter(entry => entry.name.endsWith('/pear-up.webp')).length);
+    expect(await pearLoads()).toBe(0);
     const fonts = await page.evaluate(() => performance.getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname.split('/').pop()).filter(name => name.endsWith('.woff2')));
     expect(fonts.sort()).toEqual(['bitter-latin-800.woff2', 'figtree-latin-wght-normal.woff2']);
@@ -56,6 +60,8 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     const pantryCapture = `/screens/${locale === 'mx' ? 'es-MX' : 'en-US'}/build14-pantry`;
     expect(original.endsWith(pantryCapture + '-1000.webp')).toBe(true);
     await screen.scrollIntoViewIfNeeded();
+    await expect(page.locator('.floating-top img.ready')).toBeVisible();
+    expect(await pearLoads()).toBe(1);
     await expect(screen).toHaveAccessibleName(locale === 'mx' ? /Mi despensa.*huevos/ : /My Pantry.*beans/);
     const thumbnail = await screen.evaluate(async image => {
       await image.decode();

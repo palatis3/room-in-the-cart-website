@@ -365,7 +365,10 @@ function guideIntent(terms, locale) {
   });
 
   // A worked batch, a calendar, a recipe and a dinner idea are different jobs.
-  if (/^(?:meal prep(?: for (?:two|the week)| (?:grocery|shopping) list)?|batch cooking for the week|comida para (?:toda )?la semana|meal prep para (?:dos|la semana))$/.test(job))
+  if (/^meal prep (?:for (?:two|2)|para (?:dos|2))$/.test(job))
+    return shortcut('batch','prep',{ids:['task-batch','task-meals','task-scaler'],fragment:'prep-two',
+      title:t('Make two meals for two people · Example','Prepara dos comidas para dos personas · Ejemplo')});
+  if (/^(?:meal prep(?: for the week| (?:grocery|shopping) list)?|batch cooking for the week|comida para (?:toda )?la semana|meal prep para la semana)$/.test(job))
     return shortcut('batch','prep',{ids:['task-batch','task-meals','task-list']});
   if (/^(?:recetas? (?:para aprovechar|con) (?:las )?sobras de pollo|(?:recipes? (?:with|for) )?leftover (?:shredded )?chicken)$/.test(job))
     return shortcut('batch','prep',{fragment:'pollo-deshebrado',
@@ -374,7 +377,7 @@ function guideIntent(terms, locale) {
     return shortcut('batch','prep',{fragment:'pollo-deshebrado',
       title:t('Try two ways to serve leftover chicken','Prueba dos formas de servir el pollo que sobró')});
   if (/^(?:(?:weekly )?meal plan(?:ner|ning)?(?: with (?:a )?shopping list)? for (?:2|two)(?: adults)?|(?:grocery|shopping) list meal planner|meal planner that makes a shopping list|(?:make )?a (?:grocery|shopping) list from a meal plan)$/.test(job) ||
-      /^(?:(?:hacer |organizar )?(?:un |el )?menu (?:semanal|(?:para |de )?la semana)(?: para (?:dos|2)(?: personas)?)?|que comprar para comer toda la semana)$/.test(job)) return weekly();
+      /^(?:(?:hacer |organizar )?(?:un |el )?menu (?:semanal|(?:para |de )?la semana)(?: para (?:dos|2)(?: personas)?)?(?: con lista (?:de compras|del super))?|que comprar para comer toda la semana)$/.test(job)) return weekly();
   if (/^(?:meal plan(?:ning|ner)? without a subscription|planear comidas sin suscripcion)$/.test(job))
     return {...weekly(), title:t('Plan a week for free in your browser','Planea una semana gratis en el navegador')};
   if (/^(?:que hago de comer hoy facil y economico|cenas economicas para dos|easy dinners? for two)$/.test(job))
@@ -420,8 +423,11 @@ function guideIntent(terms, locale) {
     return {...answers['list-cost'],specific:true};
   if (/^(?:(?:keep (?:a )?)?grocery (?:store )?price book|track grocery prices (?:over time|by store))$/.test(job))
     return {...answers['last-price'],specific:true};
+  if (/^(?:how much (?:should (?:i|we) spend on|to budget for) groceries for (?:two|2)(?: adults)?|cuanto gastar en (?:despensa|el super) para (?:dos|2)(?: personas)?)$/.test(job))
+    return shortcut('period','weeklyBudget',{ids:['task-period','task-estimate'],fragment:'budget-for-two',
+      title:t('See a weekly grocery budget for two · Example','Revisa un presupuesto semanal para dos · Ejemplo')});
   if (/^(?:keep track of grocery spending|(?:make |set )?(?:a |my )?weekly grocery budget|calculate grocery costs? per week|weekly grocery budget for two|grocery budget calculator for two)$/.test(job) ||
-      /^(?:presupuesto (?:para el|del) super|gastos de comida por semana|llevar el control de gastos de comida|cuanto gastar en despensa para dos personas)$/.test(job))
+      /^(?:presupuesto (?:para el|del) super|gastos de comida por semana|llevar el control de gastos de comida)$/.test(job))
     return shortcut('period','weeklyBudget',{ids:['task-period','task-estimate']});
   if (/^(?:app para comparar precios del supermercado|grocery store price comparison app)$/.test(job))
     return {...answers.stores,specific:true,
@@ -432,6 +438,10 @@ function guideIntent(terms, locale) {
   if (/^(?:(?:calculate |compare |work out )?(?:the )?(?:unit )?price per (?:100 ?g|lit(?:er|re))|(?:calcular |calculo |comparar )?(?:el )?precio por litro)$/.test(job))
     return {...answers['pack-size'],fragment:'measure-price',specific:true,
       title:t('Compare milk by the liter or rice by weight','Compara la leche por litro o el arroz por peso')};
+  if ((locale === 'en-US' && /^(?:calculate |compare )?(?:the )?(?:unit )?price per (?:ounce|pound)$/.test(job)) ||
+      (locale === 'es-MX' && /^(?:(?:calcular |calculo |comparar |sacar )?(?:el )?precio (?:de un producto )?por (?:100 ?(?:g|gramos)|gramo|kilo)(?: calculadora)?|cuanto cuesta el gramo)$/.test(job)))
+    return {...answers['pack-size'],fragment:'pack-rate',specific:true,
+      title:t('Work out the price per ounce or pound','Calcula el precio por gramo, por 100 g o por kilo')};
   if (/^(?:compare grocery prices per unit|(?:calculate |compare )?(?:the )?(?:unit )?price per (?:gram|pound|ounce)|(?:calcular |calculo |comparar )?(?:el )?precio por (?:100 ?(?:g|gramos)|gramo|kilo)(?: calculadora)?)$/.test(job) ||
       /^(?:comparar precios de productos|sacar el precio de un producto por kilo|cuanto cuesta el gramo)$/.test(job))
     return {...answers['pack-size'],specific:true};

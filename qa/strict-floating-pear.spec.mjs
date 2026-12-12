@@ -46,6 +46,45 @@ for (const [lang,root,directory,guideName,backName,trip] of [
     }
   });
 
+  test(lang + ' · long task names, plan labels and Help titles leave room for the pear', async ({page}) => {
+    await useLocalHelp(page);
+    for (const [url,selector] of [[directory,'.fl-feature summary :is(h3,.fl-access)'],
+      ['https://help.roominthecart.com/support?lang=' + lang + '#' + lang,'.answers .answer > summary h3']]) {
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320,390,420]) {
+        await page.setViewportSize({width,height:740});
+        const up = page.getByRole('link',{name:backName,exact:true});
+        const labels = page.locator(selector + ':visible');
+        expect(await labels.count()).toBeGreaterThan(25);
+        const row = labels.nth(15);
+        await row.evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          scrollBy({top:r.bottom-innerHeight+26,behavior:'instant'});
+        });
+        await expect(up).toBeInViewport({ratio:1});
+        const r = await up.boundingBox();
+        const overlap = await labels.evaluateAll((list,right) => list.filter(label =>
+          label.getBoundingClientRect().left < right+2).map(label=>label.outerHTML.slice(0,65)), r.x+r.width);
+        expect(overlap).toEqual([]);
+        await expect(row).toBeInViewport();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      }
+    }
+  });
+
+  test(lang + ' · the return link works even if its illustration cannot load', async ({page}) => {
+    await page.route('**/pear-up.webp',route=>route.abort());
+    await page.goto(root);
+    await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+    const up = page.getByRole('link',{name:backName,exact:true});
+    await expect(up.locator('span')).toBeVisible();
+    await expect(up.locator('img')).toBeHidden();
+    await up.click();
+    await expect(page.locator('#page-top')).toBeFocused();
+    await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+  });
+
   test(lang + ' · the pear makes room for a small checkbox and a shopper can toggle it', async ({page}) => {
     await page.setViewportSize({width:320,height:670});
     await page.goto(trip);

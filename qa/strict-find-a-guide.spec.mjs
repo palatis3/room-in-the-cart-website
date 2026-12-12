@@ -44,12 +44,26 @@ for (const [language,features] of [['en','/features/'],['es','/es/funciones/']])
     await expect(eggs).toContainText(mx ? '16 pesos' : '$1.20');
   });
 
+  test(language + ' · a household budget and a cost per weight open the right explanations', async ({page}) => {
+    await page.setViewportSize({width:360,height:780});
+    const budget = await ask(page,mx ? 'Cuánto gastar en despensa para dos personas' :
+      'How much should I spend on groceries for two?', 'budget-for-two');
+    await expect(budget.locator('p').first()).toBeVisible();
+    await expect(budget).toContainText(mx ? 'dos personas' : 'two-person household');
+    const rate = await ask(page,mx ? 'cuánto cuesta el gramo' : 'compare price per pound','pack-rate');
+    await expect(rate.locator('p')).toBeVisible();
+    await expect(rate).toContainText(mx ? '7 centavos por gramo' : 'USD 4.80 per pound');
+  });
+
   test(language + ' · separate a worked meal prep list from the editable weekly planner', async ({page}) => {
     await page.setViewportSize({width:375,height:812});
     const batch = await ask(page,mx ? 'comida para toda la semana' : 'meal prep shopping list','prep-shopping');
     await expect(batch).toContainText('260 g');
     await expect(batch).toContainText('240 g');
     await expect(batch.locator('a[href$="#worksheet"]')).toHaveCount(1);
+    const two = await ask(page, mx ? 'meal prep para dos' : 'meal prep for two','prep-two');
+    await expect(two.locator('p')).toBeVisible();
+    await expect(two).toContainText('160 g');
     await ask(page,mx ? 'menú semanal para dos personas' : 'meal planning for two adults','weekly-menu');
     await expect(page.locator('#weekly-menu')).toBeVisible();
     const receipt = await ask(page,'grocery receipt to shopping list','receipt-list');

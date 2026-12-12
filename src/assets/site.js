@@ -256,6 +256,7 @@ function placeReturnPear() {
 }
 placeReturnPear();
 
+const returnArt = backToTop.querySelector('template');
 function updateTopLink() {
   // The opening hero keeps its full width. Show the control once that artwork
   // has cleared the lower-left corner and the reader has moved down the page.
@@ -263,6 +264,13 @@ function updateTopLink() {
   // after Shift+Tab. Never remove the focused link before Enter reaches it.
   if (!backToTop.hidden && window.scrollY > 0 &&
       (document.activeElement === backToTop || document.activeElement === brandLink)) return;
+  // Leave a native arrow in the link if scripts or the illustration fail.
+  // Start the small image on first scroll, before the link appears.
+  if (window.scrollY > 0 && returnArt?.isConnected) {
+    const img = returnArt.content.querySelector('img');
+    img.addEventListener('load', () => img.classList.add('ready'), {once:true});
+    returnArt.replaceWith(img);
+  }
   backToTop.hidden = window.scrollY < Math.min(240, root.clientHeight / 2) ||
     (homeHero && homeHero.getBoundingClientRect().bottom > root.clientHeight - 64);
 }

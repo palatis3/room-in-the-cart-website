@@ -455,6 +455,12 @@
 #main .fl-filtered .fl-chapter-top {margin-block-end:.55rem}
 .fl-access {margin:.45rem 0 0;font-size:.93rem;line-height:1.35}
 .fl-feature summary .fl-access {grid-column:1;margin:0;color:var(--berry)}
+/* Leave the lower-left pear a lane in long lists without losing the
+   tap area of a row. Access notes get the full width below the title. */
+@media screen and (max-width:420px) and (min-width:16em) {
+  .fl-feature summary {padding-inline-start:calc(64px - 5vw);column-gap:.5rem}
+  .fl-feature summary .fl-access {grid-column:1/-1}
+}
 .fl-filtered .fl-group {padding-block:1.4rem}
 .fl-filtered .fl-group-intro {padding:.85rem}
 .fl-filtered .fl-group-intro :is(.fl-still,.fl-guide-link,.fl-case) {display:none}

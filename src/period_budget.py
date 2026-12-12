@@ -76,12 +76,12 @@ def render(locale):
         balance_label = t("Left for other groceries", "Disponible para otras compras") if balance >= 0 else t("Over the weekly budget", "Por encima del presupuesto semanal")
         ledger_outcomes.append(f'<div class="period-state state-{key}"><dl><div><dt>{saturday_label}</dt><dd>{money(saturday_amount)}</dd></div></dl><div class="period-balance"><span>{balance_label}</span><b>{money(abs(balance))}</b></div></div>')
     if locale == "en-US":
-        budget_method = '''<details class="period-method"><summary>How does $120 compare with a US food plan?</summary>
+        budget_method = '''<details class="period-method" id="budget-for-two"><summary>How does $120 compare with a US food plan?</summary>
 <p>The $120 is this household’s chosen limit. In October 2026, the USDA Thrifty Food Plan came to about $146 a week for one woman and one man aged 20–50 preparing all meals and snacks at home.</p>
 <p>USDA lists $58.70 and $73.70 per week and adds 10% for a two-person household. Your household, local prices and meals out can change what you spend.</p>
 <a href="https://www.fna.usda.gov/sites/default/files/resource-files/CostofFoodOct2026Thrifty.pdf#page=1">USDA food plan, October 2026 (PDF)</a></details>'''
     else:
-        budget_method = '''<details class="period-method"><summary>¿De dónde salen los 1,600 pesos?</summary>
+        budget_method = '''<details class="period-method" id="budget-for-two"><summary>¿De dónde salen los 1,600 pesos?</summary>
 <p>Son el límite que eligieron dos personas para esta semana de ejemplo. Para probar con tus cifras, suma lo pagado, lo previsto y el dinero que apartaste para otra compra. Resta esa suma de tu presupuesto.</p>
 <p>Si todavía falta un precio, conserva ese renglón pendiente. Podrás saber cuánto te queda cuando lo anotes.</p></details>'''
 

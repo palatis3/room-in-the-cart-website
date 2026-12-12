@@ -30,6 +30,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 button,summary,select{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:4px;box-shadow:0 0 0 3px var(--paper)}
 main:focus{outline:0}
+/* A plain page title is a reading destination, never a button. Keep its
+   focus for assistive technology and Tab, including after a hash reload. */
+main h1[tabindex="-1"]:focus:not([role],[contenteditable]){outline:none;box-shadow:none}
 h1,h2,h3,p,figure{margin-block-start:0}
 h1,h2,h3{line-height:1.08;text-wrap:balance}
 main :is(h1,h2,h3) em{font-style:normal}
@@ -205,7 +208,8 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
   width: 100%; height: auto; display: block; pointer-events: none;
   filter: drop-shadow(0 1px 1px #34153042) drop-shadow(0 3px 4px #41243a26);
 }
-.floating-top span { display: none; }
+.floating-top img:not(.ready) { display: none; }
+.floating-top:has(img.ready) span { display: none; }
 .floating-top:focus-visible { outline: 3px solid var(--plum); outline-offset: 1px; box-shadow: 0 0 0 6px white; }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .floating-top img { transition: transform .16s ease-out; }
@@ -213,8 +217,8 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
 }
 @media (forced-colors: active) {
   .floating-top:not([hidden]) { border: 2px solid LinkText; color: LinkText; background: Canvas; }
-  .floating-top img { display: none; }
-  .floating-top span { display: inline; }
+  .floating-top img.ready { display: none; }
+  .floating-top:has(img.ready) span { display: inline; }
 }
 @media print { .floating-top { display: none !important; } }
 @media screen and (scripting: none) and (max-width: 420px) {
