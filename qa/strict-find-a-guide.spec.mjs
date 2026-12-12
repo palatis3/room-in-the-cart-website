@@ -34,6 +34,28 @@ for (const [language,features] of [['en','/features/'],['es','/es/funciones/']])
     await expect(page.locator('[data-quick-pending]')).toHaveAccessibleName(mx ? 'Imprimir pendientes' : 'Print what’s left');
   });
 
+  test(language + ' · a spending question shows the weekly balance before Saturday’s choices', async ({page, browserName}) => {
+    await page.setViewportSize({width:320,height:568});
+    const section = await ask(page, mx ? 'gastos de comida por semana' : 'how to keep track of grocery spending', 'budget-choices');
+    const week = section.locator('.period-sheet h2');
+    await expect(week).toBeFocused();
+    await expect(week).toHaveCSS('outline-style','none');
+    await expect(week).toHaveCSS('box-shadow','none');
+    await expect(section.locator('.guide-offer strong')).toBeInViewport({ratio:1});
+    const total = section.locator('.period-state:visible .period-balance');
+    await expect(total.locator('b')).toHaveText(mx ? 'MXN 360':'USD 30');
+    await expect(total.locator('b')).toBeInViewport({ratio:1});
+    const pear = await page.locator('.floating-top').boundingBox();
+    for (const part of ['span','b']) {
+      expect((await total.locator(part).boundingBox()).x).toBeGreaterThan(pear.x + pear.width);
+    }
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    const next = section.locator('.period-jumps a').first();
+    await expect(next).toBeFocused();
+    await expect(next).toHaveCSS('outline-style', 'solid');
+    await expect(next).toBeInViewport();
+  });
+
   test(language + ' · a bulk-buying question opens the answer, rather than the generic tool example', async ({page}) => {
     await page.setViewportSize({width:320,height:650});
     const volume = await ask(page,mx ? '¿Cómo calcular el precio por litro?' : 'how to calculate price per 100g','measure-price');

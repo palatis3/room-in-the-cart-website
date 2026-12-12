@@ -30,9 +30,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button,summary,select{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:4px;box-shadow:0 0 0 3px var(--paper)}
 main:focus{outline:0}
-/* A plain page title is a reading destination, never a button. Keep its
-   focus for assistive technology and Tab, including after a hash reload. */
-main h1[tabindex="-1"]:focus:not([role],[contenteditable]){outline:none;box-shadow:none}
+/* Preserve reading focus and Tab order without drawing a control around a heading. */
+main :is(h1,h2,h3,h4)[tabindex="-1"]:focus:not([role],[contenteditable]){outline:none;box-shadow:none}
 h1,h2,h3,p,figure{margin-block-start:0}
 h1,h2,h3{line-height:1.08;text-wrap:balance}
 main :is(h1,h2,h3) em{font-style:normal}
