@@ -639,11 +639,14 @@ export function enhanceCalculator(section) {
       result.mode === 'unit' ? c.unitCaption : c.caption;
     const tripAmounts = view.mix && [result.A, result.B, result.mix].map(({cents}) =>
       String(cents / 100n) + '.' + String(cents % 100n).padStart(2, '0'));
-    storePrices = tripAmounts && tripAmounts.every(price => price.length <= 24)
-      ? {currency, amounts:tripAmounts} : null;
+    const market = currency === 'MXN' ? 'es-MX' : 'en-US';
+    storePrices = null;
+    if (tripAmounts && tripAmounts.every(price => price.length <= 24)) {
+      const local = market === locale ? view : comparisonView(result, market, currency);
+      storePrices = {currency, amounts:tripAmounts, leftovers:[local.A.left, local.B.left, local.mix.left]};
+    }
     detour.hidden = !storePrices;
     if (storePrices) {
-      const market = currency === 'MXN' ? 'es-MX' : 'en-US';
       const language = locale === market ? '' : market === 'es-MX' ? ' · En español' : ' · In English';
       detour.textContent = c.compareTrip + language;
       detour.href = copy[market].tripPath + '#compare-packs';

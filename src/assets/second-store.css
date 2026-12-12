@@ -133,4 +133,12 @@ html:not([data-opening-controls]) #second-store-calculator:not([data-enhanced]) 
   color: var(--plum); font-weight: 730;
 }
 #main #ss-fees { scroll-margin-top: 8.5rem; }
+#main #ss-complete { scroll-margin-top: 1.5rem; }
+#main .ss-result .ss-trip-math {
+  font-size: 1rem; margin: .65rem 0 .2rem; font-variant-numeric:tabular-nums;
+  line-height:1.4; text-wrap:pretty; overflow-wrap:anywhere;
+}
+#main .ss-result [data-ss-check-link]:not([hidden]) {
+  display:block; width:fit-content; padding-block:.7rem; font-weight:720;
+}
 @media print { [data-ss-fees-link] { display:none !important; } }
