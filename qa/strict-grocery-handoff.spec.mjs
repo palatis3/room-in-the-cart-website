@@ -203,7 +203,10 @@ for (const m of markets) {
     await rows.last().locator('[data-qty]').fill('4');
     await rows.last().locator('[data-price]').fill('0,25');
     await page.locator('[data-return-review]').click();
-    await expect(page.locator('[data-return-skipped]')).toContainText(es ? 'Ya está en tu lista' : 'Already on your list');
+    const explanation = page.locator('[data-return-skipped]');
+    await expect(explanation).toHaveText((es ? 'Ya está en tu lista' : 'Already on your list') + ' · ' + name);
+    await expect(page.locator('[data-return-prices]')).toContainText(es ? 'Guardar solo el precio' : 'Save only the price');
+    await expect(page.locator('[data-return-prices]')).toContainText(name);
     const check = page.locator('[data-price-only]');
     await expect(check).not.toBeChecked();
     await check.check();

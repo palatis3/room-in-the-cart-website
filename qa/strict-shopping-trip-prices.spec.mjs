@@ -46,6 +46,30 @@ for (const {lang, currency, packs, trip} of markets) {
     await expect(page.locator('#ss-count-time')).toBeFocused();
   });
 
+  test('the shorter detour shows the time decision by the fees · ' + lang, async ({page}) => {
+    await page.setViewportSize({width:360,height:780});
+    await page.goto(trip);
+    const fees = page.locator('#ss-fees');
+    const reminder = page.locator('[data-ss-decision]');
+    await expect(reminder).toBeHidden();
+    if (es) await page.locator('#ss-split').fill('770');
+    await page.locator('#ss-distance').fill('2');
+    await fees.fill('0');
+    await expect(reminder).toBeVisible();
+    await expect(reminder).toContainText(await page.locator('#ss-outcome').innerText());
+    await expect(reminder).toContainText(es ? 'ejemplo' : 'sample');
+    if (es) await expect(reminder).toContainText(/una parada.*27\.00/);
+    await fees.fill('');
+    await expect(reminder).toBeHidden();
+    await fees.fill('0');
+    await page.locator('#ss-check-window').check();
+    await page.locator('#ss-available').fill('1');
+    await expect(reminder).toContainText(es ? 'No hay tiempo' : 'isn’t time');
+    await expect(reminder).not.toContainText('27.00');
+    await page.locator('[data-ss-reset]').click();
+    await expect(reminder).toBeHidden();
+  });
+
   test('mixed sizes keep the cents, words and accurate caption in screen and print · ' + lang, async ({page}) => {
     await page.goto(packs);
     await page.locator('[data-need="18"]').click();
