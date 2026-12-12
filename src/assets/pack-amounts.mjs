@@ -59,3 +59,32 @@ export function purchaseText(purchase, count, price, currency, locale) {
   return [(es ? 'Necesitas ' : 'Requested ') + amounts.requested, (es ? 'Compras ' : 'Buying ') + amounts.bought,
     (es ? 'Total en caja ' : 'Checkout ') + cash, (amounts.short ? (es ? 'Falta comprar ' : 'Still needed ') : (es ? 'Sobrante ' : 'Left over ')) + amounts.left].join(' · ');
 }
+
+// Shelf-pack counts and recipe quantities are different. Compare them only
+// when both measurements have an explicit unit from the same family.
+export function dinnerPackGap(required, sizeText, countText, locale) {
+  if (!required || !sizeText || !/\p{L}/u.test(required) || !/\p{L}/u.test(sizeText)) return null;
+  const packs = scaled(countText, 6);
+  if (!packs || packs < 0n) return null;
+  for (const family of ['g', 'mL', 'piece']) {
+    const need = listPackNeed(required, {packUnit:family});
+    const size = listPackNeed(sizeText, {packUnit:family});
+    if (!need || !size) continue;
+    if (family === 'piece' && need.needUnit !== size.needUnit) return null;
+    const unit = measures[need.needUnit][1];
+    const needAmount = scaled(need.need,6);
+    const packAmount = scaled(size.need,6);
+    if (!needAmount || !packAmount) return null;
+    const requested = needAmount * unit;
+    const perPack = packAmount * measures[size.needUnit][1];
+    const missing = requested * 1_000_000n - perPack * packs;
+    if (missing <= 0n) return null;
+    const total = String((requested + perPack - 1n) / perPack);
+    const left = amountLabel(missing, unit * 1_000_000_000_000n, need.needUnit, locale);
+    const message = locale === 'es-MX'
+      ? 'Falta para la cena · ' + left + '. Necesitas ' + total + (total === '1' ? ' paquete.' : ' paquetes en total.')
+      : 'Still short for dinner · ' + left + '. You need ' + total + (total === '1' ? ' pack.' : ' packs in all.');
+    return {message, total, left};
+  }
+  return null;
+}

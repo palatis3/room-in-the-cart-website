@@ -1,5 +1,5 @@
 import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
-import {purchaseText} from './pack-amounts.mjs';
+import {dinnerPackGap, purchaseText} from './pack-amounts.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
 import { affectedGroceryIds, clearDraft, listTransferReceipt, readDraft, saveDraft, validSheet, worksheetKey } from './shopping-drafts.mjs';
 
@@ -180,7 +180,8 @@ if (worksheet) {
     const count = t('Checkout quantity', 'Cantidad a comprar') + ' · ' + (pricing.count || '—');
     const size = pricing.checkoutPack && (pricing.basisLabel !== 'pack' && pricing.basisLabel
       ? t('Pack size', 'Tamaño del paquete') + ' · ' + pricing.basisLabel : t('Pack size unknown.', 'Tamaño del paquete sin especificar.'));
-    return [count, price, size].filter(Boolean).join('\n');
+    const gap = pricing.checkoutPack && dinnerPackGap(pricing.quantity, pricing.basisLabel, pricing.count, document.documentElement.lang);
+    return [count, price, size, gap?.message].filter(Boolean).join('\n');
   }
   let importReceipt;
   const receiptHost = document.createElement('div');

@@ -67,6 +67,7 @@ export function packCalculator(locale) {
       <p class="pc-rate-summary" data-rate-summary><span>${c.bestRate}</span> <strong data-best-rate>${result.bestRate}</strong></p>
       <p data-status>${result.summary}</p><p data-pack-quantities>${result.quantities}</p>
       <p data-mix-scope hidden>${isRice ? 'Para combinar, compra los dos tamaños en la misma tienda.' : 'This mix assumes you can buy both sizes at one store.'}</p>
+      <a class="pc-trip-link" data-trip-compare hidden href="${c.tripPath}#ss-inputs">${c.compareTrip}</a>
       <p data-checkout-math${result.checkoutMath ? '' : ' hidden'}>${result.checkoutMath ?? ''}</p></div>
     <form inert novalidate autocomplete="off">
       <div class="pc-offers">${['A', 'B'].map((id) => `<fieldset class="pc-offer"><legend>${c.pack} ${id}</legend>

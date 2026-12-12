@@ -132,3 +132,51 @@ test('an imported estimate exposes its own total and announcement together on th
   expect(first.status).toContain('Cheddar');
   expect(first.status).not.toMatch(/Limes|4\.90/);
 });
+
+for (const m of markets) {
+  test('a small pack warns before checkout and keeps the real dinner amount · ' + m.code, async ({page}) => {
+    const es = m.code === 'MXN';
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(m.week);
+    if (es) {
+      await page.locator('#ingredient-dinners select[name=food]').nth(1).selectOption('frijol');
+      await page.locator('#ingredient-dinners input[name=available]').nth(1).fill('300');
+    }
+    await page.locator('[data-shop-match="' + m.dish + '"]').click();
+    await page.locator('[data-sheet-estimate]').click();
+    const item = page.locator('[data-trip-row]').filter({has:page.locator('[data-remove][aria-label$="' + m.name + '"]')});
+    const short = es ? '30 g' : '1 oz';
+    await page.locator('#trip-limit').fill('4');
+    await item.locator('[data-checkout-pack]').click();
+    await item.locator('[data-qty]').fill('1');
+    await item.locator('[data-price]').fill('3');
+    await item.locator('[data-known-pack-size]').fill(es ? '30 g':'2 oz');
+    const gap = item.locator('[data-pack-gap]');
+    await expect(gap).toContainText(short);
+    await expect(gap.locator('button')).toContainText(m.code + ' 6.00');
+    await expect(page.locator('#trip-total [data-budget-balance]')).toBeHidden();
+    await expect(page.locator('#trip-total [data-missing]')).toContainText(short);
+    await page.emulateMedia({media:'print'});
+    await expect(page.locator('[data-trip-static]')).toContainText(es ? 'Falta para la cena' : 'Still short for dinner');
+    await page.emulateMedia({media:'screen'});
+    await page.locator('[data-return-review]').click();
+    await expect(page.locator('[data-return-lines]')).toContainText(short);
+    await page.locator('[data-return-save]').click();
+    const row = page.locator('#worksheet tbody tr').filter({has:page.getByText(m.name,{exact:true})}).first();
+    await expect(row.locator('[data-saved-pricing]')).toContainText(short);
+    await expect(row.locator('input[type="text"]').nth(1)).toHaveValue(m.need);
+    await page.locator('[data-list-view="store"]').click();
+    await expect(page.locator('#store-mode')).toContainText(short);
+    await page.locator('[data-list-view="edit"]').click();
+    await page.locator('[data-sheet-estimate]').click();
+    await gap.locator('button').click();
+    await expect(gap).toBeHidden();
+    await expect(item.locator('[data-qty]')).toHaveValue('2');
+    await expect(item.locator('[data-source-qty]')).toContainText(m.need);
+    await expect(page.locator('#trip-total')).toHaveAttribute('data-over-budget','');
+    await expect(item.locator('[data-line-total]')).toHaveText(m.code + ' 6.00');
+    await page.reload();
+    await expect(item.locator('[data-qty]')).toHaveValue('2');
+    await expect(gap).toBeHidden();
+  });
+}

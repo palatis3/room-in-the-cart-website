@@ -248,6 +248,9 @@ export function showImportReceipt(host, receipt, restored, rowLink, lastImport =
     const details = element('details');
     details.append(element('summary',t('Skipped items', 'Productos omitidos') + ' · ' + receipt.kept.length),
       element('p',receipt.kept.join(' / ')));
+    if (receipt.skippedExisting) details.append(element('p', t(
+      'A grocery with the same name was already here. Estimate this list to check its quantity and price.',
+      'Ya había un producto con el mismo nombre. Calcula el costo de esta lista para revisar su cantidad y precio.')));
     host.append(details);
   }
   const actions = element('div');

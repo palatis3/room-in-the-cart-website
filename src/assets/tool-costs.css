@@ -587,3 +587,48 @@
 @container reading-page (max-width: 13em) {
   #main #second-store-calculator #ss-result {padding-inline:.4rem}
 }
+
+/* A third option needs its own row. Three amounts cannot fit beside
+   a column of headings at phone widths or in the narrow desktop rail. */
+@media screen {
+  #main #pack-calculator .pc-trip-link:not([hidden]) {
+    display: inline-flex; align-items: center; min-height: 44px; max-width: 100%;
+    color: var(--ft-primary); font-weight: 740; text-underline-offset: .17em;
+  }
+  #main #pack-calculator .pc-outcome [data-offer=mix] [data-value=label] {
+    min-width: min-content; hyphens: manual; overflow-wrap: break-word;
+  }
+  @container pack-outcome (width <= 40rem) {
+    #main #pack-calculator table:has([data-offer=mix]) {
+      display: block;
+    }
+    #main #pack-calculator table:has([data-offer=mix]) :is(tbody,caption) { display: block; }
+    #main #pack-calculator table:has([data-offer=mix]) thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    #main #pack-calculator table:has([data-offer=mix]) tbody tr {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr));
+      margin-top: .65rem; padding: .85rem; gap: .65rem .85rem; border: 0;
+      border-radius: .95rem; background: #f8f5f9; text-align: start;
+    }
+    #main #pack-calculator table:has([data-offer=mix]) tbody tr[data-winner=true] { background: #eef7e3; }
+    #main #pack-calculator table:has([data-offer=mix]) tbody tr > :is(td,th) {
+      display: block; min-width: 0; padding: 0; border: none; text-align: start;
+    }
+    #main #pack-calculator table:has([data-offer=mix]) tbody th {
+      grid-column: 1 / -1; font-size: 1.14rem; font-weight: 780;
+    }
+    #main #pack-calculator table:has([data-offer=mix]) .pc-cell-label {
+      display: block; margin-bottom: .18rem; color: #504253; font-size: .94rem; line-height: 1.28;
+    }
+    #main #pack-calculator table:has([data-offer=mix]) td [data-value] {
+      margin: 0; font-size: 1.06rem; letter-spacing: -.015em; line-height: 1.25;
+    }
+  }
+  /* Keep field labels visible as well as the focused controls on an in-page jump. */
+  #main #pack-priceA { scroll-margin-top: 6.75rem; }
+  #main #ss-count-time { scroll-margin-top: 12rem; }
+}
+@media print {
+  .pc-trip-link { display: none; }
+}
