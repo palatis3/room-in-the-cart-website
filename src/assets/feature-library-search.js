@@ -78,6 +78,20 @@ function mealSearch(text, locale) {
 // Specific jobs take precedence over incidental words in examples or plan badges.
 // All other queries continue to search the complete bilingual catalog.
 const intents = [
+  {terms:/^(?:price (?:my |a |the )?(?:grocery |shopping )?list|(?:prices?|cost) (?:for|of) (?:my |a |the )?(?:grocery |shopping )?list|(?:precios?|costo) (?:de|para) (?:mi |la )?lista(?: del super| de compras)?)$/,
+    ids:['task-estimate','picked-subtotal','check-spending-cap'],action:'estimate',specific:true},
+  {terms:/^(?:(?:my |the )?(?:grocery |shopping )?list (?:is gone|disappeared|is missing)|(?:se borro|desaparecio) (?:mi |la )?lista(?: de compras| del super)?|(?:mi |la )?lista (?:desaparecio|se borro))$/,
+    ids:['task-list','recover-records'],action:'listHelp',nativeId:'recover-records',specific:true},
+  // Keep app pricing, unit pricing and store comparisons distinct. Match the
+  // shopping question before a stray word from a recipe or a plan badge.
+  {terms:/^(?:(?:what (?:s|is) (?:the )?)?(?:(?:app|subscription|membership|annual plan|household) (?:price|cost|pricing)|(?:cost|price|pricing) (?:of|for) (?:the |a )?(?:app|subscription|membership|household|yearly plan))|how much (?:is|does) (?:the |a )?(?:app|subscription|membership|household)(?: cost)?|(?:cuanto (?:vale|cuesta|sale)|(?:costo|precio) (?:del?|para)) (?:la |una |el )?(?:app|aplicacion|suscripcion|membresia|plan(?: anual)?|hogar))$/,
+    ids:['task-free','task-household','assign-planners','plan-privately'], action:'plans', specific:true},
+  {terms:/^(?:(?:how (?:can|do) i |how to )?(?:compare (?:grocery )?prices? (?:at|across|between|in|for) (?:two|2|different) (?:grocery )?stores?|two store price comparison)|(?:como )?comparar (?:los )?precios (?:de|en|entre) (?:(?:dos|2|varias|distintas|diferentes) (?:tiendas|supermercados)|tiendas diferentes))$/,
+    ids:['task-secondstore','compare-two-stores','task-calculator'], action:'stores', nativeId:'compare-two-stores', specific:true},
+  {terms:/^(?:(?:how to )?compare (?:unit prices?|prices? per (?:kg|kilogram|kilo|pound|lb|oz|ounce|unit))|(?:como )?comparar (?:el |los )?precios? (?:unitarios?|por (?:kg|kilo|kilogramo|gramo|litro|pieza|unidad)))$/,
+    ids:['task-calculator','compare-pack-sizes'], action:'packs', nativeId:'compare-pack-sizes', specific:true},
+  {terms:/^(?:(?:(?:how (?:can|do) i |how to )?(?:move|transfer|recover)|(?:i )?(?:(?:can t|cant|cannot) find|lost)|where (?:is|s|did)) (?:my |the |a )?(?:saved |browser |web )?(?:shopping |grocery )?lists?(?: go| (?:to|on) (?:my |an? )?(?:(?:new|other) |another )?(?:iphone|phone|device|browser))?|(?:como )?(?:mover|pasar|transferir|recuperar|no encuentro|perdi|donde (?:esta|quedo)) (?:mi |la |mis |las )?listas?(?: del super| de compras)?(?: (?:a|en) (?:mi |un |otro )?(?:nuevo )?(?:telefono|celular|dispositivo|iphone|navegador)(?: nuevo)?)?)$/,
+    ids:['task-list','recover-records'], action:'listHelp', nativeId:'recover-records', specific:true},
   // Prefer the named job to incidental words such as "list" in another
   // workflow. Keep the usual ingredient parser for actual food names.
   {terms:/^(?:family meal plann(?:er|ing)|menu (?:semanal familiar|familiar semanal)|planificar (?:las )?comidas en familia)$/,

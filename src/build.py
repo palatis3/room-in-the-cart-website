@@ -386,8 +386,8 @@ data-fallback="{t("Select the email address above and choose Copy.", "Selecciona
 <summary class="contact-topic"><span>{icon("M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6M12 7v5l3 2")}{t("Restore a paid purchase", "Restaurar una compra")}</span></summary>
 <p>{t("Already paid? On iPhone, sign in with the adult account, household and Apple Account you used to buy the plan. In Household membership, choose <strong>Restore Purchases</strong>.",
 "¿Ya pagaste? En el iPhone, usa la misma cuenta de adulto y la misma cuenta de Apple con las que pagaste. Elige el hogar donde contrataste el plan. En Membresía del hogar, toca <strong>Restaurar compras</strong>.")}</p>
-<p>{t("If someone else paid, ask them to check your planning seat. An invitation to shop alone doesn’t include a planning seat.",
-"Si pagó otra persona, pídele que revise si tienes un lugar para planear. Una invitación para hacer la compra no te da ese lugar.")}</p>
+<p>{t("If someone else paid, ask them to check your planning seat. In Household membership, tap <b>Refresh my planning access</b>. An invitation to shop alone doesn’t include a planning seat.",
+"Si pagó otra persona, pídele que revise si tienes un lugar para planear. En Membresía del hogar, toca <b>Actualizar mi acceso a la planificación</b>. Una invitación para hacer la compra no te da ese lugar.")}</p>
 <a href="https://apps.apple.com/account/subscriptions/">{t("Manage renewal with Apple", "Administrar la renovación con Apple")} <span aria-hidden="true">↗</span></a></details>
 <a class="contact-restore-guide" href="{answers}#restore-{lang}">{t("Still missing Household access?", "¿Sigues sin acceso al plan Hogar?")} <span aria-hidden="true">→</span></a>
 </section></div>

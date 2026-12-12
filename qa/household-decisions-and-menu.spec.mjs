@@ -66,10 +66,11 @@ for (const locale of locales) {
         'href', `https://help.roominthecart.com/support?lang=${mx ? 'es#offline-es' : 'en#offline-en'}`);
       await page.goto(locale.household);
       await expect(page.locator('.hh-seat')).toContainText(mx ? 'hasta dos lugares, cada uno a nombre de una persona adulta' : 'up to two named adult planners');
-      const billing = page.locator('#hh-billing details').filter({hasText: mx ? 'actualizar su propio acceso' : 'refresh their own planning access'});
+      const billing = page.locator('#hh-restore');
       await billing.locator('summary').press('Enter');
       await expect(billing.locator('p').first()).toContainText(mx ? 'cuenta de Apple con la que pagaste' : 'Apple Account that paid');
-      await expect(billing.locator('p').nth(1)).toContainText(mx ? 'actualizar su propio acceso' : 'refresh their own planning access');
+      await expect(billing.locator('p').nth(1)).toContainText(mx ? '¿Pagó otra persona?' : 'Someone else paid?');
+      await expect(billing.locator('p').nth(1).locator('b')).toHaveText(mx ? 'Actualizar mi acceso a la planificación' : 'Refresh my planning access');
     });
 
     test('a five-minute delay makes only the extra store stop miss dinner', async ({ page }) => {
