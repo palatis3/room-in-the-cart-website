@@ -93,7 +93,17 @@
   #main #worksheet > table tbody tr:focus-within { background: #f6faef; }
   #main #worksheet .fg-cell-name { color: var(--stock-muted); font-weight: 690; }
   #main #worksheet [data-bean-choice] { font-size: .96rem; font-weight: 610; line-height: 1.35; }
-  #main #worksheet [data-bean-choice] select { padding-inline: .42rem; }
+  #main #worksheet [data-preparation] {display:grid; gap:.4rem; margin-top:.5rem; min-width:0}
+  #main #worksheet [data-preparation] select {
+    box-sizing:border-box; width:100%; max-width:100%; min-width:0;
+    font:inherit; font-size:max(16px,1rem); color:var(--ink); background:white;
+    border:1px solid #96738f; border-radius:.75rem; padding-inline:.42rem; height:max(44px,2.85rem);
+  }
+  #main .fg-pantry-result [data-prep-jump]:not([hidden]) {
+    display:block; margin:.6rem 0; padding:.6rem 1rem; min-height:44px; max-width:100%;
+    text-align:start; border:1px solid currentColor; border-radius:.8rem; background:white;
+    color:var(--ft-primary); font:inherit; font-weight:700; overflow-wrap:anywhere; cursor:pointer;
+  }
   #main #worksheet .fg-row-dinner:not([hidden]) { color: var(--ft-positive); font-weight: 650; }
   #main #worksheet .fg-row-dinner a { display: flex; min-height: 44px; align-items: center; }
   #main #worksheet > .fg-print-actions:not(p) { gap: .6rem 1.35rem; }

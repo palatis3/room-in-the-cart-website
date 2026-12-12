@@ -139,6 +139,14 @@
 
 .rs-presets { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
 .rs-shopping-summary [data-first-amount] { margin-block-start: .25rem; }
-.rs-card-fallback { display: none; }
+.rs-card-fallback, .rs-soup-fallback { display:none; }
+.rs:not([data-ready]) #soup-servings:target > .rs-soup-fallback { display:block; margin-block:1.25rem; }
+.rs:not([data-ready]):has(#soup-servings:target) :is(#card-servings, .rs-hero .rs-jump) { display:none; }
+.rs-soup-info { margin-block:.7rem 1rem; }
+.rs-soup-info button {
+  margin-block-start:.6rem; border:1px solid var(--plum); background:white; border-radius:1.5rem;
+  color:var(--plum); font:inherit; font-weight:720; line-height:1.25; min-height:44px; padding:.55rem 1rem;
+}
+.rs-soup-info button:hover { background:var(--pear); }
 .rs:not([data-ready]):has(#card-servings:target) .rs-card-fallback { display: block; margin-block: 1.25rem; }
 .rs:not([data-ready]):has(#card-servings:target) :is(.rs-layout, .rs-hero .rs-jump) { display: none; }

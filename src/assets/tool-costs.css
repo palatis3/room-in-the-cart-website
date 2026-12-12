@@ -629,7 +629,7 @@
   }
   /* Keep field labels visible as well as the focused controls on an in-page jump. */
   #main #pack-priceA { scroll-margin-top: 6.75rem; }
-  #main #ss-count-time { scroll-margin-top: 12rem; }
+  #main #ss-count-time { scroll-margin-top: min(16rem, 50svh); }
 }
 @media print {
   .pc-trip-link { display: none; }

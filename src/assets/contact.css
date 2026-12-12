@@ -65,6 +65,7 @@
     filter: drop-shadow(0 12px 9px #49234016);
   }
   .contact-write { align-self: start; }
+  .contact-write .contact-shortcut { margin-top:.55rem; font-size:1rem; }
   .contact-write .contact-lead {
     max-width: 42ch; margin: .95rem 0 1.3rem;
     font-size: clamp(1.13rem, 1.67vw, 1.42rem); letter-spacing: -.015em; line-height: 1.42;

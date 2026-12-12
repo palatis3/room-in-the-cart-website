@@ -1,4 +1,4 @@
-import {sheetPricing, validTrip, returnEstimate, packTargets, priceOnlyMatches} from './shopping-prices.mjs';
+import {sheetPricing, validTrip, returnEstimate, packTargets, packOverlaps, priceOnlyMatches} from './shopping-prices.mjs';
 import {dinnerPackNotice, purchaseText} from './pack-amounts.mjs';
 import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
@@ -223,6 +223,15 @@ export function enhanceEstimate(section) {
     }
     const result = reviewedSheet === undefined ? null : reviewedReturn(reviewedSheet);
     const lines = result?.included || [];
+    const entries = new Map(draft.rows.map(entry => [entry.id,entry]));
+    // A price-only choice refreshes the preview. Keep approvals for this same
+    // snapshot only. Reopening it or finding a newer list clears them.
+    const confirmed = new Set(changedChoice
+      ? [...returnPanel.querySelectorAll('[data-extra-pack]:checked')].map(box => box.dataset.extraPack)
+      : []);
+    function allowSave() {
+      returnSave.disabled = !lines.length || !!returnPanel.querySelector('[data-extra-pack]:not(:checked)');
+    }
     const items = lines.map(line => {
       const li = document.createElement('li');
       const unit = line.checkoutPack ? c.units.pack : line.basisLabel;
@@ -244,6 +253,34 @@ export function enhanceEstimate(section) {
         const receipt = document.createElement('span');
         receipt.textContent = purchaseText(line.purchase,line.count,line.price,line.currency,section.dataset.locale);
         li.append(receipt);
+      }
+      const entry = entries.get(line.id);
+      // If there is no reliable purchase target, show similar package rows
+      // before putting an additional pack on the existing list.
+      if (!candidates.has(line.id) && !entry?.listReturn) {
+        const similar = packOverlaps(reviewedSheet, entry);
+        if (similar.length) {
+          const es = section.dataset.locale === 'es-MX';
+          const box = document.createElement('div');
+          box.className = 'te-existing';
+          const note = document.createElement('strong');
+          note.textContent = es ? 'Revisa lo que ya tienes en la lista' : 'Check what’s already on the list';
+          box.append(note);
+          for (const row of similar) {
+            const saved = document.createElement('p');
+            saved.textContent = row.values.slice(0,2).filter(Boolean).join(' · ');
+            box.append(saved);
+          }
+          const label = document.createElement('label');
+          const check = document.createElement('input');
+          check.type = 'checkbox';
+          check.dataset.extraPack = line.id;
+          check.checked = confirmed.has(line.id);
+          check.addEventListener('change', allowSave);
+          label.append(check, es ? 'Sí, también necesito estos paquetes de ' + line.name : 'I also need these packs of ' + line.name);
+          box.append(label);
+          li.append(box);
+        }
       }
       if (candidates.has(line.id)) {
         const es = section.dataset.locale === 'es-MX';
@@ -331,7 +368,7 @@ export function enhanceEstimate(section) {
     }
     const empty = !lines.length && !pending.childElementCount && !skipped.length;
     setText(returnPanel.querySelector('[data-return-message]'), message || (!result ? c.returnError : empty ? c.returnNone : ''));
-    returnSave.disabled = !lines.length;
+    allowSave();
     returnPanel.hidden = false;
     returnReview.setAttribute('aria-expanded', 'true');
     if (changedChoice) {
@@ -353,6 +390,7 @@ export function enhanceEstimate(section) {
     target.scrollIntoView({block:'center'});
   });
   function saveReturn() {
+    if (returnPanel.hidden || returnSave.disabled) return;
     const current = existingDraft(listKey, data => validSheet(data, 'list'));
     if (current === undefined || JSON.stringify(current) !== JSON.stringify(reviewedSheet)) {
       previewReturn(c.returnChanged);
@@ -683,8 +721,12 @@ export function enhanceEstimate(section) {
       }
       messages.append(direct ? '.' : ').');
     }
+    const message = missing.length === 1 ? c.missingOne : c.missingMany.replace('{n}', missing.length);
+    for (const note of section.querySelectorAll('[data-subtotal-missing]')) {
+      note.hidden = missing.length === 0;
+      setText(note, missing.length ? message : '');
+    }
     if (missing.length) {
-      const message = missing.length === 1 ? c.missingOne : c.missingMany.replace('{n}', missing.length);
       appendFields(message, missing);
     }
     if (incomplete.length) {

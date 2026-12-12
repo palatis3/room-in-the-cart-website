@@ -31,12 +31,22 @@ for (const market of markets) {
     const stock = tool.locator('[data-stock-summary]');
     await expect(stock).not.toContainText('Arroz');
     await added.locator('[name="have"]').fill('1/3');
-    await expect(stock).toContainText('Arroz · ⅓ ' + market.unit);
+    const es = market.locale === 'es-MX';
+    const label = amount => es
+      ? 'El cálculo supone que tienes 4 huevos, 0 jitomates y Arroz · ' + amount + ' en casa.'
+      : 'This assumes you have 4 eggs, 0 tomatoes, and Arroz · ' + amount + ' at home.';
+    await expect(stock).toHaveText(label(es ? '⅓ taza' : '⅓ cup'));
     await expect(food.last().locator('dd').last()).toHaveText('1⅙ ' + market.unit);
     await page.reload();
     await expect(tool.locator('[data-result-name]')).toHaveText('Prueba 1');
     await expect(food.last().locator('dd').last()).toHaveText('1⅙ ' + market.unit);
+    await expect(added.locator('[name="unit"]')).toHaveValue(market.unit);
+    await expect(stock).toHaveText(label(es ? '⅓ taza' : '⅓ cup'));
+    await added.locator('[name="have"]').fill('1');
+    await expect(stock).toHaveText(label(es ? '1 taza' : '1 cup'));
+    await expect(food.last().locator('dd').last()).toHaveText(es ? '½ taza' : '½ cup');
     await added.locator('[name="have"]').fill('2');
+    await expect(stock).toHaveText(label('2 ' + market.unit));
     await expect(food.last().locator('dd').last()).toHaveText(market.enough);
     await added.locator('[data-remove]').click();
     await expect(rows).toHaveCount(3);

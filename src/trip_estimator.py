@@ -158,9 +158,13 @@ def render(locale):
     balance_key = "available" if balance >= 0 else "over"
     balance_label = c[balance_key + "Partial"] if missing else c[balance_key]
     detail = c["complete"]
+    # Both subtotal links reserve the localized warning's actual wrapped height
+    # while the editor starts, even if the script is slow or unavailable.
+    missing_note = '<small data-subtotal-missing hidden></small>'
     if missing:
         message = c["missingOne"] if len(missing) == 1 else c["missingMany"].format(n=len(missing))
         detail = f'{message} ({", ".join(missing)}).'
+        missing_note = f'<small data-subtotal-missing>{escape(message)}</small>'
     summary = f'{c["known"]} {money(subtotal)}. {balance_label} {money(abs(balance))}. {detail}'
     options = ''.join(f'<option value="{v}"{" selected" if v == code else ""}>{v}</option>' for v in ("USD", "MXN"))
     sample_rows = {currency: records for currency, _, records in EXAMPLES.values()}
@@ -190,7 +194,7 @@ def render(locale):
         <div class="te-settings" inert><div class="te-field"><label for="trip-limit">{c["limit"]} (<span data-code>{code}</span>)</label>
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div>
-        <a class="te-entry-total" href="#trip-summary-heading"><span><span data-cost-label>Subtotal</span> <strong data-entry-subtotal>{money(subtotal)}</strong></span>
+        <a class="te-entry-total" href="#trip-summary-heading"><span><span data-cost-label>Subtotal</span> <strong data-entry-subtotal>{money(subtotal)}</strong>{missing_note}</span>
         <span>{local(locale, "See breakdown", "Ver desglose")} <span aria-hidden="true">↓</span></span></a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
@@ -198,7 +202,7 @@ def render(locale):
         <p class="te-scope">{c["scope"]}</p>
         <div class="te-actions"><button type="button" data-add>{c["add"]}</button>
         <button type="button" data-print-trip>{c["print"]}</button><button type="button" data-trip-reset>{c["reset"]}</button></div>
-        <a href="#trip-total" class="te-result-link"><span><span data-cost-label>Subtotal</span> <strong data-editor-subtotal>{money(subtotal)}</strong></span>
+        <a href="#trip-total" class="te-result-link"><span><span data-cost-label>Subtotal</span> <strong data-editor-subtotal>{money(subtotal)}</strong>{missing_note}</span>
         <span>{local(locale, "Review my total", "Revisar el total")} <span aria-hidden="true">→</span></span></a>
         <button type="button" data-return-review aria-expanded="false" aria-controls="return-panel" aria-describedby="trip-review-hint" hidden>{c["returnReview"]}</button>
         <p id="trip-review-hint">{t("Your grocery list changes only when you save the items you review here.", "Tu lista del súper solo cambia cuando guardas los productos que revisas aquí.")}</p>

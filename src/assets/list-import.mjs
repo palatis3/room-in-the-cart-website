@@ -1,5 +1,5 @@
 import {pickupBasis, pickupLabel} from './worksheet-quantity.mjs';
-import {combinedQuantity, contribution, itemKey, obsoleteParts, remainingQuantity} from './list-quantities.mjs';
+import {combinedQuantity, contribution, itemKey, packageName, obsoleteParts, remainingQuantity} from './list-quantities.mjs';
 import {addRecipeShortages, planImport, readDraft, undoListImport, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
 const listKey = worksheetKey('list');
@@ -44,14 +44,6 @@ function describeExisting(row) {
   return [sourceName(row.recipeSource?.recipeKey), languageName(rowLocale(row)), ...row.values.slice(0,2), state].filter(Boolean).join(' · ') + amounts;
 }
 
-// This key can only ask for a review. Leave amounts, names and package
-// sizes intact. An uncertain match must never enable a combined purchase.
-function restockName(name) {
-  const part = /^([^()]+)\(([^()]+)\)\s*$/u.exec(name);
-  if (!part || !/\b(?:bags?|boxes|box|packs?|cartons?|cans?|bottles?|bolsas?|cajas?|paquetes?|latas?|botellas?|kg|g|ml|l|lb|oz)\b/i.test(part[2])) return itemKey(name);
-  return itemKey(part[1]);
-}
-
 function inspection(lines, recipe, sheet) {
   const active = validSheet(sheet, 'list') && !sheet.sampleOnly ? sheet.rows.filter(row => row.values[0].trim()) : [];
   const key = recipe.recipeKey || JSON.stringify([recipe.locale,recipe.name.trim().normalize('NFC')]);
@@ -64,7 +56,7 @@ function inspection(lines, recipe, sheet) {
     const included = !!prior && prior.quantity === line.quantity && prior.name === line.name;
     const same = own || legacy || joined;
     const matches = same ? [] : active.filter(row => itemKey(row.values[0]) === itemKey(line.name) ||
-      (key.startsWith('restock:') && restockName(row.values[0]) === restockName(line.name)));
+      (key.startsWith('restock:') && packageName(row.values[0]) === packageName(line.name)));
     if (same && (same.values[0] !== line.name.trim() || same.values[1] !== line.quantity.trim()) &&
         (same.checked || same.picked || same.partial || same.values[0] !== same.recipeSource?.name ||
          same.values[1] !== same.recipeSource?.quantity)) matches.push(same);
