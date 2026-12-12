@@ -377,6 +377,7 @@ def render(locale):
 {t("Planned U.S. App Store price. Apple shows the final price. Free is planned for Mexico. You can’t buy Household in the Mexico App Store. No launch date yet.", "Precio previsto en la App Store de Estados Unidos. Apple muestra el precio final. El plan gratis llegará a México. En la App Store de México no puedes contratar Hogar. Aún no hay fecha de lanzamiento.")}</p>
 <p class="hh-seat">{t("The payer chooses up to two named adult planners. Apple renews yearly until the payer cancels.", "Quien paga asigna hasta dos lugares, cada uno a nombre de una persona adulta. El plan se renueva cada año hasta que lo cancele.")}</p>
 <div class="hh-entry-actions"><a class="button" href="#oats-substitute">{t("See Ana’s oat request", "Ver qué avena pidió Ana")} <span aria-hidden="true">↓</span></a>
+<a href="#saved-week">{t("Try a week of dinners", "Probar el menú semanal")}</a>
 <a href="#hh-plans">{t("Compare plans", "Ver planes")}</a></div>
 <nav class="hh-offer-links" aria-label="{t("Membership help", "Ayuda de la membresía")}"><a href="#hh-seats">{t("Who needs a seat?", "¿Quién ocupa un lugar?")}</a><a href="#hh-restore">{t("Restore a purchase", "Restaurar compra")}</a></nav></aside></header>
 {oats_request(locale)}

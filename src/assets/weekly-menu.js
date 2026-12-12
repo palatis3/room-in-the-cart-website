@@ -293,7 +293,6 @@ function ingredientFinder(locale, state, personal) {
     <p>${t('Choose from 13 foods. Enter 0 for none. Leave out anything you’ve set aside.', 'Elige entre 13 alimentos. Usa 0 si no tienes. Descuenta lo que ya apartaste.')} <span data-finder-example>${t('Example for two · 1 can of beans and 4 tortillas leave just the cheddar to buy.', 'Ejemplo para dos · Con tortillas, queso y cebolla solo faltan los frijoles para las enfrijoladas.')}</span></p>
     <p class="wm-locale-note">${t('Menus and dinner amounts are saved separately for each language in this browser.', 'Este navegador guarda el menú y las cantidades de cada idioma por separado.')}</p></div>
     <p class="wm-pantry-source" data-finder-source hidden></p>
-    <section data-finder-date-help hidden></section>
     <a class="wm-results-jump" data-jump-matches tabindex="0" ${first ? 'href="#wm-result-' + h(first.id) + '"' : 'hidden'}>${t('See dinner suggestions', 'Ver las cenas sugeridas')} <span aria-hidden="true">↓</span></a>
     <fieldset class="wm-static wm-finder-lock" disabled>
     <form class="wm-match-form">${foodFields(locale,foods)}
@@ -302,6 +301,7 @@ function ingredientFinder(locale, state, personal) {
       <label><span data-day-servings-label>${dinnerServingsLabel(locale, 0)}</span><select id="wm-match-servings" aria-describedby="wm-servings-by-day">${servingOptions(state.nights[0].servings)}</select></label>
       <p id="wm-servings-by-day">${t('Each day keeps its own serving count.', 'Cada día conserva su número de porciones.')}</p></div>
     </form></fieldset>
+    <section data-finder-date-help hidden></section>
     </div>
     <fieldset class="wm-suggestions wm-finder-lock" disabled>
     <div class="wm-match-options">

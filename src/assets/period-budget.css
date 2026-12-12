@@ -65,6 +65,12 @@
 .period-method > a { display: inline-block; }
 
 .period-sheet dl { margin: 0; }
+.period-sheet h3 { margin: 1.2rem 0 .45rem; font-size: 1.1rem; color: inherit; }
+@media screen and (max-width: 42rem) {
+  #main .period-guide .period-sheet h2 { font-size: 1.5rem; }
+  #main .period-guide .period-sheet > p { margin-block: .35rem .6rem; }
+  #main .period-guide .period-jumps { margin-top: .6rem; gap: .35rem; }
+}
 .period-state { display: none; }
 .state-as-planned { display: block; }
 .period-split:has(:is(#apply, #release, #over-budget)[open]) .state-as-planned { display: none; }

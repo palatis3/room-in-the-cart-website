@@ -625,6 +625,7 @@
 /* A third option needs its own row. Three amounts cannot fit beside
    a column of headings at phone widths or in the narrow desktop rail. */
 @media screen {
+  #main #pack-calculator .pc-price-check { margin-block: .5rem; }
   #main #pack-calculator .pc-trip-link:not([hidden]) {
     display: inline-flex; align-items: center; min-height: 44px; max-width: 100%;
     color: var(--ft-primary); font-weight: 740; text-underline-offset: .17em;

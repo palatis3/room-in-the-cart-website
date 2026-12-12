@@ -201,6 +201,8 @@
   }
   #main .hh-guide #hh-billing details + h3 { margin-top: 2.5rem; }
   #main .hh-guide #hh-billing #hh-seats { scroll-margin-block-start: min(5rem, 18vh); }
+  /* The sticky header already reserves space above a direct link. */
+  html[data-sticky-header] #main .hh-guide #hh-billing #hh-restore { scroll-margin-block-start: 0; }
   #main .hh-guide #hh-billing details:target {
     padding-inline: 1.1rem; background: var(--hh-pale); border-radius: 1.15rem; border-color: transparent;
   }

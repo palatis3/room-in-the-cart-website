@@ -87,6 +87,11 @@ for (const m of markets) {
       if (amount !== 2) await page.locator('#wm-match-servings').selectOption(String(amount));
       const source = page.locator('.wm-cook');
       await expect(source).toHaveAttribute('data-servings', String(amount));
+      const batch = es ? (3 * amount) + ' tortillas' : (4 * amount) + '–' + (6 * amount) + ' minutes';
+      const guide = source.locator('[data-batch-guide]');
+      await expect(guide).toContainText(batch);
+      if (!es) await expect(guide).toContainText('Add time for prep');
+      const planningNote = await guide.textContent();
       const ingredients = await source.locator('ul li').allTextContents();
       const steps = await source.locator('ol li').allTextContents();
       expect(steps).toHaveLength(3);
@@ -103,11 +108,13 @@ for (const m of markets) {
       await detail.locator('summary').click();
       await expect(detail.locator('ol li')).toHaveText(steps);
       await expect(detail.locator('ul li')).toHaveText(ingredients);
+      await expect(detail.locator('[data-batch-guide]')).toHaveText(planningNote);
       await expect(page.locator('[data-store-id]:checked')).toHaveCount(boxes);
       await page.reload();
       await detail.locator('summary').click();
       await expect(detail.locator('ol li')).toHaveText(steps);
       await expect(detail.locator('ul li')).toHaveText(ingredients);
+      await expect(detail.locator('[data-batch-guide]')).toHaveText(planningNote);
       await expect(page.locator('#worksheet > table tbody tr')).toHaveCount(boxes);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
       await page.goto(m.planner + '#ingredient-dinners');

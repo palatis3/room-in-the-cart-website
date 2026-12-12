@@ -93,6 +93,10 @@
   #main .fg-list #worksheet .fg-sheet-toolbar > :is(button,.fg-sheet-print button) {font-size:1rem}
   #main .fg-list #worksheet .fg-draft-note {font:520 .97rem/1.36 var(--text-face);color:var(--gr-soft);margin:.35rem 0}
   #main .fg-list #worksheet .fg-quick-grocery .fg-draft-note {color:var(--gr-green);font-weight:690; margin:0}
+  #main .fg-list #worksheet [data-partial-recap]:not([hidden]) {
+    display: block; margin-bottom: .4rem; padding: .55rem .75rem; border-radius: .8rem;
+    background: #edf5dd; color: #304925; line-height: 1.4; overflow-wrap: anywhere;
+  }
   #main .fg-list #worksheet #fg-have-help { color:var(--gr-soft); margin:.48rem 0 .68rem; line-height:1.38; }
   #main .fg-list #worksheet .trip-tools:not([hidden]) {
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.46rem; margin:.35rem 0 1rem;

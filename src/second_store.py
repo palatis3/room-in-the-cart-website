@@ -114,6 +114,7 @@ def render(locale):
 </fieldset>
 <div class="ss-pair">{field("one", t("One store (USD)", "Una tienda (MXN)"))}
 {field("split", t("Both stores combined (USD)", "Las dos juntas (MXN)"))}</div>
+<a class="ss-pack-prices" href="{route('calculator', locale)}#pack-heading">{t("Only have shelf prices? Compare pack sizes", "¿Solo tienes precios de anaquel? Compara los paquetes")} <span aria-hidden="true">→</span></a>
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("Both trips cover every item and amount on my list.", "Las dos opciones cubren todos los productos y cantidades de mi lista.")} <span data-ss-rounding hidden>{t("A larger pack can leave extra food.", "Si el paquete es más grande, puede sobrar comida.")}</span></span></label>
 <p id="ss-confirm-note" class="ss-error" hidden>{copy["incomplete"]}</p>
 <p class="ss-temporary">{t("Edits here reset when you reload the page.", "Al recargar la página, se borran tus cambios.")}</p>

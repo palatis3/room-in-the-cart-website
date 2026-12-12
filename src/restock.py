@@ -61,9 +61,9 @@ def render(locale):
         row_title = t(f"Example {index}", f"Ejemplo {index}")
         cards.append(f'''<fieldset data-restock-row data-unit-one="{singular}" data-unit-many="{plural}"><legend><span data-row-label>{row_title}</span><span data-row-name>{escape(name)}</span></legend>
 <label for="restock-{index}-food">{t("Food and pack size", "Alimento y tamaño del paquete")}
-<input id="restock-{index}-food" name="food" maxlength="100" value="{escape(name, quote=True)}" aria-describedby="restock-error-{index}"></label>
+<textarea id="restock-{index}-food" name="food" rows="2" maxlength="100" aria-describedby="restock-error-{index}">{escape(name)}</textarea></label>
 <div class="restock-fields">{"".join(inputs)}</div>
-<div class="restock-count-result"><div class="restock-result-line"><a class="restock-row-answer" href="#restock-results"><span data-row-answer>{t("To buy", "Por comprar")} · {buy} {unit}</span><span aria-hidden="true">&nbsp;→</span><span class="restock-status">{t(" · Review the shopping quantities", " · Revisar cuánto comprar")}</span></a>
+<div class="restock-count-result"><div class="restock-result-line"><a class="restock-row-answer" href="#restock-results"><span data-row-answer>{t("To buy", "Por comprar")} · {buy}&nbsp;{unit}</span><span aria-hidden="true">→</span><span class="restock-status">{t(" · Review the shopping quantities", " · Revisar cuánto comprar")}</span></a>
 <button type="button" data-restock-receive hidden aria-label="{receive.format(unit=singular)}. {shelf_action}">{receive.format(unit=singular)}</button></div>
 <p data-restock-math>{equation.format(shelf=shelf, held=held, incoming=incoming, covered=available+incoming, minimum=minimum)}</p></div>
 <p id="restock-error-{index}" class="restock-error" data-row-error></p></fieldset>''')

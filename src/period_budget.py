@@ -104,10 +104,11 @@ alt="{t('History offers Refresh saved periods and Plan a new period, and describ
 <section id="budget-choices" class="period-split" aria-labelledby="period-choices-title">{guide_offer(locale, "On iPhone, starting a shared budget for several trips uses Household.", "En iPhone, crear un presupuesto compartido para varias compras requiere el plan Hogar.")}
 <div class="period-sheet"><h2>{t("The week at a glance", "La semana en números")}</h2>
 <p>{t("Grocery budget", "Presupuesto del súper")} <strong>{full}</strong></p>
-<dl>{lines}</dl>{"".join(ledger_outcomes)}
+{"".join(ledger_outcomes)}
 <nav class="period-jumps" aria-label="{t('Try another Saturday total', 'Probar otro total del sábado')}">
 <a href="#over-budget">{t(f"What if I spend {money(larger_trip)}?", f"¿Y si gasto {money(larger_trip)}?")}</a>
-<a href="#release">{t("What if I skip the trip?", "¿Y si no voy al súper?")}</a></nav></div>
+<a href="#release">{t("What if I skip the trip?", "¿Y si no voy al súper?")}</a></nav>
+<h3>{t("Earlier in the week", "Al inicio de la semana")}</h3><dl>{lines}</dl></div>
 <div class="period-cases"><h2 id="period-choices-title">{t("What happens on Saturday?", "¿Qué cambia el sábado?")}</h2>
 {case_html}{budget_method}</div></section>
 <section class="period-reading" id="partial-budget"><h2>{t("When is the balance still an estimate?", "¿Cuándo falta confirmar cuánto queda?")}</h2>

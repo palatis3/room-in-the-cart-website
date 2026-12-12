@@ -66,15 +66,16 @@ def render(locale):
 <section class="sl-ticket gg-row" id="picking" tabindex="-1" aria-labelledby="sl-ticket-title">
 <div><p class="sl-kicker"><a class="guide-plan-link" href="{route('household', locale)}#hh-free-picking">{t("Household", "Plan Hogar")}</a> · {t("Live list", "Lista en vivo")}</p>
 <h2 id="sl-ticket-title">{t("Who has the last bag?", "¿Quién lleva la última bolsa?")}</h2>
-<p>{t("Try it here for free. At launch, live updates on iPhone use a U.S. Household plan. Both adults need internet and permission for the trip.", "Pruébalo aquí gratis. En el iPhone se necesita una suscripción a Hogar de EE. UU. con lista en vivo. Ambos adultos necesitan conexión y permiso para esa compra.")}</p>
-<p>{t("Mar shares the rice with Luis. Both can mark what they pick. Only Mar checks out.", "Mar comparte el arroz con Luis. Ambos marcan lo que llevan. Solo Mar paga en caja.")}</p>
-<p class="sl-plan-note">{t("An invited adult in Mexico can join without buying a plan. A planning seat is for menus. Mar decides which groceries to share.", "Una persona adulta invitada desde México puede unirse sin pagar. El lugar para planear es para los menús. Mar elige los productos que comparte.")}</p></div>
+<p>{t("Try it here for free. On iPhone, live lists need a U.S. Household plan.", "Pruébalo aquí gratis. En el iPhone, la lista en vivo requiere Hogar de EE. UU.")}</p>
+</div>
 <div class="gg-try-rice">
-<fieldset class="sl-choose"><legend>{t("Luis marked two bags of rice. Mar found the third, so Luis releases it.", "Luis marcó dos bolsas de arroz. Mar encontró la tercera y Luis la dejó libre.")}</legend>
-<label><input id="sl-last" type="checkbox" aria-controls="sl-bag-result">{t("Mark the last bag in Mar’s cart", "Marcar la última bolsa en el carrito de Mar")}</label></fieldset>
+<fieldset class="sl-choose"><legend>{t("Luis has two bags of rice. He lets Mar mark the third.", "Luis lleva dos bolsas de arroz y deja que Mar marque la tercera.")}</legend>
+<label><input id="sl-last" type="checkbox" aria-controls="sl-bag-result">{t("Mar picked up the last bag", "Mar lleva la última bolsa")}</label></fieldset>
 <div id="sl-bag-result" role="status" aria-atomic="true"><div class="sl-bag-outcome sl-two"><strong>{t("2 of 3 picked", "2 de 3 en el carrito")}</strong>
 <p>{t("One bag left on both live lists. Luis’s earlier text is a copy.", "Falta una bolsa en las dos listas en vivo. El mensaje anterior de Luis es una copia.")}</p></div>
-<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Both live lists update. The earlier text stays the same. Mar handles checkout.", "Ambas listas en vivo cambian. El mensaje anterior sigue igual. Mar se encarga de pagar.")}</p></div></div></div>
+<div class="sl-bag-outcome sl-last"><strong>{t("3 of 3 picked", "3 de 3 en el carrito")}</strong><p>{t("Both live lists update. The text stays the same. Mar handles checkout.", "Las listas cambian. El mensaje sigue igual. Mar se encarga de pagar.")}</p></div></div></div>
+<div class="sl-plan-note"><p>{t("Both adults need internet and permission for this trip. Mar chooses which groceries to share.", "Ambas personas necesitan internet y permiso para esta compra. Mar elige los productos que comparte.")}</p>
+<p>{t("An invited adult in Mexico can join without buying a plan. A planning seat is for menus.", "Una persona adulta invitada desde México puede unirse sin pagar. El lugar para planear es para los menús.")}</p></div>
 </section>
 
 <section class="sl-case" id="sl-picking-steps" aria-labelledby="sl-picking-title">

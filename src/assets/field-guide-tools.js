@@ -1113,7 +1113,25 @@ if (worksheet) {
       persist();
       status.textContent = t('Rows grouped by aisle. ', 'Se agruparon los renglones por pasillo. ') + status.textContent;
     });
+    const recap = worksheet.querySelector('[data-partial-recap]');
+    function updateRecap() {
+      const partials = [...rows.rows].filter(row => row.dataset.partial && row.querySelector('[data-edit-picked]'));
+      recap.hidden = !panel.hidden || !partials.length;
+      if (recap.hidden) {
+        recap.textContent = '';
+        return;
+      }
+      const first = partials[0];
+      const name = savedValue(fields(first)[0]).trim();
+      // Use the same, accepted quantity as the row. Long names, more than
+      // one partial item and priced packs need the full in-store breakdown.
+      const summary = partials.length === 1 && name.length <= 35 && !first.dataset.pricing
+        ? name + ' · ' + first.querySelector('[data-edit-picked]').textContent
+        : t('Partly picked items in Store mode: ', 'Productos con compra parcial en «En la tienda»: ') + partials.length;
+      if (recap.textContent !== summary) recap.textContent = summary;
+    }
     refreshStore = function () {
+      updateRecap();
       const prices = currentPrices();
       // Removing or replacing one size changes the quantity covered by the
       // remaining size, including while still in Edit list.
