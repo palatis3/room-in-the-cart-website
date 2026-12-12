@@ -277,7 +277,7 @@ def main():
     reused_assets = 0
     if args.manifest:
         manifest = json.loads(args.manifest.read_text())
-        files = [(name, data['sha256']) for name, data in manifest.items() if name not in {'_headers', '_worker.js'}]
+        files = [(name, data['sha256']) for name, data in manifest.items() if name not in {'_headers', '_worker.js', '_routes.json', '_redirects'}]
         reused_assets = sum(origin + '/' + name in immutable_digests for name, _ in files)
         def verify_file(item):
             name, expected_hash = item

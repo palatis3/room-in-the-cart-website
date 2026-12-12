@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import argparse
 import json
+import re
 import zipfile
 
 hosting = Path(__file__).resolve().parent
@@ -47,14 +48,41 @@ robots_text = (public / "robots.txt").read_text()
 announcement = "Sitemap: https://roominthecart.com/sitemap.xml"
 if robots_text.splitlines() != ["User-agent: *", "Allow: /"] + ([announcement] if public_indexing else []):
     raise ValueError(f"robots.txt disagrees with {args.indexing} release")
-for special in ("_worker.js", "_headers"):
-    if special in assets:
-        raise ValueError(f"Conflicting deployment config in dist: {special}")
-    assets[special] = hosting / special
+# Keep the current build's resources off the function quota. Old fingerprints
+# still need the worker's safe redirect, and public builds distinguish hosts.
+versions = {name.split("/")[2] for name in assets if name.startswith("assets/v/")}
+if len(versions) != 1 or not re.fullmatch("[0-9a-f]{24}", next(iter(versions))):
+    raise ValueError("Expected a single release asset fingerprint")
+current = f"/assets/v/{versions.pop()}/*"
+routes = {"version": 1, "include": ["/*"], "exclude": [] if public_indexing else [current]}
+headers = (hosting / "_headers").read_text()
+if not public_indexing:
+    headers += f"\n{current}\n  Cache-Control: public, max-age=31536000, immutable\n"
+
+# When Pages serves the static site without the worker, old links must still
+# work. An external _redirects rule would also forward private query strings.
+redirects = []
+for pair in guide_routes:
+    for route in pair.values():
+        if "old" in route:
+            for prefix in (route["old"].rstrip("/"), route["old"]):
+                redirects.append(f'{prefix} {route["path"]} 301')
+for address in ("/support", "/privacy", "/es/soporte", "/es/privacidad"):
+    contact = "/es/contacto/" if address.startswith("/es/") else "/contact/"
+    redirects.extend(f"{address}{slash} {contact} 200" for slash in ("", "/"))
+
+config = {
+    "_headers": headers.encode(),
+    "_routes.json": (json.dumps(routes) + "\n").encode(),
+    "_redirects": ("\n".join(redirects) + "\n").encode(),
+    "_worker.js": (hosting / "_worker.js").read_bytes(),
+}
+if assets.keys() & config.keys():
+    raise ValueError(f"Conflicting deployment config in dist: {sorted(assets.keys() & config.keys())}")
 manifest = {}
 with zipfile.ZipFile(archive_path.with_suffix(".partial"), "w", compression=zipfile.ZIP_DEFLATED) as archive:
-    for relative, local in sorted(assets.items()):
-        data = local.read_bytes()
+    for relative in sorted(assets.keys() | config.keys()):
+        data = config[relative] if relative in config else assets[relative].read_bytes()
         if relative == "_worker.js" and public_indexing:
             marker = b"const publicIndexing = false;"
             if data.count(marker) != 1:

@@ -84,6 +84,12 @@ Prelaunch is the default for every normal build and package. Marketing pages and
 
 English and Spanish each have direct task URLs. The earlier 12 guide URLs redirect permanently to the corresponding new page in one hop. The worker preserves the query string, and an existing fragment is inherited by the browser. Maintain the mappings in `hosting/_worker.js` and the test inventory in `tests/guide-routes.json` when URLs change. The help shortcuts keep their existing localized destinations on the Vercel help site.
 
+### Static delivery and link recovery
+
+Upload all four configuration files in the ZIP together. During prelaunch, `_routes.json` sends the current fingerprinted asset directory straight to Pages. Its `_headers` rule keeps the immutable cache policy and sitewide noindex directive. HTML, old asset URLs and aggregate counts still use the worker. Public builds route all requests through the worker so preview and live indexing policies stay separate.
+
+If Pages falls back to static delivery, `_redirects` maps both forms of every former guide URL. Help and Privacy aliases use an internal rewrite to Contact. That page opens the matching document with only a recognized language preference and no referrer. With scripts off, use its direct Help and Privacy links. The usual worker response is still a single redirect. The live verifier continues to require that response.
+
 ### Asset caching
 
 HTML, robots.txt, the sitemap and the original `/assets/` URLs revalidate on each use. The build gives browser resources a versioned path derived from the complete asset inventory, its transformation code and the indexing mode. Shared CSS, JavaScript imports, fonts, social images and responsive image candidates use the same version. Successful versioned assets can stay in a browser cache for one year. A resource first requested from a retired version redirects temporarily to its current stable path when that file still exists. The redirect and missing resources send `Cache-Control: no-store`.

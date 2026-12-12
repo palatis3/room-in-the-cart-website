@@ -70,7 +70,8 @@ def exercise(folder, faulty):
 
     inventory = folder / 'manifest.json'
     report = folder / 'report.json'
-    inventory.write_text(json.dumps(manifest))
+    config = {name: {'sha256': 'config-only'} for name in ('_headers', '_redirects', '_routes.json', '_worker.js')}
+    inventory.write_text(json.dumps({**manifest, **config}))
     argv = ['verify_site', '--manifest', str(inventory), '--output', str(report), '--preview-origin', PREVIEW]
     with patch.object(verify_site, 'fetch', fetch), patch.object(sys, 'argv', argv), redirect_stdout(StringIO()):
         failed = verify_site.main()
