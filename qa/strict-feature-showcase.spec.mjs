@@ -58,6 +58,35 @@ for (const [lang, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']
     await expect(current).toHaveAttribute('data-sample','shop');
   });
 
+  test('guide links keep the dinner heading in view after a late layout change in ' + lang, async ({page}) => {
+    await page.setViewportSize({width:390, height:844});
+    await page.addInitScript(() => {
+      // Reproduce a late shift in an earlier guide section on the frame after
+      // focus. Disable browser anchoring to exercise the site's own recovery.
+      if (location.hash !== '#pantry-dinner') return;
+      document.addEventListener('focusin', event => {
+        if (!event.target.matches('#pantry-dinner h2')) return;
+        requestAnimationFrame(() => {
+          document.documentElement.style.overflowAnchor = 'none';
+          document.querySelector('#record-food').style.paddingBottom = '120vh';
+          document.documentElement.dataset.guideShift = 'true';
+        });
+      });
+    });
+    await page.goto(path + '#iphone-features');
+    const frame = page.locator('.fl-evidence');
+    await frame.locator('[data-step="1"]').click();
+    const dinner = frame.locator('[data-sample=dinner] .fl-lesson');
+    await expect(dinner).toBeVisible();
+    await dinner.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('data-guide-shift','true');
+    const heading = page.locator('#pantry-dinner h2');
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ratio:1});
+    await expect.poll(() => heading.evaluate(h => h.getBoundingClientRect().top >=
+      document.querySelector('.site-header').getBoundingClientRect().bottom - 1)).toBeTruthy();
+  });
+
   test('explicit chapter links override old search terms in ' + lang, async ({page}) => {
     await page.goto(path);
     const search = page.getByRole('searchbox');

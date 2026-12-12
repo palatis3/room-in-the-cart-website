@@ -20,6 +20,10 @@ for (const market of [
       await page.locator('.fg-related-link[href="' + path + '"]').click();
       await expect(page).toHaveURL(url => url.pathname === path);
       const shot = page.locator('.grocery-shot a[data-zoom]');
+      if (key === 'shared') {
+        await expect(page.locator('.ks-hero .grocery-shot figcaption')).toContainText(market.locale === 'en-US' ? 'dated copy' : 'copia con fecha');
+        await expect(page.locator('#copy .gg-share-art img')).toHaveAttribute('src', /grocery-pear-share[.]webp$/);
+      }
       const prefix = '/screens/' + market.locale + '/grocery-' + key;
       await expect(shot.locator('img')).toHaveAttribute('src', new RegExp(prefix + '-350[.]webp$'));
       await shot.press('Enter');

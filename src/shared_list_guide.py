@@ -39,7 +39,7 @@ def render(locale):
         t("Text a copy or shop together?", "¿Mandas una copia o compran juntos?"),
         t("Luis has two bags of rice. Mar can pick up the last one. A dated copy tells her what’s missing. With Household, both see when it’s in the cart.",
           "Luis lleva dos bolsas de arroz y Mar puede traer la tercera. Una copia con fecha le dice qué falta. Con Hogar, los dos ven cuándo está en el carrito."),
-        actions, art, access="shared")
+        actions, stories.grocery_screen(locale, "shared"), access="shared")
     return f'''<article class="sl-guide gg-guide wrap">
 {opening}
 
@@ -54,7 +54,7 @@ def render(locale):
 <li>{t("Tap <strong>Choose how to send</strong> and pick a recipient. Send a new copy if anything changes.", "Toca <strong>Elegir cómo enviarlo</strong> y elige a quién mandarlo. Si algo cambia, envía otra copia.")}</li>
 </ol>
 {link("list", "Make my list in this browser", "Hacer mi lista en este navegador", "#worksheet")}</div>
-{stories.grocery_screen(locale, "shared")}</div>
+{art}</div>
 
 <div class="gg-message"><p class="gg-eyebrow">{t("Luis texts Mar", "Luis le escribe a Mar")}</p>
 <blockquote><time datetime="2026-11-08T17:20">{t("Nov 8 · 5:20 p.m.", "8 nov · 5:20 p. m.")}</time>
