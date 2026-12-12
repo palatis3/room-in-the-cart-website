@@ -112,3 +112,12 @@
 .ss-transfer label:has(:checked) {background:#e5f4ca; border-color:#41692f; color:#244822}
 .ss-transfer input {margin:0;accent-color:var(--plum)}
 .ss-transfer label:has(:focus-visible) {outline:3px solid var(--focus);outline-offset:3px}
+
+.ss-from-packs, .ss-with-time { margin: .5rem 0; line-height: 1.4; }
+.ss-with-time { font-weight: 700; color: #30532a; }
+.ss-layout [data-ss-fees-link]:not([hidden]) {
+  display: inline-flex; min-height: 44px; align-items: center; margin-inline-end: 1rem;
+  color: var(--plum); font-weight: 730;
+}
+#main #ss-fees { scroll-margin-top: 8.5rem; }
+@media print { [data-ss-fees-link] { display:none !important; } }

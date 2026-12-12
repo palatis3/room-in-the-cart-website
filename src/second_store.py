@@ -38,7 +38,9 @@ def render(locale):
         "adjustedSave": t("Including time, two stops save {value}.", "Si cuentas tu tiempo, dos paradas te ahorran {value}."),
         "adjustedLoss": t("Including time, one stop saves {value}.", "Si cuentas tu tiempo, una parada te ahorra {value}."),
         "adjustedTie": t("Counting your extra time, the two options break even.", "Al contar tu tiempo extra, las dos opciones quedan a la par."),
-        "start": t("Compare my totals", "Comparar mis totales"),
+        "start": t("Use my prices", "Usar mis precios"),
+        "mixedExample": t("Still using sample costs", "Aún hay gastos de ejemplo"),
+        "feesMissing": t("Include tolls and parking, or enter 0 for no fees.", "Anota las casetas y el estacionamiento, o escribe 0 si no pagas cargos."),
         "sampleWithWindow": t("Sample costs · Your time limit", "Gastos de ejemplo · Tu tiempo disponible"),
         "myResult": t("Your comparison", "Tu comparación"),
         "example": t("Two-store example", "Ejemplo con dos tiendas"),
@@ -88,9 +90,16 @@ def render(locale):
     return f'''<article class="ss-page wrap">
 {opening}
 <section id="second-store-calculator" aria-labelledby="ss-calc-title"><div class="ss-topline"><h2 id="ss-calc-title">{t("Grocery totals", "Totales del súper")}</h2>
-<span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
+<span><span data-ss-example>{t("Example", "Ejemplo")} · </span>{t("USD · Miles", "MXN · Kilómetros")}</span></div>
 <form class="ss-layout" id="ss-inputs" tabindex="-1" autocomplete="off" novalidate aria-label="{t("Compare your two trips", "Compara tus dos recorridos")}">
 <fieldset class="ss-baskets" data-ss-edit hidden><legend class="ss-sr">{t("Grocery totals", "Totales del súper")}</legend>
+<p class="ss-from-packs" data-ss-no-packs hidden>{t("The pack prices didn’t carry over. Enter your totals below.", "No se pudieron pasar los precios. Anota tus totales abajo.")}</p>
+<fieldset class="ss-transfer" data-ss-packs hidden>
+<legend>{t("Which pack is at your usual store?", "¿Qué paquete hay en tu tienda habitual?")}</legend>
+<label><input type="radio" name="localPack" value="0">{t("Only A", "Solo A")} <strong data-ss-price></strong></label>
+<label><input type="radio" name="localPack" value="1">{t("Only B", "Solo B")} <strong data-ss-price></strong></label>
+<p class="ss-from-packs">{t("One size or a mix covers the amount you need. Before travel, both stores cost", "Una opción o la combinación cubre lo que necesitas. Antes del traslado, las dos tiendas suman")} <strong data-ss-mix></strong>.</p>
+</fieldset>
 <fieldset class="ss-transfer" data-ss-estimate hidden>
 <legend>{t("Does your estimate cover one store or both?", "¿Tu cálculo es de una tienda o de las dos?")} <strong data-ss-amount></strong></legend>
 <label><input type="radio" name="estimateStores" value="one">{t("One store", "Una tienda")}</label>
@@ -106,12 +115,13 @@ def render(locale):
 <h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3>
 <p class="ss-time-math" data-ss-time-math>{time_math}</p>
 <p class="ss-verdict-note" data-ss-note>{initial_note}</p><p class="ss-window-result" data-ss-window-result hidden></p>
+<a class="ss-fee-jump" data-ss-fees-link hidden href="#ss-fees">{t("Enter fees", "Anotar cargos")} ↓</a>
 <a class="ss-time-jump" data-ss-edit hidden href="#ss-count-time">{t("Adjust my time", "Ajustar mi tiempo")}&nbsp;↓</a></section>
 <div class="ss-entry" data-ss-edit hidden>
 <fieldset><legend>{t("Add the detour", "Agrega el desvío")}</legend>
 {field("distance", t("Extra miles, round trip", "Kilómetros extra de ida y vuelta (km)"))}
 <div class="ss-pair">{field("rate",t("Driving cost per mile (USD)", "Tu costo por kilómetro (MXN)"),t("For example, $3 per gallon ÷ 30 mpg = $0.10 per mile.", "Por ejemplo, $24 por litro ÷ 12 km por litro = $2 por km."))}
-{field("fees",t("Tolls, parking and fees (USD)", "Casetas, estacionamiento y cargos (MXN)"))}</div>
+{field("fees",t("Tolls, parking and fees (USD)", "Casetas, estacionamiento y cargos (MXN)"),t("No fees? Enter 0.", "Si no hay cargos, escribe 0."))}</div>
 </fieldset>
 <fieldset><legend>{t("Time for the extra stop", "Tiempo para la segunda parada")}</legend>
 <label class="ss-check"><input type="checkbox" id="ss-check-window" name="checkWindow" aria-controls="ss-window-input"><span>{t("Check if I have time for this stop", "Ver si me da tiempo de hacer la parada")}</span></label>
@@ -127,6 +137,7 @@ def render(locale):
 <dl class="ss-route-totals">
 {result("oneStop", t("One stop", "Una parada"))}
 {result("twoStops", t("Two stops, including the detour", "Dos paradas, con el desvío"))}</dl>
+<p class="ss-with-time" data-ss-adjusted-total hidden></p>
 <dl class="ss-ledger">
 {result("grocery", t("Grocery difference before travel", "Diferencia en el súper antes del traslado"))}
 {result("travel", t("Extra driving and fees", "Traslado y cargos extra"))}

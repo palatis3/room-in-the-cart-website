@@ -75,18 +75,55 @@ export function enhanceSecondStore(section) {
   const adjustedRow = section.querySelector('[data-ss-result="net"]').closest('div');
   const formatted = value => formatMoney(value, currency, locale);
   const estimateNote = section.querySelector('[data-ss-estimate]');
+  const examples = section.querySelector('[data-ss-example]');
+  const localChoice = form.querySelector('[data-ss-packs]');
+  const packWarning = form.querySelector('[data-ss-no-packs]');
+  const feeLink = form.querySelector('[data-ss-fees-link]');
+  const totalWithTime = form.querySelector('[data-ss-adjusted-total]');
+  const fromPacks = location.hash === '#compare-packs';
+  let offers;
+  if (fromPacks) {
+    // A copied link or a blocked storage request must never imply that
+    // this calculator's example is the shopper's pack comparison.
+    const key = 'roominthecart:compare-stops:v1';
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (pending?.currency === currency && Array.isArray(pending.amounts) &&
+          pending.amounts.length === 3 && pending.amounts.every(value =>
+            typeof value === 'string' && value.length <= fields.one.maxLength && /^\d+\.\d{2}$/.test(value))) {
+        offers = pending.amounts;
+      }
+    } catch { /* The editable blank form remains usable. */ }
+  }
   const transfer = /^#estimate=(USD|MXN),(\d+\.\d{2})$/.exec(location.hash);
   const fromEstimate = transfer && transfer[1] === currency && transfer[2].length <= fields.one.maxLength;
+  const edited = new Set();
+  function usePersonalAmounts() {
+    examples.hidden = true;
+    for (const name of Object.keys(places)) {
+      if (!edited.has(name)) fields[name].value = '';
+    }
+    if (!edited.has('complete')) fields.complete.checked = false;
+    if (!edited.has('countTime') && !edited.has('hourly')) fields.countTime.checked = false;
+  }
   let placement = '';
   if (fromEstimate) {
-    for (const name of Object.keys(places)) fields[name].value = '';
+    usePersonalAmounts();
     estimateNote.querySelector('[data-ss-amount]').textContent = formatted(scaled(transfer[2], 2));
     fields.one.disabled = fields.split.disabled = fields.complete.disabled = true;
-    fields.complete.checked = false;
-    fields.countTime.checked = false;
     estimateNote.hidden = false;
+  } else if (fromPacks) {
+    usePersonalAmounts();
+    if (offers) {
+      localChoice.hidden = false;
+      localChoice.querySelectorAll('[data-ss-price]').forEach((node,i) =>
+        node.textContent = formatted(scaled(offers[i],2)));
+      localChoice.querySelector('[data-ss-mix]').textContent = formatted(scaled(offers[2],2));
+      fields.split.value = offers[2];
+      fields.one.disabled = fields.complete.disabled = true;
+    } else packWarning.hidden = false;
   }
-  const edited = new Set();
   let timer;
 
   function statement(value, prefix) {
@@ -109,11 +146,12 @@ export function enhanceSecondStore(section) {
     fields.minutes.disabled = extraMinutes.hidden;
     adjustedRow.hidden = !countTime;
     const isDefault = name => fields[name].value === fields[name].defaultValue;
-    const sampleCosts = estimateNote.hidden && complete && ['one', 'split', 'distance', 'rate', 'fees'].every(isDefault);
+    const sampleCosts = !examples.hidden && complete && ['one', 'split', 'distance', 'rate', 'fees'].every(isDefault);
     const example = sampleCosts && countTime && !checkWindow && isDefault('minutes') && isDefault('hourly');
-    origin.textContent = example ? copy.example : sampleCosts && checkWindow ? copy.sampleWithWindow : copy.myResult;
+    origin.textContent = examples.hidden ? copy.myResult :
+      example ? copy.example : sampleCosts && checkWindow ? copy.sampleWithWindow : copy.mixedExample;
     for (const [name, digits] of Object.entries(places)) {
-      const error = estimateNote.hidden || edited.has(name) ? result.errors[name] : undefined;
+      const error = !examples.hidden || edited.has(name) ? result.errors[name] : undefined;
       const input = fields[name];
       input.setAttribute('aria-invalid', String(Boolean(error)));
       const message = error === 'missing' ? copy.required
@@ -140,7 +178,14 @@ export function enhanceSecondStore(section) {
         .replace('{hourly}', formatted(hourly)).replace('{cost}', formatted(result.time));
       timeMath.textContent = minutes * hourly % 6000n === 0n ? formula.replace('≈', '=') : formula;
     }
+    totalWithTime.hidden = !countTime || result.time === null || result.twoStops === null;
+    totalWithTime.textContent = totalWithTime.hidden ? '' :
+      (locale === 'es-MX' ? 'Dos paradas con tu tiempo incluido · ' : 'Two stops including your time · ') +
+      formatted(result.twoStops + result.time);
+    const needsFees = complete && result.grocery !== null && result.driving !== null && !!result.errors.fees;
+    feeLink.hidden = !needsFees;
     if (!complete) note.textContent = copy.incomplete;
+    else if (needsFees) note.textContent = copy.feesMissing;
     else if (result.cash === null) note.textContent = copy.pending;
     else if (!countTime) note.textContent = copy.cashOnly;
     else if (result.time === null) note.textContent = copy.timePending;
@@ -169,6 +214,11 @@ export function enhanceSecondStore(section) {
   }
 
   form.addEventListener('input', event => {
+    if (event.target.name === 'localPack' && offers) {
+      fields.one.value = offers[event.target.value];
+      fields.one.disabled = fields.complete.disabled = false;
+      fields.complete.checked = false;
+    }
     if (event.target.name === 'estimateStores') {
       const selected = event.target.value;
       // Reversing the choice swaps both entered totals without erasing edits.
@@ -179,6 +229,9 @@ export function enhanceSecondStore(section) {
       fields.complete.checked = false;
     }
     edited.add(event.target.name);
+    // Adjusting one sample value keeps the worked example, explicitly labeled.
+    // Entering both of your own totals drops every untouched sample assumption.
+    if (!examples.hidden && edited.has('one') && edited.has('split')) usePersonalAmounts();
     update(true);
   });
   form.addEventListener('submit', event => event.preventDefault());
@@ -186,7 +239,10 @@ export function enhanceSecondStore(section) {
     form.reset();
     fields.one.disabled = fields.split.disabled = fields.complete.disabled = false;
     edited.clear();
-    estimateNote.hidden = true;
+    examples.hidden = false;
+    estimateNote.hidden = localChoice.hidden = packWarning.hidden = true;
+    placement = '';
+    if (location.hash === '#compare-packs') history.replaceState(history.state, '', '#ss-inputs');
     if (fromEstimate && location.hash.startsWith('#estimate=')) history.replaceState(history.state, '', '#ss-inputs');
     update(true);
   });
@@ -194,10 +250,18 @@ export function enhanceSecondStore(section) {
   section.querySelectorAll('[data-ss-edit]').forEach(element => { element.hidden = false; });
   section.querySelector('[data-ss-fallback]').hidden = true;
   const start = section.closest('article').querySelector('[data-ss-start]');
+  function startPersonalTrip() {
+    if (examples.hidden) return;
+    usePersonalAmounts();
+    update(true);
+  }
+  start.addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) startPersonalTrip();
+  });
   start.href = '#ss-inputs';
   start.firstElementChild.textContent = copy.start;
   section.dataset.enhanced = '';
-  if (fromEstimate) {
+  if (fromEstimate || fromPacks) {
     // site.js measures the sticky header after this module. Show the heading
     // and transfer note once its scroll padding has been set.
     const showEstimate = () => {

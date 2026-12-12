@@ -31,10 +31,16 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
     // Two units of extra travel at 0.75 plus a 0.50 fee exactly offset a 2.00 grocery saving.
     await field('one').fill('12');
     await field('split').fill('10');
+    await expect(field('complete')).not.toBeChecked();
+    await expect(field('fees')).toHaveValue('');
+    await expect(field('count-time')).not.toBeChecked();
+    await field('complete').check();
     await field('distance').fill('2');
     await field('rate').fill(mx ? '0,75' : '0.75');
     await field('fees').fill(mx ? '0,50' : '0.50');
     await field('count-time').focus();
+    await page.keyboard.press('Space');
+    await expect(field('count-time')).toBeChecked();
     await page.keyboard.press('Space');
     await expect(field('count-time')).not.toBeChecked();
     await amount('grocery', 200);
@@ -145,7 +151,7 @@ for (const [i, locale] of ['en-US', 'es-MX'].entries()) {
 
     await section.locator('#ss-count-time').uncheck();
     await section.locator('#ss-distance').fill(mx ? '30' : '20');
-    await expect(section.locator('[data-ss-origin]')).toHaveText(mx ? 'Tu comparación' : 'Your comparison');
+    await expect(section.locator('[data-ss-origin]')).toHaveText(mx ? 'Aún hay gastos de ejemplo' : 'Still using sample costs');
     await expect(section.locator('#ss-outcome')).toContainText(mx ? /Una sola parada.*MXN.27.00/ : /One stop.*USD.3.00/);
     await expect(net).toBeHidden();
     await expect(section.locator('#ss-minutes')).toBeDisabled();

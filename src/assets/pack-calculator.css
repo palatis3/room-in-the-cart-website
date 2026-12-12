@@ -374,6 +374,8 @@
   .pack-calculator .pc-presets {
     justify-content: flex-start;
   }
+}
+@container pack-outcome (max-width:32rem) {
   .pack-calculator table,
   .pack-calculator caption,
   .pack-calculator tbody,
@@ -519,29 +521,29 @@
   .pc-outcome { container: pack-outcome / inline-size; }
 }
 @container pack-outcome (22rem <= width <= 32rem) {
-  .pack-calculator table {
+  .pack-calculator table:not(:has([data-offer=mix])) {
     display: grid;
     grid-template-columns: minmax(0,1.32fr) repeat(2,minmax(0,1fr));
     align-items: stretch;
   }
   .pack-calculator caption { grid-column: 1 / -1; }
-  .pack-calculator table :is(thead, tbody) {
+  .pack-calculator table:not(:has([data-offer=mix])) :is(thead, tbody) {
     display: contents;
     position: static; width: auto; height: auto; overflow: visible; clip-path: none;
   }
-  .pack-calculator table tr {
+  .pack-calculator table:not(:has([data-offer=mix])) tr {
     display: grid; grid-row: 2 / span 5; grid-template-rows: subgrid;
     padding: 0; border: none;
   }
-  .pack-calculator thead tr { grid-column: 1; }
-  .pack-calculator tr[data-offer=A] { grid-column: 2; }
-  .pack-calculator tr[data-offer=B] { grid-column: 3; }
-  .pack-calculator table tr > :is(td, th) {
+  .pack-calculator table:not(:has([data-offer=mix])) thead tr { grid-column: 1; }
+  .pack-calculator table:not(:has([data-offer=mix])) tr[data-offer=A] { grid-column: 2; }
+  .pack-calculator table:not(:has([data-offer=mix])) tr[data-offer=B] { grid-column: 3; }
+  .pack-calculator table:not(:has([data-offer=mix])) tr > :is(td, th) {
     display: flex; justify-content: flex-end; align-items: center; min-width: 0;
     padding: .55rem .25rem; border-bottom: 1px solid var(--pc-line); text-align: end;
   }
-  .pack-calculator table thead th { justify-content: start; text-align: start; }
-  .pack-calculator .pc-cell-label { display: none; }
+  .pack-calculator table:not(:has([data-offer=mix])) thead th { justify-content: start; text-align: start; }
+  .pack-calculator table:not(:has([data-offer=mix])) .pc-cell-label { display: none; }
 }
 
 .pc-guide-example { display: none; }
