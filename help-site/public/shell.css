@@ -157,6 +157,32 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
   .floating-top img { display: none; }
   .floating-top span { display: inline; }
 }
+/* Float in the existing gap between Home and Grocery list on a small
+   sticky header. No new row, and nothing covers the page being read. */
+@media screen and (max-width:420px) {
+  html[data-sticky-header][data-return-strip="phone"] .header-row {
+    width: calc(100% - 1rem);
+    column-gap: .25rem;
+  }
+  html[data-sticky-header][data-return-strip="phone"] .site-header a.list-shortcut {
+    padding-inline: clamp(.25rem, 10vw - 2.1rem, .65rem);
+  }
+  html[data-sticky-header][data-return-strip="phone"] .header-identity .brand {
+    font-size: 1rem;
+    gap: .22rem;
+  }
+}
+@media screen {
+  html[data-return-strip][data-sticky-header] .floating-top[data-pear-slot]:not([hidden]) {
+    z-index: 11;
+    width: 44px;
+    height: 44px;
+    left: var(--pear-x);
+    top: var(--pear-y);
+    bottom: auto;
+    translate: none;
+  }
+}
 @media print { .floating-top { display: none !important; } }
 @media screen and (scripting: none) and (max-width: 420px) {
   /* A fixed HTML return still leaves room below the last footer link without JS. */
@@ -191,7 +217,8 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
 
 /* Align long Help titles clear of the pear. The entire row still opens. */
 @media screen and (max-width:420px) and (min-width:16em) {
-  main .answers .answer > summary { padding-inline-start: calc(64px - max(16px, 4vw)); gap: .5rem; }
+  main .answers .answer > summary {gap:.5rem}
+  html:not([data-sticky-header]) main .answers .answer > summary {padding-inline-start:calc(64px - max(16px, 4vw))}
 }
 @media screen {
   html[data-sticky-header] { scroll-padding-top: calc(var(--site-header-height) + 8px); }

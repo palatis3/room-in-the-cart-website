@@ -71,7 +71,9 @@ for (const [index,path] of ['/free/', '/es/plan-gratis/'].entries()) {
     await expect(page.locator('.floating-top:visible')).toHaveCount(1);
     await expect.poll(async () => options.evaluateAll(rows => {
       const header = document.querySelector('.site-header').getBoundingClientRect();
-      const floor = document.querySelector('.floating-top').getBoundingClientRect().top - 2;
+      const pear = document.querySelector('.floating-top').getBoundingClientRect();
+      // A return link inside the header leaves the full screen below it usable.
+      const floor = pear.bottom <= header.bottom ? innerHeight : pear.top - 2;
       return Math.round(Math.min(...rows.map(row => {
         const r = row.getBoundingClientRect();
         return Math.min(floor - r.bottom, r.top - header.bottom, r.height - 44);

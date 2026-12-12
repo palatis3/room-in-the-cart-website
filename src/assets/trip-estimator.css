@@ -43,7 +43,7 @@
 #trip-estimator h3 { margin: 1rem 0 .5rem; font-size: 1.5rem; }
 #trip-estimator fieldset { min-width: 0; margin: 0 0 .6rem; border: 1px solid var(--divider); border-radius: .65rem; padding: .45rem .85rem .25rem; }
 #trip-estimator legend { padding: 0 .35rem; font-size: .95rem; font-weight: 650; color: var(--plum); }
-.te-row-fields { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,.8fr) minmax(0,1.25fr); gap: .45rem .8rem; }
+.te-row-fields { display: grid; grid-template-columns: minmax(0,2fr) minmax(5rem,.8fr) minmax(0,1.25fr); gap: .45rem .8rem; }
 .te-row-bottom, .te-actions { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: space-between; }
 .te-row-bottom { font-size: .98rem; }
 .te-row-bottom strong { margin-inline-start: .25rem; font-variant-numeric: tabular-nums; }
@@ -62,7 +62,7 @@
 .te-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 .te-next { display: inline-flex; align-items: center; min-height: 44px; margin-top: .8rem; }
 @container (max-width: 30rem) {
-  .te-row-fields { grid-template-columns: minmax(0,.8fr) minmax(0,1.15fr); }
+  .te-row-fields { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
   .te-row-fields .te-field:first-child { grid-column: 1 / -1; }
 }
 /* Align the inputs even when a translated label or an error fills several lines. */
@@ -70,7 +70,7 @@
   display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;
 }
 .te-row-fields label, .te-settings label { align-self: end; }
-@container (max-width: 13.5rem) {
+@container (max-width: 16rem) {
   .te-result dl, .te-settings, .te-row-fields { grid-template-columns: minmax(0,1fr); }
 }
 @media print {

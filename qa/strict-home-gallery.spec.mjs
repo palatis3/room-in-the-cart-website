@@ -192,7 +192,10 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
       await tools.evaluate(a => a.scrollIntoView({block:'end',behavior:'instant'}));
       if (width <= 390) {
         const pear = await page.locator('.floating-top').boundingBox();
-        expect((await tools.boundingBox()).x).toBeGreaterThan(pear.x + pear.width);
+        const action = await tools.boundingBox();
+        expect(action.y).toBeGreaterThan(pear.y + pear.height);
+        await expect(tools).toBeInViewport({ratio:1});
+        await tools.click({trial:true});
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }

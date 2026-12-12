@@ -271,7 +271,7 @@
 
 /* Names and quantities carry the meaning even when a reader disables color. */
 .guide-facts, .guide-instructions { margin: 1rem 0; }
-.guide-facts { max-inline-size: 64ch; }
+.guide-facts { container: guide-facts / inline-size; max-inline-size: 64ch; }
 .guide-facts > div {
   display: grid;
   grid-template-columns: minmax(8em, 1fr) minmax(0, 2fr);
@@ -279,6 +279,9 @@
   gap: .25rem 1rem;
   padding: .7rem .9rem;
   border-block-end: 1px solid var(--surface-edge);
+}
+@container guide-facts (max-width: 25em) {
+  .guide-facts > div { grid-template-columns: minmax(0,1fr); }
 }
 .guide-facts dt { font-weight: 700; }
 .guide-facts dd { margin: 0; }

@@ -120,7 +120,7 @@
   #main .hh-guide #saved-week .hh-week-permissions[open] summary { padding-bottom: .8rem; }
 
   /* Show the pack arithmetic next to the two saved iPhone decisions. */
-  .hh-peppers { margin: 1.4rem 0; }
+  .hh-peppers { margin: 1.4rem 0; container: pepper-example / inline-size; }
   .hh-peppers dl {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 0; gap: .35rem; font-variant-numeric: tabular-nums;
@@ -265,6 +265,10 @@
   #main .hh-guide #saved-week .hh-week-choices label { gap: .4rem; padding-inline: .55rem; }
   #main .hh-guide #saved-week .hh-week-result strong { display: block; clear: both; font-size: 1.4rem; }
   #main .hh-guide #saved-week .hh-week-result .hh-eyebrow { padding-block: .45rem; }
+}
+@container pepper-example (max-width: 23em) {
+  .hh-peppers dl { grid-template-columns:minmax(0, 1fr); }
+  .hh-peppers dl > div { flex-flow: row wrap; align-items:center; justify-content:space-between; gap:.25rem; }
 }
 @container reading-page (max-width: 18em) {
   .hh-rice-art { display: none; }

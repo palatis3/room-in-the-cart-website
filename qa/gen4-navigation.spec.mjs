@@ -25,8 +25,12 @@ for (const market of markets) {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(top).toBeInViewport({ ratio: 1 });
     const box = await top.boundingBox();
-    expect(box.x).toBeLessThan(32);
-    expect(box.y).toBeGreaterThan(568 / 2);
+    const brand = await header.locator('.brand').boundingBox();
+    const grocery = await header.locator('.list-shortcut').boundingBox();
+    expect(box.x).toBeGreaterThan(brand.x + brand.width);
+    expect(box.x + box.width).toBeLessThan(grocery.x);
+    expect(Math.abs(box.y - grocery.y)).toBeLessThanOrEqual(1);
+    await expect(top).toHaveAttribute('data-pear-slot','');
     await expect(top).toHaveCSS('position', 'fixed');
     await expect(header.locator('.brand img')).toBeVisible();
     expect(box.width).toBeGreaterThanOrEqual(44);
