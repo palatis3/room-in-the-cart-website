@@ -11,6 +11,14 @@ const groceryNames = [
 const equivalents = new Map(groceryNames.flatMap(group => group.map(name => [name, group[0]])));
 export const itemKey = name => equivalents.get(normalize(name)) || normalize(name);
 
+// This key can only ask for a review. Leave amounts, names and package
+// sizes intact. An uncertain match must never enable a combined purchase.
+export function packageName(name) {
+  const part = /^([^()]+)\(([^()]+)\)\s*$/u.exec(name);
+  if (!part || !/\b(?:bags?|boxes|box|packs?|cartons?|cans?|bottles?|bolsas?|cajas?|paquetes?|latas?|botellas?|kg|g|ml|l|lb|oz)\b/i.test(part[2])) return itemKey(name);
+  return itemKey(part[1]);
+}
+
 function baseContribution(row) {
   const source = row.recipeSource;
   const combo = row.combined;

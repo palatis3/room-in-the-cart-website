@@ -1,4 +1,4 @@
-import {itemKey} from './list-quantities.mjs';
+import {itemKey, packageName} from './list-quantities.mjs';
 import {listPackNeed, purchaseAmounts} from './pack-amounts.mjs';
 
 // Keep the checkout quantity separate from the ingredient amount (e.g. 2 × 12 oz).
@@ -69,6 +69,23 @@ function isEditedPack(row) {
   const s = row.packSource;
   return row.name !== s.name || row.qty !== s.count ||
     Object.entries(row.prices).some(([code, price]) => price !== row.packPrices?.[code]);
+}
+
+// A similar name can justify a warning, never an inferred pack count.
+export function packOverlaps(sheet, entry) {
+  const source = entry?.packSource;
+  if (!sheet || sheet.sampleOnly || !source || entry.name !== source.name ||
+      !source.basisLabel || !entry.name.endsWith(' · ' + source.basisLabel)) return [];
+  const name = packageName(entry.name.slice(0, -source.basisLabel.length - 3));
+  if (!name) return [];
+  return sheet.rows.filter(row => {
+    if (row.id === 'estimate:' + entry.id) return false;
+    const saved = sheetPricing(row);
+    const prior = row.values[0].trim();
+    const plain = saved?.basisLabel && prior.endsWith(' · ' + saved.basisLabel)
+      ? prior.slice(0, -saved.basisLabel.length - 3) : prior;
+    return packageName(plain) === name;
+  });
 }
 
 // Only suggest unpicked groceries with an explicit, compatible quantity.

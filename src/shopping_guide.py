@@ -80,8 +80,8 @@ def render(locale):
 <section class="gg-row gg-partial" aria-labelledby="shopping-count"><div>
 <p class="gg-eyebrow">{t("Try it here · Black beans", "Pruébalo aquí · Frijoles negros")}</p>
 <h2 id="shopping-count" tabindex="-1">{t("How many cans did you find?", "¿Cuántas latas encontraste?")}</h2>
-<p>{t("You need two cans for tacos and one for soup. Change the count to see what stays on the list.", "Necesitas dos latas para los tacos y una para la sopa. Cambia la cantidad para ver qué queda en la lista.")}</p>
-<div data-shopping-demo><label data-shop-input hidden>{t("Cans I found", "Latas que encontré")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
+<p><strong>{t("Example only. Your list won’t change.", "Es un ejemplo. Tu lista no cambia.")}</strong> {t("Try two cans for tacos and one for soup.", "Prueba con dos latas para tacos y una para sopa.")}</p>
+<div data-shopping-demo><label data-shop-input hidden>{t("Cans I found · Example", "Latas que encontré · Ejemplo")} <select id="shopping-cans"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
 <dl class="shop-counts" aria-label="{t("Black bean cans", "Latas de frijoles negros")}">
 <div><dt>{t("Needed", "Necesitas")}</dt><dd>3</dd></div><div><dt>{t("Picked", "En el carrito")}</dt><dd data-shop-picked>2</dd></div><div><dt>{t("Still to buy", "Por comprar")}</dt><dd data-shop-short>1</dd></div></dl>
 <output data-shop-next for="shopping-cans">{t("For the next store: 1 can.", "Para la siguiente tienda: 1 lata.")}</output></div><script type="module" src="/assets/grocery-guide-examples.mjs"></script>

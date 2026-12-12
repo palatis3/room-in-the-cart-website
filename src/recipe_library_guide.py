@@ -123,9 +123,10 @@ def render(locale):
 <div class="rg-revisit"><h3>{t("Find the soup again", "Vuelve a encontrar la sopa")}</h3>
 <p>{t("Search <strong>Dinner library</strong> for “lentils” and open <strong>Sunday lentil soup</strong>. Check the note about the little blue pot. Pick Sunday to review groceries for four, or pin the soup to Cook soon.", "En <strong>Biblioteca de cenas</strong>, busca «lentejas». Abre <strong>Sopa de lentejas del domingo</strong> y consulta la nota de la ollita azul. Elige el domingo para revisar los ingredientes para cuatro o marca la sopa para cocinarla pronto.")}</p>
 <p>{t("Already have a shortcut for taco night? Review the switch before replacing it with the soup.", "¿Ya tienes un acceso directo para los tacos? Revisa el cambio antes de sustituirlos por la sopa.")}</p></div></div></section>
-<section class="rg-scale"><h2>{t("Two more guests?", "¿Vienen dos personas más?")}</h2><div>
-<p>{t("Enter the lentils and broth in the browser calculator and change four servings to six. You’ll need 1½ cups of lentils and 6 cups of broth. Keep the salt to taste.", "Anota las lentejas y el caldo en la calculadora del navegador y cambia de cuatro a seis porciones. Necesitarás 1½ tazas de lentejas y 6 tazas de caldo. La sal sigue siendo al gusto.")}</p>
-{link("scaler", "Enter your soup in the serving calculator", "Escribe los ingredientes de tu sopa en la calculadora de porciones")}</div></section>
+<section class="rg-scale" id="soup-example"><h2>{t("Two more guests?", "¿Vienen dos personas más?")}</h2><div>
+<p>{t("Open Elena’s soup for four and change dinner to six. You’ll need 1½ cups of lentils and 6 cups of broth. Add salt to taste.", "Abre la receta de Elena para cuatro y cambia la cena a seis porciones. Necesitarás 1½ tazas de lentejas y 6 tazas de caldo. Agrega sal al gusto.")}</p>
+<a class="text-link" href="{route('scaler', locale)}?recipe=lentil-soup#soup-servings">{t("Adjust the soup servings", "Ajustar las porciones de sopa")} <span aria-hidden="true">→</span></a>
+<p>{t("Try it free here. Your saved calculator recipe stays separate.", "Pruébalo gratis aquí. Tu receta guardada en la calculadora queda aparte.")}</p></div></section>
 
 <section class="rg-sources" id="recipe-sources"><h2>{t("Where did you find the recipe?", "¿De dónde viene tu receta?")}</h2>
 <details><summary>{t("A photo of a recipe card", "Una foto de una receta")}</summary>

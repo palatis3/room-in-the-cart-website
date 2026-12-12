@@ -166,9 +166,14 @@ function itemForm(locale, row) {
 function groceryCard(locale, row) {
   const t = (en, es) => tr(locale, en, es);
   const q = n => quantity(locale, n, row.unit);
-  const purchase = row.buy === 0 ? t('Have enough', 'Ya alcanza') : q(row.buy);
-  let packInfo = '';
-  if (row.sale === 'pack' && row.buy > 0 && row.basis !== 1) packInfo = ' · ' + row.count + ' × ' + q(row.basis);
+  const amount = n => row.unit === 'each' ? number(locale,n) : q(n);
+  const purchase = row.buy === 0 ? t('Have enough', 'Ya alcanza') : amount(row.buy);
+  const packaged = row.sale === 'pack' && row.buy > 0 && row.basis !== 1;
+  const packInfo = packaged ? ' · ' + row.count + ' × ' + amount(row.basis) : '';
+  const remainder = round(row.buy - row.short);
+  const shortage = packaged && remainder > 0
+    ? '<span data-pack-shortage>' + t('Still needed ', 'Falta comprar ') + amount(row.short) +
+      t(' · Left over ', ' · Sobrante ') + amount(remainder) + '</span>' : '';
   const price = row.buy === 0 ? '' : (row.cost == null ? t('Unpriced', 'Sin precio') : money(locale, row.cost));
   const tick = row.buy > 0 && row.checkedQuantity === row.buy;
   const math = `<span data-needed="${row.needed}">${t('For dinners', 'Para las cenas')} ${q(row.needed)}</span> ·
@@ -176,7 +181,7 @@ function groceryCard(locale, row) {
     <span data-short="${row.short}">${t('Still needed', 'Falta')} ${q(row.short)}</span>`;
   return `<div class="wm-grocery" data-grocery="${h(row.key)}">
     <label class="wm-check"><input type="checkbox" data-picked ${row.buy === 0 ? 'disabled' : ''} ${tick ? 'checked' : ''} aria-label="${h(t('In cart', 'En el carrito') + ' · ' + row.name)}"></label>
-    <details><summary><span class="wm-item-name">${h(row.name)}<small>${price}${packInfo}</small></span>
+    <details><summary><span class="wm-item-name">${h(row.name)}<small>${price}${packInfo}${shortage}</small></span>
     <strong class="wm-buy" data-buy="${row.buy}">${purchase}</strong><span class="wm-chevron" aria-hidden="true"></span></summary>
     <div class="wm-item-body"><p class="wm-equation">${math}</p>${itemForm(locale, row)}</div></details></div>`;
 }
@@ -612,6 +617,18 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     showDraw();
     if (pantryEntry) reviewPantryCounts();
   }
+  // Keep the section title in view when the title and the requested
+  // control fit together. On a short screen give the control priority.
+  function focusWithHeading(control, title) {
+    control.focus({preventScroll:true});
+    const bounds = control.getBoundingClientRect();
+    const padding = getComputedStyle(document.documentElement);
+    const space = document.documentElement.clientHeight -
+      (parseFloat(padding.scrollPaddingTop) || 0) - (parseFloat(padding.scrollPaddingBottom) || 0);
+    if (bounds.bottom - title.getBoundingClientRect().top < space - 48) {
+      title.scrollIntoView({block:'start', behavior:'instant'});
+    } else control.scrollIntoView({block:'center', behavior:'instant'});
+  }
   function showUndo() {
     undoBox.hidden = !work.undo;
     if (work.undo) undoBox.querySelector('[data-undo-description]').textContent =
@@ -959,7 +976,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       finder.insertAdjacentHTML('afterbegin', foodFields(locale, entered));
       updateFinder();
       remember(finder);
-      finder.querySelector('select').focus();
+      focusWithHeading(finder.querySelector('select'), root.querySelector('#wm-match-heading'));
       announce(t('Using your ingredients for dinner.', 'Ya puedes planear la cena con tus ingredientes.'));
     }
     if (btn.matches('[data-use-counts]')) {
@@ -1007,8 +1024,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       remember(finder);
       const card = replaceNight(Number(finder.elements.matchDay.value), btn.dataset.useMatch, changes);
       const summary = card.querySelector('summary');
-      summary.focus({preventScroll:true});
-      summary.scrollIntoView({block: 'center'});
+      focusWithHeading(summary, root.querySelector('#wm-plan-title'));
     }
     if (btn.matches('[data-undo-night]') && work.undo) {
       const {index, night, draft, pantryChanges} = work.undo;

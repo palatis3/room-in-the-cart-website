@@ -19,6 +19,10 @@ for (const es of [false, true]) {
       await page.setViewportSize({width, height:844});
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.goto(es ? '/es/del-ticket-a-la-despensa/' : '/receipt-to-pantry/');
+      for (const control of await page.locator('[data-receipt-input] select').all()) {
+        await expect(control).toBeVisible();
+        expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      }
       await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });
       await page.evaluate(() => document.fonts.ready);
       await page.locator('#receipt-cans').selectOption('2');

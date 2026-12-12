@@ -353,6 +353,7 @@ def contact(locale):
 <h1>{t("How can we help?", "¿En qué te ayudamos?")}</h1></div>
 <img src="/assets/pear-letter.webp" alt="" width="480" height="480">
 <div class="contact-write">
+<a class="contact-shortcut" href="{support}">{t("Find an answer in Help", "Buscar una respuesta en Ayuda")} <span aria-hidden="true">→</span></a>
 <p class="contact-lead">{t("Email us about the app, a grocery tool or a mistake in a guide.",
 "Escríbenos sobre la app, una herramienta del súper o un error en una guía.")}</p>
 <p class="contact-safe">{icon("M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5ZM8.5 11.5l2.5 2.5 5-5")}

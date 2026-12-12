@@ -82,14 +82,14 @@ export function matchPantryRows(locale, rows) {
       const es = locale === 'es-MX';
       const expected = kind === 'tortilla' ? (es ? 'corn' : 'flour') : (es ? 'rawRice' : 'longGrain');
       if (row.foodForm !== expected) {
-        skipped.push({label, reason:row.foodForm ? kind : 'confirm'});
+        skipped.push({label, id:row.id, reason:row.foodForm ? kind : 'confirm'});
         continue;
       }
       food = foods.find(item => item.id === (es && kind === 'rice' ? 'arroz' : kind));
     } else if (needsBeanChoice(label)) {
       const es = locale === 'es-MX';
       if (row.beanForm !== (es ? 'cooked' : 'canned')) {
-        skipped.push({label, reason: row.beanForm ? 'preparation' : 'confirm'});
+        skipped.push({label, id:row.id, reason: row.beanForm ? 'preparation' : 'confirm'});
         continue;
       }
       food = foods.find(item => item.id === (es ? 'frijol' : 'beans'));
@@ -164,6 +164,20 @@ if (typeof document !== 'undefined') {
     const label = link.querySelector('[data-pantry-dinner-label]');
     const pantryLink = link.getAttribute('href');
     const originalLabel = label.textContent;
+    const jump = document.querySelector('[data-prep-jump]');
+    let pending;
+    jump.addEventListener('click', () => {
+      if (!pending?.isConnected) return;
+      const field = pending.querySelector('[data-preparation] select');
+      if (!field) return;
+      if (pending.hidden) {
+        const place = worksheet.querySelector('#pantry-place');
+        place.value = '';
+        place.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      field.focus({preventScroll:true});
+      field.scrollIntoView({block:'center'});
+    });
     const datePanel = document.querySelector('[data-pantry-date-help]');
     datePanel.innerHTML = dateHelp(locale, true);
     const es = locale === 'es-MX';
@@ -209,6 +223,11 @@ if (typeof document !== 'undefined') {
         panel.querySelector('a').hidden = reserved === counted;
       }
       output.textContent = pantrySummary(locale, pantry);
+      // The dinner summary uses all locations. A filtered-out row must still be reachable.
+      const match = pantry.skipped.find(item => item.reason === 'confirm');
+      pending = match && tableRows.find(row => row.dataset.id === match.id);
+      jump.hidden = !pending;
+      if (pending) jump.textContent = (es ? 'Elegir el tipo de ' : 'Choose the type of ') + match.label;
       const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
       worksheet.querySelector('[data-counted-dinner]').hidden = !foodAvailable;
       const needsAmounts = pantry.skipped.some(row => row.reason === 'amount' || row.reason === 'excess');

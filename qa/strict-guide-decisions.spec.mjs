@@ -8,6 +8,10 @@ for (const locale of ['en-US', 'es-MX']) {
   test('the can example, live result and photo stay distinct in ' + locale, async ({ page }) => {
     await page.goto(path('/iphone/grocery-shopping/') + '#shopping-count');
     const select = page.locator('#shopping-cans');
+    await expect(select).toBeVisible();
+    expect((await select.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('[data-shop-input]')).toContainText(es ? 'Ejemplo' : 'Example');
+    await expect(page.locator('#shopping-count + p')).toContainText(es ? 'Tu lista no cambia' : 'Your list won’t change');
     for (const picked of ['0', '3', '1']) {
       await select.selectOption(picked);
       await expect(page.locator('#shopping-count')).toHaveText(es ? '¿Cuántas latas encontraste?' : 'How many cans did you find?');

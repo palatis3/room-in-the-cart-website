@@ -336,6 +336,22 @@
   .fg-recipe-shortage a, .rs-result-actions .rs-hint { display: none; }
 }
 
+@media screen {
+  #main [data-pack-shortage] {display:block; color:var(--ft-positive); font-weight:670; line-height:1.28; margin-top:.24rem}
+  /* The food picker uses a transparent native control covering the entire label. */
+  #main .weekly-menu select:not(.wm-food-picker select) {height:max(46px,2.88rem)}
+  @container reading-page (min-width:58.1rem) {
+    /* Keep the running result next to edits to the ingredient stock.
+       The result can still scroll out at the end of its own grid row. */
+    #main .rs-layout .rs-result {position:sticky; top:calc(var(--site-header-height, 0px) + .85rem)}
+  }
+}
+@media screen and (min-width:64.01rem) {
+  @container reading-page (min-width:58.1rem) {
+    #main .wm-plan [data-plan-subtotal] {display:none}
+  }
+}
+
 /* A large display with enlarged text can have less usable width than a phone.
    Size the two panes by the reader's text size and each picker by its own shelf. */
 @media screen {

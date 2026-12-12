@@ -112,7 +112,7 @@ function fill(message, values) {
 
 function amountWithUnit(amount, unit) {
   if (!amount) return '—';
-  const singular = { eggs: 'egg', tomatoes: 'tomato', huevos: 'huevo', jitomates: 'jitomate' };
+  const singular = { eggs: 'egg', tomatoes: 'tomato', huevos: 'huevo', jitomates: 'jitomate', cups: 'cup', tazas: 'taza' };
   let displayUnit = unit;
   if (amount.n > 0n && amount.n <= amount.d && Object.hasOwn(singular, unit)) {
     displayUnit = singular[unit];
@@ -129,7 +129,8 @@ function element(tag, text, className) {
 }
 
 export function enhanceScaler(root) {
-  const { copy: c, example, pairedExample } = JSON.parse(root.querySelector('[data-scaler-config]').textContent);
+  const config = JSON.parse(root.querySelector('[data-scaler-config]').textContent);
+  const c = config.copy;
   const locale = root.dataset.locale;
   const storageKey = 'roominthecart:recipe-scaler:v1:' + locale;
   const form = root.querySelector('[data-editor]');
@@ -147,12 +148,26 @@ export function enhanceScaler(root) {
   let recipeKey;
   let ingredientLocale = locale;
   const query = new URL(location.href).searchParams;
-  const fromCard = query.get('recipe') === 'tomato-eggs';
-  const languageKey = 'roominthecart:recipe-card-language:v1';
+  const card = query.get('recipe');
+  const soup = card === 'lentil-soup';
+  const fromCard = soup || card === 'tomato-eggs';
+  const example = soup ? config.soup : config.example;
+  const pairedExample = soup ? config.pairedSoup : config.pairedExample;
+  const languageKey = soup ? 'roominthecart:recipe-soup-language:v1' : 'roominthecart:recipe-card-language:v1';
+  if (soup) {
+    const es = locale === 'es-MX';
+    c.confirm = es ? '¿Restablecer la sopa de Elena para cuatro?' : 'Reset Elena’s soup to four servings?';
+    c.resetDone = es ? 'La sopa para cuatro está lista.' : 'The soup for four is ready.';
+    c.cardYield = example.name;
+    root.querySelector('[data-soup-info]').hidden = false;
+    root.querySelector('[data-card-note]').textContent = es
+      ? 'Volvimos a la sopa para cuatro. Regresa para ver tus cambios.'
+      : 'This is the soup for four. Go back to see your changes.';
+  }
   // Seed a new card only. Back, reload and translation keep the shopper’s edits.
-  const repeatCard = fromCard && query.get('repeat') === '1';
+  const repeatCard = card === 'tomato-eggs' && query.get('repeat') === '1';
   const starter = fromCard ? {
-    ...example, lunch: repeatCard ? '2' : '0', recipeKey: 'card:tomato-eggs:' + locale,
+    ...example, lunch: repeatCard ? '2' : '0', recipeKey: 'card:' + card + ':' + locale,
     ingredients: example.ingredients.map(item => ({...item, id: 'card:' + item.id})),
   } : example;
   let stored = fromCard ? history.state?.servingsCard : readDraft(storageKey);
@@ -264,7 +279,7 @@ export function enhanceScaler(root) {
       && recipe.ingredients.every((item, i) => ['name', 'amount', 'unit', 'have', 'taste']
         .every(key => item[key] === starter.ingredients[i][key]));
     form.querySelector('[data-yield-heading]').textContent = matchesStarter
-      ? (fromCard ? c.cardYield : c.yieldHeading) : c.ownYield;
+      ? (fromCard ? c.cardYield : c.yieldHeading) : soup && recipe.name === starter.name ? starter.name : c.ownYield;
     const entries = new Map(Object.entries(fields));
     for (const [i, row] of Array.from(list.children).entries()) {
       row.querySelector('[data-number]').textContent = String(i + 1);
@@ -369,7 +384,8 @@ export function enhanceScaler(root) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.currentTarget;
     const destination = new URL(link.href);
-    destination.searchParams.set('recipe', 'tomato-eggs');
+    destination.searchParams.set('recipe', card);
+    if (soup) destination.hash = 'soup-servings';
     if (repeatCard) destination.searchParams.set('repeat', '1');
     destination.searchParams.set('continue', '1');
     link.href = destination.href;
@@ -407,6 +423,12 @@ export function enhanceScaler(root) {
     transferStatus.textContent = '';
     openList.hidden = true;
   }
+  if (soup) form.querySelector('[data-six]').addEventListener('click', () => {
+    clearTransfer();
+    fields.dinner.value = '6';
+    refresh({changed:fields.dinner});
+    rememberCard();
+  });
   for (const button of form.querySelectorAll('[data-dinner-preset]')) {
     button.addEventListener('click', () => {
       const dinner = dinnerPreset(fields.original.value, button.dataset.dinnerPreset);

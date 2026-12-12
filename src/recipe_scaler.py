@@ -100,6 +100,19 @@ def example(c):
     ]}
 
 
+def elena_soup(locale):
+    def t(en, es):
+        return local(locale, en, es)
+
+    # These are recipe amounts. Never prefill the shopper's pantry.
+    return {"name": t("Sunday lentil soup", "Sopa de lentejas del domingo"),
+            "original": "4", "dinner": "4", "lunch": "0", "ingredients": [
+                {"id": "soup-lentils", "name": t("Dry lentils", "Lentejas secas"), "amount": "1", "unit": t("cups", "tazas"), "have": "", "taste": False},
+                {"id": "soup-broth", "name": t("Broth", "Caldo"), "amount": "4", "unit": t("cups", "tazas"), "have": "", "taste": False},
+                {"id": "soup-salt", "name": t("Salt", "Sal"), "amount": "", "unit": "", "have": "", "taste": True},
+            ]}
+
+
 def field(name, label, value="", *, quantity=False, length=100):
     return f'''<label class="rs-field"><span>{label}</span><input type="text" name="{name}" value="{escape(value, quote=True)}"
  maxlength="{32 if quantity else length}" autocomplete="off"{' spellcheck="false"' if quantity else ''}><small data-error hidden></small></label>'''
@@ -130,8 +143,10 @@ def render(locale):
     c = COPY[locale]
     starter = example(c)
     initial_rows = "".join(ingredient(c, item, index) for index, item in enumerate(starter["ingredients"], 1))
-    paired = example(COPY["es-MX" if locale == "en-US" else "en-US"])
-    data = json.dumps({"copy": c, "example": starter, "pairedExample": paired}, ensure_ascii=False).replace("<", "\\u003c")
+    other = "es-MX" if locale == "en-US" else "en-US"
+    soup = elena_soup(locale)
+    data = json.dumps({"copy": c, "example": starter, "pairedExample": example(COPY[other]),
+                       "soup": soup, "pairedSoup": elena_soup(other)}, ensure_ascii=False).replace("<", "\\u003c")
     yield_line = c["servingLine"].format(dinner=2, lunch=1, total=3, servings=c["manyServings"])
     action = f'<a class="rs-jump" data-rs-start href="#recipe-amounts">{c["openExample"]} ↓</a>'
     opening = stories.tool_intro(locale, c["heading"], c["intro"], action, css_class="rs-hero", tool_key="scaler")
@@ -139,10 +154,18 @@ def render(locale):
 
 {opening}
 <noscript><style>.rs .rs-editor, .rs .rs-result-actions {{display:none!important}} .rs .rs-layout {{grid-template-columns:minmax(0,48rem)}}</style></noscript>
+<div id="soup-servings" tabindex="-1">
+<section class="rs-soup-fallback"><h2>{soup["name"]}</h2>
+<p>{local(locale, "For four, use 1 cup of dry lentils and 4 cups of broth. For six, use 1½ cups of lentils and 6 cups of broth. Add salt to taste.", "Para cuatro, usa 1 taza de lentejas secas y 4 tazas de caldo. Para seis, usa 1½ tazas de lentejas y 6 tazas de caldo. Agrega sal al gusto.")}</p>
+<a href="{route("library", locale)}#soup-example">{local(locale, "Back to Elena’s recipe", "Volver a la receta de Elena")} →</a></section>
 <div id="card-servings" tabindex="-1" role="region" aria-label="{c["change"]}">
 <section class="rs-card-fallback"><h2>{c["cardIngredients"]}</h2><p>{c["cardExample"]}</p><a href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a></section>
 <div class="rs-layout">
 <form class="rs-editor" data-editor inert novalidate><div class="rs-serving-block"><h2 data-yield-heading>{c["yieldHeading"]}</h2>
+<div class="rs-soup-info" data-soup-info hidden>
+<p>{local(locale, "This example stays separate from your saved recipe. Enter what you have before adding food to your list.", "Este ejemplo queda aparte de tu receta guardada. Anota lo que tienes antes de agregar productos a tu lista.")}</p>
+<button type="button" data-six>{local(locale, "Set dinner for 6", "Cambiar la cena a 6 porciones")}</button>
+</div>
 <p class="rs-hint" data-card-note hidden>{c["cardUnavailable"]}</p>
 <p class="rs-hint" hidden data-repeat-note>{local(locale, "The extra servings are for tomorrow’s dinner.", "Las porciones extra son para la cena de mañana.")}</p>
 <div class="rs-servings">{field("original", c["originalYield"], "2", quantity=True)}{field("dinner", c["dinner"], "2", quantity=True)}{field("lunch", c["lunch"], "1", quantity=True)}</div>
@@ -171,7 +194,7 @@ def render(locale):
 <a href="#card-servings">{c["change"]} <span aria-hidden="true">↑</span></a></div>
 <div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true"></p>
 <a href="{route("list", locale)}#worksheet" data-open-list hidden>{c["openList"]} →</a></div>
-<noscript><p>{c["noJS"]}</p></noscript></section></div></div>
+<noscript><p>{c["noJS"]}</p></noscript></section></div></div></div>
 <p class="rs-sr" role="status" aria-live="polite" data-status></p>
 <nav class="rs-next" aria-label="{c["related"]}"><h2>{c["related"]}</h2>
 <a href="{route("recipes", locale)}#recipe-card">{c["recipeLink"]} →</a><a href="{route("list", locale)}">{c["listLink"]} →</a><a href="{route("meals", locale)}">{c["plannerLink"]} →</a></nav>

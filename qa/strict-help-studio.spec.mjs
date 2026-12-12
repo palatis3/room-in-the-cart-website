@@ -187,6 +187,10 @@ for (const lang of ['en','es']) {
       }}});
     });
     await page.goto(mx ? '/es/contacto/' : '/contact/');
+    const shortcut = page.locator('.contact-intro .contact-shortcut');
+    await expect(shortcut).toHaveAttribute('href','https://help.roominthecart.com/support?lang=' + lang + '#' + lang);
+    await expect(shortcut).toBeInViewport();
+    expect((await shortcut.boundingBox()).y).toBeLessThan((await page.locator('.contact-lead').boundingBox()).y);
     await page.locator('.contact-copy').click();
     expect(await page.evaluate(() => window.receivedAddress)).toBe('hello@roominthecart.com');
     await expect(page.locator('.copy-status')).toHaveText(mx ? /Selecciona/ : /Select/);
