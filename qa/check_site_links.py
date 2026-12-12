@@ -18,6 +18,7 @@ class Links(HTMLParser):
         super().__init__()
         self.links, self.ids, self.context = [], {}, []
         self.anchor = None
+        self.search_actions = []
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
@@ -27,6 +28,14 @@ class Links(HTMLParser):
         if "id" in a:
             assert a["id"] not in self.ids, ("duplicate id", a["id"])
             self.ids[a["id"]] = self.language()
+        if "data-action-url" in a:
+            # A Features search can change an ordinary guide link to a tool step.
+            # Verify every possible destination even without running that search.
+            action = a.get("data-action")
+            url = a["data-action-url"]
+            assert action and a.get("data-action-title", "").strip(), ("unnamed search action", url)
+            assert url.startswith("/") and not url.startswith("//"), ("off-site search action", url)
+            self.search_actions.append((action, url))
         if tag == "a" and "href" in a:
             assert self.anchor is None, ("nested link", a["href"])
             self.anchor = (a, [a.get("aria-label", "")], self.language() or a.get("lang"))
@@ -62,8 +71,18 @@ def verify(paths, output):
         markup[HELP, "/" + topic] = Links((ROOT / "help-site/public" / topic / "index.html").read_text())
 
     external = set()
-    total, deep, captures = 0, 0, set()
+    total, deep, captures, search_actions = 0, 0, set(), {}
     for (host, path), page in markup.items():
+        if page.search_actions:
+            actions = dict(page.search_actions)
+            assert len(actions) == len(page.search_actions), ("ambiguous search action", path)
+            search_actions[path] = actions.keys()
+            for name, url in page.search_actions:
+                dest = urlsplit(url)
+                target = markup.get((host, dest.path))
+                assert target and dest.path.startswith("/es/") == path.startswith("/es/"), (path, name, url)
+                if dest.fragment:
+                    assert unquote(dest.fragment) in target.ids, ("broken search step", name, url)
         for a, text, lang, regions in page.links:
             href = a["href"]
             total += 1
@@ -106,5 +125,8 @@ def verify(paths, output):
                 assert dest.path.startswith("/es/") == path.startswith("/es/"), (path, "language jump", href)
             if host == HELP and "article" in regions:
                 assert dest.path.startswith("/es/") == (lang == "es"), (path, "wrong return language", href)
+    assert search_actions.get("/features/") and search_actions["/features/"] == search_actions.get("/es/funciones/"), (
+        "different Features search actions by language", search_actions)
     return {"links": total, "section_links": deep, "external_https_destinations": len(external),
+            "search_actions": sum(map(len, search_actions.values())),
             "linked_images": len(captures)}

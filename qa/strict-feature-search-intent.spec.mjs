@@ -5,6 +5,12 @@ const markets = [
     cook:'Cook with eggs', expression:'What can I cook with eggs and rice?',
     generic:'What can I cook with eggplant and cooked rice?', private:'What can I cook without eggs and rice?',
     cases:[
+      ['weekly meal planner with grocery list','task-meals'], ['recipes by ingredients','task-meals'],
+      ['grocery pickup missing items','task-pickup'], ['pantry staples list','task-restock'],
+      ['recipe scaler','task-scaler'], ['how to double a recipe','task-scaler'],
+      ['grocery bill calculator','task-estimate'], ['iphone grocery list','task-shopping'],
+      ['how to share a grocery list on iphone','task-shared'], ['pantry inventory app','task-food'],
+      ['family meal planner','task-household'], ['Room in the Cart pricing','task-free'],
       ['subscription','task-free'], ['reminders','check-a-food-date'], ['Apple Reminders','copy-reminders'],
       ['print','task-list'], ['works offline','task-shopping'], ['cheap store','task-secondstore'],
       ['free tools','task-list'], ['share my list','task-shared'], ['compare prices','task-calculator'],
@@ -20,7 +26,13 @@ const markets = [
     cook:'Ver qué cocinar con huevo', expression:'¿Qué puedo cocinar con cuatro huevos y arroz?',
     generic:'¿Qué cocino con berenjena y arroz cocido?', private:'¿Qué puedo cocinar sin huevos y arroz?',
     cases:[
-      ['suscripción','task-free'], ['recordatorios','check-a-food-date'], ['recordatorios de Apple','copy-reminders'],
+      ['menú semanal con lista de compras','task-meals'], ['recetas por ingredientes','task-meals'],
+      ['huevo con jitomate','task-recipes'], ['lista de despensa básica','task-restock'],
+      ['calculadora de porciones','task-scaler'], ['pedido incompleto','task-pickup'],
+      ['calculadora de compras','task-estimate'], ['app para lista de compras','task-shopping'],
+      ['comparar precios del súper','task-pricebook'], ['recetario digital','task-library'],
+      ['lista de compras compartida','task-shared'], ['menú familiar semanal','task-household'],
+      ['Room in the Cart precio','task-free'], ['suscripción','task-free'], ['recordatorios','check-a-food-date'], ['recordatorios de Apple','copy-reminders'],
       ['imprimir','task-list'], ['sin internet','task-shopping'], ['tienda barata','task-secondstore'],
       ['herramientas gratis','task-list'], ['compartir mi lista','task-shared'], ['comparar precios','task-calculator'],
       ['familia','task-free'], ['pareja','task-free'], ['comida por vencer','check-a-food-date'],
@@ -50,6 +62,34 @@ for (const m of markets) {
     await page.locator('#printed-package-date a').click();
     await expect(page).toHaveURL(/#package-date$/);
     await expect(page.locator('#package-date')).toHaveAttribute('open', '');
+  });
+
+  test('named tools open the usable step and Back preserves the question in ' + m.directory, async ({page}) => {
+    const mx = m.directory.startsWith('/es/');
+    const routes = [
+      ['recipe scaler', 'calculadora de porciones', 'scaler', '#card-servings'],
+      ['scrambled eggs with tomatoes', 'huevo con jitomate', 'recipes', '#recipe-card'],
+      ['grocery pickup missing items', 'pedido incompleto', 'pickup', '#unpack-order'],
+      ['pantry staples list', 'lista de despensa básica', 'restock', '#restock-checklist'],
+      ['grocery bill calculator', 'calculadora de compras', 'estimate', '#trip-estimator'],
+    ];
+    await page.setViewportSize({width:360, height:740});
+    await page.goto(m.directory);
+    const input = page.getByRole('searchbox');
+    for (const [en,es,tool,fragment] of routes) {
+      const query = mx ? es : en;
+      const initial = await page.locator('#task-' + tool).getAttribute('href');
+      await input.fill(query);
+      const action = page.locator('[data-matches]');
+      await expect(action).toHaveAttribute('href', new URL(initial + fragment, page.url()).href);
+      await action.click();
+      await expect(page).toHaveURL(url => url.pathname === initial && url.hash === fragment);
+      await expect(page.locator(fragment)).toBeInViewport();
+      await page.goBack();
+      await expect(input).toHaveValue(query);
+      await input.clear();
+      await expect(page.locator('#task-' + tool)).toHaveAttribute('href',initial);
+    }
   });
 
   test('ingredient suggestions open local dinner tools and respect existing amounts in ' + m.directory, async ({page}) => {

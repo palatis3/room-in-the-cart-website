@@ -129,6 +129,9 @@
   #main .cook-basket .button { max-width: 100%; text-align: center; border-radius: 2rem; }
   #main .cook-basket .fg-sample-note { margin: .6rem 0 0; }
   #main .fg-recipes .fg-imports { padding-top: 0; }
+  #main .fg-recipes :is(.cook-directions, .fg-imports) .text-link {
+    display: inline-flex; min-height: 44px; align-items: center; gap: .32rem; max-width: 100%;
+  }
   #main .fg-recipes .fg-imports section { border-top: 1px solid var(--ft-rule); }
   #main .fg-imports section h3 { font-size: 1.38rem; }
 

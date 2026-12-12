@@ -157,6 +157,11 @@ def search_words(*fields):
 # When a search resolves a specific job, the directory can link straight to it.
 # The unfiltered index keeps its canonical destinations.
 SEARCH_ACTIONS = {
+    "scaler": ("scale", "scaler", "#card-servings", "Scale a recipe · Free web tool", "Ajusta las porciones · Herramienta web gratis"),
+    "recipes": ("sample", "recipes", "#recipe-card", "Make tomato eggs for two · Free recipe", "Prepara huevos con jitomate para dos · Receta gratis"),
+    "pickup": ("shortage", "pickup", "#unpack-order", "Check a short order · Try the example", "Revisa un pedido incompleto · Prueba el ejemplo"),
+    "restock": ("restock", "restock", "#restock-checklist", "Make a pantry restock list · Free web tool", "Calcula qué reponer en la despensa · Herramienta web gratis"),
+    "estimate": ("estimate", "estimate", "#trip-estimator", "Estimate one grocery trip · Free web tool", "Calcula el gasto de una compra · Herramienta web gratis"),
     "shopping": ("offline", "shopping", "#aisle-title", "Shop offline with a private iPhone list", "Usa tu lista privada en el iPhone sin internet"),
     "list": ("print", "list", "#worksheet", "Write and print a grocery list · Free web tool", "Haz e imprime tu lista del súper · Herramienta web gratis"),
     "secondstore": ("stores", "secondstore", "", "Compare one stop with two · Free web tool", "Compara una tienda con dos · Herramienta web gratis"),

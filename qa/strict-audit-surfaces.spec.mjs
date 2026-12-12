@@ -31,3 +31,38 @@ for (const [url, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
     await expect(page.locator('.fl-quick a[href*="ingredient-dinners"]')).toBeVisible();
   });
 }
+
+for (const [lang, features, recipe, pack, planner] of [
+  ['en', '/features/', '/recipes/', '/tools/pack-calculator/', '/meal-planner/'],
+  ['es', '/es/funciones/', '/es/recetas/', '/es/herramientas/comparar-paquetes/', '/es/plan-de-comidas/'],
+]) {
+  test('standalone links and weekly checks have separate phone tap areas in ' + lang, async ({page}) => {
+    await page.setViewportSize({width:320,height:600});
+    for (const [path, selector, count] of [
+      [features, '.fl-crumb a', 1],
+      [recipe, '.cook-directions a[href="#example"], .fg-imports .text-link', 3],
+      [pack, '.ks-pack-story a[href="#pack-priceA"]', 1],
+    ]) {
+      await page.goto(path);
+      const links = page.locator(selector);
+      await expect(links).toHaveCount(count);
+      for (const link of await links.all()) {
+        const rect = await link.boundingBox();
+        expect(Math.min(rect.width, rect.height), selector).toBeGreaterThanOrEqual(44);
+      }
+    }
+    await page.goto(planner);
+    const item = page.locator('[data-grocery]:has([data-picked]:enabled)').first();
+    const pick = item.locator('label.wm-check');
+    const details = item.locator('details');
+    await expect(pick).toBeVisible();
+    const box = await pick.boundingBox();
+    expect(Math.min(box.height,box.width)).toBeGreaterThanOrEqual(44);
+    await pick.click({position:{x:40, y:24}});
+    await expect(pick.locator('input')).toBeChecked();
+    await expect(details).not.toHaveAttribute('open');
+    await details.locator('summary').click();
+    await expect(details).toHaveAttribute('open');
+    await expect(pick.locator('input')).toBeChecked();
+  });
+}
