@@ -314,5 +314,10 @@
 @media screen and (max-width:22rem) {
   #main .fg-list #worksheet .fg-quick-fields {grid-template-columns:minmax(0,1fr)}
 }
-@media print { [data-pending-preview], [data-show-pending] {display:none !important} }
+@media print { [data-pending-preview], [data-show-pending], [data-edit-picked], [data-cart-label] {display:none !important} }
+@media screen {
+  #main #worksheet [data-edit-picked] {display:block; margin-top:.3rem; font-size:.95rem; font-weight:700; color:#365527; line-height:1.4}
+  #main [data-cart-label]:not([hidden]) {display:block; font-size:.94rem; line-height:1.3; margin-top:.35rem}
+  #main [data-pending-preview] #remaining-size {font-weight:710}
+}
 #main #worksheet [data-wrap-packs] {display:block; margin-block-start:.35rem; line-height:1.35; color:#365527; font-weight:640}

@@ -154,6 +154,17 @@ for (const m of markets) {
     const gap = item.locator('[data-pack-gap]');
     await expect(gap).toContainText(short);
     await expect(gap.locator('button')).toContainText(m.code + ' 6.00');
+    const size = item.locator('[data-known-pack-size]');
+    await size.fill(es ? '30 mililitros' : '2 L');
+    await expect(gap).toContainText(es ? 'No podemos comparar' : 'We can’t compare');
+    await expect(gap.locator('button')).toBeHidden();
+    await expect(page.locator('#trip-total [data-budget-balance]')).toBeHidden();
+    await page.reload();
+    await expect(gap).toContainText(es ? 'No podemos comparar' : 'We can’t compare');
+    await expect(gap.locator('button')).toBeHidden();
+    await size.fill(es ? '30 gramos' : '2 ounces');
+    await expect(gap).toContainText(short);
+    await expect(gap.locator('button')).toContainText(m.code + ' 6.00');
     await expect(page.locator('#trip-total [data-budget-balance]')).toBeHidden();
     await expect(page.locator('#trip-total [data-missing]')).toContainText(short);
     await page.emulateMedia({media:'print'});

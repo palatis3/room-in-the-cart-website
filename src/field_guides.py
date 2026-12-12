@@ -460,13 +460,14 @@ def worksheet(key, locale):
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
 <p class="fg-store-instruction">{t("Check an item when you have enough. If you find less, enter how much is in your cart.", "Marca cada producto cuando tengas lo necesario. Si encuentras menos, anota cuánto llevas.")}</p>
 <div class="fg-store-summary"><div class="trip-count"><p role="status" data-store-progress></p>
-<progress hidden data-cart-meter value="0" max="1" aria-label="{t("Items fully picked", "Productos completos en el carrito")}"></progress></div>
+<small data-cart-label hidden></small><progress hidden data-cart-meter value="0" max="1" aria-label="{t("Items fully picked", "Productos completos en el carrito")}"></progress></div>
 <button type="button" data-store-undo disabled>{t("Undo last pick", "Deshacer último cambio")}</button>
 <button type="button" data-show-pending aria-expanded="false" aria-controls="remaining-preview" hidden>{t("Copy what’s left", "Copiar lo que falta")}</button></div>
 <div id="remaining-preview" data-pending-preview hidden>
 <label for="remaining-text">{t("Preview your message", "Revisa el mensaje")}</label>
 <p id="remaining-hint">{t("Only the names and amounts below will be copied. Nothing is sent.", "Solo se copiarán estos productos y cantidades. No se enviará nada.")}</p>
-<textarea id="remaining-text" rows="4" readonly aria-describedby="remaining-hint"></textarea>
+<p id="remaining-size"></p>
+<textarea id="remaining-text" rows="4" readonly aria-describedby="remaining-size remaining-hint"></textarea>
 <button type="button" class="button" data-copy-pending>{t("Copy text", "Copiar texto")}</button>
 <button type="button" class="fg-add-row" data-cancel-pending>{t("Close", "Cerrar")}</button>
 <p role="status"></p></div>

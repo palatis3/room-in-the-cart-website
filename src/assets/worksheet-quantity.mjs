@@ -56,6 +56,12 @@ const pickupUnits = {
   oz: ['oz', 'ounce', 'ounces', 'onza', 'onzas'],
   lb: ['lb', 'lbs', 'pound', 'pounds', 'libra', 'libras'],
 };
+// Read written-out units for pack coverage without treating a recipe
+// weight as a checkout count or inferring a unit price.
+export function packMeasureBasis(text) {
+  return explicitBasis(text, pickupUnits);
+}
+
 const countLabels = {
   ...foodCounts,
   can: [['can', 'cans'], ['lata', 'latas']],

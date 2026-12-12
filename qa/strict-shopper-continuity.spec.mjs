@@ -17,6 +17,93 @@ for (const [index, lang] of ['en-US','es-MX'].entries()) {
   const unit = es ? 'latas' : 'cans';
   const name = es ? 'Frijoles' : 'Beans';
 
+  test(lang + ' · a saved phrase can be split and undone before a partial pickup', async ({page}) => {
+    await page.setViewportSize({width:360,height:780});
+    await page.goto(lists[index] + '#worksheet');
+    const phrase = es ? '3 latas de frijoles' : '3 cans of beans';
+    await entry(page).fill(phrase);
+    await entry(page).press('Enter');
+    await page.locator('[data-list-view=store]').click();
+    const split = page.locator('[data-store-split]');
+    await expect(split).toContainText('3 ' + unit);
+    expect((await readList(page)).rows[0].values[0]).toBe(phrase);
+    await split.click();
+    await expect(page.locator('[data-partial-for]')).toBeFocused();
+    await split.click();
+    expect((await readList(page)).rows[0].values.slice(0,2)).toEqual([phrase,'']);
+    await split.click();
+    await page.locator('[data-partial-for]').click();
+    await page.locator('#store-mode input[type=number]').fill('2');
+    await page.locator('#store-mode input[type=number]').press('Enter');
+    await expect(split).toHaveCount(0);
+    await expect(page.locator('[data-cart-label]')).toContainText('0/1');
+    await page.reload();
+    await page.locator('[data-list-view=edit]').click();
+    await expect(page.locator('[data-edit-picked]')).toContainText('2 ' + unit);
+    await expect(page.locator('[data-edit-picked]')).toContainText(es ? '1 lata':'1 can');
+  });
+
+  test(lang + ' · a spelling correction after a full pickup keeps the check after reload', async ({page}) => {
+    await page.goto(lists[index] + '#worksheet');
+    await entry(page).fill('Garbanzo');
+    await page.locator('input[name=amount]').fill('7 ' + unit);
+    await entry(page).press('Enter');
+    const box = page.locator('[data-store-id]');
+    const open = page.locator('[data-list-view=store]');
+    const edit = page.locator('[data-list-view=edit]');
+    const grocery = sheet(page).first().locator('input[type=text]').first();
+    await open.click();
+    await box.check();
+    await edit.click();
+    await grocery.fill('Garbanzos');
+    await grocery.press('Tab');
+    await expect(page.locator('#fg-choice-count')).toContainText('7 ' + unit);
+    await page.locator('#fg-choice-keep').click();
+    await expect(grocery).toHaveValue('Garbanzos');
+    await open.click();
+    await page.reload();
+    await expect(box).toBeChecked();
+    await expect(page.locator('[data-show-pending]')).toBeHidden();
+    await edit.click();
+    await grocery.fill('Hummus');
+    await grocery.press('Tab');
+    await page.locator('#fg-choice-replace').click();
+    await open.click();
+    await expect(box).not.toBeChecked();
+    await page.locator('[data-show-pending]').click();
+    await expect(page.locator('#remaining-text')).toHaveValue('Hummus (7 ' + unit + ')');
+  });
+
+  test(lang + ' · a long copy starts at its first item and labels a sample separately', async ({page}) => {
+    await page.setViewportSize({width:360,height:780});
+    await page.goto(lists[index] + '#worksheet');
+    const open = page.locator('[data-list-view=store]');
+    const show = page.locator('[data-show-pending]');
+    const preview = page.locator('#remaining-text');
+    const note = page.locator('#remaining-size');
+    await open.click();
+    await show.click();
+    await expect(note).toContainText(es ? 'Ejemplo' : 'Example');
+    await page.locator('[data-cancel-pending]').click();
+    await page.locator('[data-list-view=edit]').click();
+    for (let i = 1; i <= 10; i++) {
+      await entry(page).fill(name + ' ' + i);
+      await entry(page).press('Enter');
+    }
+    await open.click();
+    await show.click();
+    await expect(note).toContainText(es ? '10 productos' : '10 items');
+    await expect(note).not.toContainText(es ? 'Ejemplo' : 'Example');
+    await expect(preview).toBeFocused();
+    expect((await preview.inputValue()).split('\n')).toHaveLength(10);
+    expect(await preview.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+    await expect.poll(() => preview.evaluate(el => el.scrollTop)).toBe(0);
+    await preview.press('End');
+    await preview.press('Escape');
+    await show.click();
+    await expect.poll(() => preview.evaluate(el => [el.selectionStart,el.scrollTop])).toEqual([0,0]);
+  });
+
   for (const method of ['check','number','partial']) {
     test(lang + ' · a larger target preserves the picked amount through ' + method + ', reload, translation, undo and print', async ({page}) => {
       await page.goto(lists[index] + '#worksheet');

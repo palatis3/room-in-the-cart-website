@@ -1,4 +1,4 @@
-import {scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
+import {scaled, packMeasureBasis} from './worksheet-quantity.mjs';
 
 // Each family uses one integer scale, including the exact US customary conversions.
 export const measures = {
@@ -22,7 +22,7 @@ export function amountLabel(top, bottom, unit, locale) {
 
 const aliases = {eggs:'egg', huevo:'egg', huevos:'egg', pieces:'piece', pieza:'piece', piezas:'piece', ml:'mL', l:'L', 'us fl oz':'fl-oz', 'fl oz':'fl-oz'};
 export function listPackNeed(quantity, purchase) {
-  const measured = worksheetPriceBasis(quantity);
+  const measured = packMeasureBasis(quantity);
   if (measured) {
     const unit = aliases[measured.unit] || measured.unit;
     if (Object.hasOwn(measures,unit) && measures[unit][0] === measures[purchase.packUnit]?.[0])
@@ -62,19 +62,28 @@ export function purchaseText(purchase, count, price, currency, locale) {
 
 // Shelf-pack counts and recipe quantities are different. Compare them only
 // when both measurements have an explicit unit from the same family.
-export function dinnerPackGap(required, sizeText, countText, locale) {
-  if (!required || !sizeText || !/\p{L}/u.test(required) || !/\p{L}/u.test(sizeText)) return null;
+export function dinnerPackNotice(required, sizeText, countText, locale) {
+  const message = locale === 'es-MX'
+    ? 'No podemos comparar el paquete con lo que pide la cena. Revisa el tamaño y la unidad.'
+    : 'We can’t compare this pack with the dinner amount. Check its size and unit.';
+  return dinnerPackGap(required, sizeText, countText, locale, {message, total:null});
+}
+
+// The arithmetic API returns a gap only for a measured shortage. The trip
+// editor also needs to distinguish an unknown size from enough food.
+export function dinnerPackGap(required, sizeText, countText, locale, unknown = null) {
+  if (!required || !sizeText || !/\p{L}/u.test(required) || !/\p{L}/u.test(sizeText)) return unknown;
   const packs = scaled(countText, 6);
   if (!packs || packs < 0n) return null;
   for (const family of ['g', 'mL', 'piece']) {
     const need = listPackNeed(required, {packUnit:family});
     const size = listPackNeed(sizeText, {packUnit:family});
     if (!need || !size) continue;
-    if (family === 'piece' && need.needUnit !== size.needUnit) return null;
+    if (family === 'piece' && need.needUnit !== size.needUnit) return unknown;
     const unit = measures[need.needUnit][1];
     const needAmount = scaled(need.need,6);
     const packAmount = scaled(size.need,6);
-    if (!needAmount || !packAmount) return null;
+    if (!needAmount || !packAmount) return unknown;
     const requested = needAmount * unit;
     const perPack = packAmount * measures[size.needUnit][1];
     const missing = requested * 1_000_000n - perPack * packs;
@@ -86,5 +95,5 @@ export function dinnerPackGap(required, sizeText, countText, locale) {
       : 'Still short for dinner · ' + left + '. You need ' + total + (total === '1' ? ' pack.' : ' packs in all.');
     return {message, total, left};
   }
-  return null;
+  return unknown;
 }
