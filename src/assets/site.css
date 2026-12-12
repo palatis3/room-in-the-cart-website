@@ -73,6 +73,21 @@ h1,h2{letter-spacing:-.037em}h3{letter-spacing:-.018em}
 .site-menu nav a+a{border-top:1px solid var(--divider)}
 .site-menu nav a::after{content:"";height:.5em;width:.5em;border:solid var(--plum);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .site-menu nav :focus-visible{outline-color:var(--focus)}
+/* A tap below the phone menu dismisses it without following the link behind
+   the edge. Let the native summary close it. Leave inline navigation alone. */
+@media screen {
+  .site-menu .menu-shade { display: none; }
+  .site-menu[data-menu-ready][open] > summary .menu-shade {
+    display: block;
+    position: absolute;
+    inset: 100% 0 auto;
+    height: max(0px, 100dvh - var(--site-header-height, 0px));
+    background: rgb(43 22 48 / 21%);
+    cursor: default;
+  }
+  .site-menu[data-menu-ready][open] nav { z-index: 1; }
+  .site-menu :is(summary, a) { -webkit-tap-highlight-color: rgb(99 35 84 / 12%); }
+}
 .site-menu[data-menu-ready] nav{position:absolute;top:100%;inset-inline:0;max-height:min(70dvh,calc(100dvh - var(--site-header-height, 0px) - 8px));overflow:auto}
 /* When the header scrolls with the page, let the reader scroll the whole menu too. */
 html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;overflow:visible}

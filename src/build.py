@@ -96,7 +96,7 @@ def header(key, locale, alternate):
 {shortcut}
 <nav class="desktop-links" aria-label="{navigation}">{links}</nav>
 <a class="switch-lang" href="{destination}" lang="{alternate}" hreflang="{alternate}">{switch}</a>
-<details class="site-menu"><summary aria-label="{menu}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg></summary>
+<details class="site-menu"><summary aria-label="{menu}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h18M2 11h18M2 17h18"/><path d="M4 4l14 14M4 18L18 4"/></svg><span class="menu-shade" aria-hidden="true"></span></summary>
 <nav aria-label="{navigation}">{links}</nav></details></div></header>'''
 
 
