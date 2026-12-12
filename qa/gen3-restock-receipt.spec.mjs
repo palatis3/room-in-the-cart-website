@@ -108,10 +108,22 @@ for (const market of markets) {
     await expect(missing).toHaveAttribute('open', '');
     await activate(missing.locator('a'));
     await expect(page).toHaveURL(url => url.pathname === market.pickup && url.hash === '#meal-count');
-    await activate(page.locator('[data-pickup-handoff]'));
+    // A URL can change before WebKit has placed the linked section. Check
+    // where the shopper lands and what will be added before moving to the link.
+    await page.waitForLoadState('load');
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    await expect(page.locator('#meal-count .pickup-shortage strong')).toBeInViewport();
+    const addWraps = page.locator('[data-pickup-handoff]');
+    await expect(addWraps).toHaveAttribute('href', /\?pickup=wraps#worksheet$/);
+    await activate(addWraps);
     await expect(page.locator('#worksheet tbody tr')).toHaveCount(1);
     await page.goto(market.pickup);
-    await activate(page.locator('[data-pickup-handoff]'));
+    await activate(page.locator('.ks-actions a[href="#meal-count"]'));
+    await expect(page.locator('#meal-count .pickup-shortage strong')).toBeInViewport();
+    await activate(addWraps);
     await expect(page.locator('#worksheet tbody tr')).toHaveCount(1);
     await expect(page.locator('#worksheet tbody tr input[type=text]').nth(1)).toHaveValue('6');
     await page.goto(market.food);
