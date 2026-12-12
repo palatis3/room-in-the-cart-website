@@ -72,11 +72,21 @@ async function verifyMissingLinks(browser, base, scripted) {
 function measure(locator) {
   return locator.evaluate(target => {
     const bar = document.querySelector('.site-header').getBoundingClientRect();
-    const up = document.querySelector('.floating-top[href="#' + target.closest('article').lang + '"]').getBoundingClientRect();
+    const lang = target.closest('article').lang;
+    const link = document.querySelector('.floating-top[href="#' + lang + '"]');
+    const up = link.getBoundingClientRect();
+    const row = document.querySelector('.header-row[lang="' + lang + '"]');
+    const brand = row.querySelector('.brand').getBoundingClientRect();
+    const list = row.querySelector('.list-shortcut').getBoundingClientRect();
     const bounds = target.getBoundingClientRect();
     return {
       sticky: document.documentElement.hasAttribute('data-sticky-header'), headerTop: bar.top, headerBottom: bar.bottom, top: bounds.top,
       left: up.left, topEdge: up.top, width: up.width, height: up.height,
+      tappable: link.contains(document.elementFromPoint(up.left + up.width / 2, up.top + up.height / 2)),
+      headerRoom: brand.width > 0 && list.width > 0 && list.left - brand.right >= 46 &&
+        Math.abs(brand.top - list.top) < 2 && Math.min(brand.height, list.height) >= 44,
+      inGap: brand.width > 0 && list.width > 0 && up.left >= brand.right && up.right <= list.left &&
+        up.top >= bar.top && up.bottom <= bar.bottom,
       articleLeft: target.closest('article').getBoundingClientRect().left,
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth, screenHeight: innerHeight,
@@ -218,7 +228,14 @@ async function exerciseMobile(browser, base, scripted, magnified) {
           if (scripted) {
             assert.ok(m.left >= 0 && m.width >= 44 && m.height >= 44, label + ' return target');
             assert.ok(m.articleLeft < 32, label + ' full-width reading column');
-            assert.ok(m.left < 16 && m.topEdge + m.height <= m.screenHeight && m.topEdge >= m.screenHeight - 72, label + ' return link below the reading column');
+            assert.ok(m.tappable && m.left + m.width <= m.viewport, label + ' return link receives the tap ' + JSON.stringify(m));
+            // At 200% the translated label can take the full second row. Keep
+            // that text legible and require the edge position when it does.
+            if (m.sticky && (!magnified || m.headerRoom)) {
+              assert.ok(m.inGap && m.topEdge + m.height < m.top, label + ' return link fits between header actions, clear of the answer ' + JSON.stringify(m));
+            } else {
+              assert.ok(m.left < 16 && m.topEdge + m.height <= m.screenHeight && m.topEdge >= m.screenHeight - 72, label + ' floating return stays low on short screens ' + JSON.stringify(m));
+            }
           }
         }).toPass({timeout: 5000});
         const returnName = lang === 'es' ? 'Volver arriba' : 'Back to top';

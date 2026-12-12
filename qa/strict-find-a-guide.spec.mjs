@@ -47,7 +47,11 @@ for (const [language,features] of [['en','/features/'],['es','/es/funciones/']])
     await expect(total.locator('b')).toBeInViewport({ratio:1});
     const pear = await page.locator('.floating-top').boundingBox();
     for (const part of ['span','b']) {
-      expect((await total.locator(part).boundingBox()).x).toBeGreaterThan(pear.x + pear.width);
+      const text = await total.locator(part).boundingBox();
+      const header = await page.locator('.site-header').boundingBox();
+      expect(text.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+      expect(text.y).toBeGreaterThan(pear.y + pear.height);
+      expect(text.y + text.height).toBeLessThanOrEqual(568);
     }
     await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
     const next = section.locator('.period-jumps a').first();
