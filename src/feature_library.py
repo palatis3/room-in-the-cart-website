@@ -482,16 +482,25 @@ def render(locale):
                   "{total} tareas para iPhone · {tasks} herramientas, guías y planes")
     counts = all_label.format(total=sum(len(group['items']) for group in GROUPS),
                               tasks=sum(len(rows) for _, _, sections in TASKS for _, rows in sections))
-    topic_links = "".join(
-        f'<li class="fl-{chapter.tone}"><a href="#{key}" data-topic-filter="{key}" '
-        f'aria-label="{escape(t(*chapter.title))} · {escape(t(*groups[key]["location"]))} · {escape(t(*chapter.hint))} · '
-        f'{len(groups[key]["items"])} {t("tasks", "tareas")}">'
-        f'<img src="/assets/{chapter.image}" alt="" width="72" height="72" loading="lazy" decoding="async">'
-        f'<strong>{escape(t(*chapter.title))}</strong>'
-        f'<span class="fl-topic-count">{len(groups[key]["items"])} {t("tasks", "tareas")}</span>'
-        '</a></li>'
-        for key, chapter in CHAPTERS.items()
-    )
+    def topic_link(key, chapter):
+        title = t(*chapter.title)
+        group = groups[key]
+        location = t(*group["location"])
+        hint = t(*chapter.hint)
+        if location != title:
+            hint = f"{location}. {hint}"
+        # Keep the name identical to the visible title and count for voice
+        # access. The iPhone destination and hint are extra context.
+        return (
+            f'<li class="fl-{chapter.tone}"><a href="#{key}" data-topic-filter="{key}" '
+            f'aria-describedby="fl-topic-hint-{key}">'
+            f'<img src="/assets/{chapter.image}" alt="" width="72" height="72" loading="lazy" decoding="async">'
+            f'<strong>{escape(title)}</strong> '
+            f'<span class="fl-topic-count">{len(group["items"])} {t("tasks", "tareas")}</span></a>'
+            f'<span id="fl-topic-hint-{key}" hidden>{escape(hint)}</span></li>'
+        )
+
+    topic_links = "".join(topic_link(key, chapter) for key, chapter in CHAPTERS.items())
     plan_summary = t("Free is for one iPhone in the U.S. or Mexico. You’ll be able to buy Household only in the U.S. App Store. An invited adult in Mexico can have one of the two planning spots.",
                      "El plan gratis es para un iPhone en México o EE. UU. Al lanzamiento, la compra de Hogar solo está disponible en EE. UU. Un adulto invitado en México puede ocupar uno de los dos lugares para planear.")
     return f'''<article class="fl-page wrap">
@@ -522,7 +531,7 @@ def render(locale):
 <div class="fl-result-links"><a class="fl-matches" data-matches hidden><span data-result-title></span> <span aria-hidden="true">↓</span></a>
 <a class="fl-matches" data-web-match hidden>{t("Try the free web tool", "Probar la herramienta web gratis")} <span aria-hidden="true">→</span></a>
 <a class="fl-matches" data-iphone-match hidden>{t("See how it works on iPhone", "Ver cómo funciona en el iPhone")} <span aria-hidden="true">↓</span></a></div></form>
-<nav class="fl-shortcuts" aria-label="{t("Start a task", "Elige una tarea")}">
+<nav class="fl-shortcuts" aria-label="{t("Feature shortcuts", "Accesos rápidos a funciones")}">
 <div class="fl-start-actions"><a href="#recipes">{t("Dinner ideas", "Cenas")}</a><a href="#shopping">{t("Grocery list", "Lista del súper")}</a><a href="#review-receipt-photo">{t("Receipts", "Tickets")}</a></div>
 <div class="fl-start-links"><a href="#fl-featured-title">{t("All 8 topics", "Los 8 temas")} <span aria-hidden="true">↓</span></a>
 <a href="#web-tools">{t("Free web tools", "Herramientas gratis")} <span aria-hidden="true">↓</span></a></div></nav>

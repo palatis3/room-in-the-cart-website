@@ -77,7 +77,13 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
       ['recipes', es ? 'Cenas' : 'Dinners'], ['records', es ? 'Historial' : 'History'],
       ['settings', es ? 'Configuración' : 'Settings'],
     ]) {
-      await expect(menu.locator(`a[href="#${id}"]`)).toHaveAccessibleName(new RegExp(name));
+      const topic = menu.locator(`a[href="#${id}"]`);
+      // Keep the tab name available when the card title and iPhone tab differ.
+      if ((!es && id === 'recipes') || (es && id === 'settings')) {
+        await expect(topic).toHaveAccessibleDescription(new RegExp(name));
+      } else {
+        await expect(topic).toHaveAccessibleName(new RegExp(name));
+      }
     }
     for (const stem of ['pantry', 'dinners', 'shop']) {
       const imageLink = page.locator(`.fl-screen[href$="/${locale}/build14-${stem}-1000.webp"]`);
