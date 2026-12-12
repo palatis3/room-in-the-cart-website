@@ -36,7 +36,7 @@ def hero(locale):
         <a class="hero-phone" aria-label="{t('Enlarge the iPhone dinner ideas', 'Ampliar las ideas para cenar en el iPhone')}" href="{screen}-1000.webp" data-zoom data-zoom-alt="{escape(alt)}">
           <picture class="phone-window">
             <source media="(max-width: 460px)" srcset="{screen}-240.webp 1x, {screen}-360.webp 2x">
-            <img src="{screen}-360.webp" srcset="{screen}-240.webp 240w, {screen}-360.webp 360w, {screen}-640.webp 640w" sizes="(max-width: 760px) min(48vw, 270px), min(21vw, 275px)" width="360" height="782" alt="{escape(alt)}">
+            <img src="{screen}-360.webp" srcset="{screen}-240.webp 240w, {screen}-360.webp 360w, {screen}-640.webp 640w" sizes="(max-width: 760px) min(36vw, 205px), min(21vw, 275px)" width="360" height="782" alt="{escape(alt)}">
           </picture>
           <span class="expand-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

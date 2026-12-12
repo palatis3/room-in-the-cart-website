@@ -89,7 +89,7 @@ def render(locale):
     action = f'<span class="ss-loading" role="status">{t("Opening the calculator…", "Abriendo la calculadora…")}</span><a class="text-link" data-ss-start href="#worked-example"><span>{t("See the two-store example", "Ver el ejemplo de las dos tiendas")}</span> <span aria-hidden="true">↓</span></a>'
     opening = stories.tool_intro(locale,
         t("Is a second grocery stop worth it?", "¿Conviene ir a otra tienda?"),
-        t("Price the same list at one store and at two. Add the extra drive and fees to see which trip costs less.",
+        t("Price the same list at one store and at two. Count the extra drive and fees.",
           "Compara el costo de la misma lista en una tienda y en dos. Suma la vuelta extra y las casetas para ver qué opción cuesta menos."),
         action, css_class="ss-hero", tool_key="secondstore")
     return f'''<article class="ss-page wrap">
@@ -114,7 +114,7 @@ def render(locale):
 </fieldset>
 <div class="ss-pair">{field("one", t("One store (USD)", "Una tienda (MXN)"))}
 {field("split", t("Both stores combined (USD)", "Las dos juntas (MXN)"))}</div>
-<a class="ss-pack-prices" href="{route('calculator', locale)}#pack-heading">{t("Only have shelf prices? Compare pack sizes", "¿Solo tienes precios de anaquel? Compara los paquetes")} <span aria-hidden="true">→</span></a>
+<a class="ss-pack-prices" href="{route('calculator', locale)}#pack-heading">{t("Compare pack prices", "Comparar precios por paquete")} <span aria-hidden="true">→</span></a>
 <label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("Both trips cover every item and amount on my list.", "Las dos opciones cubren todos los productos y cantidades de mi lista.")} <span data-ss-rounding hidden>{t("A larger pack can leave extra food.", "Si el paquete es más grande, puede sobrar comida.")}</span></span></label>
 <p id="ss-confirm-note" class="ss-error" hidden>{copy["incomplete"]}</p>
 <p class="ss-temporary">{t("Edits here reset when you reload the page.", "Al recargar la página, se borran tus cambios.")}</p>

@@ -12,7 +12,7 @@ for (const [locale, path, shopping] of [
     const phone = page.locator('.hero-phone');
     await expect(phone).toHaveAccessibleName(es ? /Ampliar.*iPhone/ : /Enlarge.*iPhone/);
     await expect(phone).toHaveAttribute('href', new RegExp('/' + locale + '/build14-dinners-1000.webp$'));
-    for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1440,960]]) {
+    for (const [width,height] of [[320,568],[360,780],[390,844],[430,932],[760,1000],[768,1024],[1024,768],[1440,960]]) {
       await page.setViewportSize({width,height});
       await page.evaluate(() => document.fonts.ready);
       const intro = await page.locator('.hero-intro').boundingBox();
@@ -22,8 +22,26 @@ for (const [locale, path, shopping] of [
       expect(frame.height).toBeGreaterThan(140);
       expect(Math.min(expand.height, expand.width)).toBeGreaterThanOrEqual(44);
       expect(expand.x).toBeGreaterThan(frame.x + frame.width);
-      if (width < 761) expect(frame.y).toBeGreaterThan(intro.y + intro.height);
-      else expect(frame.x).toBeGreaterThan(content.x + content.width);
+      if (width < 761) {
+        expect(frame.y).toBeGreaterThan(intro.y + intro.height);
+        // Measure inside the bezel, before the decorative tilt changes its bounding box.
+        const screen = await phone.locator('img').evaluate(async img => {
+          await img.decode();
+          return {
+            source: img.naturalWidth / img.naturalHeight,
+            displayed: img.clientWidth / img.clientHeight,
+            fit: getComputedStyle(img).objectFit,
+          };
+        });
+        expect(screen.fit).toBe('contain');
+        expect(Math.abs(screen.source - 360 / 782)).toBeLessThan(.006);
+        expect(Math.abs(screen.displayed - screen.source)).toBeLessThan(.006);
+        const caption = await page.locator('.hero-scene .phone-caption').boundingBox();
+        for (const element of [frame, await page.locator('.overview-photo').boundingBox(),
+          await page.locator('.hero-scene .kitchen-chef').boundingBox()]) {
+          expect(caption.y).toBeGreaterThan(element.y + element.height);
+        }
+      } else expect(frame.x).toBeGreaterThan(content.x + content.width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       if (width === 390) {
         await expect(phone).toBeInViewport({ratio:.95});
