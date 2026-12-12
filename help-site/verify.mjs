@@ -49,8 +49,8 @@ try {
       if (topic === 'privacy') assert.deepEqual([...sectionIds].sort(), [...indexIds].sort(), lang + ' privacy topic index');
       if (topic === 'support') {
         assert.deepEqual(indexIds, ['restore', 'signin-code', 'receipt-photo', 'receipt-draft', 'offline', 'message-safety'].map(id => id + '-' + lang));
-        assert.equal(sectionIds.length, 25);
-        assert.equal(new Set(sectionIds).size, 25);
+        assert.equal(sectionIds.length, 27);
+        assert.equal(new Set(sectionIds).size, 27);
         assert.equal(await article.locator('.web-list-help').getAttribute('href'), '#browser-' + lang);
         await article.locator('.topics a[href="#receipt-photo-' + lang + '"]').click();
         const fallback = article.locator('#receipt-photo-' + lang + ' ol');
@@ -105,7 +105,7 @@ try {
       await page.locator('header a[hreflang="' + alternate + '"]').click();
       assert.equal(await page.locator('article:visible').getAttribute('id'), alternate);
     }
-    const relevant = topic === 'support' ? ['download', 'browser', 'currency', 'data-rights', 'barcode', 'signin-code', 'message-safety', 'food-reminder', 'household-invite', 'restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary', 'language', 'invite-adult', 'lost-phone', 'refund', 'delete-account', 'backup'] :
+    const relevant = topic === 'support' ? ['download', 'browser', 'copy-list', 'two-stores', 'currency', 'data-rights', 'barcode', 'signin-code', 'message-safety', 'food-reminder', 'household-invite', 'restore', 'renewal', 'offline', 'receipt-photo', 'receipt-draft', 'recovery', 'share-list', 'household', 'contact', 'summary', 'language', 'invite-adult', 'lost-phone', 'refund', 'delete-account', 'backup'] :
       ['private', 'household', 'rights', 'guardian', 'permissions', 'barcode', 'deletion', 'recovery'];
     for (const lang of ['en', 'es']) {
       const other = lang === 'en' ? 'es' : 'en';

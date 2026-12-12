@@ -127,8 +127,8 @@ def intro(locale, key, question, lead, actions, figure, *, access="free", fragme
     access_note = ""
     if access == "shared":
         plan = local(locale,
-            "Text a copy for free at launch in the U.S. and Mexico. Live lists need an eligible U.S. household, internet and permission for the trip. No launch date yet.",
-            "Enviar una copia será gratis en México y EE. UU. En México aún no se pueden contratar planes Hogar. La lista en vivo requiere un hogar de EE. UU. con acceso, internet y permiso para esa compra. Aún no hay fecha.")
+            "On iPhone, a copy will be free in the U.S. and Mexico at launch. Live lists need a U.S. Household plan, internet and permission for the trip. No launch date yet.",
+            "En el iPhone, enviar una copia será gratis en México y EE. UU. La lista en vivo requiere un plan Hogar de EE. UU., internet y permiso para esa compra. En México aún no puedes contratarlo. No hay fecha de lanzamiento.")
         availability = local(locale, "Check launch plans", "Consultar el lanzamiento")
         access_note = f'<p class="ks-access sl-availability">{plan} <a href="{route("free",locale)}#iphone-availability">{availability}</a></p>'
     elif access == "free":

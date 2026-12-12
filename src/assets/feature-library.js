@@ -205,6 +205,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     for (const {row, link, words, title, href} of tasks) {
       const selected = intent.action && intent.action === row.dataset.action;
       link.href = selected || (intent.webId === link.id && row.dataset.actionUrl) ? row.dataset.actionUrl : href;
+      if (selected && intent.recipe) link.hash = intent.recipe;
       link.firstElementChild.textContent = selected ? (intent.title || row.dataset.actionTitle) : title;
       row.hidden = Boolean(activeTopic) || !((!intent.specific && contains(words)) || intent.ids.includes(link.id));
       if (!row.hidden) {
@@ -266,7 +267,13 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   }
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (!matchesLink.hidden) firstResult.focus();
+    // The direct action is already beside the question. Focusing its duplicate
+    // in the full directory can skip a whole page of useful results.
+    if (!matchesLink.hidden) {
+      const target = matchesLink.href === firstResult.href ? matchesLink : firstResult;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:"nearest", behavior:"instant"});
+    }
     else if (!input.value.trim()) {
       focusDestination(document.getElementById("fl-featured-title"));
     } else input.focus();

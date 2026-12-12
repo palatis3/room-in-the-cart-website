@@ -89,7 +89,7 @@ const intents = [
   {terms:/^(?:(?:scrambled )?eggs? with tomato(?:es)?|huevos? con (?:jitomates?|tomates?))(?: (?:for two|para dos))?$/,
     ids:['task-recipes','task-scaler','task-library'], action:'sample', specific:true},
   {terms:/^(?:recipe (?:scaler|serving(?: size)? calculator|multiplier)|(?:how to )?(?:halve|double|scale) (?:my |a |the )?recipe|calculadora de (?:porciones|ingredientes)(?: para recetas)?|(?:como )?(?:duplicar|ajustar) (?:una |la )?receta)$/,
-    ids:['task-scaler','task-recipes'], action:'scale', specific:true},
+    ids:['task-scaler'], action:'scale', specific:true},
   {terms:/^(?:grocery pickup(?: missing items)?|missing (?:groceries|items)(?: in (?:my )?order)?|short (?:pickup|order)|pedido incompleto|(?:mi )?pedido (?:me )?llego incompleto|faltan productos en mi pedido)$/,
     ids:['task-pickup','record-shortages','choose-backup-dinner','track-a-refund'], action:'shortage', specific:true},
   {terms:/^(?:pantry (?:restock|staples)(?: (?:list|checklist))?|restock (?:list|checklist)|(?:lista de )?despensa basica|(?:que )?(?:comprar para|reponer) (?:la )?despensa)$/,
@@ -106,6 +106,12 @@ const intents = [
     ids:['task-library','import-recipe-link','save-recipe-from-photo','task-recipes'], specific:true},
   {terms:/^(?:how to compare grocery prices|comparar (?:los )?precios del super|grocery price (?:comparison|book|tracker)|historial de precios(?: del super)?)$/,
     ids:['task-pricebook','task-calculator','task-secondstore','grocery-price-book'], specific:true},
+  {terms:/^(?:(?:(?:how (?:can|do) i |how to )?(?:share|shop|plan)(?: (?:my |a |the |our )?(?:grocery |shopping )?list)? with )?(?:my |a )?(?:partner|wife|husband|roommate|spouse)|(?:compartir|planear|comprar)(?: (?:la |mi )?lista)? con (?:mi |tu )?(?:pareja|esposa|esposo|roomie))$/,
+    ids:['task-shared','send-list-copy','shared-grocery-list','assign-planners'], action:'shared', specific:true},
+  {terms:/^(?:(?:how (?:do|can) i )?copy (?:what(?: s|s) left|(?:my |a |the )?(?:grocery |shopping )?list|remaining items)|(?:como )?copiar (?:lo que (?:me )?falta|(?:(?:la|mi) )?lista(?: del super| de compras)?|pendientes))$/,
+    ids:['task-shared','task-list','send-list-copy'], action:'shared', specific:true},
+  {terms:/^(?:(?:how (?:do|can) i )?save (?:my |a |the )?(?:grocery |shopping )?list|(?:como )?guardar (?:la |mi )?lista(?: del super| de compras)?)$/,
+    ids:['task-list','task-shopping','enter-list'], action:'print', specific:true},
   // Common shopper phrases have a short, deliberate result set. Don't let
   // a mention in example copy (e.g. a substitute for oats) outrank a plan.
   {terms:/^(?:subscriptions?|subscribe|membership|pricing|price|precio|plans?|paid|paid plan|how much(?: does it cost)?|family|couple|suscripciones?|suscripcion|suscribirme|membresia|cuanto cuesta|planes|plan de pago|familia|pareja|mi pareja)$/,
@@ -207,6 +213,12 @@ const intents = [
 export function searchIntent(query, locale) {
   const text = normalize(query).trim().replace(/\s+/g, ' ');
   const terms = searchTerms(text).join(' ').replace(/^room in the cart /, '');
+  // Offer a published recipe by its own name, without marking its ingredients
+  // as on hand or changing any personal amounts in the meal planner.
+  if (locale === 'en-US' && /^(?:(?:how to make|recipe for) )?(?:skillet )?(?:black bean )?quesadillas?(?: recipe)?$/.test(terms))
+    return {ids:['task-meals'], action:'dinner', specific:true, recipe:'black-bean-quesadillas', title:'Cook black bean quesadillas · Free recipe'};
+  if (locale === 'es-MX' && /^(?:(?:como (?:hacer|preparar)|receta de) )?enfrijoladas?(?: con queso(?: fresco)?)?$/.test(terms))
+    return {ids:['task-meals'], action:'dinner', specific:true, recipe:'enfrijoladas', title:'Prepara enfrijoladas con queso fresco · Receta gratis'};
   const rule = intents.find(intent => intent.terms.test(terms));
   return rule || mealSearch(text, locale) || {ids: []};
 }

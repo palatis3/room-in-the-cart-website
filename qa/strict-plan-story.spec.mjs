@@ -9,7 +9,7 @@ for (const m of [
   {
     locale: 'es-MX', free: '/es/plan-gratis/', household: '/es/plan-hogar/',
     copy: 'en la copia de Ana sigue faltando una', restriction: 'En la App Store de México no puedes contratar',
-    confirm: 'Mar ya puede confirmar', restore: 'cuenta de Apple que pagó',
+    confirm: 'Mar ya puede confirmar', restore: 'cuenta de Apple con la que pagaste',
   },
 ]) {
   test(`${m.locale} follows the dated copy through the comparison to the shopper’s decision`, async ({ page }) => {
@@ -40,7 +40,11 @@ for (const m of [
     await expect(result.locator('.hh-week-outcome:visible')).toContainText('100 g');
     await expect(result.locator('p:visible').last()).toContainText('200 g');
     await page.locator('.hh-region a[href="#hh-restore"]').click();
-    const restore = page.locator('#hh-restore p');
+    const restore = page.locator('#hh-restore p').first();
+    await expect(restore.locator('strong')).toHaveText(m.locale === 'es-MX'
+      ? 'Configuración → Membresía del hogar → Restaurar compras'
+      : 'Settings → Household membership → Restore Purchases');
+    await expect(page.locator('#hh-restore p').nth(1)).toContainText(/yearly|cada año/);
     await expect(restore).toBeInViewport();
     await expect(restore).toContainText(m.restore);
     const lang = m.locale === 'es-MX' ? 'es' : 'en';

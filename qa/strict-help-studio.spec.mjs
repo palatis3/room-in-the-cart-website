@@ -23,6 +23,10 @@ const queries = {
   contact: ['it crashes', 'la app se cierra', 'contact support', 'contactar a soporte',
     'customer service', 'servicio al cliente', 'Contact us', '¿Cómo contacto a soporte?', 'email support', 'correo de soporte'],
   'data-rights': ['privacy', 'privacidad', 'what data do you store', 'qué datos guardan'],
+  'copy-list': ['Copy what’s left', 'Copiar lo que falta', 'copy my list', 'copiar lista', 'save my list', 'guardar lista',
+    'how do I save a grocery list', '¿Cómo guardar la lista del súper?'],
+  'two-stores': ['two stores', 'dos tiendas', 'compare two stops', 'comparar dos tiendas',
+    'is a second store worth it', '¿Conviene ir a otra tienda?'],
   browser: ['browser','navegador','lost my web list','perdí mi lista del navegador',
     'recover my shopping list','recuperar lista de compras'],
   currency: ['dollars','pesos','price in pesos','cambiar moneda'],
@@ -48,7 +52,7 @@ for (const lang of ['en','es']) {
     const results = article.locator('.answers > section:visible');
     const links = await article.locator('.topics a').evaluateAll(items => items.map(a => [a.textContent, a.hash.slice(1)]));
     expect(links).toHaveLength(6);
-    await expect(results).toHaveCount(25);
+    await expect(results).toHaveCount(27);
     const cases = Object.entries(queries).flatMap(([key,phrases]) =>
       phrases.filter((_,i) => i % 2 === Number(mx)).map(q => [q, key + '-' + lang]));
     for (const [query, expected] of [...links, ...cases]) {
@@ -72,7 +76,7 @@ for (const lang of ['en','es']) {
     expect(page.url()).not.toContain('private-phrase');
     await article.locator('.clear').click();
     await expect(search).toBeFocused();
-    await expect(results).toHaveCount(25);
+    await expect(results).toHaveCount(27);
   });
 
   test('Help keeps the page usable on Back during a translated image in ' + lang, async ({page}) => {

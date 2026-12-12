@@ -55,7 +55,15 @@ for (const m of markets) {
       await input.fill(query);
       await input.press('Enter');
       const target = page.locator('#' + id + (id.startsWith('task-') ? '' : ' > summary'));
-      await expect(target, query).toBeFocused();
+      const result = page.locator('[data-matches]');
+      const href = await result.getAttribute('href');
+      if (!href.startsWith('#')) {
+        expect(new URL(href).pathname + new URL(href).hash).toBe(await target.getAttribute('href'));
+        await expect(result, query).toBeFocused();
+        await expect(result, query).toBeInViewport();
+      } else {
+        await expect(target, query).toBeFocused();
+      }
     }
     if (start !== 0) return;
     await input.fill(m.cases.find(([,id]) => id === 'printed-package-date')[0]);
@@ -64,10 +72,39 @@ for (const m of markets) {
     await expect(page.locator('#package-date')).toHaveAttribute('open', '');
   });
 
+  test('the search arrow stays under the finger and direct results stay by the question in ' + m.directory, async ({page}) => {
+    const mx = m.directory.startsWith('/es/');
+    await page.goto(m.directory);
+    const input = page.getByRole('searchbox');
+    const arrow = page.locator('.fl-search-row button');
+    const result = page.locator('[data-matches]');
+    for (const width of [360,393,1280]) {
+      await page.setViewportSize({width, height:852});
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo(0,0));
+      const before = await arrow.boundingBox();
+      for (const query of (mx ? ['c','compartir lista','compartir con mi pareja'] : ['s','partner','share with my partner'])) {
+        await input.fill(query);
+        const box = await arrow.boundingBox();
+        expect(Math.abs(box.y - before.y), query).toBeLessThanOrEqual(2);
+        expect(Math.abs(box.x - before.x), query).toBeLessThanOrEqual(2);
+      }
+      await page.mouse.click(before.x+before.width/2, before.y+before.height/2);
+      await expect(page).toHaveURL(url => url.pathname === m.directory);
+      await expect(result).toBeFocused();
+      await expect(input).toBeInViewport();
+      await expect(result).toHaveAttribute('href',/compartida|shared-grocery|shared-list/);
+      await input.clear();
+    }
+  });
+
   test('named tools open the usable step and Back preserves the question in ' + m.directory, async ({page}) => {
     const mx = m.directory.startsWith('/es/');
     const routes = [
       ['recipe scaler', 'calculadora de porciones', 'scaler', '#card-servings'],
+      ['black bean quesadillas', 'enfrijoladas', 'meals', mx ? '#enfrijoladas' : '#black-bean-quesadillas'],
+      ['copy what’s left', 'copiar lo que falta', 'shared', '#web-copy'],
+      ['save my list', 'guardar lista', 'list', '#worksheet'],
       ['scrambled eggs with tomatoes', 'huevo con jitomate', 'recipes', '#recipe-card'],
       ['grocery pickup missing items', 'pedido incompleto', 'pickup', '#unpack-order'],
       ['pantry staples list', 'lista de despensa básica', 'restock', '#restock-checklist'],
@@ -122,7 +159,8 @@ for (const m of markets) {
     await expect(input).toHaveValue(m.ingredient);
     await input.fill(m.expression);
     await input.press('Enter');
-    await expect(page.locator('#task-meals')).toBeFocused();
+    await expect(page.locator('[data-matches]')).toBeFocused();
+    await expect(page.locator('[data-matches]')).toHaveAttribute('href', /#ingredient-dinners$/);
     await page.keyboard.press('Enter');
     await expect(foods).toHaveCount(2);
     await expect(amounts.nth(0)).toHaveValue('4');
