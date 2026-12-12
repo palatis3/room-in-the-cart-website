@@ -114,8 +114,12 @@ for (const {lang, currency, packs, trip} of markets) {
     const options = page.locator('[data-ss-packs] input');
     await options.last().check();
     await expect(one).toHaveValue(es ? '66.00' : '7.20');
+    const extra = page.locator('[data-ss-extra]');
+    await expect(extra).toContainText(es ? /Una tienda: 500 g.*Dos tiendas: 0 g/ : /One store: 6 eggs.*Two stores: 0 eggs/);
+    await expect(page.locator('[data-ss-rounding]')).toBeVisible();
     await options.first().check();
     await expect(one).toHaveValue(es ? '60.00' : '7.20');
+    if (es) await expect(extra).toContainText(/Una tienda: 0 g.*Dos tiendas: 0 g/);
     await page.locator('#ss-complete').check();
     await page.locator('#ss-distance').fill('6');
     await page.locator('#ss-rate').fill('2');
@@ -131,5 +135,6 @@ for (const {lang, currency, packs, trip} of markets) {
     await expect(one).toHaveValue('');
     await expect(split).toHaveValue('');
     await expect(page.locator('[data-ss-no-packs]')).toBeVisible();
+    await expect(extra).toBeHidden();
   });
 }

@@ -81,7 +81,12 @@ export function enhanceSecondStore(section) {
   const feeLink = form.querySelector('[data-ss-fees-link]');
   const totalWithTime = form.querySelector('[data-ss-adjusted-total]');
   const fromPacks = location.hash === '#compare-packs';
-  let offers;
+  const tripMath = form.querySelector('[data-ss-trip-math]');
+  const checkLink = form.querySelector('[data-ss-check-link]');
+  const checkNote = form.querySelector('#ss-confirm-note');
+  const extra = form.querySelector('[data-ss-extra]');
+  let offers, leftovers;
+  let confirmationRequested = false;
   if (fromPacks) {
     // A copied link or a blocked storage request must never imply that
     // this calculator's example is the shopper's pack comparison.
@@ -93,6 +98,9 @@ export function enhanceSecondStore(section) {
           pending.amounts.length === 3 && pending.amounts.every(value =>
             typeof value === 'string' && value.length <= fields.one.maxLength && /^\d+\.\d{2}$/.test(value))) {
         offers = pending.amounts;
+        if (Array.isArray(pending.leftovers) && pending.leftovers.length === 3 &&
+            pending.leftovers.every(text => typeof text === 'string' && text.length <= 68 &&
+              /^[≈\d,.\s]+[\p{L}. ]+$/u.test(text))) leftovers = pending.leftovers;
       }
     } catch { /* The editable blank form remains usable. */ }
   }
@@ -184,7 +192,27 @@ export function enhanceSecondStore(section) {
       formatted(result.twoStops + result.time);
     const needsFees = complete && result.grocery !== null && result.driving !== null && !!result.errors.fees;
     feeLink.hidden = !needsFees;
-    if (!complete) note.textContent = copy.incomplete;
+    const canConfirm = !fields.complete.disabled && !result.errors.one && !result.errors.split;
+    const needsConfirmation = canConfirm && !complete;
+    checkLink.hidden = !needsConfirmation;
+    if (!needsConfirmation) confirmationRequested = false;
+    checkNote.hidden = !confirmationRequested;
+    if (confirmationRequested) fields.complete.setAttribute('aria-describedby', checkNote.id);
+    else fields.complete.removeAttribute('aria-describedby');
+    const option = fields.localPack.value;
+    const fromSelection = !localChoice.hidden && option && values.one === offers[option] && values.split === offers[2];
+    form.querySelector('[data-ss-rounding]').hidden = !fromSelection;
+    extra.hidden = !fromSelection || !leftovers;
+    extra.textContent = extra.hidden ? '' : copy.extra + ' · ' +
+      (locale === 'es-MX' ? 'Una tienda: ' : 'One store: ') + leftovers[option] +
+      (locale === 'es-MX' ? ' · Dos tiendas: ' : ' · Two stores: ') + leftovers[2];
+    tripMath.hidden = result.travel === null;
+    tripMath.textContent = tripMath.hidden ? '' : copy.drive.replace('{distance}', values.distance.trim())
+      .replace('{rate}', currency + ' ' + values.rate.trim()).replace('{fees}', formatted(scaled(values.fees,2))) +
+      ' = ' + formatted(result.travel);
+    if (fields.complete.disabled) note.textContent = copy.chooseTotals;
+    else if (!canConfirm) note.textContent = copy.enterTotals;
+    else if (!complete) note.textContent = copy.incomplete;
     else if (needsFees) note.textContent = copy.feesMissing;
     else if (result.cash === null) note.textContent = copy.pending;
     else if (!countTime) note.textContent = copy.cashOnly;
@@ -233,6 +261,17 @@ export function enhanceSecondStore(section) {
     // Entering both of your own totals drops every untouched sample assumption.
     if (!examples.hidden && edited.has('one') && edited.has('split')) usePersonalAmounts();
     update(true);
+  });
+  // Asking for the result must point to the missing confirmation instead
+  // of asking for a second copy of prices that are already complete.
+  form.querySelector('.ss-actions a').addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+        checkLink.hidden) return;
+    event.preventDefault();
+    confirmationRequested = true;
+    update(true);
+    fields.complete.focus({preventScroll:true});
+    fields.complete.closest('label').scrollIntoView({block:'center', behavior:'instant'});
   });
   form.addEventListener('submit', event => event.preventDefault());
   reset.addEventListener('click', () => {

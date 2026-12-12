@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex, follow">
 <meta name="description" content="Find a saved grocery list, recover a receipt draft and get help with iPhone sign-in, purchases, sharing and reminders in Room in the Cart." data-en="Find a saved grocery list, recover a receipt draft and get help with iPhone sign-in, purchases, sharing and reminders in Room in the Cart." data-es="Busca tu lista del súper o el borrador de un ticket. Resuelve dudas sobre el acceso, las compras, las listas compartidas y los recordatorios del iPhone.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-JdQSfzk36DdeUh3KRKREvIW4Snw4ZqnniXoeAERJoMc=' 'self'; font-src 'self'; script-src 'sha256-Fd2d/7qkB0QOhb99YHZpwg3Ys5oJC7zm/MToSX/iKMw='; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-JdQSfzk36DdeUh3KRKREvIW4Snw4ZqnniXoeAERJoMc=' 'self'; font-src 'self'; script-src 'sha256-Y/HCizMhkk9oeqokoAMvMgjpf5LEqnwqlW71pH1lYDY='; img-src 'self' data:">
 <link rel="preload" href="../fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../app-icon.png">
 <meta property="og:title" content="Room in the Cart · Help center · Centro de ayuda">
@@ -565,8 +565,10 @@ function preferredTopic(tokens) {
   if (/^(?:(?:copy|print|save) (?:whats left|what remains|remaining items|(?:browser |grocery |shopping )?list)|(?:copiar|imprimir|guardar) (?:lo falta|pendientes|lista(?: super| compras| navegador)?))$/.test(phrase))
     return 'copy-list';
   if (has('barcode','upc','barras') || (has('bar') && has('code'))) return 'barcode';
-  if (has('browser','web','website','navegador','safari','chrome') ||
-      (has('list','lista') && has('lost','missing','previous','saved','storage','where','empty','perdi','guardada','encontrar','donde','anterior','borrar','vacia'))) return 'browser';
+  if (/^(?:(?:move|change|switch|switching|changing|switched|changed|transfer) (?:between )?devices?|(?:cambiar|cambie|pasar|mover) (?:otro )?dispositivos?)$/.test(phrase) ||
+      /^(?:(?:move|transfer) (?:saved )?(?:grocery |shopping )?lists?|(?:mover|pasar|transferir) listas?(?: super| compras)?)$/.test(phrase)) return 'move-list';
+  if (has('browser','browsers','web','website','navegador','navegadores','safari','chrome') ||
+      (has('list','lista') && has('lost','missing','previous','saved','storage','where','empty','disappeared','gone','deleted','perdi','borro','desaparecio','perdio','guardada','encontrar','donde','anterior','borrar','vacia'))) return 'browser';
   if (has('currency','pesos','dollars','dolares','usd','mxn','moneda')) return 'currency';
   if (has('privacy','privacidad','rights','derechos') || (has('data','datos') && has('store','collect','guardan','recopilan'))) return 'data-rights';
   if (has('list','lista') && has('recover','recuperar') && !has('app','device','iphone','phone','telefono','celular','backup','respaldo')) return 'browser';
@@ -616,7 +618,10 @@ function filterTopics() {
   }
   const direct = dedicated.includes(preferred) || ['contact','household','invite-adult'].includes(preferred) ||
     (preferred === 'signin-code' && tokens.includes('recibo'));
-  const visible = new Set((direct || matches.includes(preferred)) ? [preferred] : matches);
+  // Moving devices has two different answers. Keep the browser copy
+  // separate from transferring records in the iPhone app.
+  const visible = new Set(preferred === 'move-list' ? ['browser','recovery'] :
+    (direct || matches.includes(preferred)) ? [preferred] : matches);
   const count = visible.size;
   for (const [key,row] of rows) {
     for (const section of row.sections) section.hidden = !visible.has(key);

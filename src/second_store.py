@@ -45,8 +45,13 @@ def render(locale):
         "myResult": t("Your comparison", "Tu comparación"),
         "example": t("Two-store example", "Ejemplo con dos tiendas"),
         "pendingTitle": t("The cash difference is still unknown.", "Todavía falta calcular la diferencia de gastos."),
-        "incomplete": t("Check that each total covers the whole list. Use the same amounts for both options.",
-                        "Completa los precios de cada opción. Usa las mismas cantidades en los dos totales."),
+        "incomplete": t("Check the box if both trips cover your whole list.",
+                        "Marca la casilla si las dos opciones cubren toda tu lista."),
+        "chooseTotals": t("Choose where you’d buy these groceries first.", "Primero elige dónde comprarías los productos."),
+        "enterTotals": t("Enter a grocery total for each trip.", "Anota el total del súper para cada opción."),
+        "confirm": t("Confirm what each trip covers", "Confirma qué incluye cada opción"),
+        "drive": t("{distance} miles × {rate} per mile + {fees} in fees", "{distance} km × {rate} por km + {fees} de cargos"),
+        "extra": t("Extra food", "Sobrante"),
         "pending": t("Check the grocery totals and the detour costs. Enter 0 for a known zero.", "Revisa los totales del súper y los datos del desvío. Escribe 0 cuando sepas que el costo o la distancia es cero."),
         "cashOnly": t("Turn on the hourly value to see what the extra minutes are worth.", "Activa el valor por hora si quieres calcular cuánto vale ese tiempo."),
         "timePending": t("Your cash comparison is ready. Enter the extra minutes and an hourly value to include time.", "Ya puedes comparar los gastos. Para incluir el tiempo, anota los minutos extra y un valor por hora."),
@@ -98,7 +103,8 @@ def render(locale):
 <legend>{t("Which pack is at your usual store?", "¿Qué paquete hay en tu tienda habitual?")}</legend>
 <label><input type="radio" name="localPack" value="0">{t("Only A", "Solo A")} <strong data-ss-price></strong></label>
 <label><input type="radio" name="localPack" value="1">{t("Only B", "Solo B")} <strong data-ss-price></strong></label>
-<p class="ss-from-packs">{t("One size or a mix covers the amount you need. Before travel, both stores cost", "Una opción o la combinación cubre lo que necesitas. Antes del traslado, las dos tiendas suman")} <strong data-ss-mix></strong>.</p>
+<p class="ss-from-packs">{t("Before travel, the mix at two stores costs", "Antes del traslado, la combinación de dos tiendas cuesta")} <strong data-ss-mix></strong>.</p>
+<p class="ss-from-packs" data-ss-extra hidden></p>
 </fieldset>
 <fieldset class="ss-transfer" data-ss-estimate hidden>
 <legend>{t("Does your estimate cover one store or both?", "¿Tu cálculo es de una tienda o de las dos?")} <strong data-ss-amount></strong></legend>
@@ -107,14 +113,17 @@ def render(locale):
 </fieldset>
 <div class="ss-pair">{field("one", t("One store (USD)", "Una tienda (MXN)"))}
 {field("split", t("Both stores combined (USD)", "Las dos juntas (MXN)"))}</div>
-<label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("Both totals cover the same items and quantities.", "Ambos totales incluyen los mismos productos y cantidades.")}</span></label>
+<label class="ss-check"><input type="checkbox" id="ss-complete" name="complete" checked><span>{t("Both trips cover every item and amount on my list.", "Las dos opciones cubren todos los productos y cantidades de mi lista.")} <span data-ss-rounding hidden>{t("A larger pack can leave extra food.", "Si el paquete es más grande, puede sobrar comida.")}</span></span></label>
+<p id="ss-confirm-note" class="ss-error" hidden>{copy["incomplete"]}</p>
 <p class="ss-temporary">{t("Edits here reset when you reload the page.", "Al recargar la página, se borran tus cambios.")}</p>
 </fieldset>
 <section class="ss-result" id="ss-result" aria-labelledby="ss-outcome" tabindex="-1"><div class="ss-basket-heading"><p class="ss-label" data-ss-origin>{copy["example"]}</p>
 <span class="savings-basket" aria-hidden="true" data-saves="true"></span></div>
 <h3 id="ss-outcome" data-ss-heading>{initial_heading}</h3>
 <p class="ss-time-math" data-ss-time-math>{time_math}</p>
-<p class="ss-verdict-note" data-ss-note>{initial_note}</p><p class="ss-window-result" data-ss-window-result hidden></p>
+<p class="ss-verdict-note" data-ss-note>{initial_note}</p>
+<p class="ss-trip-math" data-ss-trip-math>{copy["drive"].format(distance=e["distance"], rate=amount("rate"), fees=amount("fees"))}</p><p class="ss-window-result" data-ss-window-result hidden></p>
+<a class="ss-fee-jump" data-ss-check-link hidden href="#ss-complete">{copy["confirm"]} ↑</a>
 <a class="ss-fee-jump" data-ss-fees-link hidden href="#ss-fees">{t("Enter fees", "Anotar cargos")} ↓</a>
 <a class="ss-time-jump" data-ss-edit hidden href="#ss-count-time">{t("Adjust my time", "Ajustar mi tiempo")}&nbsp;↓</a></section>
 <div class="ss-entry" data-ss-edit hidden>

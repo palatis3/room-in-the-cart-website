@@ -28,7 +28,9 @@ const queries = {
   'two-stores': ['two stores', 'dos tiendas', 'compare two stops', 'comparar dos tiendas',
     'is a second store worth it', '¿Conviene ir a otra tienda?'],
   browser: ['browser','navegador','lost my web list','perdí mi lista del navegador',
-    'recover my shopping list','recuperar lista de compras'],
+    'recover my shopping list','recuperar lista de compras',
+    'my list disappeared','se borró mi lista','switch browsers','cambiar de navegador',
+    'my shopping list is gone','desapareció mi lista'],
   currency: ['dollars','pesos','price in pesos','cambiar moneda'],
   download: ['download','descargar','install on iPhone','dónde descargo la app','where can I find the app','dónde consigo la app'],
   barcode: ['barcode','código de barras','barcode won’t scan','no lee el código de barras'],
@@ -58,6 +60,12 @@ for (const lang of ['en','es']) {
     for (const [query, expected] of [...links, ...cases]) {
       await search.fill(query);
       await expect(results.first(), query).toHaveAttribute('id',expected);
+    }
+    for (const phrase of mx ? ['mover mi lista','cambiar de dispositivo'] : ['move my list','move devices']) {
+      await search.fill(phrase);
+      await expect(results).toHaveCount(2);
+      await expect(results.first()).toHaveAttribute('id', 'browser-' + lang);
+      await expect(results.last()).toHaveAttribute('id', 'recovery-' + lang);
     }
     await search.fill(mx ? '¿Cuánto cuesta?' : 'How much is it?');
     const membership = article.locator(id('household'));

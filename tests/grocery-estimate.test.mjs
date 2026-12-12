@@ -41,6 +41,10 @@ test('a known-size pack must cover the dinner need, without guessing incompatibl
   const {dinnerPackGap} = await import('../src/assets/pack-amounts.mjs');
   for (const [need, pack, count, packs, left] of [
     ['3 oz', '2 oz', '1', '2', '1 oz'],
+    ['3 oz', '2 ounces', '1', '2', '1 oz'],
+    ['3 onzas', '2 onzas', '1', '2', '1 oz'],
+    ['2 pounds', '8 ounces', '1', '4', '1.5 lb'],
+    ['60 g','30 gramos','1','2','30 g'],
     ['60 g', '25 g', '2', '3', '10 g'],
     ['500 g','0.2 kg','1','3','300 g'],
     ['2 L','750 ml','2','3','0.5 L'],
@@ -55,6 +59,18 @@ test('a known-size pack must cover the dinner need, without guessing incompatibl
   for (const pair of [['60 g','330 ml'],['1 lb','pack'],['2 eggs','1'],['5 oz','0 oz'],['23 g','some'],['4 oz','2 bags'],['about 8','3 pieces']]) {
     assert.equal(dinnerPackGap(...pair,'1','es-MX'),null);
   }
+});
+
+test('unknown dinner coverage never invents a pack count or approves a purchase', async () => {
+  const {dinnerPackNotice} = await import('../src/assets/pack-amounts.mjs');
+  for (const [need,size] of [['3 oz','2 L'],['60 g','pack'],['3 oz',''],['60 g','aprox. 2 kg'],
+    ['3 oz','0 oz'],['3 oz','2 fl oz'],['3 oz','2 bags of 500 g'],['3 eggs','3 pieces']]) {
+    const unknown = dinnerPackNotice(need, size, '1', 'es-MX');
+    assert.equal(unknown.total, null);
+    assert.match(unknown.message, /No podemos comparar/);
+    assert.ok(!unknown.left);
+  }
+  assert.equal(dinnerPackNotice('3 oz', '2 ounces', '2', 'en-US'), null);
 });
 
 test('only an explicit, unambiguous per-item price can be offered on an existing row', async () => {

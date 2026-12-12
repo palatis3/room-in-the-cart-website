@@ -1,5 +1,5 @@
 import {sheetPricing, validTrip, returnEstimate, packTargets, priceOnlyMatches} from './shopping-prices.mjs';
-import {dinnerPackGap, purchaseText} from './pack-amounts.mjs';
+import {dinnerPackNotice, purchaseText} from './pack-amounts.mjs';
 import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
 export {worksheetPriceBasis};
@@ -232,7 +232,7 @@ export function enhanceEstimate(section) {
       name.textContent = line.name;
       li.append(name);
       if (line.checkoutPack) amounts.push(packSize(line.basisLabel));
-      const gap = line.dinnerNeed && line.checkoutPack && dinnerPackGap(line.quantity,line.basisLabel,line.count,section.dataset.locale);
+      const gap = line.dinnerNeed && line.checkoutPack && dinnerPackNotice(line.quantity,line.basisLabel,line.count,section.dataset.locale);
       const details = line.purchase ? [line.count + ' × ' + line.basisLabel] : [...amounts, price];
       if (gap) details.push(gap.message);
       for (const detail of details.filter(Boolean)) {
@@ -585,18 +585,21 @@ export function enhanceEstimate(section) {
       const original = row.querySelector('[data-source-controls]');
       const entry = draft.rows[i];
       const gap = entry.dinnerNeed && entry.checkoutPack &&
-        dinnerPackGap(entry.sourceQty, entry.basisLabel, qty, section.dataset.locale);
+        dinnerPackNotice(entry.sourceQty, entry.basisLabel, qty, section.dataset.locale);
       if (gap) {
         const es = section.dataset.locale === 'es-MX';
         const fix = warning.querySelector('button');
-        const cost = unitPrice === null ? '' : ' · ' + format(unitPrice * BigInt(gap.total));
+        const field = row.querySelector(gap.total ? '[data-qty]' : '[data-known-pack-size]');
         warning.hidden = false;
         setText(warning.querySelector('p'), gap.message);
-        setText(fix, (es ? 'Usar ' : 'Use ') + gap.total +
-          (gap.total === '1' ? (es ? ' paquete' : ' pack') : (es ? ' paquetes' : ' packs')) + cost);
-        fix.dataset.coverDinner = gap.total;
-        fix.hidden = gap.total.length > row.querySelector('[data-qty]').maxLength;
-        short.push({label: label + ' · ' + gap.message.replace(/\.$/, ''), field:row.querySelector('[data-qty]')});
+        fix.hidden = !gap.total || gap.total.length > field.maxLength;
+        fix.dataset.coverDinner = gap.total || '';
+        if (!fix.hidden) {
+          const cost = unitPrice === null ? '' : ' · ' + format(unitPrice * BigInt(gap.total));
+          setText(fix, (es ? 'Usar ' : 'Use ') + gap.total +
+            (gap.total === '1' ? (es ? ' paquete' : ' pack') : (es ? ' paquetes' : ' packs')) + cost);
+        }
+        short.push({label: label + ' · ' + gap.message.replace(/\.$/, ''), field});
       }
       const printQty = entry.dinnerNeed ? [c.dinnerNeed + ' · ' + (entry.sourceQty || c.emptyQty), c.checkoutQty + ' · ' + (qty || '—'),
         entry.checkoutPack ? packSize(entry.basisLabel) : '',gap?.message].filter(Boolean).join(' / ') : original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
@@ -773,7 +776,7 @@ export function enhanceEstimate(section) {
   });
   list.addEventListener('click', ({ target }) => {
     const cover = target.closest('[data-cover-dinner]');
-    if (cover) {
+    if (cover && !cover.hidden && cover.dataset.coverDinner) {
       const quantity = cover.closest('[data-trip-row]').querySelector('[data-qty]');
       quantity.value = cover.dataset.coverDinner;
       quantity.dispatchEvent(new Event('input',{bubbles:true}));
