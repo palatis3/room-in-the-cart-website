@@ -57,8 +57,15 @@ test('larger text keeps the reading width and a focused field clears the lower s
   await expect(root).toHaveAttribute('data-return-strip', 'large-text');
   const top = page.locator('.floating-top');
   await expect(top).toBeInViewport({ ratio: 1 });
-  const column = await page.locator('main > .wrap').boundingBox();
-  expect(column.width).toBeGreaterThan(260);
+  // The calculator and its iPhone example each get the full reading width.
+  const blocks = page.locator('main > .wrap');
+  await expect(blocks).toHaveCount(2);
+  for (const name of ['.calc-page', '.ft-next']) {
+    const column = await page.locator('main > .wrap' + name).boundingBox();
+    expect(column.width, name).toBeGreaterThan(260);
+    expect(column.x, name).toBeGreaterThanOrEqual(0);
+    expect(column.x + column.width, name).toBeLessThanOrEqual(320);
+  }
   const field = page.locator('#pack-priceA');
   await top.focus();
   await field.evaluate(input => window.scrollBy(0, input.getBoundingClientRect().bottom - innerHeight + 4));
