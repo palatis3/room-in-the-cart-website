@@ -50,27 +50,36 @@ for (const market of markets) {
   });
 }
 
+// Each browser used to share one 30s budget across 24 loads and 48 resizes.
+// Keep all routes and assertions. Bound the work inside a single test instead.
+const resizeBatches = 4;
 for (const [index, market] of markets.entries()) {
-  test('every localized marketing page keeps a usable grocery shortcut after a phone resizes in ' + market.home, async ({ page, request }) => {
-    const sitemap = await (await request.get('/sitemap.xml')).text();
-    const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
-      .map(match => new URL(match[1]).pathname)
-      .filter(path => path.startsWith('/es/') === Boolean(index));
-    expect(routes).toHaveLength(23);
-    for (const path of [...routes, market.home + 'missing-page/']) {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(path);
-      await page.evaluate(() => document.fonts.ready);
-      await page.setViewportSize({ width: 320, height: 568 });
-      const link = page.getByRole('banner').getByRole('link', { name: market.label, exact: true });
-      await expect(link, path).toBeInViewport({ratio:1});
-      await expect(link, path).toHaveAttribute('href', market.list + '#worksheet');
-      const size = await link.boundingBox();
-      expect(Math.min(size.height, size.width), path).toBeGreaterThanOrEqual(44);
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), {message:path})
-        .toBeLessThanOrEqual(320);
-    }
-  });
+  for (let batch = 0; batch < resizeBatches; batch++) {
+    test(`grocery shortcut after a phone resizes in ${market.home} · group ${batch + 1} of ${resizeBatches}`, async ({ page, request }) => {
+      const sitemap = await (await request.get('/sitemap.xml')).text();
+      const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+        .map(match => new URL(match[1]).pathname)
+        .filter(path => path.startsWith('/es/') === Boolean(index));
+      expect(routes).toHaveLength(23);
+      routes.push(market.home + 'missing-page/');
+      expect(new Set(routes).size).toBe(24);
+      const group = routes.filter((_, i) => i % resizeBatches === batch);
+      expect(group).toHaveLength(6);
+      for (const path of group) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        await page.setViewportSize({ width: 320, height: 568 });
+        const link = page.getByRole('banner').getByRole('link', { name: market.label, exact: true });
+        await expect(link, path).toBeInViewport({ratio:1});
+        await expect(link, path).toHaveAttribute('href', market.list + '#worksheet');
+        const size = await link.boundingBox();
+        expect(Math.min(size.height, size.width), path).toBeGreaterThanOrEqual(44);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), {message:path})
+          .toBeLessThanOrEqual(320);
+      }
+    });
+  }
 }
 
 test.describe('the two homepage plan cards', () => {

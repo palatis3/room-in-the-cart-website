@@ -37,6 +37,26 @@ OPERATOR = "Venture House Group LLC"
 EMAIL = "hello@roominthecart.com"
 
 
+# Pages normally redirects these addresses before it requests HTML. If it
+# falls back to static files, only the four help aliases serve Contact here.
+# Rebuild the destination using a closed set of choices, never the input URL.
+HELP_RECOVERY = r'''<meta name="referrer" content="no-referrer">
+<script>
+(() => {
+  const name = location.pathname.replace(/\/$/, '');
+  const documentPath = new Map([
+    ['/support', '/support'], ['/es/soporte', '/support'],
+    ['/privacy', '/privacy'], ['/es/privacidad', '/privacy'],
+  ]).get(name);
+  if (!documentPath) return;
+  const lang = new URLSearchParams(location.search).get('lang')?.toLowerCase();
+  const spanish = name.startsWith('/es/') || lang === 'es' || lang === 'es-mx';
+  const suffix = spanish ? '?lang=es#es' : lang === 'en' || lang === 'en-us' ? '?lang=en' : '';
+  location.replace('https://help.roominthecart.com' + documentPath + suffix);
+})();
+</script>'''
+
+
 NATIVE_PAGES = {
     "features": feature_library,
     "free": free_plan,
@@ -310,7 +330,8 @@ def document(key, locale, body, indexing="prelaunch"):
 document.documentElement.dataset.openingControls = '';
 document.addEventListener('DOMContentLoaded', () => delete document.documentElement.dataset.openingControls, {once:true});
 </script>"""
-    return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
+    recovery = HELP_RECOVERY if key == "contact" else ""
+    return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">{recovery}
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#ffffff"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">

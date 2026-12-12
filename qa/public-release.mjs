@@ -37,6 +37,45 @@ const ASSETS = { async fetch(request) {
 } };
 const current = (await readFile(new URL('index.html', publicDir), 'utf8')).match(/\/assets\/v\/[0-9a-f]{24}\//)[0];
 const guidePairs = JSON.parse(await readFile(new URL('../tests/guide-routes.json', import.meta.url), 'utf8'));
+const releaseConfig = ['_headers', '_worker.js', '_routes.json', '_redirects'];
+
+async function checkStaticRecovery(name, prelaunch) {
+  const file = fileURLToPath(new URL('../hosting/' + name + '.zip', import.meta.url));
+  const read = [
+    'import sys, json, zipfile',
+    'z = zipfile.ZipFile(sys.argv[1])',
+    'print(json.dumps([z.read(key).decode() for key in sys.argv[2:]]))',
+  ].join('\n');
+  const [headers, routes, redirects] = JSON.parse(execFileSync('python3', [
+    '-c', read, file, '_headers', '_routes.json', '_redirects',
+  ]));
+  const inventory = JSON.parse(await readFile(new URL('../hosting/' + name + '-manifest.json', import.meta.url)));
+  const versioned = Object.keys(inventory).filter(path => path.startsWith('assets/v/'));
+  const prefix = '/' + versioned[0].split('/').slice(0, 3).join('/') + '/*';
+  assert.match(prefix, /^\/assets\/v\/[a-f0-9]{24}\/\*$/);
+  assert.ok(versioned.every(path => ('/' + path).startsWith(prefix.slice(0, -1))));
+  assert.ok(versioned.some(path => path.endsWith('/site.css')));
+  assert.deepEqual(JSON.parse(routes), {version: 1, include: ['/*'], exclude: prelaunch ? [prefix] : []});
+  const required = '/*\n  X-Robots-Tag: noindex, follow\n';
+  assert.equal(headers, required + (prelaunch ? '\n' + prefix + '\n  Cache-Control: public, max-age=31536000, immutable\n' : ''));
+  const expected = [];
+  for (const pair of guidePairs) for (const {old, path} of Object.values(pair)) {
+    if (old) expected.push(old.slice(0, -1) + ' ' + path + ' 301', old + ' ' + path + ' 301');
+  }
+  assert.equal(expected.length, 24);
+  for (const path of ['/support', '/privacy', '/es/soporte', '/es/privacidad']) {
+    const target = path.startsWith('/es/') ? '/es/contacto/' : '/contact/';
+    expected.push(path + ' ' + target + ' 200', path + '/ ' + target + ' 200');
+  }
+  assert.deepEqual(redirects.trim().split('\n').sort(), expected.sort());
+  for (const line of expected) {
+    const path = line.split(' ')[1];
+    assert.ok(inventory[path.slice(1) + 'index.html'], 'missing recovery destination ' + path);
+  }
+}
+
+await checkStaticRecovery('ci-public', false);
+
 const paths = ['/', '/es/', '/contact/', '/es/contacto/', ...guidePairs.flatMap(pair => Object.values(pair).map(route => route.path))];
 for (const host of [apex, preview]) {
   const previewed = host === preview;
@@ -76,10 +115,11 @@ console.log('Public release verified offline across its canonical and preview ho
 // The normal verify pipeline packages prelaunch first. Its output must survive the public build.
 const defaultManifest = new URL('../hosting/ci-manifest.json', import.meta.url);
 if (process.argv.includes('--check-prelaunch')) {
+  await checkStaticRecovery('ci', true);
   const prelaunchWorker = await loadPackagedWorker('ci.zip');
   const inventory = JSON.parse(await readFile(defaultManifest, 'utf8'));
   for (const [path, expected] of Object.entries(inventory)) {
-    if (path === '_headers' || path === '_worker.js') continue;
+    if (releaseConfig.includes(path)) continue;
     const bytes = await readFile(new URL('../dist/' + path, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), expected.sha256, 'prelaunch output changed: ' + path);
     if (path.endsWith('.html')) {

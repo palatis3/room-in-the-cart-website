@@ -63,7 +63,7 @@ npm run check:journey -- strict-free-tools-header
 
 The argument selects Playwright spec files across their configured browsers and languages. You can supply several file names together. With no filter, the command runs the entire browser suite. Batch the fixes that pass locally into a single push. The required PR and independent merged-main checks still run every test.
 
-The four CI groups use observed seconds per case for each browser and spec file. Their initial weights come from green Actions runs 48620360568, 48621767839, 48622963226 and 48624217166. New files fall back to the browser average. To refresh the weights, download a few recent successful full workflow log ZIPs with `gh api repos/palatis3/room-in-the-cart-website/actions/runs/RUN_ID/logs > RUN_ID.zip` outside the checkout, then run `python3 tools/refresh-browser-timings.py /path/to/logs/*.zip`. Run `node --test tests/browser-shards.test.mjs` to verify that all discovered cases still run exactly once.
+The four CI groups use observed seconds per case for each browser and spec file. The current weights use seven green Actions runs from 48979592909 through 48996274452. The grocery shortcut suite now divides each language’s 24 resize checks into four groups of six. Its previous seven cases became thirteen, so each browser’s estimate per case uses 7/13 of its earlier value until the next refresh. New files fall back to the browser average. To refresh the weights, download a few recent successful full workflow log ZIPs with `gh api repos/palatis3/room-in-the-cart-website/actions/runs/RUN_ID/logs > RUN_ID.zip` outside the checkout, then run `python3 tools/refresh-browser-timings.py /path/to/logs/*.zip`. Run `node --test tests/browser-shards.test.mjs` to verify that all discovered cases still run exactly once.
 
 ## Publish the marketing site
 
@@ -83,6 +83,12 @@ Upload the ZIP in the existing Cloudflare Pages direct-upload project `room-in-t
 Prelaunch is the default for every normal build and package. Marketing pages and assets return `X-Robots-Tag: noindex, follow`. Each HTML document also includes a robots meta tag. The sitemap lists all canonical pages for verification. Robots.txt permits fetching their directives and omits the sitemap announcement. [Google’s noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
 
 English and Spanish each have direct task URLs. The earlier 12 guide URLs redirect permanently to the corresponding new page in one hop. The worker preserves the query string, and an existing fragment is inherited by the browser. Maintain the mappings in `hosting/_worker.js` and the test inventory in `tests/guide-routes.json` when URLs change. The help shortcuts keep their existing localized destinations on the Vercel help site.
+
+### Static delivery and link recovery
+
+Upload all four configuration files in the ZIP together. During prelaunch, `_routes.json` sends the current fingerprinted asset directory straight to Pages. Its `_headers` rule keeps the immutable cache policy and sitewide noindex directive. HTML, old asset URLs and aggregate counts still use the worker. Public builds route all requests through the worker so preview and live indexing policies stay separate.
+
+If Pages falls back to static delivery, `_redirects` maps both forms of every former guide URL. Help and Privacy aliases use an internal rewrite to Contact. That page opens the matching document with only a recognized language preference and no referrer. With scripts off, use its direct Help and Privacy links. The usual worker response is still a single redirect. The live verifier continues to require that response.
 
 ### Asset caching
 
