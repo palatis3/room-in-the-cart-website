@@ -17,19 +17,30 @@ const markets = [
 
 for (const market of markets) {
   for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
-    test(`Dinner, list and pack discovery in ${market.locale} at ${size.width}px`, async ({ page }) => {
+    test(`Dinner, list and pack discovery in ${market.locale} at ${size.width}px`, async ({ page, hasTouch }) => {
+      const activate = control => hasTouch ? control.tap() : control.click();
       await page.setViewportSize(size);
       await page.goto(market.home);
       const start = page.locator('.overview-action');
       await expect(start).toBeInViewport({ ratio: 1 });
       await start.click();
       await expect(page.locator('#overview-feature-title')).toBeInViewport();
-      const paths = [market.dinner, market.list, market.packs + '#pack-calculator'];
-      for (const path of paths) {
-        await page.locator(`.overview-more a[href="${market.features}"]`).click();
+      const paths = [[market.dinner, 'cook'], [market.list, 'stock'], [market.packs + '#pack-calculator', 'math']];
+      for (const [path, category] of paths) {
+        await activate(page.locator(`.overview-more a[href="${market.features}"]`));
+        await expect(page).toHaveURL(url => url.pathname === market.features);
+        const tools = page.locator('.fl-shortcuts a[href="#web-tools"]');
+        await expect(tools).toBeInViewport({ ratio: 1 });
+        await activate(tools);
+        const shortcut = page.locator(`.fl-tool-skips a[href="#tools-${category}"]`);
+        await expect(shortcut).toBeInViewport();
+        await activate(shortcut);
+        await expect(page.locator('#tools-' + category)).toBeInViewport({ ratio: 1 });
         const link = page.locator(`.fl-quick a[href="${path}"]`);
         await expect(link).toHaveAttribute('href', path);
-        await link.click();
+        await link.scrollIntoViewIfNeeded();
+        await expect(link).toBeInViewport({ ratio: 1 });
+        await activate(link);
         await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === path);
         await expect(page.locator(path.includes('#') ? '#' + path.split('#')[1] : '#pack-calculator')).toBeVisible();
         if (path.startsWith(market.packs)) {
