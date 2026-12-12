@@ -17,6 +17,15 @@
   .restock-work { grid-template-columns: minmax(0,48rem); }
 }
 .restock-loading { display: none; }
+@media screen {
+  html[data-opening-controls] #main .restock [data-restock-editor][hidden] {
+    display: block !important; visibility: hidden;
+  }
+  html[data-opening-controls] #main .restock .restock-loading { display: block; position: absolute; }
+  html[data-opening-controls] #main #restock-results > :not(h2,.restock-loading),
+  html[data-opening-controls] #main .restock-links a { visibility: hidden; }
+  html[data-opening-controls] #main .restock-links [data-restock-review][hidden] { display: inline-flex !important; }
+}
 .restock-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .restock[data-restoring] .restock-loading { display: block; position: absolute; }
 .restock[data-restoring] .restock-ledger { visibility: hidden; }

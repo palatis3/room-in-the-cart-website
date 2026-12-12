@@ -300,12 +300,21 @@ def document(key, locale, body, indexing="prelaunch"):
         ("dinner", ("batch", "library", "recipes", "meals", "scaler")),
         ("shopping", ("shopping", "list", "pricebook", "calculator", "secondstore", "estimate", "pickup", "period", "shared")),
     ) if key in pages), "brand")
+    # Reserve the controls' final layout before deferred modules arrive.
+    # With scripts off the normal example renders immediately. On module
+    # failure the browser still fires DOMContentLoaded and restores it.
+    prepare = ""
+    if key in {"features", "restock", "secondstore"}:
+        prepare = """<script>
+document.documentElement.dataset.openingControls = '';
+document.addEventListener('DOMContentLoaded', () => delete document.documentElement.dataset.openingControls, {once:true});
+</script>"""
     return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#ffffff"><meta name="robots" content="{'index' if key and indexing == 'public' else 'noindex'},follow">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">{discover}
 <link rel="icon" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/app-icon.png">
 <link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">{style}</head><body data-chapter="{chapter}"{tool_attribute}>{header(key,locale,other)}
+<link rel="stylesheet" href="/assets/site.css">{style}{prepare}</head><body data-chapter="{chapter}"{tool_attribute}>{header(key,locale,other)}
 <main id="main" tabindex="-1">{body}</main>{footer(locale)}</body></html>'''
 
 

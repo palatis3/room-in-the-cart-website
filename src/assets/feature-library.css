@@ -34,6 +34,18 @@
 }
 #main .fl-hero h1 em {color:var(--berry);display:block;font-style:normal}
 .fl-deck {max-width:39ch;margin:.9rem 0 0;color:#534955;font-size:clamp(1.08rem,1.65vw,1.36rem);line-height:1.38}
+/* A late search module must not displace the topic shortcuts. */
+.fl-search-wait { display: none; }
+@media screen {
+  html[data-opening-controls] #main .fl-hero .fl-search[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+  html[data-opening-controls] .fl-search-wait:has(+ .fl-search[hidden]) {
+    display: block; grid-area: search; align-self: center; margin: 0;
+    padding: .9rem 1rem; border-radius: .9rem; color: #482544; background: #f5eff8;
+  }
+}
 .fl-hero .fl-search {grid-area:search;min-width:0;margin-top:clamp(1.15rem,2vw,1.6rem);align-self:start}
 .fl-search label {display:block;font-weight:730;font-size:1rem;color:var(--night)}
 .fl-search-row {

@@ -115,18 +115,6 @@ def render(locale):
           "Cuenta todos los que hay en la alacena, incluso los apartados. ¿Cuántos paquetes quieres que queden después de apartar los de tus comidas?"),
         actions, css_class="restock-intro", heading_id="restock-title", tool_key="restock")
     return f'''<section id="restock-checklist" class="restock wrap" data-restock-locale="{locale}" aria-labelledby="restock-title">
-<script>
-{{
-  const checklist = document.currentScript.parentElement;
-  const key = 'roominthecart:restock:v1:' + checklist.dataset.restockLocale;
-  for (const store of ['sessionStorage', 'localStorage']) {{
-    try {{
-      if (window[store].getItem(key) !== null) {{ checklist.dataset.restoring = ''; break; }}
-    }} catch {{ /* The other browser store may still be available. */ }}
-  }}
-  document.addEventListener('DOMContentLoaded', () => delete checklist.dataset.restoring, {{once:true}});
-}}
-</script>
 {opening}
 <div class="restock-work">
 <section id="restock-counts" hidden data-restock-editor aria-labelledby="restock-edit-title"><h2 id="restock-edit-title">{copy["exampleCounts"]}</h2>
@@ -134,7 +122,7 @@ def render(locale):
 <div class="restock-rows">{"".join(cards)}</div><p>{t("Under Still on the way, count only packs you’ve already ordered. When one arrives, mark it received to move it to the shelf.", "En «Viene en camino», cuenta solo los paquetes que ya pediste. Cuando llegue uno, márcalo como recibido para sumarlo a lo que hay en casa.")}</p><p class="restock-hint" data-restock-storage>{copy["saved"]}</p>
 <p class="restock-status" data-restock-status role="status" aria-atomic="true"></p></section>
 <section id="restock-results" aria-labelledby="restock-result-title" tabindex="-1"><h2 id="restock-result-title">{copy["exampleList"]}</h2>
-<p class="restock-loading" role="status">{t("Loading your saved counts…", "Cargando tus cantidades guardadas…")}</p>
+<p class="restock-loading" role="status">{t("Opening your shelf counts…", "Abriendo tu inventario…")}</p>
 <button type="button" class="restock-breakdown" data-restock-breakdown hidden aria-expanded="false" aria-controls="restock-ledger">{t("Show shelf counts", "Mostrar cantidades de la despensa")}</button>
 <ul class="restock-ledger" id="restock-ledger">{"".join(summaries)}</ul>
 

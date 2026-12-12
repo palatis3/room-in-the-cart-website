@@ -496,6 +496,7 @@ def render(locale):
 <h1 id="iphone-features" tabindex="-1">{t("What’s next on <em>your list?</em>", "¿Qué sigue en <em>tu lista?</em>")}</h1>
 <p class="fl-deck">{t("Plan a meal, check a price or see what’s left in your fridge.", "Planea la cena, compara precios o revisa qué queda en el refri.")}</p></div>
 
+<p class="fl-search-wait" role="status">{t("Opening search…", "Abriendo la búsqueda…")}</p>
 <form class="fl-search" role="search" aria-labelledby="fl-search-label" hidden>
 <label id="fl-search-label" for="fl-search-input">{t("Search tools and features", "Buscar herramientas y funciones")}</label>
 <div class="fl-search-row"><input id="fl-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="{t("Try dates or sharing", "Prueba fechas o compartir")}">
