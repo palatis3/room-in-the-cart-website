@@ -104,6 +104,12 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
         await waitForStyledLayout(page);
         const form = page.locator(section + ' form');
         await expect(form).toHaveAttribute('inert', '');
+        if (toolName === 'trip') {
+          const warnings = page.locator('[data-subtotal-missing]');
+          const message = locale === 'mx' ? 'Falta el precio de 1 producto' : '1 item still needs a price';
+          await expect(warnings).toHaveText([message, message]);
+          expect(await warnings.evaluateAll(items => items.every(item => item.offsetHeight > 0))).toBe(true);
+        }
         const before = await landmark.boundingBox();
         release();
         await expect(form).not.toHaveAttribute('inert', '');
