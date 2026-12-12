@@ -488,6 +488,23 @@ export function enhanceCalculator(section) {
   const lastComparisonKey = 'roominthecart:last-pack-comparison:v1';
   const restoreButton = section.querySelector('[data-pack-restore]');
   const resumeLink = document.querySelector('[data-resume-comparison]');
+  const bookTrial = section.querySelector('[data-book-example]');
+  function showBookTrial(active) {
+    bookTrial.hidden = !active;
+    section.querySelector('[data-example]').hidden = active;
+  }
+  bookTrial.querySelector('[data-book-own]').addEventListener('click', () => {
+    showBookTrial(false);
+    for (const key of ['priceA', 'priceB']) {
+      fields[key].value = '';
+      clearError(key);
+    }
+    section.querySelector('[data-example]').textContent = c.changed;
+    markStale('currency');
+    syncPresets();
+    remember();
+    fields.priceA.focus();
+  });
   function showResume(visible) {
     restoreButton.hidden = !visible;
     if (resumeLink) {
@@ -759,6 +776,7 @@ export function enhanceCalculator(section) {
     }
   });
   function loadSample(button) {
+    showBookTrial(false);
     const sample = button.dataset.sample;
     form.elements.namedItem('mode').value = 'whole';
     // The egg quantity shortcuts also work with the shopper's own egg prices.
@@ -796,10 +814,12 @@ export function enhanceCalculator(section) {
       values: Object.fromEntries(numericKeys.map(key => [key, numericDraft(fields[key].value)])),
       unit: fields.unit.value, needUnit: fields.needUnit.value,
       unitA: fields.unitA.value, unitB: fields.unitB.value,
+      ...(!bookTrial.hidden && {bookTrial: true}),
       currency, mode: mode(), state, usingExample: section.querySelector('[data-example]').textContent !== c.changed,
     };
   }
   function saveLastComparison() {
+    if (!bookTrial.hidden) return;
     try {
       const saved = JSON.stringify(currentDraft());
       try {
@@ -867,6 +887,7 @@ export function enhanceCalculator(section) {
     return item?.values && units.includes(item.unit) && Object.hasOwn(c.currencies, item.currency ?? 'USD');
   }
   function applyDraft(draft) {
+    showBookTrial(draft.bookTrial === true);
     if (typeof draft.comparisonId === 'string' && /^[a-f0-9]{32}$/i.test(draft.comparisonId)) comparisonId = draft.comparisonId;
     product.value = typeof draft.product === 'string' ? draft.product.slice(0, 100) : '';
     savedProduct = product.value.trim();
@@ -898,6 +919,7 @@ export function enhanceCalculator(section) {
     // Each challenge link opens a fresh tab with a fixed, public shelf example.
     const shelf = document.getElementById(location.hash.slice(1));
     if (shelf?.hasAttribute('data-shelf-preset') && section.contains(shelf)) {
+      showBookTrial(shelf.hasAttribute('data-book-pack'));
       const preset = JSON.parse(shelf.dataset.shelfPreset);
       fields.unit.value = preset.unit;
       restrictOfferUnits();

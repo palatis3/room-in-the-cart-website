@@ -1,4 +1,7 @@
 """A bilingual grocery price book with dated examples and a whole-pack basket."""
+import json
+from pathlib import Path
+
 import kitchen_stories as stories
 from shopper_examples import example
 from html import escape
@@ -29,8 +32,9 @@ def render(locale):
         return f"${cents // 100}.{cents % 100:02}"
 
     # Package amounts are counts in the US example and grams in the Mexican example.
-    first_size, second_size = t((12, 10), (500, 400))
-    first_price, second_price = t((360, 280), (1800, 1400))
+    packs = json.loads(Path(__file__).with_name("price_book_packs.json").read_text())[locale]
+    first_size, second_size = packs["sizes"]
+    first_price, second_price = packs["cents"]
     first_bean, second_bean = t((150, 130), (1700, 1500))
     first_store, second_store = t(("Park Market", "Elm Market"), ("Mercado del Parque", "Súper del Olmo"))
     first_pack, second_pack = t(("12 tortillas", "10 tortillas"), ("500 g", "400 g"))
@@ -75,6 +79,7 @@ def render(locale):
 <tr><th scope="row">{t("Black beans", "Frijoles negros")}</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span><strong>{money(2 * first_bean)}</strong><small>{t("2 cans", "2 latas")} × {money(first_bean)}</small></td>
 <td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span><strong>{money(2 * second_bean)}</strong><small>{t("2 cans", "2 latas")} × {money(second_bean)}</small></td></tr></tbody>
 <tfoot><tr><th scope="row">Subtotal</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span>{money(first_total)}</td><td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span>{money(second_total)}</td></tr></tfoot></table>
+<a class="text-link" data-compare-book-packs href="{route('calculator', locale)}#price-book-{first_packs}">{t("Try a different amount of tortillas", "Prueba con otra cantidad de tortillas")} <span aria-hidden="true">→</span></a>
 </div>'''
         preview = f'<p class="pb-preview" data-pb-quantity="{first_packs}"><strong>{verdict}</strong></p>'
         return choice, preview, answer

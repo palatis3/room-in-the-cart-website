@@ -55,6 +55,19 @@ html:not([data-opening-controls]) #second-store-calculator:not([data-enhanced]) 
 .ss-layout { scroll-margin-top: 1rem; }
 .ss-layout fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .ss-entry > fieldset + fieldset { margin-top: 1.5rem; }
+.ss-decision { display: none; }
+@media screen and (max-width: 53rem) {
+  .ss-decision:not([hidden]) {
+    display: block;
+    margin: .55rem 0 0;
+    padding: .8rem 1rem;
+    background: #f5eff9;
+    border-radius: .9rem;
+    color: var(--plum);
+    line-height: 1.38;
+    font-weight: 650;
+  }
+}
 .ss-layout legend { max-width: 100%; padding: 0 0 .3rem; font-weight: 700; font-size: 1.48rem; line-height: 1.2; }
 .ss-layout .ss-help { margin: .1rem 0 .8rem; line-height: 1.43; }
 .ss-field { margin: .32rem 0 .75rem; }

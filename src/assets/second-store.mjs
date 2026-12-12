@@ -70,6 +70,7 @@ export function enhanceSecondStore(section) {
   const timeFields = form.querySelector('[data-ss-time-fields]');
   const windowInput = form.querySelector('#ss-window-input');
   const extraMinutes = form.querySelector('[data-ss-extra-minutes]');
+  const decision = form.querySelector('[data-ss-decision]');
   const windowResults = form.querySelectorAll('[data-ss-window-result], [data-ss-window-inline]');
   const reset = form.querySelector('[data-ss-reset]');
   const adjustedRow = section.querySelector('[data-ss-result="net"]').closest('div');
@@ -247,6 +248,10 @@ export function enhanceSecondStore(section) {
       note.textContent = [heading.textContent, countTime ? note.textContent : ''].filter(Boolean).join(' ');
       heading.textContent = locale === 'es-MX' ? 'No hay tiempo para la segunda parada.' : 'There isn’t time for the second stop.';
     }
+    // In the phone layout the breakdown can sit a whole screen above
+    // the fees. Repeat the same decision with its price source near the edit.
+    decision.hidden = !edited.size || result.net === null || (checkWindow && result.remainingMinutes === null);
+    decision.textContent = decision.hidden ? '' : origin.textContent + ' · ' + heading.textContent;
     for (const element of windowResults) {
       element.hidden = !checkWindow;
       element.textContent = windowMessage;

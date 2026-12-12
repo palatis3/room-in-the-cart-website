@@ -1,0 +1,4 @@
+{
+  "en-US": {"unit": "piece", "sizes": [12, 10], "cents": [360, 280]},
+  "es-MX": {"unit": "g", "sizes": [500, 400], "cents": [1800, 1400]}
+}

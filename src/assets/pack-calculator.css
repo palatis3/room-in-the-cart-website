@@ -547,7 +547,9 @@
 }
 
 .pc-guide-example { display: none; }
-#shopping-tortillas:target + noscript .pc-guide-example { display: block; margin-bottom: 1rem; }
+.pack-calculator [data-book-example] { padding: .8rem 1rem; border-radius: 1rem; background: #eff6df; }
+.pack-calculator [data-book-own] { min-height: 44px; padding: .5rem .85rem; color: var(--pc-action); background: white; border: 1px solid currentColor; border-radius: 2rem; font: inherit; font-weight: 650; cursor: pointer; }
+:is(#shopping-tortillas, [data-book-pack]):target + noscript .pc-guide-example { display: block; margin-bottom: 1rem; }
 
 
 .pc-need-quantity {

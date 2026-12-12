@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { copyFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { shelfChallenge, shelfPresetAnchors, shelfRounds } from './shelf-challenge.mjs';
@@ -11,6 +12,23 @@ import {
   defaultCurrency,
   units,
 } from './assets/pack-calculator.mjs';
+
+const bookPacks = JSON.parse(readFileSync(new URL('./price_book_packs.json', import.meta.url), 'utf8'));
+
+function priceBookExamples(locale, currency) {
+  const { unit, sizes, cents } = bookPacks[locale];
+  return [1, 4].map(count => {
+    const need = String(sizes[0] * count);
+    const preset = {
+      unit, unitA: unit, unitB: unit, mode: 'whole', need,
+      sizeA: String(sizes[0]), priceA: (cents[0] / 100).toFixed(2),
+      sizeB: String(sizes[1]), priceB: (cents[1] / 100).toFixed(2),
+    };
+    const title = locale === 'es-MX' ? need + ' g de tortillas' : need + ' tortillas';
+    const result = comparisonView(compareOffers(preset), locale, currency);
+    return `<span id="price-book-${count}" data-book-pack data-shelf-preset='${JSON.stringify(preset)}' data-shelf-title="${title}"></span><noscript><p class="pc-guide-example"><strong>${title}.</strong> ${result.summary} ${result.detail}</p></noscript>`;
+  }).join('');
+}
 
 export function packCalculator(locale) {
   const c = copy[locale];
@@ -60,7 +78,11 @@ export function packCalculator(locale) {
   ];
   const onlyWhole = (key) => (key === 'rate' ? '' : ' data-whole');
   return `<section class="pack-calculator" id="pack-calculator" data-locale="${locale}" aria-labelledby="pack-heading">
-    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${shelfPresetAnchors(shelves)}<div class="pc-heading-line"><h2 id="pack-heading">${c.heading}</h2><a href="#pack-challenge">${isRice ? 'Probar el reto' : 'Try the challenge'} ↓</a></div><button type="button" data-pack-restore hidden>${c.restoreLast}</button><p data-example>${isRice ? c.riceExample : c.example}</p></header>
+    <header class="pc-heading"><span id="shopping-tortillas" data-shelf-preset='${JSON.stringify(tortillaPack)}' data-shelf-title="${tortillaTitle}"></span><noscript><p class="pc-guide-example"><strong>${tortillaTitle}.</strong> ${tortillaResult.summary} ${tortillaResult.detail}</p></noscript>${priceBookExamples(locale, currency)}${shelfPresetAnchors(shelves)}<div class="pc-heading-line"><h2 id="pack-heading">${c.heading}</h2><a href="#pack-challenge">${isRice ? 'Probar el reto' : 'Try the challenge'} ↓</a></div><button type="button" data-pack-restore hidden>${c.restoreLast}</button><p data-example>${isRice ? c.riceExample : c.example}</p>
+    <div data-book-example hidden>
+      <p>${isRice ? 'En este ejemplo solo comparamos tortillas. A es el Parque y B es el Olmo. Tu comparación guardada no cambia.' : 'This example compares just the tortillas. A is Park and B is Elm. Your saved comparison stays the same.'}</p>
+      <button type="button" data-book-own>${isRice ? 'Usar mis precios' : 'Use my own prices'}</button>
+    </div></header>
     <noscript><p>${c.fallback}</p></noscript>
     <div class="pc-work">
     <div class="pc-result-summary" role="status" aria-atomic="true" tabindex="-1"><p class="pc-metric" data-pack-metric><span data-metric-label>${result.metricLabel}</span><strong data-metric-value>${result.metric}</strong></p>

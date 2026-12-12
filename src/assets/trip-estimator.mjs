@@ -379,9 +379,20 @@ export function enhanceEstimate(section) {
       label.append(check, text);
       priceOptions.append(label);
     }
-    const reasons = skipped.map((name,i) => name + ' — ' +
-      (eligible.has(name.toLowerCase()) ? (section.dataset.locale === 'es-MX' ? 'Ya está en tu lista.' : 'Already on your list.') : skipCopy[result.skipReasons[i]]));
-    setText(returnPanel.querySelector('[data-return-skipped]'), skipped.length ? c.returnSkip + ' · ' + reasons.join(' ') : '');
+    const reasons = [], existing = [];
+    for (const [i,name] of skipped.entries()) {
+      if (eligible.has(name.toLowerCase())) existing.push(name);
+      else reasons.push(name + ' — ' + skipCopy[result.skipReasons[i]]);
+    }
+    const messages = [];
+    if (reasons.length) messages.push(c.returnSkip + ' · ' + reasons.join(' '));
+    if (existing.length) {
+      const title = section.dataset.locale === 'es-MX'
+        ? (existing.length === 1 ? 'Ya está en tu lista' : 'Ya están en tu lista')
+        : 'Already on your list';
+      messages.push(title + ' · ' + existing.join(', '));
+    }
+    setText(returnPanel.querySelector('[data-return-skipped]'), messages.join(' '));
     const cartNote = returnPanel.querySelector('[data-return-cart]');
     if (cartNote) {
       const conflicts = result?.cartConflicts || [];

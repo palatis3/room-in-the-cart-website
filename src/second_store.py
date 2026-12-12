@@ -134,6 +134,7 @@ def render(locale):
 {field("distance", t("Extra miles, round trip", "Kilómetros extra de ida y vuelta (km)"))}
 <div class="ss-pair">{field("rate",t("Driving cost per mile (USD)", "Tu costo por kilómetro (MXN)"),t("For example, $3 per gallon ÷ 30 mpg = $0.10 per mile.", "Por ejemplo, $24 por litro ÷ 12 km por litro = $2 por km."))}
 {field("fees",t("Tolls, parking and fees (USD)", "Casetas, estacionamiento y cargos (MXN)"),t("No fees? Enter 0.", "Si no hay cargos, escribe 0."))}</div>
+<p class="ss-decision" data-ss-decision hidden></p>
 </fieldset>
 <fieldset><legend>{t("Time for the extra stop", "Tiempo para la segunda parada")}</legend>
 <label class="ss-check"><input type="checkbox" id="ss-check-window" name="checkWindow" aria-controls="ss-window-input"><span>{t("Check if I have time for this stop", "Ver si me da tiempo de hacer la parada")}</span></label>
