@@ -7,6 +7,23 @@ const pairs = [
 
 for (const {es, period, pickup, library} of pairs) {
   const language = es ? 'es-MX' : 'en-US';
+  test('changing language keeps the weekly overview until a shopper picks another outcome · ' + language, async ({page}) => {
+    await page.goto(period + '#budget-choices');
+    const initial = page.locator('#as-planned');
+    const other = page.locator('.site-header a[hreflang]');
+    await expect(initial).toHaveAttribute('open','');
+    // Reproduce a delayed initial event regardless of the parser's timing.
+    await initial.dispatchEvent('toggle');
+    await expect(other).toHaveAttribute('href', /#budget-choices$/);
+    await page.locator('#apply summary').click();
+    await expect(other).toHaveAttribute('href', /#apply$/);
+    await initial.locator('summary').click();
+    await expect(other).toHaveAttribute('href', /#as-planned$/);
+    await other.click();
+    await expect(page).toHaveURL(url => url.pathname === pairs[es ? 0 : 1].period && url.hash === '#as-planned');
+    await expect(initial).toHaveAttribute('open','');
+  });
+
   test('the high estimate and the canceled trip open directly with the correct total · ' + language, async ({page}) => {
     await page.setViewportSize({width:360,height:740});
     await page.goto(period + '#budget-choices');
