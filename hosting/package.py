@@ -62,15 +62,15 @@ versions = {name.split("/")[2] for name in assets if name.startswith("assets/v/"
 if len(versions) != 1 or not re.fullmatch("[0-9a-f]{24}", next(iter(versions))):
     raise ValueError("Expected a single release asset fingerprint")
 current = f"/assets/v/{versions.pop()}/*"
-routes = {"version": 1, "include": ["/*"], "exclude": [current]}
+routes = {"version": 1, "include": ["/*"], "exclude": [current, "/assets/favicon.png"]}
 headers = (hosting / "_headers").read_text()
 headers += f"\n{current}\n  Cache-Control: public, max-age=31536000, immutable\n"
 if public_indexing:
     # Keep noindex for previews, unrecognized paths and error documents even
     # when Pages serves static content. Narrow rules must follow the default.
-    for route in [*page_paths, current, "/robots.txt", "/sitemap.xml"]:
+    for route in [*page_paths, current, "/assets/favicon.png", "/robots.txt", "/sitemap.xml"]:
         headers += f"\nhttps://roominthecart.com{route}\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow\n"
-    if len(page_paths) + 5 > 100:
+    if len(page_paths) + 6 > 100:
         raise ValueError("Cloudflare Pages supports at most 100 header rules")
 
 # When Pages serves the static site without the worker, old links must still

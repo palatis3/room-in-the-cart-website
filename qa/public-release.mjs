@@ -82,14 +82,14 @@ async function checkStaticRecovery(name, prelaunch) {
   assert.match(prefix, /^\/assets\/v\/[a-f0-9]{24}\/\*$/);
   assert.ok(versioned.every(path => ('/' + path).startsWith(prefix.slice(0, -1))));
   assert.ok(versioned.some(path => path.endsWith('/site.css')));
-  assert.deepEqual(JSON.parse(routes), {version: 1, include: ['/*'], exclude: [prefix]});
+  assert.deepEqual(JSON.parse(routes), {version: 1, include: ['/*'], exclude: [prefix, '/assets/favicon.png']});
   const blocks = headers.trim().split('\n\n');
   assert.ok(blocks.length <= 100 && headers.split('\n').every(line => line.length <= 2000));
   assert.equal(blocks.shift(), '/*\n  X-Robots-Tag: noindex, follow');
   assert.equal(blocks.shift(), prefix + '\n  Cache-Control: public, max-age=31536000, immutable');
   // An additional wildcard could admit an error document, an unpublished
   // deployment or a noncanonical hostname while the worker is unavailable.
-  const publicPaths = prelaunch ? [] : [...paths, prefix, '/robots.txt', '/sitemap.xml'];
+  const publicPaths = prelaunch ? [] : [...paths, prefix, '/assets/favicon.png', '/robots.txt', '/sitemap.xml'];
   assert.deepEqual(blocks.sort(), publicPaths.map(path =>
     apex + path + '\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow').sort());
   const expected = [];
@@ -134,15 +134,24 @@ for (const host of [apex, preview]) {
     const result = await worker.fetch(new Request(url, { headers: { 'If-None-Match': '"artifact"' } }), { ASSETS });
     assert.equal(result.status, 200, url);
     assert.equal(result.headers.get('X-Robots-Tag'), previewed ? exclude : index, url);
-    assert.ok((await result.text()).includes(`<meta name="robots" content="${previewed ? 'noindex' : 'index'},follow">`), url);
+    const html = await result.text();
+    assert.ok(html.includes('<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">'), url);
+    assert.ok(html.includes(`<meta name="robots" content="${previewed ? 'noindex' : 'index'},follow">`), url);
     assert.equal(result.headers.get('ETag'), previewed ? null : '"artifact"', url);
   }
-  for (const path of [current + 'favicon.png', '/sitemap.xml', '/robots.txt']) {
+  for (const path of [current + 'favicon.png', '/assets/favicon.png', '/sitemap.xml', '/robots.txt']) {
     const response = await worker.fetch(new Request(host + path), { ASSETS });
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get('X-Robots-Tag'), previewed ? exclude : index, path);
     if (path === '/robots.txt') assert.equal((await response.text()).includes('Sitemap: ' + apex + '/sitemap.xml'), !previewed);
-    if (path.startsWith('/assets/')) assert.match(response.headers.get('Cache-Control'), /immutable/);
+    if (path.startsWith(current)) assert.match(response.headers.get('Cache-Control'), /immutable/);
+    if (path === '/assets/favicon.png') {
+      assert.match(response.headers.get('Cache-Control'), /must-revalidate/);
+      const png = Buffer.from(await response.arrayBuffer());
+      assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+      assert.equal(png.readUInt32BE(16), 64);
+      assert.equal(png.readUInt32BE(20), 64);
+    }
   }
   for (const [home, lang] of [['/', 'en-US'], ['/es/', 'es-MX']]) {
     for (const [path, status] of [[home + 'missing/nested/', 404], [home + '404.html', 200]]) {

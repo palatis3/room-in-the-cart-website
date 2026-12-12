@@ -102,7 +102,7 @@ English and Spanish each have direct task URLs. The earlier 12 guide URLs redire
 
 ### Static delivery and link recovery
 
-Upload all four configuration files in the ZIP together. Both modes serve the current fingerprinted assets through Pages with immutable caching. HTML, old asset URLs and aggregate counts normally use the worker. The public archive overrides the default noindex header only for the exact HTTPS production pages, the current fingerprinted assets, robots.txt and the sitemap. Keep that rule after the default to prevent conflicting directives.
+Upload all four configuration files in the ZIP together. Both modes serve the current fingerprinted assets through Pages with immutable caching. Keep the 64×64 [search icon](https://developers.google.com/search/docs/appearance/favicon-in-search) at the stable path `/assets/favicon.png`. Pages revalidates this file when the design changes. HTML, old asset URLs and aggregate counts normally use the worker. The public archive overrides the default noindex header only for the exact HTTPS production pages, the current fingerprinted assets, the search icon, robots.txt and the sitemap. Keep that rule after the default to prevent conflicting directives.
 
 If Pages falls back to static delivery, `_redirects` maps both forms of every former guide URL. Help and Privacy aliases use an internal rewrite to Contact. That page opens the matching document with only a recognized language preference and no referrer. With scripts off, use its direct Help and Privacy links. The usual worker response is still a single redirect. The live verifier continues to require that response.
 

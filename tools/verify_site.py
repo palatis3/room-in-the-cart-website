@@ -138,6 +138,8 @@ def main():
         canonical = [t.get('href') for t in tags['link'] if t.get('rel')=='canonical']
         check(status == 200 and final == url, url+' canonical returns 200 directly')
         check(canonical == [url], url+' canonical tag')
+        icons = [link.get('href') for link in tags['link'] if link.get('rel') == 'icon']
+        check(icons == ['/assets/favicon.png'], url+' stable search icon')
         check(policy_matches(single_robots_meta(tags['meta'])), url+' indexing meta')
         check(policy_matches(robots_header(head)), url+' indexing response')
         check('must-revalidate' in head.get('Cache-Control',''), url+' HTML revalidates')
@@ -210,17 +212,22 @@ def main():
         versioned = urlsplit(url).path.startswith('/assets/v/')
         cache = head.get('Cache-Control', '')
         immutable = versioned and 'immutable' in cache and 'max-age=31536000' in cache
+        icon = url == origin + '/assets/favicon.png'
+        cache_ok = ('must-revalidate' in cache and 'immutable' not in cache) if icon else immutable
         robots_ok = policy_matches(robots_header(head))
-        ok = status == 200 and bool(body)
+        ok = status == 200 and final == url and bool(body)
+        if icon:
+            ok = (ok and body.startswith(b'\x89PNG\r\n\x1a\n') and
+                  body[12:16] == b'IHDR' and body[16:24] == (64).to_bytes(4, 'big') * 2)
         digest = None
         if args.manifest and ok and final == url and immutable and robots_ok:
             digest = sha256(body).hexdigest()
-        return url, ok, robots_ok, immutable, digest
+        return url, ok, robots_ok, cache_ok, digest
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for url, ok, robots_ok, immutable, digest in pool.map(verify_asset, local_assets):
+        for url, ok, robots_ok, cache_ok, digest in pool.map(verify_asset, local_assets):
             check(ok, url + ' asset response')
             check(robots_ok, url + ' asset indexing policy')
-            check(immutable, url + ' versioned, immutable asset')
+            check(cache_ok, url + ' asset cache policy')
             if digest is not None:
                 immutable_digests[url] = digest
     status, _, head, body = get(origin + '/robots.txt')
