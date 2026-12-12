@@ -120,11 +120,16 @@ def render(locale):
 
 {_worksheet(locale)}
 
-<section class="bw-list" aria-labelledby="bw-list-title">
-<div><p class="bw-kicker">{t("Shopping for the original plan", "La compra para el plan original")}</p>
+<section class="bw-list" id="prep-shopping" aria-labelledby="bw-list-title" tabindex="-1">
+<div><p class="bw-kicker">{t("Meal prep shopping list · Original plan", "Lista del súper para la semana · Plan original")}</p>
 <h2 id="bw-list-title">{t("Buy enough lentils for 11 bowls", "Calcula las lentejas para 11 platos")}</h2>
-<p>{t("Four bowls take 240 g of dry lentils. That’s 60 g per bowl. Check the cupboard before buying enough for eleven.",
-       "Para cuatro platos necesitas 240 g de lentejas secas, o sea 60 g por plato. Revisa la alacena antes de comprar para once.")}</p>
+<p>{t("Count both dinners and packed lunches. For nine dinners and two lunches, plan on eleven bowls. Four bowls take 240 g of dry lentils. That’s 60 g per bowl.",
+       "Cuenta las cenas y lo que vas a llevar al trabajo. Para nueve porciones de cena y dos de almuerzo necesitas once platos. Cuatro platos llevan 240 g de lentejas secas, o sea 60 g por plato.")}</p>
+<p>{t("You have 400 g at home. Write 260 g on the list. If the store sells only 500 g bags, one covers the gap and leaves 240 g for another week.",
+       "Ya tienes 400 g en casa. Apunta 260 g en la lista. Si solo venden bolsas de 500 g, con una te alcanza y te sobran 240 g para otra semana.")}</p>
+<details id="prep-two"><summary>{t("Cooking for two?", "¿Cocinas para dos?")}</summary>
+<p>{t("Two people eating soup twice need four bowls. At 60 g per bowl, use 240 g of your 400 g. You can leave lentils off the list and keep 160 g for next time.",
+       "Si dos personas van a comer sopa dos veces, necesitan cuatro platos. A 60 g por plato, usa 240 g de los 400 g que tienes. No hace falta comprar lentejas y te quedan 160 g para la próxima vez.")}</p></details>
 {link("list", "Write my grocery list in this browser", "Hacer mi lista del súper en el navegador", "#worksheet")}</div>
 <dl class="bw-amounts">
 <div><dt>{t("11 bowls × 60 g", "11 platos × 60 g")}</dt><dd>660 g</dd></div>

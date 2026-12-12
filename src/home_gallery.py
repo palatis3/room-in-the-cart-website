@@ -58,12 +58,14 @@ def render(locale):
           <div class="gallery-caption"><p class="context-label">{origin[key]}</p><h3 id="story-title-{key}">{heading}</h3><p>{copy}</p><a href="{url}">{action} <span aria-hidden="true">→</span></a></div>
         </article>""")
     return f"""<section class="kitchen-gallery overview-width" data-kitchen-gallery aria-label="{t('Kitchen tool previews', 'Ejemplos de herramientas de cocina')}">
-      <div class="gallery-heading">
-        <h2>{t("What’s on your mind?", "¿Qué necesitas hoy?")}</h2>
-        <div class="gallery-play" hidden><button type="button" data-rotation data-play="{t('Play','Reproducir')}" data-pause="{t('Pause','Pausar')}" aria-label="{t('Pause feature rotation','Pausar los ejemplos')}" data-play-name="{t('Play feature rotation','Reproducir los ejemplos')}" data-pause-name="{t('Pause feature rotation','Pausar los ejemplos')}"><span data-rotation-icon aria-hidden="true">Ⅱ</span> <span data-rotation-text>{t('Pause','Pausar')}</span></button></div>
-      </div>
+      <h2>{t("What’s on your mind?", "¿Qué necesitas hoy?")}</h2>
       <div class="gallery-choices" role="group" aria-label="{t('Choose a feature','Elige una función')}" hidden>{''.join(choices)}</div>
-      <div class="gallery-stage">{''.join(panels)}</div>
+      <div class="gallery-stage">
+        <button class="gallery-play" type="button" hidden data-rotation data-play-name="{t('Play feature rotation','Reproducir los ejemplos')}" data-pause-name="{t('Pause feature rotation','Pausar los ejemplos')}">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M7 4v12m6-12v12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M6 3.8q0-1.3 1.2-.6l10 6.1q1.1.7 0 1.4l-10 6.1Q6 17.5 6 16.2Z"/></svg>
+        </button>
+        {''.join(panels)}
+      </div>
       <nav class="gallery-direct" aria-label="{t('Feature guides','Guías de funciones')}">{''.join(direct)}</nav>
       <div class="gallery-tools"><a href="{route('features', locale)}#web-tools">{t("Browse all 9 free tools", "Ver las 9 herramientas gratis")}</a> <span aria-hidden="true">→</span></div>
     </section><script defer src="/assets/kitchen-gallery.js"></script>"""

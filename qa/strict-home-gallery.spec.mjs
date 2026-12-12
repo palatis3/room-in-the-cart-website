@@ -92,11 +92,59 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     await expect(page.locator('#worksheet tbody input[type=text]').first()).toHaveValue(custom);
   });
 
-  test('rotation pauses, resumes and yields to keyboard selection in ' + lang, async ({page}) => {
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.clock.install();
+  test('one icon on the artwork leaves grocery labels and tools readable in ' + lang, async ({page}) => {
     await page.goto(home);
     const gallery = page.locator('[data-kitchen-gallery]');
+    const control = gallery.getByRole('button', {name: play});
+    await expect(control).toHaveText('');
+    await expect(control.locator('svg path:visible')).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 761, 1440]) {
+      await page.setViewportSize({width, height: 844});
+      for (const key of keys) {
+        await gallery.locator('[data-scene=' + key + ']').click();
+        const panel = gallery.getByRole('article');
+        const art = await panel.locator('.gallery-art').boundingBox();
+        const box = await control.boundingBox();
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThan(art.x);
+        expect(box.y).toBeGreaterThan(art.y);
+        expect(box.x + box.width).toBeLessThan(art.x + art.width);
+        expect(box.y + box.height).toBeLessThan(art.y + art.height);
+        if (key === 'shopping') {
+          const covered = await panel.locator('.gallery-list').evaluate((list, icon) => {
+            const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            for (let node; (node = walker.nextNode());) {
+              range.selectNodeContents(node);
+              for (const rect of range.getClientRects()) {
+                if (rect.right > icon.x && rect.left < icon.x + icon.width &&
+                    rect.bottom > icon.y && rect.top < icon.y + icon.height) return node.textContent;
+              }
+            }
+            return null;
+          }, box);
+          expect(covered).toBeNull();
+        }
+      }
+      const tools = gallery.locator('.gallery-tools a');
+      await tools.evaluate(a => a.scrollIntoView({block:'end',behavior:'instant'}));
+      if (width <= 390) {
+        const pear = await page.locator('.floating-top').boundingBox();
+        expect((await tools.boundingBox()).x).toBeGreaterThan(pear.x + pear.width);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+
+  test('rotation pauses, resumes and yields to keyboard selection in ' + lang, async ({page}) => {
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const start = new Date('2026-01-02T12:00:00Z');
+    await page.clock.install({ time: start });
+    await page.goto(home);
+    const gallery = page.locator('[data-kitchen-gallery]');
+    await page.clock.pauseAt(new Date(+start + 60_000));
     await expect(gallery).not.toHaveAttribute('data-rotating');
     await page.clock.runFor(10000);
     await expect(gallery.getByRole('article')).toHaveAttribute('id','story-dinner');
@@ -104,13 +152,30 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     await expect(gallery).toHaveAttribute('data-rotating', '');
     const active = gallery.getByRole('article');
     await expect(gallery.getByRole('button',{name:pause})).toBeVisible();
-    await page.clock.runFor(9500);
-    await expect(active).toHaveAttribute('id','story-dates');
+    await expect(gallery.locator('[data-rotation] path:first-child')).toBeVisible();
+    await expect(gallery.locator('[data-rotation] path:last-child')).toBeHidden();
+    const progress = () => gallery.locator('[data-scene][aria-pressed=true]').evaluate(el => {
+      const style = getComputedStyle(el, '::after');
+      return [style.animationName, style.animationDuration];
+    });
+    expect(await progress()).toEqual(['story-time', '5.5s']);
+    // All four stories stay long enough to read, then wrap exactly once.
+    for (const i of [0, 1, 2, 3, 0]) {
+      await page.clock.fastForward(5499);
+      await expect(active).toHaveAttribute('id','story-' + keys[i]);
+      await page.clock.fastForward(1);
+      await expect(active).toHaveAttribute('id','story-' + keys[(i + 1) % keys.length]);
+    }
     await gallery.getByRole('button',{name:pause}).click();
+    await expect(gallery.locator('[data-rotation] path:first-child')).toBeHidden();
+    await expect(gallery.locator('[data-rotation] path:last-child')).toBeVisible();
+    expect((await progress())[0]).toBe('none');
     await page.clock.fastForward(20000);
     await expect(active).toHaveAttribute('id','story-dates');
     await gallery.getByRole('button',{name:play}).press('Enter');
-    await page.clock.runFor(9500);
+    await page.clock.fastForward(2500);
+    await gallery.dispatchEvent('pointerleave', { pointerType: 'mouse' });
+    await page.clock.fastForward(3000);
     await expect(active).toHaveAttribute('id','story-shopping');
     const last = gallery.getByRole('button',{name:topics[3],exact:true});
     await last.focus();
@@ -119,7 +184,13 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
     await expect(active).toHaveAttribute('id','story-receipts');
     await expect(last).toBeFocused();
     await expect(page).toHaveURL(url => !url.hash);
+    await gallery.getByRole('button',{name:play}).press('Enter');
+    await expect(gallery).toHaveAttribute('data-rotating', '');
     await page.emulateMedia({reducedMotion:'reduce'});
+    await expect(gallery).not.toHaveAttribute('data-rotating');
+    await page.clock.fastForward(20000);
+    await expect(active).toHaveAttribute('id','story-receipts');
+    expect((await progress())[0]).toBe('none');
     await expect(gallery.getByRole('button',{name:play})).toBeVisible();
   });
 

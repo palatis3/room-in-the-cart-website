@@ -19,7 +19,7 @@ if not all(re.fullmatch(r"[a-z-]+-(?:en|es)-[0-9]+[.]webp", name) for name in im
     raise ValueError("Unexpected Help image name")
 
 for asset in (
-    "share-help.jpg", "pear-help.webp", "pear-letter.webp", *("examples/" + name for name in images),
+    "share-help.jpg", "pear-up.webp", "pear-help.webp", "pear-letter.webp", *("examples/" + name for name in images),
     "privacy/index.html", "support/index.html", "404.html", "icon.png", "app-icon.png", "shell.css",
     "fonts/figtree-latin-wght-normal.woff2", "fonts/figtree-OFL.txt",
     "fonts/bitter-latin-800.woff2", "fonts/bitter-OFL.txt",

@@ -65,7 +65,11 @@ for (const m of markets) {
       const result = page.locator('[data-matches]');
       const href = await result.getAttribute('href');
       if (!href.startsWith('#')) {
-        expect(new URL(href).pathname + new URL(href).hash).toBe(await target.getAttribute('href'));
+        // Assigning link.hash makes the card's href absolute. Both ways
+        // of opening the task must keep the same origin, query and fragment.
+        const destination = new URL(await target.getAttribute('href'),page.url());
+        expect(destination.origin).toBe(new URL(page.url()).origin);
+        expect(new URL(href,page.url()).href).toBe(destination.href);
         await expect(result, query).toBeFocused();
         await expect(result, query).toBeInViewport();
       } else {

@@ -379,12 +379,14 @@ async function verifyTopicSearch(browser, base) {
       assert.equal(await search.inputValue(), '');
       assert.ok(await visible.locator('#contact-es .answer-copy').isVisible());
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-      const returnStrip = await page.evaluate(() => ({
-        actual: getComputedStyle(document.body, '::after').position,
-        expected: document.documentElement.hasAttribute('data-return-strip') && !document.querySelector('.floating-top').hidden
-          ? 'fixed' : 'static',
-      }));
-      assert.equal(returnStrip.actual, returnStrip.expected);
+      const returnOverlay = await page.evaluate(() => {
+        const strip = getComputedStyle(document.body, '::after');
+        const link = document.querySelector('.floating-top[lang="es"]');
+        return { strip: strip.position === 'fixed' && strip.content !== 'none',
+          pear: link.querySelector('img')?.getAttribute('src') };
+      });
+      assert.equal(returnOverlay.strip, false, 'A full-width strip hides the last lines on small screens');
+      assert.equal(returnOverlay.pear, '/pear-up.webp');
       // A language change can reveal below-the-fold examples for the first time.
       await page.evaluate(async () => {
         const shown = [...document.images].filter(img => img.getBoundingClientRect().width > 0);

@@ -211,6 +211,52 @@ const root = document.documentElement;
 const backToTop = document.querySelector('.floating-top');
 const brandLink = siteHeader.querySelector('.brand');
 const homeHero = document.querySelector('.hp-hero');
+
+// Keep a fixed tap target. If a small control settles directly underneath
+// it, clear that control on the same edge without moving any page content.
+function placeReturnPear() {
+  const links = [...document.querySelectorAll('.floating-top')];
+  const root = document.documentElement;
+  let timer;
+  function position() {
+    const pear = links.find(link => !link.hidden && link.getClientRects().length);
+    if (!pear || pear.matches(':active, :focus-visible')) return;
+    if (!root.hasAttribute('data-return-strip') || !window.scrollY) {
+      pear.style.removeProperty('--pear-lift');
+      return;
+    }
+    const box = pear.getBoundingClientRect();
+    const base = box.bottom + (parseFloat(pear.style.getPropertyValue('--pear-lift')) || 0);
+    const floor = Math.min(120, root.clientHeight / 4);
+    const controls = [];
+    for (const item of document.querySelectorAll('main :is(a[href],input,select,button,textarea,summary),footer a')) {
+      const r = item.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      if (!r.width || !r.height || x < box.left || x > box.right + 3) continue;
+      if (r.top < base && r.bottom > base - box.height - floor) controls.push(r);
+    }
+    // Read rectangles once. Do not chase every frame of a swipe.
+    let bottom = base;
+    for (const r of controls.sort((a,b) => b.bottom - a.bottom)) {
+      if (r.top < bottom && r.bottom > bottom - box.height) bottom = r.top - 4;
+    }
+    const rise = Math.ceil(base - bottom);
+    if (rise > 0 && rise <= floor) pear.style.setProperty('--pear-lift', rise + 'px');
+    else pear.style.removeProperty('--pear-lift');
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(position, 85);
+  }
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  window.addEventListener('pageshow', schedule);
+  new ResizeObserver(schedule).observe(document.querySelector('main'));
+  document.addEventListener('focusout', schedule);
+}
+placeReturnPear();
+
+const returnArt = backToTop.querySelector('template');
 function updateTopLink() {
   // The opening hero keeps its full width. Show the control once that artwork
   // has cleared the lower-left corner and the reader has moved down the page.
@@ -218,6 +264,13 @@ function updateTopLink() {
   // after Shift+Tab. Never remove the focused link before Enter reaches it.
   if (!backToTop.hidden && window.scrollY > 0 &&
       (document.activeElement === backToTop || document.activeElement === brandLink)) return;
+  // Leave a native arrow in the link if scripts or the illustration fail.
+  // Start the small image on first scroll, before the link appears.
+  if (window.scrollY > 0 && returnArt?.isConnected) {
+    const img = returnArt.content.querySelector('img');
+    img.addEventListener('load', () => img.classList.add('ready'), {once:true});
+    returnArt.replaceWith(img);
+  }
   backToTop.hidden = window.scrollY < Math.min(240, root.clientHeight / 2) ||
     (homeHero && homeHero.getBoundingClientRect().bottom > root.clientHeight - 64);
 }
@@ -302,18 +355,23 @@ if (landingTarget?.closest('main') && performance.getEntriesByType('navigation')
             if (active === heading || !active?.matches('input, select, textarea, [contenteditable]')) {
               if (heading.tabIndex < 0) heading.tabIndex = -1;
               heading.focus({preventScroll: true});
-              heading.scrollIntoView({block: 'start', behavior: 'instant'});
+              // A label or example name just above the first control belongs
+              // in the landing view too. Keep focus on the working control.
+              const frame = target.matches('#freezer-sheet, #prep-shopping, #weekly-menu, #worksheet, #shop-route, #budget-choices') ? target : heading;
+              const align = () => {
+                const fits = heading.getBoundingClientRect().bottom - frame.getBoundingClientRect().top <
+                  root.clientHeight - siteHeader.offsetHeight - 72;
+                (fits ? frame : heading).scrollIntoView({block: 'start', behavior: 'instant'});
+              };
+              align();
               if (fromDirectory && landingHash) {
                 // A late layout change above a guide can move the focused heading
                 // after the first paint. Correct it once, unless the reader moved.
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 if (!pendingJump.signal.aborted && document.activeElement === heading &&
                     location.hash === landingHash && heading.getClientRects().length) {
-                  const box = heading.getBoundingClientRect();
-                  if (box.top < siteHeader.getBoundingClientRect().bottom - 1 ||
-                      box.top >= document.documentElement.clientHeight) {
-                    heading.scrollIntoView({block: 'start', behavior: 'instant'});
-                  }
+                  if (frame.getBoundingClientRect().top < siteHeader.getBoundingClientRect().bottom - 1 ||
+                      heading.getBoundingClientRect().top >= root.clientHeight) align();
                 }
               }
             }

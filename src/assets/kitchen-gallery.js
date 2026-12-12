@@ -6,6 +6,8 @@
   const choices = [...gallery.querySelectorAll('[data-scene]')];
   const toggle = gallery.querySelector('[data-rotation]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const delay = 5500;
+  gallery.style.setProperty('--scene-time', delay + 'ms');
   let current = 0;
   let playing = !reduced.matches;
   let inView = false;
@@ -25,21 +27,27 @@
   }
 
   function schedule() {
-    clearTimeout(timer);
     const running = playing && inView && !hovering && !document.hidden;
     gallery.toggleAttribute('data-rotating', running);
-    if (!running) return;
+    if (!running) {
+      clearTimeout(timer);
+      timer = undefined;
+      return;
+    }
+    // Leaving the Play button or a duplicate visibility notification must
+    // not restart a countdown already in progress.
+    if (timer !== undefined) return;
     timer = setTimeout(() => {
+      timer = undefined;
       show((current + 1) % slides.length);
       schedule();
-    }, 9000);
+    }, delay);
   }
 
   function setPlaying(value) {
     playing = value;
     toggle.setAttribute('aria-label', value ? toggle.dataset.pauseName : toggle.dataset.playName);
-    toggle.querySelector('[data-rotation-text]').textContent = value ? toggle.dataset.pause : toggle.dataset.play;
-    toggle.querySelector('[data-rotation-icon]').textContent = value ? 'Ⅱ' : '▷';
+    toggle.toggleAttribute('data-playing', value);
     schedule();
   }
 
@@ -66,11 +74,12 @@
   document.addEventListener('visibilitychange', schedule);
   reduced.addEventListener('change', () => setPlaying(false));
   new IntersectionObserver(entries => {
-    inView = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.6;
+    const last = entries[entries.length - 1];
+    inView = last.isIntersecting && last.intersectionRatio >= 0.6;
     schedule();
   }, { threshold: 0.6 }).observe(gallery.querySelector('.gallery-stage'));
-  gallery.querySelector('.gallery-play').hidden = false;
-  gallery.querySelector('.gallery-choices').hidden = false;
   setPlaying(playing);
+  toggle.hidden = false;
+  gallery.querySelector('.gallery-choices').hidden = false;
   gallery.querySelector('.gallery-direct').hidden = true;
 })();

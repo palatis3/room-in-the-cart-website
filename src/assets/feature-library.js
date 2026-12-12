@@ -335,7 +335,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   }
   // Keep the heading in view when the reader enlarges text after arriving.
   // Once they start reading elsewhere, their scroll position takes priority.
-  const anchors = "#iphone-features, #fl-featured-title, #web-tools, .fl-group h2, .fl-task h2";
+  const anchors = "#iphone-features, #fl-featured-title, #web-tools, #fl-other-title, .fl-group h2, .fl-task h2";
   const reflow = new ResizeObserver(([entry]) => {
     if (entry.target === document.activeElement) scrollToHeading(entry.target);
   });
@@ -381,7 +381,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
   document.addEventListener("click", event => {
     if (!isOrdinaryClick(event)) return;
     const link = event.target.closest(".site-header a, .site-footer a");
-    if (!link || link.pathname !== location.pathname || !["#web-tools", "#iphone-features"].includes(link.hash)) return;
+    if (!link || link.pathname !== location.pathname || !["#web-tools", "#iphone-features", "#fl-other-title"].includes(link.hash)) return;
     if (!input.value && !topic) return;
     event.preventDefault();
     history.pushState({...history.state}, "", link.hash);

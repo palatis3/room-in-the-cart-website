@@ -73,15 +73,15 @@ def render(locale):
     )
     ledger_outcomes = []
     for key, saturday_label, saturday_amount, balance in ledger_states:
-        balance_label = t("Left for other groceries", "Disponible para otras compras") if balance >= 0 else t("Over the weekly budget", "Por encima del presupuesto semanal")
+        balance_label = t("Left for other groceries", "Dinero disponible") if balance >= 0 else t("Over the weekly budget", "Por encima del presupuesto semanal")
         ledger_outcomes.append(f'<div class="period-state state-{key}"><dl><div><dt>{saturday_label}</dt><dd>{money(saturday_amount)}</dd></div></dl><div class="period-balance"><span>{balance_label}</span><b>{money(abs(balance))}</b></div></div>')
     if locale == "en-US":
-        budget_method = '''<details class="period-method"><summary>How does $120 compare with a US food plan?</summary>
+        budget_method = '''<details class="period-method" id="budget-for-two"><summary>How does $120 compare with a US food plan?</summary>
 <p>The $120 is this household’s chosen limit. In October 2026, the USDA Thrifty Food Plan came to about $146 a week for one woman and one man aged 20–50 preparing all meals and snacks at home.</p>
 <p>USDA lists $58.70 and $73.70 per week and adds 10% for a two-person household. Your household, local prices and meals out can change what you spend.</p>
 <a href="https://www.fna.usda.gov/sites/default/files/resource-files/CostofFoodOct2026Thrifty.pdf#page=1">USDA food plan, October 2026 (PDF)</a></details>'''
     else:
-        budget_method = '''<details class="period-method"><summary>¿De dónde salen los 1,600 pesos?</summary>
+        budget_method = '''<details class="period-method" id="budget-for-two"><summary>¿De dónde salen los 1,600 pesos?</summary>
 <p>Son el límite que eligieron dos personas para esta semana de ejemplo. Para probar con tus cifras, suma lo pagado, lo previsto y el dinero que apartaste para otra compra. Resta esa suma de tu presupuesto.</p>
 <p>Si todavía falta un precio, conserva ese renglón pendiente. Podrás saber cuánto te queda cuando lo anotes.</p></details>'''
 
@@ -101,8 +101,8 @@ alt="{t('History offers Refresh saved periods and Plan a new period, and describ
     return f'''<article class="period-guide wrap">
 {opening}
 
-<section id="budget-choices" class="period-split" aria-labelledby="period-choices-title">{guide_offer(locale, "On iPhone, starting a shared budget for several trips uses Household.", "En iPhone, crear un presupuesto compartido para varias compras requiere el plan Hogar.")}
-<div class="period-sheet"><h2>{t("The week at a glance", "La semana en números")}</h2>
+<section id="budget-choices" class="period-split" aria-labelledby="period-week-title">{guide_offer(locale, "On iPhone, start a shared weekly budget with Household.", "En iPhone, necesitas Hogar para crear un presupuesto semanal compartido.")}
+<div class="period-sheet"><h2 id="period-week-title">{t("This week", "Esta semana")}</h2>
 <p class="period-before"><span>{t("Left after Monday and Wednesday", "Después del lunes y miércoles")}</span> <strong>{money(released)}</strong></p>
 {"".join(ledger_outcomes)}
 <nav class="period-jumps" aria-label="{t('Try another Saturday total', 'Probar otro total del sábado')}">

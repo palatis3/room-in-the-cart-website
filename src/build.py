@@ -76,6 +76,7 @@ def navigation_groups(locale, current):
         f'<details class="nav-tools"><summary{tools_state}>{t("Free tools", "Herramientas gratis")}</summary>'
         f'<div class="nav-tools-links">{"".join(shortcuts)}</div></details>'
         f'<a href="{route("features", locale)}#iphone-features"{feature_state}>{label("features", locale)}</a>'
+        f'<a href="{route("features", locale)}#fl-other-title">{t("Guides", "Guías")}</a>'
         f'<a href="{route("free", locale)}#compare-plans"{plan_state}>{t("Plans", "Planes")}</a>'
         f'<a href="{help_url("support", locale)}"{help_state}>{t("Help", "Ayuda")}</a>'
     )
@@ -91,7 +92,7 @@ def header(key, locale, alternate):
     active = ' aria-current="page"' if key == "list" else ""
     shortcut = f'<a class="list-shortcut" href="{route("list", locale)}#worksheet"{active}>{label("list", locale)}</a>'
     return f'''<div id="page-top" tabindex="-1"></div><a href="#main" class="skip">{t("Skip to content", "Saltar al contenido")}</a>
-<a class="floating-top" href="#page-top" aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span></a>
+<a class="floating-top" href="#page-top" aria-label="{t("Back to top", "Volver arriba")}" title="{t("Back to top", "Volver arriba")}"><span aria-hidden="true">↑</span><template><img src="/assets/pear-up.webp" width="168" height="158" alt="↑" aria-hidden="true" decoding="async"></template></a>
 <header class="site-header"><div class="wrap header-row"><div class="header-identity">{brand(locale)}</div>
 {shortcut}
 <nav class="desktop-links" aria-label="{navigation}">{links}</nav>

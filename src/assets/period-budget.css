@@ -94,6 +94,16 @@
 .period-guide .period-split { row-gap: 1.1rem; }
 .period-split > .guide-offer { grid-column: 1 / -1; max-width: 70ch; margin: 0; }
 .period-sheet > dl > div:nth-child(2) { color: #f0f4bc; font-weight: 650; }
+@media screen and (max-width: 24rem) {
+  #main .period-guide .period-split {padding-block-start:.45rem;row-gap:.6rem}
+  #main .period-split > .guide-offer {padding:.65rem .75rem .25rem;line-height:1.35}
+  #main .period-split .period-sheet {padding-block-start:.7rem}
+  #main .period-split .period-sheet dl > div {padding-block:.4rem}
+}
+@media screen and (min-width:16em) and (max-width:420px) {
+  #main .period-split .period-sheet .period-balance span {margin-inline-start:max(0px,66px - 5vw - 2rem);flex-basis:5em}
+  #main .period-split .period-balance b {margin-inline-start:auto}
+}
 .period-result > div { border-radius: .7rem; }
 .period-jumps { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 #main .period-jumps a {

@@ -115,8 +115,10 @@ export function packCalculator(locale) {
     <p data-pack-counts-note class="pc-counts-note" hidden>${locale === 'es-MX'
       ? 'Contamos cuántas veces se abre la calculadora y se confirma una comparación en cada idioma. Tus precios y cantidades se quedan en este dispositivo.'
       : 'We count calculator loads and confirmed comparisons by language. Your prices and quantities stay on this device.'}</p>
-    <details class="pc-explanation"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p>
+    <details class="pc-explanation" id="pack-rate"><summary>${c.rateQuestion}</summary><p>${c.rateAnswer}</p>
     <a href="${isRice ? 'https://bibliotecadelconsumidor.profeco.gob.mx/media/revistas/RC-333%20Noviembre%202004.pdf#page=46' : 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/1181e2025/NIST.SP.1181e2025.html'}">${isRice ? 'Cómo comparar el precio por unidad de medida · Profeco (PDF)' : 'How to compare equal units · NIST Unit Pricing Guide'}</a></details>
+    <details class="pc-more" id="measure-price"><summary>${c.volumeQuestion}</summary><p>${c.volumeAnswer}</p></details>
+    <details class="pc-more" id="buy-bigger"><summary>${c.bulkQuestion}</summary><p>${c.bulkAnswer}</p></details>
     <script type="module" src="/assets/pack-calculator.mjs"></script>
   </section>${shelfChallenge(locale, shelves)}`;
 }

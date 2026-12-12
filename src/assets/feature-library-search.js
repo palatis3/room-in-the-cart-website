@@ -352,6 +352,101 @@ const intents = [
   },
 ];
 
+// Give practical questions a destination, even when the shopper calls a task
+// something different from its title. Match the whole job. A mention of a list
+// must never override recovery, subscriptions or a particular ingredient.
+function guideIntent(terms, locale) {
+  const job = terms.replace(/^(?:how (?:do i|can i|to)|can i|como(?: puedo)?|puedo) /, '');
+  const t = (en, es) => locale === 'es-MX' ? es : en;
+  const shortcut = (id, action, extra = {}) => ({ids:['task-' + id],action,specific:true,...extra});
+  const weekly = () => shortcut('meals','dinner',{
+    ids:['task-meals','task-batch','task-list'], fragment:'weekly-menu',
+    title:t('Plan dinners and check the weekly grocery list','Planea las cenas y revisa la lista semanal del súper'),
+  });
+
+  // A worked batch, a calendar, a recipe and a dinner idea are different jobs.
+  if (/^meal prep (?:for (?:two|2)|para (?:dos|2))$/.test(job))
+    return shortcut('batch','prep',{ids:['task-batch','task-meals','task-scaler'],fragment:'prep-two',
+      title:t('Make two meals for two people · Example','Prepara dos comidas para dos personas · Ejemplo')});
+  if (/^(?:meal prep(?: for the week| (?:grocery|shopping) list)?|batch cooking for the week|comida para (?:toda )?la semana|meal prep para la semana)$/.test(job))
+    return shortcut('batch','prep',{ids:['task-batch','task-meals','task-list']});
+  if (/^(?:recetas? (?:para aprovechar|con) (?:las )?sobras de pollo|(?:recipes? (?:with|for) )?leftover (?:shredded )?chicken)$/.test(job))
+    return shortcut('batch','prep',{fragment:'pollo-deshebrado',
+      title:t('Make chicken tinga for rice bowls and tostadas','Prepara tinga de pollo para servir con arroz o en tostadas')});
+  if (/^(?:recipes? (?:to use up|with|for) leftovers|recetas? para aprovechar (?:las )?sobras)$/.test(job))
+    return shortcut('batch','prep',{fragment:'pollo-deshebrado',
+      title:t('Try two ways to serve leftover chicken','Prueba dos formas de servir el pollo que sobró')});
+  if (/^(?:(?:weekly )?meal plan(?:ner|ning)?(?: with (?:a )?shopping list)? for (?:2|two)(?: adults)?|(?:grocery|shopping) list meal planner|meal planner that makes a shopping list|(?:make )?a (?:grocery|shopping) list from a meal plan)$/.test(job) ||
+      /^(?:(?:hacer |organizar )?(?:un |el )?menu (?:semanal|(?:para |de )?la semana)(?: para (?:dos|2)(?: personas)?)?(?: con lista (?:de compras|del super))?|que comprar para comer toda la semana)$/.test(job)) return weekly();
+  if (/^(?:meal plan(?:ning|ner)? without a subscription|planear comidas sin suscripcion)$/.test(job))
+    return {...weekly(), title:t('Plan a week for free in your browser','Planea una semana gratis en el navegador')};
+  if (/^(?:que hago de comer hoy facil y economico|cenas economicas para dos|easy dinners? for two)$/.test(job))
+    return shortcut('recipes','sample');
+  if (/^(?:what to (?:make|cook) with (?:pantry ingredients|what i have)|meal planning with pantry inventory|use what you have meal planner|(?:meal plan|plan meals) with what (?:i|you) have)$/.test(job) ||
+      /^que (?:hacer de comer|cocinar|cenar) con lo que tengo(?: en (?:el refri|casa))?$/.test(job))
+    return {...answers['dinner-ideas'],specific:true};
+  if (/^(?:scale (?:a |my |the )?recipe for (?:more|fewer|\d+) servings|(?:calcular|convertir|ajustar) (?:las )?porciones de (?:una )?recetas?|reducir (?:una |la )?receta a la mitad)$/.test(job))
+    return shortcut('scaler','scale');
+  if (/^(?:make|build) (?:a |my )?(?:grocery|shopping) list from (?:a |my )?recipe$/.test(job))
+    return shortcut('recipes','sample');
+  if (/^(?:ordenar recetas(?: de cocina)?|guardar recetas en (?:mi|el) (?:celular|iphone))$/.test(job))
+    return {ids:['task-library','import-recipe-link','save-recipe-from-photo'],specific:true};
+
+  // Keep stock, restocking and printing a shopping list separate.
+  if (/^(?:(?:print(?:able)? )?(?:a |my )?(?:pantry|kitchen|food|freezer|pantry and freezer) inventory(?: (?:list|sheet))?(?: printable| for home)?|keep track of food in (?:the )?freezer)$/.test(job) ||
+      /^(?:(?:hacer )?(?:un )?inventario (?:de (?:cocina|alimentos|congelador)|del congelador)(?: en casa)?|organizar (?:mi|la) despensa)$/.test(job)) {
+    const freezer = /\b(?:freezer|congelador)\b/.test(job) && !job.includes('pantry');
+    return shortcut('pantry','inventory',{ids:['task-pantry','food-by-location'],nativeId:'food-by-location',
+      fragment:freezer ? 'freezer-sheet' : 'worksheet',
+      title:freezer ? t('Print a freezer inventory sheet','Imprime tu inventario del congelador') : undefined});
+  }
+  if (/^(?:pantry checklist|restock (?:my |a |the )?pantry|(?:lista de )?despensa para (?:una semana|la semana|(?:dos|2) personas))$/.test(job))
+    return shortcut('restock','restock',{ids:['task-restock','restock-staples','task-list']});
+  if (/^(?:(?:family|shared) (?:grocery|shopping) list(?: app)?|(?:share|send) (?:a |my )?(?:grocery|shopping) list without an app|compartir (?:una |mi |la )?lista (?:del super|de supermercado|del mandado))$/.test(job))
+    return {...answers['send-copy'],specific:true};
+  if (/^(?:(?:make |create |organize )?(?:a |my )?(?:grocery|shopping) list (?:on (?:my )?iphone|by aisle)|(?:hacer |crear |organizar )?(?:una |la |mi )?lista (?:del super|de compras|del mandado) en iphone)$/.test(job))
+    return shortcut('shopping','offline',{ids:['task-shopping','enter-list','list-by-aisle','task-list'],fragment:'shop-route',
+      title:t('Start an iPhone list and put the aisles in order','Crea una lista en el iPhone y ordena los pasillos')});
+  if (/^(?:print (?:a |my )?(?:grocery|shopping) list(?: from (?:my )?iphone)?|(?:free )?printable grocery (?:shopping )?list(?: by aisle)?|(?:shopping|grocery) list for (?:two|2)(?: adults)?)$/.test(job) ||
+      /^(?:(?:hacer |imprimir )(?:una |mi |la )?lista (?:de compras|del super|del mandado)|lista del mandado|lista (?:del super|de compras|de despensa) para (?:imprimir|la semana|dos personas))$/.test(job))
+    return shortcut('list','print',{ids:['task-list','task-estimate','enter-list']});
+  if (/^(?:what to do (?:with|about) missing groceries|what if (?:my )?groceries are missing)$/.test(job))
+    return {...answers['short-order'],specific:true};
+  if (/^(?:grocery )?receipt to (?:shopping|grocery) list$/.test(job))
+    return shortcut('receipt','receipt',{fragment:'receipt-list',
+      title:t('Use a receipt to plan the next list','Usa el ticket para planear la próxima compra')});
+  if (/^(?:app para )?registrar tickets? de compra$/.test(job))
+    return {...answers['read-receipt'],specific:true};
+
+  // Future costs refer to this trip. Past receipts and a weekly budget do not.
+  if (/^(?:(?:online )?(?:grocery|shopping) list with (?:prices|(?:a )?running total)|estimate (?:my )?grocery costs? before shopping|lista (?:del super|de compras|del mandado) con precios)$/.test(job))
+    return {...answers['list-cost'],specific:true};
+  if (/^(?:(?:keep (?:a )?)?grocery (?:store )?price book|track grocery prices (?:over time|by store))$/.test(job))
+    return {...answers['last-price'],specific:true};
+  if (/^(?:how much (?:should (?:i|we) spend on|to budget for) groceries for (?:two|2)(?: adults)?|cuanto gastar en (?:despensa|el super) para (?:dos|2)(?: personas)?)$/.test(job))
+    return shortcut('period','weeklyBudget',{ids:['task-period','task-estimate'],fragment:'budget-for-two',
+      title:t('See a weekly grocery budget for two · Example','Revisa un presupuesto semanal para dos · Ejemplo')});
+  if (/^(?:keep track of grocery spending|(?:make |set )?(?:a |my )?weekly grocery budget|calculate grocery costs? per week|weekly grocery budget for two|grocery budget calculator for two)$/.test(job) ||
+      /^(?:presupuesto (?:para el|del) super|gastos de comida por semana|llevar el control de gastos de comida)$/.test(job))
+    return shortcut('period','weeklyBudget',{ids:['task-period','task-estimate']});
+  if (/^(?:app para comparar precios del supermercado|grocery store price comparison app)$/.test(job))
+    return {...answers.stores,specific:true,
+      title:t('Enter two store totals to compare trips','Anota tus precios y compara dos tiendas')};
+  if (/^(?:is buying in bulk cheaper|buy(?:ing)? in bulk|ahorrar en la despensa|(?:saber si me )?conviene comprar (?:por mayoreo|al mayoreo|el paquete grande))$/.test(job))
+    return {...answers['pack-size'],fragment:'buy-bigger',specific:true,
+      title:t('Check if the bigger pack saves you money','Revisa si ahorras con el paquete grande')};
+  if (/^(?:(?:calculate |compare |work out )?(?:the )?(?:unit )?price per (?:100 ?g|lit(?:er|re))|(?:calcular |calculo |comparar )?(?:el )?precio por litro)$/.test(job))
+    return {...answers['pack-size'],fragment:'measure-price',specific:true,
+      title:t('Compare milk by the liter or rice by weight','Compara la leche por litro o el arroz por peso')};
+  if ((locale === 'en-US' && /^(?:calculate |compare )?(?:the )?(?:unit )?price per (?:ounce|pound)$/.test(job)) ||
+      (locale === 'es-MX' && /^(?:(?:calcular |calculo |comparar |sacar )?(?:el )?precio (?:de un producto )?por (?:100 ?(?:g|gramos)|gramo|kilo)(?: calculadora)?|cuanto cuesta el gramo)$/.test(job)))
+    return {...answers['pack-size'],fragment:'pack-rate',specific:true,
+      title:t('Work out the price per ounce or pound','Calcula el precio por gramo, por 100 g o por kilo')};
+  if (/^(?:compare grocery prices per unit|(?:calculate |compare )?(?:the )?(?:unit )?price per (?:gram|pound|ounce)|(?:calcular |calculo |comparar )?(?:el )?precio por (?:100 ?(?:g|gramos)|gramo|kilo)(?: calculadora)?)$/.test(job) ||
+      /^(?:comparar precios de productos|sacar el precio de un producto por kilo|cuanto cuesta el gramo)$/.test(job))
+    return {...answers['pack-size'],specific:true};
+}
+
 export function searchIntent(query, locale) {
   const text = normalize(query).trim().replace(/\s+/g, ' ');
   const terms = searchTerms(text).join(' ').replace(/^room in the cart /, '');
@@ -361,6 +456,6 @@ export function searchIntent(query, locale) {
     return {ids:['task-meals'], action:'dinner', specific:true, recipe:'black-bean-quesadillas', title:'Cook black bean quesadillas · Free recipe'};
   if (locale === 'es-MX' && /^(?:(?:como (?:hacer|preparar)|receta de) )?enfrijoladas?(?: con queso(?: fresco)?)?$/.test(terms))
     return {ids:['task-meals'], action:'dinner', specific:true, recipe:'enfrijoladas', title:'Prepara enfrijoladas con queso fresco · Receta gratis'};
-  const rule = shoppingIntent(query, text, locale) || intents.find(intent => intent.terms.test(terms));
+  const rule = guideIntent(terms, locale) || shoppingIntent(query, text, locale) || intents.find(intent => intent.terms.test(terms));
   return rule || mealSearch(text, locale) || {ids: []};
 }
