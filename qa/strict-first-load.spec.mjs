@@ -57,6 +57,19 @@ for (const market of ['en-US','es-MX']) {
           const after = await position(page, tool.anchor);
           expect(Math.abs(after.x - before.x)).toBeLessThan(2);
           expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+          if (tool.module === 'second-store.mjs') {
+            // The subgrid must not give an empty validation message half a
+            // row gap. Leave room for a real error as soon as one appears.
+            const error = page.locator('#ss-split-error');
+            await expect(error).toBeEmpty();
+            expect(await error.evaluate(el => el.getBoundingClientRect().height)).toBe(0);
+            await page.locator('#ss-split').fill('');
+            await expect(error).toBeVisible();
+            expect(await error.evaluate(el => el.getBoundingClientRect().top >=
+              document.querySelector('#ss-split').getBoundingClientRect().bottom - 1)).toBe(true);
+            await page.locator('#ss-split').fill('8');
+            await expect(error).toBeHidden();
+          }
           if (tool.path === '/features/') {
             const tasks = await page.locator('.fl-task li').count();
             await expect(page.locator('.fl-count')).toContainText('100');
