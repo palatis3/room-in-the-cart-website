@@ -245,3 +245,9 @@ html[data-return-strip="large-text"] main footer .help-next a {padding:.48rem .3
 
 html[data-return-strip="large-text"] main .answers .category {font-size:1.06rem; hyphens:manual; flex-wrap:wrap; text-wrap:pretty}
 html[data-return-strip="large-text"] main .answer-copy ul {list-style-position:inside; padding-inline-start:.25rem}
+
+/* Move the entire address to the next line before using its internal
+   break opportunities. At larger text sizes it can still wrap safely. */
+main .answers a[href^="mailto:"] {display:inline-block; max-inline-size:100%; overflow-wrap:anywhere}
+main .help-links a.contact-shortcut {flex-wrap:nowrap}
+main .contact-shortcut > span {flex:none}
