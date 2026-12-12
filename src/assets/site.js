@@ -191,7 +191,7 @@ if (pickupList) {
   const destination = new URL(pickupList.href);
   destination.searchParams.set('pickup', 'wraps');
   pickupList.href = destination.href;
-  pickupList.textContent = pickupList.dataset.label + ' →';
+  pickupList.textContent = pickupList.dataset.label + '\u00a0→';
 }
 
 const footerPear = document.querySelector('.footer-pear');

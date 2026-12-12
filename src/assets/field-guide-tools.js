@@ -1128,7 +1128,9 @@ if (worksheet) {
       const summary = partials.length === 1 && name.length <= 35 && !first.dataset.pricing
         ? name + ' · ' + first.querySelector('[data-edit-picked]').textContent
         : t('Partly picked items in Store mode: ', 'Productos con compra parcial en «En la tienda»: ') + partials.length;
-      if (recap.textContent !== summary) recap.textContent = summary;
+      // Join numbers to their unit here without changing copy or storage.
+      const line = summary.replace(/(\d) (?=\p{L})/gu, '$1\u00a0');
+      if (recap.textContent !== line) recap.textContent = line;
     }
     refreshStore = function () {
       updateRecap();

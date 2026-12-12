@@ -95,7 +95,7 @@
   #main .fg-list #worksheet .fg-quick-grocery .fg-draft-note {color:var(--gr-green);font-weight:690; margin:0}
   #main .fg-list #worksheet [data-partial-recap]:not([hidden]) {
     display: block; margin-bottom: .4rem; padding: .55rem .75rem; border-radius: .8rem;
-    background: #edf5dd; color: #304925; line-height: 1.4; overflow-wrap: anywhere;
+    background: #edf5dd; color: #304925; line-height: 1.4; overflow-wrap: anywhere; text-wrap: balance;
   }
   #main .fg-list #worksheet #fg-have-help { color:var(--gr-soft); margin:.48rem 0 .68rem; line-height:1.38; }
   #main .fg-list #worksheet .trip-tools:not([hidden]) {

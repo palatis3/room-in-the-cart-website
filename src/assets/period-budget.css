@@ -65,6 +65,13 @@
 .period-method > a { display: inline-block; }
 
 .period-sheet dl { margin: 0; }
+#main .period-guide .period-sheet .period-before,
+#main .period-guide .period-sheet .period-balance {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.35rem .8rem;
+}
+#main .period-guide .period-before span,
+#main .period-guide .period-balance span { flex:1 1 7em; }
+#main .period-guide .period-sheet .period-balance b { font-size:clamp(1.4rem,3vw,2.5rem); line-height:1.12; max-width:100%; }
 .period-sheet h3 { margin: 1.2rem 0 .45rem; font-size: 1.1rem; color: inherit; }
 @media screen and (max-width: 42rem) {
   #main .period-guide .period-sheet h2 { font-size: 1.5rem; }

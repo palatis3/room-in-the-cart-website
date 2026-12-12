@@ -34,6 +34,13 @@ for (const locale of ['en-US','es-MX']) {
     const action = page.locator('[data-pickup-handoff]');
     await expect(action).toContainText('6');
     await readable(action);
+    expect(await action.evaluate(a => {
+      const range = document.createRange(), node = a.firstChild;
+      const last = node.textContent.trim().split(/\s+/).slice(-2).join(' ');
+      range.selectNodeContents(node);
+      range.setStart(node,node.textContent.trim().length - last.length);
+      return new Set([...range.getClientRects()].map(b => Math.round(b.top))).size;
+    })).toBe(1);
     expect((await action.boundingBox()).y).toBeLessThan((await page.locator('.pickup-amounts').boundingBox()).y);
     await action.click();
     await expect(page).toHaveURL(/#worksheet$/);
@@ -140,6 +147,12 @@ for (const locale of ['en-US','es-MX']) {
     await page.locator('.site-header a.list-shortcut:visible').first().click();
     await expect(recap).toHaveText(es?'Frijoles · En el carrito: 2 latas · Falta: 1 lata':'Beans · In cart: 2 cans · Left: 1 can');
     await readable(recap);
+    expect(await recap.evaluate(el=>{
+      const range = document.createRange(), node = el.firstChild;
+      range.selectNodeContents(node);
+      range.setStart(node,node.textContent.lastIndexOf('1'));
+      return new Set([...range.getClientRects()].map(b => Math.round(b.top))).size;
+    })).toBe(1);
     await page.locator('[data-list-view=store]').click();
     await page.locator('[data-store-id]').first().check();
     await page.locator('[data-list-view=edit]').click();
@@ -161,6 +174,13 @@ for (const locale of ['en-US','es-MX']) {
     await expect(page.locator('#picking .sl-plan-note')).toContainText(es?'México':'Mexico');
     await page.goto(period+'#budget-choices');
     await readable(page.locator('.period-state:visible .period-balance'));
+    await expect(page.locator('.period-before strong')).toHaveText(es?'MXN 640':'USD 50');
+    await expect(page.locator('.period-state:visible .period-balance b')).toHaveText(es?'MXN 360':'USD 30');
+    expect(await page.locator('.period-state:visible .period-balance b').evaluate(b=>{
+      const r = document.createRange();
+      r.selectNodeContents(b);
+      return new Set([...r.getClientRects()].map(box=>Math.round(box.top))).size;
+    })).toBe(1);
     await readable(page.locator('.period-jumps a').first());
     await page.setViewportSize({width:1280,height:800});
     await page.goto(household);
