@@ -29,6 +29,28 @@ for (const lang of ['es', 'en']) {
     await expect(amount).toHaveValue(mx ? '500 g' : '16 oz');
   });
 
+  test(lang + ' · dinner suggestions appear above the count without moving the active row', async ({page}) => {
+    await page.setViewportSize({width:320,height:640});
+    await page.goto((mx ? '/es/inventario-de-despensa/' : '/pantry-inventory/') + '#worksheet');
+    const row = page.locator('#worksheet tbody tr').first();
+    const amount = row.getByRole('textbox').nth(1);
+    const next = page.locator('[data-counted-dinner]');
+    await row.locator('[data-preparation=tortilla] select').selectOption(mx ? 'corn' : 'flour');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(next).toBeHidden();
+    await amount.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+    await amount.click();
+    const initial = (await amount.boundingBox()).y;
+    await amount.fill('8');
+    await expect(next).toBeVisible();
+    await expect(page.locator('.fg-pantry-next > span')).toBeHidden();
+    expect(Math.abs((await amount.boundingBox()).y - initial)).toBeLessThan(2);
+    await amount.clear();
+    await expect(next).toBeHidden();
+    await expect(page.locator('.fg-pantry-next > span')).toBeVisible();
+    expect(Math.abs((await amount.boundingBox()).y - initial)).toBeLessThan(2);
+  });
+
   test(lang + ' · a two-line header still keeps the return pear out of the reading area', async ({page}) => {
     await useLocalHelp(page);
     await page.setViewportSize({width:320,height:640});

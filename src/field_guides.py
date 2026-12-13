@@ -427,7 +427,11 @@ def worksheet(key, locale):
 <div hidden data-pantry-location-controls>
 <label for="pantry-place">{t("Where are you counting?", "¿Qué lugar vas a revisar?")}</label>
 <span class="fg-place-picker"><select id="pantry-place" aria-describedby="pantry-place-help"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select><span data-place-label aria-hidden="true"></span></span>
-<p id="pantry-place-help">{t("Enter an amount or replace an example. Only rows you edit count and print. For a shelf or drawer, enter its name under Location.", "Anota una cantidad o cambia un ejemplo. Solo se cuentan e imprimen las filas que edites. Puedes escribir el nombre de una repisa o un cajón en «Lugar».")}</p></div>
+<p id="pantry-place-help">{t("Only rows you edit count and print. For a shelf or drawer, enter its name under Location.", "Solo se cuentan e imprimen las filas que edites. Puedes escribir el nombre de una repisa o un cajón en «Lugar».")}</p>
+<div class="fg-pantry-next">
+<span>{t("Enter an amount or replace an example to look for dinner ideas.", "Anota una cantidad o cambia un ejemplo para buscar ideas para cenar.")}</span>
+<a class="text-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners from all locations", "Buscar cenas con lo de todos los lugares")} →</a>
+</div></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
 <p class="fg-pantry-print-heading" data-pantry-print-heading></p>'''
@@ -436,7 +440,6 @@ def worksheet(key, locale):
         pantry_actions = f'''<div class="fg-sheet-toolbar fg-pantry-print">
 <p data-pantry-location-count role="status"></p>
 <p data-freezer-example hidden>{t("The dinner finder can use frozen corn. If you have some, add a row with the ounces left.", "¿Congelaste frijoles cocidos? Para buscar cenas, anota en otra fila los gramos que te quedan sin el caldo.")}</p>
-<a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners from all locations", "Buscar cenas con lo de todos los lugares")} →</a>
 <div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Open a separate restock checklist", "Abrir otra lista para reponer")} →</a></div>
 {draft_note}</div>'''
     else:
