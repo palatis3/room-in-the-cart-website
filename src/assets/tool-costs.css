@@ -145,7 +145,7 @@
     line-height: 1.38;
   }
   #main .te-source [data-source-qty] { display: block; }
-  #main #trip-estimator :is([data-checkout-pack], [data-price-basis]):not([hidden]) {
+  #main #trip-estimator :is([data-checkout-pack], [data-price-basis], [data-proposed-packs]):not([hidden]) {
     border-radius: 1.6rem;
     background: white;
     border: 1px solid var(--ft-primary);
@@ -156,6 +156,10 @@
   }
   #main #trip-estimator [data-checkout-pack][aria-pressed=true] { color: white; background: var(--ft-primary); }
   #main #trip-estimator [data-pack-size-field] { margin-top: .75rem; }
+  #main #trip-estimator [data-proposed-packs] {
+    font: inherit; font-weight: 700; color: var(--ft-primary); cursor: pointer;
+    min-height: 44px; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance;
+  }
   #main #trip-estimator .te-actions { gap: .35rem 1.2rem; }
   #main #trip-estimator [data-add]::before { content: "+" / ""; margin-inline-end: .4rem; font-size: 1.12em; }
   #main #trip-estimator .te-result-link, #main .te-settings .te-entry-total {

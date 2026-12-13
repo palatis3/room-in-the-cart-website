@@ -22,6 +22,12 @@ for (const [locale, path] of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await jump.scrollIntoViewIfNeeded();
     await expect(jump).toBeInViewport({ratio:1});
+    await expect(jump.locator('[data-subtotal-example]')).toContainText(
+      locale === 'es-MX' ? /Ejemplos incluidos.*MXN/ : /Examples included.*USD/
+    );
+    const header = await page.locator('.site-header').boundingBox();
+    const label = await jump.locator('[data-cost-label]').boundingBox();
+    expect(label.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
 
     await page.setViewportSize({width:1280, height:900});
     await expect(jump).toBeHidden();

@@ -23,6 +23,8 @@ for (const es of [false, true]) {
     await belowHeader(page, page.locator('#wm-list-title'));
     await belowHeader(page, page.locator('[data-night="0"] summary'));
     await expect(page.locator('.wm-subtotal:visible')).toHaveCount(1);
+    await expect(page.locator('.wm-subtotal:visible')).toContainText(es ? 'Semana de ejemplo' : 'Example week');
+    await expect(page.locator('[data-undo-description]')).toContainText(es ? 'los demás días' : 'the other days');
     const row = page.locator('.wm-grocery').filter({hasText:es ? 'Tortillas de maíz' : 'Flour tortillas'}).first();
     const hint = row.locator('summary [data-pack-shortage]');
     await expect(hint).toBeVisible();

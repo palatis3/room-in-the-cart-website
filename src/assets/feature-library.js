@@ -202,6 +202,7 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
       }
     }
     if (!searching) beforeSearch = undefined;
+    const phoneMatches = matches;
     for (const section of groups) section.hidden = !section.querySelector(".fl-feature:not([hidden])");
     for (const {row, link, words, title, href} of tasks) {
       const selected = intent.action && intent.action === row.dataset.action;
@@ -269,7 +270,15 @@ import {catalogTerms, searchIntent} from './feature-library-search.js';
     const message = !searching && !topic ? count.dataset.all
       : !matches ? count.dataset.none : matches === 1 ? count.dataset.one : count.dataset.some;
     noResultsLinks.hidden = !searching || matches > 0;
-    count.textContent = message.replace("{n}", matches).replace("{total}", features.length).replace("{tasks}", tasks.length);
+    let summary = message.replace("{n}", matches).replace("{total}", features.length).replace("{tasks}", tasks.length);
+    // The quick links lead into the directory. They aren't additional matches.
+    if (searching && phoneMatches && matches > phoneMatches) {
+      const links = matches - phoneMatches;
+      const es = document.documentElement.lang.startsWith("es");
+      const kind = es ? (links === 1 ? "enlace web" : "enlaces web") : (links === 1 ? "web link" : "web links");
+      summary += " · " + phoneMatches + (es ? " en iPhone" : " on iPhone") + " · " + links + " " + kind;
+    }
+    count.textContent = summary;
   }
 
   function reset() {

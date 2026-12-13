@@ -1,5 +1,5 @@
 import {sheetPricing, validTrip, returnEstimate, packTargets, packOverlaps, priceOnlyMatches} from './shopping-prices.mjs';
-import {dinnerPackNotice, displayPack, entryPurchase, isShelfPack, orderKey, purchaseCoverage, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
+import {bothPackPrices, dinnerPackNotice, proposedDinnerPacks, displayPack, entryPurchase, isShelfPack, orderKey, purchaseCoverage, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
 import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
 export {worksheetPriceBasis};
@@ -270,7 +270,8 @@ export function enhanceEstimate(section) {
         // The estimate can omit a size that is still on the saved list.
         // Explain that difference before reporting the list's combined total.
         const key = orderKey(line.purchase);
-        if (key && !shown.has(key)) {
+        const firstSize = key && !shown.has(key);
+        if (firstSize) {
           for (const row of result.draft.rows) {
             const saved = sheetPricing(row);
             if (orderKey(saved?.purchase) !== key || included.has(saved.purchase.entryId) || !wholePackCount(saved.count)) continue;
@@ -284,6 +285,17 @@ export function enhanceEstimate(section) {
         }
         receipt.textContent = purchaseText(line.purchase,line.count,line.price,line.currency,section.dataset.locale,selection,shown);
         li.append(receipt);
+        if (firstSize && shown.has(key)) {
+          const pairCost = bothPackPrices(line.purchase, selection, line.currency);
+          if (pairCost !== null) {
+            const total = document.createElement('span');
+            total.dataset.bothSizes = '';
+            total.textContent = (section.dataset.locale === 'es-MX'
+              ? 'Costo de los dos tamaños en la lista · ' : 'Cost of both sizes on your list · ') +
+              money(pairCost, line.currency, section.dataset.locale);
+            li.append(total);
+          }
+        }
       }
       const entry = entries.get(line.id);
       // If there is no reliable purchase target, show similar package rows
@@ -503,6 +515,18 @@ export function enhanceEstimate(section) {
     const store = saveDraft(tripKey, draft);
     setText(storageNote, store === 'localStorage' ? c.storage : store === 'sessionStorage' ? c.temporary : c.unsaved);
   }
+  // Translate only the comparison's generated size. The draft and its
+  // source name stay in the original language for price and edit checks.
+  function packDisplay(entry) {
+    const {name, basisLabel, sourceQty, sheetPricing, packSource} = entry;
+    const purchase = sheetPricing?.purchase ?? (packSource?.purchase && {...packSource.purchase,entryId:entry.id});
+    if (!purchase) return {name, basisLabel, quantity:sourceQty};
+    const source = sheetPricing?.purchase ? entry.sourceName : packSource.name;
+    const view = displayPack({name:source, basisLabel, purchase}, section.dataset.locale, sourceQty);
+    if (name !== source) view.name = name;
+    else if (source === purchase.product + ' · ' + basisLabel) view.name = purchase.product + ' · ' + view.basisLabel;
+    return view;
+  }
   function appendRow(entry) {
     const row = section.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
     entry.fieldNumber ??= ++lastId;
@@ -513,7 +537,7 @@ export function enhanceEstimate(section) {
         if (node.hasAttribute(attr)) node.setAttribute(attr, node.getAttribute(attr).replaceAll('-new-', '-' + nextId + '-'));
       }
     }
-    row.querySelector('[data-item]').value = entry.name;
+    row.querySelector('[data-item]').value = packDisplay(entry).name;
     row.querySelector('[data-qty]').value = entry.qty;
     row.querySelector('[data-known-pack-size]').value = entry.checkoutPack && entry.basisLabel !== 'pack' ? entry.basisLabel || '' : '';
     row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
@@ -538,8 +562,9 @@ export function enhanceEstimate(section) {
     }
     if (entry.basisLabel || entry.checkoutPack) {
       controls.hidden = false;
-      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : entry.basisLabel);
-      setText(row.querySelector('[data-source-qty]'), (entry.sourceQty ? sourceLabel + ' · ' + entry.sourceQty + '. ' : '') + (entry.checkoutPack ? packSize(entry.basisLabel) : label));
+      const view = packDisplay(entry);
+      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : view.basisLabel);
+      setText(row.querySelector('[data-source-qty]'), (view.quantity ? sourceLabel + ' · ' + view.quantity + '. ' : '') + (entry.checkoutPack ? packSize(entry.basisLabel) : label));
       setText(row.querySelector('[data-price-label]'), label);
       row.querySelector('[data-price-basis]').hidden = true;
       return;
@@ -642,6 +667,7 @@ export function enhanceEstimate(section) {
     nameLink.hidden = firstChange === -1;
     if (!nameLink.hidden) nameLink.href = '#' + rows[firstChange].querySelector('[data-item]').id;
     const missing = [], incomplete = [], short = [];
+    let proposal;
     const warned = new Set();
     const printedOrders = new Set();
     const printRows = document.createDocumentFragment();
@@ -650,6 +676,9 @@ export function enhanceEstimate(section) {
       const { name, qty } = values[i];
       const warning = row.querySelector('[data-pack-gap]');
       warning.hidden = true;
+      const offer = row.querySelector('[data-proposed-packs]');
+      offer.hidden = true;
+      offer.dataset.proposedPacks = '';
       const question = row.querySelector('[data-pack-name]');
       const nameField = row.querySelector('[data-item]');
       question.hidden = !selection[i].pendingName;
@@ -705,6 +734,19 @@ export function enhanceEstimate(section) {
       const entry = draft.rows[i];
       const purchase = selection[i].purchase;
       const mix = purchase?.mix;
+      if (entry.dinnerNeed && entry.checkoutPack && !qty.trim() && !entry.reviewHold && !selection[i].pendingName) {
+        const packs = proposedDinnerPacks(entry.sourceQty, entry.basisLabel);
+        if (packs && packs.length <= row.querySelector('[data-qty]').maxLength) {
+          const cost = unitPrice === null ? null : unitPrice * BigInt(packs);
+          const es = section.dataset.locale === 'es-MX';
+          const unit = packs === '1' ? (es ? ' paquete' : ' pack') : (es ? ' paquetes' : ' packs');
+          const label = (es ? 'Usar ' : 'Use ') + packs + unit + (cost === null ? '' : ' · ' + format(cost));
+          offer.dataset.proposedPacks = packs;
+          offer.hidden = false;
+          setText(offer, label);
+          proposal = {offer, cost, label};
+        }
+      }
       const measuredGap = entry.dinnerNeed && entry.checkoutPack
         ? dinnerPackNotice(entry.sourceQty, entry.basisLabel, qty, section.dataset.locale)
         : purchaseGap(purchase,qty,section.dataset.locale,selection);
@@ -736,7 +778,7 @@ export function enhanceEstimate(section) {
         entry.checkoutPack ? packSize(entry.basisLabel) : '',gap?.message].filter(Boolean).join(' / ') : original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
       // A direct comparison has purchase measurements, not a typed list
       // quantity. Keep the count per size and show shared coverage once.
-      const display = displayPack({name:marked, purchase, basisLabel:entry.basisLabel},section.dataset.locale);
+      const display = displayPack({name:purchase ? entry.name : marked, purchase, basisLabel:entry.basisLabel},section.dataset.locale);
       const printedCount = purchase && validQuantity
         ? [qty + ' × ' + display.basisLabel, purchaseCoverage(purchase,qty,section.dataset.locale,selection,printedOrders),
             selection[i].pendingName ? c.checkName : ''].filter(Boolean).join(' / ')
@@ -774,6 +816,14 @@ export function enhanceEstimate(section) {
     section.querySelector('[data-none-included]').hidden = Boolean(count || incomplete.length);
     setText(details.querySelector('[data-included]'), included);
     details.querySelector('[data-priced-lines]').replaceChildren(priced);
+    // Quote a projected budget only if the proposed pack is the last
+    // unresolved line. The displayed subtotal still uses confirmed counts.
+    if (proposal && proposal.cost !== null && result.balance !== null && incomplete.length === 1 &&
+        !missing.length && !short.length && !mixed && !draft.rows.some(entry => entry.reviewHold || entry.example)) {
+      const remaining = result.balance - proposal.cost;
+      const caption = remaining >= 0n ? c.available : c.over;
+      setText(proposal.offer, proposal.label + ' · ' + caption + ' ' + format(remaining >= 0n ? remaining : -remaining));
+    }
     const invalidLimit = result.cap === null && limit.value.trim() !== '';
     markError(limit, invalidLimit ? c.priceError : '');
     const under = result.balance === null || result.balance >= 0n;
@@ -829,7 +879,7 @@ export function enhanceEstimate(section) {
     // The origin of a price is independent of whether a price is missing.
     for (const sample of section.querySelectorAll('[data-subtotal-example]')) {
       sample.hidden = !mixed;
-      setText(sample,mixed ? c.sampleMark + ' · ' + format(sampleAmount) : '');
+      setText(sample, mixed ? (section.dataset.locale === 'es-MX' ? 'Ejemplos incluidos · ' : 'Examples included · ') + format(sampleAmount) : '');
     }
     const subtotalNote = [missing.length ? message : '', short.length ? packNote : ''].filter(Boolean).join(' ');
     for (const note of section.querySelectorAll('[data-subtotal-missing]')) {
@@ -941,7 +991,7 @@ export function enhanceEstimate(section) {
       if (!entry || row.querySelector('[data-pack-name]').hidden) return;
       if (target.matches('[data-undo-name]')) {
         entry.name = entry.sheetPricing?.purchase ? entry.sourceName : entry.packSource.name;
-        row.querySelector('[data-item]').value = entry.name;
+        row.querySelector('[data-item]').value = packDisplay(entry).name;
         delete entry.keepPackName;
       } else if (target.matches('[data-keep-pack]')) {
         entry.keepPackName = entry.name;
@@ -959,10 +1009,11 @@ export function enhanceEstimate(section) {
       row.querySelector('[data-item]').focus();
       return;
     }
-    const cover = target.closest('[data-cover-dinner]');
-    if (cover && !cover.hidden && cover.dataset.coverDinner) {
+    const cover = target.closest('[data-cover-dinner], [data-proposed-packs]');
+    const proposed = cover?.dataset.coverDinner || cover?.dataset.proposedPacks;
+    if (cover && !cover.hidden && proposed) {
       const quantity = cover.closest('[data-trip-row]').querySelector('[data-qty]');
-      quantity.value = cover.dataset.coverDinner;
+      quantity.value = proposed;
       quantity.dispatchEvent(new Event('input',{bubbles:true}));
       quantity.focus({preventScroll:true});
       return;

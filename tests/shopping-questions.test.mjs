@@ -24,7 +24,7 @@ test('prices are attached to the right question even with punctuation or extra w
     ['dinner-ideas','dinner','What could I make for dinner?','¿Qué puedo hacer de cenar con lo que queda?'],
     ['scale-recipe','scale','Adjust this recipe for eight people', 'Cambiar las porciones de una receta'],
     ['phone-list','listHelp','Bring my saved lists to a different phone', 'Cómo paso las listas a otro iPhone'],
-    ['restore-paid','restore','I paid for Household. Do I buy it again on another phone?', 'Pagué Hogar y tengo otro teléfono'],
+    ['restore-paid','restore','I paid for Household. Do I buy it again on another phone?', 'Pagué Hogar y tengo otro teléfono','¿Cómo puedo restaurar mis compras?'],
     ['list-cost','estimate','How much will my shopping list cost','¿Cuánto cuesta mi lista del súper?', 'estimate the cost of my basket', '¿Cuánto sale el mandado?'],
     ['last-price','priceHistory','What did I pay last time?', '¿Cuánto pagué la última vez?', 'what was the price on my last trip?'],
     ['pack-size','packs','Which size should I buy?', '¿Cómo decido qué tamaño comprar?','Cuál presentación me conviene'],
