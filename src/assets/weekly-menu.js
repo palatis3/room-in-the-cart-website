@@ -186,7 +186,7 @@ function groceryCard(locale, row) {
     <div class="wm-item-body"><p class="wm-equation">${math}</p>${itemForm(locale, row)}</div></details></div>`;
 }
 
-function subtotal(locale, rows) {
+function subtotal(locale, rows, mode) {
   const t = (en, es) => tr(locale, en, es);
   const priced = rows.filter(row => row.buy > 0 && row.cost != null);
   const missing = rows.filter(row => row.buy > 0 && row.cost == null);
@@ -194,7 +194,9 @@ function subtotal(locale, rows) {
   const total = priced.reduce((sum, row) => sum + row.cost, 0);
   const priceStatus = locale === 'es-MX' ? (unknown === 1 ? '1 producto sin precio' : unknown + ' productos sin precio') : (unknown === 1 ? '1 unpriced item' : unknown + ' unpriced items');
   const names = missing.length === 1 ? ` · ${h(missing[0].name)}` : '';
-  return `<span>${t('Total for groceries with prices', 'Total de los productos con precio')}</span><strong>${money(locale, total)}</strong><small>${priceStatus}${names}</small>`;
+  const scope = mode === 'example' ? t('Example week · all priced groceries', 'Semana de ejemplo · compras con precio')
+    : t('This week · all priced groceries', 'Esta semana · compras con precio');
+  return `<span>${scope}</span><strong>${money(locale, total)}</strong><small>${priceStatus}${names}</small>`;
 }
 
 function groceryListHTML(locale, rows) {
@@ -342,7 +344,7 @@ function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy
     <div class="wm-interactive wm-week-controls"><label class="wm-week-of">${t('Week of', 'Semana del')}<input type="date" data-week-of></label>
     <div class="wm-household"><label for="wm-household">${t('Servings for every dinner', 'Porciones para todas las cenas')}</label><select id="wm-household">
     <option value="0" disabled${count === 0 ? ' selected' : ''}>${t('Varies', 'Varía')}</option>${servingOptions(count)}</select></div></div>
-    <div class="wm-subtotal wm-near-servings" data-plan-subtotal>${subtotal(locale, rows)}</div>
+    <div class="wm-subtotal wm-near-servings" data-plan-subtotal>${subtotal(locale, rows, mode)}</div>
     <div class="wm-interactive wm-undo" data-undo-box hidden><span data-undo-description></span><button class="wm-text" type="button" data-undo-night>${t('Undo change', 'Deshacer el cambio')}</button></div><div class="wm-nights">${state.nights.map((n, i) => nightCard(locale, n, i)).join('')}</div>
     ${personal ? '' : `<p class="wm-pantry-note">${t('Try a swap in the sample week for two. Open Monday and switch the chicken and broccoli to black bean quesadillas. The groceries with prices drop from $26.85 to $22.73. The corn still needs a price.', 'Para gastar menos en el menú de ejemplo para dos, abre el miércoles. Cambia las tostadas de tinga por las lentejas con zanahoria. Con los precios del ejemplo, la cuenta baja de 284.78 a 251.28 pesos. Todavía falta el precio del chipotle.')}</p>
     <p class="wm-pantry-note">${pantryNote}</p>`}
@@ -350,7 +352,7 @@ function planner(locale, state, mode = 'example', hasPersonal = false, hasLegacy
     <div class="wm-panel-head"><h2 id="wm-list-title">${t('Weekly shopping list', 'Lista de compras semanal')}</h2>
     <p>${t('Open a food to check what you have and what you’ll pay.', 'Abre un alimento para revisar cuánto tienes y cuánto pagarías.')}</p>
     <a class="wm-interactive" href="#wm-list-actions">${t('Shop or print this list', 'Usar o imprimir esta lista')} <span aria-hidden="true">↓</span></a></div>
-    <div class="wm-subtotal" data-subtotal>${subtotal(locale, rows)}</div>
+    <div class="wm-subtotal" data-subtotal>${subtotal(locale, rows, mode)}</div>
     <p class="wm-pricing">${personal ? t('Use the price for one pack or one unit. Leave a price blank if you still need to check it.', 'Anota el precio de un paquete o una unidad. Si todavía no sabes el precio, déjalo en blanco.') : t('These are sample US prices for December 2026. Prices you enter go with your grocery list. If you need 20 oz of broccoli and the bags hold 12 oz each, the list counts two bags.', 'Son precios de ejemplo en México, de diciembre de 2026. Los precios que anotes se guardan con tu lista del súper. Si te faltan 20 tortillas y el paquete trae 12, la lista cuenta dos paquetes.')}</p>
     <div class="wm-column-labels"><span>${t('Grocery', 'Producto')}</span><span>${t('To buy', 'Por comprar')}</span></div>
     <div class="wm-items" data-groceries>${groceryListHTML(locale, rows)}</div>
@@ -614,8 +616,13 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const priorImports = new Set(Array.isArray(sheet?.rows) ? sheet.rows.map(row => row?.recipeSource?.recipeKey) : []);
     root.querySelector('[data-dinner-context]').textContent = dinnerContext(locale, day, servings);
     const expandedMeals = [...matchResultsBox.querySelectorAll('details[open]')].map(details => details.closest('[data-match-id]').dataset.matchId);
-    matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings, priorImports, sample)
-      : '<p>' + t('Enter a quantity of zero or more for each ingredient.', 'Anota una cantidad de cero o más para cada ingrediente.') + '</p>';
+    if (!foods.length && !tortillaChoice.hidden) {
+      matchResultsBox.textContent = t('Choose the tortilla type first. We’ll use the amount you already counted.',
+        'Primero elige el tipo de tortilla. Usaremos la cantidad que ya contaste.');
+    } else {
+      matchResultsBox.innerHTML = valid ? matchResults(locale, foods, day, servings, priorImports, sample)
+        : '<p>' + t('Enter a quantity of zero or more for each ingredient.', 'Anota una cantidad de cero o más para cada ingrediente.') + '</p>';
+    }
     for (const card of matchResultsBox.querySelectorAll('[data-match-id]')) {
       if (expandedMeals.includes(card.dataset.matchId)) card.querySelector('.wm-dinner-amounts').open = true;
     }
@@ -638,8 +645,11 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
   }
   function showUndo() {
     undoBox.hidden = !work.undo;
-    if (work.undo) undoBox.querySelector('[data-undo-description]').textContent =
-      weeks[locale].days[work.undo.index] + ' · ' + t('Previous dinner', 'Cena anterior') + ' · ' + work.undo.night.title;
+    if (work.undo) {
+      const scope = mode === 'example' ? t('The list includes the other days in this example. ', 'La lista incluye los demás días del ejemplo. ') : '';
+      undoBox.querySelector('[data-undo-description]').textContent = scope +
+        weeks[locale].days[work.undo.index] + ' · ' + t('Previous dinner', 'Cena anterior') + ' · ' + work.undo.night.title;
+    }
   }
   function hasDrafts() {
     return !!(work.extra || Object.keys(work.nights).length || Object.keys(work.items).length);
@@ -726,7 +736,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
       if (work.items[key]) next.querySelector('form').replaceWith(old.querySelector('form'));
     }
     groceries.replaceChildren(template.content);
-    const currentSubtotal = subtotal(locale, rows);
+    const currentSubtotal = subtotal(locale, rows, mode);
     root.querySelector('[data-subtotal]').innerHTML = currentSubtotal;
     root.querySelector('[data-plan-subtotal]').innerHTML = currentSubtotal;
     house.value = String(houseValue(state.nights));
@@ -895,7 +905,9 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     state.nights[index] = recipe(locale, id, state.nights[index].servings);
     const card = updateNight(index, true);
     refreshList();
-    announce(t('Dinner and shopping list updated.', 'Se actualizaron la cena y la lista de compras.'));
+    announce(mode === 'example'
+      ? t('Dinner added to the example week. The grocery list includes the other days.', 'Se agregó la cena a la semana de ejemplo. La lista incluye los demás días.')
+      : t('Dinner and shopping list updated.', 'Se actualizaron la cena y la lista de compras.'));
     return card;
   }
   function markInput(input) {

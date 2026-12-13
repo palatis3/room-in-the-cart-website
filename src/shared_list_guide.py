@@ -64,7 +64,7 @@ def render(locale):
 </section>
 
 <section class="sl-ticket gg-row" id="picking" tabindex="-1" aria-labelledby="sl-ticket-title">
-<div><p class="sl-kicker"><a class="guide-plan-link" href="{route('household', locale)}#hh-free-picking">{t("Household", "Plan Hogar")}</a> · {t("Live list", "Lista en vivo")}</p>
+<div><p class="sl-kicker"><a class="guide-plan-link" href="{route('household', locale)}">{t("Household", "Plan Hogar")}</a> · {t("Live list", "Lista en vivo")}</p>
 <h2 id="sl-ticket-title">{t("Who has the last bag?", "¿Quién lleva la última bolsa?")}</h2>
 <p>{t("Try it here for free. On iPhone, live lists need a U.S. Household plan.", "Pruébalo aquí gratis. En el iPhone, la lista en vivo requiere Hogar de EE. UU.")}</p>
 </div>

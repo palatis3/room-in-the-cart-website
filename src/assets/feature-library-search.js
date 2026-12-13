@@ -98,6 +98,7 @@ export function shoppingQuestion(query) {
   // and offline support to their own answers.
   if (has(/\b(codes?|codigos?|otp|refund|reembolso|cancel\w*|privacy|privacidad|report\w*|stolen|robaron|invit\w*|offline|internet|sync\w*|actualiza|renew\w*|renova\w*|charged|cobraron)\b/)) return '';
   if (purchase && has(/\b(reminders?|recordatorio[s]?|aviso[s]?)\b/) && has(/\b(pay\w*|pagar|pago\w*)\b/)) return '';
+  if (has(/^(?:como )?(?:puedo )?restaurar (?:mis |las )?compras(?: de la app)?$/)) return 'restore-paid';
   if (purchase && (device || has(/\b(again|twice|otra vez|volver|cambiar|lost|restore|recuperar|restaurar)\b/)) &&
       (paid || has(/\b(restore|restaurar|buy again|volver a comprar\w*)\b/))) return 'restore-paid';
   if (has(/\b(access|acceso|locked|draft|borrador|bloque\w*|unsaved|sin guardar|reinstal\w*)\b/)) return '';
@@ -182,7 +183,7 @@ const answers = {
     labels:['Find an old receipt in History','Busca un ticket anterior en el Historial']},
   'scale-recipe': {ids:['task-scaler'],action:'scale'},
   'dinner-ideas': {ids:['task-meals','what-can-i-make'],action:'dinner',nativeId:'what-can-i-make',foods:[]},
-  'restore-paid': {ids:['task-household','assign-planners','task-free'],action:'restore'},
+  'restore-paid': {ids:['task-household'],action:'restore'},
   'phone-list': {ids:['task-list','recover-records'],action:'listHelp',nativeId:'recover-records',phoneFirst:true},
   'read-receipt': {ids:['review-receipt-photo','task-receipt','finish-receipt-draft']},
   'food-date': {ids:['check-a-food-date','printed-package-date','alerts-shortcuts']},

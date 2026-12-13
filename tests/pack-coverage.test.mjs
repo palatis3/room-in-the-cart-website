@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compareOffers,comparisonView} from '../src/assets/pack-calculator.mjs';
 import {packEstimateChoices,packEstimateLines} from '../src/assets/pack-estimate-transfer.mjs';
-import {displayPack,entryPurchase,purchaseAmounts,purchaseCoverage,purchaseGap,purchaseText,wholePackCount} from '../src/assets/pack-amounts.mjs';
+import {bothPackPrices,displayPack,entryPurchase,purchaseAmounts,purchaseCoverage,purchaseGap,purchaseText,wholePackCount,proposedDinnerPacks} from '../src/assets/pack-amounts.mjs';
 import {mergePackEstimate,packTargets,returnEstimate,sheetPricing} from '../src/assets/shopping-prices.mjs';
 import {estimateTrip,scopeWorksheet} from '../src/assets/trip-estimator.mjs';
 import {entrySuggestion} from '../src/assets/worksheet-quantity.mjs';
@@ -119,4 +119,27 @@ test('a generated size localizes without rewriting user-entered text or assignin
   assert.equal(displayPack({...row,name:'Arroz · 500 g de ayer'},'en-US').name,'Arroz · 500 g de ayer');
   assert.equal(displayPack(row,'en-US','1 bolsa de arroz').quantity,'1 bolsa de arroz');
   assert.deepEqual(row,source);
+});
+
+test('dinner proposals round up exact measured packs and decline incompatible or unlabelled sizes', () => {
+  for (const [need, size, count] of [
+    ['3 oz','8 oz','1'], ['3 oz','2 oz','2'], ['3 oz','1 1/2 oz','2'],
+    ['1 lb','8 oz','2'], ['60 gramos','30 g','2'], ['1001 g','0.5 kg','3'],
+    ['1 L','250 mL','4'], ['12 eggs','6 eggs','2'], ['2 huevos','2 piezas',null],
+    ['1 oz','1 fl oz',null],['3 oz','8',null],['3','8 oz',null],['3 oz','0 oz',null],
+    ['3 oz','',null],['3 oz','-8 oz',null],['as needed','1 oz',null],
+  ]) assert.equal(proposedDinnerPacks(need,size),count,need + ' / ' + size);
+});
+
+test('the review adds both pack prices only for one distinct pair with complete local prices', () => {
+  const order = id => prices(transfer(mergePackEstimate(null,bags(id)).rows).draft.rows);
+  const [a,b] = order('shared');
+  const [other] = order('different');
+  const total = pair => bothPackPrices(a.purchase,pair,'MXN');
+  assert.equal(total([a,b]),4700n);
+  assert.equal(total([other,a,b]),4700n);
+  assert.equal(total([{...a,count:'2'},{...b,count:'2'}]),9400n);
+  assert.equal(bothPackPrices(a.purchase,[a,b],'USD'),null);
+  for (const pair of [[a],[a,a],[a,other],[a,b,b],[a,{...b,count:'1.5'}],
+    [a,{...b,prices:{USD:'1.50'}}],[a,{...b,prices:{MXN:''}}]]) assert.equal(total(pair),null);
 });

@@ -109,7 +109,7 @@ def render(locale):
 <figcaption>{t("Sunday’s lentil soup · 9 bowls in this example", "Ejemplo de sopa de lentejas · 9 platos")}</figcaption>
 <div><strong>{t("2 for lunch", "2 para el almuerzo")}</strong><span aria-hidden="true">{"<i></i>" * 2}</span></div>
 <div><strong>{t("7 for dinner", "7 para la cena")}</strong><span aria-hidden="true">{"<i></i>" * 7}</span></div>
-<p>{t("Tuesday still needs two more bowls.", "Para el martes faltan dos platos.")}</p></figure>"""
+<p>{t("With 9 bowls, Tuesday’s dinner is 2 bowls short.", "Con 9 platos, faltan 2 para la cena del martes.")}</p></figure>"""
     opening = stories.intro(locale, "batch",
         t("Will Sunday’s soup last until Tuesday?", "¿Alcanza la sopa del domingo hasta el martes?"),
         t("Start with nine bowls of soup instead of eleven. Pack Tuesday’s two lunches before dividing the rest. Seven bowls are left for nine dinner plates.",

@@ -484,6 +484,8 @@ for (const es of [false,true]) {
     await page.locator('[data-return-review]').click();
     await expect(review.locator('li')).toHaveCount(1);
     await expect(review).toContainText(es ? 'Ya en tu carrito' : 'Already in your cart');
+    await expect(review.locator('[data-both-sizes]')).toHaveText(es
+      ? 'Costo de los dos tamaños en la lista · MXN 80.00' : 'Cost of both sizes on your list · USD 6.00');
     await oneTotal(review);
     await page.locator('[data-return-save]').click();
     await expect(page.locator('[data-saved-pricing]')).toHaveCount(2);

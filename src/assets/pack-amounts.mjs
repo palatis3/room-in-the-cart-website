@@ -91,6 +91,23 @@ export function orderKey(purchase) {
   return JSON.stringify([purchase.mix, purchase.product, purchase.need, purchase.needUnit]);
 }
 
+// Quote a saved pair only when both distinct sizes in this exact order
+// have a whole count and a price in the displayed currency.
+export function bothPackPrices(purchase, selection, currency) {
+  const key = orderKey(purchase);
+  if (!key) return null;
+  const pair = selection.filter(item => orderKey(item?.purchase) === key);
+  if (pair.length !== 2 || !pair.some(item => item.purchase.entryId === purchase.entryId) ||
+      pair[0].purchase.entryId === pair[1].purchase.entryId) return null;
+  let total = 0n;
+  for (const item of pair) {
+    const price = scaled(item.prices?.[currency], 2);
+    if (price === null || !wholePackCount(item.count)) return null;
+    total += price * (scaled(item.count, 6) / 1_000_000n);
+  }
+  return total;
+}
+
 export function purchaseAmounts(purchase, count, locale, selection = []) {
   if (!purchase) return null;
   const {needUnit, packUnit} = purchase;
@@ -170,28 +187,47 @@ export function dinnerPackNotice(required, sizeText, countText, locale) {
 // The arithmetic API returns a gap only for a measured shortage. The trip
 // editor also needs to distinguish an unknown size from enough food.
 export function dinnerPackGap(required, sizeText, countText, locale, unknown = null) {
-  if (!required || !sizeText || !/\p{L}/u.test(required) || !/\p{L}/u.test(sizeText)) return unknown;
+  if (!hasMeasurements(required, sizeText)) return unknown;
   const packs = scaled(countText, 6);
   if (!packs || packs < 0n) return null;
+  const measurement = dinnerPackMeasurement(required, sizeText);
+  if (!measurement) return unknown;
+  const {requested, perPack} = measurement;
+  const missing = requested * 1_000_000n - perPack * packs;
+  if (missing <= 0n) return null;
+  const total = measurement.total;
+  const left = amountLabel(missing, measurement.unit * 1_000_000_000_000n, measurement.needUnit, locale);
+  const message = locale === 'es-MX'
+    ? 'Falta para la cena · ' + left + '. Necesitas ' + total + (total === '1' ? ' paquete.' : ' paquetes en total.')
+    : 'Still short for dinner · ' + left + '. You need ' + total + (total === '1' ? ' pack.' : ' packs in all.');
+  return {message, total, left};
+}
+
+function hasMeasurements(required, sizeText) {
+  return required && sizeText && /\p{L}/u.test(required) && /\p{L}/u.test(sizeText);
+}
+
+// Reuse the same exact conversion for a proposal and a shortage. A count
+// is a checkout decision, so consumers must not apply the proposal on input.
+function dinnerPackMeasurement(required, sizeText) {
   for (const family of ['g', 'mL', 'piece']) {
     const need = listPackNeed(required, {packUnit:family});
     const size = listPackNeed(sizeText, {packUnit:family});
     if (!need || !size) continue;
-    if (family === 'piece' && need.needUnit !== size.needUnit) return unknown;
+    if (family === 'piece' && need.needUnit !== size.needUnit) return null;
     const unit = measures[need.needUnit][1];
     const needAmount = scaled(need.need,6);
     const packAmount = scaled(size.need,6);
-    if (!needAmount || !packAmount) return unknown;
+    if (!needAmount || !packAmount) return null;
     const requested = needAmount * unit;
     const perPack = packAmount * measures[size.needUnit][1];
-    const missing = requested * 1_000_000n - perPack * packs;
-    if (missing <= 0n) return null;
-    const total = String((requested + perPack - 1n) / perPack);
-    const left = amountLabel(missing, unit * 1_000_000_000_000n, need.needUnit, locale);
-    const message = locale === 'es-MX'
-      ? 'Falta para la cena · ' + left + '. Necesitas ' + total + (total === '1' ? ' paquete.' : ' paquetes en total.')
-      : 'Still short for dinner · ' + left + '. You need ' + total + (total === '1' ? ' pack.' : ' packs in all.');
-    return {message, total, left};
+    return {requested, perPack, unit, needUnit:need.needUnit, total:String((requested + perPack - 1n) / perPack)};
   }
-  return unknown;
+  return null;
+}
+
+export function proposedDinnerPacks(required, sizeText) {
+  if (!hasMeasurements(required, sizeText)) return null;
+  const total = dinnerPackMeasurement(required, sizeText)?.total;
+  return total && wholePackCount(total) ? total : null;
 }

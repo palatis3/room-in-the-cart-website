@@ -272,6 +272,7 @@ for (const [index, lang] of ['en-US','es-MX'].entries()) {
     const choice = page.locator('[data-tortilla-choice]');
     await expect(choice).toBeVisible();
     await expect(choice).toContainText(/8.*2.*6/);
+    await expect(page.locator('[data-match-results]')).toContainText(es ? 'elige el tipo de tortilla' : 'Choose the tortilla type');
     await expect(page.locator('.wm-food')).toHaveCount(0);
     await expect(page.locator('[data-match-id]')).toHaveCount(0);
     await choice.locator('[data-confirm-tortillas]').click();

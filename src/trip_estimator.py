@@ -136,7 +136,8 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
       <div class="te-source" data-source-controls hidden><span id="trip-{index}-qty-source" data-source-qty></span>
       <button type="button" data-price-basis hidden></button><button type="button" data-checkout-pack hidden></button>
       <div class="te-field" data-pack-size-field hidden><label for="trip-{index}-pack-size">{c["optionalSize"]}</label>
-      <input type="text" id="trip-{index}-pack-size" data-known-pack-size maxlength="60" placeholder="{c["sizeExample"]}"></div></div>
+      <input type="text" id="trip-{index}-pack-size" data-known-pack-size maxlength="60" placeholder="{c["sizeExample"]}"></div>
+      <button type="button" data-proposed-packs hidden></button></div>
       <div class="te-pack-gap" data-pack-name hidden><p id="trip-{index}-rename"></p>
       <button type="button" data-keep-pack>{c["keepPack"]}</button>
       <button type="button" data-different-pack>{c["differentPack"]}</button>
