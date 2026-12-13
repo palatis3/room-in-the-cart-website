@@ -23,7 +23,7 @@ export function pantryLocations(sheet, rows, fields, t) {
     const label = place || select.options[0].text;
     const message = foods
       ? t(label + ' · ' + foods + (foods === 1 ? ' food' : ' foods'), label + ' · ' + foods + (foods === 1 ? ' alimento' : ' alimentos'))
-      : hasExample ? t('Examples only. Enter an amount or replace a food to count it.', 'Solo hay ejemplos. Anota una cantidad o cambia un alimento para contarlo.')
+      : hasExample ? t('Examples only. Nothing counted yet.', 'Solo hay ejemplos. Aún no has contado nada.')
       : place ? t('No foods here yet. Fill in a row or print a blank sheet.', 'Aún no hay alimentos aquí. Llena una fila o imprime la hoja en blanco.')
         : t('No foods added yet.', 'Aún no has agregado alimentos.');
     if (count.textContent !== message) count.textContent = message;

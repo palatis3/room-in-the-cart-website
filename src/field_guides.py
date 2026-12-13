@@ -408,7 +408,7 @@ def worksheet(key, locale):
                    else t("Example foods to count", "Alimentos de ejemplo para contar"))
     print_scope = t("“Print what’s left” skips items at home or in your cart.", "«Lo que falta» omite lo que tienes en casa o en el carrito.")
     sample_label = f'<span data-sheet-example>{sample_note}</span>'
-    quick_entry = store_panel = group_button = starters = ""
+    quick_entry = store_panel = group_button = starters = pantry_actions = ""
     reset_button = f'<button hidden class="fg-add-row" type="button" data-reset-sheet>{reset_label}</button>'
     paper_rows = ""
     if key == "pantry":
@@ -427,14 +427,18 @@ def worksheet(key, locale):
 <div hidden data-pantry-location-controls>
 <label for="pantry-place">{t("Where are you counting?", "¿Qué lugar vas a revisar?")}</label>
 <span class="fg-place-picker"><select id="pantry-place" aria-describedby="pantry-place-help"><option value="">{t("All locations", "Todos los lugares")}</option>{options}</select><span data-place-label aria-hidden="true"></span></span>
-<p id="pantry-place-help">{t("Only rows you edit count and print. To track a shelf or drawer, type its name under Location.", "Solo contamos e imprimimos las filas que cambies. Para revisar una repisa o un cajón, escribe su nombre en «Lugar».")}</p>
-<p data-pantry-location-count role="status"></p>
-<p data-freezer-example hidden>{t("Looking for a dinner match? The finder can use frozen corn. If you have some, add a row with the ounces left.", "¿Buscas ideas para cenar? El buscador reconoce los frijoles cocidos y escurridos. Si tienes, anota los gramos que te quedan en otro renglón.")}</p></div>
+<p id="pantry-place-help">{t("Enter an amount or replace an example. Only rows you edit count and print. For a shelf or drawer, enter its name under Location.", "Anota una cantidad o cambia un ejemplo. Solo se cuentan e imprimen las filas que edites. Puedes escribir el nombre de una repisa o un cajón en «Lugar».")}</p></div>
 <noscript><details class="fg-blank-paper"><summary>{t("Open a blank freezer inventory sheet", "Abrir una hoja en blanco para el congelador")}</summary>
 <p>{t("Use your browser’s Print command for a paper copy.", "Usa la opción Imprimir del navegador para sacar una copia.")}</p>{blank_table}</details></noscript></div>
-<a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners from all locations", "Buscar cenas con lo de todos los lugares")} →</a>
 <p class="fg-pantry-print-heading" data-pantry-print-heading></p>'''
-        toolbar_start += f'<div class="fg-sheet-toolbar fg-pantry-print"><div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Open a separate restock checklist", "Abrir otra lista para reponer")} →</a></div>{draft_note}</div>'
+        # Keep changing counts, actions and save messages below the fields.
+        # An edit must never move Reset into the spot where the next field was.
+        pantry_actions = f'''<div class="fg-sheet-toolbar fg-pantry-print">
+<p data-pantry-location-count role="status"></p>
+<p data-freezer-example hidden>{t("The dinner finder can use frozen corn. If you have some, add a row with the ounces left.", "¿Congelaste frijoles cocidos? Para buscar cenas, anota en otra fila los gramos que te quedan sin el caldo.")}</p>
+<a class="text-link fg-pantry-counted-link" href="{route("meals", locale)}?from=pantry#ingredient-dinners" data-counted-dinner hidden>{t("Find dinners from all locations", "Buscar cenas con lo de todos los lugares")} →</a>
+<div data-count-actions>{print_tools}<a class="text-link" href="{route("restock", locale)}">{t("Open a separate restock checklist", "Abrir otra lista para reponer")} →</a></div>
+{draft_note}</div>'''
     else:
         hint = t("Start your list above to replace the examples.", "Empieza tu lista arriba para quitar los ejemplos.")
         sample_label = f'<span data-sheet-example>{sample_note}<small class="trip-sample-tip">{hint}</small></span>'
@@ -486,7 +490,7 @@ def worksheet(key, locale):
 <button type="button" data-pick-cancel>{t("Cancel", "Cancelar")}</button></form></template></section>'''
     return f'''<section class="fg-worksheet" id="worksheet" data-kind="{key}" data-estimate-url="{route('estimate', locale)}" aria-labelledby="worksheet-title">
 <div class="fg-sheet-head"><h2 id="worksheet-title">{heading}</h2>{trip_pear}
-{sample_label if key == "pantry" else ""}</div>
+{f"<noscript>{sample_label}</noscript>" if key == "pantry" else ""}</div>
 {quick_entry}
 {toolbar_start}
 {trip_tools}
@@ -500,6 +504,7 @@ def worksheet(key, locale):
 <button hidden class="fg-add-row" type="button" data-add-line>+ {add_label}</button>
 {group_button}{reset_button}
 </div>
+{pantry_actions}
 {starters}
 {estimate_link}
 <p class="fg-storage-help"><a href="{help_url("support",locale).split("#")[0]}#browser-{t("en","es")}">{t("Where is my list saved? How to keep or clear it", "¿Dónde se guarda mi lista? Cómo copiarla o borrarla")}</a></p></section>'''

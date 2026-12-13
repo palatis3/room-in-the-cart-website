@@ -57,9 +57,11 @@ if (worksheet) {
     window.addEventListener('hashchange', updatePantryActions);
   }
   function displayTitle() {
-    if (pantry) updatePantryActions();
+    if (pantry) {
+      updatePantryActions();
+      return;
+    }
     worksheet.querySelector('[data-sheet-example]').hidden = !sampleOnly;
-    if (kind !== 'list') return;
     const actionLabel = sampleOnly ? startLabel : t('Add item', 'Agregar');
     if (quickButton.textContent !== actionLabel) quickButton.textContent = actionLabel;
     previousButton.hidden = !previousLists.length;

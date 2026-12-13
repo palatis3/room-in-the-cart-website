@@ -74,7 +74,7 @@
 .pb-preview { margin: .45rem 0 0; }
 .pb-answer { padding-bottom: 1rem; container-type: inline-size; }
 .pb-store-name { display: none; }
-.pb-answer .text-link { margin-top: .5rem; max-width: 100%; overflow-wrap: anywhere; }
+.pb-answer .text-link { margin-top: .5rem; max-width: 100%; overflow-wrap: anywhere; text-wrap: pretty; }
 .pb-answer table { border-collapse: collapse; table-layout: fixed; width: 100%; text-align: left; line-height: 1.25; font-size: 1.05rem; }
 .pb-answer caption { font-size: .97rem; padding: .5rem 0; color: var(--muted); text-align: left; }
 .pb-answer :is(td,th) { padding: .6rem .45rem .6rem 0; vertical-align: top; }

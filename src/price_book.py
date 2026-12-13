@@ -79,7 +79,7 @@ def render(locale):
 <tr><th scope="row">{t("Black beans", "Frijoles negros")}</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span><strong>{money(2 * first_bean)}</strong><small>{t("2 cans", "2 latas")} × {money(first_bean)}</small></td>
 <td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span><strong>{money(2 * second_bean)}</strong><small>{t("2 cans", "2 latas")} × {money(second_bean)}</small></td></tr></tbody>
 <tfoot><tr><th scope="row">Subtotal</th><td><span class="pb-store-name" data-store="{first_store}" aria-hidden="true"></span>{money(first_total)}</td><td><span class="pb-store-name" data-store="{second_store}" aria-hidden="true"></span>{money(second_total)}</td></tr></tfoot></table>
-<a class="text-link" data-compare-book-packs href="{route('calculator', locale)}#price-book-{first_packs}">{t("Try a different amount of tortillas", "Prueba con otra cantidad de tortillas")} <span aria-hidden="true">→</span></a>
+<a class="text-link" data-compare-book-packs href="{route('calculator', locale)}#price-book-{first_packs}">{t("Try a different amount of tortillas", "Prueba con otra cantidad de tortillas")}&nbsp;<span aria-hidden="true">→</span></a>
 </div>'''
         preview = f'<p class="pb-preview" data-pb-quantity="{first_packs}"><strong>{verdict}</strong></p>'
         return choice, preview, answer

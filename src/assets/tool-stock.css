@@ -123,7 +123,10 @@
   #main #worksheet #pantry-place-help { flex-basis: 100%; color: #37462f; font-size: 1rem; line-height: 1.38; }
   #main #worksheet [data-pantry-location-count] { font-weight: 700; color: var(--ft-positive); }
   #main #worksheet .fg-pantry-counted-link { padding-block: .35rem; font-weight: 740; }
-  #main #worksheet .fg-pantry-print { margin-bottom: .9rem; }
+  #main #worksheet .fg-pantry-print { margin-block: .7rem .9rem; }
+  #main #worksheet .fg-pantry-print :is([data-pantry-location-count], [data-freezer-example]) {
+    flex-basis: 100%; margin-block: .2rem; line-height: 1.4;
+  }
   #main #worksheet [data-count-actions] { gap: .3rem 1.25rem; }
   #main .fg-inventory-notes .fg-pantry-result { color: var(--ft-positive); background: var(--ft-tint); border-radius: 1.35rem; }
   #main .fg-inventory-notes .fg-pantry-result a { color: var(--ft-primary); }
