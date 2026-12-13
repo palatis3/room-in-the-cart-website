@@ -879,7 +879,7 @@ export function enhanceEstimate(section) {
     // The origin of a price is independent of whether a price is missing.
     for (const sample of section.querySelectorAll('[data-subtotal-example]')) {
       sample.hidden = !mixed;
-      setText(sample, mixed ? (section.dataset.locale === 'es-MX' ? 'Incluye ejemplos por ' : 'Includes sample items worth ') + format(sampleAmount) : '');
+      setText(sample, mixed ? (section.dataset.locale === 'es-MX' ? 'Ejemplos incluidos · ' : 'Examples included · ') + format(sampleAmount) : '');
     }
     const subtotalNote = [missing.length ? message : '', short.length ? packNote : ''].filter(Boolean).join(' ');
     for (const note of section.querySelectorAll('[data-subtotal-missing]')) {

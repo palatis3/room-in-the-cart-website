@@ -214,7 +214,7 @@ def render(locale):
         <input id="trip-limit" form="trip-items" type="text" inputmode="decimal" value="{cap}" maxlength="24" aria-describedby="trip-limit-error"><small id="trip-limit-error"></small></div>
         <div class="te-field"><label for="trip-currency">{c["currency"]}</label><select id="trip-currency" form="trip-items">{options}</select></div>
         <a class="te-entry-total" href="#trip-summary-heading"><span><span data-cost-label>Subtotal</span> <strong data-entry-subtotal>{money(subtotal)}</strong>{missing_note}<small data-subtotal-example hidden></small></span>
-        <span>{local(locale, "See breakdown", "Ver desglose")} <span aria-hidden="true">↓</span></span></a></div>
+        <span>{local(locale, "Details", "Detalles")}&nbsp;<span aria-hidden="true">↓</span></span></a></div>
       <p data-trip-fallback>{c["fallback"]}</p>
       <div class="te-editor"><form id="trip-items" inert autocomplete="off" novalidate>
         <h3>{c["items"]}</h3><p class="te-scope" id="trip-price-help">{c["priceHelp"]}</p><div data-trip-rows>{''.join(edits)}</div>
