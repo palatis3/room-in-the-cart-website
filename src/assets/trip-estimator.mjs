@@ -515,6 +515,18 @@ export function enhanceEstimate(section) {
     const store = saveDraft(tripKey, draft);
     setText(storageNote, store === 'localStorage' ? c.storage : store === 'sessionStorage' ? c.temporary : c.unsaved);
   }
+  // Translate only the comparison's generated size. The draft and its
+  // source name stay in the original language for price and edit checks.
+  function packDisplay(entry) {
+    const {name, basisLabel, sourceQty, sheetPricing, packSource} = entry;
+    const purchase = sheetPricing?.purchase ?? (packSource?.purchase && {...packSource.purchase,entryId:entry.id});
+    if (!purchase) return {name, basisLabel, quantity:sourceQty};
+    const source = sheetPricing?.purchase ? entry.sourceName : packSource.name;
+    const view = displayPack({name:source, basisLabel, purchase}, section.dataset.locale, sourceQty);
+    if (name !== source) view.name = name;
+    else if (source === purchase.product + ' · ' + basisLabel) view.name = purchase.product + ' · ' + view.basisLabel;
+    return view;
+  }
   function appendRow(entry) {
     const row = section.querySelector('[data-row-template]').content.firstElementChild.cloneNode(true);
     entry.fieldNumber ??= ++lastId;
@@ -525,7 +537,7 @@ export function enhanceEstimate(section) {
         if (node.hasAttribute(attr)) node.setAttribute(attr, node.getAttribute(attr).replaceAll('-new-', '-' + nextId + '-'));
       }
     }
-    row.querySelector('[data-item]').value = entry.name;
+    row.querySelector('[data-item]').value = packDisplay(entry).name;
     row.querySelector('[data-qty]').value = entry.qty;
     row.querySelector('[data-known-pack-size]').value = entry.checkoutPack && entry.basisLabel !== 'pack' ? entry.basisLabel || '' : '';
     row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';
@@ -550,8 +562,9 @@ export function enhanceEstimate(section) {
     }
     if (entry.basisLabel || entry.checkoutPack) {
       controls.hidden = false;
-      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : entry.basisLabel);
-      setText(row.querySelector('[data-source-qty]'), (entry.sourceQty ? sourceLabel + ' · ' + entry.sourceQty + '. ' : '') + (entry.checkoutPack ? packSize(entry.basisLabel) : label));
+      const view = packDisplay(entry);
+      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : view.basisLabel);
+      setText(row.querySelector('[data-source-qty]'), (view.quantity ? sourceLabel + ' · ' + view.quantity + '. ' : '') + (entry.checkoutPack ? packSize(entry.basisLabel) : label));
       setText(row.querySelector('[data-price-label]'), label);
       row.querySelector('[data-price-basis]').hidden = true;
       return;
@@ -765,7 +778,7 @@ export function enhanceEstimate(section) {
         entry.checkoutPack ? packSize(entry.basisLabel) : '',gap?.message].filter(Boolean).join(' / ') : original.hidden ? (qty || '—') : (qty || '—') + ' (' + (draft.rows[i].sourceQty || c.emptyQty) + ')';
       // A direct comparison has purchase measurements, not a typed list
       // quantity. Keep the count per size and show shared coverage once.
-      const display = displayPack({name:marked, purchase, basisLabel:entry.basisLabel},section.dataset.locale);
+      const display = displayPack({name:purchase ? entry.name : marked, purchase, basisLabel:entry.basisLabel},section.dataset.locale);
       const printedCount = purchase && validQuantity
         ? [qty + ' × ' + display.basisLabel, purchaseCoverage(purchase,qty,section.dataset.locale,selection,printedOrders),
             selection[i].pendingName ? c.checkName : ''].filter(Boolean).join(' / ')
@@ -978,7 +991,7 @@ export function enhanceEstimate(section) {
       if (!entry || row.querySelector('[data-pack-name]').hidden) return;
       if (target.matches('[data-undo-name]')) {
         entry.name = entry.sheetPricing?.purchase ? entry.sourceName : entry.packSource.name;
-        row.querySelector('[data-item]').value = entry.name;
+        row.querySelector('[data-item]').value = packDisplay(entry).name;
         delete entry.keepPackName;
       } else if (target.matches('[data-keep-pack]')) {
         entry.keepPackName = entry.name;

@@ -5,6 +5,40 @@ for (const es of [false, true]) {
   const meal = es ? '/es/plan-de-comidas/' : '/meal-planner/';
   const dinner = es ? 'enfrijoladas' : 'quesadillas';
 
+  test(currency + ' · a language switch translates the generated estimate size without rewriting my list', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(es ? '/es/herramientas/comparar-paquetes/' : '/tools/pack-calculator/');
+    await page.locator('[data-need="18"]').click();
+    const name = es ? 'Huevos del rancho' : 'Eggs for June';
+    await page.locator('#pack-item-name').fill(name);
+    await page.locator('[data-transfer-choice]').first().click();
+    const first = page.locator('[data-trip-row]').first();
+    const item = first.locator('[data-item]');
+    const original = es ? '6 huevos (Paquete A)' : '6 eggs (Pack A)';
+    const translated = es ? '6 eggs (Pack A)' : '6 huevos (Paquete A)';
+    await expect(item).toHaveValue(name + ' · ' + original);
+    const snapshot = () => page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:trip:v1')).rows);
+    const before = await snapshot();
+    await page.locator('.switch-lang').click();
+    await expect(item).toHaveValue(name + ' · ' + translated);
+    await expect(first.locator('[data-price-label]')).toContainText(translated);
+    await expect(first.locator('[data-line-total]')).toContainText(currency);
+    await expect(first.locator('[data-pack-name]')).toBeHidden();
+    expect(await snapshot()).toEqual(before);
+    await first.locator('[data-price]').fill('3.87');
+    await page.reload();
+    await expect(item).toHaveValue(name + ' · ' + translated);
+    expect((await snapshot())[0].name).toBe(before[0].name);
+    await item.fill('Huevos · Sunday');
+    await expect(first.locator('[data-pack-name]')).toBeVisible();
+    await first.locator('[data-keep-pack]').click();
+    await page.locator('.switch-lang').click();
+    await expect(item).toHaveValue('Huevos · Sunday');
+    await expect(first.locator('[data-price-label]')).toContainText(original);
+    await expect(first.locator('[data-price]')).toHaveValue('3.87');
+    await expect(first.locator('[data-line-total]')).toContainText(currency);
+  });
+
   test(currency + ' · a measured pack is just a proposal until I confirm it', async ({page}) => {
     await page.setViewportSize({width:360,height:800});
     await page.goto(meal);
