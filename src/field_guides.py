@@ -219,7 +219,7 @@ GUIDES = {
             (("What if the app skipped a line on the receipt?", "Look at the printed receipt first. Reopen the receipt in the app and enter the missing line. Check whether it was already saved before adding it again."),
              ("What if dinner now needs more food?", "Check the remaining quantity and any portions already set aside. Add the missing food to your list or choose a dinner that fits what actually arrived."))),
         "es-MX": Guide(
-            "Cómo escanear el ticket del súper y guardar tu compra",
+            "Cómo escanear un ticket del súper en el iPhone",
             "Aprende a escanear un ticket del súper en el iPhone. Corrige lo que se leyó mal, deja fuera los cargos y agrega solo lo que llegó a tu despensa.",
             "Del ticket a la despensa", ("¿Qué guardo en", "la despensa?"),
             "El ticket marca dos latas y solo llegó una. Con el plan gratis para iPhone, conserva las dos en el ticket y confirma solo la que guardaste en la alacena.",

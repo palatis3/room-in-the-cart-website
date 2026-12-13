@@ -9,7 +9,7 @@ from routes import help_url, local, route
 
 def metadata(locale):
     return (
-        local(locale, "Fridge, freezer and pantry inventory on iPhone", "Inventario del refrigerador, congelador y despensa en iPhone"),
+        local(locale, "Fridge, freezer and pantry inventory on iPhone", "Inventario de refri, congelador y despensa"),
         local(locale,
               "Preview the iPhone pantry tracker. Check food in the fridge or freezer, set date reminders and see what’s left for dinner after packing lunch.",
               "Ve cómo registrar lo que guardas en la despensa, el refri y el congelador. Programa recordatorios de fechas y consulta cuánto queda para la cena."),

@@ -7,7 +7,7 @@ from routes import guide_offer, local, route
 
 def metadata(locale):
     return (
-        local(locale, "A weekly grocery budget for two across several trips", "Presupuesto semanal del súper para dos personas"),
+        local(locale, "Track a weekly grocery budget for two", "Presupuesto semanal del súper para dos personas"),
         local(locale, "Try a $120 weekly grocery budget for two. See what you have left if you keep Saturday’s $20 aside, expect to spend $22, or cancel the trip.",
               "Prueba un presupuesto semanal del súper de 1,600 pesos para dos. Ve cuánto queda si apartas 280 pesos para el sábado, calculas 305 o cancelas la compra."),
     )

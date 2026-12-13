@@ -13,7 +13,7 @@ from routes import guide_offer, local, route
 def metadata(locale):
     return (
         local(locale, "Grocery price book for comparing stores on iPhone",
-              "Historial de precios del súper y comparación de tiendas en iPhone"),
+              "Historial de precios del súper por tienda"),
         local(locale, "Compare your own receipts in an iPhone grocery price book. See what Free remembers and how Household compares a basket across two stores.",
               "Consulta el historial de precios de tus tickets en el iPhone. Ve qué guarda el plan gratis y cómo comparar dos tiendas con el plan Hogar."),
     )

@@ -47,7 +47,11 @@ for (const [home, lang] of [['/', 'en'], ['/es/', 'es']]) {
         await expect(rows.last()).toContainText(es ? 'Frijoles negros' : 'Black beans');
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       } else {
-        await panel.locator('img').evaluate(img => img.decode());
+        const photo = panel.locator('img');
+        await photo.evaluate(img => img.decode());
+        await expect(photo).toHaveAccessibleName(/\S/);
+        if (keys[index] === 'dates') await expect(photo).toHaveAccessibleName(es ? /limón/ : /lime/);
+        if (keys[index] === 'receipts') await expect(photo).toHaveAccessibleName(es ? /jitomates/ : /tomatoes/);
       }
       await expect(page.locator('h1')).toHaveText(fixedHeadline);
       const after = await page.locator('#app-features').evaluate(el => el.getBoundingClientRect().top + scrollY);

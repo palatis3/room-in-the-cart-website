@@ -9,7 +9,7 @@ from routes import local, route
 
 def metadata(locale):
     return (
-        local(locale, "Household Annual for family meal planning on iPhone", "Plan Hogar anual para planear las comidas en familia"),
+        local(locale, "Household Annual for family meal planning on iPhone", "Plan Hogar anual para el menú familiar semanal"),
         local(locale,
               "See who pays, who can plan meals and who can help on a shopping trip. Preview Household Annual for the U.S. App Store and check Mexico availability.",
               "Ve quién paga, quién planea la cena y quién puede ayudar con una compra. El plan Hogar anual está previsto para EE. UU. y aún no se vende en México."),

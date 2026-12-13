@@ -12,6 +12,8 @@ def hero(locale):
         return local(locale, en, es)
 
     dish = t("rice-bowl", "egg-quesadillas")
+    dish_alt = t("Rice with black beans, corn, cilantro and a wedge of lime.",
+                 "Quesadillas de huevo con cilantro, limón y rábanos.")
     alt = t("Rice bowls with beans and corn appear first in the iPhone dinner ideas.",
             "La app sugiere quesadillas de huevo revuelto en la pantalla de cenas del iPhone.")
     screen = f"/assets/screens/{locale}/build14-dinners"
@@ -31,7 +33,7 @@ def hero(locale):
         <picture class="overview-photo">
           <source type="image/avif" media="(max-width: 460px)" srcset="/assets/{dish}-480.avif 1x, /assets/{dish}-680.avif 2x">
           <source type="image/avif" srcset="{sources}" sizes="(max-width: 760px) min(90vw, 520px), (max-width: 1340px) 46vw, 610px">
-          <img src="/assets/{dish}-800.webp" width="800" height="800" fetchpriority="high" alt="">
+          <img src="/assets/{dish}-800.webp" width="800" height="800" fetchpriority="high" alt="{escape(dish_alt)}">
         </picture>
         <a class="hero-phone" aria-label="{t('Enlarge the iPhone dinner ideas', 'Ampliar las ideas para cenar en el iPhone')}" href="{screen}-1000.webp" data-zoom data-zoom-alt="{escape(alt)}">
           <picture class="phone-window">
@@ -56,35 +58,39 @@ def shortcuts(locale):
 
     # Illustrate each decision with a native detail or an object from the kitchen.
     features = (
-        ("food", "pantry", "#package-date", "pear-date.webp", 300, 225,
+        ("food", "pantry", "#package-date", "pear-date.webp", 300, 225, "",
          t("Set a reminder to check food", "Pon un recordatorio para revisar un alimento"),
          t("Save the date on the package. Pick a day to check it and turn on daily alerts.",
            "Guarda la fecha del envase, elige cuándo revisarlo y activa los avisos diarios.")),
         ("features", "receipt", "#review-receipt-photo", f"screens/{locale}/receipt-line-review-detail.webp", 1110, 1140,
+         t("Only one of the two cans of black beans arrived and can go in the pantry.",
+           "De las dos latas de frijoles negros del ticket, llegó una y se puede guardar."),
          t("Scan a grocery receipt", "Escanea un ticket del súper"),
          t("The receipt says two cans. Only one came home. Change it before you save.",
            "El ticket dice dos latas, pero solo llegó una. Corrige la cantidad antes de guardar.")),
         ("food", "voice", "#talk-or-type", f"screens/{locale}/pantry-use-review-detail-320.webp", 320, 335,
+         t("The pantry preview shows 6 tortillas left from the original 8.",
+           "La vista previa muestra que quedan 6 de las 8 tortillas que había en la alacena."),
          t("Say what you used", "Di lo que usaste"),
          t("“I used two tortillas.” See the new count before you save it. Typing works too.",
            "«Usé dos tortillas». Revisa cuántas quedan antes de guardar. También puedes escribirlo.")),
-        ("shopping", "shop", "#pack-title", "pear-packs.webp", 300, 225,
+        ("shopping", "shop", "#pack-title", "pear-packs.webp", 300, 225, "",
          t("Compare prices in the aisle", "Compara precios en el súper"),
          t("A bigger bag may cost less per ounce. See what you’ll pay for the whole bag, too.",
            "La bolsa grande puede salir más barata por kilo. Mira también cuánto pagarías por la bolsa entera.")),
     )
-    def detail(image, width, height):
+    def detail(image, width, height, alt):
         # Browsers may prefetch the entire row of cards on a short mobile viewport.
         stem = image.removesuffix(".webp").removesuffix("-320")
         return (
             f'<picture><source type="image/avif" srcset="/assets/{stem}-card.avif 1x, /assets/{stem}-card-2x.avif 2x">'
-            f'<img src="/assets/{image}" alt="" width="{width}" height="{height}" loading="lazy"></picture>'
+            f'<img src="/assets/{image}" alt="{escape(alt)}" width="{width}" height="{height}" loading="lazy"></picture>'
         )
 
     cards = "".join(
         f'<li class="capability-{kind}"><div><h3><a href="{route(key, locale)}{fragment}">{escape(title)} <span aria-hidden="true">→</span></a></h3>'
-        f'<p>{escape(copy)}</p></div>{detail(image, width, height)}</li>'
-        for key, kind, fragment, image, width, height, title, copy in features
+        f'<p>{escape(copy)}</p></div>{detail(image, width, height, alt)}</li>'
+        for key, kind, fragment, image, width, height, alt, title, copy in features
     )
     return f'''<section class="overview-width capabilities" id="app-features" aria-labelledby="overview-feature-title">
       <p class="context-label">{t("iPhone preview · Free in the U.S. and Mexico", "Vista previa para iPhone · Gratis en México y EE. UU.")}</p>

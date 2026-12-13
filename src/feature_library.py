@@ -212,7 +212,7 @@ def task_index(locale):
 
 def metadata(locale):
     return (
-        local(locale, "iPhone features and free grocery tools", "Funciones para iPhone y herramientas gratis para el súper"),
+        local(locale, "iPhone features and free grocery tools", "Funciones para iPhone y herramientas gratis"),
         local(locale, "Find an iPhone feature or a free web tool. Search for a task, from scanning a grocery receipt to planning dinner, and see which plan includes it.",
               "Busca lo que quieres hacer, desde escanear un ticket hasta planear la cena. Ve qué puedes probar gratis aquí y qué incluye cada plan para iPhone."),
     )

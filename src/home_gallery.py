@@ -32,14 +32,18 @@ def render(locale):
     sources = ", ".join(f"/assets/{stem}-{width}.avif {width}w" for width in (560, 960, 1440))
     photo_alt = t("Toasted flour tortillas filled with black beans and melted cheddar.",
                   "Tortillas de maíz bañadas en salsa de frijol con queso fresco y cebolla.")
+    pantry_alt = t("A bowl of black beans beside tortillas and a sliced lime.",
+                   "Un tazón de frijoles negros junto a tortillas y un limón partido.")
+    receipt_alt = t("A grocery receipt beside tomatoes and a bag of green onions.",
+                    "Un ticket del súper junto a jitomates y una bolsa de cebollitas.")
     _, _, groceries = WORKSHEETS["list"][locale]
     items = "".join(f'<li><span>{escape(name)}</span><b>{escape(qty)}</b></li>' for name, qty, _ in groceries[:3])
     preview = f'<div class="gallery-list"><strong>{t("Example grocery list", "Lista del súper de ejemplo")}</strong><ul>{items}</ul></div>'
     art = [
         f'<picture class="gallery-dinner"><source type="image/avif" srcset="{sources}" sizes="{sizes}"><img src="/assets/{stem}-960.webp" width="960" height="640" loading="lazy" alt="{photo_alt}"></picture>',
-        '<img src="/assets/guide-pantry-480.webp" srcset="/assets/guide-pantry-480.webp 480w, /assets/guide-pantry-720.webp 720w" sizes="(min-width: 800px) 48vw, 94vw" alt="">',
+        f'<img src="/assets/guide-pantry-480.webp" srcset="/assets/guide-pantry-480.webp 480w, /assets/guide-pantry-720.webp 720w" sizes="(min-width: 800px) 48vw, 94vw" alt="{escape(pantry_alt)}">',
         preview,
-        '<img src="/assets/guide-receipt-480.webp" srcset="/assets/guide-receipt-480.webp 480w, /assets/guide-receipt-720.webp 720w" sizes="(min-width: 800px) 48vw, 94vw" alt="">',
+        f'<img src="/assets/guide-receipt-480.webp" srcset="/assets/guide-receipt-480.webp 480w, /assets/guide-receipt-720.webp 720w" sizes="(min-width: 800px) 48vw, 94vw" alt="{escape(receipt_alt)}">',
     ]
     origin = {
         "dinner": t("Free online planner", "Planificador gratis en línea"),
