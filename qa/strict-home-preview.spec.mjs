@@ -9,6 +9,10 @@ for (const [locale, path, shopping] of [
     await page.goto(path);
     await expect(page.locator('.hero-intro .context-label')).toHaveText(es ? 'Gratis en tu navegador · Sin cuenta' : 'Free in your browser · No account needed');
     await expect(page.locator('.hero-scene .phone-caption')).toHaveText(es ? 'Vista previa en iPhone' : 'iPhone preview');
+    await expect(page.locator('.overview-photo img')).toHaveAccessibleName(es ? /Quesadillas de huevo/ : /Rice with black beans/);
+    await expect(page.locator('.capability-receipt img')).toHaveAccessibleName(es ? /frijoles negros/ : /black beans/);
+    await expect(page.locator('.capability-voice img')).toHaveAccessibleName(es ? /quedan 6 de las 8/ : /6 tortillas left/);
+    await expect(page.locator('.kitchen-chef')).toHaveAttribute('alt', '');
     const phone = page.locator('.hero-phone');
     await expect(phone).toHaveAccessibleName(es ? /Ampliar.*iPhone/ : /Enlarge.*iPhone/);
     await expect(phone).toHaveAttribute('href', new RegExp('/' + locale + '/build14-dinners-1000.webp$'));

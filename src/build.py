@@ -185,7 +185,7 @@ def metadata(key, locale):
     if key in NATIVE_PAGES:
         return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
-        return (t("Pantry tracker, dinner ideas and grocery lists for iPhone", "Despensa, ideas para cenar y lista del súper para iPhone"),
+        return (t("Pantry tracker, dinner ideas and grocery lists", "Despensa, ideas para cenar y lista del súper"),
                 t("Use the free dinner planner to find a meal with what you have. Preview the iPhone app for pantry dates, grocery lists and receipt review.",
                   "Prueba el menú gratis con lo que tienes en casa. Conoce la app para iPhone, con recordatorios de fechas, lista del súper y revisión de tickets."))
     if key == "scaler":

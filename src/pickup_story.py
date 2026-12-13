@@ -8,7 +8,7 @@ from routes import local, route
 
 def metadata(locale):
     return (
-        local(locale, "Missing groceries in a pickup order? Replan dinner", "¿Faltaron productos en tu pedido del súper? Ajusta la cena"),
+        local(locale, "Missing groceries in a pickup order? Replan dinner", "¿Pedido incompleto del súper? Ajusta la cena"),
         local(locale, "Missing items in a grocery pickup order? Count what arrived, set lunch aside and put only the missing ingredients for dinner on your list.",
               "¿Llegó incompleto tu pedido del súper? Cuenta lo que sí llegó, aparta el almuerzo y agrega a tu lista solo lo que falta para la cena."),
     )

@@ -136,6 +136,8 @@ def run(indexing="prelaunch"):
         assert p.meta['og:title'] == p.meta['twitter:title'] == p.title, path
         assert p.meta['og:description'] == p.meta['description'] == p.meta['twitter:description'], path
         assert p.title.strip() and p.meta['description'].strip(), path
+        # Bing flags long titles. Check the rendered string including the brand.
+        assert len(p.title) <= 70, (path, 'long search title', len(p.title), p.title)
         assert p.meta['twitter:card'] == 'summary_large_image', path
         assert p.meta['og:image:alt'].strip() and p.meta['twitter:image:alt'] == p.meta['og:image:alt'], path
         assert p.meta['og:image'].startswith(ORIGIN + '/assets/'), path
