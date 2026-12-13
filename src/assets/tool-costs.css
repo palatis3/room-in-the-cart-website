@@ -588,6 +588,10 @@
 }
 
 @media screen {
+  @container reading-page (width > 46rem) {
+    /* The comparison and totals share a heading in the two-column layout. */
+    #main .ss-layout #ss-result { scroll-margin-top: 5rem; }
+  }
   @container reading-page (max-width: 46rem) {
     #main .ss-layout { grid-template-columns:minmax(0,1fr); }
     #main .ss-layout > :is(.ss-baskets,.ss-result,.ss-entry,.ss-breakdown) { grid-column:1; grid-row:auto; }

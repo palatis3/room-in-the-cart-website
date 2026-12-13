@@ -1,4 +1,5 @@
 """Publish one immutable namespace for the site's interdependent browser assets."""
+import re
 from hashlib import sha256
 from pathlib import Path
 from shutil import copytree
@@ -12,6 +13,18 @@ def compact_shell(data, *, css=False):
     """
     if b"\\\n" in data or b"\\\r" in data or (not css and (b"`" in data or b"/*" in data)):
         return data
+    if css:
+        # Drop standalone explanatory comments only in fingerprinted copies.
+        # Keep line numbers and skip ambiguous inline or preserved comments.
+        pattern = rb"^[ \t]*/\*(?!!)(?:(?!\*/).)*\*/[ \t]*\r?$"
+        def blank(match):
+            comment = match.group()
+            if b"@license" in comment.lower() or b"@preserve" in comment.lower():
+                return comment
+            return b"\n" * comment.count(b"\n")
+        stripped, count = re.subn(pattern, blank, data, flags=re.M | re.S)
+        if count == data.count(b"/*") == data.count(b"*/"):
+            data = stripped
     lines = (line.lstrip(b" \t") for line in data.split(b"\n"))
     return b"\n".join(b"" if not css and line.startswith(b"//") else line for line in lines)
 

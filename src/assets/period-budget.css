@@ -113,5 +113,9 @@
 }
 #main .period-jumps a:hover, #main .period-jumps a:focus-visible { background: #eff6d6; text-decoration: underline; }
 .period-cases details { scroll-margin-top: .7rem; }
+/* Keep the updated balance in the left column above this question in view. */
+@media screen and (width > 48rem) {
+  .period-cases #over-budget { scroll-margin-top: 5.5rem; }
+}
 @media print { .period-jumps { display: none; } }
 @media print { .period-sheet > dl > div:nth-child(2) { color: inherit; } }

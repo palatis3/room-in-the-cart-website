@@ -186,18 +186,6 @@ html:not([data-sticky-header]) .site-menu[data-menu-ready] nav{max-height:none;o
   .button,#screen-dialog button{border:1px solid ButtonText}
 }
 
-/* Colors identify a guide family. Keep form inputs and native captures unfiltered. */
-body[data-chapter=kitchen] { --chapter-ink: #314e3c; --chapter-wash: #e6eddc; }
-body[data-chapter=dinner] { --chapter-ink: #773646; --chapter-wash: #f6e7e2; }
-body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
-@media screen {
-  body[data-chapter]:not([data-chapter=brand]) main {
-    display: flow-root;
-    background: linear-gradient(to bottom,var(--chapter-wash),var(--paper) min(48rem,85vh));
-  }
-  body[data-chapter]:not([data-chapter=brand]) main h1 { color: var(--chapter-ink); }
-}
-
 @media (min-width: 72rem) and (max-width: 85rem) {
   .site-header :is(.header-row, .desktop-links) { column-gap: clamp(.9rem, calc(6vw - 3.4rem), 1.65rem); }
 }
@@ -338,21 +326,12 @@ body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
     padding-inline:.3rem;
     hyphens:manual;
   }
-  html:root body #main :is(.rg-letter,.rg-handoff-card,.gallery-caption,.overview-plan-pair article,
-    .last-call,.capability-pantry,.contact-advice dl>div,.contact-policy,.wm-finder-inputs,.wm-cook,
-    .wm-quick-match,.wm-match,.rs-serving-block,.rs-shopping-summary,.pack-challenge,.worked-example,.ss-result,
-    .receipt-interruption,.fg-related>a,.guide-instructions,.pickup-choice,.pickup-answer,.pickup-backup,
-    .pickup-starts,.pb-related>div,.bw-after,.period-sheet,.period-result,
-    .plan-private,.plan-us-example,.plan-copy-example,.plan-pick,.plan-milk,
-    .hh-cupboard-choice,.hh-reply-outcome,.hh-invitation,.plan-next>a) {padding-inline:.38rem; min-width:0}
-  html:root body #main :is(.guide-instructions,.cook-directions ol,.rg-actions,.ss-example-steps) {padding-inline-start:1.12rem}
-  html:root body #main :is(.stock-story li,.rg-clock li,.rg-portions,.rg-portions>div,.pickup-starts dl>div,
-    .period-sheet dl>div,.period-balance,.pickup-answer,.plan-market,.plan-pick,.milk-row,
-    .hh-reply-options,.hh-week-choices,.overview-plan-pair,.fl-review-pair) {
+  html:root body #main :is(.gallery-caption,.overview-plan-pair article,.last-call,.capability-pantry) {
+    padding-inline:.38rem; min-width:0;
+  }
+  html:root body #main :is(.stock-story li,.overview-plan-pair) {
     grid-template-columns:minmax(0,1fr);flex-direction:column;gap:.35rem;
   }
-  html:root body #main :is(.period-sheet dt,.period-sheet dd,.period-balance span,.rg-portions dt,.rg-portions dd,
-    .milk-row span,.pickup-answer span,.plan-pick>span,.plan-market label) {width:100%;max-width:100%;margin-inline:0;text-align:left}
 }
 
 /* Free kitchen tools first, price tools together. Keep the same landmarks

@@ -12,6 +12,10 @@ for sensitive in (b"`first\n  // text`", b"'first\\\n  // text'", b"/*\n  // com
     assert compact_shell(shell + sensitive) == shell + sensitive
 
 assert compact_shell(b"  a {\n    color: red;\n  }", css=True) == b"a {\ncolor: red;\n}"
+assert compact_shell(b"  /* note\n     for editors */\n  a { color: red; }", css=True) == b"\n\na { color: red; }"
+for value in (b'/* inline */ a {}', b'/*! keep */', b'/* @license keep */', b'/* @preserve */',
+              b'a::before { content: "/* */"; }', b'a { content: "start\\\n/* keep */\\\nend"; }'):
+    assert compact_shell(value, css=True) == value
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
     source = root / 'src'

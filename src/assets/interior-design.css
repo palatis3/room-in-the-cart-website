@@ -1,3 +1,34 @@
+/* Colors identify a guide family. Keep form inputs and native captures unfiltered. */
+body[data-chapter=kitchen] { --chapter-ink: #314e3c; --chapter-wash: #e6eddc; }
+body[data-chapter=dinner] { --chapter-ink: #773646; --chapter-wash: #f6e7e2; }
+body[data-chapter=shopping] { --chapter-ink: #694627; --chapter-wash: #f4e8d4; }
+@media screen {
+  body[data-chapter]:not([data-chapter=brand]) main {
+    display: flow-root;
+    background: linear-gradient(to bottom,var(--chapter-wash),var(--paper) min(48rem,85vh));
+  }
+  body[data-chapter]:not([data-chapter=brand]) main h1 { color: var(--chapter-ink); }
+}
+
+/* Keep extra-large text readable on the guides and worksheets. */
+@container reading-page (max-width: 15em) {
+  html:root body #main :is(.rg-letter,.rg-handoff-card,
+    .contact-advice dl>div,.contact-policy,.wm-finder-inputs,.wm-cook,
+    .wm-quick-match,.wm-match,.rs-serving-block,.rs-shopping-summary,.pack-challenge,.worked-example,.ss-result,
+    .receipt-interruption,.fg-related>a,.guide-instructions,.pickup-choice,.pickup-answer,.pickup-backup,
+    .pickup-starts,.pb-related>div,.bw-after,.period-sheet,.period-result,
+    .plan-private,.plan-us-example,.plan-copy-example,.plan-pick,.plan-milk,
+    .hh-cupboard-choice,.hh-reply-outcome,.hh-invitation,.plan-next>a) {padding-inline:.38rem; min-width:0}
+  html:root body #main :is(.guide-instructions,.cook-directions ol,.rg-actions,.ss-example-steps) {padding-inline-start:1.12rem}
+  html:root body #main :is(.rg-clock li,.rg-portions,.rg-portions>div,.pickup-starts dl>div,
+    .period-sheet dl>div,.period-balance,.pickup-answer,.plan-market,.plan-pick,.milk-row,
+    .hh-reply-options,.hh-week-choices,.fl-review-pair) {
+    grid-template-columns:minmax(0,1fr);flex-direction:column;gap:.35rem;
+  }
+  html:root body #main :is(.period-sheet dt,.period-sheet dd,.period-balance span,.rg-portions dt,.rg-portions dd,
+    .milk-row span,.pickup-answer span,.plan-pick>span,.plan-market label) {width:100%;max-width:100%;margin-inline:0;text-align:left}
+}
+
 /* Interior layout, type and number alignment. The final screen palette lives
    in market-interiors.css. Worksheets keep their own print layout. */
 @media screen {
