@@ -528,9 +528,17 @@ def recipe_card(locale):
     name, servings, ingredients, directions = RECIPE[locale]
     source = "https://roominthecart.com" + route("recipes", locale)
     image = "/assets/tomato-eggs.webp"
+    category = t("Dinner", "Cena")
+    description = t("Make dinner for two in one skillet with just four eggs, a tomato and oregano.",
+                    "Prepara una cena para dos en un solo sartén con cuatro huevos, un jitomate y orégano.")
+    keywords = t("one skillet, three ingredients, cooking for two", "un solo sartén, tres ingredientes, cocina para dos")
     schema = {"@context": "https://schema.org", "@type": "Recipe", "name": name, "recipeYield": servings,
               "image": "https://roominthecart.com" + image,
-              "recipeIngredient": ingredients, "recipeInstructions": directions, "url": source}
+              "@id": source + "#recipe-card", "inLanguage": locale, "url": source,
+              "description": description, "recipeCategory": category, "keywords": keywords,
+              "publisher": {"@id": "https://roominthecart.com/#publisher"},
+              "recipeIngredient": ingredients,
+              "recipeInstructions": [{"@type": "HowToStep", "text": step} for step in directions]}
     items = "".join(f"<li>{item}</li>" for item in ingredients)
     steps = "".join(f"<li>{step}</li>" for step in directions)
     sizes = "(max-width: 55rem) 90vw, (max-width: 86rem) 44vw, 36rem"
@@ -538,12 +546,13 @@ def recipe_card(locale):
     avif = ", ".join(f"/assets/tomato-eggs-{width}.avif {width}w" for width in widths)
     webp = ", ".join(f"/assets/tomato-eggs-{width}.webp {width}w" for width in (560, 720))
     return f'''<div class="fg-recipe-card" id="recipe-card" tabindex="-1"><div class="fg-recipe-heading">
-<p class="fg-yield">{t("Serves 2", "Rinde 2 porciones")}</p><h2>{name}</h2>
+<p class="fg-yield">{category} · {t("Serves 2", "Rinde 2 porciones")}</p><h2>{name}</h2>
 <a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings and see what to buy", "Ajustar porciones y ver qué comprar")}&nbsp;<span aria-hidden="true">→</span></a></div>
 <figure class="fg-serving"><picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">
 <img class="fg-finished-dish" src="{image}" srcset="{webp}, {image} 1280w" sizes="{sizes}" width="1280" height="853" fetchpriority="high" decoding="async" alt="{t("A bowl of scrambled eggs with tomato on a yellow checkered cloth.", "Un tazón de huevos revueltos con jitomate sobre un mantel de cuadros amarillos.")}"></picture>
 <figcaption>{t("Serving illustration · Tomato eggs for two", "Sugerencia de presentación · Huevos con jitomate para dos")}</figcaption></figure>
 <div class="cook-directions">
+<p data-recipe-description>{description}</p>
 <a class="text-link" href="#example">{t("Cooking again tomorrow? Plan both dinners", "¿Repites mañana? Calcula las dos cenas")} ↓</a><h3>{t("Ingredients", "Ingredientes")}</h3><ul>{items}</ul>
 <h3>{t("Method", "Preparación")}</h3><ol>{steps}</ol></div>
 <p class="fg-recipe-shortage"><strong>{t("Already have 4 eggs and oregano?", "¿Ya tienes 4 huevos y orégano?")}</strong>

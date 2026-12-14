@@ -168,6 +168,22 @@ def run(indexing="prelaunch"):
             assert article['@type'] == 'Article' and article['mainEntityOfPage']['@id'] == web_page['@id'], path
             assert article['inLanguage'] == p.lang and article['headline'] == p.title, path
             assert 'breadcrumb' in web_page and 'breadcrumb' not in article, path
+        recipes = [node for node in graph + p.jsonld[1:] if node.get('@type') == 'Recipe']
+        assert len(recipes) == int(path in ('/recipes/', '/es/recetas/')), path
+        if recipes:
+            recipe = recipes[0]
+            spanish = p.lang == 'es-MX'
+            assert recipe['url'] == canon and recipe['@id'] == canon + '#recipe-card', path
+            assert recipe['inLanguage'] == p.lang and recipe['publisher'] == web_page['publisher'], path
+            assert recipe['description'] and recipe['description'] in ' '.join(p.main_text), path
+            assert recipe['recipeCategory'] == ('Cena' if spanish else 'Dinner'), path
+            assert recipe['recipeYield'] == ('2 porciones' if spanish else '2 servings'), path
+            assert len(recipe['recipeIngredient']) == 3, path
+            assert recipe['keywords'] == ('un solo sartén, tres ingredientes, cocina para dos' if spanish
+                                          else 'one skillet, three ingredients, cooking for two'), path
+            # Only add claims backed by the visible recipe and verified source material.
+            assert not {'nutrition', 'aggregateRating', 'author', 'video', 'recipeCuisine',
+                        'prepTime', 'cookTime', 'totalTime'}.intersection(recipe), path
         if path in CONTACT.values():
             contact = next(node for node in graph if node['@type'] == 'ContactPage')
             publisher = next(node for node in graph if node['@type'] == 'Organization')
