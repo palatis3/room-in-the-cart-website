@@ -48,9 +48,9 @@ for (const [index, path] of pages.entries()) {
     const total = await visible.count();
     await topic.click();
     await expect(topic).toHaveAttribute('aria-current', 'true');
-    await expect(visible).toHaveCount(13);
+    await expect(visible).toHaveCount(15);
     await page.reload();
-    await expect(visible).toHaveCount(13);
+    await expect(visible).toHaveCount(15);
     await page.locator('[data-search-scope]').click();
     await input.fill('recibo');
     const entries = await resultIds(page);

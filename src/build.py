@@ -285,7 +285,8 @@ def document(key, locale, body, indexing="prelaunch"):
     walkthrough = iphone_guides.render(key, locale)
     if walkthrough:
         style += '<link rel="stylesheet" href="/assets/iphone-guide.css">'
-        body += walkthrough
+        # The shared wrapper keeps the floating pear outside the guide's reading area.
+        body += f'<div class="wrap iphone-guide-wrap">{walkthrough}</div>'
     if key != "home":
         style += '<link rel="stylesheet" href="/assets/interior-design.css">'
     if (key in NATIVE_PAGES and key != "features") or key == "pickup":

@@ -67,10 +67,10 @@ test('larger text keeps the reading width and a focused field clears the lower s
   await expect(root).toHaveAttribute('data-return-strip', 'large-text');
   const top = page.locator('.floating-top');
   await expect(top).toBeInViewport({ ratio: 1 });
-  // The calculator and its iPhone example each get the full reading width.
+  // The calculator, iPhone example and new feature guide all get the full reading width.
   const blocks = page.locator('main > .wrap');
-  await expect(blocks).toHaveCount(2);
-  for (const name of ['.calc-page', '.ft-next']) {
+  await expect(blocks).toHaveCount(3);
+  for (const name of ['.calc-page', '.ft-next', '.iphone-guide-wrap']) {
     const column = await page.locator('main > .wrap' + name).boundingBox();
     expect(column.width, name).toBeGreaterThan(260);
     expect(column.x, name).toBeGreaterThanOrEqual(0);

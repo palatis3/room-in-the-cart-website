@@ -1,4 +1,4 @@
-.iphone-guide{box-sizing:border-box;max-width:68rem;width:calc(100% - 2rem);margin:clamp(2rem,6vw,5rem) auto;overflow-wrap:anywhere;text-align:left}
+.iphone-guide{box-sizing:border-box;max-width:68rem;width:100%;margin:clamp(2rem,6vw,5rem) auto;overflow-wrap:anywhere;text-align:left}
 .iphone-guide h2{font-size:clamp(1.7rem,3vw,2.5rem);margin:0 0 1.25rem;letter-spacing:-.035em}
 .iphone-walk,.walk-links{background:var(--surface-food);border-radius:var(--surface-radius);padding:clamp(1.1rem,3vw,2rem);margin:0 0 1rem;scroll-margin-top:7rem}
 [data-chapter=shopping] .iphone-walk{background:var(--surface-money)}

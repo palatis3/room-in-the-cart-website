@@ -72,7 +72,7 @@ for (const market of ['en-US','es-MX']) {
           }
           if (tool.path === '/features/') {
             const tasks = await page.locator('.fl-task li').count();
-            await expect(page.locator('.fl-count')).toContainText('100');
+            await expect(page.locator('.fl-count')).toContainText('119');
             await expect(page.locator('.fl-count')).toContainText('· ' + tasks + ' ');
           } else {
             await expect(page.locator(tool.example)).toBeHidden();
