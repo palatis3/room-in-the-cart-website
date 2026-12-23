@@ -1,90 +1,73 @@
 {
-  "source": "Native Room in the Cart screenshots from two signed-out iPhone simulator visits with fictional grocery lists. No messages were sent and no purchases were made.",
-  "captured": "2026-12-07",
-  "runtime": "iOS 27.0",
-  "method": "Each WebP uses a single rectangle of the original PNG. Coordinates are left, top, right and bottom in original pixels. The native-size WebP preserves the RGB content. Smaller previews use Lanczos resampling.",
+  "source": "Build 15 · e74096a614196ec24c80a9f3c1dcfef99fd79ca4 · iPhone simulator, iOS 27. Fictional examples only. Captures from the release and isolated native UI tests.",
   "captures": [
     {
       "locale": "en-US",
-      "screen": "plan-list",
-      "device": "iPhone 18 Pro simulator",
-      "appearance": "light",
-      "originalSHA256": "92f23bab324270a2a947e3925c9744c5cfc37e3178497a64d9af20f63e9552a5",
-      "sourceSize": [
-        1206,
-        2622
-      ],
-      "crop": [
-        0,
-        0,
-        1206,
-        2622
-      ],
-      "width": 1206,
-      "height": 2622,
-      "assetsSHA256": {
-        "plan-list.webp": "c7972ac4e3a8d644c7d87e62e85305934454b956bc626bec3ef40687bc39fecd",
-        "plan-list-320.webp": "9163d5a7fb0134cdf4c7176a32bd67fa82ab990bb6e37bf017f71e5a796d284e",
-        "plan-list-560.webp": "f49b8e75d93063b0ce0a5a7ec207be78403b5d121df88cacd085e51fa187d855",
-        "plan-list-720.webp": "7f9dee29d9a795dce0c16b1fdd015afe0139b400153eff28e16525abab8b88d3"
-      }
-    },
-    {
-      "locale": "en-US",
       "screen": "plan-copy",
-      "device": "iPhone 18 Pro simulator",
-      "appearance": "light",
-      "originalSHA256": "b640d01d945fe96e8c72289b53389b125131ae27e7422fa70fdbf8f7f4913c66",
+      "originalSHA256": "7e85cec8d0b0b1df29f7c3338974127d6b5b8ed9d5969b48dc276ed86ebded80",
       "sourceSize": [
         1206,
         2622
       ],
       "crop": [
         0,
-        394,
+        401,
         1206,
-        1623
+        1712
       ],
-      "width": 1206,
-      "height": 1229,
       "assetsSHA256": {
-        "plan-copy.webp": "33f2f76a6de83ece7f99e9cd3651481c693b2410f0bfaa41014c749c1c0547a3",
-        "plan-copy-320.webp": "7a60780071a4d4a914b64fe6aa2a308bf8fd9c563753637183ac63654f5cc2f3",
-        "plan-copy-560.webp": "608fa0b892503c5a2fe315f11c5e9d1bafa56b9df0d7585a07d4b2fd4f12dd1c",
-        "plan-copy-720.webp": "bf1e6333caa51e4249ca2b331d29b66591372420cebcea7fd4221979cd0fb159"
+        "plan-copy-320.webp": "b8c26c396d30dd5e3fefba47ac17cbcc8d5ba8ca6e48a74316b1637d4286debd",
+        "plan-copy-560.webp": "9dbb2aa82bd2a1ac8019ae6193118cbeaae0dca7a3feeb6e3bd809159c6dd147",
+        "plan-copy-720.webp": "1a7e199bbb642b0cca0da58bafa0d166a8aed12f8677bb51523972b93d9a9936",
+        "plan-copy.webp": "d7ae6231d86896a2157bb5338923c6a762ce98561811ab71340918c57e630caf"
       }
     },
     {
       "locale": "en-US",
       "screen": "plan-invitation",
-      "device": "iPhone 18 Pro simulator",
-      "appearance": "light",
-      "originalSHA256": "d8140c346e4c1c4b6a8b9f5832e3413e513ff2e4661552fc2a5f047c001df4b5",
+      "originalSHA256": "e19e6317f0be1452a89cff3c44f9f662c26ca7997c8f2f5421759a6ae3dc51d8",
       "sourceSize": [
         1206,
         2622
       ],
       "crop": [
         0,
-        420,
+        1122,
         1206,
-        1280
+        1959
       ],
-      "width": 1206,
-      "height": 860,
       "assetsSHA256": {
-        "plan-invitation.webp": "bf607cdc72f4415ea0094ab47892b168d2ca0e5dff7b034f5ac7f2872b2d8e1d",
-        "plan-invitation-320.webp": "2fbba3a979720c69723941a986cc4b5aa3fa7528cabec02ed1021d5f1f039791",
-        "plan-invitation-560.webp": "bf1ca25d4490166e999699102c4099da9a745406e0aa3b2d56bf155c86119e6a",
-        "plan-invitation-720.webp": "09bfb078fc1df4603d991aaee887c78fd9829590029b92bf8cb6683d146314b1"
+        "plan-invitation-320.webp": "0a80a441915d926620119ee8b680ec2e01ca7a9e1e7e31b63d93502a13200e99",
+        "plan-invitation-560.webp": "178504d919b3096fa96dc5b511fdc6978ffabb0d402197dbac34c21deee3ab20",
+        "plan-invitation-720.webp": "3998bd0ab75e67835158191bdecbe811158dc7f7dd47f6cfb7fb0587d077d09d",
+        "plan-invitation.webp": "206bdbf0fe9e1639915bc9f4af059b3e5c13dd0f21ee48bd3a484e3137e5c0c8"
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "plan-list",
+      "originalSHA256": "e6bc8a782d000c722e38cf23154c369d13e3300b71dada2b20943438e4a9a8f6",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "assetsSHA256": {
+        "plan-list-320.webp": "850449a2493ec85da9cbf49c5573a805146930afb7f61854d77ff705cfcb4095",
+        "plan-list-560.webp": "abf4f937321c4617ed19a5566a5932e977ad030194d90a1494fbfa8b07427a06",
+        "plan-list-720.webp": "d20d387d4ab565c4dd78ef48401ef7b021ff40f37aea9fe23624e0c3721ed71e",
+        "plan-list.webp": "abadc50dc41c5a5ee60ed6eb1e97d7bf5c2c033f7a50aca2118f299b28d40d5a"
       }
     },
     {
       "locale": "en-US",
       "screen": "plan-soup",
-      "device": "iPhone 18 Pro simulator",
-      "appearance": "light",
-      "originalSHA256": "58dc6f65d1200e4f8c2433e93ffd0b6f868f9c8c0cdb8d28f2ef7544c729efb1",
+      "originalSHA256": "95be48ad9063abdf0e747f5f65b3c4bdeba6cf16348246f4505959aedee7e77f",
       "sourceSize": [
         1206,
         2622
@@ -95,134 +78,96 @@
         1206,
         2622
       ],
-      "width": 1206,
-      "height": 2622,
       "assetsSHA256": {
-        "plan-soup.webp": "293aab86ad020d82d3c509188972a8daf9dc95c6be4848f059c11517fa5252b2",
-        "plan-soup-320.webp": "76513b516f070c00e752f2dba4bd61a58da0b0d7c316c592ec53790be30d2017",
-        "plan-soup-560.webp": "687cb3d04b9b1c85b3b8feebdc4450fac82b16c178d613bf1f3cf5d0b5711163",
-        "plan-soup-720.webp": "5e29570a57161fbdefee4b9986794dfafb5870646347487b30b4072f21098509"
-      },
-      "zoomCrop": [
-        0,
-        0,
-        1206,
-        2520
-      ],
-      "zoomPixels": [
-        1206,
-        2520
-      ]
-    },
-    {
-      "locale": "es-MX",
-      "screen": "plan-list",
-      "device": "iPhone 18 Pro Max simulator",
-      "appearance": "dark",
-      "originalSHA256": "892550cc248ac267f7ce2a35455445eed71b44a14a1bc8f117ad6f0141f718c9",
-      "sourceSize": [
-        1320,
-        2868
-      ],
-      "crop": [
-        0,
-        0,
-        1320,
-        2868
-      ],
-      "width": 1320,
-      "height": 2868,
-      "assetsSHA256": {
-        "plan-list.webp": "be1032c2b89ca9545e1e1918520bbfda60bd79dd89713b3550b9a0a58a0016d0",
-        "plan-list-320.webp": "cb2933f8e4cd109b3c06e3f406e6d45e1be9f5aa4748042fbf5d5f38bec3a276",
-        "plan-list-560.webp": "eb513192b5472ec45861fb8211c4a0b06973465872ec9c630e3720f5ffc113f2",
-        "plan-list-720.webp": "4c09cfc4c866f1960afc27d8bb66dafc84ad0dee7a8c9b07957c5a4e364c8942"
+        "plan-soup-320.webp": "1f6a112870f443c24376c5a87b2786ce9eadc400bc28c86a8928c3376668a9bd",
+        "plan-soup-560.webp": "b34a2a0b98068d67065b0814f66e7c9fae0deea4c42a65e42f782eea06c7bce9",
+        "plan-soup-720.webp": "075b010124c7967c3f3d4b39694f6a5f9db22944b96af92550467812960829e0",
+        "plan-soup.webp": "fec78635be6097ad6acb28dc512090dabad2ae1f0ba6bd5a12fa497fcdcf22d4"
       }
     },
     {
       "locale": "es-MX",
       "screen": "plan-copy",
-      "device": "iPhone 18 Pro Max simulator",
-      "appearance": "dark",
-      "originalSHA256": "9e239673ab9d676cd78887e37c59a2f5b3af5464fd894e73ed5b1b8299e7a027",
+      "originalSHA256": "bb94d405d4c3a756d445a6994b8a234294764c9b1d4cdfeffeb8bc7d18f2f837",
       "sourceSize": [
-        1320,
-        2868
+        1206,
+        2622
       ],
       "crop": [
         0,
-        400,
-        1320,
-        1762
+        401,
+        1206,
+        1712
       ],
-      "width": 1320,
-      "height": 1362,
       "assetsSHA256": {
-        "plan-copy.webp": "9f3854f42a3a44e5d41411273f094c36a72236ea15f885d211b0464380fdf8a4",
-        "plan-copy-320.webp": "3c6e85636f0514cf0dd775fa9d47c80d6769c49b1abbaea3fbafb4994a05a7be",
-        "plan-copy-560.webp": "e1c11fb6559e8c11faea73d17fb23c88dad347a37ea574f1e2025b60cefff452",
-        "plan-copy-720.webp": "43a5487c6b775396ea315fb1dcd632063d89a6e5b011c6489b09d15036fb20b2"
+        "plan-copy-320.webp": "5c21d0cc5665c32a7970faf7c123d81ae2ce853e523fcad05f4766d9d1e65a75",
+        "plan-copy-560.webp": "bc297ad03892a8569eef48cf95eff09089213dbf7195eafe16865fbefe743dbd",
+        "plan-copy-720.webp": "df36539ce770ce007b097c1e62e214ef7c49f5b42873990bf8a2aa4a83674da5",
+        "plan-copy.webp": "89f6c1130b255f99fcb292017997a699814b719024135ace60633d01bcf94df3"
       }
     },
     {
       "locale": "es-MX",
       "screen": "plan-invitation",
-      "device": "iPhone 18 Pro Max simulator",
-      "appearance": "dark",
-      "originalSHA256": "2b293e93589dec4af8a9099c51b5110a8fd07c1b6c1070e10694b01d5642516c",
+      "originalSHA256": "5064f74cc06295286150e4f2a3f0fc8d3c85418f00dcbd3f71ea5275bba2f262",
       "sourceSize": [
-        1320,
-        2868
+        1206,
+        2622
       ],
       "crop": [
         0,
-        456,
-        1320,
+        379,
+        1206,
         1420
       ],
-      "width": 1320,
-      "height": 964,
       "assetsSHA256": {
-        "plan-invitation.webp": "d2028b5e67acea878ff38dd178feb9c5fd3021c479f0e471abacdd7de82a73e0",
-        "plan-invitation-320.webp": "8f4698dca043969b60a3e94f900ecece5ac48055c9a33e358fa215ccf99a1733",
-        "plan-invitation-560.webp": "4900f6d70c42b9935e1083f7a3dd3bc422a8ee7c2c20966f3ef36c2dcaeb64ad",
-        "plan-invitation-720.webp": "02ba0fbe38951e219d6aa07fbfca4dc4728f14ea243ee1ab0520327343540497"
+        "plan-invitation-320.webp": "13b8b0f5a9865e4812e0d72cfe65cd3ab60ccc1835de40a9a23422326868c4e0",
+        "plan-invitation-560.webp": "2966f801cd46144e622bfec230382b16c3359fde4c78997fbe109b05244b1efe",
+        "plan-invitation-720.webp": "cce5bf746c0fe07280fa47f6fe5be9b3ff4df97912ca9092c8493d66b67519a6",
+        "plan-invitation.webp": "ac83ba93fdfd42b5e113f2927fa5f6f982b73818d534eb9771ec85fc6fba15ee"
+      }
+    },
+    {
+      "locale": "es-MX",
+      "screen": "plan-list",
+      "originalSHA256": "3cdb8c96477545b7dd7014f73387143dcf65716c5566c70d8ac45c657b1a3ab0",
+      "sourceSize": [
+        1206,
+        2622
+      ],
+      "crop": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "assetsSHA256": {
+        "plan-list-320.webp": "96402e49b88af4c65c0c65ea1b851e86a7c7b89d729df5c0830fb351a105ff85",
+        "plan-list-560.webp": "08d54fccb90f7d138d3b7a9498609693d2b097f4b3fdf4e65edc1a8361d680b4",
+        "plan-list-720.webp": "01fe084839f0c0070ca2c471c4132276c0aadfdcbd5c93966745b408587b7501",
+        "plan-list.webp": "ec1dc928f43374d4b2e7866416f08bf2919761f4f8060c008e12177c726dd295"
       }
     },
     {
       "locale": "es-MX",
       "screen": "plan-soup",
-      "device": "iPhone 18 Pro Max simulator",
-      "appearance": "dark",
-      "originalSHA256": "389ec4ccee4f039ab39244cfc8bf07f873bab87e5b5456de9c462ac20e766a27",
+      "originalSHA256": "752735c12b660b02eb8d5c00b8afc584a16ddaccc8b0971c7b8b1a2506f68ab2",
       "sourceSize": [
-        1320,
-        2868
+        1206,
+        2622
       ],
       "crop": [
         0,
         0,
-        1320,
-        2868
+        1206,
+        2622
       ],
-      "width": 1320,
-      "height": 2868,
       "assetsSHA256": {
-        "plan-soup.webp": "3fdebf84961f97e5f801ae5acb98761356b42a7039f054c470eda91b08b205c6",
-        "plan-soup-320.webp": "c2915f18a8408cc0d51278b4b05641317e2e29aeec8c01c56f81c79fa45b1d60",
-        "plan-soup-560.webp": "dfa2413f5bd950ca86344e3a5e8f98f67c0cb3d35b0e5a188cde0a68b64b71f9",
-        "plan-soup-720.webp": "9c5591fa3b159eb0d1d8228bb169d3940281fb12b3ff50b32e060a270369eb23"
-      },
-      "zoomCrop": [
-        0,
-        0,
-        1320,
-        2628
-      ],
-      "zoomPixels": [
-        1320,
-        2628
-      ]
+        "plan-soup-320.webp": "1c8b31c7012cd0fddf9108cb194e5ea369fac41527332e4f4a1b8c933e70792f",
+        "plan-soup-560.webp": "b20b3ac3942cce5bea743408daabf8eab76273c6171a6033760436d33cba31c1",
+        "plan-soup-720.webp": "609e9726f0a84211ae1674a2118b4e181a1a11a030c3f9cce08a7453e661e1b6",
+        "plan-soup.webp": "5b9df9c50dec2585ee039e7ff95ab0c63399f6db634bdb1fc42949dfa4b5bb67"
+      }
     }
   ]
 }

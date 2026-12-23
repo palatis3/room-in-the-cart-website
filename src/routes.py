@@ -72,9 +72,9 @@ def guide_offer(locale, en_feature, es_feature):
     invitation = local(locale, "Try it here for free.", "Prueba el ejemplo gratis.")
     feature = local(locale, en_feature, es_feature)
     offer = local(locale,
-                  "Household is planned at USD 49.99 a year in the U.S. New subscriptions are unavailable in Mexico.",
-                  "El plan Hogar está previsto en EE. UU. por USD 49.99 al año. En México aún no se puede contratar.")
-    region = local(locale, "U.S. only · USD 49.99/year", "Solo EE. UU. · USD 49.99 al año")
+                  "Household is planned at USD 24.99 a year in the U.S. New subscriptions are unavailable in Mexico.",
+                  "El plan Hogar está previsto en EE. UU. por USD 24.99 al año. En México aún no se puede contratar.")
+    region = local(locale, "U.S. only · USD 24.99/year", "Solo EE. UU. · USD 24.99 al año")
     return (f'<div class="guide-offer"><p><strong>{invitation}</strong> {feature}</p>'
             f'<details><summary>{region}</summary><p>{offer}</p></details>'
             f'<a href="{route("free", locale)}#compare-plans">{local(locale, "Compare plans", "Compara los planes")}</a></div>')

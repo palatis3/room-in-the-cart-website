@@ -78,7 +78,7 @@ for (const [index, locale] of locales.entries()) {
       await expect(page.locator('.plan-market-result [data-country=mx]')).toBeVisible();
       await expect(page.locator('.plan-market-result [data-country=us]')).toBeHidden();
       await expect(preview).toBeChecked();
-      await expect(page.locator('.plan-example-price')).toContainText('USD 49.99');
+      await expect(page.locator('.plan-example-price')).toContainText('USD 24.99');
       await expect(page.locator('.plan-roles')).toBeVisible();
       await preview.uncheck();
       await page.locator('.switch-lang').click();

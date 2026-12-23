@@ -108,7 +108,7 @@ test('loading the Spanish pantry photo preserves the position of the plans below
   let releasePhoto;
   let requestSeen = false;
   const gate = new Promise(resolve => { releasePhoto = resolve; });
-  await page.route('**/screens/es-MX/build14-pantry-*.webp', async route => {
+  await page.route('**/screens/es-MX/build15-pantry-*.webp', async route => {
     requestSeen = true;
     await gate;
     await route.continue();

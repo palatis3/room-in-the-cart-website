@@ -75,8 +75,8 @@ def backup_dinner(locale):
         f'</dl><p>{decision}</p></details>'
         for key, start, usual, trip, decision in times
     )
-    alt = t("U.S. iPhone example showing a 10-minute dinner and a 16-minute alternative with two packs and USD 4.50 in extra costs.",
-            "La cena con las tortillas que ya tienes toma 10 minutos. La otra toma 16 y requiere comprar dos paquetes. El viaje y la compra suman 45 pesos.")
+    alt = t("Repair this week lets you change the night you can’t cook and keep other dinners on their dates.",
+            "Ajusta esta semana permite elegir qué día no puedes cocinar y conservar las fechas de otras cenas.")
     return f'''<section class="pickup-backup" id="backup-dinner" aria-labelledby="backup-title">
 <div class="pickup-backup-intro"><p class="pickup-kicker">{t("After pickup", "Después de recoger")}</p>
 <h2 id="backup-title">{t("Which last-minute dinner can you serve by six?", "¿Qué puedes preparar de último momento para las seis?")}</h2>
@@ -95,7 +95,7 @@ def backup_dinner(locale):
 <figure class="pickup-capture pickup-backup-screen guide-handset"><a data-zoom href="/assets/screens/{locale}/backup-dinner-comparison.webp" aria-label="{t("See the comparison on iPhone", "Ver la comparación en el iPhone")}" data-zoom-alt="{alt}">
 <div class="pickup-frame"><img {screen_sources(locale, "backup-dinner-comparison", "(max-width: 400px) 78vw, 316px")} width="1206" height="2622" alt="{alt}" loading="lazy" decoding="async"></div>
 <span>{t("See the comparison on iPhone", "Ver la comparación en el iPhone")} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("U.S. iPhone example. The extra packs appear as a proposed purchase.", "En el iPhone, los dos paquetes cuestan 40 pesos. Con 5 pesos de traslado y cargos, la compra propuesta suma 45 pesos.")}</figcaption></figure>
+<figcaption>{t("Household · Can’t cook that night? In Repair this week, choose whether other dinners can move.", "Hogar · ¿No puedes cocinar ese día? En Ajusta esta semana, elige si puedes mover otras cenas.")}</figcaption></figure>
 <div class="pickup-manual"><a class="guide-plan-link" href="{route('free', locale)}#free-tools">{t("Free on iPhone", "Gratis en el iPhone")}</a><p>{t("For an open private pickup linked to a dinner, enter a replacement meal yourself, check the portions and confirm the change.", "Si tu pedido privado sigue abierto y está vinculado a una cena, escribe el reemplazo, revisa las porciones y confirma el cambio.")}</p></div></section>'''
 
 
@@ -122,14 +122,14 @@ def render(locale):
 <div class="pickup-frame {stem}"><img {screen_sources(locale, stem, "(max-width: 400px) 82vw, 316px")} width="1240" height="{height}" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{action} <span aria-hidden="true">↗</span></span></a><figcaption>{caption}</figcaption></figure>'''
     arrival = capture("pickup-arrival", t("Open the iPhone pickup record", "Abrir el registro de la compra en el iPhone"),
-        t("The saved Wraps pickup row shows 8 received, partial, and 6 usable.", "El registro de las tortillas muestra una entrega parcial de 8 unidades, de las cuales se pueden usar 6."),
-        t("The shopper recorded how many wraps arrived and how many could go toward meals.", "La persona que recibió el pedido anotó cuántas tortillas llegaron y cuántas podía usar para las comidas."))
+        t("Two wraps are missing for Tuesday’s tacos. The shopper can review dinner options for the week.", "Faltan dos tortillas para los tacos del martes. Se pueden revisar las cenas de la semana."),
+        t("The app flags the first dinner that comes up short. Review the week before changing the menu.", "La app te avisa a qué cena le faltan tortillas. Revisa la semana antes de cambiar el menú."))
     plans = capture("pickup-allocation", t("Open the iPhone meal breakdown", "Abrir el desglose de comidas en el iPhone"),
-        t("Meal repair shows Tuesday tacos allocated 4, still short 2; Wednesday quesadillas allocated 0, still short 4; lunch allocated 2, still short 0.", "La pantalla muestra 4 tortillas asignadas a los tacos, faltan 2. Para las quesadillas faltan 4. El almuerzo tiene sus 2 tortillas."),
+        t("Tuesday’s tacos need six wraps. Four are assigned and two are still missing.", "Los tacos del martes necesitan seis tortillas. Hay cuatro asignadas y aún faltan dos."),
         t("The lunch keeps both wraps. The app shows the shortage against each dinner, so the cook can choose what to change.", "Las dos tortillas del almuerzo siguen apartadas. La app muestra cuánto falta para cada cena y quien cocina decide qué cambiar."))
 
     allocation = stories.guide_preview(locale, "pickup-allocation-detail-720.webp", "pickup-allocation.webp", (720, 401),
-        t("Tuesday’s tacos have four wraps and need two more. Wednesday needs four. Lunch has both its wraps.", "Hay cuatro tortillas para los tacos del martes y faltan dos. Para el miércoles faltan cuatro. El almuerzo ya tiene sus dos tortillas."),
+        t("Tuesday’s tacos need six wraps. Four are assigned and two are still missing.", "Los tacos del martes necesitan seis tortillas. Hay cuatro asignadas y aún faltan dos."),
         t("Tuesday’s tacos need two more wraps. Wednesday’s quesadillas need four. Lunch is covered.", "Faltan dos tortillas para los tacos del martes y cuatro para las quesadillas del miércoles. El almuerzo ya está cubierto."))
     opening = stories.intro(locale, "pickup",
         t("How many wraps are left for dinner?", "¿Cuántas tortillas quedan para la cena?"),

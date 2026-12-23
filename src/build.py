@@ -10,6 +10,8 @@ import xml.etree.ElementTree as ET
 from asset_build import build_assets
 import field_guides
 import product_home
+import iphone_guides
+from native_screens import reserve_native_screens
 import feature_library
 import food_storage_guide
 import free_plan
@@ -161,7 +163,7 @@ def social_card(key, locale):
         "period": ("A weekly grocery budget showing the amount set aside for a later trip.", "Un presupuesto semanal con dinero apartado para otra ida al súper."),
         "shared": ("Two shoppers share a grocery list. They have two bags of rice and still need one more.", "Dos personas comparten una lista del súper. Llevan dos bolsas de arroz y les falta una."),
         "features": ("Pantry and dinner planning in Room in the Cart on iPhone.", "Despensa y cenas en Room in the Cart para iPhone."),
-        "free": ("The Free iPhone plan and a shopper choosing what to include in a list copy.", "El plan gratis para iPhone y una lista con dos productos elegidos para enviar."),
+        "free": ("The Free iPhone plan and a shopper choosing what to include in a list copy.", "El plan gratis para iPhone y una copia de la lista con tortillas para compartir."),
         "household": ("A tortilla soup comparison and two pears with a shared grocery bag.", "Comparación de sopa de tortilla y dos peras con una bolsa del súper."),
         "food": ("Food listed by storage location in the iPhone pantry.", "Alimentos guardados por lugar en la despensa del iPhone."),
         "library": ("The iPhone dinner library for saving family recipes.", "El recetario del iPhone para guardar recetas de casa."),
@@ -169,14 +171,14 @@ def social_card(key, locale):
         "scaler": ("The recipe scaler changes four eggs for two servings to six eggs for three.", "La calculadora de porciones ajusta la receta de cuatro huevos para dos personas a seis huevos para tres."),
         "pickup": ("A sample short pickup with six usable wraps, two set aside and four available for dinner.", "Ejemplo de pedido incompleto: seis tortillas utilizables, dos apartadas y cuatro para la cena."),
         "recipes": ("A recipe for two uses four eggs, one tomato and oregano to make scrambled eggs with tomato.", "La receta de huevos con jitomate para dos lleva cuatro huevos, un jitomate y orégano."),
-        "receipt": ("Receipt review on iPhone showing two cans of black beans on the receipt and one actually received.", "Revisión en el iPhone de dos latas de frijoles negros en el ticket y una lata recibida."),
+        "receipt": ("A shopper checks the printed line for black beans before saving a receipt on iPhone.", "Revisión del renglón de frijoles negros antes de guardar el ticket en el iPhone."),
         "calculator": ("The pack calculator compares six eggs for $2.40 with a dozen for $3.60.", "La calculadora compara seis huevos por 32 pesos con una docena por 48 pesos."),
         "estimate": ("With $4.90 for beans and tortillas, how much of a $10 grocery budget is left?", "Si los frijoles y las tortillas cuestan 58 pesos, ¿cuánto queda del presupuesto de 100 pesos?"),
     }
     if key in descriptions:
         return f"{ORIGIN}/assets/share-{key}-{locale}.jpg", local(locale, *descriptions[key])
     return f"{ORIGIN}/assets/share-{locale}.jpg", local(locale,
-        "“What can I make with what I have?” A bowl of rice with beans and corn beside a waving pear.",
+        "“What can I make with what I have?” A plate of egg quesadillas beside a waving pear.",
         "¿Qué cocino con lo que tengo? Un plato de quesadillas de huevo junto a una pera que saluda.")
 
 
@@ -186,8 +188,8 @@ def metadata(key, locale):
         return NATIVE_PAGES[key].metadata(locale)
     if key == "home":
         return (t("Pantry tracker, dinner ideas and grocery lists", "Despensa, ideas para cenar y lista del súper"),
-                t("Use the free dinner planner to find a meal with what you have. Preview the iPhone app for pantry dates, grocery lists and receipt review.",
-                  "Prueba el menú gratis con lo que tienes en casa. Conoce la app para iPhone, con recordatorios de fechas, lista del súper y revisión de tickets."))
+                t("Find dinner with what you have. Try the free meal planner and grocery list, then preview 15-minute dinners, pantry checks and receipt review on iPhone.",
+                  "Encuentra qué cenar con lo que tienes. Prueba el menú y la lista gratis. Conoce las cenas de 15 minutos, la despensa y la revisión de tickets en iPhone."))
     if key == "scaler":
         return recipe_scaler.metadata(locale)
     if key == "pickup":
@@ -280,6 +282,10 @@ def document(key, locale, body, indexing="prelaunch"):
         style += '<link rel="stylesheet" href="/assets/guide-editorial.css">'
     if key in {"calculator", "estimate", "restock", "secondstore", "scaler", "meals", "list", "pantry", "recipes"}:
         style += '<link rel="stylesheet" href="/assets/tool-workspace.css">'
+    walkthrough = iphone_guides.render(key, locale)
+    if walkthrough:
+        style += '<link rel="stylesheet" href="/assets/iphone-guide.css">'
+        body += walkthrough
     if key != "home":
         style += '<link rel="stylesheet" href="/assets/interior-design.css">'
     if (key in NATIVE_PAGES and key != "features") or key == "pickup":
@@ -426,9 +432,9 @@ def calculator(locale):
     t = lambda en, es: local(locale, en, es)
     tool = subprocess.run(["node",str(SRC/"pack-calculator.mjs"),locale], cwd=ROOT,check=True,capture_output=True,text=True).stdout
     demo = field_guides.device_figure(
-        "build14-packs", locale,
-        t("The egg comparison on iPhone shows two six-packs cost $4.50 and a dozen costs $3.50.",
-          "En el iPhone, dos paquetes chicos de tortillas cuestan 36 pesos y el paquete grande cuesta 32."),
+        "build15-packs", locale,
+        t("A six-pack of eggs costs $2 at checkout. A dozen costs less per egg.",
+          "Seis huevos cuestan 32 pesos en caja. La docena sale más barata por huevo."),
         t("In this saved example, the dozen costs a dollar less. Reopen the comparison in History when the shelf price changes.",
           "Para llevar 24 tortillas, el paquete grande ahorra 4 pesos en este ejemplo. Puedes guardar el resultado en Historial.")
     )
@@ -451,7 +457,7 @@ def build(indexing="prelaunch"):
     def page_assets(markup):
         # Search engines identify the site by a stable favicon URL. Both the
         # browser icon and the small wordmark source can reuse that same file.
-        return markup.replace("/assets/", asset_prefix).replace(asset_prefix + "favicon.png", "/assets/favicon.png")
+        return reserve_native_screens(markup).replace("/assets/", asset_prefix).replace(asset_prefix + "favicon.png", "/assets/favicon.png")
 
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     hreflang = "http://www.w3.org/1999/xhtml"

@@ -18,7 +18,7 @@ for (const [lang, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']
     }
     for (const [pear, original, guide] of [
       ['detective','01-pantry','#count-one-shelf'],
-      ['dinner','build14-dinners-1000','#pantry-dinner'],
+      ['dinner','build15-dinners-1000','#pantry-dinner'],
       ['shop','08-beans-partial','#shopping-count'],
     ]) {
       await expect(current).toHaveAttribute('data-sample',pear);
@@ -98,24 +98,24 @@ for (const [lang, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/']
     await expect(search).toHaveValue('');
     await expect(page.locator('#heading-pantry')).toBeFocused();
     await expect(page.locator('#heading-pantry')).toBeInViewport();
-    await expect(page.locator('.fl-feature:visible')).toHaveCount(100);
+    await expect(page.locator('.fl-feature:visible')).toHaveCount(119);
     await search.fill(es ? 'compartir' : 'sharing');
     await expect(page.locator('[data-matches]')).toContainText(es ? 'Hogar de EE. UU.' : 'U.S. Household');
   });
 
-  test('recipe review and confirmation stay paired and zoomable in ' + lang, async ({page}) => {
+  test('shopping import review and confirmation stay paired and zoomable in ' + lang, async ({page}) => {
     await page.setViewportSize({width:320, height:568});
     await page.goto(path);
     const pair = page.locator('#recipes .fl-review-pair');
     await expect(pair).toBeVisible();
-    await expect(pair.locator('figcaption')).toContainText(es ? 'quesadillas' : 'rice bowls');
+    await expect(pair.locator('figcaption')).toContainText(es ? 'seis productos' : 'six groceries');
     await expect(pair.locator('[data-zoom]')).toHaveCount(2);
     for (const step of ['review','confirm']) {
       const base = '/screens/' + lang + '/shopping-' + step + '-';
       const proof = pair.locator('a[href$="' + base + '1000.webp"]');
       await proof.scrollIntoViewIfNeeded();
       const img = proof.locator('img');
-      await expect(img).toHaveAttribute('alt', es ? /½ taza de queso/ : /¼ cup of corn/);
+      await expect(img).toHaveAttribute('alt', es ? /seis productos/ : /six groceries/);
       await img.evaluate(image => image.decode());
       const bounds = await img.boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
@@ -149,7 +149,7 @@ for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/
     let resume;
     const hold = new Promise(resolve => { resume = resolve; });
     let waiting = false;
-    await page.route('**/screens/' + locale + '/build14-dinners-*.webp', async route => {
+    await page.route('**/screens/' + locale + '/build15-dinners-*.webp', async route => {
       waiting = true;
       await hold;
       await route.continue();
@@ -183,7 +183,7 @@ for (const [locale, path] of [['en-US', '/features/'], ['es-MX', '/es/funciones/
 
   test('a missing preview keeps the localized dinner description and guide usable in ' + locale, async ({ page }) => {
     await page.setViewportSize({width:320, height:568});
-    await page.route('**/screens/' + locale + '/build14-dinners-*.webp', route => route.abort());
+    await page.route('**/screens/' + locale + '/build15-dinners-*.webp', route => route.abort());
     await page.goto(path);
     const frame = page.locator('.fl-evidence');
     const sample = frame.locator('[data-sample="dinner"]');
@@ -205,7 +205,7 @@ test('a slow language change shows the translated dinner description until the p
   await expect(page.locator('[data-sample=dinner] .fl-phone')).toBeVisible();
   let resume;
   const hold = new Promise(resolve => { resume = resolve; });
-  await page.route('**/screens/es-MX/build14-dinners-*.webp', async route => {
+  await page.route('**/screens/es-MX/build15-dinners-*.webp', async route => {
     await hold;
     await route.continue();
   });

@@ -1,330 +1,117 @@
 {
-  "capturedOn": "2026-12-02",
-  "device": "iPhone 17 simulator",
-  "runtime": "iOS 27.0 (24A434)",
-  "xcode": "27.1 (27A9275)",
-  "app": "Room in the Cart 1.0 (4), dev.roominthecart.app.debug",
-  "dimensions": [
-    1206,
-    2622
-  ],
-  "capture": "Light appearance, status bar set to 9:41. Each full-screen PNG came from xcrun simctl io screenshot. Each lossless WebP was decoded and compared pixel-for-pixel with the PNG in RGB. Original PNGs are stored with the desktop Website Research project, under Visuals/Originals/<locale>.",
-  "stockBuild": {
-    "source": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
-    "tree": "2a35c1e741e46b71c57adb8a18782a945d777aec",
-    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46895092188",
-    "artifact": 15614610563,
-    "debugDylibSHA256": "dda377c51fe36d25667fb27484cf2d0e88b8f1e1295706d7451b72840e3ff199"
-  },
-  "householdBuild": {
-    "source": "fcdc3481ea494aeb024fa41365b70bedf23c491e",
-    "tree": "2a35c1e741e46b71c57adb8a18782a945d777aec",
-    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46869902097",
-    "artifact": 15598685559,
-    "debugDylibSHA256": "f37e928f214f1177bf036d72ba65eefd9d0f6f95d82d8889e6f8ebe9d867d42d",
-    "role": "The dinner-decision Debug fixture supplies a simulated authorized adult planning seat and a private fictional shopping list. Its source tree is identical to the ordinary default-branch build."
-  },
-  "reproduction": {
-    "locale": "Launch with -AppleLanguages (en-US) and -AppleLocale en_US or -AppleLanguages (es-MX) and -AppleLocale es_MX.",
-    "shopping": "In the ordinary app’s Shop tab, enter 3 Black beans or 3 Frijoles negros. Edit the quantity unit to cans or latas. Open Shop in store, open item details, pick a partial amount of 2, save, then reopen the item.",
-    "household": "09 uses the Build 14 simulator with localized sample meal names. Choose three nights as a named planner, review groceries, confirm the shared ingredient and find combinations. Frame 10 is documented separately in screen-review.json.",
-    "sampleValues": "The names Arroz, Tacos and Bean soup are fixture recipe titles in both locales. Twenty peppers (eight already on the list, eight for Arroz, four for Tacos) need three eight-count packs at USD 2.40. Beans have no price. USD 7.20 is the known grocery subtotal in both locales. The result excludes taxes, fees and stock deductions. The protected rice lunch appears on the setup screen.",
-    "receipt": "In the ordinary app, open My Pantry, Add a receipt, then Type or paste receipt lines. Use the fictional printed line and confirm its two count units. After selecting the purchase date and food, open Edit amount. Change the amount actually received from 2 to 1 and the amount usable from 2 to 1. The original quantity remains 2. Capture the native fields before confirming. Both locale sessions then saved one can to the cupboard. The priced fields were left blank."
-  },
-  "captures": [
-    {
-      "locale": "en-US",
-      "surface": "shopping",
-      "webPath": "src/media/screens/en-US/08-beans-partial.webp",
-      "pngSHA256": "af633323e513445492f19fe8464316c8c9d53a143103feee7b5014bf29c87736",
-      "webpSHA256": "5955346e0c21bca29826184db89e5693a67d1cc0d4e80ab67c497450065c3ea3"
-    },
-    {
-      "locale": "en-US",
-      "surface": "household",
-      "webPath": "src/media/screens/en-US/09-three-dinners.webp",
-      "pngSHA256": "49c164284638f113f36fb1580167fba3f2a7e0edff380f787b4338913b12ad4c",
-      "webpSHA256": "354de5bcbed6ce5e94db1b4afa1da331af65405267acf2081bdf0f24f85b642b",
-      "replacedBy": "screen-review.json",
-      "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
-      "capturedUTC": "2026-12-12T06:38:16.519000+00:00",
-      "device": "iPhone 18 Pro Max simulator, iOS 27",
-      "dimensions": [
-        1320,
-        2868
-      ]
-    },
-    {
-      "locale": "en-US",
-      "surface": "household",
-      "webPath": "src/media/screens/en-US/10-reserved-lunch.webp",
-      "pngSHA256": "7e9051f174609b2d326b9ebf0a4f9db3ecd799cc2a86f31fad95f3e823453a60",
-      "webpSHA256": "f342c851a6a38fa6ee1a5ea6692e2b4c05d8aa847cfdd7a5e1291622d18c13d6",
-      "replacedBy": "screen-review.json",
-      "basedOnWebpSHA256": "978adc97a82e93bd93d90c1a223036db2fe12f7335238b52a9466e064a61b2f1"
-    },
-    {
-      "locale": "es-MX",
-      "surface": "shopping",
-      "webPath": "src/media/screens/es-MX/08-beans-partial.webp",
-      "pngSHA256": "f787613b47a3b9ab6cadce26d9f16c88ac9fa6fcc3e68360fdbc91c810ff2254",
-      "webpSHA256": "40fbe19ee9df2edc8d7dec46263ef7ea7160e9725532b1b1150c8982db35d9e7"
-    },
-    {
-      "locale": "es-MX",
-      "surface": "household",
-      "webPath": "src/media/screens/es-MX/09-three-dinners.webp",
-      "pngSHA256": "cc85f1fcbef392c1021030db8599759ee2d4fd144232ddca6ec0c301ce45f842",
-      "webpSHA256": "485b472817c6ac883ba17ced0828cf32507d1250f9229d0a299620cd50b2c30e",
-      "replacedBy": "screen-review.json",
-      "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
-      "capturedUTC": "2026-12-12T06:38:58.011000+00:00",
-      "device": "iPhone 18 Pro Max simulator, iOS 27",
-      "dimensions": [
-        1320,
-        2868
-      ]
-    },
-    {
-      "locale": "es-MX",
-      "surface": "household",
-      "webPath": "src/media/screens/es-MX/10-reserved-lunch.webp",
-      "pngSHA256": "5472663f79a11a1db99ff4140cf94672e2fc5b4c7c1a071740c562ce41ddf57a",
-      "webpSHA256": "8a1c0ca18eb9d62dc328d187b76719b92064f5736b4e919da1d26d5524b4d3ab",
-      "replacedBy": "screen-review.json",
-      "basedOnWebpSHA256": "4e0dc3d6940be8dd14e70bcf7c4dc0aa7f972ac6d25f2535ff9870a8448fbbb9"
-    },
-    {
-      "locale": "en-US",
-      "surface": "receipt",
-      "printedLine": "Black bean cans 2 count",
-      "pngName": "receipt-correction-beans.png",
-      "pngSHA256": "6852d03e1394c798ac4e7a3bcfac9cf133e2dd355118087983d190196ed2b83a",
-      "webPath": "src/media/screens/en-US/receipt-line-review.webp",
-      "webpSHA256": "2e47846d92ff9e04ec588da6d646fdb332b24d19f27691016168e55f74adb5ee",
-      "detailPath": "src/media/screens/en-US/receipt-line-review-detail.webp",
-      "detailSHA256": "d74bc028cb8ebaf85b8e8ed6aca36514a21b7a2b7c371022f6f46f2d88ff3372",
-      "detailCropLTRB": [
-        48,
-        436,
-        1158,
-        1576
-      ]
-    },
-    {
-      "locale": "es-MX",
-      "surface": "receipt",
-      "printedLine": "Latas de frijoles negros 2 unidades",
-      "pngName": "receipt-correction-beans.png",
-      "pngSHA256": "1780dc51f30d15a9b9765a8d0a560ae35ed927d1c762500b30e8070f9bcc1bce",
-      "webPath": "src/media/screens/es-MX/receipt-line-review.webp",
-      "webpSHA256": "e409dd9eab0f9bd42d714809fa131a2afa4501fe7f4022a58155987975be4f08",
-      "detailPath": "src/media/screens/es-MX/receipt-line-review-detail.webp",
-      "detailSHA256": "c22fa58496a7a9e5a75625b084bb03121eb0e67a4685ff85a4728acf4a3d90ef",
-      "detailCropLTRB": [
-        48,
-        450,
-        1158,
-        1590
-      ]
-    }
-  ],
-  "pickupRecovery": {
-    "sourceCommit": "71cbaee033dcbdd40f543c92755145428d05c9b2",
-    "fixture": "Private native pickup workspace with fictional names, local receipt counts and no dietary exclusions.",
-    "sample": "Fictional order of eight with six usable. Set two aside for lunch, then allocate four to the first dinner. English and Spanish meal labels are local to the example.",
-    "originalFolder": "iPhone 18 Pro Max simulator. See screen-review.json.",
-    "files": [
-      {
-        "locale": "en-US",
-        "original": "Build 14 simulator · en-arrival",
-        "asset": "screens/en-US/pickup-arrival.webp",
-        "pngSHA256": "b58c11c5fbf25e2ffcd9b726dc9bec0b5e1ccace102994c594ce56763b8597cc",
-        "webpSHA256": "7b84e462bf092fda450dd3db2cfa64b03bfcc4feec1947b57c74a7e9277beeab"
-      },
-      {
-        "locale": "en-US",
-        "original": "Build 14 simulator · en-top",
-        "asset": "screens/en-US/pickup-allocation.webp",
-        "pngSHA256": "04e95a4ebe1fce96b701d33da815bb32720f62a98ff438301370e9e7fcd0253e",
-        "webpSHA256": "eb43f7b1e69ddf6e26841692d892a1e228993d7b4bedb9ffc05b9cae7d683be6"
-      }
-    ]
-  },
-  "foodScreenReview": {
-    "source": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
-    "workflow": "https://github.com/palatis3/room-in-the-cart/actions/runs/46895092188",
-    "researchFolder": "Native feature and membership audit",
-    "screens": [
-      {
-        "locale": "en-US",
-        "sourcePNG": "Original screenshots/food-voice-en.png",
-        "capturedAtUTC": "2026-12-02T19:50:55.062386+00:00",
-        "pngSHA256": "5f47dea282938b81b1c604ea7594c7896b5bb6e86cfcc776c078efed041a6f81",
-        "webPath": "src/media/screens/en-US/pantry-use-review.webp",
-        "webpSHA256": "4ec42922f29d8df29eca9d277d3d4dd82a34be2d863764f43010e04985e52986",
-        "detailPath": "src/media/screens/en-US/pantry-use-review-detail.webp",
-        "detailSHA256": "518131be06b2c5db0df3332b7cafa306f597259013abfea1a7bd1f161d4c221d"
-      },
-      {
-        "locale": "es-MX",
-        "sourcePNG": "Original screenshots/food-voice-es.png",
-        "capturedAtUTC": "2026-12-02T19:49:53.142391+00:00",
-        "pngSHA256": "5a7925a02cbc467c6964257301d398b5c12e9f7f63db609ad523b652c9323ea0",
-        "webPath": "src/media/screens/es-MX/pantry-use-review.webp",
-        "webpSHA256": "d1107a04fe2eb733e85463ead0fb132b66ebd735e17e8d45de64c359875fe02f",
-        "detailPath": "src/media/screens/es-MX/pantry-use-review-detail.webp",
-        "detailSHA256": "4477439133dfaefbbbcc0fddf988a601514bfaa4ee9c8ea5e69ef32245e1f53b"
-      }
-    ]
-  },
-  "householdScreenReview": {
-    "source": "71cbaee033dcbdd40f543c92755145428d05c9b2",
-    "workflow": "Native membership view with the US and Mexico storefront test fixtures. No purchase.",
-    "researchFolder": "See screen-review.json.",
-    "screens": [
-      {
-        "locale": "en-US",
-        "sourcePNG": "Build 14 simulator · en-plan",
-        "capturedAtUTC": "2026-12-12T04:21:30.165000+00:00",
-        "pngSHA256": "4bf7b07daf6f16e4cf145f7283016045d8452b43140b22801ae5b018b3b8729c",
-        "webPath": "src/media/screens/en-US/household-membership.webp",
-        "webpSHA256": "9ad464e2be965ce045e52d606dda061b3d18bcf126cddabcfb904c7f1e16a252",
-        "detailPath": "src/media/screens/en-US/household-membership-detail.webp",
-        "detailSHA256": "5699f478563b2952118614c069bcd5577228b3d98334004403c2e3d3e9da4722"
-      },
-      {
-        "locale": "es-MX",
-        "sourcePNG": "Build 14 simulator · mx-plan",
-        "capturedAtUTC": "2026-12-12T04:22:23.673000+00:00",
-        "pngSHA256": "8c1ee600d74090f81448732785757e1d0932e88ee16f260a49e6a7b6cc6235af",
-        "webPath": "src/media/screens/es-MX/household-membership.webp",
-        "webpSHA256": "919dd4193d4c7963ddf3496b0ceb92568a5494fe4464fdc5ad7df20ee6364088",
-        "detailPath": "src/media/screens/es-MX/household-membership-detail.webp",
-        "detailSHA256": "a4627a58a7ccfd55b57b45fa6f52629d004675e0728f32ce22e219f145b6f429"
-      }
-    ]
-  },
-  "backupDinnerComparison": {
-    "locale": "en-US",
-    "test": "SharedFallbackUITests/testFiveUsableWrapsProtectLunchAndCompareUsualDinnerWithTwoPackTrip()",
-    "sourceBundle": ".build/SharedFallbackSwitchNov13/Tests.xcresult",
-    "attachment": "C98C1878-EAFA-4114-A932-CB2A82E5A6DB.png",
-    "sourceSHA256": "1f039ea25c875b5e31fb25d84d42980d892dff8ee026999b49d7dc603b87268c",
-    "dimensions": [
-      1206,
-      2622
-    ],
-    "webPath": "src/media/screens/en-US/backup-dinner-comparison.webp",
-    "webpSHA256": "920727f9e8023f76a74e6b83087f1bd8ccb44e58e1a52552ffd3fc01ef848ffd",
-    "use": "Full simulator screen from the passing fallback UI test on the English page. The Spanish page has its own MXN capture, documented in qa/pickup-es-MX-capture.json."
-  },
+  "app": "Build 15 · e74096a614196ec24c80a9f3c1dcfef99fd79ca4 · iPhone simulator, iOS 27. Fictional examples only. Captures from the release and isolated native UI tests.",
   "localizedGuideCaptures": {
-    "nativeRevision": "3f0813c90acb66e1513509be513d4cb9ab814e3f",
-    "capture": "Rice detail uses the earlier iPhone 17 simulator capture. Pickup images use the newer localized fixture and build recorded on each screen.",
-    "builds": {
-      "en-US": {
-        "fixture": "ios/UITestSupport/DinnerDecisionUIFixture.swift",
-        "fixtureSHA256": "d3097379c598ba58148827afad9c58a7086e938dce82faa912ff48bdb36a32ed",
-        "appDebugDylibSHA256": "32cd40f2dda20ef22bdd689e6b20a11dc57d0724c866dbd9a8458e28e53601b6",
-        "fixtureSampleNames": {
-          "Mercado": "Market",
-          "Cena": "Dinner",
-          "Almuerzo": "Lunch",
-          "Arroz": "Rice"
-        },
-        "reproduce": "Build Debug with DINNER_DECISION_UI_FIXTURE. Launch in en-US with --ui-testing --ui-testing-three-dinner-seat --ui-testing-guest-boundary. Open Three dinners, one basket and scroll to Existing holds."
-      }
-    },
+    "nativeRevision": "e74096a614196ec24c80a9f3c1dcfef99fd79ca4",
     "screens": [
       {
-        "sourcePNG": "Localized guide captures 2026-12-10/batch-reserved-rice-full.png",
-        "sourceSHA256": "baf9ce39d2d31efa9bc262d093780683258413b9d630c4ff0921fd810d36113f",
-        "capturedUTC": "2026-12-11T00:21:30.768952+00:00",
-        "dimensions": [
+        "locale": "en-US",
+        "screen": "batch-reserved-rice-full",
+        "originalSHA256": "28e1072825dbbd290a73e741db95d17a42270fc373a52336f740406f47ca60ee",
+        "sourceSize": [
+          1320,
+          2868
+        ],
+        "crop": [
+          0,
+          359,
+          1320,
+          2095
+        ],
+        "assetsSHA256": {
+          "batch-reserved-rice-full.webp": "aad5aa4e03ac44d0ed98d6d2c17209df264ed4b49a410871f82d2a1b1318677b",
+          "batch-reserved-rice-320.webp": "9d084269b0a0865b9d9aaa1336124084f547915cc6ce48e8ccd25ad07bc0fb0a",
+          "batch-reserved-rice-560.webp": "a42cd1445570272436efb81cff20fe07f96297b07cbf750f3c581d0d6b92fcdf",
+          "batch-reserved-rice-720.webp": "b573612bd2a5f425632161d5f782100b37d28b605f0df815eee8d25e2f90b4fe",
+          "batch-reserved-rice.webp": "e614b52947a1dc45689fc8bea89a98b2023c21ffe16e7bd571f1e1b936aa6cc9"
+        }
+      },
+      {
+        "locale": "en-US",
+        "screen": "pickup-allocation",
+        "originalSHA256": "9cb99f4bc0bafd984e22f87e9aada17bba2eefcf854228fbe545e5bf84c70044",
+        "sourceSize": [
           1206,
           2622
         ],
-        "detailCropLTRB": [
-          35,
-          710,
-          1171,
-          1314
-        ],
-        "assetsSHA256": {
-          "batch-reserved-rice-full.webp": "f342c851a6a38fa6ee1a5ea6692e2b4c05d8aa847cfdd7a5e1291622d18c13d6",
-          "batch-reserved-rice.webp": "db05264a8405abcd83b4a9fd28eab0108a549c2d7f158e5716a784133de01543",
-          "batch-reserved-rice-320.webp": "c518e1c76a48fa5fd343942685926d31d87b67adeca1b6b175d462d4716d7885",
-          "batch-reserved-rice-560.webp": "692d8e393c63de1f95f64233f983e915ed8c79a303b7181645704389d7c0ac1b",
-          "batch-reserved-rice-720.webp": "69935b32248ccfc19f2c44732f0b3eff211dec2d41f7b3a098195363a74d160e"
-        },
-        "locale": "en-US",
-        "screen": "batch-reserved-rice-full",
-        "zoomCropLTRB": [
+        "crop": [
           0,
-          950,
+          1216,
           1206,
-          1310
-        ]
+          1887
+        ],
+        "assetsSHA256": {
+          "pickup-allocation-320.webp": "3e394e529712d2c64ab42bd32cf200a4b78d43f92cd784a76a09eaa4a0bf6f0e",
+          "pickup-allocation-560.webp": "74fd5949e07ca9ddb16ff6fd21ada495cc091a7fe4de89e8fb6084f152eb2011",
+          "pickup-allocation-720.webp": "23c605fa2ac8d09ea40293b29c6bf0dd2f1bdff24779ccbd5e0c73de554c1995",
+          "pickup-allocation.webp": "da9068b331e7c79213b5307b00dcab7eb45b80b842bda331973e3d88265cc24b",
+          "pickup-allocation-detail-360.webp": "2929edbc4c5554a761f59a4243a478ebc0ba37e8adb94990cda4ba97fc724631",
+          "pickup-allocation-detail-720.webp": "23c605fa2ac8d09ea40293b29c6bf0dd2f1bdff24779ccbd5e0c73de554c1995"
+        }
       },
       {
-        "sourcePNG": "Build 14 simulator · es-arrival",
-        "sourceSHA256": "fe79ab9ab6283a70f202509aca4784f127cda446e212238aac85f7835a23c397",
-        "capturedUTC": "2026-12-12T04:21:45.181000+00:00",
-        "dimensions": [
-          1320,
-          2868
-        ],
-        "detailCropLTRB": null,
-        "assetsSHA256": {
-          "pickup-arrival.webp": "539c01149a492ce8af4a928d312d98f425dd175f7ff518f783846b38cbcc8be7",
-          "pickup-arrival-320.webp": "88fd7ed8272dd25209cc7e843d4e4a21ddb02b758bf93fb03bc3a17ba2887d9b",
-          "pickup-arrival-560.webp": "4d263b43eaa0788ae5a0ceda2d10e8b57e10517e099e299c66e17ddd59106030",
-          "pickup-arrival-720.webp": "2ad5c9985cdc2300c9f46422be17ec27dc3e7bdcc7620be956c9095e25181e3b"
-        },
-        "locale": "es-MX",
+        "locale": "en-US",
         "screen": "pickup-arrival",
-        "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
-        "exportCropLTRB": [
-          40,
-          1810,
-          1280,
-          2770
+        "originalSHA256": "9cb99f4bc0bafd984e22f87e9aada17bba2eefcf854228fbe545e5bf84c70044",
+        "sourceSize": [
+          1206,
+          2622
         ],
-        "capture": "Replaces previous fixture. See screen-review.json."
-      },
-      {
-        "sourcePNG": "Build 14 simulator · es-top",
-        "sourceSHA256": "08c55fe16bd1c2012177b3e217ea083f3c508c1024076d4c603d28e75759e200",
-        "capturedUTC": "2026-12-12T06:21:32.518000+00:00",
-        "dimensions": [
-          1320,
-          2868
-        ],
-        "detailCropLTRB": [
-          40,
-          1975,
-          1280,
-          2665
+        "crop": [
+          0,
+          401,
+          1206,
+          1209
         ],
         "assetsSHA256": {
-          "pickup-allocation.webp": "2812a11416bc1723698dde21d1ef48eae8fc4cc119c3da4e77bc3d2b9dd70c02",
-          "pickup-allocation-detail-360.webp": "a3f0ec4785009d86f9827110a0bd2191c7639d33063123672388bcb7cac63bcd",
-          "pickup-allocation-detail-720.webp": "eb1b527d9f94a0c3793b941eae04f3454fe063c5d4001be43f63cd1271d94d86",
-          "pickup-allocation-320.webp": "6fdbff20f6628d783b5dc200c6a9eb097a0d2725a1e423b73dd56e2e544bfb30",
-          "pickup-allocation-560.webp": "60f7de2f8e9094baf38b7b0a2973ba0de041bd8bf31b6fe737997b0f26f61f91",
-          "pickup-allocation-720.webp": "eb1b527d9f94a0c3793b941eae04f3454fe063c5d4001be43f63cd1271d94d86"
-        },
+          "pickup-arrival-320.webp": "3bce3d561969c4f9a00cf4bac6e15aa7850422dbf381e616fba5f186b3dd91e5",
+          "pickup-arrival-560.webp": "4f69ae9b10e1ac8ed0a291efb64e52a26fec1701b1c235fad9daf1537ccb54fb",
+          "pickup-arrival-720.webp": "f83674180742ee283cf5fcfadc0521782506febae647b981e17270e4fb8858a1",
+          "pickup-arrival.webp": "35a243bb38c0b17d9f00ba10b131383fd724b9c689c070534692335ab7b01bff"
+        }
+      },
+      {
         "locale": "es-MX",
         "screen": "pickup-allocation",
-        "nativeRevision": "71cbaee033dcbdd40f543c92755145428d05c9b2",
-        "exportCropLTRB": [
-          40,
-          1975,
-          1280,
-          2665
+        "originalSHA256": "0ba1e25e3309f72a8dedcc81400002bd445459447a3c4eefb87e824acf795539",
+        "sourceSize": [
+          1206,
+          2622
         ],
-        "capture": "iPhone 18 Pro Max simulator, iOS 27. See screen-review.json."
+        "crop": [
+          0,
+          1289,
+          1206,
+          1960
+        ],
+        "assetsSHA256": {
+          "pickup-allocation-320.webp": "a150ecf2bc547b84754a56a8b197b82566320aadc8d289c49378da5290770704",
+          "pickup-allocation-560.webp": "54937eb6ff073beb21022e132cfb77a87c890b23ec7ed7219e2caf273ccf5957",
+          "pickup-allocation-720.webp": "6924d2e2536c8449e1ceb30d0caee945790b61161ebe2da303451e98fd8cc4d8",
+          "pickup-allocation.webp": "dd84be3d2b7d72a1b50e1b20769ef119b99557cf51113c0bf4ca5bb327937f29",
+          "pickup-allocation-detail-360.webp": "694117036cae4ce290bcd2a72ba1cd537af52e92ba77d881f78759c9f6aa9214",
+          "pickup-allocation-detail-720.webp": "6924d2e2536c8449e1ceb30d0caee945790b61161ebe2da303451e98fd8cc4d8"
+        }
+      },
+      {
+        "locale": "es-MX",
+        "screen": "pickup-arrival",
+        "originalSHA256": "0ba1e25e3309f72a8dedcc81400002bd445459447a3c4eefb87e824acf795539",
+        "sourceSize": [
+          1206,
+          2622
+        ],
+        "crop": [
+          0,
+          408,
+          1206,
+          1289
+        ],
+        "assetsSHA256": {
+          "pickup-arrival-320.webp": "b0faa3e342afd1b36842feb1e2b29ca8f14c5706febb43e7d9e82fb8a2fdf879",
+          "pickup-arrival-560.webp": "1d11a6fe6e02b7e0a43ae38496faf94a8df3c7a3ae910a4ca7f2b46c491dacaf",
+          "pickup-arrival-720.webp": "890c5023c8db2e4f4b235f3d0c603177fd77d4a569c3f554ba20e3f9a5c5d7d3",
+          "pickup-arrival.webp": "abc55868b30c8453ded9268b7bbb1fc597c7d0b3f2134d7e3356c12ba12d4266"
+        }
       }
     ]
   }

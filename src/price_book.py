@@ -84,9 +84,9 @@ def render(locale):
         preview = f'<p class="pb-preview" data-pb-quantity="{first_packs}"><strong>{verdict}</strong></p>'
         return choice, preview, answer
 
-    alt = t("History on iPhone shows Item prices, Saved comparisons and the latest saved egg comparison.",
-            "En Historial aparecen Precios por producto, Comparaciones guardadas y una comparación de tortillas de maíz.")
-    screen = f"/assets/screens/{locale}/build14-history-1000.webp"
+    alt = t("History opens receipt search, item prices, pack comparisons and file recovery.",
+            "Historial da acceso a tickets, precios por producto, comparación de paquetes y recuperación de archivos.")
+    screen = f"/assets/screens/{locale}/build15-history-1000.webp"
     enlarge_history = t("Enlarge the iPhone History screen", "Ampliar la pantalla Historial del iPhone")
     public_prices = (
         '<p class="pb-method"><a href="https://qqp.profeco.gob.mx/">Consultar precios de referencia en Profeco</a>. '
@@ -102,8 +102,8 @@ def render(locale):
 <div role="status" aria-atomic="true">{"".join(previews)}</div>
 <p class="pb-scope">{t("2 of 3 items · Tortillas and two cans of beans. Yogurt is left out because one price is for members only.", "2 de 3 productos · Tortillas y dos latas de frijoles. No contamos el yogur porque un precio es solo para socios.")}</p><a href="#pb-store-totals">{t("See the calculation", "Ver el cálculo")}</a></div>'''
 
-    history = stories.guide_preview(locale, "item-prices-detail.jpg", "build14-history-1000.webp", (640, 350),
-        t("History lists receipts and drafts, item prices and saved comparisons.", "En Historial puedes consultar los recibos, precios por producto y comparaciones guardadas."),
+    history = stories.guide_preview(locale, "item-prices-detail.jpg", "build15-history-1000.webp", (640, t(336, 375)),
+        t("History opens receipt search, item prices, pack comparisons and file recovery.", "Historial da acceso a tickets, precios por producto, comparación de paquetes y recuperación de archivos."),
         t("Open Item prices to see whether a saved amount came from the shelf, a quote or a purchase.", "Abre Precios por producto para ver si el importe viene del estante, de una cotización o de una compra."))
     opening = stories.intro(locale, "pricebook",
         t("Which store costs less for tortillas and beans?", "¿Dónde cuestan menos las tortillas y los frijoles?"),
@@ -135,7 +135,7 @@ def render(locale):
 <div class="pb-unit"><h3>{t("Check the smaller bag", "Revisa la bolsa chica")}</h3>
 <p>{t("In the pack comparison, choose <strong>Compare with my last purchase</strong>. Check that both bags are the same brand and kind of tortilla, with the same tax and offer terms. Elm’s $2.80 bag has 10 tortillas. That’s 28¢ each, down from the 30¢ each you paid at Park.",
        "En el comparador de paquetes, elige <strong>Comparar con mi última compra</strong>. Revisa que las tortillas sean del mismo tipo y marca, con los mismos impuestos y condiciones de oferta. La bolsa de 400 g del Olmo cuesta $14. El kilo sale en $35, un peso menos de lo que pagaste en el Parque.")}</p></div></div>
-<figure class="pb-screen guide-handset"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img {screen_sources(locale, "build14-history", "(max-width: 400px) 82vw, 316px", (360, 640, 1000))} width="1320" height="2868" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
+<figure class="pb-screen guide-handset"><a data-zoom href="{screen}" data-zoom-alt="{escape(alt)}" aria-label="{enlarge_history}"><div class="pb-screen-view"><img {screen_sources(locale, "build15-history", "(max-width: 400px) 82vw, 316px", (360, 640, 1000))} width="1320" height="2868" alt="{escape(alt)}" loading="lazy" decoding="async"></div>
 <span>{enlarge_history} <span aria-hidden="true">↗</span></span></a>
 <figcaption>{t("History has a separate entry for the prices you keep on this iPhone.", "Desde Historial puedes abrir los precios que guardas en este iPhone.")}</figcaption></figure></section>
 

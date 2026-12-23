@@ -127,8 +127,8 @@ def intro(locale, key, question, lead, actions, figure, *, access="free", fragme
     access_note = ""
     if access == "shared":
         plan = local(locale,
-            "On iPhone, a copy will be free in the U.S. and Mexico at launch. Live lists need an eligible U.S. Household plan, internet and permission for the trip. The planned price is USD 49.99 a year. No launch date yet.",
-            "En el iPhone, enviar una copia será gratis en México y EE. UU. En México aún no se pueden contratar planes Hogar. La lista en vivo requiere un plan Hogar de EE. UU., internet y permiso para esa compra. El precio previsto es de USD 49.99 al año. Aún no hay fecha de lanzamiento.")
+            "On iPhone, a copy will be free in the U.S. and Mexico at launch. Live lists need an eligible U.S. Household plan, internet and permission for the trip. The planned price is USD 24.99 a year. No launch date yet.",
+            "En el iPhone, enviar una copia será gratis en México y EE. UU. En México aún no se pueden contratar planes Hogar. La lista en vivo requiere un plan Hogar de EE. UU., internet y permiso para esa compra. El precio previsto es de USD 24.99 al año. Aún no hay fecha de lanzamiento.")
         availability = local(locale, "Check launch plans", "Consultar el lanzamiento")
         access_note = f'<p class="ks-access sl-availability">{plan} <a href="{route("free",locale)}#iphone-availability">{availability}</a></p>'
     elif access == "free":
@@ -228,7 +228,7 @@ def pack_intro(locale):
     # The result link exposes the full authentic screen; only desktop loads the illustration.
     width, height = (1150, 357) if locale == "es-MX" else (1150, 300)
     art = f'''<div class="ks-pack-art"><a class="ks-pack-sticker" href="#egg-cartons"><span>{t("iPhone preview", "Avance para iPhone")}</span>
-<img loading="lazy" src="/assets/screens/{locale}/egg-pack-result.png" width="{width}" height="{height}" alt="{t("Six eggs cost less at checkout in this example.", "En este ejemplo, el cartón de seis cuesta menos en caja.")}"></a></div>'''
+<img loading="lazy" src="/assets/screens/{locale}/egg-pack-result.png" width="{width}" height="{height}" alt="{t("A six-pack of eggs costs $2 at checkout. A dozen costs less per egg.", "Seis huevos cuestan 32 pesos en caja. La docena sale más barata por huevo.")}"></a></div>'''
     return tool_intro(locale,
         t("Which pack costs less?", "¿Qué paquete conviene?"),
         t("Unit price and checkout total.", "Precio por unidad y total en caja."),
@@ -261,7 +261,7 @@ def pack_example(locale):
         "Your prices stay in this browser. They won’t appear in History on iPhone.",
         "Los precios que anotes se quedan en este navegador. No se agregan al Historial de la app para iPhone."))
     img = evidence(locale, "egg-pack-result.png", "03-pack-comparison.webp", (1150, t(300, 357)),
-        t("Pack A costs less for six eggs. One six-pack covers the amount needed.", "El paquete A cuesta menos para llevar seis huevos. Con un cartón de seis alcanza."),
+        t("A six-pack of eggs costs $2 at checkout. A dozen costs less per egg.", "Seis huevos cuestan 32 pesos en caja. La docena sale más barata por huevo."),
         t("The iPhone comparison shows the whole packs needed for this shop. Example prices in USD.",
           "La comparación en el iPhone muestra los paquetes enteros que necesitas para esta compra. Precios de ejemplo en MXN."))
     return f'''<section class="ks-pack-story" id="egg-cartons" aria-labelledby="egg-cartons-title">

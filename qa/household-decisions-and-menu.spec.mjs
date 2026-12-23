@@ -25,7 +25,7 @@ for (const locale of locales) {
       await page.goto(locale.household);
       const status = page.locator('.hh-local-status');
       await expect(status).toContainText(mx ? 'El plan gratis llegará a México.' : 'You can’t buy Household in the Mexico App Store');
-      await expect(status).toContainText('USD 49.99');
+      await expect(status).toContainText('USD 24.99');
       await page.locator('.hh-entry-actions a[href="#oats-substitute"]').press('Enter');
       const tryWeek = page.locator('#oats-substitute a[href="#saved-week"]');
       await tryWeek.press('Enter');
@@ -54,7 +54,7 @@ for (const locale of locales) {
       await page.goto(mx ? '/es/plan-gratis/' : '/free/');
       await expect(page.locator('#free-tools')).toContainText(mx ? 'una cena a la vez' : 'one dinner at a time');
       const comparison = page.locator('#free-household');
-      await expect(comparison.locator('[data-country=us]')).toContainText('49.99');
+      await expect(comparison.locator('[data-country=us]')).toContainText('24.99');
       await comparison.locator('input[value=mx]').check();
       await expect(comparison.locator('[data-country=us]')).toBeHidden();
       await expect(comparison.locator('[data-country=mx]')).toBeVisible();

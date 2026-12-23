@@ -13,6 +13,7 @@ from routes import WEB_TOOLS, help_url, label, local, route
 
 
 ACCESS_LABELS = {
+    "check_adult": ("Free · Two adults in the same shared shop", "Gratis · Dos personas adultas en la misma compra compartida"),
     "free": ("Free in the U.S. and Mexico", "Gratis en México y EE. UU."),
     "private": ("Private on one iPhone · U.S. and Mexico at launch", "Uso privado en un iPhone · México y EE. UU. desde el lanzamiento"),
     "private_and_shared": ("Private use and U.S. Household options", "Uso privado y opciones del plan Hogar de EE. UU."),
@@ -27,27 +28,27 @@ GROUPS = json.loads(Path(__file__).with_name("feature_library_data.json").read_t
 
 SCREENS = {
     "pantry": (
-        "build14-pantry",
+        "build15-pantry",
         ("See Pantry on iPhone", "Ver Despensa en el iPhone"),
-        ("Pantry suggests a rice bowl and shows cooked rice, beans and corn.", "Mi despensa sugiere quesadillas de huevo y muestra cuatro huevos en el refri y cuatro tortillas en la despensa."),
+        ("My Pantry asks what you have for dinner. Six eggs and four tortillas are entered.", "Mi despensa pregunta qué tienes para cenar. Hay seis huevos y cuatro tortillas."),
     ),
     "recipes": (
-        "build14-dinners",
+        "build15-dinners",
         ("Check a dinner idea on iPhone", "Revisa una idea para cenar en el iPhone"),
-        ("Rice bowls with beans and corn, a 15-minute dinner for two. The next step is to check ingredients and amounts.",
-         "Quesadillas de huevo revuelto para dos en 15 minutos. El siguiente paso es revisar los ingredientes y sus cantidades."),
+        ("Spinach and egg wraps for two in 15 minutes. Quesadillas need just half a cup of shredded cheese.",
+         "Tacos de huevo con espinacas para dos en 15 minutos. Para las quesadillas solo falta media taza de queso rallado."),
     ),
     "settings": (
-        "build14-packs",
+        "build15-packs",
         ("See a price in U.S. dollars", "Ver un precio en pesos mexicanos"),
-        ("The iPhone compares eggs in U.S. dollars. A dozen costs $3.50 in this example.",
-         "El iPhone compara tortillas en pesos mexicanos. El paquete grande cuesta 32 pesos en este ejemplo."),
+        ("A six-pack of eggs costs $2 at checkout. A dozen costs less per egg.",
+         "Seis huevos cuestan 32 pesos en caja. La docena sale más barata por huevo."),
     ),
     "shopping": (
-        "build14-shop",
+        "build15-shop",
         ("Open the sample shopping list", "Ver la lista del súper de ejemplo"),
-        ("Corn kernels are the only item left to buy for the rice bowls with beans and corn.",
-         "En Compras queda un producto por comprar para las quesadillas. Hace falta media taza de queso rallado."),
+        ("Shop previews four of six groceries and offers a shortcut to shop in store.",
+         "Compras muestra cuatro de seis productos y un acceso para comprar en la tienda."),
     ),
 }
 
@@ -332,16 +333,16 @@ def missing_ingredient(locale):
         return escape(local(locale, en, es))
 
     base = f"/assets/screens/{locale}/shopping-"
-    title = t("From dinner to your list", "De la cena a tu lista")
-    intro = t("For these rice bowls, you only need corn. Check the amount before you add it.",
-              "Solo te falta el queso para las quesadillas. Revisa la cantidad antes de agregarlo.")
+    title = t("From a note to your list", "De una nota a tu lista")
+    intro = t("Paste six groceries for the week. Check each line and skip anything you already have.",
+              "Pega seis productos para la semana. Revisa cada renglón y omite lo que ya tengas.")
     steps = (
-        ("review", t("Check ¼ cup of corn", "Revisa la ½ taza de queso"),
-         t("Grocery review for two rice bowls. Only ¼ cup of corn is selected.",
-           "Revisar compras para dos porciones de quesadillas. Solo se seleccionó ½ taza de queso rallado.")),
-        ("confirm", t("See what you added", "Ve lo que agregaste"),
-         t("The shopping list now has ¼ cup of corn. You can undo this change.",
-           "Se agregó ½ taza de queso rallado a la lista. Puedes deshacer el cambio.")),
+        ("review", t("Review six items", "Revisa seis productos"),
+         t("Review six groceries one by one. Each line can be edited or skipped.",
+           "Revisa seis productos uno por uno. Puedes editar u omitir cada renglón.")),
+        ("confirm", t("Open the list", "Abre la lista"),
+         t("The list has six groceries to buy and an option to undo the import.",
+           "La lista tiene seis productos por comprar y una opción para deshacer la importación.")),
     )
     links = []
     for stem, label, alt in steps:
@@ -405,19 +406,19 @@ def feature_group(group, locale):
 EXAMPLE_SCREENS = {
     "shopping": ("08-beans-partial", "08-beans-partial-guide-detail", 1122, (335, 377),
                  ("Two in the cart. One still to find.", "Dos en el carrito. Falta una."),
-                 ("Two of three cans of black beans are picked. One stays on the list.", "Ya llevas dos de las tres latas de frijoles negros. Una sigue en la lista.")),
+                 ("Two cans of black beans are in the cart and one can is still needed.", "Hay dos latas de frijoles negros en el carrito y todavía falta una por comprar.")),
     "cooking": ("pantry-use-review", "pantry-use-review-detail-560", 560, (587, 587),
                 ("Dinner’s done. What did you use?", "Ya cenaste. ¿Qué usaste?"),
-                ("Review the amount of food used before changing the pantry count.", "Revisa la cantidad que usaste antes de cambiar lo que queda en la despensa.")),
+                ("After using two of eight, there are 6 tortillas left in the cupboard. Review before confirming.", "Al usar dos tortillas, quedan 6 de las 8. Revisa el cambio antes de confirmar.")),
     "pickup": ("receipt-line-review", "receipt-line-review-detail", 1110, (1140, 1140),
                ("Only put away what came home.", "Guarda solo lo que llegó."),
-               ("The iPhone shows a receipt line for review before it goes into the pantry.", "El iPhone muestra un renglón del ticket para revisarlo antes de agregar comida a la despensa.")),
+               ("Review the printed grocery lines for black beans and tortillas before saving the receipt.", "Revisa los renglones impresos de frijoles negros y tortillas antes de guardar el ticket.")),
     "records": ("spinach-history", "spinach-history-detail", 720, (480, 480),
                 ("What happened to the spinach?", "¿Qué pasó con las espinacas?"),
-                ("The saved record shows when spinach was discarded and how much.", "El registro muestra cuándo se desecharon las espinacas y qué cantidad.")),
+                ("Discard history records spinach and the reason for throwing it away.", "El historial muestra las espinacas desechadas y el motivo.")),
     "household": ("oats-substitute", "oats-substitute-detail", 720, (480, 480),
-                  ("Out of oats? Check the backup.", "¿Se acabó la avena? Revisa la alternativa."),
-                  ("An adult approves a named substitute on a participating U.S. Household trip.", "Una persona adulta acepta un sustituto específico en una compra compartida del plan Hogar de EE. UU. que admite esta opción.")),
+                  ("How does a request affect the total?", "¿Cómo cambia el total si aceptas la solicitud?"),
+                  ("An adult reviews a grocery request and its effect on the shared checkout total.", "Una persona adulta revisa una solicitud y cómo afecta el total de la compra compartida.")),
 }
 
 
@@ -445,14 +446,14 @@ def showcase(locale):
     examples = (
         ("detective", "01-pantry", "320", "", "food", "#count-one-shelf",
          t("Count a shelf", "Contar una repisa"),
-         t("The cupboard has two units of black beans, three limes and eight tortillas.",
-           "En la alacena hay dos unidades de frijoles negros, tres limones y ocho tortillas.")),
-        ("dinner", "build14-dinners", "360", "-1000", "food", "#pantry-dinner",
+         t("My Pantry lists tortillas, limes and black beans.",
+           "Mi despensa muestra tortillas, limones y frijoles negros.")),
+        ("dinner", "build15-dinners", "360", "-1000", "food", "#pantry-dinner",
          t("Find a dinner", "Elegir la cena"), t(*SCREENS["recipes"][2])),
         ("shop", "08-beans-partial", "320", "", "shopping", "#shopping-count",
          t("Track what’s left", "Ver qué falta"),
-         t("Two cans of black beans are in the cart. You still need one more.",
-           "Ya llevas dos latas de frijoles negros. Falta una.")),
+         t("Two cans of black beans are in the cart and one can is still needed.",
+           "Hay dos latas de frijoles negros en el carrito y todavía falta una por comprar.")),
     )
     scenes = []
     for i, (pear, image, width, suffix, route_key, anchor, label_text, description) in enumerate(examples):
@@ -510,8 +511,8 @@ def render(locale):
         )
 
     topic_links = "".join(topic_link(key, chapter) for key, chapter in CHAPTERS.items())
-    plan_summary = t("Free is for one iPhone in the U.S. or Mexico. Household is planned at <b>USD 49.99 a year</b>, sold only in the U.S. App Store. An invited adult in Mexico can use one of the two planning spots.",
-                     "El plan gratis es para un iPhone en México o EE. UU. El precio previsto de Hogar es de <b>USD 49.99 al año</b>. Al lanzamiento, la compra solo está disponible en EE. UU. Un adulto invitado en México puede ocupar uno de los dos lugares para planear.")
+    plan_summary = t("Free is for one iPhone in the U.S. or Mexico. Household is planned at <b>USD 24.99 a year</b>, sold only in the U.S. App Store. An invited adult in Mexico can use one of the two planning spots.",
+                     "El plan gratis es para un iPhone en México o EE. UU. El precio previsto de Hogar es de <b>USD 24.99 al año</b>. Al lanzamiento, la compra solo está disponible en EE. UU. Un adulto invitado en México puede ocupar uno de los dos lugares para planear.")
     return f'''<article class="fl-page wrap">
 <nav class="fl-crumb" aria-label="{t("Breadcrumb", "Ruta de navegación")}"><a href="{route("home", locale)}">{t("Home", "Inicio")}</a> <span aria-hidden="true">/</span> <span aria-current="page">{t("Features", "Funciones")}</span></nav>
 <header class="fl-hero" id="topics">

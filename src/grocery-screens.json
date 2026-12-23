@@ -1,389 +1,389 @@
 {
-  "source": "Native Room in the Cart iPhone simulator captures with fictional grocery lists, foods and prices. Each screen shows a related action in the app. Browser tools save their own data separately.",
+  "source": "Build 15 · e74096a614196ec24c80a9f3c1dcfef99fd79ca4 · iPhone simulator, iOS 27. Fictional examples only. Captures from the release and isolated native UI tests.",
   "method": "One continuous rectangle per screenshot. Crop bounds are left, top, right and bottom in original PNG pixels. Each WebP was resized directly from the original crop.",
   "captures": [
     {
       "key": "list",
       "locale": "en-US",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "241ea39de8a418a7cfcb87b55225dda2e35daa11108f0b5287e81eed51e70847",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "a2cdcbe37cf332addbacc718cf8f9ee0740ede14c13e74488f0d7e66e485611f",
       "sourceSize": [
-        1206,
-        2622
+        1320,
+        2868
       ],
       "crop": [
         0,
-        679,
-        1206,
-        1564
+        366,
+        1320,
+        1195
       ],
-      "alt": "Eggs appear under To buy, with an option to set the amount or undo the addition.",
-      "caption": "Type a grocery or paste a list. You can set the amount later.",
+      "alt": "The six-item list includes Paste, Dictate and Reuse.",
+      "caption": "Type, paste or reuse groceries on your iPhone.",
       "preview": {
         "path": "/assets/screens/en-US/grocery-list-350.webp",
         "width": 350,
-        "height": 257,
-        "sha256": "7e62f3cf5077e5d3d4ec73ee3ccb44626528c78cdf5403fa518695bac4a33347"
+        "height": 220,
+        "sha256": "0d4727ea94ba3ff6740c0f4dd620758d335f0c594d1d29bf365eb554cc18810e"
       },
       "large": {
         "path": "/assets/screens/en-US/grocery-list-900.webp",
         "width": 900,
-        "height": 660,
-        "sha256": "76d76efed0b491f2e7c483fd9134547dc98025c63408e8abcdd2def434b90fb6"
+        "height": 565,
+        "sha256": "ccb1795f3336263d62163256911dd540fd84def3d52a60766b820bf6ed8481b7"
       }
     },
     {
       "key": "list",
       "locale": "es-MX",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "5a593e7ced6f88eebb7055159e7fc3c88581d48f49e1b88a5bcfa6f1a81b693b",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "8c00882725fef180f935c1d22ce80a008a6b69266b2d6b9a49ba5d2d029fbfe6",
       "sourceSize": [
-        1206,
-        2622
+        1320,
+        2868
       ],
       "crop": [
         0,
-        679,
-        1206,
-        1564
+        382,
+        1320,
+        1259
       ],
-      "alt": "Jitomate aparece en Por comprar. Puedes indicar la cantidad o deshacer el cambio.",
-      "caption": "Escribe un producto o pega una lista. Puedes anotar la cantidad después.",
+      "alt": "La lista de seis productos incluye Pegar, Dictar y Reutilizar.",
+      "caption": "Escribe, pega o reutiliza productos en el iPhone.",
       "preview": {
         "path": "/assets/screens/es-MX/grocery-list-350.webp",
         "width": 350,
-        "height": 257,
-        "sha256": "0e76e82b7c90606ad26aaee05ae009b65111280b97348cc818380f33a230eae5"
+        "height": 233,
+        "sha256": "1ff71016832972731ce572df64e30963ced533d138f576711f004c8712bb9982"
       },
       "large": {
         "path": "/assets/screens/es-MX/grocery-list-900.webp",
         "width": 900,
-        "height": 660,
-        "sha256": "9ac0ad8f87908288986ee38157ddd63713f72d1d38b144e315bc2176336410b9"
+        "height": 598,
+        "sha256": "ffba00da2327d4c3af07d249e8c5135ba6c4d5c9f2473db904f9f6b9c53e91b5"
       }
     },
     {
       "key": "shopping",
       "locale": "en-US",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "338d2a759de59f7f11ff40c4ebe468201caf615c57b34c522d86af93e2149631",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "285be266fae80d39ebc4ff3361442be3ec467da5d24b314cf890316b99675802",
       "sourceSize": [
-        1206,
-        2622
+        1320,
+        2868
       ],
       "crop": [
         0,
-        707,
-        1206,
-        1568
+        558,
+        1320,
+        1697
       ],
-      "alt": "Eggs are checked off. The price is still unknown and milk is left to pick.",
-      "caption": "You can check off the eggs before entering a price. Milk stays under To pick.",
+      "alt": "The in-store checklist starts with eggs, limes and milk.",
+      "caption": "Check off groceries as they go into the cart.",
       "preview": {
         "path": "/assets/screens/en-US/grocery-shopping-350.webp",
         "width": 350,
-        "height": 250,
-        "sha256": "8e5e4b56fdb39dc772ec52f36d8e8236a362d0270220af427cdcb005c0f18b3e"
+        "height": 302,
+        "sha256": "19e8dd8d2370b057fc7f3d4e38c63bc8530f417c00cf718ea3a5589b48014c44"
       },
       "large": {
         "path": "/assets/screens/en-US/grocery-shopping-900.webp",
         "width": 900,
-        "height": 643,
-        "sha256": "38b4aedece8a8bee69b749b47e2a2a42ece615f1c03fb664256cebafbf62f704"
+        "height": 777,
+        "sha256": "fc653bc328d333b04abadc2bc4aa257392b3811e7091ce6201b4d91506287799"
       }
     },
     {
       "key": "shopping",
       "locale": "es-MX",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "4b037256fedd4a49e6f8f169d5ed92c0cb8de9b8944d05598485d36fb0217f54",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "01d4405ac4df92eff151f823a0d0cfe29db697c70d09f4646df11fc25359dcbd",
       "sourceSize": [
-        1206,
-        2622
+        1320,
+        2868
       ],
       "crop": [
         0,
-        1000,
-        1206,
-        1541
+        558,
+        1320,
+        1697
       ],
-      "alt": "El jitomate está marcado y aparece la opción Deshacer la marca de Jitomate.",
-      "caption": "Si marcaste el jitomate por error, deshaz la marca para volver a ponerlo en la lista.",
+      "alt": "La lista en la tienda empieza con huevos, limones y leche.",
+      "caption": "Marca cada producto al ponerlo en el carrito.",
       "preview": {
         "path": "/assets/screens/es-MX/grocery-shopping-350.webp",
         "width": 350,
-        "height": 157,
-        "sha256": "5fdac80998aa572a30dc42f49f852ffe4ea830ed35f8ec04b10529a84d387224"
+        "height": 302,
+        "sha256": "6a7d7659e1b088847d9a0da6eec56880b31d862198e09cf6a12383fbe2622eb8"
       },
       "large": {
         "path": "/assets/screens/es-MX/grocery-shopping-900.webp",
         "width": 900,
-        "height": 404,
-        "sha256": "943256d1dcc099256e7d8aa07f53a8dd9ce38c4f4ee33ee41c5127fd8255ca1f"
+        "height": 777,
+        "sha256": "74254cd8472ab2bdbfd1110543838a587bbbaa97fec08f0d877611b60be5fc29"
       }
     },
     {
       "key": "shared",
       "locale": "en-US",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "731c0f10e66ccd0db5611cf60be5ba31e5479b808832ccb7ec3afc3565768111",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-23",
+      "originalSHA256": "e6bc8a782d000c722e38cf23154c369d13e3300b71dada2b20943438e4a9a8f6",
       "sourceSize": [
         1206,
         2622
       ],
       "crop": [
         0,
-        411,
+        466,
         1206,
-        1180
+        1522
       ],
-      "alt": "The December 7 message preview lists milk as the only grocery to buy.",
-      "caption": "Check the dated copy before you send it. Later checkmarks stay on your list.",
+      "alt": "Tortillas are selected for a copy of the list.",
+      "caption": "Choose what goes into a dated copy. The recipient can read it without the app.",
       "preview": {
         "path": "/assets/screens/en-US/grocery-shared-350.webp",
         "width": 350,
-        "height": 223,
-        "sha256": "1f53afc17292c081b9f7a2bf79efee178a2d2dfd36b04cf65235703db58c7dbb"
+        "height": 306,
+        "sha256": "4f2098868687d02c7834745ffcc6bcb4575f648fe4004ab7fd93d2376d0f4f25"
       },
       "large": {
         "path": "/assets/screens/en-US/grocery-shared-900.webp",
         "width": 900,
-        "height": 574,
-        "sha256": "8da536d38154329e0a0766b1615df000d361413cc33faa72a3ba691944b856de"
+        "height": 788,
+        "sha256": "f645bba62598fd2c4aa3f01693038e7e2e181f5763e3ea706c3765d8bd46912c"
       }
     },
     {
       "key": "shared",
       "locale": "es-MX",
-      "device": "iPhone 18 Pro Max simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "4a633f3990dfbc7916edc321f3714fff6fb080aae8bf499750ef8e84675591a9",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-23",
+      "originalSHA256": "3cdb8c96477545b7dd7014f73387143dcf65716c5566c70d8ac45c657b1a3ab0",
       "sourceSize": [
-        1320,
-        2868
+        1206,
+        2622
       ],
       "crop": [
         0,
-        410,
-        1320,
-        1236
+        466,
+        1206,
+        1653
       ],
-      "alt": "La vista previa del 7 de diciembre incluye solo una unidad de frijoles.",
-      "caption": "Revisa la copia con fecha antes de enviarla. Los cambios posteriores se quedan en tu lista.",
+      "alt": "Las tortillas están seleccionadas para una copia de la lista.",
+      "caption": "Elige qué incluir en una copia con fecha. Quien la recibe puede leerla sin la app.",
       "preview": {
         "path": "/assets/screens/es-MX/grocery-shared-350.webp",
         "width": 350,
-        "height": 219,
-        "sha256": "70146c4483a18233b65149f3e3501978a3acf526db7fd0fcfa9f46af93cd4604"
+        "height": 344,
+        "sha256": "ffb1188d712a881905a09ade99c1ddfdc1012312295cfdf3932aa0c12196ec8b"
       },
       "large": {
         "path": "/assets/screens/es-MX/grocery-shared-900.webp",
         "width": 900,
-        "height": 563,
-        "sha256": "0c89033190abc697ac39899a24e109b9e66215042fe6c13f94127256bf476204"
+        "height": 886,
+        "sha256": "73399f3aa74c282bdecb3a8fb69fd55b99b99e077a8e770a3057fa6a46bc3da3"
       }
     },
     {
       "key": "restock",
       "locale": "en-US",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "44a0237ce2b0f0574f49e0928ee3c560062b4336f63cbb0d53bde251ad749f8c",
-      "sourceSize": [
-        1206,
-        2622
-      ],
-      "crop": [
-        0,
-        342,
-        1206,
-        1167
-      ],
-      "alt": "The minimum counts only food that’s still available after setting some aside.",
-      "caption": "Choose a food and a minimum amount. Keep this switch on to leave out food you’ve set aside.",
-      "preview": {
-        "path": "/assets/screens/en-US/grocery-restock-350.webp",
-        "width": 350,
-        "height": 239,
-        "sha256": "f66ac7f1c351d428ea6169d795b7b58097fd956b5068fbc58e4561f10af9a4da"
-      },
-      "large": {
-        "path": "/assets/screens/en-US/grocery-restock-900.webp",
-        "width": 900,
-        "height": 616,
-        "sha256": "baea75b30486412546aa70f244dc825af509ef71651a7812145930f50962704b"
-      }
-    },
-    {
-      "key": "restock",
-      "locale": "es-MX",
-      "device": "iPhone 18 Pro Max simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-06",
-      "originalSHA256": "8a1cfb67981fb97d9f3b775b7518e89cf481286107f3bef413b8942f5766f529",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "6a5e0bf01e4a513b4b9b7157b02599469ea8d8a5f2de13eb08af0758782f2f3b",
       "sourceSize": [
         1320,
         2868
       ],
       "crop": [
         0,
-        405,
+        1243,
         1320,
-        1311
+        2127
       ],
-      "alt": "El recuento propone cambiar la cantidad de elote en lata de medio kilo a 425 gramos.",
-      "caption": "Antes de comprar más, revisa cuánto queda en el estante. Aquí hay 425 gramos de elote en lata.",
+      "alt": "Shop previews eggs, limes, milk and spinach with amounts still to set.",
+      "caption": "Check what’s on the list before adding another grocery.",
+      "preview": {
+        "path": "/assets/screens/en-US/grocery-restock-350.webp",
+        "width": 350,
+        "height": 234,
+        "sha256": "4171995a8fc8dc14ea2137f11c768418d825d68bffbcc6d036520ac9cb3fb743"
+      },
+      "large": {
+        "path": "/assets/screens/en-US/grocery-restock-900.webp",
+        "width": 900,
+        "height": 603,
+        "sha256": "b9d0cee80ad7adfc47138ef597b0fdbcbb00a1cb1a38543462f69fa5f63509d7"
+      }
+    },
+    {
+      "key": "restock",
+      "locale": "es-MX",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "cca7540cc015bf0a6d21d6fc94fbf09f6e5b0dff1ef2a45586dfef671373b69a",
+      "sourceSize": [
+        1320,
+        2868
+      ],
+      "crop": [
+        0,
+        1243,
+        1320,
+        2127
+      ],
+      "alt": "Compras muestra huevos, limones, leche y espinacas con cantidades por indicar.",
+      "caption": "Revisa qué hay en la lista antes de agregar otro producto.",
       "preview": {
         "path": "/assets/screens/es-MX/grocery-restock-350.webp",
         "width": 350,
-        "height": 240,
-        "sha256": "001f97837c748418382e69e68e31adcbc80ed9f6d860dc4e40fb30e3d95d6c35"
+        "height": 234,
+        "sha256": "1b555c368bbd94864e879448e22b95307b8e428de4a347d1577180fda367d507"
       },
       "large": {
         "path": "/assets/screens/es-MX/grocery-restock-900.webp",
         "width": 900,
-        "height": 618,
-        "sha256": "56a4c55e05a082aab9a2058715615c4bcf72e6f0e7f9a556be46f231748b8ca8"
+        "height": 603,
+        "sha256": "c58179ee13dd4ccf8338354b2ba18498c98d692a8699aedee14558f1dfc545b6"
       }
     },
     {
       "key": "estimate",
       "locale": "en-US",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "424893251c61c35fafacbd837ea39a755bab61eac0b50076734a16382a76a470",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-23",
+      "originalSHA256": "08e82db5ff5e3c7628cb65f578541d22245b5d619c6a2c5305a6f6a472241203",
       "sourceSize": [
         1206,
         2622
       ],
       "crop": [
         0,
-        356,
+        838,
         1206,
-        1058
+        1544
       ],
-      "alt": "A saved comparison shows one dozen eggs for $3.50, a dollar less than the other option.",
-      "caption": "The iPhone shows one carton of 12 eggs at $3.50. For 18 eggs, buy two cartons.",
+      "alt": "The egg comparison shows pack prices for the quantity needed.",
+      "caption": "Enter the shelf price for a whole pack, even if you’ll use only part of it.",
       "preview": {
         "path": "/assets/screens/en-US/grocery-estimate-350.webp",
         "width": 350,
-        "height": 204,
-        "sha256": "62d5c13e103d322f5a9f093f32bc625ba26e512dcc5c343b2050b2a4a57b1304"
+        "height": 205,
+        "sha256": "f4513bde4c2c529446aa5d02c5aeeadbf4b0bb4a67c8c172a594ea157db382e9"
       },
       "large": {
         "path": "/assets/screens/en-US/grocery-estimate-900.webp",
         "width": 900,
-        "height": 524,
-        "sha256": "b241f84400a099359c364d4de67dbf5a5534f640337ddb5d2934281370dc1aa2"
+        "height": 527,
+        "sha256": "2ea54cdcfa0344a266de0a602eb6c46c0bd80b863ac8d60d1c313b5b40fed386"
       }
     },
     {
       "key": "estimate",
       "locale": "es-MX",
-      "device": "iPhone 18 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "c4dd015c191bead76c8aaae3bf33b360326f10ab8327f643159e3bb11fac6f30",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-23",
+      "originalSHA256": "feb7e788f45d7e1b44d97d18903c8c0fbf1258c69ea43982c83b8f9ace794841",
       "sourceSize": [
         1206,
         2622
       ],
       "crop": [
         0,
-        356,
+        1318,
         1206,
-        994
+        2090
       ],
-      "alt": "Un paquete de 12 tortillas cuesta MXN 42, seis pesos menos que la otra opción.",
-      "caption": "El iPhone muestra un paquete de 12 tortillas a 42 pesos. Para tener 18, compra dos paquetes.",
+      "alt": "La comparación de huevos muestra precios para la cantidad necesaria.",
+      "caption": "Anota el precio del paquete completo aunque solo vayas a usar una parte.",
       "preview": {
         "path": "/assets/screens/es-MX/grocery-estimate-350.webp",
         "width": 350,
-        "height": 185,
-        "sha256": "2eac758497a13abd6e52c1112c87a6280328418f6d3d1d1281cc58348d7da8b6"
+        "height": 224,
+        "sha256": "54b5e9159747558ab99ca82e3e67fe50ec1972c92e9f283f4c0f8145f83eda0b"
       },
       "large": {
         "path": "/assets/screens/es-MX/grocery-estimate-900.webp",
         "width": 900,
-        "height": 476,
-        "sha256": "7d3d35e80b1895f6d6d2b9e7508a79fcf0d899a87ac6986502e0f395c985cbd8"
+        "height": 576,
+        "sha256": "dfb8ebfb2e8273848be57f59967aa6752c6dadb1a3e31b4fa59232def8e525a1"
       }
     },
     {
       "key": "pantry",
       "locale": "en-US",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "25da0480607ff4ba4de0724cc5eec377169ff986820d59c303d28d022284aaec",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "878c0f2c7e51e6706581d4e34fc2753f3868512ee212194cfbf2f6374beb506f",
       "sourceSize": [
-        1206,
-        2622
+        1320,
+        2868
       ],
       "crop": [
         0,
-        431,
-        1206,
-        1150
+        382,
+        1320,
+        1426
       ],
-      "alt": "The freezer had two units of corn. After using one, one will remain.",
-      "caption": "Review the change before saving it. Using one of two leaves one in the freezer.",
+      "alt": "My Pantry offers Add my first food and Start with three foods.",
+      "caption": "Start with a short list of what you have at home.",
       "preview": {
         "path": "/assets/screens/en-US/grocery-pantry-350.webp",
         "width": 350,
-        "height": 209,
-        "sha256": "40c44c9ce8cb827aa74cf2933899b05400452f728136ecf5ec7d3cf53d9db01d"
+        "height": 277,
+        "sha256": "ba3c370a55317cfe6fe6ceb3aa13a79a8f128286f2d6ae367f20f4cd602a2b8a"
       },
       "large": {
         "path": "/assets/screens/en-US/grocery-pantry-900.webp",
         "width": 900,
-        "height": 537,
-        "sha256": "b7ae7652e68016fa2f72a0765189a04eda383c18930faab616d6db7ae0324cef"
+        "height": 712,
+        "sha256": "ce82eb0f0479f00d2fa90e6a21b64f2d519d4e0bdb8307327c7752206b44f735"
       }
     },
     {
       "key": "pantry",
       "locale": "es-MX",
-      "device": "iPhone 17 Pro simulator",
-      "runtime": "iOS 27.0",
-      "captured": "2026-12-07",
-      "originalSHA256": "8eb262918e70a70db036989121f887fccb53e8ccf5eca250c53356785d2ad179",
+      "device": "iPhone simulator",
+      "runtime": "iOS 27",
+      "captured": "2026-12-22",
+      "originalSHA256": "4b30ebe678afbe908dac7454799afa326e5e31b7c44668b4bd1fdec156f3ad13",
       "sourceSize": [
-        1206,
-        2622
+        1320,
+        2868
       ],
       "crop": [
         0,
-        436,
-        1206,
-        1219
+        382,
+        1320,
+        1474
       ],
-      "alt": "Había seis huevos en el refrigerador. Ahora queda aproximadamente la mitad.",
-      "caption": "Si no contaste los huevos, puedes guardar una cantidad aproximada y revisar el cambio antes de confirmarlo.",
+      "alt": "Mi despensa ofrece agregar el primer alimento o empezar con tres alimentos.",
+      "caption": "Empieza con una lista breve de lo que tienes en casa.",
       "preview": {
         "path": "/assets/screens/es-MX/grocery-pantry-350.webp",
         "width": 350,
-        "height": 227,
-        "sha256": "dcf7cc65e5c7dae6e92ab8d0c33e14cf7542adf6b0712e4bf59564a548555124"
+        "height": 290,
+        "sha256": "2675b93bce1f394aad10c71cb9abbbf794b4cf4cf984c7ca4ec5a2cd2af93719"
       },
       "large": {
         "path": "/assets/screens/es-MX/grocery-pantry-900.webp",
         "width": 900,
-        "height": 584,
-        "sha256": "c2ff11a5a7b3492a70bf4243d28b06cafbf7ba7196b2c26eb8193a9fa45f0d27"
+        "height": 745,
+        "sha256": "fdb6f212c99189aee31f51518b0a2b5a0594ea1b9fb1acf545f2f83dbdc69f18"
       }
     }
   ]

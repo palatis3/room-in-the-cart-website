@@ -55,7 +55,7 @@ try {
     <main><img class="photo" alt=""><img class="chef" src="${pear}" alt=""><section><p class="context-label"></p><h1></h1><p class="hero-description"></p></section></main>
   </body></html>`);
   for (const [index, locale] of locales.entries()) {
-    const stem = locale === 'en-US' ? 'rice-bowl' : 'egg-quesadillas';
+    const stem = 'egg-quesadillas';
     const photo = await dataURL(stem + '-1200.avif', 'image/avif');
     await page.evaluate(async ({ locale, lead, photo }) => {
       document.querySelector('.photo').src = photo;

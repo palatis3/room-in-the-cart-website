@@ -44,9 +44,9 @@ for (const market of markets) {
     expect((await free.boundingBox()).y).toBeLessThan((await freeJobs.boundingBox()).y);
     expect((await free.boundingBox()).y).toBeLessThan((await page.locator('#free-example').boundingBox()).y);
     await expect(free.locator('.plan-price').last()).toBeVisible();
-    await expect(free.locator('.plan-price').last()).toContainText(market.country === 'us' ? 'USD 49.99 per year' : 'USD 49.99 al año');
+    await expect(free.locator('.plan-price').last()).toContainText(market.country === 'us' ? 'USD 24.99 per year' : 'USD 24.99 al año');
     await expect(free.locator('[data-country=us]')).toBeVisible();
-    await expect(free.locator('[data-country=us]')).toContainText('USD 49.99');
+    await expect(free.locator('[data-country=us]')).toContainText('USD 24.99');
     await free.locator('input[value=mx]').check();
     await expect(free.locator('[data-country=us]')).toBeHidden();
     await expect(free.locator('[data-country=mx]')).toBeVisible();
@@ -56,7 +56,7 @@ for (const market of markets) {
     await expect(free.locator('.plan-care a').first()).toBeVisible();
     await expect(free.locator('.plan-care a').last()).toHaveAttribute('href', market.household + '#hh-restore');
     await free.getByRole('checkbox').press('Space');
-    await expect(free.locator('.plan-example-price')).toContainText('USD 49.99');
+    await expect(free.locator('.plan-example-price')).toContainText('USD 24.99');
     await expect(free.locator('.plan-annual')).toBeVisible();
     await expect(free.locator('input[value=mx]')).toBeChecked();
     await free.locator('#free-share-list summary').press('Space');
@@ -70,7 +70,7 @@ for (const market of markets) {
     const firstExample = page.locator('#oats-substitute');
     expect((await offer.boundingBox()).y + (await offer.boundingBox()).height).toBeLessThanOrEqual((await firstExample.boundingBox()).y + 1);
     expect((await firstExample.boundingBox()).y).toBeLessThan((await page.locator('#saved-week').boundingBox()).y);
-    await expect(offer.locator('.hh-local-status')).toContainText('USD 49.99');
+    await expect(offer.locator('.hh-local-status')).toContainText('USD 24.99');
     await expect(offer.locator('.hh-local-status')).toContainText(market.offerInMexico);
     await offer.locator('a[href="#hh-plans"]').press('Enter');
     const household = page.locator('#hh-plans');
@@ -125,7 +125,7 @@ test.describe('Storefront and shared shopping at the plan choice without JavaScr
         await expect(plans.locator('input[value=' + market.country + ']')).toBeChecked();
         await plans.locator('input[value=us]').press('Space');
         await expect(us).toBeVisible();
-        await expect(us).toContainText('USD 49.99');
+        await expect(us).toContainText('USD 24.99');
         await expect(us).toContainText(market.release);
         await expect(status.locator('[data-country=mx]')).toContainText(path.startsWith('/es/') ? 'El plan gratis llegará a México.' : 'Free is planned for iPhone in Mexico.');
         await plans.getByRole('radio').last().press('Space');
@@ -190,7 +190,7 @@ for (const market of markets) {
     await expect(comparison.locator('input[value=us]')).toBeChecked();
     await page.locator('.switch-lang').click();
     await expect(comparison.locator('input[value=us]')).toBeChecked();
-    await expect(comparison.locator('[data-country=us]')).toContainText('USD 49.99');
+    await expect(comparison.locator('[data-country=us]')).toContainText('USD 24.99');
     const nextVisit = await context.newPage();
     await nextVisit.goto(markets[1].free + '#compare-plans');
     await expect(nextVisit.locator('.plan-market input[value=us]')).toBeChecked();
@@ -213,7 +213,7 @@ for (const market of markets) {
       await expect(comparison.locator('.plan-annual')).toBeHidden();
       await comparison.getByRole('checkbox').check();
       const price = comparison.locator('.plan-example-price');
-      await expect(price).toContainText(es ? 'Precio previsto en EE. UU. USD 49.99 al año' : 'Planned U.S. price USD 49.99 per year');
+      await expect(price).toContainText(es ? 'Precio previsto en EE. UU. USD 24.99 al año' : 'Planned U.S. price USD 24.99 per year');
       await expect(price.locator('+ .plan-purpose')).toContainText(es ? 'Si tú también quieres planear, ocupa uno de los dos lugares' : 'If you want to plan too, use one of the two spots');
       await expect(comparison.locator('input[value=mx]')).toBeChecked();
 

@@ -27,7 +27,7 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
     await expect(heroArt).toHaveAttribute('fetchpriority', 'high');
     await expect(heroArt).toBeInViewport();
     await expect(screen).toHaveAttribute('loading', 'lazy');
-    expect(await heroArt.evaluate(image => new URL(image.currentSrc).pathname)).toMatch(locale === 'mx' ? /\/egg-quesadillas-480\.avif$/ : /\/rice-bowl-480\.avif$/);
+    expect(await heroArt.evaluate(image => new URL(image.currentSrc).pathname)).toMatch(/\/egg-quesadillas-480\.avif$/);
     const bytes = await heroArt.evaluate(async image => {
       await image.decode();
       return performance.getEntriesByName(image.currentSrc).at(-1).encodedBodySize;
@@ -57,12 +57,12 @@ for (const [locale, [packs, planner, trip]] of Object.entries(locales)) {
 
     const zoom = page.locator('.overview-screen');
     const original = await zoom.evaluate(link => link.href);
-    const pantryCapture = `/screens/${locale === 'mx' ? 'es-MX' : 'en-US'}/build14-pantry`;
+    const pantryCapture = `/screens/${locale === 'mx' ? 'es-MX' : 'en-US'}/build15-pantry`;
     expect(original.endsWith(pantryCapture + '-1000.webp')).toBe(true);
     await screen.scrollIntoViewIfNeeded();
     await expect(page.locator('.floating-top img.ready')).toBeVisible();
     expect(await pearLoads()).toBe(1);
-    await expect(screen).toHaveAccessibleName(locale === 'mx' ? /Mi despensa.*huevos/ : /My Pantry.*beans/);
+    await expect(screen).toHaveAccessibleName(locale === 'mx' ? /Mi despensa.*huevos/ : /My Pantry.*eggs/);
     const thumbnail = await screen.evaluate(async image => {
       await image.decode();
       return new URL(image.currentSrc).pathname;

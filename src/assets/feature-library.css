@@ -419,17 +419,15 @@
 }
 .fl-screen-crop {display:block;aspect-ratio:1.62;background:#f0e9e1}
 .fl-screen img {width:100%;height:100%;object-fit:cover;object-position:center 64%}
-.fl-screen-shopping img {object-position:center 68%}
-/* Match the localized screen crops to the actual food rows. */
-.fl-screen-pantry .fl-screen-crop {aspect-ratio:1.68}
-.fl-screen-pantry img {object-position:center 76.5%}
-:lang(es) .fl-screen-pantry .fl-screen-crop {aspect-ratio:1.4}
-:lang(es) .fl-screen-pantry img {object-position:center 73%}
-.fl-screen-recipes .fl-screen-crop {aspect-ratio:1.12}
-.fl-screen-recipes img {object-position:center 26.5%}
-:lang(es) .fl-screen-recipes .fl-screen-crop {aspect-ratio:1.62}
-:lang(es) .fl-screen-recipes img {object-position:center 16%}
-.fl-screen-settings img {object-position:center 17%}
+/* Show the food amount, dinner suggestion, first groceries and the full pack verdict. */
+.fl-screen-shopping img {object-position:center 18%}
+.fl-screen-pantry .fl-screen-crop {aspect-ratio:1.18}
+.fl-screen-pantry img {object-position:center 22%}
+.fl-screen-recipes .fl-screen-crop {aspect-ratio:1.08}
+.fl-screen-recipes img {object-position:center 60%}
+.fl-screen-settings .fl-screen-crop {aspect-ratio:1.32}
+.fl-screen-settings img {object-position:center 20%}
+:lang(es) .fl-screen-settings img {object-position:center 23%}
 .fl-screen-label {
   display:flex;justify-content:space-between;align-items:center;gap:.65rem;
   padding:.55rem .65rem;font-weight:720;font-size:.98rem;line-height:1.25;

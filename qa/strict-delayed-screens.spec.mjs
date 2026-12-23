@@ -70,7 +70,7 @@ for (const locale of ['en-US', 'es-MX']) {
   test('full receipt and pantry details explain store wording and codes only where relevant in ' + locale, async ({page}) => {
     await page.setViewportSize({width:320, height:640});
     for (const [route, expected] of [
-      ['/receipt-to-pantry/', /Black beans.*USD 2\.40/],
+      ['/receipt-to-pantry/', locale === 'es-MX' ? /frijoles negros.*ticket/ : /black beans.*receipt/],
       ['/iphone/food-inventory/', locale === 'es-MX' ? /Espinacas.*lote/ : /Spinach.*batch/],
     ]) {
       await page.goto(path(route));

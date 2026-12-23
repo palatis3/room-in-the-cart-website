@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const base = new URL('../src/media/screens/', import.meta.url);
@@ -28,12 +28,21 @@ function dimensions(bytes) {
       offset += 2 + bytes.readUInt16BE(offset + 2);
     }
   }
-  assert.fail('Missing WebP or JPEG dimensions');
+  if (bytes.toString('ascii', 1, 4) === 'PNG') return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+  if (bytes.toString('ascii', 8, 12) === 'avif') {
+    const box = bytes.indexOf('ispe');
+    assert.ok(box > 0, 'missing AVIF image size');
+    return [bytes.readUInt32BE(box + 8), bytes.readUInt32BE(box + 12)];
+  }
+  assert.fail('Missing screen dimensions');
 }
 
 test('every reviewed thumbnail and zoom keeps its native crop, language and proportions', () => {
   const locales = new Map();
-  assert.ok(Object.keys(assets).length >= 81);
+  const shipped = ['en-US', 'es-MX'].flatMap(locale =>
+    readdirSync(new URL(locale + '/', base)).map(name => locale + '/' + name));
+  assert.deepEqual(Object.keys(assets).sort(), shipped.sort());
+  assert.ok(Object.keys(assets).length >= 350);
   for (const locale of ['en-US','es-MX']) {
     const menu = assets[locale + '/09-three-dinners.webp'];
     for (const size of ['320', '560', '720','home-360','home-720','home-1080']) {
@@ -52,7 +61,7 @@ test('every reviewed thumbnail and zoom keeps its native crop, language and prop
     }
   }
   for (const [name, data] of Object.entries(assets)) {
-    assert.match(name, /^(?:en-US|es-MX)\/[a-z0-9.-]+\.(?:jpg|webp)$/);
+    assert.match(name, /^(?:en-US|es-MX)\/[a-z0-9.-]+\.(?:jpg|webp|avif|png)$/);
     const [locale] = name.split('/');
     const bytes = readFileSync(new URL(name, base));
     const digest = createHash('sha256').update(bytes).digest('hex');
@@ -65,9 +74,8 @@ test('every reviewed thumbnail and zoom keeps its native crop, language and prop
       assert.equal(locales.get(key) || locale, locale, name);
       locales.set(key, locale);
     }
-    if (data.source.startsWith('Build 14 simulator')) {
-      assert.match(data.source, locale === 'en-US' ? /· en-/ : /· (?:es|mx)-/, name);
-    }
+    assert.ok(data.source.startsWith('Build 15 simulator'), name);
+    assert.match(data.source, locale === 'en-US' ? /· en-/ : /· (?:es|mx)-/, name);
     const [w,h] = data.pixels;
     const [left,top,right,bottom] = data.bounds;
     const [width,height] = data.sourcePixels;

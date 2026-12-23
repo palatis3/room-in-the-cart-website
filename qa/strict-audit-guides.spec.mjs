@@ -79,7 +79,7 @@ for (const locale of ['en-US', 'es-MX']) {
     await expect(region).toContainText(mx ? 'a nombre de una persona adulta' : 'named adult planners');
     await expect(region).toContainText(mx ? 'App Store de Estados Unidos' : 'U.S. App Store');
     await expect(region).toContainText(mx ? 'El plan gratis llegará a México.' : 'You can’t buy Household in the Mexico App Store');
-    await expect(region).toContainText('USD 49.99');
+    await expect(region).toContainText('USD 24.99');
     await region.locator('a[href="#hh-seats"]').click();
     const seats = page.locator('#hh-seats');
     await expect(seats).toBeVisible();

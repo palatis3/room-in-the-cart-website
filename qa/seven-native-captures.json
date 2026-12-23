@@ -1,271 +1,271 @@
 {
-  "source": "Native iPhone simulator, English (US) and Spanish (Mexico). Fictional groceries, receipts, meals and household requests. The substitution was saved on an isolated local service. Meal feedback is cropped to its actual private reaction controls. Coordinates are pixels, relative to the original screenshot.",
+  "source": "Build 15 · e74096a614196ec24c80a9f3c1dcfef99fd79ca4 · iPhone simulator, iOS 27. Fictional examples only. Captures from the release and isolated native UI tests.",
   "captures": [
     {
       "locale": "en-US",
-      "feature": "trip-priority",
-      "originalSHA256": "e8384a44348408703edc9a431e35b3fa226d79c4553ed6781581518c7e5c0fe9",
-      "enlargedBounds": [
-        132,
-        966,
-        1074,
-        1746
-      ],
-      "detailBounds": [
-        48,
-        945,
-        1158,
-        1685
-      ],
-      "fullSHA256": "f17614f9b75369e9d4491d5b4e5fb41c4494e69fab110df4dd0ffb9352c695f4",
-      "detailSHA256": "ce7c96362196030e6416245ce90b93b2e2753ebc5c5a2d7332c833388a0c6af5"
-    },
-    {
-      "locale": "en-US",
-      "feature": "spinach-history",
-      "originalSHA256": "4830ea8085f262a89f757df32e65284c5fa6a4c4e3853e5aca3e2b68b24f4f56",
+      "feature": "oats-substitute",
+      "originalSHA256": "91e83d1b93650e794624ff462ba58b526abad967242d64fc28da90344050d17b",
       "enlargedBounds": [
         0,
-        136,
+        816,
         1206,
-        806
+        1704
       ],
       "detailBounds": [
-        48,
-        126,
-        1158,
-        866
-      ],
-      "fullSHA256": "c63346bab85a0a058b7494d85919c3154ca715dfc966362224f283e20bac423b",
-      "detailSHA256": "a9e9bb0ca10789c8cd59270b2e18521708f4800d45245ba5ac0224d8449020d4"
-    },
-    {
-      "locale": "en-US",
-      "feature": "smaller-dinner",
-      "originalSHA256": "392a7a1c90f61766ecb08a16f3c9853cd22c19998702a685f17c9934f467357b",
-      "enlargedBounds": [
         0,
-        610,
+        816,
         1206,
-        1490
+        1398
       ],
-      "detailBounds": [
-        48,
-        789,
-        1158,
-        1529
-      ],
-      "fullSHA256": "111755e096ebbd840473dbb0a4d6c88eda46b739a887f56ca63481880efc109f",
-      "detailSHA256": "0123675fc37acb891edeea04ad674d926a01d635f4ee4e6587882433deec73e2"
+      "fullSHA256": "1ede9950eb600d33bc0b1def31acf3801b4bc03abc81ab0568ccac3d5bf07140",
+      "detailSHA256": "4c34357c7c39d67f182d9b40b0c00846a25c6eb90af93511d1a035325b3d8a46"
     },
     {
       "locale": "en-US",
       "feature": "pantry-while-typing",
-      "originalSHA256": "1782327ed968f2447a2069276ce8b52051f5234c04186f95fb9961e98e670532",
+      "originalSHA256": "6a5e0bf01e4a513b4b9b7157b02599469ea8d8a5f2de13eb08af0758782f2f3b",
       "enlargedBounds": [
-        25,
-        562,
-        1181,
-        1624
+        0,
+        0,
+        1320,
+        2868
       ],
       "detailBounds": [
-        48,
-        957,
-        1158,
-        1697
+        0,
+        701,
+        1320,
+        1968
       ],
-      "fullSHA256": "a310982604439193b35ed57b44dd89bf90aceb27cf80bb474fd113e610290fbb",
-      "detailSHA256": "22d0ebb563e253826131d89ab3580e98e4f5c7ee2e1f1755b850bc1cb0e803ea"
-    },
-    {
-      "locale": "en-US",
-      "feature": "oats-substitute",
-      "originalSHA256": "36f9c297759b223e502b5031d621672d3e1fdbd35b77917115aa4c433ab920c3",
-      "enlargedBounds": [
-        39,
-        1410,
-        1167,
-        2220
-      ],
-      "detailBounds": [
-        48,
-        1329,
-        1158,
-        2069
-      ],
-      "fullSHA256": "e28127ed9732446a5beb8d57f23a9c8c63ef59b4f01f0355b58265bae0fa2f94",
-      "detailSHA256": "c9aee843e8a711a938630180d1b7aea9550ec9fbe1c3d02fb8ae1f0b24597ab5"
-    },
-    {
-      "locale": "en-US",
-      "feature": "same-pack",
-      "originalSHA256": "35ee2ddf90e19cfa45be73760a2cf4a26c1f2e97a7bcfe3a2d2483ea3bce9f07",
-      "enlargedBounds": [
-        28,
-        582,
-        1178,
-        1570
-      ],
-      "detailBounds": [
-        48,
-        552,
-        1158,
-        1292
-      ],
-      "fullSHA256": "4d2bbf5ee0a1c6e2be21974d2fe5f239a97c709b0a8f481cd8f262a3d4597166",
-      "detailSHA256": "73c50d0180a5b9f7e49e7a199b133648bc87a38a035f1bbab3cd6c5d58379ef9"
+      "fullSHA256": "96504e4b31cc55c5173cf67266087f86296c74a93397470a518695801bdd1b58",
+      "detailSHA256": "71f35b386d7032202865bdce18db50f5584261ff677a1ae6b8159190a0d9bc96"
     },
     {
       "locale": "en-US",
       "feature": "receipt-again",
-      "originalSHA256": "3e141abfb0b9d948f11fd1c60dde0b1affe1e16801da14e8287d6f5a04def18e",
-      "enlargedBounds": [
-        60,
-        950,
-        1146,
-        2371
-      ],
-      "detailBounds": [
-        48,
-        384,
-        1158,
-        1124
-      ],
-      "fullSHA256": "6ade46cbdd79ed066184ee82f4cfbd957673e4da29137c0832aa933dc2224929",
-      "detailSHA256": "1bd525730607770e8a12be0cccbe0c59413fba7d5db58ca0824d87fd74dd3d15"
-    },
-    {
-      "locale": "es-MX",
-      "feature": "trip-priority",
-      "originalSHA256": "46664eebb9b13861112dc70a47c4870dac32418d7a3eccbcdffdedc818cdf4bf",
-      "enlargedBounds": [
-        132,
-        966,
-        1074,
-        1746
-      ],
-      "detailBounds": [
-        48,
-        945,
-        1158,
-        1685
-      ],
-      "fullSHA256": "acca286e1d096633436a733500e877830293a5bd163ce900a2541e2eabc6213d",
-      "detailSHA256": "a023f659fe052ba605d054ee6e229fef99d330cc153ae009dd6b0d3e83a4ddfa"
-    },
-    {
-      "locale": "es-MX",
-      "feature": "spinach-history",
-      "originalSHA256": "6b095c1b56276b3f56baa03cf135a772eddbc729010b8e064358675b6028cf08",
+      "originalSHA256": "b0fca124dbd5963681bf595dc48344f790f3a7bf1c64346f5bfb930f6c3fe91f",
       "enlargedBounds": [
         0,
-        136,
+        0,
         1206,
-        806
+        2622
       ],
       "detailBounds": [
-        48,
-        126,
-        1158,
-        866
+        0,
+        357,
+        1206,
+        1194
       ],
-      "fullSHA256": "0a141a21b8c7541dd14d229e49e7f7118418f572374f9ec75e2eebb8416242da",
-      "detailSHA256": "465eae6eb2c4733426a74a59ff0060233515ada714a0482426ba43b0f566837c"
+      "fullSHA256": "759c9013cca09bfe6f0ad0552af4e20815dea96d9c7dd20eca9b7a5d380bba51",
+      "detailSHA256": "e34e42a7f8e102cb005410167648f38dc79c2f92b99b12fba4d090ece897cbb7"
     },
     {
-      "locale": "es-MX",
+      "locale": "en-US",
+      "feature": "same-pack",
+      "originalSHA256": "3a2aea02474fb7ad0f661f616557c07fe9bb0d4bf15260d3ef62ff3ca214e529",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        0,
+        328,
+        1206,
+        1143
+      ],
+      "fullSHA256": "4468145e892ed2d389999f2a95847f69a9b350090eac35814c2ea012c34d47da",
+      "detailSHA256": "7ca3fd29fb8eefa7276cfc1d5aad80656510a6ff4ceb3efdde8ce33b799a77b2"
+    },
+    {
+      "locale": "en-US",
       "feature": "smaller-dinner",
-      "originalSHA256": "1ef7b657648c8b38c6dcbf1455c8bcd0e71747b1bbad24dd333cb895562e2ec3",
+      "originalSHA256": "6217f09a9447c731c4fe51061f856b1de1e47855fb9b9c3cd9e62132bf79518b",
       "enlargedBounds": [
         0,
-        610,
-        1206,
-        1490
+        0,
+        1320,
+        2868
       ],
       "detailBounds": [
-        48,
-        789,
-        1158,
-        1529
+        0,
+        1004,
+        1320,
+        1912
       ],
-      "fullSHA256": "3f253db05bc095681ee274218c8bb6d17399572869ce18b86f92c20f4531d9b7",
-      "detailSHA256": "a4ff1012da0c70ab84654d52d12118307d3c312342a227264c653b793b1a3127"
+      "fullSHA256": "b88dcacb54d0c1d60e744587b1fccbb504125433a006f1c9d7904f6537a0be50",
+      "detailSHA256": "c8631c9d53dc29e34a5909d62673c016458f6d2ecc8d779ed17432bd70c75131"
+    },
+    {
+      "locale": "en-US",
+      "feature": "spinach-history",
+      "originalSHA256": "8d7a568bda192c1fd47162139fe122cd95fd5f53fd4bef344c90fa7bca7b14ab",
+      "enlargedBounds": [
+        0,
+        175,
+        1206,
+        1333
+      ],
+      "detailBounds": [
+        0,
+        481,
+        1206,
+        1209
+      ],
+      "fullSHA256": "32f3aa45ab7bcd62750db54211f6dbd7690337b13ba5b1256e824529894dcf4b",
+      "detailSHA256": "38db4fda86c025997ea309ef9a8f805e126119ec438ee336d63df7e323e85a97"
+    },
+    {
+      "locale": "en-US",
+      "feature": "trip-priority",
+      "originalSHA256": "285be266fae80d39ebc4ff3361442be3ec467da5d24b314cf890316b99675802",
+      "enlargedBounds": [
+        0,
+        0,
+        1320,
+        2868
+      ],
+      "detailBounds": [
+        0,
+        805,
+        1320,
+        1721
+      ],
+      "fullSHA256": "2730cf9128f966100e1dfbf1b11fadb9a5b4325faf551d22524ef230c41d6f4f",
+      "detailSHA256": "52450f15b7b794c5ba91e282acf3487ee056fa902350222278647c4e30fa6152"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "oats-substitute",
+      "originalSHA256": "6d3ece33c833d1d2d78000272b677e794d4bb50b2da1373a7d5ee36d93662563",
+      "enlargedBounds": [
+        0,
+        852,
+        1206,
+        1741
+      ],
+      "detailBounds": [
+        0,
+        867,
+        1206,
+        1398
+      ],
+      "fullSHA256": "8e687b2d5ef0eba0734eab7847bf72d36b3affa134e1d70f67bbaa90b9e012ba",
+      "detailSHA256": "3dd9b535c08bd3db8497cd71571138d69503db096d5686bf994c716e90eca386"
     },
     {
       "locale": "es-MX",
       "feature": "pantry-while-typing",
-      "originalSHA256": "4980f41c6f5ca7d1c9c8c067e5674ac27cb3ba2aec55395ec596443dd2db6cb6",
+      "originalSHA256": "cca7540cc015bf0a6d21d6fc94fbf09f6e5b0dff1ef2a45586dfef671373b69a",
       "enlargedBounds": [
-        25,
-        565,
-        1181,
-        1627
+        0,
+        0,
+        1320,
+        2868
       ],
       "detailBounds": [
-        48,
-        957,
-        1158,
-        1697
+        0,
+        701,
+        1320,
+        1968
       ],
-      "fullSHA256": "28becfa8ebb638f6e7456b15d1ca06fd148f63bc8c23b8c6203bbfdc59a36842",
-      "detailSHA256": "3c10f4c3615b6e39095a249b905cb786887a2a536350dcac2d51648dce914045"
-    },
-    {
-      "locale": "es-MX",
-      "feature": "oats-substitute",
-      "originalSHA256": "eb58294de9b671ec82e68ee3bdebb69b316ed7174639fb993514deaff9946120",
-      "enlargedBounds": [
-        39,
-        1415,
-        1167,
-        2260
-      ],
-      "detailBounds": [
-        48,
-        1329,
-        1158,
-        2069
-      ],
-      "fullSHA256": "527ba6852b5720a7502106de51c95e81b03c12c246404c804e33af52913fbeb1",
-      "detailSHA256": "0d28a456b3c781de6e0036d550f6270bea0650b9e19a0a5bd0806c16ce6ceca8"
-    },
-    {
-      "locale": "es-MX",
-      "feature": "same-pack",
-      "originalSHA256": "65c358b1bcf178862c8dc3641fc5a815c5fae9b2ef8a84fe1541b25e340d49aa",
-      "enlargedBounds": [
-        28,
-        582,
-        1178,
-        1570
-      ],
-      "detailBounds": [
-        48,
-        552,
-        1158,
-        1292
-      ],
-      "fullSHA256": "c8c0eaa1cca34173f89558730d6ce06d5bb2e5eada780821163d1dc875a2bab0",
-      "detailSHA256": "94e91a3a27d25fae90fd8e21dae4f0b67713141a60593294594663d975c40f03"
+      "fullSHA256": "c056b181e695521b79ba711509f6a5cbc49bef247b05ecaae81190f9e54e70f6",
+      "detailSHA256": "64a963c2be1a035fd93a3036df5866922a40bba01b34b5e4e068d73085c6c6b7"
     },
     {
       "locale": "es-MX",
       "feature": "receipt-again",
-      "originalSHA256": "9a1f0a474dad5b8c26d8addaa2a87ad4365466610c3e0ad7b5eee11d74daa6bb",
+      "originalSHA256": "292c2d86b13dea1b10538b8ef259b37b2a5093ba134b1cebe6fdd4a834475e3a",
       "enlargedBounds": [
-        60,
-        1010,
-        1146,
-        2420
+        0,
+        0,
+        1206,
+        2622
       ],
       "detailBounds": [
-        48,
-        384,
-        1158,
-        1124
+        0,
+        357,
+        1206,
+        1267
       ],
-      "fullSHA256": "2a27ee39e59370905135d0641669dedf6e82c60f2a2a90f87081bdc3d09a8e09",
-      "detailSHA256": "3fbbcb9c0a021c7e53392033d58ba2d339f1e3b54e6e360028501deb3b616147"
+      "fullSHA256": "f31e1a22d58da6d023f26b0b3029e5dea4182dd0fb9d7cc583e6f4d8cfc3fa59",
+      "detailSHA256": "4309a564e912fa7885fdfb84f5f34414d4cf8052dd451682d27a07bb55244311"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "same-pack",
+      "originalSHA256": "441cd20422ff7b037a6e1314d3d99ae9213a2e5cccc38ccffc9fad2d4efb05e1",
+      "enlargedBounds": [
+        0,
+        0,
+        1206,
+        2622
+      ],
+      "detailBounds": [
+        0,
+        342,
+        1206,
+        1209
+      ],
+      "fullSHA256": "e301430139db9c202f160bdbb3697539e292b1da0cf85c1a1a0a442fb6a22bd5",
+      "detailSHA256": "dd9dab5d358ace4fa32c57c9d96ce0d9edc20f6ef75ff70bd9bc0a41b908e755"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "smaller-dinner",
+      "originalSHA256": "58fbe14737105e56b94712d1976489b093a031499f473ff87a1dcf3f2b2b612e",
+      "enlargedBounds": [
+        0,
+        0,
+        1320,
+        2868
+      ],
+      "detailBounds": [
+        0,
+        1004,
+        1320,
+        1912
+      ],
+      "fullSHA256": "d10febb7bfc019b7ad0da9abd10b93f51a939d03bfb70e3c8a7bfc48e50e7fe7",
+      "detailSHA256": "26bfdc4a14c1bb5ccae0027d4287c0ef49b6f4b97d92f5e4af24ec8213d204f2"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "spinach-history",
+      "originalSHA256": "7734e0886c91207f9650474185395e668418f197e4f094779917f3cc166a3489",
+      "enlargedBounds": [
+        0,
+        175,
+        1206,
+        1333
+      ],
+      "detailBounds": [
+        0,
+        473,
+        1206,
+        1333
+      ],
+      "fullSHA256": "2af03be479ca98558a33d3926fc9eedbc00142bbe47062617fab9877e485f052",
+      "detailSHA256": "1610c3705e8e4f37b687cde672a00f3c5918d0bf5fc3031f9cea7bafbdc3bc7c"
+    },
+    {
+      "locale": "es-MX",
+      "feature": "trip-priority",
+      "originalSHA256": "01d4405ac4df92eff151f823a0d0cfe29db697c70d09f4646df11fc25359dcbd",
+      "enlargedBounds": [
+        0,
+        0,
+        1320,
+        2868
+      ],
+      "detailBounds": [
+        0,
+        805,
+        1320,
+        1721
+      ],
+      "fullSHA256": "66fa0a283063232b160419f94b06b7248d227a15676d0487d107edb9cc613b2f",
+      "detailSHA256": "d458cc8ae5d298598948a4ad0be4a6a4e5fe7f567bb313957cec8e73588db581"
     }
   ]
 }

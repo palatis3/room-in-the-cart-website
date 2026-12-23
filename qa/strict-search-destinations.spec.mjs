@@ -18,7 +18,7 @@ for (const lang of ['en','es']) {
     // The same field can be revisited from lower down on the page.
     await input.evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     await input.press('Enter');
-    await expect(advice.locator('b')).toHaveText(es ? 'USD 49.99 al año' : 'USD 49.99 a year');
+    await expect(advice.locator('b')).toHaveText(es ? 'USD 24.99 al año' : 'USD 24.99 a year');
     await expect(advice).toContainText(es ? 'solo está disponible en EE. UU.' : 'only in the U.S.');
     await expect(advice).toContainText(es ? 'dos lugares' : 'two planning spots');
     await expect(advice).toBeInViewport({ratio:1});
@@ -52,7 +52,7 @@ for (const lang of ['en','es']) {
     await page.goBack();
     await expect(input).toHaveValue(es ? 'enfrijoladas':'quesadillas');
     await page.locator('[data-clear]').click();
-    await expect(page.locator('.fl-feature:visible')).toHaveCount(100);
+    await expect(page.locator('.fl-feature:visible')).toHaveCount(119);
     await expect(page.locator('.fl-directory li:visible')).toHaveCount(20);
     await expect(page.locator('.fl-location').first()).toContainText(es ? 'tareas' : 'tasks');
   });

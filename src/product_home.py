@@ -11,12 +11,12 @@ def hero(locale):
     def t(en, es):
         return local(locale, en, es)
 
-    dish = t("rice-bowl", "egg-quesadillas")
-    dish_alt = t("Rice with black beans, corn, cilantro and a wedge of lime.",
+    dish = "egg-quesadillas"
+    dish_alt = t("Egg quesadillas with cilantro, lime and radishes.",
                  "Quesadillas de huevo con cilantro, limón y rábanos.")
-    alt = t("Rice bowls with beans and corn appear first in the iPhone dinner ideas.",
-            "La app sugiere quesadillas de huevo revuelto en la pantalla de cenas del iPhone.")
-    screen = f"/assets/screens/{locale}/build14-dinners"
+    alt = t("Spinach and egg wraps for two in 15 minutes. Quesadillas need just half a cup of shredded cheese.",
+            "Tacos de huevo con espinacas para dos en 15 minutos. Para las quesadillas solo falta media taza de queso rallado.")
+    screen = f"/assets/screens/{locale}/build15-dinners"
     sources = ", ".join(f"/assets/{dish}-{width}.avif {width}w" for width in (480, 800, 1200))
     return f'''<section class="overview-hero overview-width" aria-labelledby="hp-headline">
       <div class="hero-intro">
@@ -63,14 +63,14 @@ def shortcuts(locale):
          t("Save the date on the package. Pick a day to check it and turn on daily alerts.",
            "Guarda la fecha del envase, elige cuándo revisarlo y activa los avisos diarios.")),
         ("features", "receipt", "#review-receipt-photo", f"screens/{locale}/receipt-line-review-detail.webp", 1110, 1140,
-         t("Only one of the two cans of black beans arrived and can go in the pantry.",
-           "De las dos latas de frijoles negros del ticket, llegó una y se puede guardar."),
+         t("Review the printed grocery lines for black beans and tortillas before saving the receipt.",
+           "Revisa los renglones impresos de frijoles negros y tortillas antes de guardar el ticket."),
          t("Scan a grocery receipt", "Escanea un ticket del súper"),
          t("The receipt says two cans. Only one came home. Change it before you save.",
            "El ticket dice dos latas, pero solo llegó una. Corrige la cantidad antes de guardar.")),
         ("food", "voice", "#talk-or-type", f"screens/{locale}/pantry-use-review-detail-320.webp", 320, 335,
-         t("The pantry preview shows 6 tortillas left from the original 8.",
-           "La vista previa muestra que quedan 6 de las 8 tortillas que había en la alacena."),
+         t("After using two of eight, there are 6 tortillas left in the cupboard. Review before confirming.",
+           "Al usar dos tortillas, quedan 6 de las 8. Revisa el cambio antes de confirmar."),
          t("Say what you used", "Di lo que usaste"),
          t("“I used two tortillas.” See the new count before you save it. Typing works too.",
            "«Usé dos tortillas». Revisa cuántas quedan antes de guardar. También puedes escribirlo.")),
@@ -104,20 +104,20 @@ def dinner(locale):
     def t(en, es):
         return local(locale, en, es)
 
-    native = f"/assets/screens/{locale}/build14-pantry"
-    shot_alt = t("My Pantry shows cooked beans, rice and corn in the fridge and suggests a rice bowl.",
-                 "Mi despensa muestra huevos en el refri, tortillas en la despensa y una idea para preparar quesadillas de huevo revuelto.")
-    recipe = f"/assets/screens/{locale}/build14-recipe"
-    recipe_alt = t("Rice bowls for two call for 2 cups of cooked rice, 1 cup of cooked beans and ½ cup of corn.",
-                   "Las quesadillas para dos llevan cuatro huevos, cuatro tortillas y ½ taza de queso rallado.")
+    native = f"/assets/screens/{locale}/build15-pantry"
+    shot_alt = t("My Pantry asks what you have for dinner. Six eggs and four tortillas are entered.",
+                 "Mi despensa pregunta qué tienes para cenar. Hay seis huevos y cuatro tortillas.")
+    recipe = f"/assets/screens/{locale}/build15-recipe"
+    recipe_alt = t("Spinach and egg wraps for two in 15 minutes. Quesadillas need just half a cup of shredded cheese.",
+                   "Tacos de huevo con espinacas para dos en 15 minutos. Para las quesadillas solo falta media taza de queso rallado.")
     return f'''<section class="overview-width tonight-example" id="tonight" aria-labelledby="overview-tonight">
       <div class="tonight-copy">
         <p class="context-label">{t("Inside the iPhone app", "En la app para iPhone")}</p>
         <h2 id="overview-tonight">{t("Dinner is closer than you think.", "La cena ya está casi lista.")}</h2>
         <ol class="stock-story">
-          <li><strong>{t("Check the fridge", "Revisa el refri")}</strong><span>{t("You have cooked rice, beans and ¼ cup of corn.", "Tienes cuatro huevos en el refri y cuatro tortillas en la despensa.")}</span></li>
-          <li><strong>{t("Pick a dinner", "Elige una cena")}</strong><span>{t("The app suggests rice bowls with beans and corn. For two people, you’ll need ½ cup of corn.", "La app te sugiere quesadillas de huevo revuelto. Revisa la receta para dos.")}</span></li>
-          <li><strong>{t("Fill the gaps", "Completa tu lista")}</strong><span>{t("Review the difference and add just the missing ¼ cup of corn to your list.", "¿Te falta el queso? Revisa la cantidad y agrega solo ½ taza de queso rallado a tu lista.")}</span></li>
+          <li><strong>{t("Check the fridge", "Revisa el refri")}</strong><span>{t("Start with three foods. Enter six eggs, four tortillas and the spinach you can use.", "Empieza con tres alimentos. Anota seis huevos, cuatro tortillas y las espinacas que puedes usar.")}</span></li>
+          <li><strong>{t("Pick a dinner", "Elige una cena")}</strong><span>{t("With a stovetop, you can make spinach and egg wraps for two in 15 minutes.", "Si tienes estufa, puedes hacer tacos de huevo con espinacas para dos en 15 minutos.")}</span></li>
+          <li><strong>{t("Fill the gaps", "Completa tu lista")}</strong><span>{t("Prefer quesadillas? Review the missing ½ cup of shredded cheese before adding it to your list.", "¿Prefieres quesadillas? Solo te falta ½ taza de queso rallado. Revisa la cantidad antes de agregarla a la lista.")}</span></li>
         </ol>
         <a class="overview-text" href="{route("food",locale)}#pantry-dinner">{t("See how pantry dinners work", "Así encuentras una cena con tu despensa")} →</a>
       </div>
@@ -128,7 +128,7 @@ def dinner(locale):
         </a>
         <a class="recipe-screen" data-zoom data-zoom-alt="{escape(recipe_alt)}" href="{recipe}-1000.webp">
           <img src="{recipe}-360.webp" srcset="{recipe}-360.webp 360w, {recipe}-640.webp 640w" sizes="(max-width: 740px) 40vw, 14rem" width="360" height="782" loading="lazy" alt="{escape(recipe_alt)}">
-          <span>{t("Enlarge recipe", "Ampliar receta")} ↗</span>
+          <span>{t("Enlarge dinner ideas", "Ampliar ideas para cenar")} ↗</span>
         </a>
       </div>
     </section>'''
@@ -144,11 +144,11 @@ def plans(locale):
       <div class="overview-plan-pair">
         <article><h3>{t("Free", "Gratis")}</h3>
           <strong>{t("U.S. and Mexico", "México y EE. UU.")}</strong>
-          <p>{t("Plan meals on your own and send anyone a copy of your list. They can read it without the app.", "Planea tus cenas y manda una copia de tu lista a quien quieras, aunque no tenga la app.")}</p>
+          <p>{t("Find a 15-minute dinner, save three favorites and send a copy of your list to anyone, even without the app.", "Encuentra una cena de 15 minutos, guarda tres favoritas y manda una copia de la lista a quien quieras, aunque no tenga la app.")}</p>
           <a href="{route("free",locale)}">{t("What’s free", "Qué incluye el plan gratis")} →</a></article>
         <article><h3>{t("Household", "Hogar")}</h3>
-          <strong>{t("Planned for the U.S. at USD 49.99 a year. Only Free is planned for Mexico at launch.", "En EE. UU. el precio previsto es de USD 49.99 al año. En México solo está previsto el plan gratis al lanzamiento.")}</strong>
-          <p>{t("Two adults can plan dinners together. One can ask for extra groceries and the shopper decides what goes on the list.", "Dos personas adultas pueden planear las cenas juntas. Una pide lo que hace falta y quien va al súper decide qué agregar a la lista.")}</p>
+          <strong>{t("Planned for the U.S. at USD 24.99 a year. Only Free is planned for Mexico at launch.", "En EE. UU. el precio previsto es de USD 24.99 al año. En México solo está previsto el plan gratis al lanzamiento.")}</strong>
+          <p>{t("Up to two named adults can plan four dinners around busy nights, compare store trips and budget through payday.", "Hasta dos personas adultas designadas pueden acomodar cuatro cenas en la semana, comparar tiendas y planear gastos hasta la quincena.")}</p>
           <a href="{route("household",locale)}">{t("About the annual plan", "Conoce el plan anual")} →</a></article>
       </div>
     </div></section>'''

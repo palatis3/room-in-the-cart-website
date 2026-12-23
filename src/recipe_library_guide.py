@@ -66,20 +66,20 @@ def render(locale):
         return f'<a class="text-link" href="{route(key, locale)}">{t(en, es)} <span aria-hidden="true">→</span></a>'
 
     schedule = stories.guide_detail(locale, "serve-schedule",
-        t("The iPhone assigns one burner to beans from 5:40 to 5:50, then to rice until 6.",
-          "El iPhone asigna la misma hornilla a los frijoles de 5:40 a 5:50 y al arroz de 5:50 a 6."),
-        t("Another dinner at six, with one burner. Warm the beans first, then finish the rice.",
-          "Otra cena para las seis, con una sola hornilla. Calienta primero los frijoles y luego termina el arroz."),
-        t("View the one-burner schedule", "Ver el horario con una hornilla"))
+        t("Busy nights includes dinner hours, prep time and a switch to mark a conflict.",
+          "Noches ocupadas muestra el horario de la cena, el tiempo de preparación y una opción para marcar un conflicto."),
+        t("Have a busy evening? Check the time available before picking a recipe.",
+          "¿Tienes una noche ocupada? Revisa cuánto tiempo te queda antes de elegir la receta."),
+        t("View Busy nights", "Ver Noches ocupadas"))
     dinner_screen = stories.guide_preview(locale, "05-dinners-guide-detail.webp", "05-dinners.webp", (1126, t(580, 604)),
-        t("Dinners has a Dinner library for saved recipes and a This week view for planned meals.", "En Cenas puedes elegir Biblioteca de cenas para buscar tus recetas o Esta semana para ver qué vas a preparar."),
+        t("Dinners offers ideas for tonight, a place to save a recipe and bookmarked ideas.", "Cenas ofrece ideas para hoy, la opción de guardar una receta e ideas guardadas."),
         t("Open Dinner library to find a recipe you saved. Choose This week after you’ve picked a night to cook it.", "Abre Biblioteca de cenas para buscar una receta guardada. Elige Esta semana cuando ya tenga fecha en el menú."))
     reserved_screen = _capture(locale, t("batch-reserved-rice-full", "batch-reserved-rice-zoom"),
-        t("The shared planning screen shows one serving of rice set aside for lunch.",
-          "El plan de tres noches muestra una porción de Arroz apartada para el almuerzo."),
+        t("The sample week sets aside 200 g of rice for lunch before calculating the grocery list.",
+          "La semana de ejemplo aparta 200 g de arroz para el almuerzo antes de calcular la lista."),
         t("Enlarge the lunch hold", "Ampliar la reserva para el almuerzo"),
-        t("In this separate Household example, one serving of rice is already set aside for lunch when the shopper reviews three recipes.",
-          "En este otro ejemplo del plan Hogar, la persona que hace la compra ya apartó una porción de arroz para el almuerzo antes de revisar tres recetas."))
+        t("In this sample week, 200 g of rice are set aside for lunch before you plan the rest of the week.",
+          "En esta semana de ejemplo se apartan 200 g de arroz para el almuerzo antes de planear las demás comidas."))
 
     note_lines = (
         (t("1 cup dry lentils, rinsed", "1 taza de lentejas secas, enjuagadas"), t("Ingredient", "Ingrediente")),
@@ -116,7 +116,7 @@ def render(locale):
 </ol>
 <details class="rg-sorted" open><summary>{t("Elena’s soup, sorted for Sunday dinner", "La receta de Elena, lista para la cena del domingo")}</summary>
 <ul>{note}</ul><p>{t("Four servings · Source saved with the recipe", "Cuatro porciones · El mensaje queda guardado con la receta")}</p></details>
-<p>{t("With", "Con")} <a class="guide-plan-link" href="{route('free', locale)}#free-tools">{t("Free on iPhone", "el plan gratis para iPhone")}</a>{t(", bookmark several ideas. Pick one dinner for the repeat shortcut.", ", marca varias ideas como favoritas. Elige una cena para repetir con el acceso directo.")}</p>
+<p>{t("With", "Con")} <a class="guide-plan-link" href="{route('free', locale)}#free-tools">{t("Free on iPhone", "el plan gratis para iPhone")}</a>{t(", bookmark several ideas. Choose up to three favorites to reuse from Shop.", ", guarda varias ideas. Elige hasta tres cenas favoritas para reutilizarlas en Compras.")}</p>
 </div><div class="rg-example"><figure class="rg-letter"><figcaption>{t("Sample source · A message from Elena", "Mensaje de ejemplo · De tu tía Elena")}</figcaption>
 <p class="rg-letter-title">{t("Sunday lentil soup", "Sopa de lentejas del domingo")}</p>
 <blockquote>{t("“Rinse a cup of dry lentils. Four cups of broth, salt to taste. Simmer 25 minutes, then taste. Use the little blue pot.”", "«Enjuaga una taza de lentejas secas. Cuatro tazas de caldo, sal al gusto. Cuece a fuego lento 25 minutos y prueba. Usa la ollita azul».")}</blockquote><p class="rg-yield">{t("Makes four bowls.", "Salen cuatro platos.")}</p></figure>

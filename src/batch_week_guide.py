@@ -100,8 +100,8 @@ def render(locale):
 
     lunch_zoom = t("batch-reserved-rice-full.webp", "batch-reserved-rice-zoom.webp")
     screen = stories.guide_preview(locale, "batch-reserved-rice.webp", lunch_zoom, (780, 415),
-        t("The iPhone lists one serving of rice already set aside for lunch.", "Reservas existentes muestra una porción de arroz para el almuerzo."),
-        t("The same rule applies to rice. In this three-dinner plan, one serving is already set aside for lunch.", "Con el arroz pasa lo mismo. En este plan de tres cenas ya hay una porción apartada para el almuerzo."))
+        t("The sample week sets aside 200 g of rice for lunch before calculating the grocery list.", "La semana de ejemplo aparta 200 g de arroz para el almuerzo antes de calcular la lista."),
+        t("The same rule applies to rice. In this sample week, 200 g are already set aside for lunch.", "Con el arroz pasa lo mismo. En esta semana de ejemplo ya se apartaron 200 g para el almuerzo."))
     # Keep the soup example next to the action. Show the separate rice
     # screenshot alongside its actual task, reserving a serving in the app.
     pot = f"""<figure class="soup-serving">

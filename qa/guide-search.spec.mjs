@@ -86,7 +86,7 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
       }
     }
     for (const stem of ['pantry', 'dinners', 'shop']) {
-      const imageLink = page.locator(`.fl-screen[href$="/${locale}/build14-${stem}-1000.webp"]`);
+      const imageLink = page.locator(`.fl-screen[href$="/${locale}/build15-${stem}-1000.webp"]`);
       await expect(imageLink).toHaveCount(1);
       const screenshot = imageLink.locator('img');
       await screenshot.scrollIntoViewIfNeeded();

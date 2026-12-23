@@ -28,18 +28,18 @@ def render(locale):
         return f'<details{target}><summary>{t(en_title, es_title)}</summary><p>{t(en_text, es_text)}</p></details>'
 
     asset = f"/assets/screens/{locale}"
-    stock_alt = t("The cupboard inventory shows two units of black beans, three limes and eight tortillas.",
-                  "En la alacena hay dos unidades de frijoles negros, tres limones y ocho tortillas.")
-    receipt_alt = t("The black beans receipt line shows two printed, one received and one usable.",
-                    "El renglón de frijoles negros indica dos unidades impresas en el ticket, una recibida y una aprovechable.")
-    use_alt = t("Tortillas in the cupboard. Previously recorded, 8 units. Amount used, 2 units. After this change, 6 units.",
-                "Tortillas en la alacena. Registro anterior, 8 unidades. Cantidad utilizada, 2 unidades. Después del cambio, 6 unidades.")
-    fridge_alt = t("My Pantry lists one cup of cooked beans, two cups of cooked rice and a quarter cup of corn in the fridge.",
-                   "Mi despensa muestra cuatro huevos en el refrigerador y cuatro tortillas en la despensa.")
+    stock_alt = t("My Pantry lists tortillas, limes and black beans.",
+                  "Mi despensa muestra tortillas, limones y frijoles negros.")
+    receipt_alt = t("Review the printed grocery lines for black beans and tortillas before saving the receipt.",
+                    "Revisa los renglones impresos de frijoles negros y tortillas antes de guardar el ticket.")
+    use_alt = t("After using two of eight, there are 6 tortillas left in the cupboard. Review before confirming.",
+                "Al usar dos tortillas, quedan 6 de las 8. Revisa el cambio antes de confirmar.")
+    fridge_alt = t("My Pantry asks what you have for dinner. Six eggs and four tortillas are entered.",
+                   "Mi despensa pregunta qué tienes para cenar. Hay seis huevos y cuatro tortillas.")
     # Lossless WebP from the Build14-Shopper-Audit simulator walkthroughs.
     # A unit is one tub in this example. The pantry list, detail and link show the same batch.
-    freezer_alt = t("My Pantry shows three units of lentil soup in the freezer.",
-                    "En Mi despensa hay tres unidades de sopa de lentejas en el congelador.")
+    freezer_alt = t("The form for recording food and choosing where you keep it.",
+                    "Formulario para anotar un alimento y elegir dónde lo guardas.")
     freezer_width, freezer_height = (720, 320)
     stock_action = t("Enlarge the iPhone screen", "Ampliar la pantalla del iPhone")
     use_action = t("Open the full iPhone review", "Ver la revisión completa en el iPhone")
@@ -60,14 +60,14 @@ def render(locale):
     ]
 
     shelf_photo = stories.guide_detail(locale, "cupboard-reference",
-        t("A cupboard photo dated December 8, 2026 shows jars of rice, lentils and pasta.",
-          "La foto de la alacena del 8 de diciembre de 2026 muestra frascos de arroz, lentejas y pasta."),
-        t("The rice was on the shelf on December 8. The date helps you decide whether to check again.",
-          "El arroz estaba en la alacena el 8 de diciembre. La fecha te ayuda a decidir si conviene volver a revisar."),
-        t("See the shelf photo on iPhone", "Ver la foto del estante en el iPhone"))
+        t("Pantry tools includes Shelf photos near Named pantry places.",
+          "En Herramientas de la despensa, Fotos de los estantes aparece junto a Ubicaciones con nombre."),
+        t("Use the saved count as a starting point. If you cooked yesterday, check what’s still there.",
+          "Empieza con la cantidad guardada. Si cocinaste ayer, revisa cuánto queda."),
+        t("See Shelf photos in Pantry tools", "Ver Fotos de los estantes"))
     fridge_hint = stories.guide_preview(locale, "pantry-while-typing-detail.webp", "pantry-while-typing.webp", (720, 480),
-        t("Spinach in the fridge. One unit available, none reserved. Quantity last confirmed December 9.", "Espinacas en el refri. Una unidad disponible, ninguna apartada. Cantidad confirmada el 9 de diciembre."),
-        t("Typing spinach brings up the fridge batch and the date you last counted it.", "Al escribir «espinacas», aparece el lote del refri con la fecha de tu último recuento."))
+        t("Shop shows spinach in the list preview below the grocery entry field.", "Compras muestra espinacas en la lista debajo del campo para agregar productos."),
+        t("Spinach is on the list. Check what you have at home before you buy another bag.", "Ya hay espinacas en la lista. Revisa cuánto queda en casa antes de comprar otra bolsa."))
     opening = stories.intro(locale, "food",
         t("What’s left in my kitchen?", "¿Qué me queda en casa?"),
         t("Type spinach on your iPhone list to see the bag you counted in the fridge. Used some since then? Try the tortilla example to see how to update a count.",
@@ -124,10 +124,10 @@ def render(locale):
 {link("meals", "Find a dinner with three ingredients", "Busca una cena con tres ingredientes", "#ingredient-dinners")}</div>
 {link("library", "Find a dinner in your recipe library", "Busca una cena en tu recetario")}</div>
 <figure class="pickup-capture food-fridge guide-handset">
-<a data-zoom href="{asset}/build14-pantry-1000.webp" data-zoom-alt="{escape(fridge_alt)}">
-<div class="pickup-frame"><img {screen_sources(locale, "build14-pantry", "(max-width: 400px) 82vw, 316px", (360, 640, 1000))} width="1320" height="2868" loading="lazy" decoding="async" alt="{escape(fridge_alt)}"></div>
-<span>{t("See the fridge on iPhone", "Ver el refri en el iPhone")} <span aria-hidden="true">↗</span></span></a>
-<figcaption>{t("In this fridge, one cup of cooked beans is enough for the tacos. The rice and corn can wait for tomorrow.", "En este otro ejemplo hay cuatro huevos en el refri y cuatro tortillas en la despensa. La app sugiere quesadillas de huevo revuelto.")}</figcaption></figure></section>
+<a data-zoom href="{asset}/build15-pantry-1000.webp" data-zoom-alt="{escape(fridge_alt)}">
+<div class="pickup-frame"><img {screen_sources(locale, "build15-pantry", "(max-width: 400px) 82vw, 316px", (360, 640, 1000))} width="1320" height="2868" loading="lazy" decoding="async" alt="{escape(fridge_alt)}"></div>
+<span>{t("See the three foods on iPhone", "Ver los tres alimentos en el iPhone")} <span aria-hidden="true">↗</span></span></a>
+<figcaption>{t("Another way to start dinner is with three foods. Enter eggs, tortillas and spinach to see what you can cook.", "También puedes empezar con tres alimentos. Anota huevos, tortillas y espinacas para ver qué puedes cocinar.")}</figcaption></figure></section>
 <section class="pickup-block food-freezer" id="freezer-inventory" aria-labelledby="freezer-inventory-title"><div><p class="pickup-kicker">{t("My Pantry · Freezer", "Mi despensa · Congelador")}</p>
 <h2 id="freezer-inventory-title">{t("Count the freezer one drawer at a time", "Revisa el congelador cajón por cajón")}</h2>
 <p>{t("When you record leftovers, enter the ingredients you used. Count the portions you put away and choose Freezer. In Named pantry places, give the freezer and drawer names you can search for later.",
