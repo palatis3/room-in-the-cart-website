@@ -30,8 +30,8 @@ def render(locale):
     review_width, review_height = t((840, 689), (1120, 869))
 
     oats = stories.guide_preview(locale, "oats-substitute-detail.webp", "oats-substitute.webp", (720, 480),
-        t("A shared request for oats shows that the requester accepted plain store-brand oats as a substitute.", "En la solicitud compartida, la persona que pidió avena aceptó avena natural de la marca del súper como sustituto."),
-        t("The person who asked for oats approved the store brand.", "Quien pidió avena aceptó la marca del súper."))
+        t("An adult reviews a grocery request and its effect on the shared checkout total.", "Una persona adulta revisa una solicitud y cómo afecta el total de la compra compartida."),
+        t("Before adding a new pack, check what it would cost at checkout.", "Antes de agregar otro paquete, revisa cuánto pagarías en caja."))
     actions = link("list", "Open my list in Store mode", "Abrir mi lista para copiar", "#store-mode")
     actions += f"""<nav class="sl-jumps" aria-label="{t("Live list", "Lista en vivo")}"><a href="#picking">{t("Try the shared-list example", "Probar el ejemplo de la lista")}</a></nav>"""
     art = '<div class="gg-share-art"><img src="/assets/grocery-pear-share.webp" width="480" height="480" alt=""></div>'

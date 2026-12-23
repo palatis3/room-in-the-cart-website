@@ -111,8 +111,8 @@ def phone_story(locale):
         <p>{t("Say or type “I used two tortillas.” Check the new count before you save it. Next time you look for dinner, the app starts with what’s left.",
               "Di o escribe «Usé dos tortillas». Revisa cuántas quedan antes de guardar. La próxima vez, busca cenas con lo que aún tienes.")}</p>
         <a class="hp-text-link" href="{route("food",locale)}#talk-or-type">{t("See how to update the pantry", "Ver cómo actualizar la despensa")} →</a>
-        <a class="hp-phone" href="{screen}/build14-dinners-1000.webp" data-zoom data-zoom-alt="{alt}">
-          <img loading="lazy" src="{screen}/build14-dinners-360.webp" srcset="{image_set(screen + '/build14-dinners', (240,360,640), 'webp')}" sizes="auto, 240px" width="360" height="782" alt="{alt}">
+        <a class="hp-phone" href="{screen}/build15-dinners-1000.webp" data-zoom data-zoom-alt="{alt}">
+          <img loading="lazy" src="{screen}/build15-dinners-360.webp" srcset="{image_set(screen + '/build15-dinners', (240,360,640), 'webp')}" sizes="auto, 240px" width="360" height="782" alt="{alt}">
           <span>{t("See dinner ideas on iPhone", "Ver ideas para cenar en el iPhone")} ↗</span>
         </a>
       </div>
@@ -143,8 +143,8 @@ def plans(locale, app_store):
         <article>
           <p class="hp-kicker">{t("Free on iPhone", "Plan gratis para iPhone")}</p>
           <h3>{t("Keep taco night handy.", "Guarda tu noche de tacos.")}</h3>
-          <p>{t("Save one dinner to repeat. Use your list offline. You can send a copy, but later edits stay on your phone.",
-                "Guarda una cena para repetirla. Usa tu lista sin conexión. Puedes mandar una copia. Los cambios que hagas después solo se ven en tu iPhone.")}</p>
+          <p>{t("Keep up to three favorite dinners. Use your list offline. You can send a copy, but later edits stay on your phone.",
+                "Guarda hasta tres cenas favoritas. Usa tu lista sin conexión. Puedes mandar una copia. Los cambios que hagas después solo se ven en tu iPhone.")}</p>
           <strong>{t("No account or subscription needed", "Sin cuenta ni suscripción")}</strong>
           <details id="list-copy" data-language-detail><summary>{t("What does a friend get?", "¿Qué recibe la otra persona?")}</summary>
             <p>{t("A dated copy. If you check off the tortillas later, your friend’s copy stays the same.", "Una copia con fecha. Si después marcas las tortillas, la copia que mandaste sigue igual.")}</p>
@@ -156,7 +156,7 @@ def plans(locale, app_store):
           <h3>{t("Plan together, then reuse the week.", "Armen un menú para repetirlo.")}</h3>
           <p>{t("Up to two named adults can plan dinners together. When plans change, the shopper checks what to take off the list.",
                 "Hasta dos personas adultas registradas pueden planear juntas. Si cambia el menú, quien hace el súper revisa qué quitar de la lista.")}</p>
-          <strong>{t("Planned US price · $49.99 a year. Unavailable in Mexico.", "Aún no se puede contratar en México. Precio previsto en EE. UU. de USD 49.99 al año.")}</strong>
+          <strong>{t("Planned US price · $24.99 a year. Unavailable in Mexico.", "Aún no se puede contratar en México. Precio previsto en EE. UU. de USD 24.99 al año.")}</strong>
           <details id="skip-dinner" data-language-detail><summary>{t("What if Thursday’s tacos are off?", "¿Y si cancelan los tacos del jueves?")}</summary>
             <p data-skip-result data-gap="{t('The shopper can remove the extra {n} tortillas after checking the change.', 'Quien hace el súper puede quitar las {n} tortillas extra tras revisar el cambio.')}"
               data-covered="{t('No extra tortillas were needed, so there’s nothing to remove.', 'No faltaban tortillas. No hay nada que quitar de la lista.')}">{t("The shopper can remove the two extra tortillas after checking the change.", "Quien hace el súper puede quitar las dos tortillas extra tras revisar el cambio.")}</p>

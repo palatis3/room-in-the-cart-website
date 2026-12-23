@@ -93,8 +93,8 @@ for (const lang of ['en','es']) {
     const membership = article.locator(id('household'));
     await membership.locator('summary').click();
     await expect(membership.locator('p').first()).toContainText(mx
-      ? /gratis.*México.*no puedes contratar.*USD 49\.99 al año.*Apple/
-      : /free.*U\.S\. and Mexico.*USD 49\.99 per year.*unavailable.*Mexico.*Apple/);
+      ? /gratis.*México.*no puedes contratar.*USD 24\.99 al año.*Apple/
+      : /free.*U\.S\. and Mexico.*USD 24\.99 per year.*unavailable.*Mexico.*Apple/);
     await expect(membership.locator('a[href$="#compare-plans"]')).toHaveAttribute('href',
       'https://roominthecart.com' + (mx ? '/es/plan-gratis/' : '/free/') + '#compare-plans');
     await search.fill(mx ? 'contactar a soporte' : 'contact support');

@@ -23,7 +23,7 @@ function cards(locale) {
       headline: t('What’s next on|your list?', '¿Qué sigue en|tu lista?'),
       caption: t('Check the pantry, pick a dinner and see what’s left to buy.',
         'Revisa la despensa, elige la cena y ve qué te falta comprar.'),
-      ...phone('build14-pantry-640'),
+      ...phone('build15-pantry-640'),
     },
     food: {
       tone: 'leaf', pear: 'detective', label: guide,
@@ -59,7 +59,7 @@ function cards(locale) {
       headline: t('What’s left|for dinner?', '¿Qué queda|para la cena?'),
       caption: t('Six wraps came home. Save two for lunch and use four for dinner.',
         'Llegaron seis tortillas. Aparta dos para el almuerzo y usa cuatro para la cena.'),
-      ...phone('pickup-allocation-720'),
+      type: 'detail', image: `screens/${locale}/pickup-arrival-720.webp`,
     },
     receipt: {
       tone: 'apricot', pear: 'detective', label: guide,

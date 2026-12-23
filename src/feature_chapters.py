@@ -27,38 +27,38 @@ CHAPTERS = {
 # this map is caught at build time, before an item can vanish from either page.
 SECTIONS = {
     "pantry": (
-        ("Add and find food", "Agregar y encontrar alimentos", "food-by-location count-one-shelf scan-package pantry-spreadsheet shelf-reference"),
+        ("Add and find food", "Agregar y encontrar alimentos", "food-by-location count-one-shelf quick-pantry-check scan-package pantry-spreadsheet shelf-reference"),
         ("Keep track of what’s left", "Llevar la cuenta de lo que queda", "talk-or-type check-remaining-amount reserve-food restock-staples"),
-        ("Choose what to use next", "Elegir qué usar primero", "what-can-i-make printed-package-date check-a-food-date spinach-history"),
+        ("Choose what to use next", "Elegir qué usar primero", "what-can-i-make three-foods printed-package-date check-a-food-date spinach-history"),
     ),
     "recipes": (
-        ("Save an idea", "Guardar una idea", "save-recipe-from-photo import-recipe-link import-recipe-collection plan-three-dinners saved-dinner-proposal"),
-        ("Check the ingredients", "Revisar los ingredientes", "match-pantry-ingredients covered-ingredients remember-ingredient recipe-preferences"),
-        ("Choose when to cook", "Elegir cuándo cocinar", "reschedule-dinner prep-calendar"),
+        ("Save an idea", "Guardar una idea", "save-recipe-from-photo favorite-dinners import-recipe-link import-recipe-collection plan-three-dinners saved-dinner-proposal"),
+        ("Check the ingredients", "Revisar los ingredientes", "match-pantry-ingredients covered-ingredients recipe-pack-cost remember-ingredient recipe-preferences"),
+        ("Choose when to cook", "Elegir cuándo cocinar", "reschedule-dinner busy-nights no-shopping-dinner prep-calendar compare-four-nights"),
     ),
     "shopping": (
-        ("Write the list", "Hacer la lista", "message-to-shopping-list enter-list reuse-shopping-list pantry-while-typing send-list-copy"),
-        ("Compare prices", "Comparar precios", "compare-pack-sizes compare-two-stores grocery-price-book same-pack check-a-coupon"),
+        ("Write the list", "Hacer la lista", "message-to-shopping-list enter-list product-backup reuse-shopping-list pantry-while-typing send-list-copy ask-at-home"),
+        ("Compare prices", "Comparar precios", "compare-pack-sizes compare-two-stores compare-store-trips grocery-price-book same-pack check-pack-changes check-a-coupon"),
         ("In the aisle", "En el pasillo", "partial-pick list-by-aisle find-at-this-stop package-photo awake-in-store trip-priority next-stop"),
-        ("Before checkout", "Antes de pagar", "picked-subtotal check-spending-cap one-checkout-change weekly-budget"),
+        ("Before checkout", "Antes de pagar", "picked-subtotal check-spending-cap trim-cart one-checkout-change weekly-budget"),
     ),
     "cooking": (
         ("At the stove", "Al cocinar", "follow-recipe-steps split-an-ingredient read-step-aloud cooking-timers cooking-step-note offer-cooking-step"),
-        ("After the meal", "Después de comer", "record-ingredients-used correct-cooking count-leftovers smaller-dinner batch-cooking shared-leftover-portions"),
+        ("After the meal", "Después de comer", "record-ingredients-used correct-cooking count-leftovers leftover-labels smaller-dinner batch-cooking shared-leftover-portions"),
     ),
     "pickup": (
         ("Review the receipt", "Revisar el ticket", "review-receipt-photo finish-receipt-draft receipt-again receipt-prices repeat-receipt"),
-        ("Check the order", "Revisar el pedido", "prepare-retailer-order record-shortages compare-replacement-offers track-a-refund"),
-        ("Adjust dinner", "Ajustar la cena", "short-pickup-portions choose-backup-dinner dinner-carryover share-cooking-notes"),
+        ("Check the order", "Revisar el pedido", "prepare-retailer-order record-shortages compare-replacement-offers track-a-refund missing-discount"),
+        ("Adjust dinner", "Ajustar la cena", "short-pickup-portions choose-backup-dinner repair-this-week dinner-carryover share-cooking-notes"),
     ),
     "records": (
-        ("Look something up", "Consultar compras anteriores", "actual-price saved-comparisons pickup-history confirmed-order-change"),
+        ("Look something up", "Consultar compras anteriores", "actual-price recurring-shop saved-comparisons plan-to-payday pickup-history discard-reminders confirmed-order-change"),
         ("Keep a copy", "Guardar una copia", "export-records recover-records"),
         ("Use other iPhone tools", "Usar otras herramientas del iPhone", "dinner-widget copy-reminders add-dinner-to-calendar"),
     ),
     "household": (
         ("Understand access", "Saber quién tiene acceso", "plan-privately assign-planners choose-what-to-share"),
-        ("Plan the week", "Planear la semana", "repeat-dinner-rotation compare-dinner-plans three-dinners-one-basket change-saved-week cost-of-saved-week propose-meal"),
+        ("Plan the week", "Planear la semana", "repeat-dinner-rotation compare-dinner-plans three-dinners-one-basket change-saved-week cost-of-saved-week propose-meal agree-on-dinners"),
         ("Coordinate a grocery trip", "Coordinar una ida al súper", "request-groceries oats-substitute shared-grocery-list ask-about-cupboard matching-requests last-call"),
     ),
     "settings": (

@@ -22,8 +22,8 @@ def render(locale):
     def link(key, en, es, fragment=""):
         return f'<a class="text-link" href="{route(key, locale)}{fragment}">{escape(t(en, es))} <span aria-hidden="true">→</span></a>'
 
-    partial_alt = t("Three cans of black beans requested, two picked and one still needed.",
-                    "Se pidieron tres latas de frijoles negros. Hay dos en el carrito y falta una.")
+    partial_alt = t("Two cans of black beans are in the cart and one can is still needed.",
+                    "Hay dos latas de frijoles negros en el carrito y todavía falta una por comprar.")
     asset = f"/assets/screens/{locale}/08-beans-partial"
     steps = (
         (t("Start a private list", "Crea tu lista privada"),
@@ -37,8 +37,8 @@ def render(locale):
            "Marca la leche como motivo de tu compra. Si terminas sin marcarla, puedes regresar por ella o dejarla en la lista.")),
     )
     walk = "".join(f'<li><h3>{escape(title)}</h3><p>{escape(body)}</p></li>' for title, body in steps)
-    aisle_alt = t("The Shop in store screen lists eggs, avocados, plain yogurt and tomatoes still to pick.",
-          "La pantalla de compras en tienda muestra huevo, aguacates, yogur natural y jitomates pendientes.")
+    aisle_alt = t("Six groceries to pick in the store, including eggs, limes and spinach.",
+          "Seis productos por recoger en la tienda, entre ellos huevos, limones y espinacas.")
     aisle = f'''<figure class="fg-device guide-handset">
 <a data-zoom href="/assets/screens/{locale}/04-in-store.webp" data-zoom-alt="{escape(aisle_alt)}">
 <img {screen_sources(locale, "04-in-store", "(max-width: 400px) 82vw, 316px")} width="1206" height="2622" loading="lazy" decoding="async" alt="{escape(aisle_alt)}">
@@ -51,7 +51,7 @@ def render(locale):
         ("MXN", "$20", "$36", "$40", "$4", "$4", "$32"),
     )
     milk_reminder = stories.guide_preview(locale, "trip-priority-detail.webp", "trip-priority.webp", (720, 480),
-        t("Milk is still on your list. Review item, keep on list and finish, or keep shopping.", "La leche sigue en la lista. Puedes revisar el artículo, dejarlo en la lista y terminar o seguir comprando."),
+        t("In-store list with milk under Dairy and six groceries still to pick.", "Lista en la tienda con leche en Lácteos y seis productos por recoger."),
         t("Milk is still unchecked. Choose Keep shopping to go back for it.", "La leche sigue pendiente. Toca Seguir comprando para volver por ella."))
     opening = stories.intro(locale, "shopping",
         t("Did you remember the milk?", "¿Te acordaste de la leche?"),

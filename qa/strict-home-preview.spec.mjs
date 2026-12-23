@@ -9,13 +9,13 @@ for (const [locale, path, shopping] of [
     await page.goto(path);
     await expect(page.locator('.hero-intro .context-label')).toHaveText(es ? 'Gratis en tu navegador · Sin cuenta' : 'Free in your browser · No account needed');
     await expect(page.locator('.hero-scene .phone-caption')).toHaveText(es ? 'Vista previa en iPhone' : 'iPhone preview');
-    await expect(page.locator('.overview-photo img')).toHaveAccessibleName(es ? /Quesadillas de huevo/ : /Rice with black beans/);
-    await expect(page.locator('.capability-receipt img')).toHaveAccessibleName(es ? /frijoles negros/ : /black beans/);
+    await expect(page.locator('.overview-photo img')).toHaveAccessibleName(es ? /Quesadillas de huevo/ : /Egg quesadillas/);
+    await expect(page.locator('.capability-receipt img')).toHaveAccessibleName(es ? /renglones impresos/ : /printed grocery lines/);
     await expect(page.locator('.capability-voice img')).toHaveAccessibleName(es ? /quedan 6 de las 8/ : /6 tortillas left/);
     await expect(page.locator('.kitchen-chef')).toHaveAttribute('alt', '');
     const phone = page.locator('.hero-phone');
     await expect(phone).toHaveAccessibleName(es ? /Ampliar.*iPhone/ : /Enlarge.*iPhone/);
-    await expect(phone).toHaveAttribute('href', new RegExp('/' + locale + '/build14-dinners-1000.webp$'));
+    await expect(phone).toHaveAttribute('href', new RegExp('/' + locale + '/build15-dinners-1000.webp$'));
     for (const [width,height] of [[320,568],[360,780],[390,844],[430,932],[760,1000],[768,1024],[1024,768],[1440,960]]) {
       await page.setViewportSize({width,height});
       await page.evaluate(() => document.fonts.ready);
@@ -61,7 +61,7 @@ for (const [locale, path, shopping] of [
     const viewer = page.locator('#screen-dialog');
     for (const [selector, stem] of [['.hero-phone','dinners'], ['.recipe-screen','recipe']]) {
       const link = page.locator(selector);
-      const filename = '/' + locale + '/build14-' + stem + '-1000.webp';
+      const filename = '/' + locale + '/build15-' + stem + '-1000.webp';
       expect(await page.evaluate(suffix => performance.getEntriesByType('resource').some(r => r.name.endsWith(suffix)),filename)).toBe(false);
       if (stem === 'dinners') await link.locator('.expand-icon').click();
       else await link.press('Enter');
@@ -72,7 +72,7 @@ for (const [locale, path, shopping] of [
       await expect(viewer).toBeHidden();
       await expect(link).toBeFocused();
     }
-    await expect(page.locator('.stock-story li').last()).toContainText(es ? '½ taza de queso' : '¼ cup of corn');
+    await expect(page.locator('.stock-story li').last()).toContainText(es ? '½ taza de queso' : '½ cup of shredded cheese');
     for (const img of await page.locator('.overview-cards img').all()) {
       await img.scrollIntoViewIfNeeded();
       const error = await img.evaluate(async element => {

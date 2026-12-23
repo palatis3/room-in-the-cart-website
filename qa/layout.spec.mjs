@@ -257,8 +257,8 @@ for (const [index, locale] of locales.entries()) {
       .toHaveAttribute('href', pages.food[index] + '#pantry-dinner');
     const phone = tonight.locator('.overview-screen').getByRole('img');
     await expect(phone).toBeVisible();
-    await expect(phone).toHaveAttribute('src', new RegExp(`/screens/${locale}/build14-pantry-360\\.webp$`));
-    await expect(phone).toHaveAccessibleName(index ? /huevos.*tortillas/i : /beans.*rice.*corn/i);
+    await expect(phone).toHaveAttribute('src', new RegExp(`/screens/${locale}/build15-pantry-360\\.webp$`));
+    await expect(phone).toHaveAccessibleName(index ? /huevos.*tortillas/i : /eggs.*tortillas/i);
     const plans = page.locator('#household');
     for (const path of [pages.free[index], pages.household[index]]) {
       const link = plans.locator(`a[href="${path}"]`);
@@ -446,11 +446,11 @@ for (const [index, locale] of locales.entries()) {
   test(`app evidence and recipe imports are available alongside their tasks in ${locale}`, async ({ page, context }) => {
     for (const [route, screen, before] of [
       [pages.shop[index], '08-beans-partial', '#worksheet'],
-      [pages.inventory[index], 'build14-pantry', '#worksheet'],
+      [pages.inventory[index], 'build15-pantry', '#worksheet'],
       [pages.receipts[index], 'receipt-line-review', 'h1'],
     ]) {
       await openPage(page, route);
-      const zoomStem = screen === 'build14-pantry' ? 'build14-pantry-1000' : screen;
+      const zoomStem = screen === 'build15-pantry' ? 'build15-pantry-1000' : screen;
       const source = `main figure a[data-zoom][href$="/screens/${locale}/${zoomStem}.webp"] img`;
       const img = page.locator(source).first();
       await expect(img).toHaveAttribute('src', new RegExp('/screens/' + locale + '/' + screen));
@@ -622,7 +622,7 @@ test.describe('progressive enhancement', () => {
       await openPage(page, pages.home[index]);
       const dinner = page.locator('#tonight');
       await expect(dinner.getByRole('listitem')).toHaveCount(3);
-      await expect(dinner).toContainText(index ? /quesadillas/ : /rice bowls/);
+      await expect(dinner).toContainText(index ? /tacos de huevo/ : /spinach and egg wraps/);
       for (const name of ['.overview-screen','.recipe-screen']) {
         await expect(dinner.locator(name).getByRole('img')).toBeVisible();
       }

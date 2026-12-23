@@ -45,8 +45,8 @@ for (const m of markets) {
     await expect(page.locator('[data-web-match]')).toHaveAttribute('href', await page.locator('#task-list').getAttribute('href'));
     await page.locator('[data-clear]').click();
     const tasks = page.locator('.fl-feature:visible');
-    await expect(tasks).toHaveCount(100);
+    await expect(tasks).toHaveCount(119);
     const ids = await tasks.evaluateAll(rows => rows.map(row => row.id));
-    expect(new Set(ids).size).toBe(100);
+    expect(new Set(ids).size).toBe(119);
   });
 }

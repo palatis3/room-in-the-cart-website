@@ -8,7 +8,7 @@ for (const locale of ['en-US', 'es-MX']) {
 
   test('the inventory distinguishes three iPhone locations from the printable sheet in ' + locale, async ({page}) => {
     await page.goto(path('/iphone/food-inventory/'));
-    for (const [section, stem] of [['.food-phone', '01-pantry'], ['.food-fridge', 'build14-pantry-1000'], ['.food-frozen', 'pantry-freezer']]) {
+    for (const [section, stem] of [['.food-phone', '01-pantry'], ['.food-fridge', 'build15-pantry-1000'], ['.food-frozen', 'pantry-freezer']]) {
       const link = page.locator(section + ' a[data-zoom]');
       await expect(link).toHaveAttribute('href', new RegExp('/screens/' + locale + '/' + stem + '[.]webp$'));
       await link.scrollIntoViewIfNeeded();

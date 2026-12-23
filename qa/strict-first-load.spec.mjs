@@ -72,7 +72,7 @@ for (const market of ['en-US','es-MX']) {
           }
           if (tool.path === '/features/') {
             const tasks = await page.locator('.fl-task li').count();
-            await expect(page.locator('.fl-count')).toContainText('100');
+            await expect(page.locator('.fl-count')).toContainText('119');
             await expect(page.locator('.fl-count')).toContainText('· ' + tasks + ' ');
           } else {
             await expect(page.locator(tool.example)).toBeHidden();
@@ -91,7 +91,7 @@ for (const market of ['en-US','es-MX']) {
       await expect(page.locator(tool.ready)).toBeHidden();
       await expect(page.locator(tool.example).first()).toBeVisible();
       if (tool.path === '/features/') {
-        await expect(page.locator('.fl-feature')).toHaveCount(100);
+        await expect(page.locator('.fl-feature')).toHaveCount(119);
         await page.locator(tool.example).first().click();
       } else {
         await page.locator(tool.control).click();

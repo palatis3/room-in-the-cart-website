@@ -152,7 +152,7 @@ for (const [lang,root,directory,guideName,backName,trip] of [
       await openGuides();
       await expect(input).toHaveValue('');
       await expect(page.locator('#fl-other-title')).toBeFocused();
-      await expect(page.locator('.fl-feature:visible')).toHaveCount(100);
+      await expect(page.locator('.fl-feature:visible')).toHaveCount(119);
     }
   });
 }

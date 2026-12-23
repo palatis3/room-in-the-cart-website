@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const markets = [
-  { home: '/', lang: 'en-US', dinner: 'rice bowls', pantry: '/iphone/food-inventory/' },
-  { home: '/es/', lang: 'es-MX', dinner: 'quesadillas de huevo revuelto', pantry: '/es/iphone/inventario-de-alimentos/' },
+  { home: '/', lang: 'en-US', dinner: 'spinach and egg wraps', pantry: '/iphone/food-inventory/' },
+  { home: '/es/', lang: 'es-MX', dinner: 'tacos de huevo con espinacas', pantry: '/es/iphone/inventario-de-alimentos/' },
 ];
 
 for (const [index, m] of markets.entries()) {
