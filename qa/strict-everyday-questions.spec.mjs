@@ -24,6 +24,12 @@ for (const locale of ['en','es']) {
     ['scale-recipe','#card-servings','Adjust my recipe for more people','¿Cómo cambio las porciones de mi receta?'],
     ['household-invite','#compare-plans','Invited to a household from Mexico. Who pays?', 'Me invitaron a Hogar desde México, ¿necesito pagar?'],
     ['share-list','#web-copy','Can I send my list for free?','¿Puedo mandar mi lista sin pagar?'],
+    ['household','#compare-plans','Is it free?', '¿Es gratis?'],
+    ['household','#compare-plans','How much is Household per year?', '¿Cuánto vale el plan?'],
+    ['share-list','#web-copy','How much to share a list?', '¿Cuánto cuesta compartir una lista?'],
+    ['past-price','#pb-paid','How much did I pay for eggs?', '¿Cuánto pagué por los huevos?'],
+    ['share-list','#web-copy','Does it cost money to share my list?', '¿Cuánto cuesta compartir mi lista con mi pareja?'],
+    ['recovery','#receipt-interruption','How much was my last shopping list?', '¿Cuánto me costó la última lista del súper?'],
   ];
 
   test('questions lead to the right grocery, order or subscription action · ' + locale,async ({page}) => {

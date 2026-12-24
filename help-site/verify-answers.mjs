@@ -8,7 +8,8 @@ const tasks = {
     ['barcode',['barcode','barcode won’t scan'],['type the digits'],'../privacy?lang=en#barcode-en'],
     ['currency',['pesos','dollars','Can I estimate my grocery list in pesos?'],['USD or MXN'],'https://roominthecart.com/tools/grocery-cost-estimator/#trip-estimator'],
     ['household', ['How much does the plan cost in Mexico?', 'Is it free in Mexico?', 'Can I subscribe to Household in Mexico?', 'Can I buy the plan in pesos?', 'How much is the plan in Mexico?',
-      'How much does it cost in Mexico?', 'How much is it a year?'],
+      'How much does it cost in Mexico?', 'How much is it a year?', 'How much is Household per year?',
+      'How much is the app?', 'Is it free?', 'How much per month?'],
       ['will be free in the U.S. and Mexico', 'USD 24.99 per year in the U.S.', 'New subscriptions are unavailable in the Mexico App Store'],
       'https://roominthecart.com/free/#compare-plans'],
     ['share-list', ['Can I send my list via WhatsApp?', 'Can I share my grocery list on WhatsApp?', 'Do I need to pay to share a list?', 'How much does it cost to share a grocery list?'],
@@ -26,7 +27,9 @@ const tasks = {
     ['barcode',['código de barras','no lee el codigo de barras'],['escribe los números'],'../privacy?lang=es#barcode-es'],
     ['currency',['pesos','dólares','¿Puedo calcular mi lista en pesos?'],['MXN o USD'],'https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator'],
     ['household', ['¿Cuánto cuesta el plan en México?', '¿Es gratis en México?', '¿Puedo contratar Hogar en México?', 'Comprar el plan en pesos', 'cual es el precio del plan en pesos',
-      '¿Cuánto cuesta en México?', '¿Cuánto cuesta al año?'],
+      '¿Cuánto cuesta en México?', '¿Cuánto cuesta al año?', '¿Cuánto vale el plan?',
+      '¿Cuánto cobran por el plan?', '¿Cuánto sale el plan Hogar?', '¿Qué precio tiene el plan?',
+      '¿Es gratis?', '¿Cuánto al mes?'],
       ['será gratis en México y EE. UU.', 'En la App Store de México no puedes contratar el plan Hogar', 'El precio previsto en EE. UU. es de USD 24.99 al año'],
       'https://roominthecart.com/es/plan-gratis/#compare-plans'],
     ['share-list', ['¿Puedo enviar mi lista por WhatsApp?', '¿Cómo mando mi lista del súper por WhatsApp?', '¿Cuánto cuesta compartir una lista?', '¿Hay que pagar para enviar una lista del súper?'],
@@ -101,13 +104,18 @@ export async function verifyHelpAnswers(browser, base) {
       for (const [query, answer] of [
         [mx ? '¿Cuánto cuesta mi lista compartida?' : 'How much does my shared list cost?', 'estimate-list'],
         [mx ? 'costo de envío' : 'delivery fee', 'receipt-fee'],
+        [mx ? '¿Cuánto pagué por los huevos?' : 'How much did I pay for eggs?', 'past-price'],
       ]) {
         await search.fill(query);
         await expect(visible.first(), query).toHaveAttribute('id', answer + '-' + lang);
       }
       const unrelated = lang === 'es'
-        ? ['¿Es gratis WhatsApp en México?', '¿Puedo enviar mi ticket por WhatsApp?', '¿Cuánto cuesta un plan de comidas en México?']
-        : ['Is WhatsApp free in Mexico?', 'Can I send my receipt via WhatsApp?', 'How much is a meal plan in Mexico?'];
+        ? ['¿Es gratis WhatsApp en México?', '¿Puedo enviar mi ticket por WhatsApp?', '¿Cuánto cuesta un plan de comidas en México?',
+           '¿Cuánto vale un kilo de frijoles?', '¿Cuánto me cobraron por el plan?', '¿Cuánto vale el plan de comidas?',
+           '¿Cuánto cuesta un plan de comidas al año?']
+        : ['Is WhatsApp free in Mexico?', 'Can I send my receipt via WhatsApp?', 'How much is a meal plan in Mexico?',
+           'Is the delivery free?', 'How much was I charged for the plan?', 'How much is the meal plan?',
+           'How much does an annual meal plan cost?', 'What did I pay for the app?'];
       for (const query of unrelated) {
         await article.getByRole('searchbox').fill(query);
         await expect(article.locator('#household-' + lang + ', #share-list-' + lang).filter({visible:true}), query).toHaveCount(0);

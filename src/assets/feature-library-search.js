@@ -105,10 +105,31 @@ export function shoppingQuestion(query) {
 
   // Keep a broad request open. An actual list or product question should
   // never be answered with the annual membership price by default.
+  const previousPayment = has(/^(?:(?:how much|what) did (?:i|we) pay for|cuanto (?:pague|pagamos) por) .+/);
+  if (previousPayment && (purchase || app)) return '';
   if (has(/^(?:prices|precios)$/)) return 'price-options';
   if (has(/^(?:how much (?:is (?:it|this)|does (?:it|this) cost)|what does it cost|cuanto (?:cuesta|vale)|que precio tiene)$/)) return 'app-cost';
   if (has(/\b(annual\w*|year\w*|anual\w*|al ano)\b/) && has(/\b(cost\w*|pay|price|cuanto|cuesta\w*|pagar\w*|precio)\b/) &&
-      has(/\b(plan|planning|together|both|membership|household|hogar|junt[ao]s|planea\w*|membresia)\b/) && !receipt) return 'app-cost';
+      has(/\b(plan|planning|together|both|membership|household|hogar|junt[ao]s|planea\w*|membresia)\b/) &&
+      !receipt && !list && !has(/\b(meals?|comidas?|menus?|groceries|super|dinners?|cenas?)\b/)) return 'app-cost';
+
+  // Interpret plan and sharing questions identically in Features and Help.
+  // Keep the product, billing period and location when present.
+  const tokens = text.split(' ').filter(word => !/^(?:a|an|the|my|me|i|we|how|can|do|need|is|it|its|to|for|in|of|what|el|la|los|las|mi|mis|un|una|al|del|de|en|para|que|como|se|por|puedo|please)$/.test(word));
+  const phrase = tokens.join(' ');
+  // The cost of sharing a list is different from the cost of the groceries.
+  const shareFee = /^(?:(?:have )?pay|much(?: does)?(?: cost)?|does cost|cuanto (?:cuesta|vale|sale|cobran)|(?:hay |tengo )?pagar)(?: money| dinero)? (?:share|send|compartir|enviar|mandar) (?:grocery |shopping )?(?:lists?|listas?)(?: super| compras)?(?: mexico| whatsapp| (?:with|con|via) .+)?$/;
+  if (list && !receipt && shareFee.test(phrase)) return 'send-copy';
+  if (/^(?:es |sera )?(?:free|gratis|gratuit[oa])$/.test(phrase)) return 'app-cost';
+  if (/^(?:much(?: does cost)?|cuanto(?: cuesta| vale)?|(?:es |sera )?(?:free|gratis|gratuit[oa])) (?:mexico|us|usa|u s|united states|ee uu|estados unidos|(?:per )?(?:year|month)|ano|mes)$/.test(phrase)) return 'app-cost';
+
+  // Require both a plan and a pricing or purchase question. Restrict the
+  // other words so a meal plan, a refund or an invitation can't match.
+  const plan = /^(plan|household|hogar|membership|subscription|membresia|suscripcion|app|aplicacion)$/;
+  const price = /^(much|costs?|price|pricing|buy|purchase|subscribe|pay|free|cuanto|cuesta|costara|vale|sale|cobran|precio|costo|comprar|contratar|suscribirme|pagar|gratis|gratuit[oa])$/;
+  const detail = /^(does|cant|from|es|sera|puede|desde|cual|tiene|annual|anual|per|year|ano|month|mes|private|privado|store|mexico|us|usa|u|s|united|states|ee|uu|estados|unidos|pesos|mexican|mexicanos|dollars|dolares|mxn|usd)$/;
+  if (tokens.some(word => plan.test(word)) && tokens.some(word => price.test(word)) &&
+      tokens.every(word => plan.test(word) || price.test(word) || detail.test(word))) return 'app-cost';
 
   // A dated message isn't a purchase, and a list move isn't a restore.
   const send = has(/\b(send|text|message|share|enviar|manda\w*|mando|envio|mensaje|comparto|compartir)\b/);
@@ -156,6 +177,12 @@ export function shoppingQuestion(query) {
   // A price could mean a receipt, a second trip, a unit, or a whole list.
   const previous = has(/\b(last (?:trip|time|week)|before|previous\w*|earlier|ultima (?:compra|vez)|vez (?:pasada|anterior)|compra anterior|semana pasada|antes)\b/);
   const pastGrocery = has(/\b(?:what was|how much (?:was|were)) (?:the )?(?:milk|eggs?|bread|rice|beans|cheese|chicken|beef|apples?|tortillas?)\b/);
+  // A past list total belongs to the saved receipt. An item price goes
+  // to Item prices and a shopping list for the next trip to the estimate.
+  const lastList = has(/\b(?:(?:last|previous) (?:grocery |shopping )?list|(?:ultima|anterior) lista|lista (?:del super )?(?:pasada|anterior))\b/);
+  if (!purchase && lastList && has(/\b(how much was|total|spent|cost|pay for (?:my |the )?(?:last|previous)|gaste|gasto|costo|cuanto (?:me )?salio|pague por (?:la )?ultima)\b/)) return 'old-receipt';
+  // The past tense can identify a price lookup without "last time".
+  if (previousPayment && !receipt && !has(/\b(delivery|shipping|envio|entrega|tarifa|fees?)\b/)) return 'last-price';
   if (!purchase && previous && (pastGrocery || paid || has(/\b(pay|prices?|spent|cost|gaste|gasto|precios?|costo|costaron|cuanto valia)\b/))) return 'last-price';
   const store = has(/\b(supermarkets?|supermercados?|tiendas?|stores?|shops?|supers?)\b/);
   if (store && has(/\b(two|2|both|other|another|different|second|dos|ambas|otra|otro|segunda?|diferentes)\b/) &&

@@ -14,6 +14,13 @@ test('prices are attached to the right question even with punctuation or extra w
     ['app-cost','plans','How much does the app cost?','¿Cuánto cuesta usar la app?','Precio de la suscripción','app membership fee','¿Tengo que pagar por la aplicación?','Is this app free?'],
     ['app-cost','plans','What would it cost for both of us to plan together per year?', '¿Cuánto cuesta al año planear juntos?'],
     ['join-household','plans','I was invited to join from Mexico','Me invitaron a un hogar de Estados Unidos'],
+    ['app-cost','plans','Is it free?', '¿Es gratis?', 'How much is the app?', '¿Qué precio tiene el plan?', 'How much per month?', '¿Cuánto al mes?'],
+    ['app-cost','plans','How much is Household per year?', '¿Cuánto vale el plan?', '¿Cuánto sale el plan Hogar?', '¿Cuánto cobran por el plan?'],
+    ['send-copy','shared','How much to share a list?', '¿Cuánto cuesta compartir una lista?', 'Do I need to pay to share a list?'],
+    ['last-price','priceHistory','How much did I pay for eggs?', '¿Cuánto pagué por los huevos?', 'What did I pay for rice on my last grocery list?'],
+    ['send-copy','shared','Does it cost money to share my list?', '¿Cuánto cuesta compartir mi lista con mi pareja?'],
+    ['old-receipt','receipt','How much was my last shopping list?', '¿Cuánto me costó la última lista del súper?'],
+    ['list-cost','estimate','How much will my shared list cost?', '¿Cuánto cuesta mi lista compartida?'],
     ['app-cost','plans','How much is it?', 'How much does it cost?', '¿Cuánto cuesta?', '¿Qué precio tiene?'],
     ['list-cost','estimate','prices on my shopping list', 'precios de mi lista', 'the prices for my grocery list','precios de la lista del súper'],
     ['lost-list','listHelp','lista perdida', 'lost shopping list', 'no encuentro mi lista', 'Se me perdió la lista del súper'],
@@ -62,6 +69,9 @@ test('protect other meanings of missing, list, price, transfer and delivery', ()
     'why doesn’t my shared list sync','lost my list prices','perdí los precios de mi lista','is my list available offline',
     'how do I get a refund for missing items in my order','precio en pesos','copy what’s left','how do I get an invitation',
     'what was my password last week', 'lost my list of prices', 'cuánto cuesta cancelar', 'how much was my refund',
+    'How much is a meal plan?', '¿Cuánto vale el plan de comidas?', 'Is the delivery free?', '¿Cuánto vale un kilo de frijoles?',
+    'How much was I charged for the plan?', '¿Cuánto me cobraron por el plan?', 'What did I pay for the app?',
+    'How much does an annual meal plan cost?', '¿Cuánto cuesta un plan de comidas al año?',
     'I already paid','I reinstalled the app','grocery price book','free tools','reminders','no signal','help with my privacy']) {
     assert.equal(shoppingQuestion(query),'',query);
   }
