@@ -141,7 +141,12 @@ for (const [localeIndex, locale] of ['en-US', 'es-MX'].entries()) {
     await page.goto(sections.find(route => route[2] === 'recipes')[localeIndex]);
     const card = page.locator('#recipe-card');
     const recipe = JSON.parse(await card.locator('script[type="application/ld+json"]').textContent());
-    const photo = card.locator('img');
+    const photo = card.locator('figure img.fg-finished-dish');
+    const scenes = card.locator('#cook-method li img');
+    await expect(scenes).toHaveCount(4);
+    expect(await scenes.evaluateAll(images => images.map(im => im.getAttribute('src'))))
+      .toEqual(recipe.recipeInstructions.map(step => new URL(step.image).pathname));
+    for (const scene of await scenes.all()) await expect(scene).toHaveAttribute('alt', /\S/);
     await expect(photo).toBeVisible();
     await expect(photo).toHaveAttribute('alt', /\S/);
     expect(new URL(recipe.image).pathname).toBe(await photo.getAttribute('src'));

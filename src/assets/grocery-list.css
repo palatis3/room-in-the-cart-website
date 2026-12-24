@@ -2,7 +2,11 @@
    the site script loads independently of the worksheet. */
 @media screen and (scripting: enabled) {
   #worksheet[data-kind=list]:not([data-print-values]):has([data-print-guide][hidden])
-    > :is(.fg-sheet-toolbar, .fg-print-scope, [data-sheet-example]) { display: none; }
+    > :is(.fg-sheet-toolbar, [data-sheet-example]) { display: none; }
+  /* The site script runs after the worksheet. If only Print loaded, let
+     shoppers edit the paper copy as they can with scripts disabled. */
+  #worksheet[data-kind=list]:not([data-print-values]):has([data-print-guide]:not([hidden])) > .fg-sheet-loading { display: none; }
+  #worksheet[data-kind=list]:not([data-print-values]):has([data-print-guide]:not([hidden])) > table { visibility: visible; }
 }
 
 /* The trip sheet uses the same plum ink and white paper as the homepage. */

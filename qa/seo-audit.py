@@ -91,8 +91,15 @@ def run(indexing="prelaunch"):
     sitemap = ET.parse(output / 'sitemap.xml')
     urls = [elem.text for elem in sitemap.findall('.//{*}loc')]
     assert len(set(urls)) == len(urls) == len(ALTERNATES) == 2 * len(PAIRS)
+    video_ns = '{http://www.google.com/schemas/sitemap-video/1.1}'
+    sitemap_videos = {}
     for entry in sitemap.findall('{*}url'):
         url = entry.findtext('{*}loc')
+        path = urlsplit(url).path
+        videos = entry.findall(video_ns + 'video')
+        assert len(videos) == int(path in ('/recipes/', '/es/recetas/')), url
+        if videos:
+            sitemap_videos[path] = videos[0]
         modified = entry.findall('{*}lastmod')
         assert len(modified) == 1 and date.fromisoformat(modified[0].text).isoformat() == modified[0].text, url
         alternates = entry.findall('{http://www.w3.org/1999/xhtml}link')
@@ -213,6 +220,14 @@ def run(indexing="prelaunch"):
             assert movie['name'] == p.videos[0]['aria-label'] and movie['description'] in visible, path
             uploaded = datetime.fromisoformat(movie['uploadDate'])
             assert movie['duration'] == 'PT36S' and uploaded.utcoffset() is not None, path
+            metadata = {
+                'thumbnail_loc': movie['thumbnailUrl'], 'title': movie['name'],
+                'description': movie['description'], 'content_loc': movie['contentUrl'],
+                'duration': '36', 'publication_date': movie['uploadDate'],
+            }
+            assert len(sitemap_videos[path]) == len(metadata), path
+            for tag, value in metadata.items():
+                assert sitemap_videos[path].findtext(video_ns + tag) == value, (path, tag)
             for field, attr, ext in [('thumbnailUrl','poster','jpg'), ('contentUrl','src','mp4')]:
                 link = p.videos[0][attr]
                 assert link == f'/assets/cooking/tomato-eggs-{p.lang}.{ext}', path

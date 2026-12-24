@@ -444,7 +444,9 @@ def worksheet(key, locale):
 {draft_note}</div>'''
     else:
         hint = t("Start your list above to replace the examples.", "Empieza tu lista arriba para quitar los ejemplos.")
-        sample_label = f'<span data-sheet-example>{sample_note}<small class="trip-sample-tip">{hint}</small></span>'
+        paper_hint = t("Edit the examples below. Changes aren’t saved, so print a copy before leaving.",
+                       "Cambia los ejemplos por tus productos. Los cambios no se guardan. Imprime una copia antes de salir.")
+        sample_label = f'<span data-sheet-example>{sample_note}<small class="trip-sample-tip" data-list-hint="{escape(hint)}">{paper_hint}</small></span>'
         store_switch = f'''<div class="fg-view-switch" data-list-views role="group" aria-label="{t("Checklist view", "Vista de la lista")}" aria-describedby="fg-have-help" hidden>
 <button type="button" data-list-view="edit" aria-pressed="true">{t("Edit list", "Editar lista")}</button>
 <button type="button" data-list-view="store" aria-pressed="false">{t("Store mode", "En la tienda")}</button></div>'''
@@ -466,8 +468,8 @@ def worksheet(key, locale):
 <table aria-label="{blank_label}"><thead><tr>{columns}</tr></thead><tbody>{blank_sheet}</tbody></table></details></noscript>'''
         reset_button = ""
         pending_print = f'<button class="fg-print-button" type="button" hidden data-print-pending>{t("Print what’s left", "Imprimir lo que falta")}</button>'
-        toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button><button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p class="fg-print-scope">{print_scope}</p>{draft_note}'
-        toolbar_start += f'''<p id="fg-have-help"><strong data-partial-recap hidden></strong>{t("“Have it” means it’s at home. Use Store mode to check off items in your cart.", "«Ya tengo» es para lo que hay en casa. Usa «En la tienda» para marcar lo que llevas.")}</p>'''
+        toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button><button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p hidden class="fg-print-scope">{print_scope}</p>{draft_note}'
+        toolbar_start += f'''<p hidden id="fg-have-help"><strong data-partial-recap hidden></strong>{t("“Have it” means it’s at home. Use Store mode to check off items in your cart.", "«Ya tengo» es para lo que hay en casa. Usa «En la tienda» para marcar lo que llevas.")}</p>'''
         group_button = f'''<button hidden class="fg-add-row" type="button" data-suggest-aisles></button>
 <button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'''
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>

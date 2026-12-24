@@ -6,6 +6,23 @@ for (const [path, loading, print] of [
   ['/grocery-list/', 'Opening your worksheet…', 'Print all'],
   ['/es/lista-del-super/', 'Abriendo tu hoja…', 'Imprimir todo'],
 ]) {
+  const es = path.startsWith('/es/');
+  async function expectPaperList(page) {
+    const sheet = page.locator('#worksheet');
+    await expect(sheet.locator('.fg-sheet-loading')).toBeHidden();
+    await expect(sheet.locator('.fg-print-scope')).toBeHidden();
+    await expect(sheet.locator('#fg-have-help')).toBeHidden();
+    await expect(sheet.locator('[data-sheet-example]')).toContainText(es ? 'Los cambios no se guardan' : 'Changes aren’t saved');
+    expect(await sheet.innerText()).not.toMatch(/Start your list above|Empieza tu lista arriba|Print what’s left|Lo que falta|Store mode|En la tienda/i);
+    const first = sheet.locator('tbody input[type=text]').first();
+    await expect(first).toBeVisible();
+    await first.fill('Mango');
+    await page.emulateMedia({media:'print'});
+    await expect(first).toBeVisible();
+    await expect(first).toHaveValue('Mango');
+    await page.emulateMedia({media:'screen'});
+  }
+
   for (const mode of ['edit', 'store']) {
     test('a slow worksheet opens directly into ' + mode + ' on ' + path, async ({page}) => {
       if (mode === 'store') {
@@ -43,6 +60,9 @@ for (const [path, loading, print] of [
       if (mode === 'edit') {
         await expect(sheet.locator('#fg-grocery-name')).toBeInViewport();
         await expect(sheet.locator('[data-blank-sheet]')).toBeVisible();
+        await expect(sheet.locator('.trip-sample-tip')).toContainText(es ? 'Empieza tu lista arriba' : 'Start your list above');
+        await expect(sheet.locator('.fg-print-scope')).toBeVisible();
+        await expect(sheet.locator('#fg-have-help')).toBeVisible();
       } else {
         await expect(sheet.locator('[data-quick-grocery]')).toBeHidden();
         await expect(sheet.locator('[data-store-groups]')).toContainText('Mango');
@@ -50,6 +70,25 @@ for (const [path, loading, print] of [
       }
     });
   }
+
+  test('the focused list switch stays visible with an import at 200% on ' + path, async ({page}) => {
+    await page.setViewportSize(es ? {width:390, height:680} : {width:320, height:568});
+    await page.goto(path + '?tortillas=4#worksheet');
+    await page.addStyleTag({content:'html {font-size:200% !important}'});
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('[data-import-receipt]')).toBeVisible();
+    for (const mode of ['edit', 'store', 'edit']) {
+      const button = page.locator('[data-list-view=' + mode + ']');
+      await button.press('Enter');
+      await expect(button).toHaveAttribute('aria-pressed','true');
+      await expect(button).toBeFocused();
+      await expect(button).toBeInViewport({ratio:1});
+      await expect.poll(() => button.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return [0.1,0.9].every(y => el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * y)));
+      })).toBe(true);
+    }
+  });
 
   test('Print remains available if the worksheet script fails on ' + path, async ({page}) => {
     await page.route('**/field-guide-tools.js', route => route.abort());
@@ -59,6 +98,7 @@ for (const [path, loading, print] of [
     await expect(button).toBeInViewport();
     await button.tap();
     expect(await page.evaluate(() => window.printRequested)).toBe(true);
+    await expectPaperList(page);
   });
 
   test.describe('without scripts on ' + path, () => {
@@ -71,6 +111,7 @@ for (const [path, loading, print] of [
       await expect(sheet.locator('[data-sheet-example]')).toBeVisible();
       await expect(sheet.locator('tbody input[type=text]').first()).toBeEditable();
       await testInfo.attach('No JavaScript', {body:await page.screenshot({scale:'css'}), contentType:'image/png'});
+      await expectPaperList(page);
       await sheet.locator('.fg-blank-paper summary').tap();
       await expect(sheet.locator('.fg-blank-paper table')).toBeVisible();
     });

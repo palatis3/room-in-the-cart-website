@@ -34,6 +34,8 @@ The card renderer reads the built recipe. The movie renderer draws the silent in
 
 The `--steps` option redraws both the 240 px and 640 px step illustrations from the same scenes without re-encoding the videos. Each `HowToStep` uses its visible name, instructions, stable fragment and corresponding full-resolution drawing. Preserve the fragments when editing the copy. Keep the video markers at the start of the corresponding actions and test the return link. The current chapters start at 5, 11, 17 and 23 seconds. Readers without JavaScript still have the written method, drawings and native player.
 
+Each localized recipe URL in the [sitemap](https://roominthecart.com/sitemap.xml) includes its own [video entry](https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps). The title, description, thumbnail, MP4, duration and publication date match the video on that page. The SEO audit checks them against the visible recipe and structured data. The site still has 46 canonical pages. A video entry helps discovery, and Google decides separately whether to index a page or video.
+
 Keep the first upload instant on each [VideoObject](https://developers.google.com/search/docs/appearance/structured-data/video) when redeploying unchanged movies. Use the date of a substantive edit for each sitemap entry in [build.py](../src/build.py). Avoid resetting dates on routine builds. Check [Google’s recipe requirements](https://developers.google.com/search/docs/appearance/structured-data/recipe) when adding fields.
 
 ## Reader feedback

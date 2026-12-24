@@ -195,7 +195,7 @@ def render(locale):
 <ul class="rs-ledger" data-results>{sample_rows(c, locale)}</ul>
 <div class="rs-result-actions" data-result-actions inert><p class="rs-hint">{c["tip"]}</p>
 <div class="rs-transfer-step"><button type="button" data-transfer>{c["send"]}</button>
-<div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true"></p>
+<div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true" tabindex="-1"></p>
 <a href="{route("list", locale)}#worksheet" data-open-list hidden>{c["openList"]} →</a></div></div>
 <button type="button" data-print>{c["print"]}</button>
 <a href="#card-servings">{c["change"]} <span aria-hidden="true">↑</span></a></div>

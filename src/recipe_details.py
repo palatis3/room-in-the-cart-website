@@ -39,7 +39,9 @@ RECIPE = {
 }
 
 
-def video_data(locale, description):
+def video_data(locale):
+    # Use the visible dish description in both the recipe and video sitemap.
+    _, _, _, _, description, _, _ = RECIPE[locale]
     def t(en, es):
         return local(locale, en, es)
     base = f"{SITE}/assets/cooking/tomato-eggs-{locale}"
@@ -93,7 +95,7 @@ def recipe_card(locale):
     name, category, cuisine, keywords, description, ingredients, directions = RECIPE[locale]
     source = SITE + route("recipes", locale)
     image = "/assets/tomato-eggs.webp"
-    video = video_data(locale, description)
+    video = video_data(locale)
     steps, instructions = method(locale, source, directions)
     schema = {
         "@context": "https://schema.org", "@type": "Recipe", "name": name, "recipeYield": SERVINGS,

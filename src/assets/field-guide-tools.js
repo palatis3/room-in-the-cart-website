@@ -1327,6 +1327,10 @@ if (worksheet) {
       }
       refreshStore();
     }
+    const sampleTip = worksheet.querySelector('[data-list-hint]');
+    sampleTip.textContent = sampleTip.dataset.listHint;
+    printScope.hidden = false;
+    worksheet.querySelector('#fg-have-help').hidden = false;
     viewSwitch.hidden = false;
     for (const button of viewSwitch.querySelectorAll('button')) {
       button.addEventListener('click', () => {
@@ -1335,6 +1339,10 @@ if (worksheet) {
         // A collapsing editor can leave the mode switch behind the sticky header.
         if (sheetTitle.getBoundingClientRect().top < document.querySelector('.site-header').getBoundingClientRect().bottom) {
           worksheet.scrollIntoView({block:'start', behavior:'instant'});
+        }
+        // At large text sizes an import receipt can fill the space below the title.
+        if (document.activeElement === button) {
+          button.scrollIntoView({block:'nearest', behavior:'instant'});
         }
         const url = new URL(location.href);
         url.hash = mode === 'store' ? 'store-mode' : 'worksheet';

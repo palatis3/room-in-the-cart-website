@@ -528,6 +528,19 @@ export function enhanceScaler(root) {
       // move a shopper who has already continued elsewhere.
       if (document.activeElement === button) {
         transferStatus.parentElement.scrollIntoView({block:'nearest', behavior:'instant'});
+        // With large text the receipt and its sender may not fit together.
+        // Continue at the receipt so the next Tab still reaches the list.
+        const viewport = document.documentElement;
+        const padding = getComputedStyle(viewport);
+        const top = parseFloat(padding.scrollPaddingTop) || 0;
+        const bottom = viewport.clientHeight - (parseFloat(padding.scrollPaddingBottom) || 0);
+        const sender = button.getBoundingClientRect();
+        const message = transferStatus.getBoundingClientRect();
+        if (sender.top < top - 1 || sender.bottom > bottom + 1 ||
+            message.top < top - 1 || message.top >= bottom) {
+          transferStatus.focus({preventScroll:true});
+          transferStatus.scrollIntoView({block:'start', behavior:'instant'});
+        }
       }
     };
     const { calc, recipe } = result;
