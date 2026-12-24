@@ -74,6 +74,14 @@ try {
         assert.match(draftText, lang === 'es' ? /Solo se conserva la última versión que guardaste/ : /Only the last saved version is kept/);
       }
       if (topic === 'privacy') {
+        const errands = await article.locator('#errands-' + lang).locator('..').innerText();
+        const ideas = await article.locator('#ideas-' + lang).locator('..').innerText();
+        for (const phrase of (lang === 'es'
+          ? ['12 productos', 'una sola vez', 'una hora después', '30 días', 'dirección IP']
+          : ['12 groceries', 'reply once', 'one hour after', '30 days', 'IP address'])) assert.ok(errands.includes(phrase), phrase);
+        for (const phrase of (lang === 'es'
+          ? ['no lo envía a OpenAI', 'nombres que aprobaste', '30 días', 'sugerencias locales']
+          : ['does not send it to OpenAI', 'approved food names', '30 days', 'local suggestions'])) assert.ok(ideas.includes(phrase), phrase);
         const firstAnswer = article.locator('#household-' + lang + ' + p');
         assert.match(await firstAnswer.innerText(), lang === 'es'
           ? /^Unirte a un hogar no sube tus listas privadas/ : /^Joining a household does not upload your private lists/);
