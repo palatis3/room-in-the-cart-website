@@ -71,6 +71,7 @@ function redirect(url, status) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/_ratings/")) return recipeRatings(request, env, url);
     if (url.pathname.startsWith("/_counts/pack/")) return recordPackCount(request, env, url);
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", {
@@ -156,6 +157,95 @@ export default {
     });
   },
 };
+
+// Bound the stream itself, including requests with no declared content length.
+async function readRating(request) {
+  const limit = 256;
+  const length = request.headers.get('Content-Length');
+  if (length !== null && !/^\d+$/.test(length)) return { error: 400 };
+  if (Number(length) > limit) return { error: 413 };
+  if (!request.body) return { error: 400 };
+  try {
+    const bytes = new Uint8Array(limit);
+    const reader = request.body.getReader();
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (size + value.byteLength > limit) {
+        await reader.cancel();
+        return { error: 413 };
+      }
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+    const payload = JSON.parse(new TextDecoder().decode(bytes.subarray(0, size)));
+    const { token, rating } = payload;
+    if (Object.keys(payload).length !== 2 || typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token) ||
+        (rating !== null && (!Number.isInteger(rating) || rating < 1 || rating > 5))) return { error: 400 };
+    return { token, rating };
+  } catch {
+    return { error: 400 };
+  }
+}
+
+async function recipeRatings(request, env, url) {
+  const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+  const fail = (status, extra) => new Response(null, { status, headers: { ...headers, ...extra } });
+  const recipe = 'tomato-eggs'; // Both translations share the same votes.
+  const db = env.PACK_USAGE;
+  if (!publicIndexing || !db || url.origin !== 'https://' + canonicalHost || url.pathname !== '/_ratings/' + recipe) {
+    return fail(404);
+  }
+  if (request.method !== 'GET' && request.method !== 'POST') return fail(405, { Allow: 'GET, POST' });
+  if (url.search) return fail(400);
+  const origin = request.headers.get('Origin');
+  const site = request.headers.get('Sec-Fetch-Site');
+  if ((origin !== null && origin !== url.origin) || (site !== null && site !== 'same-origin')) return fail(403);
+  let vote;
+  if (request.method === 'POST') {
+    if (!origin || !site) return fail(403);
+    if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type'))) return fail(415);
+    vote = await readRating(request);
+    if (vote.error) return fail(vote.error);
+  }
+  try {
+    const totals = db.prepare(
+      'SELECT rating_count AS count, rating_sum AS sum FROM recipe_rating_totals WHERE recipe = ?'
+    ).bind(recipe);
+    const respond = row => row ? Response.json(row, { headers }) : fail(503);
+    if (!vote) return respond(await totals.first());
+
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(vote.token)));
+    if (vote.rating === null) {
+      const remove = db.prepare('DELETE FROM recipe_ratings WHERE recipe = ? AND token_hash = ?').bind(recipe, hash);
+      const [, summary] = await db.batch([remove, totals]);
+      return respond(summary.results[0]);
+    }
+
+    // One shared bucket, with no per-visitor tracking. The first excess request
+    // closes the bucket until the next minute. Withdrawals always bypass it.
+    const limit = 30;
+    const bucket = db.prepare(
+      `INSERT INTO recipe_rating_limits (recipe, minute, submissions) VALUES (?, unixepoch() / 60, 1)
+       ON CONFLICT(recipe) DO UPDATE SET minute = excluded.minute,
+         submissions = CASE WHEN minute = excluded.minute THEN submissions + 1 ELSE 1 END
+       WHERE minute <> excluded.minute OR submissions <= ?`
+    ).bind(recipe, limit);
+    const save = db.prepare(
+      `INSERT INTO recipe_ratings (recipe, token_hash, rating)
+       SELECT recipe, ?, ? FROM recipe_rating_limits WHERE recipe = ? AND submissions <= ?
+       ON CONFLICT(recipe, token_hash) DO UPDATE SET rating = excluded.rating`
+    ).bind(hash, vote.rating, recipe, limit);
+    // Check the bucket in the same transaction, independently of trigger writes.
+    const usage = db.prepare('SELECT submissions FROM recipe_rating_limits WHERE recipe = ?').bind(recipe);
+    const [, , current, summary] = await db.batch([bucket, save, usage, totals]);
+    if (current.results[0].submissions > limit) return fail(429, { 'Retry-After': '60' });
+    return respond(summary.results[0]);
+  } catch {
+    return fail(503);
+  }
+}
 
 // These two counts share one aggregate row for each UTC date and interface language.
 async function recordPackCount(request, env, url) {

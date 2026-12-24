@@ -1,5 +1,6 @@
 import {itemKey, packageName} from './list-quantities.mjs';
 import {entryPurchase, isShelfPack, listPackNeed, purchaseAmounts, wholePackCount} from './pack-amounts.mjs';
+import {scaled} from './worksheet-quantity.mjs';
 
 // Keep the checkout quantity separate from the ingredient amount (e.g. 2 × 12 oz).
 const currencyCodes = ['USD', 'MXN'];
@@ -189,10 +190,17 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     const old = row && sheetPricing(row);
     const basisLabel = entry.basisLabel || entry.unitLabel || (entry.priceBasis || '');
     const qty = entry.qty.trim();
+    // Typing 0.750 kg still means the original 750 g, including any partial pickup.
+    // If the amount really changed, keep it measurable on the list (e.g. 0.5 kg).
+    const metric = fromSheet && !entry.checkoutPack && (basisLabel === 'kg' || basisLabel === 'L');
+    const sourceCount = entry.sheetPricing?.count ?? entry.sourceCount;
+    const sameMeasure = metric && qty && sourceCount && scaled(qty, 6) === scaled(sourceCount, 6);
     const unchangedCount = entry.sheetPricing ? qty === entry.sheetPricing.count :
       fromSheet && (qty === entry.sourceQty || qty === '' || entry.sourceCount === qty);
     const dinnerNeed = row?.recipeSource?.recipeKey?.startsWith('dinner:') === true;
-    const quantity = (dinnerNeed || keepRequest) ? row.values[1].trim() : fromSheet && unchangedCount ? entry.sourceQty : basisLabel && qty ? qty + ' × ' + basisLabel : qty;
+    const editedQuantity = basisLabel && qty ? qty + (metric ? ' ' : ' × ') + basisLabel : qty;
+    const quantity = (dinnerNeed || keepRequest) ? row.values[1].trim() :
+      fromSheet && (unchangedCount || sameMeasure) ? entry.sourceQty : editedQuantity;
     if (!row && draft.rows.some(item => item.values[0].trim().toLowerCase() === name.toLowerCase())) {
       skip(name,'duplicate');
       continue;

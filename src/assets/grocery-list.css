@@ -115,6 +115,8 @@
   #main .fg-list .fg-example-ledger .fg-takeaway { background: transparent; color: #573f29; padding-inline: 0; }
   #main .fg-list .fg-workflow .fg-device-stage { background: var(--list-lilac); border-radius: 1rem; }
   #main .fg-list .fg-quick-grocery[hidden], #main .fg-list .fg-worksheet > [data-sheet-example][hidden] { display: none; }
+  /* Keep the list still while a shopper edits a pickup or reviews a message. */
+  #store-mode:has([data-pick-editor], [data-pending-preview]:not([hidden])) [data-suggest-aisles] { visibility: hidden; }
 }
 @media screen and (max-width: 48rem) {
   #main .fg-list .fg-tool-grid { grid-template-columns: minmax(0, 1fr); }

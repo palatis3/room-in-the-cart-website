@@ -36,7 +36,8 @@ export default defineConfig({
     },
     {
       name: 'webkit-iphone',
-      testMatch: [responsiveSmoke, 'feature-destinations.spec.mjs', 'gen3-*.spec.mjs', 'gen4-*.spec.mjs', 'gen5-*.spec.mjs', 'gen6-*.spec.mjs', 'strict-*.spec.mjs'],
+      testMatch: [responsiveSmoke, 'feature-destinations.spec.mjs', 'keyboard-continuity.spec.mjs',
+        'list-metric-pricing.spec.mjs', 'meal-finder-parity.spec.mjs', 'pantry-bilingual-transfer.spec.mjs', 'cooking-guide.spec.mjs', 'gen3-*.spec.mjs', 'gen4-*.spec.mjs', 'gen5-*.spec.mjs', 'gen6-*.spec.mjs', 'strict-*.spec.mjs'],
       use: { ...devices['iPhone 16'], browserName: 'webkit' },
     },
   ],

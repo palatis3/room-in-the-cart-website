@@ -132,7 +132,8 @@ def render(locale):
 <h2 id="freezer-inventory-title">{t("Count the freezer one drawer at a time", "Revisa el congelador cajón por cajón")}</h2>
 <p>{t("When you record leftovers, enter the ingredients you used. Count the portions you put away and choose Freezer. In Named pantry places, give the freezer and drawer names you can search for later.",
         "Al registrar lo que sobró, anota los ingredientes que usaste. Cuenta las porciones que guardaste y elige Congelador. En Ubicaciones con nombre puedes ponerle nombre al congelador y al cajón para encontrarlos después.")}</p>
-<p class="food-drawers"><strong>{t("Lentil soup, top drawer.", "Sopa de lentejas, cajón de arriba.")}</strong> {t("Three tubs hold one serving each. Set one aside for Monday lunch. That leaves two portions for dinner.", "Guardaste tres recipientes con una porción cada uno. Aparta uno para la comida del lunes. Te quedan dos porciones para cenar.")}</p>
+<p class="food-drawers"><strong>{t("Lentil soup, top drawer.", "Sopa de lentejas, cajón de arriba.")}</strong> {t("Three tubs hold one serving each. Set one aside for Monday lunch. That leaves two portions for dinner.", "Guardaste tres recipientes con una porción cada uno. Aparta uno para la comida del lunes. Te quedan dos porciones para cenar.")}
+{link("batch", "Divide the soup between lunches and dinners", "Reparte la sopa entre almuerzos y cenas", "#portion-calendar")}</p>
 {link("pantry", "Count and print just the freezer", "Cuenta e imprime solo lo del congelador", "#freezer-sheet")}</div>
 <figure class="pickup-capture food-frozen guide-handset">
 <a data-zoom href="{asset}/pantry-freezer.webp" data-zoom-alt="{escape(freezer_alt)}">

@@ -1,5 +1,6 @@
 """Check the canonical page map, crawl directives, page graph and bilingual metadata. No external requests."""
 import argparse
+from datetime import date, datetime
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -29,7 +30,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.lang, self.title, self.part = '', '', ''
         self.links, self.anchors, self.images, self.jsonld = [], [], [], []
-        self.picture_sources, self.meta_tags = [], []
+        self.picture_sources, self.meta_tags, self.videos = [], [], []
         self.identifiers, self.h1, self.meta = [], 0, {}
         self.footer_links, self.footer_text = [], []
         self.main_links, self.main_text = [], []
@@ -48,6 +49,7 @@ class Page(HTMLParser):
             if self.in_footer: self.footer_links.append(a['href'])
             if self.in_main: self.main_links.append(a['href'])
         if tag == 'img': self.images.append(a)
+        if tag == 'video': self.videos.append(a)
         if tag == 'source' and 'srcset' in a: self.picture_sources.append(a)
         if tag == 'h1': self.h1 += 1
         if tag == 'meta':
@@ -91,6 +93,8 @@ def run(indexing="prelaunch"):
     assert len(set(urls)) == len(urls) == len(ALTERNATES) == 2 * len(PAIRS)
     for entry in sitemap.findall('{*}url'):
         url = entry.findtext('{*}loc')
+        modified = entry.findall('{*}lastmod')
+        assert len(modified) == 1 and date.fromisoformat(modified[0].text).isoformat() == modified[0].text, url
         alternates = entry.findall('{http://www.w3.org/1999/xhtml}link')
         assert len(alternates) == 3, url
         assert all(link.get('rel') == 'alternate' for link in alternates), url
@@ -177,13 +181,34 @@ def run(indexing="prelaunch"):
             assert recipe['inLanguage'] == p.lang and recipe['publisher'] == web_page['publisher'], path
             assert recipe['description'] and recipe['description'] in ' '.join(p.main_text), path
             assert recipe['recipeCategory'] == ('Cena' if spanish else 'Dinner'), path
-            assert recipe['recipeYield'] == ('2 porciones' if spanish else '2 servings'), path
+            assert article['mainEntity'] == {'@id': recipe['@id']}, path
+            assert recipe['recipeYield'] == 2, path
             assert len(recipe['recipeIngredient']) == 3, path
             assert recipe['keywords'] == ('un solo sartén, tres ingredientes, cocina para dos' if spanish
                                           else 'one skillet, three ingredients, cooking for two'), path
-            # Only add claims backed by the visible recipe and verified source material.
-            assert not {'nutrition', 'aggregateRating', 'author', 'video', 'recipeCuisine',
-                        'prepTime', 'cookTime', 'totalTime'}.intersection(recipe), path
+            visible = ' '.join(p.main_text)
+            assert recipe['recipeCuisine'] == ('Estilo mediterráneo' if spanish else 'Mediterranean-style'), path
+            assert recipe['recipeCuisine'] in visible, path
+            assert recipe['author'] == {'@type':'Organization', 'name':'Room in the Cart', 'url':ORIGIN + '/'}, path
+            assert recipe['author']['name'] in visible, path
+            for key, minutes in [('prepTime', 5), ('cookTime', 10), ('totalTime', 15)]:
+                assert recipe[key] == f'PT{minutes}M' and f'{minutes} min' in visible, path
+            assert recipe['nutrition'] == {'@type':'NutritionInformation', 'calories':'155 kcal'}, path
+            assert ('155 calorías por porción' if spanish else '155 calories per serving') in visible, path
+            # Real reader feedback is fetched separately. Never ship example scores.
+            assert 'aggregateRating' not in recipe and 'review' not in recipe, path
+            assert len(p.videos) == 1 and 'controls' in p.videos[0], path
+            movie = recipe['video']
+            assert movie['@type'] == 'VideoObject' and movie['inLanguage'] == p.lang, path
+            assert movie['name'] == p.videos[0]['aria-label'] and movie['description'] in visible, path
+            uploaded = datetime.fromisoformat(movie['uploadDate'])
+            assert movie['duration'] == 'PT36S' and uploaded.utcoffset() is not None, path
+            for field, attr, ext in [('thumbnailUrl','poster','jpg'), ('contentUrl','src','mp4')]:
+                link = p.videos[0][attr]
+                assert movie[field] == ORIGIN + link and link.endswith(f'/cooking/tomato-eggs-{p.lang}.{ext}'), path
+                with disk_target(link, output).open('rb') as asset:
+                    header = asset.read(12)
+                assert (header[4:8] == b'ftyp' if ext == 'mp4' else header.startswith(bytes.fromhex('FFD8FF'))), link
         if path in CONTACT.values():
             contact = next(node for node in graph if node['@type'] == 'ContactPage')
             publisher = next(node for node in graph if node['@type'] == 'Organization')

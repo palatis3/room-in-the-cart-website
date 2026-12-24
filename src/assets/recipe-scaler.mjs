@@ -431,7 +431,7 @@ export function enhanceScaler(root) {
     rememberCard();
   });
   for (const button of form.querySelectorAll('[data-dinner-preset]')) {
-    button.addEventListener('click', () => {
+    button.addEventListener('click', event => {
       const dinner = dinnerPreset(fields.original.value, button.dataset.dinnerPreset);
       if (dinner === null) {
         const message = parseQuantity(fields.original.value)?.n ? c.tooLarge : c.errorPositive;
@@ -446,7 +446,17 @@ export function enhanceScaler(root) {
       // Show the changed total and the food still missing together, even
       // if the preset was tapped near the lower edge of a phone.
       const need = root.querySelector('[data-shortages]');
-      if (need.getBoundingClientRect().height < document.documentElement.clientHeight / 2)
+      const gap = need.getBoundingClientRect();
+      const viewport = document.documentElement;
+      if (event.detail === 0) {
+        // Keep the active keyboard control in view. The live summary will
+        // announce the new amounts when they cannot fit below the button.
+        const style = getComputedStyle(viewport);
+        const room = viewport.clientHeight - (parseFloat(style.scrollPaddingTop) || 0)
+          - (parseFloat(style.scrollPaddingBottom) || 0);
+        if (gap.bottom - button.getBoundingClientRect().top > room) return;
+      }
+      if (gap.height < viewport.clientHeight / 2)
         need.scrollIntoView({block:'nearest', behavior:'instant'});
     });
   }

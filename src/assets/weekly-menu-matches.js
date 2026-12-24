@@ -17,6 +17,13 @@ export function foodAmounts(foods) {
   return available;
 }
 
+// Each menu has a staple egg dinner plus variations. A shared ingredient
+// like tortillas shouldn't crowd out other meals with near-identical ideas.
+const eggVariations = {
+  'en-US': {'spinach-eggs':'spinach', 'egg-quesadillas':'cheddar'},
+  'es-MX': {'spinach-eggs':'espinaca', 'tomato-eggs':'jitomatePieza'},
+};
+
 export function matchDinners(locale, foods, servings = 2) {
   const available = foodAmounts(foods);
   return weeks[locale].meals.map(([id, title, note, ingredients]) => {
@@ -29,7 +36,10 @@ export function matchDinners(locale, foods, servings = 2) {
       if (required > have) missing.push([food, Math.round((required - have) * 1e6) / 1e6]);
     }
     return {id, title, note, missing, coverage: coverage / ingredients.length};
-  }).filter(meal => meal.coverage > 0)
+  }).filter(meal => {
+    const filling = eggVariations[locale][meal.id];
+    return meal.coverage > 0 && (!filling || available.get(filling) > 0 || meal.missing.length <= 1);
+  })
     .sort((a, b) => b.coverage - a.coverage || a.missing.length - b.missing.length)
     .slice(0, 2);
 }

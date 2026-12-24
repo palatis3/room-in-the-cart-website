@@ -151,6 +151,7 @@ def plans(locale):
           <p>{t("Up to two named adults can plan four dinners around busy nights, compare store trips and budget through payday.", "Hasta dos personas adultas designadas pueden acomodar cuatro cenas en la semana, comparar tiendas y planear gastos hasta la quincena.")}</p>
           <a href="{route("household",locale)}">{t("About the annual plan", "Conoce el plan anual")} →</a></article>
       </div>
+      <div class="routine-links"><a class="overview-text" href="{route("period",locale)}#budget-choices">{t("Try a weekly grocery budget", "Prueba un presupuesto semanal del súper")} <span aria-hidden="true">→</span></a></div>
     </div></section>'''
 
 

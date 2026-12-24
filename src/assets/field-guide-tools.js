@@ -1,4 +1,5 @@
 import {showDinnerSteps} from './weekly-menu-recipe.mjs';
+import {defaultGroceryAisle} from './grocery-aisles.mjs';
 import {combinationLabel, refreshHandoffSummary, showImportReceipt} from './list-import.mjs';
 import {dinnerPackNotice, displayPack, orderKey, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
 import {sheetPricing} from './shopping-prices.mjs';
@@ -1114,8 +1115,47 @@ if (worksheet) {
       });
     }
     const groupButton = worksheet.querySelector('[data-group-aisles]');
+    const suggestButton = worksheet.querySelector('[data-suggest-aisles]');
+    function suggestedAisles() {
+      const suggestions = [];
+      if (sampleOnly) return suggestions;
+      for (const row of rows.rows) {
+        const [name, , aisle] = fields(row);
+        // Leave imports, home inventory and shoppers’ own aisle labels alone.
+        if (aisle.value || checkFor(row).checked || row.dataset.recipeName ||
+            row.dataset.combined || row.dataset.estimateSource || row.dataset.demoAmount) continue;
+        const label = defaultGroceryAisle(document.documentElement.lang, savedValue(name));
+        if (label) suggestions.push({aisle, label});
+      }
+      return suggestions;
+    }
+    suggestButton.addEventListener('click', () => {
+      const changes = suggestedAisles();
+      if (!changes.length) return;
+      // Update only aisle fields, once. Group by aisle is a separate choice.
+      for (const {aisle, label} of changes) {
+        aisle.value = label;
+        aisle.nextElementSibling.textContent = label;
+      }
+      persist();
+      refreshStore();
+      status.textContent = t('Aisles added. You can change them in Edit list. ',
+        'Agregamos los pasillos sugeridos. Puedes cambiarlos en «Editar lista». ') + status.textContent;
+      if (panel.hidden) groupButton.focus();
+      else {
+        const first = groups.querySelector('h3');
+        first.tabIndex = -1;
+        first.focus();
+      }
+    });
     groupButton.hidden = false;
     groupButton.addEventListener('click', () => {
+      if (!suggestButton.hidden && ![...rows.rows].some(row => fields(row)[2].value.trim())) {
+        status.textContent = t('No aisles to group yet. Use the suggestions or enter your own.',
+          'Aún no hay pasillos para agrupar. Usa las sugerencias o anota los tuyos.');
+        suggestButton.focus();
+        return;
+      }
       const ordered = groupRows(true).flatMap(section => section.items.map(item => item.row));
       rows.replaceChildren(...ordered);
       ordered.forEach((row, index) => {
@@ -1147,6 +1187,9 @@ if (worksheet) {
     }
     refreshStore = function () {
       updateRecap();
+      const count = suggestedAisles().length;
+      suggestButton.hidden = count === 0;
+      if (count) suggestButton.textContent = t('Use suggested aisles', 'Usar pasillos sugeridos') + ' (' + count + ')';
       const prices = currentPrices();
       // Removing or replacing one size changes the quantity covered by the
       // remaining size, including while still in Edit list.
@@ -1268,6 +1311,8 @@ if (worksheet) {
     function switchView(mode, remember) {
       const store = mode === 'store';
       worksheet.dataset.view = mode;
+      if (store) groups.before(suggestButton);
+      else groupButton.before(suggestButton);
       const exampleLabel = worksheet.querySelector('[data-sheet-example]');
       if (store) panel.before(exampleLabel);
       else rows.closest('table').before(exampleLabel);
@@ -1560,12 +1605,20 @@ if (repeat) {
   // Keep the choice on this history entry only, including visits via #recipe-card.
   function rememberRepeat() {
     try {
-      history.replaceState({...history.state, repeatRecipe:toggle.checked}, '');
+      const address = new URL(location.href);
+      address.searchParams.delete('repeat');
+      history.replaceState({...history.state, repeatRecipe:toggle.checked}, '', address);
     } catch { /* The link already carries the choice when history is unavailable. */ }
   }
   function restoreRepeat() {
     if (typeof history.state?.repeatRecipe === 'boolean') toggle.checked = history.state.repeatRecipe;
     showRecipeList();
+  }
+  // A language switch carries tomorrow's dinner once. Subsequent visits to
+  // the original recipe and links copied from it still start at two servings.
+  if (new URL(location.href).searchParams.get('repeat') === '1') {
+    toggle.checked = true;
+    rememberRepeat();
   }
   toggle.addEventListener('change', () => { showRecipeList(); rememberRepeat(); });
   servings.addEventListener('click', rememberRepeat);

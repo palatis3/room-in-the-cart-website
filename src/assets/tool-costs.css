@@ -145,7 +145,7 @@
     line-height: 1.38;
   }
   #main .te-source [data-source-qty] { display: block; }
-  #main #trip-estimator :is([data-checkout-pack], [data-price-basis], [data-proposed-packs]):not([hidden]) {
+  #main #trip-estimator :is([data-checkout-pack], [data-price-basis], [data-metric-price], [data-proposed-packs]):not([hidden]) {
     border-radius: 1.6rem;
     background: white;
     border: 1px solid var(--ft-primary);

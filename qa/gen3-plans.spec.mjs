@@ -115,6 +115,22 @@ for (const market of markets) {
 test.describe('Storefront and shared shopping at the plan choice without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   for (const market of markets) {
+    test(market.name + ' links the Household summary to the full comparison in either country', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.goto(market.household + '#hh-plans');
+      const summary = page.locator('#hh-plans');
+      const full = summary.locator('a[href="' + market.free + '#compare-plans"]');
+      await expect(summary.locator('#plan-steps-title')).toContainText('Mar');
+      for (const country of ['us', 'mx']) {
+        await summary.locator('input[value=' + country + ']').press('Space');
+        await expect(full).toBeVisible();
+      }
+      await full.press('Enter');
+      await expect(page).toHaveURL(url => url.pathname + url.hash === market.free + '#compare-plans');
+      await expect(page.locator('#compare-plans')).toBeInViewport();
+      await expect(page.locator('#free-household .plan-steps li')).toHaveCount(3);
+    });
+
     test(market.name + ' shows the selected country and opens the free list and live rice example by keyboard', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 568 });
       for (const path of [market.free, market.household]) {

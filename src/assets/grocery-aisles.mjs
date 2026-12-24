@@ -1,7 +1,7 @@
 // Match the names used by the built-in shopping tools. Unrecognized foods stay unassigned.
 const groups = {
   'en-US': {
-    'Produce': ['Russet potatoes', 'Fresh tomatoes', 'Tomatoes', 'Limes'],
+    'Produce': ['Russet potatoes', 'Fresh tomatoes', 'Tomatoes', 'Limes', 'Spinach'],
     'Meat & poultry': ['Boneless chicken thighs'],
     'Frozen': ['Frozen broccoli florets', 'Frozen corn'],
     'Canned food': ['Black beans (15 oz can)', 'Black beans (15 oz cans)', 'White beans (15 oz can)', 'Diced tomatoes (14.5 oz can)', 'Black beans'],
@@ -13,7 +13,7 @@ const groups = {
     'Spices': ['Oregano'],
   },
   'es-MX': {
-    'Frutas y verduras': ['Cebolla', 'Calabacita', 'Jitomate', 'Jitomates', 'Zanahoria', 'Nopales', 'Limones'],
+    'Frutas y verduras': ['Cebolla', 'Calabacita', 'Jitomate', 'Jitomates', 'Jitomate por pieza', 'Zanahoria', 'Nopales', 'Limones', 'Espinacas'],
     'Carnicería': ['Pechuga de pollo sin hueso'],
     'Tortillería': ['Tortillas de maíz', 'Tortillas de maíz (paquetes de medio kilo)', 'Tortillas'],
     'Abarrotes': ['Frijoles cocidos y escurridos', 'Frijoles negros (latas)', 'Frijoles negros', 'Frijol seco', 'Arroz crudo', 'Arroz', 'Chipotle adobado', 'Lentejas secas'],
