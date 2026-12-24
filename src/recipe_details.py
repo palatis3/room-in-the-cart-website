@@ -78,13 +78,14 @@ def method(locale, source, directions):
         path = "/assets/cooking/" + anchor
         steps.append({"@type": "HowToStep", "name": name, "text": text,
                       "url": source + "#" + anchor, "image": SITE + path + ".jpg"})
-        watch = local(locale, f"Play from {second} seconds", f"Ver desde el segundo {second}")
+        timestamp = f"{second // 60}:{second % 60:02d}"
+        watch = local(locale, f"Play from {timestamp}", f"Ver desde {timestamp}")
         link = local(locale, "Link to this step", "Enlace a este paso")
         items.append(f'''<li id="{anchor}" tabindex="-1">
 <span class="cook-scene"><img loading="lazy" decoding="async" src="{path}.jpg" width="640" height="640"
  srcset="{path}-240.jpg 240w, {path}.jpg 640w" sizes="84px" alt="{escape(alt)}">
 <button type="button" hidden data-cook-at="{second}" aria-controls="cook-video" aria-label="{watch} · {escape(name)}">
-<span aria-hidden="true">▶ 0:{second:02d}</span></button></span>
+<span aria-hidden="true">▶ {timestamp}</span></button></span>
 <strong class="cook-step-name"><a href="#{anchor}" aria-label="{escape(name)} · {link}">{escape(name)}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m10 14 4-4m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-1 1-3 3a5 5 0 0 1-7-7l3-3"/></svg></a></strong> <span class="cook-step-text">{escape(text)}</span></li>''')
     return "".join(items), steps
 
@@ -165,15 +166,17 @@ def kitchen_controls(locale):
 <button type="button" class="button" data-cook-next autofocus>{t("Next", "Siguiente")}</button></div>
 <button type="button" data-cook-rate hidden>{t("Made it? Rate this recipe", "¿Ya la preparaste? Califica la receta")}</button>
 </dialog>
+<p data-ratings-unavailable hidden><span role="status">{t("Ratings are temporarily unavailable.", "Por ahora no se pueden cargar las calificaciones.")}</span>
+<button type="button" data-ratings-retry>{t("Retry loading ratings", "Volver a cargar las calificaciones")}</button></p>
 <section class="cook-feedback" data-recipe-feedback hidden aria-labelledby="rate-title">
 <h2 id="rate-title">{t("How did your eggs turn out?", "¿Cómo te quedaron los huevos?")}</h2>
 <p data-ratings-average></p>
 <details data-rate-editor><summary tabindex="0">{t("Rate this recipe", "Calificar esta receta")}</summary>
-<form><fieldset><legend>{t("Choose a score from 1 to 5", "Elige una calificación del 1 al 5")}</legend>
+<form autocomplete="off"><fieldset><legend>{t("Choose a score from 1 to 5", "Elige una calificación del 1 al 5")}</legend>
 <div class="cook-stars">{stars}</div></fieldset>
 <label class="cook-confirm"><input type="checkbox" required>{t("I made this recipe.", "Preparé esta receta.")}</label>
-<p>{t("Your score counts toward the public average in both languages. This browser keeps a random code for edits and removal. We store your score and a hash of the code until you remove the score. Clearing site data loses your code and leaves the score in place.", "Tu calificación cuenta para el promedio público en ambos idiomas. Este navegador guarda un código al azar para cambiar o eliminar tu calificación. Conservamos tu calificación y una huella del código hasta que la elimines. Si borras los datos del sitio, pierdes el código y tu calificación sigue publicada.")}</p>
+<p>{t("Your score counts toward the public average in both languages. This browser keeps a random code for edits and removal and remembers if a change is unconfirmed. We store your score and a hash of the code until you remove the score. Clearing site data erases your code and leaves your score in the average.", "Tu calificación cuenta para el promedio público en ambos idiomas. Este navegador guarda un código al azar para cambiarla o eliminarla y recuerda si hay un cambio sin confirmar. Conservamos tu calificación y una huella del código hasta que la elimines. Si borras los datos del sitio, pierdes el código y tu calificación sigue contando en el promedio.")}</p>
 <div class="cook-submit"><button type="submit" class="button">{t("Submit rating", "Enviar calificación")}</button>
 <button type="button" data-rating-remove hidden>{t("Remove my rating", "Eliminar mi calificación")}</button></div></form></details>
-<p role="status" data-rating-status></p></section>
+<p role="status" tabindex="-1" data-rating-status></p></section>
 <script type="module" src="/assets/cooking-guide.mjs"></script>'''

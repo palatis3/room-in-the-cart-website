@@ -2,6 +2,11 @@
 const es = document.documentElement.lang.startsWith('es');
 const t = (en, mx) => es ? mx : en;
 
+function focusInView(target, block = 'center') {
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block,behavior:'instant'});
+}
+
 function cookingMode() {
   const open = document.querySelector('[data-cook-open]');
   const dialog = document.getElementById('cook-view');
@@ -14,12 +19,15 @@ function cookingMode() {
   const feedback = document.querySelector('[data-recipe-feedback]');
   const current = dialog.querySelector('#cook-current');
   let index = 0;
+  function updateRatingLink() {
+    rate.hidden = index !== steps.length - 1 || feedback.hidden;
+  }
   function show(i) {
     index = i;
     count.textContent = t(`Step ${i + 1} of ${steps.length}`, `Paso ${i + 1} de ${steps.length}`);
     current.textContent = steps[i].textContent;
     next.textContent = i === steps.length - 1 ? t('Done', 'Listo') : t('Next', 'Siguiente');
-    rate.hidden = i !== steps.length - 1 || feedback.hidden;
+    updateRatingLink();
     if (!i && back === document.activeElement) next.focus();
     back.disabled = !i;
   }
@@ -49,13 +57,13 @@ function cookingMode() {
     // Finishing never sends a score or checks the cooking confirmation.
     if (dialog.returnValue === 'rate' && !feedback.hidden) {
       feedback.querySelector('details').open = true;
-      feedback.querySelector('summary').focus({preventScroll:true});
-      feedback.scrollIntoView({block:'start',behavior:'instant'});
+      focusInView(feedback.querySelector('summary'));
       return;
     }
     open.focus({preventScroll:true});
     open.scrollIntoView({block:'nearest',behavior:'instant'});
   });
+  return updateRatingLink;
 }
 
 function enableChapters() {
@@ -103,7 +111,7 @@ if (typeof window.print === 'function') {
   printRecipe.hidden = false;
   printRecipe.addEventListener('click', () => window.print());
 }
-cookingMode();
+const refreshRatingLink = cookingMode();
 
 // One optional, editable rating per browser for this recipe across translations.
 // Never send a token to fetch totals. Never count a click as a recommendation.
@@ -117,7 +125,10 @@ async function ratings() {
   const status = box.querySelector('[data-rating-status]');
   const average = box.querySelector('[data-ratings-average]');
   const script = document.getElementById('recipe-data');
+  const unavailable = document.querySelector('[data-ratings-unavailable]');
+  const retry = unavailable.querySelector('[data-ratings-retry]');
   const key = 'ritc.rating.tomato-eggs.v1';
+  const pendingKey = key + '.pending';
 
   function render({count, sum}) {
     if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(sum) ||
@@ -153,35 +164,71 @@ async function ratings() {
     }
   }
 
-  function code() {
-    const value = localStorage.getItem(key);
-    return /^[0-9a-f]{64}$/.test(value) ? value : null;
+  function saved() {
+    const token = localStorage.getItem(key);
+    return /^[0-9a-f]{64}$/.test(token) ? { token, pending:localStorage.getItem(pendingKey) } : {};
   }
-  function showActions() {
-    let existing = false;
-    try { existing = Boolean(code()); } catch { /* Storage is optional for reading. */ }
-    remove.hidden = !existing;
-    submit.textContent = existing ? t('Update rating', 'Actualizar calificación') : t('Submit rating', 'Enviar calificación');
+
+  function settle(token, state) {
+    try {
+      if (saved().token !== token) return;
+      if (!state.token) localStorage.removeItem(key);
+      if (state.pending) localStorage.setItem(pendingKey, state.pending);
+      else localStorage.removeItem(pendingKey);
+    } catch { /* Storage access can change while a request is in flight. */ }
+  }
+
+  function showActions(message = '', uncertain) {
+    let token, pending;
+    try { ({token, pending} = saved()); } catch { /* Storage is optional for reading. */ }
+    remove.hidden = !token;
+    remove.textContent = t('Remove my rating', 'Eliminar mi calificación');
+    if (pending === 'save') {
+      submit.textContent = t('Send rating again', 'Volver a enviar calificación');
+      remove.textContent = t('Remove if saved', 'Eliminar si se guardó');
+      message ||= t('We couldn’t confirm your rating. You can send it again or remove it if it was saved.',
+        'No pudimos confirmar tu calificación. Puedes volver a enviarla o eliminarla si se guardó.');
+    } else if (pending === 'remove') {
+      submit.textContent = t('Submit rating', 'Enviar calificación');
+      remove.textContent = t('Retry removal', 'Volver a intentar eliminarla');
+      message ||= t('We couldn’t confirm removal. You can try removing your rating again.',
+        'No pudimos confirmar si se eliminó tu calificación. Puedes volver a intentarlo.');
+    } else {
+      submit.textContent = token ? t('Update rating', 'Actualizar calificación') : t('Submit rating', 'Enviar calificación');
+    }
+    // A browser can revoke storage access while a request is in flight.
+    // Show the outcome even when its saved marker is no longer readable.
+    if (uncertain && !pending) {
+      message = uncertain === 'remove'
+        ? t('We couldn’t confirm removal.', 'No pudimos confirmar si se eliminó tu calificación.')
+        : t('We couldn’t confirm your rating.', 'No pudimos confirmar tu calificación.');
+      if (!token) message += t(' This browser can’t access your edit code. A new rating could count twice.',
+        ' Este navegador no puede acceder a tu código. Otra calificación podría contar dos veces.');
+    }
+    status.textContent = message;
   }
 
   let busy = false;
   async function change(rating) {
     if (busy) return;
-    let token, created = false;
+    let token, previous;
     try {
-      token = code();
+      previous = saved();
+      token = previous.token;
       if (!token && rating === null) {
-        showActions();
-        status.textContent = t('This browser no longer has your code.', 'Este navegador ya no tiene tu código.');
+        showActions(t('This browser no longer has your code.', 'Este navegador ya no tiene tu código.'));
         return;
       }
+      // Mark the attempt before sending, even if navigation interrupts the
+      // response. Keep the original code and never store the selected score.
+      const action = rating === null ? 'remove' : 'save';
+      localStorage.setItem(pendingKey, action);
       if (!token) {
-        created = true;
         token = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2,'0')).join('');
-        // Save first so even an interrupted request can be retried or withdrawn.
         localStorage.setItem(key, token);
-        if (code() !== token) throw new Error('Storage unavailable');
       }
+      const current = saved();
+      if (current.token !== token || current.pending !== action) throw new Error('Storage unavailable');
     } catch {
       status.textContent = t('Allow site storage in this browser to manage your rating.',
         'Permite guardar datos del sitio en este navegador para administrar tu calificación.');
@@ -192,13 +239,14 @@ async function ratings() {
     const controls = [...form.elements];
     controls.forEach(control => { control.disabled = true; });
     status.textContent = t('Saving…', 'Guardando…');
+    let message, uncertain;
     try {
       await sync({token, rating});
+      settle(token, rating === null ? {} : {token});
       if (rating === null) {
-        try { if (code() === token) localStorage.removeItem(key); } catch { /* Removed on the server. */ }
-        status.textContent = t('Your rating was removed.', 'Eliminamos tu calificación.');
+        message = t('Your rating was removed.', 'Eliminamos tu calificación.');
       } else {
-        status.textContent = t(`Thank you. You rated this recipe ${rating} out of 5.`,
+        message = t(`Thank you. You rated this recipe ${rating} out of 5.`,
           `Gracias. Calificaste esta receta con ${rating} de 5.`);
       }
       form.reset();
@@ -206,24 +254,27 @@ async function ratings() {
       const summary = editor.querySelector('summary');
       if (document.activeElement === focus || document.activeElement === document.body ||
           editor.contains(document.activeElement)) {
-        summary.focus({preventScroll:true});
-        summary.scrollIntoView({block:'center',behavior:'instant'});
+        focusInView(summary);
       }
     } catch (error) {
-      // A known rejection cannot have saved this new score. Keep the edit
-      // code after a network failure, when the outcome is still uncertain.
-      if (created && /^4[0-9]{2}$/.test(error.message)) {
-        try { if (code() === token) localStorage.removeItem(key); } catch { /* Read-only storage. */ }
+      // A rejected retry cannot resolve a previous uncertain attempt.
+      if (['400','403','404','405','413','415','429'].includes(error.message)) {
+        settle(token, previous);
+        message = error.message === '429'
+          ? t('Please try again in a minute.', 'Vuelve a intentarlo en un minuto.')
+          : t('We couldn’t save this change. Please try again.', 'No pudimos guardar este cambio. Vuelve a intentarlo.');
+      } else {
+        uncertain = rating === null ? 'remove' : 'save';
       }
-      status.textContent = error.message === '429'
-        ? t('Please try again in a minute.', 'Vuelve a intentarlo en un minuto.')
-        : t('We couldn’t confirm your change. Please try again.', 'No pudimos confirmar el cambio. Vuelve a intentarlo.');
     } finally {
       busy = false;
       controls.forEach(control => { control.disabled = false; });
-      showActions();
-      if (editor.open && document.activeElement === document.body && form.contains(focus)) {
-        focus.focus();
+      showActions(message, uncertain);
+      if (editor.open && form.contains(focus) &&
+          (document.activeElement === document.body || document.activeElement === focus)) {
+        // At 200% text, a long warning can be taller than the reading area.
+        if (focus.hidden || (uncertain && remove.hidden)) focusInView(status, 'start');
+        else focus.focus();
       }
     }
   }
@@ -232,12 +283,34 @@ async function ratings() {
     if (form.reportValidity()) change(Number(form.elements.stars.value));
   });
   remove.addEventListener('click', () => change(null));
-  await sync();
-  showActions();
-  box.hidden = false;
+  async function loadTotals() {
+    if (retry.hasAttribute('aria-disabled')) return;
+    retry.setAttribute('aria-disabled', 'true');
+    const notice = unavailable.querySelector('[role=status]');
+    const original = notice.textContent;
+    if (!unavailable.hidden) notice.textContent = t('Loading ratings…', 'Cargando calificaciones…');
+    try {
+      await sync();
+      showActions();
+      const fromRetry = document.activeElement === retry;
+      unavailable.hidden = true;
+      box.hidden = false;
+      refreshRatingLink?.();
+      // Focus only after the notice is gone. WebKit can otherwise leave the
+      // summary below the viewport when the heading wraps at large text.
+      if (fromRetry) focusInView(editor.querySelector('summary'));
+    } catch {
+      notice.textContent = original;
+      unavailable.hidden = false;
+    } finally {
+      retry.removeAttribute('aria-disabled');
+    }
+  }
+  retry.addEventListener('click', loadTotals);
   window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) showActions();
+    if (!busy && (event.key === key || event.key === pendingKey || event.key === null)) showActions();
   });
+  await loadTotals();
 }
 
 ratings().catch(() => { /* Recipes and cooking mode work even when feedback is unavailable. */ });

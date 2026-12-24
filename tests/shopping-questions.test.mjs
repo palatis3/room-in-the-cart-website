@@ -19,8 +19,15 @@ test('prices are attached to the right question even with punctuation or extra w
     ['send-copy','shared','How much to share a list?', '¿Cuánto cuesta compartir una lista?', 'Do I need to pay to share a list?'],
     ['last-price','priceHistory','How much did I pay for eggs?', '¿Cuánto pagué por los huevos?', 'What did I pay for rice on my last grocery list?'],
     ['send-copy','shared','Does it cost money to share my list?', '¿Cuánto cuesta compartir mi lista con mi pareja?'],
+    ['send-copy','shared','How much does sharing my list cost?', '¿Tiene costo compartir mi lista?', 'Is sharing a grocery list free?', '¿Compartir la lista del súper tiene costo?'],
+    ['send-copy','shared','What is the cost of sharing a shopping list?', '¿Cuál es el precio de compartir una lista?', '¿Tiene algún costo compartir la lista?'],
     ['old-receipt','receipt','How much was my last shopping list?', '¿Cuánto me costó la última lista del súper?'],
+    ['old-receipt','receipt','How much was my last grocery bill?', '¿Cuánto me costó la última compra?', 'What did I spend on my last grocery trip?', '¿Cuánto gasté en mi última compra del súper?'],
+    ['old-receipt','receipt','What was the total on my last grocery bill?', '¿Cuál fue el total de mi compra anterior?', 'How much was our last grocery bill?'],
+    ['last-price','priceHistory','How much did milk cost on my last grocery bill?', '¿Cuánto me costó la leche en mi última compra?', 'How much was cereal on my last shopping list?'],
     ['list-cost','estimate','How much will my shared list cost?', '¿Cuánto cuesta mi lista compartida?'],
+    ['list-cost','estimate','How much will I spend on my next grocery trip?', '¿Cuánto gastaré en la próxima compra?', '¿Me alcanza para la siguiente compra?'],
+    ['list-cost','estimate','How much does our shared grocery list cost?', '¿Cuánto cuesta la lista del súper que compartimos?', 'How much will my next grocery bill be?', '¿Cuánto costará mi lista del súper?'],
     ['app-cost','plans','How much is it?', 'How much does it cost?', '¿Cuánto cuesta?', '¿Qué precio tiene?'],
     ['list-cost','estimate','prices on my shopping list', 'precios de mi lista', 'the prices for my grocery list','precios de la lista del súper'],
     ['lost-list','listHelp','lista perdida', 'lost shopping list', 'no encuentro mi lista', 'Se me perdió la lista del súper'],
@@ -72,6 +79,8 @@ test('protect other meanings of missing, list, price, transfer and delivery', ()
     'How much is a meal plan?', '¿Cuánto vale el plan de comidas?', 'Is the delivery free?', '¿Cuánto vale un kilo de frijoles?',
     'How much was I charged for the plan?', '¿Cuánto me cobraron por el plan?', 'What did I pay for the app?',
     'How much does an annual meal plan cost?', '¿Cuánto cuesta un plan de comidas al año?',
+    'How much will my next camping trip cost?', '¿Cuánto gastaré en la próxima compra de una suscripción?',
+    'How much was my last subscription bill?', '¿Cuánto cuesta compartir una foto?', 'Is sharing a photo free?',
     'I already paid','I reinstalled the app','grocery price book','free tools','reminders','no signal','help with my privacy']) {
     assert.equal(shoppingQuestion(query),'',query);
   }

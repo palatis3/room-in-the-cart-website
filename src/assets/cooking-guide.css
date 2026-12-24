@@ -207,6 +207,14 @@
   #main #cook-view button:disabled { color: #7c707b; text-decoration: none; cursor: default; }
   html:has(#cook-view[open]) { overflow: hidden; }
 
+  #main [data-ratings-unavailable]:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .15rem 1rem;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
   #main .cook-feedback {
     margin: 1.5rem 0;
     padding: clamp(1rem, 3vw, 2rem);
