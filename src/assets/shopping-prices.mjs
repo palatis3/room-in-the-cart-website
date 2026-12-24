@@ -1,5 +1,6 @@
 import {itemKey, packageName} from './list-quantities.mjs';
 import {entryPurchase, isShelfPack, listPackNeed, purchaseAmounts, wholePackCount} from './pack-amounts.mjs';
+import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 
 // Keep the checkout quantity separate from the ingredient amount (e.g. 2 × 12 oz).
 const currencyCodes = ['USD', 'MXN'];
@@ -7,6 +8,38 @@ const validCount = value => typeof value === 'string' && value.length <= 24 && /
 const validPrice = value => typeof value === 'string' && (value === '' || /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value));
 const validPrices = prices => prices && typeof prices === 'object' && !Array.isArray(prices) &&
   Object.entries(prices).every(([currency, price]) => currencyCodes.includes(currency) && validPrice(price));
+
+// Generated metric prices keep the same symbol in either language. Only
+// offer a conversion if the exact amount fits the six-place quantity field.
+const metricSymbols = {g:'g', kg:'kg', ml:'mL', l:'L'};
+export function priceOptions(quantity) {
+  const basis = worksheetPriceBasis(quantity) || foodPriceOption(quantity);
+  if (!basis) return [];
+  const symbol = metricSymbols[basis.unit];
+  if (!symbol) return [basis];
+  const options = [{...basis, symbol}];
+  if (basis.unit !== 'g' && basis.unit !== 'ml') return options;
+  const amount = scaled(basis.qty, 6);
+  if (amount % 1000n) return options;
+  const converted = amount / 1000n;
+  const scale = 1_000_000n;
+  const fraction = String(converted % scale).padStart(6, '0').replace(/0+$/, '');
+  const qty = String(converted / scale) + (fraction ? '.' + fraction : '');
+  const unit = basis.unit === 'g' ? 'kg' : 'l';
+  if (scaled(qty, 6) !== null) options.push({unit, symbol:metricSymbols[unit], qty});
+  return options;
+}
+
+export function confirmedMetricPrice(entry, options = priceOptions(entry.sourceQty)) {
+  if (!entry.id.startsWith('sheet:') || entry.checkoutPack || entry.packSource ||
+      entry.sheetPricing?.planSource || entry.sheetPricing?.purchase) return;
+  const label = entry.basisLabel || entry.unitLabel;
+  if (!label) return;
+  // Older drafts saved a translated word like “liter”. Require the original
+  // button choice as well, so a custom label is never translated as a unit.
+  return options.find(option => option.symbol && (option.symbol === label ||
+    (entry.priceBasis === option.unit && entry.unitLabel === label && worksheetPriceBasis('1 ' + label)?.unit === option.unit)));
+}
 
 export function sheetPricing(row) {
   const p = row.pricing;
@@ -189,10 +222,16 @@ export function returnEstimate(existing, trip, eachLabel, targets = new Map()) {
     const old = row && sheetPricing(row);
     const basisLabel = entry.basisLabel || entry.unitLabel || (entry.priceBasis || '');
     const qty = entry.qty.trim();
+    // Typing 0.750 kg still means the original 750 g, including any partial pickup.
+    // If the amount really changed, keep it measurable on the list (e.g. 0.5 kg).
+    const metric = confirmedMetricPrice(entry);
+    const sameMeasure = metric && qty && scaled(qty, 6) === scaled(metric.qty, 6);
     const unchangedCount = entry.sheetPricing ? qty === entry.sheetPricing.count :
       fromSheet && (qty === entry.sourceQty || qty === '' || entry.sourceCount === qty);
     const dinnerNeed = row?.recipeSource?.recipeKey?.startsWith('dinner:') === true;
-    const quantity = (dinnerNeed || keepRequest) ? row.values[1].trim() : fromSheet && unchangedCount ? entry.sourceQty : basisLabel && qty ? qty + ' × ' + basisLabel : qty;
+    const editedQuantity = basisLabel && qty ? qty + (metric ? ' ' + metric.symbol : ' × ' + basisLabel) : qty;
+    const quantity = (dinnerNeed || keepRequest) ? row.values[1].trim() :
+      fromSheet && (unchangedCount || sameMeasure) ? entry.sourceQty : editedQuantity;
     if (!row && draft.rows.some(item => item.values[0].trim().toLowerCase() === name.toLowerCase())) {
       skip(name,'duplicate');
       continue;

@@ -143,6 +143,24 @@ for (const m of markets) {
     }
   });
 
+  test('the tomato egg dish opens the recipe while groceries open the finder in ' + m.directory, async ({page}) => {
+    const mx = m.directory.startsWith('/es/');
+    const queries = mx
+      ? ['Receta de huevos con jitomate', '¿Cómo preparar huevos con jitomate?', 'Cómo hacer huevos revueltos con tomate para dos']
+      : ['Tomato eggs', 'How to make scrambled eggs with tomatoes', 'scrambled eggs with tomatoes recipe', 'Recipe for tomato eggs for two'];
+    await page.goto(m.directory);
+    const input = page.getByRole('searchbox');
+    const result = page.locator('[data-matches]');
+    const recipe = new URL(mx ? '/es/recetas/#recipe-card' : '/recipes/#recipe-card', page.url());
+    for (const query of queries) {
+      await input.fill(query);
+      await expect(result, query).toBeVisible();
+      await expect(result, query).toHaveAttribute('href', recipe.href);
+    }
+    await input.fill(mx ? '4 huevos y 1 jitomate' : '4 eggs and 1 tomato');
+    await expect(result).toHaveAttribute('href', new URL(m.planner + '#ingredient-dinners', page.url()).href);
+  });
+
   test('ingredient suggestions open local dinner tools and respect existing amounts in ' + m.directory, async ({page}) => {
     const requests = [];
     page.on('request', request => requests.push(request.url()));

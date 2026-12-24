@@ -95,8 +95,11 @@ for (const locale of ['en-US', 'es-MX']) {
           const grocery = {
             list:'month', shopping:'guides', shared:'guides', pantry:'handoff', restock:'handoff', estimate:'handoff',
           }[task];
-          const original = grocery ? styles.slice(0, -2) : styles;
+          const original = grocery ? styles.slice(0, -2) : task === 'recipes' ? styles.slice(0, -1) : styles;
           const baseStyle = original.at(group === 'tools' ? -3 : -1);
+          if (task === 'recipes') {
+            expect(styles.at(-1)).toBe(baseStyle.replace('feature-tools.css', 'cooking-guide.css'));
+          }
           if (grocery) {
             expect(styles.slice(-2)).toEqual(['studio', grocery].map(file =>
               baseStyle.replace('feature-' + group + '.css', 'grocery-' + file + '.css')));

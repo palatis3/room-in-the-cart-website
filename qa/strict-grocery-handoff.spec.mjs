@@ -42,12 +42,18 @@ for (const m of markets) {
     }
   });
 
-  test('pantry navigation and a cancelled restock match preserve list edits in ' + m.lang, async ({page}) => {
+  test('pantry navigation and a cancelled restock match preserve list edits in ' + m.lang, async ({page, hasTouch}) => {
     await page.goto(m.list);
     const inputs = await startList(page);
     await page.goto(m.pantry);
-    await page.locator('#worksheet tbody tr').first().getByRole('textbox').nth(1).fill('8');
-    await page.locator('[data-pantry-list]').click();
+    const amount = page.locator('#worksheet tbody tr').first().getByRole('textbox').nth(1);
+    await amount.fill('8');
+    // Commit the edit before WebKit scrolls down to a different control.
+    await amount.blur();
+    await expect(amount).toHaveValue('8');
+    const openList = page.locator('[data-pantry-list]');
+    if (hasTouch) await openList.tap();
+    else await openList.click();
     await expect(page).toHaveURL(url => url.pathname === m.list && url.hash === '#worksheet');
     await expect(inputs.nth(2)).toHaveValue('A4');
 

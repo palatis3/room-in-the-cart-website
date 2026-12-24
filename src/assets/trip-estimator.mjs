@@ -1,12 +1,8 @@
-import {sheetPricing, validTrip, returnEstimate, packTargets, packOverlaps, priceOnlyMatches} from './shopping-prices.mjs';
+import {sheetPricing, validTrip, returnEstimate, packTargets, packOverlaps, priceOnlyMatches, priceOptions, confirmedMetricPrice} from './shopping-prices.mjs';
 import {bothPackPrices, dinnerPackNotice, proposedDinnerPacks, displayPack, entryPurchase, isShelfPack, orderKey, purchaseCoverage, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
-import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
+import {scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
 export {worksheetPriceBasis};
-
-function priceOption(quantity) {
-  return worksheetPriceBasis(quantity) || foodPriceOption(quantity);
-}
 
 // Quantities have six decimal places. Round each purchased line to the nearest cent.
 const quantityScale = 1_000_000n;
@@ -119,8 +115,8 @@ export function mergeWorksheet(previous, worksheetRows) {
     const entry = {id, name, qty, prices: sameUnit ? old.prices : {}, sourceName: name, sourceQty: originalQty};
     if (dinnerNeed) entry.dinnerNeed = true;
     if (old?.sourceName === name && old.priceBasis) {
-      const basis = priceOption(originalQty);
-      if (basis?.unit === old.priceBasis) {
+      const basis = priceOptions(originalQty).find(option => option.unit === old.priceBasis);
+      if (basis) {
         entry.priceBasis = basis.unit;
         if (old.unitLabel) entry.unitLabel = old.unitLabel;
         if (old.sourceCount) entry.sourceCount = basis.qty;
@@ -553,7 +549,15 @@ export function enhanceEstimate(section) {
     const controls = row.querySelector('[data-source-controls]');
     const pack = row.querySelector('[data-checkout-pack]');
     const sourceLabel = entry.dinnerNeed ? c.dinnerNeed : c.sourceQty;
-    setText(row.querySelector('label[for$="-qty"]'), entry.dinnerNeed ? c.checkoutQty : c.qty);
+    const options = priceOptions(entry.sourceQty);
+    const [basis, metric] = options;
+    const selected = options.find(option => option.unit === entry.priceBasis);
+    const measure = confirmedMetricPrice(entry, options);
+    const qtyLabel = entry.dinnerNeed ? c.checkoutQty : c.qty;
+    setText(row.querySelector('label[for$="-qty"]'), measure ? qtyLabel + ' (' + measure.symbol + ')' : qtyLabel);
+    const metricButton = row.querySelector('[data-metric-price]');
+    metricButton.hidden = !metric || !!selected || !!entry.basisLabel || !!entry.checkoutPack;
+    if (!metricButton.hidden) setText(metricButton, c.confirmUnit.replace('{unit}', c.units[metric.unit]));
     pack.hidden = !entry.dinnerNeed;
     row.querySelector('[data-pack-size-field]').hidden = !entry.checkoutPack;
     if (!pack.hidden) {
@@ -563,7 +567,7 @@ export function enhanceEstimate(section) {
     if (entry.basisLabel || entry.checkoutPack) {
       controls.hidden = false;
       const view = packDisplay(entry);
-      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : view.basisLabel);
+      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : measure ? c.units[measure.unit] : view.basisLabel);
       setText(row.querySelector('[data-source-qty]'), (view.quantity ? sourceLabel + ' · ' + view.quantity + '. ' : '') + (entry.checkoutPack ? packSize(entry.basisLabel) : label));
       setText(row.querySelector('[data-price-label]'), label);
       row.querySelector('[data-price-basis]').hidden = true;
@@ -571,16 +575,15 @@ export function enhanceEstimate(section) {
     }
     controls.hidden = entry.sourceQty === undefined || (!entry.dinnerNeed && scaled(entry.sourceQty, 6) > 0n);
     if (controls.hidden) return;
-    const basis = priceOption(entry.sourceQty);
-    const confirmed = basis && entry.priceBasis === basis.unit;
-    const unit = basis ? c.units[basis.unit] : '';
-    const original = sourceLabel + ' · ' + (entry.sourceQty || c.emptyQty);
-    const help = basis ? c.quantityReview.replace('{unit}', unit).replace('{qty}', basis.qty) : c.unknownUnit;
-    setText(row.querySelector('[data-source-qty]'), confirmed ? original : original + '. ' + help);
-    setText(row.querySelector('[data-price-label]'), confirmed ? c.unitPrice.replace('{unit}', unit) : c.price);
+    const unit = basis ? c.units[(selected || basis).unit] : '';
+    const original = sourceLabel + ' · ' + (entry.sourceQty || c.emptyQty) +
+      (metric && (!selected || measure === metric) ? ' = ' + metric.qty + ' ' + metric.symbol : '');
+    const help = metric ? c.metricReview : basis ? c.quantityReview.replace('{unit}', unit).replace('{qty}', basis.qty) : c.unknownUnit;
+    setText(row.querySelector('[data-source-qty]'), selected ? original : original + '. ' + help);
+    setText(row.querySelector('[data-price-label]'), selected ? c.unitPrice.replace('{unit}', unit) : c.price);
     const button = row.querySelector('[data-price-basis]');
     button.hidden = !basis;
-    if (basis) setText(button, confirmed ? c.otherUnit : c.confirmUnit.replace('{unit}', unit));
+    if (basis) setText(button, selected ? c.otherUnit : c.confirmUnit.replace('{unit}', unit));
   }
   const parked = section.querySelector('[data-earlier]');
   const switchScope = parked.querySelector('button');
@@ -1052,18 +1055,20 @@ export function enhanceEstimate(section) {
       row.querySelector('[data-qty]').focus();
       return;
     }
-    const basisButton = target.closest('[data-price-basis]');
+    const basisButton = target.closest('[data-price-basis], [data-metric-price]');
     if (basisButton) {
       const row = basisButton.closest('[data-trip-row]');
       const entry = draft.rows.find(item => item.id === row.dataset.rowId);
-      const basis = priceOption(entry.sourceQty);
-      const confirmed = entry.priceBasis === basis.unit;
+      const options = priceOptions(entry.sourceQty);
+      const basis = options[basisButton.matches('[data-metric-price]') ? 1 : 0];
+      if (!basis) return;
+      const confirmed = options.some(option => option.unit === entry.priceBasis);
       // A price entered for a different pack size cannot be reused for this unit.
       if (confirmed || entry.qty) entry.prices = {};
       entry.qty = confirmed ? '' : basis.qty;
       if (confirmed) delete entry.priceBasis;
       else entry.priceBasis = basis.unit;
-      entry.unitLabel = confirmed ? '' : c.units[basis.unit];
+      entry.unitLabel = confirmed ? '' : basis.symbol || c.units[basis.unit];
       entry.sourceCount = confirmed ? '' : basis.qty;
       row.querySelector('[data-qty]').value = entry.qty;
       row.querySelector('[data-price]').value = entry.prices[draft.currency] ?? '';

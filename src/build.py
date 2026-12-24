@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 
 from asset_build import build_assets
 import field_guides
+import recipe_details
 import product_home
 import iphone_guides
 from native_screens import reserve_native_screens
@@ -38,6 +39,16 @@ BRAND = "Room in the Cart"
 OPERATOR = "Venture House Group LLC"
 EMAIL = "hello@roominthecart.com"
 
+
+# Use the dates of material content or workflow changes. The December 23 refresh
+# affected the full site. Rebuilds and asset fingerprint changes do not reset dates.
+SITE_REFRESH = "2026-12-23"
+LAST_EDIT = {
+    "features": "2026-12-24",
+    "home": "2026-12-24", "household": "2026-12-24", "meals": "2026-12-24",
+    "scaler": "2026-12-24", "recipes": recipe_details.PUBLISHED, "list": "2026-12-24",
+    "receipt": "2026-12-24", "food": "2026-12-24", "estimate": "2026-12-24",
+}
 
 # Pages normally redirects these addresses before it requests HTML. If it
 # falls back to static files, only the four help aliases serve Contact here.
@@ -238,6 +249,8 @@ def document(key, locale, body, indexing="prelaunch"):
                 "@type": "Article", **article_id, "headline": title, "description": description,
                 "inLanguage": locale, "publisher": publisher, "mainEntityOfPage": {"@id": page["@id"]},
             })
+        if key == "recipes":
+            graph[-1]["mainEntity"] = {"@id": url + "#recipe-card"}
         if key not in ("home","contact"):
             page["breadcrumb"] = {"@id":url+"#breadcrumb"}
             trail = ["home"]
@@ -319,6 +332,8 @@ def document(key, locale, body, indexing="prelaunch"):
         tool_attribute = f' data-tool="{key}" data-family="{family}"'
         style += '<link rel="stylesheet" href="/assets/tool-studio.css">'
         style += f'<link rel="stylesheet" href="/assets/tool-{family}.css">'
+    if key == "recipes":
+        style += '<link rel="stylesheet" href="/assets/cooking-guide.css">'
     if key in {"list", "shared", "shopping", "pantry", "restock", "estimate"}:
         style += '<link rel="stylesheet" href="/assets/grocery-studio.css">'
         detail = "month" if key == "list" else "guides" if key in {"shopping","shared"} else "handoff"
@@ -456,9 +471,12 @@ def build(indexing="prelaunch"):
     asset_prefix = build_assets(SRC, output, indexing)
 
     def page_assets(markup):
-        # Search engines identify the site by a stable favicon URL. Both the
-        # browser icon and the small wordmark source can reuse that same file.
-        return reserve_native_screens(markup).replace("/assets/", asset_prefix).replace(asset_prefix + "favicon.png", "/assets/favicon.png")
+        # Keep search surfaces that are fetched separately at stable, revalidated
+        # URLs. Changes to unrelated CSS must not create a new video or thumbnail.
+        result = reserve_native_screens(markup).replace("/assets/", asset_prefix)
+        for resource in ("favicon.png", "cooking/"):
+            result = result.replace(asset_prefix + resource, "/assets/" + resource)
+        return result
 
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     hreflang = "http://www.w3.org/1999/xhtml"
@@ -495,6 +513,7 @@ def build(indexing="prelaunch"):
             (directory/"index.html").write_text(page_assets(document(key,locale,body,indexing)), encoding="utf-8")
             entry = ET.SubElement(sitemap,f"{{{namespace}}}url")
             ET.SubElement(entry,f"{{{namespace}}}loc").text=ORIGIN+path
+            ET.SubElement(entry, f"{{{namespace}}}lastmod").text = LAST_EDIT.get(key, SITE_REFRESH)
             for lang in (*LOCALES,"x-default"):
                 target=route(key,lang if lang in LOCALES else "en-US")
                 ET.SubElement(entry,f"{{{hreflang}}}link",rel="alternate",hreflang=lang,href=ORIGIN+target)

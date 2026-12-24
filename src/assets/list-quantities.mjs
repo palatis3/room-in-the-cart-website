@@ -5,7 +5,8 @@ const normalize = value => value.trim().normalize('NFC').toLowerCase().replace(/
 const groceryNames = [
   ['egg', 'eggs', 'huevo', 'huevos'],
   ['lime', 'limes', 'limón', 'limones'],
-  ['tomato', 'tomatoes', 'jitomate', 'jitomates', 'fresh tomatoes'],
+  ['tomato', 'tomatoes', 'fresh tomato', 'fresh tomatoes', 'jitomate', 'jitomates', 'jitomate por pieza', 'tomate rojo', 'tomates rojos'],
+  ['spinach', 'fresh spinach', 'espinaca', 'espinacas', 'espinacas frescas'],
   ['black beans', 'black beans (15 oz can)', 'black beans (15 oz cans)', 'frijoles negros', 'frijoles negros (latas)'],
 ];
 const equivalents = new Map(groceryNames.flatMap(group => group.map(name => [name, group[0]])));

@@ -17,7 +17,8 @@ export const weeks = {
       ['rice', 'Dry long-grain rice', 'oz', 16, 1.5, 'pack', 6, 2],
       ['corn', 'Frozen corn', 'oz', 12, null],
       ['eggs', 'Eggs', 'each', 6, null],
-      ['freshTomato', 'Fresh tomatoes', 'each', 1, null]
+      ['freshTomato', 'Fresh tomatoes', 'each', 1, null],
+      ['spinach', 'Spinach', 'cup', 1, null, 'loose']
     ],
     meals: [
       ['sheet-pan', 'Sheet-pan chicken and broccoli', 'Cut the potatoes small so they roast alongside the chicken. Add the frozen florets near the end.', [['chicken', 0.75], ['potato', 0.75], ['broccoli', 8]]],
@@ -27,7 +28,9 @@ export const weeks = {
       ['chicken-rice', 'Chicken and tomato rice skillet', 'Brown small pieces of chicken in a skillet. Add rice, tomatoes and enough water to cook the rice, then cover and simmer.', [['chicken', 0.75], ['rice', 4], ['tomato', 1]]],
       ['rice-bowls', 'Black bean and corn bowls', 'Warm the corn with the drained beans. Serve over rice and finish with grated cheddar.', [['beans', 1], ['corn', 6], ['rice', 4], ['cheddar', 2]]],
       ['cheddar-shells', 'Broccoli and cheddar shells', 'Add broccoli to the pasta pot near the end. Reserve some pasta water to stir the cheddar into a sauce.', [['pasta', 6], ['broccoli', 6], ['cheddar', 4]]],
-      ['tomato-eggs', 'Tomato eggs', 'Dice the tomato and soften it in a skillet. Beat the eggs, pour them in and stir over medium heat until the eggs are set. Season to taste.', [['eggs', 4], ['freshTomato', 1]]]
+      ['tomato-eggs', 'Tomato eggs', 'Dice the tomato and soften it in a skillet. Pour in the beaten eggs and stir over medium heat until set. Add oregano to taste if you have it.', [['eggs', 4], ['freshTomato', 1]]],
+      ['spinach-eggs', 'Spinach and egg wraps', 'Wilt the fresh spinach in a nonstick skillet. Stir in beaten eggs and cook until set. Divide among warm tortillas and roll up. Add cheese if you like.', [['eggs', 4], ['tortilla', 4], ['spinach', 1]]],
+      ['egg-quesadillas', 'Scrambled egg quesadillas', 'Scramble the eggs in a nonstick skillet until set. Divide the eggs and grated cheddar among the tortillas. Fold and toast on both sides until the cheese melts.', [['eggs', 4], ['tortilla', 4], ['cheddar', 2]]]
     ]
   },
   'es-MX': {
@@ -40,13 +43,15 @@ export const weeks = {
       ['cebolla', 'Cebolla', 'g', 1000, 28, 'loose'],
       ['calabacita', 'Calabacita', 'g', 1000, 32, 'loose'],
       ['jitomate', 'Jitomate', 'g', 1000, 30, 'loose'],
+      ['jitomatePieza', 'Jitomate por pieza', 'each', 1, null],
       ['arroz', 'Arroz crudo', 'g', 500, 18, 'pack', 125, 25],
       ['pollo', 'Pechuga de pollo sin hueso', 'g', 1000, 130, 'loose'],
       ['chipotle', 'Chipotle adobado', 'g', 105, null],
       ['lenteja', 'Lentejas secas', 'g', 500, 26],
       ['zanahoria', 'Zanahoria', 'g', 1000, 18, 'loose'],
       ['huevo', 'Huevo', 'each', 6, 24],
-      ['nopales', 'Nopales', 'g', 1000, null, 'loose']
+      ['nopales', 'Nopales', 'g', 1000, null, 'loose'],
+      ['espinaca', 'Espinacas', 'cup', 1, null, 'loose']
     ],
     meals: [
       ['enfrijoladas', 'Enfrijoladas con queso fresco', 'Licúa los frijoles con agua hasta que la salsa cubra una cuchara. Caliéntala, pasa las tortillas por la salsa y termina con queso y cebolla.', [['tortilla', 6], ['frijol', 300], ['queso', 60], ['cebolla', 40]]],
@@ -56,7 +61,9 @@ export const weeks = {
       ['tacos', 'Tacos de calabacita con queso fresco', 'Dora la calabacita y la cebolla en un sartén. Reparte en tortillas calientes y desmorona el queso encima.', [['tortilla', 6], ['calabacita', 300], ['cebolla', 40], ['queso', 80]]],
       ['arroz-rojo', 'Arroz rojo con huevo estrellado', 'Licúa el jitomate con la cebolla y agua. Dora el arroz y cuécelo con esa mezcla. Sirve con huevo estrellado.', [['arroz', 120], ['jitomate', 150], ['cebolla', 40], ['huevo', 4]]],
       ['sopa', 'Sopa de tortilla con frijoles', 'Tuesta las tortillas en tiras. Sirve sobre un caldillo caliente de jitomate, cebolla y chipotle con frijoles. Termina con queso fresco.', [['tortilla', 4], ['frijol', 250], ['jitomate', 180], ['cebolla', 40], ['chipotle', 5], ['queso', 40]]],
-      ['nopales-huevo', 'Nopales con huevo', 'Corta los nopales limpios en tiras y cuécelos en agua hasta que estén tiernos. Escurre, saltea en un sartén y agrega los huevos batidos. Revuelve hasta que cuajen.', [['nopales', 200], ['huevo', 4]]]
+      ['nopales-huevo', 'Nopales con huevo', 'Corta los nopales limpios en tiras y cuécelos en agua hasta que estén tiernos. Escurre, saltea en un sartén y agrega los huevos batidos. Revuelve hasta que cuajen.', [['nopales', 200], ['huevo', 4]]],
+      ['tomato-eggs', 'Huevos con jitomate', 'Pica el jitomate y cocínalo en un sartén hasta que se suavice. Añade los huevos batidos y revuelve a fuego medio hasta que cuajen. Si tienes orégano, agrega un poco al gusto.', [['huevo', 4], ['jitomatePieza', 1]]],
+      ['spinach-eggs', 'Tacos de huevo con espinacas', 'Saltea las espinacas frescas en un sartén antiadherente hasta que se suavicen. Añade los huevos batidos y revuelve hasta que cuajen. Sirve en tortillas calientes. Si quieres, agrega queso fresco.', [['huevo', 4], ['tortilla', 4], ['espinaca', 1]]]
     ]
   }
 };

@@ -102,7 +102,14 @@ if (headerMenu) {
       if (!drawer.contains(target)) drawer.open = false;
     }
   }
-  document.addEventListener('focusin', event => closeDrawersOutside(event.target));
+  document.addEventListener('focusin', ({target}) => {
+    const leavingTools = target.matches('.site-menu nav > a:focus-visible') &&
+      headerMenu.querySelector('.nav-tools[open]');
+    closeDrawersOutside(target);
+    // Tab scrolls before the tool links collapse. On short screens that
+    // collapse can pull the next focused link entirely above the viewport.
+    if (leavingTools) target.scrollIntoView({block:'nearest', behavior:'instant'});
+  });
   document.addEventListener('click', event => {
     closeDrawersOutside(event.target.closest('a') ? null : event.target);
   });
@@ -139,9 +146,11 @@ for (const link of document.querySelectorAll('.period-jumps a[href^="#"]')) {
 const languageLink = document.querySelector('.switch-lang');
 if (languageLink) {
   const translatedPage = new URL(languageLink.href);
-  // The generic finder starts with the destination language’s own ingredient draft.
-  if (document.getElementById('ingredient-dinners') && new URL(location.href).searchParams.get('from') === 'tools') {
-    translatedPage.searchParams.set('from', 'tools');
+  const repeatRecipe = document.querySelector('[data-repeat-recipe] input');
+  // Keep the finder’s starting point without copying ingredient data.
+  const from = new URL(location.href).searchParams.get('from');
+  if (document.getElementById('ingredient-dinners') && (from === 'tools' || from === 'pantry')) {
+    translatedPage.searchParams.set('from', from);
   }
   let recentDetail;
   function openLinkedDetail() {
@@ -169,9 +178,12 @@ if (languageLink) {
     const sectionHash = section?.closest('main')
       ? section.closest('[data-language-anchor]')?.dataset.languageAnchor || location.hash : '';
     translatedPage.hash = recentDetail?.open ? recentDetail.id : sectionHash;
+    if (repeatRecipe?.checked) translatedPage.searchParams.set('repeat', '1');
+    else if (repeatRecipe) translatedPage.searchParams.delete('repeat');
     languageLink.href = translatedPage.href;
   }
   syncLanguageSection();
+  repeatRecipe?.addEventListener('change', syncLanguageSection);
   window.addEventListener('hashchange', syncLanguageSection);
   window.addEventListener('pageshow', syncLanguageSection);
   // The estimator and worksheet can update the URL through history.pushState or

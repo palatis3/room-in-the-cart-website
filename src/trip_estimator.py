@@ -35,6 +35,7 @@ COPY = {
         "reviewExtra":"Matching items from your earlier estimate are excluded. Review them at the end of the list.",
         "dinnerNeed":"Needed for dinner", "checkoutQty":"Checkout quantity", "packChoice":"Price per shelf pack", "packSize":"Pack size", "optionalSize":"Amount in one pack (if known)", "sizeExample":"e.g., 8 oz", "unknownSize":"Pack size unknown.",
         "sourceQty": "Checklist quantity", "quantityReview": "If the price is per {unit}, confirm below to fill in {qty}. For a different unit, enter the matching quantity.",
+        "metricReview": "Choose the unit on the price tag.",
         "confirmUnit": "Use price per {unit}", "unitPrice": "Price per {unit}", "otherUnit": "Use a different price unit",
         "unknownUnit": "Check the size on the price tag. Enter how many of that size you’ll buy.",
         "pendingQty": "Waiting for quantity", "needsQty": "Enter a quantity to include this price.",
@@ -84,6 +85,7 @@ COPY = {
         "reviewExtra":"Se dejaron fuera los productos de tu cuenta anterior que coinciden con tu lista. Revísalos al final.",
         "dinnerNeed":"Cantidad para la cena", "checkoutQty":"Cantidad a comprar", "packChoice":"Precio por paquete", "packSize":"Tamaño del paquete", "optionalSize":"Contenido de un paquete (si lo sabes)", "sizeExample":"p. ej., 250 g", "unknownSize":"Tamaño del paquete sin especificar.",
         "sourceQty": "Cantidad en tu lista", "quantityReview": "Si el precio es por {unit}, confirma para usar {qty}. Si es por otra unidad, anota la cantidad correspondiente.",
+        "metricReview": "Elige la unidad que aparece en la etiqueta del precio.",
         "confirmUnit": "Usar precio por {unit}", "unitPrice": "Precio por {unit}", "otherUnit": "Usar otra unidad de precio",
         "unknownUnit": "Revisa qué cantidad incluye el precio. Anota cuántas de esas unidades vas a comprar.",
         "pendingQty": "Falta la cantidad", "needsQty": "Anota la cantidad para sumar este precio.",
@@ -134,7 +136,7 @@ def edit_row(c, code, index, item="", qty="1", price="", amount=""):
       <div class="te-row-fields">{field("item", c["item"], item)}{field("qty", c["qty"], qty, True)}
       {field("price", '<span data-price-label>' + c["price"] + '</span> (<span data-code>' + code + '</span>)', price, True)}</div>
       <div class="te-source" data-source-controls hidden><span id="trip-{index}-qty-source" data-source-qty></span>
-      <button type="button" data-price-basis hidden></button><button type="button" data-checkout-pack hidden></button>
+      <button type="button" data-metric-price hidden></button><button type="button" data-price-basis hidden></button><button type="button" data-checkout-pack hidden></button>
       <div class="te-field" data-pack-size-field hidden><label for="trip-{index}-pack-size">{c["optionalSize"]}</label>
       <input type="text" id="trip-{index}-pack-size" data-known-pack-size maxlength="60" placeholder="{c["sizeExample"]}"></div>
       <button type="button" data-proposed-packs hidden></button></div>

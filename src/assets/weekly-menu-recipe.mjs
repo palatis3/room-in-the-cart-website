@@ -8,13 +8,23 @@ const tr = (locale, en, es) => locale === 'es-MX' ? es : en;
 const h = value => String(value).replace(/[&<>"']/g, token => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[token]);
 const round = value => Math.round(value * 1e6) / 1e6;
 const number = (locale, value) => value.toLocaleString(locale, { maximumFractionDigits: 4 });
-function quantity(locale, amount, unit) {
+function unitLabel(locale, amount, unit) {
   let unitName = units[unit][locale === 'es-MX' ? 1 : 0];
-  if (amount === 1) {
+  if (amount === 1 || (unit === 'cup' && amount > 0 && amount < 1)) {
     const singular = { pzas: 'pza', cans: 'can', latas: 'lata', cups: 'cup', tazas: 'taza', bunches: 'bunch', manojos: 'manojo', cdas: 'cda', cdtas: 'cdta', bags: 'bag', bolsas: 'bolsa' };
     unitName = singular[unitName] || unitName;
   }
-  return number(locale, amount) + ' ' + unitName;
+  return unitName;
+}
+
+function quantity(locale, amount, unit) {
+  return number(locale, amount) + ' ' + unitLabel(locale, amount, unit);
+}
+
+// The list reads an ungrouped decimal. Format the known numeric amount
+// directly so a shopper's own comma-separated text is never reinterpreted.
+export function listQuantity(locale, amount, unit) {
+  return round(amount) + ' ' + unitLabel(locale, amount, unit);
 }
 
 function recipe(locale, id, servings) {
@@ -54,7 +64,10 @@ function instructions(locale, servings, {next = '', showYield = true} = {}) {
   const timing = es
     ? `Calienta la salsa mientras preparas las ${3 * servings} tortillas. Sirve 3 por persona.`
     : `If two fit in your skillet, allow about ${4 * servings}–${6 * servings} minutes for ${servings === 1 ? '1 batch' : servings + ' batches'}. Add time for prep and heating the pan.`;
-  return `<div>${showYield ? '<p>' + serves + '</p>' : ''}
+  const languageNote = es
+    ? 'La versión en inglés muestra otra receta de ejemplo, quesadillas de frijoles negros.'
+    : 'The Spanish version features a different recipe, enfrijoladas with queso fresco.';
+  return `<div>${showYield ? '<p>' + serves + '</p><small class="wm-recipe-locale">' + languageNote + '</small>' : ''}
     <h3>${es ? 'Ingredientes' : 'Ingredients'}</h3><ul>${mealAmounts(locale, meal).map(([name, amount]) => '<li>' + name + ' · ' + amount + '</li>').join('')}</ul></div>
     <div class="cook-directions"><h3>${es ? 'Preparación' : 'How to cook it'}</h3><p data-batch-guide>${timing}</p><ol>${steps.map(step => '<li>' + step + '</li>').join('')}</ol>${next}</div>`;
 }

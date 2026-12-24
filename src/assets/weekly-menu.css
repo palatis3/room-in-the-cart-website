@@ -232,6 +232,7 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 
 .wm-cook { margin-block: 2rem; max-width: 65ch; padding: clamp(1rem, 3vw, 2rem); background: var(--paper); border-block-start: .2rem solid var(--plum); }
 .wm-cook h2 { margin-top: 0; }
+.wm-recipe-locale { display: block; margin-block: .3rem .7rem; color: var(--muted); line-height: 1.35; font-size: .94rem; }
 .wm-cook li { margin-block: .4rem; }
 .wm-cook h2[id] { scroll-margin-top: 1rem; }
 .wm-locale-note, .wm-pantry-source { max-width: 65ch; }
@@ -239,26 +240,16 @@ details[open] > summary .wm-chevron { transform: rotate(225deg); }
 @media print {
   .wm-cook, .wm-locale-note { display: none; }
   .wm-cook:has(h2:target) { display: block; padding: 0; border: 0; background: white; }
-  .wm-cook a { display: none; }
+  .wm-cook a, .wm-recipe-locale { display: none; }
 }
 .wm-count-review:not([hidden]) { margin-bottom: 1rem; padding-inline-start: .8rem; border-inline-start: .2rem solid var(--plum); }
 .wm-count-review ul { margin-block: .5rem; padding-inline-start: 1.2rem; }
 .wm-count-review button { display: block; max-width: 100%; margin-block-start: .4rem; }
 .wm-count-review [data-count-choice] { display:block; scroll-margin-top:6rem; }
-.wm-match [data-shop-match] {
-  width: 100%;
-  min-height: 44px;
-  margin-top: .55rem;
-  padding: .62rem .85rem;
-  background: var(--surface-paper);
-  color: var(--plum);
-  border: 1px solid currentColor;
-  border-radius: 2rem;
-  text-decoration: none;
-  line-height: 1.24;
-  overflow-wrap: anywhere;
-}
-.wm-match [data-shop-match]:hover { text-decoration: underline; }
+#main .wm-match .wm-action[data-shop-match] { background: var(--plum); color: var(--paper); }
+#main .wm-match .wm-action[data-shop-match]:hover { text-decoration: underline; }
+.wm-dinner-actions [data-use-match] { width: 100%; margin-top: .25rem; overflow-wrap: anywhere; }
+.wm-dinner-actions small { display: block; text-align: center; color: var(--muted); font-size: .94rem; line-height: 1.35; }
 .wm-match .wm-action { width: 100%; border-radius: 2rem; min-height: 44px; }
 .wm-entry { display: flex; gap: .3rem 1.15rem; flex-wrap: wrap; align-items: center; }
 .wm-entry .text-link { padding-block: .6rem; }

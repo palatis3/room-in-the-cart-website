@@ -33,12 +33,13 @@ for (const m of [
     await expect(page.locator('.wm-cook p').first()).toHaveText(m.yield);
     await expect(page.locator('.wm-cook ul')).toContainText(m.product + ' · ' + m.four);
     await expect(tuesday.locator('summary strong')).toHaveText(title);
-    await expect(tuesday.locator('summary small')).toHaveText('4 ' + m.suffix);
-    await expect(tuesday.locator('[name=servings]')).toHaveValue('4');
+    // A preview must leave the current dinner and its open edits intact.
+    await expect(tuesday.locator('summary small')).toHaveText('2 ' + m.suffix);
+    await expect(tuesday.locator('[name=servings]')).toHaveValue('2');
     await expect(tuesday.locator('[name=title]')).toHaveValue('Dinner 42');
     await expect(tuesday.locator('[name=note]')).toHaveValue(m.note);
     await expect(monday.locator('[name=servings]')).toHaveValue('3');
-    await expect(house).toHaveValue('0');
+    await expect(house).toHaveValue('2');
     await expect(supply).toHaveValue(originalSupply);
     await day.selectOption('0');
     await expect(servings).toHaveValue('2'); // Monday's saved dinner still has two servings.

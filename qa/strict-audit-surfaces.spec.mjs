@@ -40,7 +40,7 @@ for (const [lang, features, recipe, pack, planner] of [
     await page.setViewportSize({width:320,height:600});
     for (const [path, selector, count] of [
       [features, '.fl-crumb a', 1],
-      [recipe, '.cook-directions a[href="#example"], .fg-imports .text-link', 3],
+      [recipe, '.cook-jumps a, .fg-recipe-shortage a[href="#example"], .fg-imports .text-link', 5],
       [pack, '.ks-pack-story a[href="#pack-priceA"]', 1],
     ]) {
       await page.goto(path);

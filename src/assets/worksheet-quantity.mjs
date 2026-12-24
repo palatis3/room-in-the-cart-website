@@ -20,10 +20,13 @@ const fractions = {'¼': '.25', '½': '.5', '¾': '.75', '1/4': '.25', '1/2': '.
 
 function explicitBasis(source, units) {
   if (typeof source !== 'string') return null;
-  const match = /^(.*?)\s+([\p{L}]+)$/u.exec(source.trim().normalize('NFC'));
+  const text = source.trim().normalize('NFC');
+  const spaced = /^(.*?)\s+(\p{L}+)$/u.exec(text);
+  // Read "500g" like "500 g" without rewriting the list or loosening counts.
+  const match = spaced || /^(.*[\d¼½¾])(\p{L}+)$/u.exec(text);
   if (!match) return null;
   const unit = Object.keys(units).find(key => units[key].includes(match[2].toLowerCase()));
-  if (!unit) return null;
+  if (!unit || (!spaced && !['g', 'kg', 'ml', 'l'].includes(unit))) return null;
   let qty = match[1];
   const fraction = /^(?:(\d+)\s*)?([¼½¾])$|^(?:(\d+)\s+)?(1\/4|1\/2|3\/4)$/.exec(qty);
   if (fraction) qty = (fraction[1] || fraction[3] || '0') + fractions[fraction[2] || fraction[4]];
@@ -116,10 +119,12 @@ export function entrySuggestion(text) {
   // Take the longest supported amount first. Strip a connector only after
   // splitting, so "of 500 g" cannot backtrack into the grocery name.
   const packed = /^(\d+\s*(?:\p{L}+\s+(?:de|of)\s+|[×x]\s*)\d+(?:[.,]\d+)?\s*\p{L}+)\s+(.+)$/iu.exec(value);
-  const parsed = packed || /^((?:\d+(?:\.\d+)?|[¼½¾]|[13]\/[24]|\d+\s+[13]\/[24])\s+\p{L}+)\s+(.+)$/iu.exec(value);
+  const parsed = packed || /^((?:\d+(?:\.\d+)?|\d*[¼½¾]|[13]\/[24]|\d+\s+[13]\/[24])\s*\p{L}+)\s+(.+)$/iu.exec(value);
   if (!parsed || !quantityBasis(parsed[1])?.unit) return null;
   const name = parsed[2].replace(/^(?:of|de)\s+/i,'');
   if (!/^\p{L}/u.test(name) || /^(?:of|de)(?:\s|$)/i.test(name)) return null;
+  // "500g x 2" and "500g o 1kg" describe quantities, not a product.
+  if (/^(?:x\s*|(?:or|o|and|y)\s+)[\d¼½¾]/i.test(name)) return null;
   return {quantity:parsed[1], name};
 }
 

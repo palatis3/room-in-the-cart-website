@@ -1,7 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mergeWorksheet} from '../src/assets/trip-estimator.mjs';
-import {returnEstimate, sheetPricing} from '../src/assets/shopping-prices.mjs';
+import {confirmedMetricPrice, returnEstimate, sheetPricing} from '../src/assets/shopping-prices.mjs';
+
+test('only a confirmed metric price can reinterpret an older localized unit label', () => {
+  const list = {rows:[{id:'milk', values:['Milk', '1.5 L', 'Dairy'], partial:{amount:.25,quantity:'1.5 L'}}]};
+  const [item] = mergeWorksheet([], list.rows);
+  Object.assign(item, {qty:'1.50', sourceCount:'1.5', priceBasis:'l', unitLabel:'liter', prices:{USD:'2.20'}});
+  assert.equal(confirmedMetricPrice(item).symbol, 'L');
+  const trip = {rows:[item], currency:'USD'};
+  const same = returnEstimate(list,trip,'unit');
+  assert.deepEqual(same.cartConflicts, []);
+  assert.deepEqual(same.draft.rows[0].partial,list.rows[0].partial);
+  item.qty = '1.6';
+  assert.deepEqual(returnEstimate(list,trip,'unit').cartConflicts,['Milk']);
+  delete list.rows[0].partial;
+  assert.equal(returnEstimate(list,trip,'unit').draft.rows[0].values[1],'1.6 L');
+  for (const change of [
+    {priceBasis:undefined, basisLabel:'liter'}, {basisLabel:'liter bottle'}, {sourceQty:'1.5 kg'},
+    {checkoutPack:true, basisLabel:'L'}, {sheetPricing:{planSource:{}}, basisLabel:'L'},
+    {basisLabel:'L', packSource:{}}, {sourceQty:'2 × 1.5 L'},
+  ]) assert.equal(confirmedMetricPrice({...item, ...change}), undefined);
+});
 
 test('a price-only return preserves the exact grocery text for both complete and partial picks', () => {
   const values = [' Beans ', '3 cans ', 'A4'];

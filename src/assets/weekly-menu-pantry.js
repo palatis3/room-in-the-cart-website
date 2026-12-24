@@ -3,15 +3,20 @@ import {quantityBasis} from './worksheet-quantity.mjs';
 import {weeks} from './weekly-menu-food.js';
 import {readDraft, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
+// Both menus can use the same named foods when the units also agree. Keep
+// these aliases independent of the language in which the shopper typed.
+const eggNames = ['egg', 'eggs', 'huevo', 'huevos'];
+const tomatoNames = ['tomato', 'tomatoes', 'fresh tomato', 'fresh tomatoes', 'jitomate', 'jitomates', 'tomate rojo', 'tomates rojos'];
+const spinachNames = ['spinach', 'fresh spinach', 'espinaca', 'espinacas', 'espinacas frescas'];
 const aliases = {
   'en-US': {
-    eggs: ['egg', 'eggs'], freshTomato: ['tomato', 'tomatoes', 'fresh tomato', 'fresh tomatoes'],
-    tortilla: ['tortilla', 'tortillas', 'flour tortilla'], beans: ['black beans', 'canned black beans'],
+    eggs: eggNames, freshTomato: [...tomatoNames, 'jitomate por pieza'], spinach: spinachNames,
+    tortilla: ['tortilla', 'tortillas', 'flour tortilla', 'tortilla de harina', 'tortillas de harina'], beans: ['black beans', 'canned black beans'],
     cheddar: ['cheddar cheese'], corn: ['frozen corn kernels'], potato: ['russet potato'],
   },
   'es-MX': {
-    huevo: ['huevos'], nopales: ['nopal', 'nopales', 'nopales limpios'],
-    tortilla: ['tortillas', 'tortilla de maíz'], jitomate: ['jitomates'],
+    huevo: eggNames, nopales: ['nopal', 'nopales', 'nopales limpios'], espinaca: spinachNames,
+    tortilla: ['tortillas', 'tortilla de maíz', 'corn tortilla', 'corn tortillas'], jitomate: tomatoNames, jitomatePieza: tomatoNames,
     frijol: ['frijoles cocidos', 'frijoles negros cocidos'], calabacita: ['calabacitas'],
     cebolla: ['cebollas'], zanahoria: ['zanahorias'],
   },
@@ -19,12 +24,14 @@ const aliases = {
 const normalize = text => text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
 const unitWords = {
   each: ['each','pieces','piece','pzas','pza','pieza','piezas'],
+  cup: ['cup','cups','taza','tazas'],
   can: ['can','cans','lata','latas'], oz: ['oz','ounce','ounces'],
   g: ['g','gr','gramos','gramo','grams'], lb:['lb','lbs','pound','pounds'],
 };
 
 function measured(text, unit, names, isReservation, confirmedUnit) {
   let value = normalize(text).replace(/^medio kilo(?=\s|$)/, '0.5 kilo')
+    .replace(/^(\d+)\s*½(?=\s|$)|^(\d+)\s+1\/2(?=\s|$)/, (_,whole,mixed) => (whole || mixed) + '.5')
     .replace(/^(?:½|1\/2)(?=\s|$)/, '0.5')
     .replace(/^(?:¼|1\/4)(?=\s|$)/, '0.25')
     .replace(/^(?:¾|3\/4)(?=\s|$)/, '0.75');
@@ -38,7 +45,7 @@ function measured(text, unit, names, isReservation, confirmedUnit) {
   const suffix = match[2];
   if (!Number.isFinite(n) || n > 1e6) return null;
   if ((!suffix && (unit === 'each' || n === 0 || confirmedUnit)) || unitWords[unit]?.includes(suffix) || (unit === 'each' && names.includes(suffix))) return n;
-  if (unit === 'g' && ['kg','kilo','kilos'].includes(suffix) && n <= 1000) return n * 1000;
+  if (unit === 'g' && ['kg','kilo','kilos','kilogramo','kilogramos'].includes(suffix) && n <= 1000) return n * 1000;
   return null;
 }
 
@@ -94,16 +101,32 @@ export function matchPantryRows(locale, rows) {
       }
       food = foods.find(item => item.id === (es ? 'frijol' : 'beans'));
     } else {
-      food = foods.find(item => item.names.includes(normalize(label)));
+      const name = normalize(label);
+      const candidates = foods.filter(item => item.names.includes(name));
+      // A tomato can be entered by count or by weight. Choose the recipe
+      // unit from the original amount, then check the reservation against
+      // that unit. A weight is never an estimate of a piece count.
+      food = candidates[0];
+      if (candidates.length > 1) {
+        food = candidates.find(item => measured(amount, item.unit, item.names, false, false) != null) || food;
+      }
     }
-    // Only a deliberately selected preparation supplies an implicit unit.
-    // A typed unit must still match, and a bare amount on any other row stays ambiguous.
+    if (!food) {
+      const seasoning = ['oregano', 'oregano seco', 'dried oregano'].includes(normalize(label));
+      skipped.push({label, reason:seasoning ? 'seasoning' : 'food', id:row.id});
+      continue;
+    }
+    // Only a deliberately selected preparation supplies an implicit
+    // weight or can size. Plain counts work for foods sold by the piece.
     const confirmedUnit = kind === 'beans' || kind === 'rice';
-    const left = food && measured(amount, food.unit, food.names, false, confirmedUnit);
-    const reserved = !held.trim() ? 0 : food && measured(held, food.unit, food.names, true, confirmedUnit);
-    if (!food || left == null || reserved == null || reserved > left) {
-      const excess = left != null && reserved != null && reserved > left;
-      skipped.push(excess ? {label, reason:'excess', id:row.id} : {label, reason: food ? 'amount' : 'food'});
+    const left = measured(amount, food.unit, food.names, false, confirmedUnit);
+    const reserved = !held.trim() ? 0 : measured(held, food.unit, food.names, true, confirmedUnit);
+    if (left == null || reserved == null) {
+      skipped.push({label, reason:'amount', id:row.id, unit:food.unit, held:left != null});
+      continue;
+    }
+    if (reserved > left) {
+      skipped.push({label, reason:'excess', id:row.id});
       continue;
     }
     if (reserved > 0) allocations.set(row.id, {unit: food.unit, counted: left, reserved});
@@ -135,15 +158,39 @@ export function savedPantry(locale) {
   return {...matchPantryRows(locale, rows), tortillaChoice:dinnerTortillas(locale, rows)};
 }
 
+function displayUnit(unit, n, es) {
+  if (unit === 'each') return es ? (n === 1 ? 'pza' : 'pzas') : '';
+  if (unit === 'cup') return es ? (n === 1 ? 'taza' : 'tazas') : (n === 1 ? 'cup' : 'cups');
+  return unit === 'can' && n !== 1 ? 'cans' : unit;
+}
+
+function amountHint(item, es) {
+  if (!item.held && tomatoNames.includes(normalize(item.label))) {
+    return es ? 'Anota cuántos jitomates tienes o cuánto pesan en gramos.'
+      : 'This recipe counts tomatoes in pieces. Enter how many you have if you know the count.';
+  }
+  const example = {
+    each: es ? '2 piezas' : '2 pieces', cup: es ? '1 taza' : '1 cup',
+    g: '150 g', can: '2 cans', oz: '6 oz', lb: '1 lb',
+  }[item.unit];
+  if (item.held) return es
+    ? 'Usa la misma unidad para lo que apartaste. Por ejemplo, ' + example + '.'
+    : 'Use the same unit for what you set aside. For example, ' + example + '.';
+  return es ? 'Para buscar cenas, escribe una cantidad como «' + example + '».'
+    : 'For dinner ideas, enter an amount such as ' + example + '.';
+}
+
 export function pantrySummary(locale, pantry) {
   const es = locale === 'es-MX';
   const lines = pantry.foods.map(([id, n]) => {
     const [,name,unit] = weeks[locale].groceries.find(food => food[0] === id);
-    const displayUnit = unit === 'each' ? (es ? 'pzas' : '') : unit === 'can' && n !== 1 ? 'cans' : unit;
-    return name + ' · ' + [n.toLocaleString(locale), displayUnit].filter(Boolean).join(' ');
+    return name + ' · ' + [n.toLocaleString(locale), displayUnit(unit, n, es)].filter(Boolean).join(' ');
   });
   const parts = [];
   if (lines.length) parts.push((es ? 'Disponible para la cena: ' : 'Available for dinner: ') + lines.join(', ') + '.');
+  if (pantry.skipped.some(item => item.reason === 'seasoning')) {
+    parts.push(es ? 'El orégano va al gusto.' : 'Add oregano to taste.');
+  }
   for (const [reason, message] of [
     ['food', es ? 'Aún no hay recetas aquí con' : 'This finder has no recipes for'],
     ['confirm', es ? 'Antes de buscar una cena, elige la preparación de' : 'Before finding dinner, choose the preparation for'],
@@ -151,10 +198,13 @@ export function pantrySummary(locale, pantry) {
     ['tortilla', es ? 'Estas cenas usan tortillas de maíz. Dejamos fuera' : 'These dinners use flour tortillas. Left out'],
     ['rice', es ? 'Este menú usa arroz crudo en gramos. Dejamos fuera' : 'This menu uses dry long-grain rice in ounces. Left out'],
     ['excess', es ? 'Apartaste más de lo que tienes. Revisa' : 'You set aside more than you have. Check'],
-    ['amount', es ? 'Revisa la cantidad y la unidad, incluso lo apartado, para' : 'Check the amount and unit, including any set aside, for'],
   ]) {
     const labels = pantry.skipped.filter(row => row.reason === reason).map(row => row.label);
     if (labels.length) parts.push(message + ' ' + labels.join(', ') + '.');
+  }
+  for (const item of pantry.skipped.filter(row => row.reason === 'amount')) {
+    const check = es ? 'Revisa la cantidad de «' + item.label + '».' : 'Check the amount of ' + item.label + '.';
+    parts.push(check + ' ' + amountHint(item, es));
   }
   if (!parts.length) parts.push(es ? 'Anota lo que tienes en una fila. Solo usamos las filas que cambias.' : 'Count a food in one row. Only rows you change are used.');
   return parts.join(' ');
@@ -185,7 +235,7 @@ if (typeof document !== 'undefined') {
     let pending;
     jump.addEventListener('click', () => {
       if (!pending?.isConnected) return;
-      const field = pending.querySelector('[data-preparation] select');
+      const field = pending.querySelector('[aria-describedby^="dinner-unit-"]') || pending.querySelector('[data-preparation] select');
       if (!field) return;
       if (pending.hidden) {
         const place = worksheet.querySelector('#pantry-place');
@@ -207,6 +257,24 @@ if (typeof document !== 'undefined') {
     const datePanel = document.querySelector('[data-pantry-date-help]');
     datePanel.innerHTML = dateHelp(locale, true);
     const es = locale === 'es-MX';
+    // A pantry note can still be useful when a recipe needs an exact unit.
+    // Explain the missing detail beside the field without marking it invalid.
+    function showUnitHint(row, index, skipped, amount, reserved) {
+      const id = 'dinner-unit-' + index;
+      const target = skipped?.reason === 'amount' && (skipped.held ? reserved : amount);
+      const hint = row.querySelector('[data-dinner-unit]');
+      if (hint && !target) hint.remove();
+      for (const field of [amount, reserved]) {
+        if (field !== target && field.getAttribute('aria-describedby') === id) field.removeAttribute('aria-describedby');
+      }
+      if (!target) return;
+      const note = hint || document.createElement('small');
+      note.id = id;
+      note.dataset.dinnerUnit = '';
+      note.textContent = amountHint(skipped, es);
+      if (target.parentElement !== note.parentElement) target.parentElement.append(note);
+      target.setAttribute('aria-describedby', id);
+    }
     const update = () => {
       const tableRows = [...worksheet.querySelectorAll(':scope > table > tbody > tr')];
       const rows = tableRows.map(row => ({
@@ -216,11 +284,13 @@ if (typeof document !== 'undefined') {
         values: [...row.querySelectorAll('input[type=text]')].map(input => input.value),
       }));
       const pantry = matchPantryRows(locale, rows);
+      const skippedById = new Map(pantry.skipped.map(item => [item.id, item]));
       for (const [index, row] of tableRows.entries()) {
         const panel = row.querySelector('[data-row-dinner]');
         const warning = row.querySelector('[data-reservation-warning]');
-        const reservedField = row.querySelectorAll('input[type=text]')[3];
-        const excess = pantry.skipped.some(skip => skip.reason === 'excess' && skip.id === row.dataset.id);
+        const [,amountField,,reservedField] = row.querySelectorAll('input[type=text]');
+        const skipped = skippedById.get(row.dataset.id);
+        const excess = skipped?.reason === 'excess';
         if (excess) {
           warning.id = 'held-count-' + index;
           warning.hidden = false;
@@ -235,12 +305,13 @@ if (typeof document !== 'undefined') {
           reservedField.removeAttribute('aria-invalid');
           reservedField.removeAttribute('aria-describedby');
         }
+        showUnitHint(row, index, skipped, amountField, reservedField);
         const allocation = pantry.allocations.get(row.dataset.id);
         panel.hidden = !allocation;
         if (!allocation) continue;
         const {unit, counted, reserved} = allocation;
         const format = n => n.toLocaleString(locale, {maximumFractionDigits: 6}) +
-          (unit === 'each' ? '' : ' ' + (unit === 'can' && n !== 1 ? 'cans' : unit));
+          (unit === 'each' ? '' : ' ' + displayUnit(unit, n, es));
         const remaining = format(Math.round((counted - reserved) * 1e6) / 1e6);
         const lunch = /(?:for lunch|para el (?:almuerzo|lonche))$/i.test(rows[index].values[3].trim());
         panel.querySelector('span').textContent = es
@@ -250,14 +321,16 @@ if (typeof document !== 'undefined') {
       }
       output.textContent = pantrySummary(locale, pantry);
       // The dinner summary uses all locations. A filtered-out row must still be reachable.
-      const match = pantry.skipped.find(item => item.reason === 'confirm');
+      const match = pantry.skipped.find(item => item.reason === 'confirm') || pantry.skipped.find(item => item.reason === 'amount');
       pending = match && tableRows.find(row => row.dataset.id === match.id);
       jump.hidden = !pending;
-      if (pending) jump.textContent = (es ? 'Elegir el tipo de ' : 'Choose the type of ') + match.label;
+      if (pending) jump.textContent = (match.reason === 'amount'
+        ? (es ? 'Revisar la cantidad de ' : 'Check the amount of ')
+        : (es ? 'Elegir el tipo de ' : 'Choose the type of ')) + match.label;
       const foodAvailable = pantry.foods.some(([, quantity]) => quantity > 0);
       worksheet.querySelector('[data-counted-dinner]').hidden = !foodAvailable;
       const needsAmounts = pantry.skipped.some(row => row.reason === 'amount' || row.reason === 'excess');
-      const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'confirm', 'preparation', 'rice', 'tortilla'].includes(row.reason));
+      const unsupported = !foodAvailable && !needsAmounts && pantry.skipped.some(row => ['food', 'seasoning', 'confirm', 'preparation', 'rice', 'tortilla'].includes(row.reason));
       datePanel.hidden = !pantry.skipped.some(row => row.reason === 'food');
       link.href = unsupported ? link.dataset.weekMenu : pantryLink;
       if (unsupported) {

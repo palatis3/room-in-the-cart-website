@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const routes = {'en-US':'/meal-planner/', 'es-MX':'/es/plan-de-comidas/'};
 for (const [locale, path] of Object.entries(routes)) {
   const es = locale === 'es-MX';
-  test('the dinner draw previews eligible options and schedules only on request in ' + locale, async ({page}) => {
+  test('the dinner draw previews eligible options and schedules only on request in ' + locale, async ({page, browserName}) => {
     await page.setViewportSize({width:390,height:844});
     await page.goto(path+'#ingredient-dinners');
     const finder = page.locator('#ingredient-dinners');
@@ -32,7 +32,10 @@ for (const [locale, path] of Object.entries(routes)) {
     expect(await page.locator('[data-night] summary').allTextContents()).toEqual(before);
     expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(draftBefore);
     const dinner = await titleOf(drawn);
-    await page.keyboard.press('Tab');
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press(tab);
+    await expect(drawn.locator('[data-shop-match]')).toBeFocused();
+    await page.keyboard.press(tab);
     await expect(drawn.locator('[data-use-match]')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-night="5"] summary')).toContainText(dinner);

@@ -3,7 +3,7 @@ import kitchen_stories as stories
 from shopper_examples import example as example_card
 from dataclasses import dataclass
 from html import escape
-import json
+from recipe_details import recipe_card, kitchen_controls
 
 from responsive_media import screen_sources
 import monthly_pantry
@@ -163,7 +163,7 @@ GUIDES = {
             "Scrambled eggs with tomatoes for two",
             "Make scrambled eggs with tomato and oregano for two. Check what is already at home, scale the recipe and make a list of just the missing groceries.",
             "Recipes", ("Scrambled eggs with tomatoes", "for two"),
-            "Four eggs and one tomato make dinner for two. Cooking again tomorrow? Check how many more eggs and tomatoes to buy.",
+            "Four eggs, one tomato and a little oregano. Dinner in about 15 minutes.",
             "Copy the recipe link", "Corn tortillas beside black beans and sliced limes.",
             "A shopping list with just one tomato",
             "Your family’s tomato eggs serve two. Read the whole recipe, then choose what goes on today’s list.",
@@ -182,7 +182,7 @@ GUIDES = {
             "Huevos con jitomate para dos y su lista del súper",
             "Prepara huevos con jitomate y orégano para dos. Revisa qué tienes en el refri, ajusta las porciones y arma la lista del súper con los ingredientes que faltan.",
             "Recetas", ("Huevos con jitomate", "para dos"),
-            "Con cuatro huevos y un jitomate cenan dos personas. Si vas a repetir mañana, revisa cuántos huevos y jitomates más necesitas.",
+            "Cuatro huevos, un jitomate y un poco de orégano. Cena lista en unos 15 minutos.",
             "Copiar el enlace de la receta", "Tortillas de maíz junto a frijoles negros y limones partidos.",
             "Un solo jitomate en la lista",
             "Los huevos con jitomate de tu recetario rinden dos porciones. Revisa la receta y elige qué hace falta para hoy.",
@@ -264,7 +264,7 @@ LINK_LABELS = {
     "list": ("Make a grocery list", "Hacer una lista de compras"),
     "pantry": ("Count what’s in the pantry", "Revisar lo que hay en la despensa"),
     "meals": ("Plan dinner with what you have", "Planear la cena con lo que tienes"),
-    "recipes": ("Use a saved recipe", "Usar una receta guardada"),
+    "recipes": ("Cook scrambled eggs with tomatoes", "Preparar huevos con jitomate"),
     "receipt": ("Check a grocery receipt", "Revisar un ticket de compra"),
 }
 
@@ -468,7 +468,8 @@ def worksheet(key, locale):
         pending_print = f'<button class="fg-print-button" type="button" hidden data-print-pending>{t("Print what’s left", "Imprimir lo que falta")}</button>'
         toolbar_start = f'<div class="fg-sheet-toolbar">{store_switch}<button hidden class="fg-add-row" type="button" data-previous-sheet>{t("Restore previous list", "Recuperar lista anterior")}</button><button hidden class="fg-add-row" type="button" data-blank-sheet>{blank_label}</button><div class="fg-list-print-controls">{print_tools}{pending_print}</div></div><p class="fg-print-scope">{print_scope}</p>{draft_note}'
         toolbar_start += f'''<p id="fg-have-help"><strong data-partial-recap hidden></strong>{t("“Have it” means it’s at home. Use Store mode to check off items in your cart.", "«Ya tengo» es para lo que hay en casa. Usa «En la tienda» para marcar lo que llevas.")}</p>'''
-        group_button = f'<button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'
+        group_button = f'''<button hidden class="fg-add-row" type="button" data-suggest-aisles></button>
+<button hidden class="fg-add-row" type="button" data-group-aisles>{t("Group by aisle", "Agrupar por pasillo")}</button>'''
         store_panel = f'''<section id="store-mode" class="fg-store" aria-label="{t("Groceries by aisle", "Productos por pasillo")}" hidden>
 <p class="fg-store-instruction">{t("Check an item when you have enough. If you find less, enter how much is in your cart.", "Marca cada producto cuando tengas lo necesario. Si encuentras menos, anota cuánto llevas.")}</p>
 <div class="fg-store-summary"><div class="trip-count"><p role="status" data-store-progress></p>
@@ -511,57 +512,6 @@ def worksheet(key, locale):
 {starters}
 {estimate_link}
 <p class="fg-storage-help"><a href="{help_url("support",locale).split("#")[0]}#browser-{t("en","es")}">{t("Where is my list saved? How to keep or clear it", "¿Dónde se guarda mi lista? Cómo copiarla o borrarla")}</a></p></section>'''
-
-
-RECIPE = {
-    "en-US": ("Scrambled eggs with tomatoes", "2 servings", ("4 eggs", "1 tomato", "Oregano to taste"),
-              ("Dice the tomato and beat the eggs.", "Soften the tomato in a nonstick skillet over medium heat. Add a spoonful of water if it sticks.",
-               "Pour in the eggs, add oregano and stir until the eggs are set. Divide between two plates.")),
-    "es-MX": ("Huevos con jitomate", "2 porciones", ("4 huevos", "1 jitomate", "Orégano al gusto"),
-              ("Pica el jitomate y bate los huevos.", "En un sartén antiadherente a fuego medio, cocina el jitomate hasta que se ablande. Si se pega, agrega una cucharada de agua.",
-               "Añade los huevos y el orégano. Revuelve hasta que cuajen los huevos y reparte en dos platos.")),
-}
-
-
-def recipe_card(locale):
-    t = lambda en, es: local(locale, en, es)
-    name, servings, ingredients, directions = RECIPE[locale]
-    source = "https://roominthecart.com" + route("recipes", locale)
-    image = "/assets/tomato-eggs.webp"
-    category = t("Dinner", "Cena")
-    description = t("Make dinner for two in one skillet with just four eggs, a tomato and oregano.",
-                    "Prepara una cena para dos en un solo sartén con cuatro huevos, un jitomate y orégano.")
-    keywords = t("one skillet, three ingredients, cooking for two", "un solo sartén, tres ingredientes, cocina para dos")
-    schema = {"@context": "https://schema.org", "@type": "Recipe", "name": name, "recipeYield": servings,
-              "image": "https://roominthecart.com" + image,
-              "@id": source + "#recipe-card", "inLanguage": locale, "url": source,
-              "description": description, "recipeCategory": category, "keywords": keywords,
-              "publisher": {"@id": "https://roominthecart.com/#publisher"},
-              "recipeIngredient": ingredients,
-              "recipeInstructions": [{"@type": "HowToStep", "text": step} for step in directions]}
-    items = "".join(f"<li>{item}</li>" for item in ingredients)
-    steps = "".join(f"<li>{step}</li>" for step in directions)
-    sizes = "(max-width: 55rem) 90vw, (max-width: 86rem) 44vw, 36rem"
-    widths = (400, 720, 1040)
-    avif = ", ".join(f"/assets/tomato-eggs-{width}.avif {width}w" for width in widths)
-    webp = ", ".join(f"/assets/tomato-eggs-{width}.webp {width}w" for width in (560, 720))
-    return f'''<div class="fg-recipe-card" id="recipe-card" tabindex="-1"><div class="fg-recipe-heading">
-<p class="fg-yield">{category} · {t("Serves 2", "Rinde 2 porciones")}</p><h2>{name}</h2>
-<a class="text-link" data-recipe-servings href="{route("scaler", locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings and see what to buy", "Ajustar porciones y ver qué comprar")}&nbsp;<span aria-hidden="true">→</span></a></div>
-<figure class="fg-serving"><picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">
-<img class="fg-finished-dish" src="{image}" srcset="{webp}, {image} 1280w" sizes="{sizes}" width="1280" height="853" fetchpriority="high" decoding="async" alt="{t("A bowl of scrambled eggs with tomato on a yellow checkered cloth.", "Un tazón de huevos revueltos con jitomate sobre un mantel de cuadros amarillos.")}"></picture>
-<figcaption>{t("Serving illustration · Tomato eggs for two", "Sugerencia de presentación · Huevos con jitomate para dos")}</figcaption></figure>
-<div class="cook-directions">
-<p data-recipe-description>{description}</p>
-<a class="text-link" href="#example">{t("Cooking again tomorrow? Plan both dinners", "¿Repites mañana? Calcula las dos cenas")} ↓</a><h3>{t("Ingredients", "Ingredientes")}</h3><ul>{items}</ul>
-<h3>{t("Method", "Preparación")}</h3><ol>{steps}</ol></div>
-<p class="fg-recipe-shortage"><strong>{t("Already have 4 eggs and oregano?", "¿Ya tienes 4 huevos y orégano?")}</strong>
-<span data-recipe-once>{t("Buy 1 tomato for two servings.", "Compra 1 jitomate para dos porciones.")}</span>
-<span data-recipe-twice hidden>{t("For both meals, buy 4 more eggs and 2 tomatoes.", "Para las dos comidas compra 4 huevos más y 2 jitomates.")}</span>
-<a href="#example">{t("Plan tomorrow’s servings", "Planear las porciones de mañana")} <span aria-hidden="true">↓</span></a></p>
-<div class="fg-recipe-source" id="recipe-source" tabindex="-1"><button hidden class="button" type="button" data-copy-recipe="{source}">{t("Copy the recipe link", "Copiar el enlace de la receta")}</button>
-<a class="text-link" data-recipe-address href="{source}">{t("Recipe link", "Enlace de la receta")}</a><noscript>{t("Use the link’s menu to copy its address.", "Usa el menú del enlace para copiar la dirección.")}</noscript><span data-copy-result role="status"></span></div>
-<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></div>'''
 
 
 def recipe_example(locale):
@@ -642,7 +592,8 @@ def receipt_next_trip(locale):
 <div><section><h3>{t("Split three cans between two meals", "Reparte tres latas entre dos comidas")}</h3>
 <p>{t("Say you buy three cans of beans. Your list has two cans for chili and one for soup. On iPhone, split that receipt line between the two meals. The app counts the price once.", "Supón que compras tres latas de frijoles. En tu lista anotaste dos para las enfrijoladas y una para la sopa. En el iPhone puedes repartir las latas de ese renglón entre las dos comidas. El precio se cuenta una sola vez.")}</p></section>
 <section><h3>{t("Put beans back on your list", "Vuelve a poner frijoles en tu lista")}</h3>
-<p>{t("Open a saved receipt and pick the foods you want again. If beans are already on your list, the app shows you. It copies the names you choose. You decide how much to buy this time.", "Abre un ticket guardado y elige qué quieres volver a comprar. Si ya anotaste frijoles en tu lista, la app te avisa. Solo copia los nombres que elijas. Tú decides cuánto comprar esta vez.")}</p></section></div></section>'''
+<p>{t("Open a saved receipt and pick the foods you want again. If beans are already on your list, the app shows you. It copies the names you choose. You decide how much to buy this time.", "Abre un ticket guardado y elige qué quieres volver a comprar. Si ya anotaste frijoles en tu lista, la app te avisa. Solo copia los nombres que elijas. Tú decides cuánto comprar esta vez.")}</p>
+<a class="text-link" href="{route('shopping', locale)}#shopping-count">{t("See how to mark two of three cans", "Cómo marcar dos de tres latas")}&nbsp;<span aria-hidden="true">→</span></a></section></div></section>'''
 
 
 def grocery_story(key, locale):
@@ -727,8 +678,8 @@ def render(key, locale):
             action = f'<nav class="fg-list-choices" data-monthly-choices aria-label="{t("Choose your list", "Elige tu lista")}">{action}<a class="text-link" data-month-link href="#{month_id}">{t("Monthly pantry plan", "Despensa del mes")} <span aria-hidden="true">↓</span></a></nav>'
             sheet += monthly_pantry.render(locale)
     elif key == "recipes":
-        action = f'<a class="button" href="#recipe-card">{t("Open the recipe", "Ver la receta")} <span aria-hidden="true">↓</span></a>'
-        sheet = recipe_example(locale)
+        action = f'<div class="cook-jumps"><a class="button" href="#recipe-card">{t("Ingredients", "Ingredientes")} <span aria-hidden="true">↓</span></a><a class="text-link" href="#watch"><span aria-hidden="true">▶</span> {t("Watch", "Ver video")} · 0:36</a></div>'
+        sheet = kitchen_controls(locale) + recipe_example(locale)
         hero_visual = recipe_card(locale)
         example = ""
     elif key == "receipt":
