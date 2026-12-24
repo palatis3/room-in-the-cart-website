@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex, follow">
 <meta name="description" content="Find a saved grocery list, recover a receipt draft and get help with iPhone sign-in, purchases, sharing and reminders in Room in the Cart." data-en="Find a saved grocery list, recover a receipt draft and get help with iPhone sign-in, purchases, sharing and reminders in Room in the Cart." data-es="Busca tu lista del súper o el borrador de un ticket. Resuelve dudas sobre el acceso, las compras, las listas compartidas y los recordatorios del iPhone.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-JdQSfzk36DdeUh3KRKREvIW4Snw4ZqnniXoeAERJoMc=' 'self'; font-src 'self'; script-src 'sha256-OfsIP8z1K9XP//mQm3URtxgtZsxOVMmshcDGxbVIj64='; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-JdQSfzk36DdeUh3KRKREvIW4Snw4ZqnniXoeAERJoMc=' 'self'; font-src 'self'; script-src 'sha256-RgRBwMVU/K3wLbTFkgw7M+hXpq++ryloGj8Vnea0OxU='; img-src 'self' data:">
 <link rel="preload" href="../fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../app-icon.png">
 <meta property="og:title" content="Room in the Cart · Help center · Centro de ayuda">
@@ -670,6 +670,23 @@ const phrases = {
 const fold = value => value.replace(/[’']/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const filler = new Set('a an the my me i we how can do did didnt dont has hasnt is its it to with for in on of and what no el la los las mi mis un una al del de en para que como se y por puedo han he ha was why want need please would like but isnt quiero necesito quisiera'.split(' '));
 const words = value => fold(value).split(/[^a-z0-9]+/).filter(Boolean);
+// After the shared shopping rules, recognize questions about these Help
+// answers. A currency alone still means grocery estimates, and a channel
+// alone says nothing about what the shopper wants to send.
+function helpQuestion(tokens) {
+  const phrase = tokens.join(' ');
+  if (/^(?:puede )?(?:send|share|enviar|envio|mandar|mando|compartir|comparto) (?:copy |copia )?(?:grocery |shopping )?(?:lists?|listas?) (?:super |compras )?(?:via |through |using |by )?whatsapp$/.test(phrase)) return 'send-copy';
+  if (/^(?:es |sera )?(?:free|gratis|gratuit[oa]) (?:mexico|us|usa|u s|united states|ee uu|estados unidos)$/.test(phrase)) return 'app-cost';
+
+  // Require both a plan and a pricing or purchase question. Restrict the
+  // other words so a meal plan, a refund or an invitation can't match.
+  const plan = /^(plan|household|hogar|membership|subscription|membresia|suscripcion)$/;
+  const price = /^(much|costs?|price|pricing|buy|purchase|subscribe|pay|free|cuanto|cuesta|costara|precio|costo|comprar|contratar|suscribirme|pagar|gratis|gratuit[oa])$/;
+  const detail = /^(does|cant|from|es|sera|puede|desde|cual|annual|anual|private|privado|app|store|mexico|us|usa|u|s|united|states|ee|uu|estados|unidos|pesos|mexican|mexicanos|dollars|dolares|mxn|usd)$/;
+  if (tokens.some(word => plan.test(word)) && tokens.some(word => price.test(word)) &&
+      tokens.every(word => plan.test(word) || price.test(word) || detail.test(word))) return 'app-cost';
+  return '';
+}
 // Prefer the task itself over incidental labels inside another answer, such
 // as “Reviewed purchases” in the instructions for an old paper receipt.
 function preferredTopic(tokens, task) {
@@ -758,7 +775,7 @@ function filterTopics() {
   const meaningful = entered.filter(token => !filler.has(token));
   const tokens = meaningful.length ? meaningful : entered;
   const searching = tokens.length > 0;
-  const task = shoppingQuestion(query);
+  const task = shoppingQuestion(query) || helpQuestion(tokens);
   const preferred = preferredTopic(tokens,task);
   const unitFirst = task === 'pack-size' || tokens.some(word =>
     ['pack','packs','pound','ounce','kilo','kg','unit','paquete','paquetes','unidad','litro'].includes(word));
@@ -901,7 +918,18 @@ for (const article of articles) {
     }
     image.addEventListener('load', updateZoom);
     new ResizeObserver(updateZoom).observe(pan);
-    magnify.addEventListener('click', () => sizePreview(!pan.classList.contains('full')));
+    magnify.addEventListener('click', () => {
+      const full = !pan.classList.contains('full');
+      sizePreview(full);
+      if (full) pan.focus({preventScroll:true});
+    });
+    // Mobile WebKit can drop the first horizontal arrow just after zooming.
+    pan.addEventListener('keydown', event => {
+      if (!pan.classList.contains('full') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      pan.scrollLeft += event.key === 'ArrowRight' ? 40 : -40;
+    });
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();

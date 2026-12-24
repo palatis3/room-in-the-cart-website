@@ -139,8 +139,9 @@ def plan_market(locale, *, household=False):
 <p data-country="mx"><strong>{t("Free is planned for iPhone in Mexico.", "El plan gratis llegará a México.")}</strong>
 {t("You can’t buy Household in the Mexico App Store. No release date yet.", "En la App Store de México no puedes contratar Hogar. Aún no hay fecha de lanzamiento.")}</p></div>
 </div></header>
-<label class="plan-show-example"><input type="checkbox" aria-controls="plan-us-example plan-us-roles"> {t("Show U.S. Household example", "Ver ejemplo de Hogar en EE. UU.")}</label>
-<span class="plan-preview-hint">{t("U.S. example · USD 24.99 a year. Your store is still Mexico.", "Ejemplo de EE. UU. · USD 24.99 al año. Tu tienda sigue en México.")}</span>'''
+<label class="plan-show-example"><input type="checkbox" aria-controls="plan-us-example plan-us-roles" aria-describedby="plan-preview-status"> {t("Show U.S. Household example", "Ver ejemplo de Hogar en EE. UU.")}</label>
+<div id="plan-preview-status" role="status" aria-atomic="true">
+<span class="plan-preview-hint">{t("U.S. example · USD 24.99 a year. Your store is still Mexico.", "Ejemplo de EE. UU. · USD 24.99 al año. Tu tienda sigue en México.")}</span></div>'''
 
 
 def plan_help(locale, *, household=False):

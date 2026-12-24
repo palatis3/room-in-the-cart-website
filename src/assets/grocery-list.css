@@ -1,3 +1,10 @@
+/* Show the loading status before the list opens. Keep Print available if
+   the site script loads independently of the worksheet. */
+@media screen and (scripting: enabled) {
+  #worksheet[data-kind=list]:not([data-print-values]):has([data-print-guide][hidden])
+    > :is(.fg-sheet-toolbar, .fg-print-scope, [data-sheet-example]) { display: none; }
+}
+
 /* The trip sheet uses the same plum ink and white paper as the homepage. */
 @media screen {
   #main .fg-list {

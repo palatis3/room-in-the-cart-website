@@ -1,0 +1,43 @@
+import {expect, test} from '@playwright/test';
+
+for (const es of [false, true]) {
+  const path = es ? '/es/herramientas/calculadora-de-porciones/' : '/tools/recipe-scaler/';
+  const control = page => page.locator('[data-editor] fieldset [name=have]');
+  const readList = page => page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:worksheet:v1:list')));
+  const setStock = async page => {
+    await control(page).nth(0).fill('6');
+    await control(page).nth(1).fill('2');
+  };
+
+  test('finding all ingredients at home explains removals and lets the shopper restore the list on ' + path, async ({page}) => {
+    await page.goto(path);
+    const transfer = page.locator('[data-transfer]');
+    const open = page.locator('[data-open-list]');
+    const result = page.locator('[data-transfer-status]');
+    await transfer.click();
+    await expect(open).toBeVisible();
+    const before = await readList(page);
+    expect(before.rows).toHaveLength(2);
+    await setStock(page);
+    await transfer.click();
+    await expect(result).toContainText(es ? 'Ya alcanza' : 'You have enough');
+    const after = await readList(page);
+    expect(after.rows).toHaveLength(0);
+    expect(after.importReceipt.removed).toBe(2);
+    await expect(result).toContainText(es ? '2 productos eliminados' : '2 items removed');
+    await expect(result).toContainText(es ? 'deshacer' : 'undo');
+    await open.click();
+    await page.locator('[data-import-receipt] [data-undo-import]').click();
+    expect((await readList(page)).rows.map(r => r.values)).toEqual(before.rows.map(r => r.values));
+  });
+
+  test('a fully stocked recipe with no previous transfer makes no list or undo claim on ' + path, async ({page}) => {
+    await page.goto(path);
+    await setStock(page);
+    await page.locator('[data-transfer]').click();
+    await expect(page.locator('[data-transfer-status]')).toContainText(es ? 'Ya alcanza' : 'You have enough');
+    await expect(page.locator('[data-transfer-status]')).not.toContainText(/deshacer|undo|removed|eliminados/i);
+    await expect(page.locator('[data-open-list]')).toBeHidden();
+    expect(await readList(page)).toBeNull();
+  });
+}

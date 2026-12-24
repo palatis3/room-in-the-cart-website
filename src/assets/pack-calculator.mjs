@@ -718,6 +718,9 @@ export function enhanceCalculator(section) {
     division.hidden = !view.division;
     return true;
   }
+  function matchesSample(values) {
+    return Object.entries(values).every(([key, value]) => fields[key].value === value);
+  }
   function syncPresets() {
     for (const button of form.querySelectorAll('[data-need]')) {
       const selected = mode() === 'whole' && fields.unit.value === 'egg' && button.dataset.need === fields.need.value;
@@ -725,7 +728,7 @@ export function enhanceCalculator(section) {
     }
     for (const button of form.querySelectorAll('[data-sample]')) {
       const sample = button.dataset.sample === 'rice' ? riceInputs(currency) : unitPriceSample(locale, currency);
-      const selected = mode() === 'whole' && Object.entries(sample).every(([key, value]) => fields[key].value === value);
+      const selected = mode() === 'whole' && matchesSample(sample);
       button.setAttribute('aria-pressed', String(selected));
     }
   }
@@ -788,6 +791,13 @@ export function enhanceCalculator(section) {
       const values = sample === 'rice' ? riceInputs(currency)
         : sample === 'unit-price' ? unitPriceSample(locale, currency)
         : { ...examples[currency === 'MXN' ? 'es-MX' : 'en-US'], unit: 'egg', needUnit: 'egg', unitA: 'egg', unitB: 'egg' };
+      // A different example is a separate purchase, even without a product
+      // name. Keep the current purchase for egg counts or the active example.
+      if (sample ? !matchesSample(values) : fields.unit.value !== 'egg') {
+        comparisonId = newComparisonId();
+        savedProduct = null;
+        product.value = '';
+      }
       fields.unit.value = values.unit;
       restrictOfferUnits();
       for (const [key, value] of Object.entries(values)) fields[key].value = value;

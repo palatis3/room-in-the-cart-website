@@ -160,7 +160,14 @@ for (const market of markets) {
     await editStock(0, '100'); await editStock(1, '100'); await editStock(3, '100'); await editStock(4, '100');
     await send.click();
     await expect(page.locator('[data-transfer-status]')).toContainText(es ? 'Ya alcanza' : 'You have enough');
-    await expect(viewList).toBeHidden();
+    await expect(page.locator('[data-transfer-status]')).toContainText(es ? '3 productos eliminados' : '3 items removed');
+    await viewList.click();
+    await expect(imported).toHaveCount(0);
+    await expect(sheetRows.locator('input[type=text]').first()).toBeVisible();
+    const names = await sheetRows.locator('input[type=text]:first-of-type').evaluateAll(nodes => nodes.map(n => n.value));
+    expect(names).toContain('Coffee from my own list');
+    await page.locator('[data-import-receipt] [data-undo-import]').click();
+    await expect(imported).toHaveCount(3);
   });
 }
 

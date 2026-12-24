@@ -44,7 +44,7 @@ EMAIL = "hello@roominthecart.com"
 # affected the full site. Rebuilds and asset fingerprint changes do not reset dates.
 SITE_REFRESH = "2026-12-23"
 LAST_EDIT = {
-    "features": "2026-12-24",
+    "features": "2026-12-24", "shared": "2026-12-24", "calculator": "2026-12-24", "free": "2026-12-24",
     "home": "2026-12-24", "household": "2026-12-24", "meals": "2026-12-24",
     "scaler": "2026-12-24", "recipes": recipe_details.PUBLISHED, "list": "2026-12-24",
     "receipt": "2026-12-24", "food": "2026-12-24", "estimate": "2026-12-24",

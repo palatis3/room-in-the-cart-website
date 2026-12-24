@@ -57,6 +57,9 @@ for (const market of markets) {
     await send.click();
     await expect(review).toContainText('1 dozen');
     await review.locator('[data-confirm-import]').click();
+    await expect(page.locator('[data-transfer-status]')).toHaveText(market.eggs === 'Huevos'
+      ? '1 producto agregado. Dejaste huevos sin cambios en tu lista. Revisa si tienes orégano.'
+      : '1 item added. You kept eggs as listed. Check your oregano.');
     await page.locator('[data-open-list]').click();
     const before = (await persisted(page)).rows.filter(r => r.values[0]);
     expect(before).toHaveLength(2);
