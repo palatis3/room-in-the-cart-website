@@ -1,4 +1,4 @@
-import {applyCombination, contribution, obsoleteParts, removeContribution} from './list-quantities.mjs';
+import {applyCombination, contribution, obsoleteParts, removeContribution, retainedIngredientIds} from './list-quantities.mjs';
 import {mergePackEstimate, validTrip, syncPlanPricing} from './shopping-prices.mjs';
 export {syncPlanPricing} from './shopping-prices.mjs';
 import {defaultGroceryAisle} from './grocery-aisles.mjs';
@@ -75,7 +75,7 @@ export function addRecipeShortages(lines, recipe, decisions) {
     // Older transfers stored the locale and ingredient ID but no recipe name.
     // Keep recognized row IDs so prices already entered in the estimator survive.
     const legacyIngredients = new Map(recipe.ingredients.map(item => ['recipe:' + recipe.locale + ':' + item.id, item]));
-    const needed = new Set(lines.map(line => line.id));
+    const needed = retainedIngredientIds(lines, recipe);
     draft.rows = draft.rows.filter(row => {
       const source = row.recipeSource;
       if (!source) return true;
@@ -90,7 +90,7 @@ export function addRecipeShortages(lines, recipe, decisions) {
       return row.edited || row.checked || row.picked || row.partial || row.combined || row.values[2] !== (source.aisle || '') ||
         row.values[0] !== source.name || row.values[1] !== source.quantity;
     });
-    const withdrawals = decisions ? obsoleteParts(draft.rows,recipeKey,lines) : [];
+    const withdrawals = decisions ? obsoleteParts(draft.rows,recipeKey,needed) : [];
     for (const {row,part} of withdrawals) {
       if (!removeContribution(row,part)) review.push(row.values[0] + ' · ' + row.values[1]);
     }

@@ -78,6 +78,33 @@ test('resending the same recipe reconciles shortages, including an entirely stoc
   assert.deepEqual(saved().rows.map(row => row.values), [['Eggs','2 eggs','Dairy & eggs']]);
 });
 
+test('a blank count protects previous recipe amounts until stock is measured, including combined purchases', () => {
+  const line = {id:'en-US:beans', name:'Beans', quantity:'2 cans'};
+  const ingredient = {id:'beans', name:'Beans', have:'0', taste:false};
+  const recipe = {recipeKey:'breakfast',locale:'en-US',name:'Breakfast',ingredients:[ingredient]};
+  const send = lines => addRecipeShortages(lines, recipe, new Map());
+  send([line]);
+  const items = saved().rows;
+  ingredient.have = '   ';
+  send([]);
+  assert.deepEqual(saved().rows, items);
+  ingredient.have = '4';
+  send([]);
+  assert.deepEqual(saved().rows, []);
+
+  put({rows:[{id:'my-beans',values:['Beans','4 cans','Canned']}]});
+  ingredient.have = '0';
+  assert.equal(addRecipeShortages([line],recipe,new Map([[line.id,{combine:'my-beans'}]])), 'localStorage');
+  const combined = saved().rows;
+  assert.equal(combined[0].values[1], '6 cans');
+  ingredient.have = '';
+  send([]);
+  assert.deepEqual(saved().rows, combined);
+  ingredient.have = '4';
+  send([]);
+  assert.deepEqual(saved().rows[0].values, ['Beans','4 cans','Canned']);
+});
+
 test('reconciliation migrates recognizable legacy rows and preserves shopper changes and other items', () => {
   const recipe = {locale:'en-US',name:'Dinner',ingredients:[{id:'eggs',name:'Eggs'}, {id:'oregano',name:'Oregano'}]};
   addRecipeShortages(groceries);

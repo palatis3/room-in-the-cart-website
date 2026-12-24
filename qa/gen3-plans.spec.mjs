@@ -240,6 +240,8 @@ for (const market of markets) {
       const access = page.locator('#sl-access-title');
       await expect(access).toBeInViewport({ratio: 1});
       await expect(access).toHaveText(es ? '¿Quién necesita el plan de pago?' : 'Who needs a paid plan?');
+      await expect(page.locator('.sl-related a[href$="#cupboard-check"]')).toHaveAccessibleName(
+        es ? /ingrediente.*borrador.*plan Hogar/ : /Household planner.*ingredient.*draft trip/);
       await page.locator('.sl-related').getByRole('link', {name: es ? 'Compara el plan gratuito y el plan Hogar anual' : 'Compare Free and Household Annual'}).click();
       await expect(page).toHaveURL(url => url.pathname === market.free && url.hash === '#compare-plans');
       await expect(page.locator('#compare-plans')).toBeInViewport({ratio: 1});

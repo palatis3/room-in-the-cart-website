@@ -173,8 +173,15 @@ for (const lang of ['en','es']) {
       await button.press('Enter');
       const zoom = page.locator('dialog[open]');
       await expect(zoom.locator('img')).toHaveAttribute('src',new RegExp('/'+key+'-'+lang+'-[0-9]+[.]webp$'));
-      await zoom.locator('.magnify').click();
-      expect(await zoom.locator('.pan').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+      await zoom.locator('img').evaluate(image => image.decode());
+      await zoom.locator('.magnify').press('Enter');
+      const pan = zoom.locator('.pan');
+      await expect(pan).toBeFocused();
+      await expect.poll(() => pan.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(() => pan.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+      await page.keyboard.press('ArrowLeft');
+      await expect.poll(() => pan.evaluate(el => el.scrollLeft)).toBe(0);
       await page.keyboard.press('Escape');
       await expect(zoom).toHaveCount(0);
       await expect(button).toBeFocused();

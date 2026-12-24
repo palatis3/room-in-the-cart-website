@@ -30,10 +30,12 @@ COPY = {
         "empty": "Add an ingredient to see how much you need.", "incomplete": "Complete the highlighted entries for the full result.",
         "unfinished": "Complete the entries for the full result.", "yieldMissing": "Enter the number of servings you want.",
         "originalLine": "The original recipe makes {original}.", "servingLine": "{dinner} for dinner + {lunch} extra = {total} {servings}.", "oneServing": "serving", "manyServings": "servings",
-        "scaleLine": "{factor}× the original recipe", "amountHelp": "Enter 0 if you have none. Leave On hand blank if you still need to check.",
+        "scaleLine": "{factor}× the original recipe", "amountHelp": "Enter 0 if you have none. Leave On hand blank to keep any previous list quantity until you check.",
         "send": "Add the missing amounts to my grocery list", "openList": "Open my grocery list", "listReady": "Open your grocery list to review its quantities.",
         "addedGroceries": "Added {items}.", "checkOregano": "Check your oregano.",
-        "reviewKept": "Check the skipped items on your list.", "fullyStocked": "You have enough of every ingredient with a measured pantry amount.",
+        "skippedItems": "Skipped {items}.", "reviewKept": "See the skipped items on your grocery list.",
+        "undoList": "You can undo this on your grocery list.",
+        "fullyStocked": "You have enough of every ingredient with a measured pantry amount.",
         "noKnown": "Enter what you have at home to find the quantities still needed.", "tasteOnly": "All ingredients are to taste. Check your seasonings at home.",
         "oneUnknown": "1 ingredient still needs a pantry amount.", "manyUnknown": "{n} ingredients still need pantry amounts.",
         "oneSeasoning": "Check 1 ingredient to taste.", "manySeasonings": "Check {n} ingredients to taste.",
@@ -69,10 +71,11 @@ COPY = {
         "empty": "Agrega un ingrediente para ver la cantidad ajustada.", "incomplete": "Revisa los campos marcados para completar el cálculo.",
         "unfinished": "Completa los datos para ver el cálculo.", "yieldMissing": "Anota las porciones para ajustar la receta.",
         "originalLine": "La receta original rinde {original}.", "servingLine": "{dinner} para la cena + {lunch} extra = {total} {servings}.", "oneServing": "porción", "manyServings": "porciones",
-        "scaleLine": "{factor}× la receta original", "amountHelp": "Escribe 0 si no tienes nada. Deja «En casa» en blanco si todavía te falta revisar.",
+        "scaleLine": "{factor}× la receta original", "amountHelp": "Escribe 0 si no tienes nada. Si aún no lo sabes, deja «En casa» en blanco para conservar la cantidad anterior en tu lista.",
         "send": "Agregar lo que falta a mi lista del súper", "openList": "Abrir mi lista del súper", "listReady": "Abre tu lista del súper para revisar las cantidades.",
         "addedGroceries": "Agregaste {items}.", "checkOregano": "Revisa si tienes orégano.",
-        "reviewKept": "Revisa los productos omitidos en tu lista.",
+        "skippedItems": "Omitiste {items}.", "reviewKept": "Los productos omitidos aparecen en el resumen de tu lista.",
+        "undoList": "Puedes deshacer este cambio en tu lista del súper.",
         "fullyStocked": "Ya alcanza para todos los ingredientes que mediste en casa.", "noKnown": "Anota cuánto tienes en casa para calcular qué falta.",
         "tasteOnly": "Todos los ingredientes son al gusto. Revisa tus condimentos en casa.",
         "oneUnknown": "Falta anotar cuánto tienes de 1 ingrediente.", "manyUnknown": "Falta anotar cuánto tienes de {n} ingredientes.",
@@ -192,7 +195,7 @@ def render(locale):
 <ul class="rs-ledger" data-results>{sample_rows(c, locale)}</ul>
 <div class="rs-result-actions" data-result-actions inert><p class="rs-hint">{c["tip"]}</p>
 <div class="rs-transfer-step"><button type="button" data-transfer>{c["send"]}</button>
-<div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true"></p>
+<div class="rs-transfer-feedback"><p data-transfer-status role="status" aria-atomic="true" tabindex="-1"></p>
 <a href="{route("list", locale)}#worksheet" data-open-list hidden>{c["openList"]} →</a></div></div>
 <button type="button" data-print>{c["print"]}</button>
 <a href="#card-servings">{c["change"]} <span aria-hidden="true">↑</span></a></div>

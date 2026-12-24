@@ -1,5 +1,5 @@
 import {pickupBasis, pickupLabel} from './worksheet-quantity.mjs';
-import {combinedQuantity, contribution, itemKey, packageName, obsoleteParts, remainingQuantity} from './list-quantities.mjs';
+import {combinedQuantity, contribution, itemKey, packageName, obsoleteParts, remainingQuantity, retainedIngredientIds} from './list-quantities.mjs';
 import {addRecipeShortages, planImport, readDraft, undoListImport, validSheet, worksheetKey} from './shopping-drafts.mjs';
 
 const listKey = worksheetKey('list');
@@ -67,7 +67,7 @@ function inspection(lines, recipe, sheet) {
     return {line, matches, same, included, targets, packageCheck};
   });
   const foreign = active.some(row => rowLocale(row) && rowLocale(row) !== recipe.locale);
-  const withdrawals = obsoleteParts(active,key,lines);
+  const withdrawals = obsoleteParts(active,key,retainedIngredientIds(lines, recipe));
   return {entries, active, key, withdrawals, review:withdrawals.some(({row,part}) => !remainingQuantity(row,part)) || entries.some(entry => entry.matches.length) || (foreign && entries.some(entry => !entry.same))};
 }
 function element(tag, text) {

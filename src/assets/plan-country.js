@@ -61,7 +61,12 @@
   const traversed = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   restoreCountry(traversed);
   // Click also captures an explicit choice of the initially selected country.
-  example.addEventListener('change', saveCountry);
+  example.addEventListener('change', event => {
+    saveCountry(event);
+    if (example.checked) {
+      document.getElementById('plan-preview-status').scrollIntoView({block:'nearest', behavior:'instant'});
+    }
+  });
   chooser.addEventListener('click', saveCountry);
   chooser.addEventListener('change', event => {
     example.checked = false;

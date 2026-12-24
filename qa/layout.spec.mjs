@@ -485,12 +485,14 @@ for (const [index, locale] of locales.entries()) {
     expect(data['@type']).toBe('Recipe');
     await expect(card.getByRole('heading', { level: 2 })).toHaveText(data.name);
     await expect(card.locator('ul li')).toHaveText(data.recipeIngredient);
-    expect(data.recipeInstructions).toEqual((await card.locator('ol li').allTextContents())
-      .map(text => ({ '@type': 'HowToStep', text })));
-    expect(data.recipeInstructions).toHaveLength(3);
+    expect(data.recipeInstructions).toEqual(await card.locator('#cook-method li').evaluateAll((items, url) =>
+      items.map(item => ({'@type': 'HowToStep', name:item.querySelector('.cook-step-name').textContent,
+        text:item.querySelector('.cook-step-text').textContent, url:url + '#' + item.id,
+        image:new URL(item.querySelector('img').getAttribute('src'), url).href})), data.url));
+    expect(data.recipeInstructions).toHaveLength(4);
     await expect(card.locator('[data-recipe-description]')).toHaveText(data.description);
     await expect(card.locator('.fg-yield')).toContainText(data.recipeCategory);
-    expect(data.image).toBe(new URL(await card.locator('img').getAttribute('src'), origin).href);
+    expect(data.image).toBe(new URL(await card.locator('img.fg-finished-dish').getAttribute('src'), origin).href);
     await expect(page.locator('#recipe-imports')).toBeVisible();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await card.locator('[data-copy-recipe]').click();

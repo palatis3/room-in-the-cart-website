@@ -44,7 +44,7 @@ EMAIL = "hello@roominthecart.com"
 # affected the full site. Rebuilds and asset fingerprint changes do not reset dates.
 SITE_REFRESH = "2026-12-23"
 LAST_EDIT = {
-    "features": "2026-12-24",
+    "features": "2026-12-24", "shared": "2026-12-24", "calculator": "2026-12-24", "free": "2026-12-24",
     "home": "2026-12-24", "household": "2026-12-24", "meals": "2026-12-24",
     "scaler": "2026-12-24", "recipes": recipe_details.PUBLISHED, "list": "2026-12-24",
     "receipt": "2026-12-24", "food": "2026-12-24", "estimate": "2026-12-24",
@@ -482,6 +482,8 @@ def build(indexing="prelaunch"):
     hreflang = "http://www.w3.org/1999/xhtml"
     ET.register_namespace("",namespace)
     ET.register_namespace("xhtml",hreflang)
+    video_ns = "http://www.google.com/schemas/sitemap-video/1.1"
+    ET.register_namespace("video", video_ns)
     sitemap = ET.Element(f"{{{namespace}}}urlset")
     for key in ROUTES:
         for locale in LOCALES:
@@ -517,6 +519,16 @@ def build(indexing="prelaunch"):
             for lang in (*LOCALES,"x-default"):
                 target=route(key,lang if lang in LOCALES else "en-US")
                 ET.SubElement(entry,f"{{{hreflang}}}link",rel="alternate",hreflang=lang,href=ORIGIN+target)
+            if key == "recipes":
+                # Associate each demonstration with its existing localized recipe.
+                movie = recipe_details.video_data(locale)
+                video = ET.SubElement(entry, f"{{{video_ns}}}video")
+                for tag, value in (
+                    ("thumbnail_loc", movie["thumbnailUrl"]), ("title", movie["name"]),
+                    ("description", movie["description"]), ("content_loc", movie["contentUrl"]),
+                    ("duration", str(recipe_details.DURATION)), ("publication_date", movie["uploadDate"]),
+                ):
+                    ET.SubElement(video, f"{{{video_ns}}}{tag}").text = value
     # Cloudflare Pages serves the closest 404.html in the requested directory tree.
     for locale in LOCALES:
         t = lambda en, es: local(locale, en, es)

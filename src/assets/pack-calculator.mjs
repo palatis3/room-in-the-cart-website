@@ -485,6 +485,14 @@ export function enhanceCalculator(section) {
     byte => byte.toString(16).padStart(2, '0')).join('');
   let comparisonId = newComparisonId();
   let savedProduct = null;
+  function startPurchase(name = '') {
+    comparisonId = newComparisonId();
+    savedProduct = null;
+    product.value = name;
+  }
+  function changedProduct() {
+    return savedProduct !== null && savedProduct.toLocaleLowerCase() !== product.value.trim().toLocaleLowerCase();
+  }
   const lastComparisonKey = 'roominthecart:last-pack-comparison:v1';
   const restoreButton = section.querySelector('[data-pack-restore]');
   const resumeLink = document.querySelector('[data-resume-comparison]');
@@ -605,7 +613,8 @@ export function enhanceCalculator(section) {
       return;
     }
     const name = product.value.trim();
-    const transferId = savedProduct && savedProduct.toLocaleLowerCase() !== name.toLocaleLowerCase() ? newComparisonId() : comparisonId;
+    // Naming a previously unnamed pack still updates that purchase.
+    const transferId = savedProduct && changedProduct() ? newComparisonId() : comparisonId;
     const lines = packEstimateLines(displayed.choices[Number(choice)], displayed.result, displayed.view,
       transferId, name, currency);
     if (lines.some(line => line.count.length > 24)) {
@@ -718,6 +727,9 @@ export function enhanceCalculator(section) {
     division.hidden = !view.division;
     return true;
   }
+  function matchesSample(values) {
+    return Object.entries(values).every(([key, value]) => fields[key].value === value);
+  }
   function syncPresets() {
     for (const button of form.querySelectorAll('[data-need]')) {
       const selected = mode() === 'whole' && fields.unit.value === 'egg' && button.dataset.need === fields.need.value;
@@ -725,7 +737,7 @@ export function enhanceCalculator(section) {
     }
     for (const button of form.querySelectorAll('[data-sample]')) {
       const sample = button.dataset.sample === 'rice' ? riceInputs(currency) : unitPriceSample(locale, currency);
-      const selected = mode() === 'whole' && Object.entries(sample).every(([key, value]) => fields[key].value === value);
+      const selected = mode() === 'whole' && matchesSample(sample);
       button.setAttribute('aria-pressed', String(selected));
     }
   }
@@ -753,6 +765,9 @@ export function enhanceCalculator(section) {
         const changedFamily = !compatibleUnits(target.value).includes(fields.unitA.value);
         restrictOfferUnits();
         if (changedFamily) {
+          // Switching from weight to eggs before tapping a carton preset
+          // must not replace a saved bag. Keep a newly typed product name.
+          if (savedProduct !== null) startPurchase(changedProduct() ? product.value : '');
           // A quantity in ounces by weight cannot be reused as a fluid volume.
           for (const field of ['sizeA', 'sizeB', 'need']) {
             fields[field].value = '';
@@ -788,6 +803,11 @@ export function enhanceCalculator(section) {
       const values = sample === 'rice' ? riceInputs(currency)
         : sample === 'unit-price' ? unitPriceSample(locale, currency)
         : { ...examples[currency === 'MXN' ? 'es-MX' : 'en-US'], unit: 'egg', needUnit: 'egg', unitA: 'egg', unitB: 'egg' };
+      // A different example is a separate purchase, even without a product
+      // name. Keep the current purchase for egg counts or the active example.
+      if (sample ? !matchesSample(values) : fields.unit.value !== 'egg') {
+        startPurchase();
+      }
       fields.unit.value = values.unit;
       restrictOfferUnits();
       for (const [key, value] of Object.entries(values)) fields[key].value = value;
@@ -810,7 +830,7 @@ export function enhanceCalculator(section) {
   const pairedPath = locale === 'en-US' ? '/es/herramientas/comparar-paquetes/' : '/tools/pack-calculator/';
   function currentDraft() {
     return {
-      comparisonId, product: product.value,
+      comparisonId, product: product.value, savedProduct,
       values: Object.fromEntries(numericKeys.map(key => [key, numericDraft(fields[key].value)])),
       unit: fields.unit.value, needUnit: fields.needUnit.value,
       unitA: fields.unitA.value, unitB: fields.unitB.value,
@@ -890,7 +910,10 @@ export function enhanceCalculator(section) {
     showBookTrial(draft.bookTrial === true);
     if (typeof draft.comparisonId === 'string' && /^[a-f0-9]{32}$/i.test(draft.comparisonId)) comparisonId = draft.comparisonId;
     product.value = typeof draft.product === 'string' ? draft.product.slice(0, 100) : '';
-    savedProduct = product.value.trim();
+    // The editable name may have changed since the last transfer. Only
+    // older drafts use the visible name as their starting point.
+    savedProduct = draft.savedProduct === null ? null : typeof draft.savedProduct === 'string'
+      ? draft.savedProduct.slice(0, 100).trim() : product.value.trim();
     currency = draft.currency ?? 'USD';
     fields.currency.value = currency;
     for (const key of numericKeys) fields[key].value = numericDraft(draft.values[key]);

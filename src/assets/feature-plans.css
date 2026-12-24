@@ -382,7 +382,8 @@
   #main .plan-page .plan-storefront.free-now .plan-pick-cta {display:flex;min-height:44px;width:100%;color:white;background:var(--accent);padding:.55rem 1rem;border:0;
     border-radius:2rem;font-size:1rem;line-height:1.25;font-weight:730;box-shadow:none;text-decoration:none;text-align:center;justify-content:center}
   #main .plan-page .plan-storefront.free-now .plan-pick-cta:hover {text-decoration:underline}
-  .plan-preview-hint {grid-column:1/-1;margin-bottom:.9rem;color:#722258;font-weight:650}
+  #plan-preview-status {grid-column:1/-1}
+  .plan-preview-hint {display:block;margin-bottom:.9rem;color:#722258;font-weight:650;line-height:1.33}
   .plan-comparison:not(:has([value=mx]:checked):has(.plan-show-example input:checked)) .plan-preview-hint {display:none}
   #main .plan-page .plan-controls .plan-market-result {grid-column:1/-1}
   #main .plan-page .plan-controls .plan-market-result p {max-width:none}

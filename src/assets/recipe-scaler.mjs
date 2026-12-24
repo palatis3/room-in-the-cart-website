@@ -528,6 +528,19 @@ export function enhanceScaler(root) {
       // move a shopper who has already continued elsewhere.
       if (document.activeElement === button) {
         transferStatus.parentElement.scrollIntoView({block:'nearest', behavior:'instant'});
+        // With large text the receipt and its sender may not fit together.
+        // Continue at the receipt so the next Tab still reaches the list.
+        const viewport = document.documentElement;
+        const padding = getComputedStyle(viewport);
+        const top = parseFloat(padding.scrollPaddingTop) || 0;
+        const bottom = viewport.clientHeight - (parseFloat(padding.scrollPaddingBottom) || 0);
+        const sender = button.getBoundingClientRect();
+        const message = transferStatus.getBoundingClientRect();
+        if (sender.top < top - 1 || sender.bottom > bottom + 1 ||
+            message.top < top - 1 || message.top >= bottom) {
+          transferStatus.focus({preventScroll:true});
+          transferStatus.scrollIntoView({block:'start', behavior:'instant'});
+        }
       }
     };
     const { calc, recipe } = result;
@@ -551,25 +564,43 @@ export function enhanceScaler(root) {
       showOutcome(c.transferFail);
       return;
     }
+    // A new pantry count can remove the final shortage. Only describe this
+    // transfer's receipt, never a previous one left by an unchanged worksheet.
+    const receipt = saved === 'unchanged' ? null : readDraft(worksheetKey('list'))?.importReceipt;
+    const ours = receipt?.source === recipe.recipeKey;
     if (lines.length) {
-      const receipt = readDraft(worksheetKey('list'))?.importReceipt;
       // Name the actual groceries for a small, wholly new addition. A merge,
       // change or skipped item needs the actual outcome from the receipt.
-      const ours = receipt?.source === recipe.recipeKey;
       if (ours && receipt.added === lines.length && !receipt.updated && !receipt.removed &&
           !receipt.kept?.length && names.length === lines.length && names.length <= 2 &&
           names.join('').length <= 75) {
         parts.push(fill(c.addedGroceries, {items:ingredientList.format(names)}));
       } else if (ours) {
-        parts.push(importSummary(receipt) + '.');
-        if (receipt.kept?.length) parts.push(c.reviewKept);
+        if (!receipt.kept?.length || receipt.added || receipt.updated || receipt.removed) {
+          parts.push(importSummary(receipt) + '.');
+        }
+        if (receipt.kept?.length) {
+          const kept = receipt.kept.map(entry => {
+            const item = lines.find(line => line.name + ' · ' + line.quantity === entry);
+            if (!item) return null;
+            const original = starter.ingredients.find(row => ingredientLocale + ':' + row.id === item.id);
+            return original?.name === item.name ? item.name.toLocaleLowerCase(ingredientLocale) : item.name;
+          });
+          parts.push(kept.length <= 3 && kept.every(Boolean) && kept.join('').length <= 75
+            ? fill(c.skippedItems, {items:ingredientList.format(kept)}) : c.reviewKept);
+        }
       } else {
         parts.push(c.listReady);
       }
       openList.hidden = false;
     } else {
       parts.push(seasonings.length === calc.rows.length ? c.tasteOnly : unknown ? c.noKnown : c.fullyStocked);
+      if (ours) {
+        parts.push(importSummary(receipt) + '.');
+        openList.hidden = false;
+      }
     }
+    if (ours && (receipt.removed || (!lines.length && receipt.updated))) parts.push(c.undoList);
     if (unknown) parts.push(unknown === 1 ? c.oneUnknown : fill(c.manyUnknown, {n: unknown}));
     if (seasonings.length && seasonings.length < calc.rows.length) {
       if (seasonings.length === 1 && /^or[ée]gano$/i.test(seasonings[0])) parts.push(c.checkOregano);
