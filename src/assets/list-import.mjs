@@ -195,10 +195,6 @@ export function reviewPlanImport(lines, plan, locale, anchor) {
 }
 
 export function importSummary(receipt) {
-  return t('Added','Agregados') + ' ' + receipt.added + ' · ' + t('Updated','Actualizados') + ' ' + receipt.updated +
-    ' · ' + t('Removed','Quitados') + ' ' + receipt.removed;
-}
-function worksheetSummary(receipt) {
   // A single handoff row can stand for several tortillas or wraps.
   if (receipt.demoAmount && (receipt.source === 'taco' || receipt.source === 'pickup')) {
     const food = receipt.source === 'pickup' ? t('wraps', 'tortillas') : 'tortillas';
@@ -220,7 +216,7 @@ export function refreshHandoffSummary(host, receipt, row) {
   if (!summary) return;
   const quantity = row?.querySelectorAll('input[type=text]')[1].value.trim();
   const source = sourceName(receipt.source);
-  let text = worksheetSummary(receipt);
+  let text = importSummary(receipt);
   if (!row) text = source + t(' · You edited this item.', ' · Editaste este producto.');
   else if (!quantity) text = source + t(' · Quantity cleared', ' · Sin cantidad');
   else if (quantity !== receipt.demoAmount) {
@@ -249,10 +245,10 @@ export function showImportReceipt(host, receipt, restored, rowLink, lastImport =
       summary.append(current);
     }
   } else if (receipt.demoAmount) {
-    const result = element('strong', worksheetSummary(receipt));
+    const result = element('strong', importSummary(receipt));
     result.dataset.handoffSummary = '';
     summary.append(result);
-  } else summary.append(element('strong', source), ' · ' + worksheetSummary(receipt));
+  } else summary.append(element('strong', source), ' · ' + importSummary(receipt));
   host.append(summary);
   if (receipt.kept?.length && receipt.skippedDinners?.length !== receipt.kept.length) {
     const details = element('details');

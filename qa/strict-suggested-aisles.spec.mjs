@@ -20,6 +20,43 @@ async function add(page, name, amount) {
 }
 
 for (const m of markets) {
+  test('pricing a manual grocery keeps its aisle suggestion separate from imports on ' + m.path, async ({page}) => {
+    await page.goto(m.path + '#worksheet');
+    const [tortillas, , eggs, tomatoes] = m.items;
+    await add(page, eggs[0], eggs[1]);
+    await add(page, tomatoes[0], '2');
+    const rows = page.locator('#worksheet > table tbody tr');
+    await rows.nth(1).getByRole('textbox').nth(2).fill('Local 12');
+    const offer = page.locator('[data-suggest-aisles]');
+    await expect(offer).toHaveAccessibleName(m.action + ' (1)');
+    await page.locator('[data-sheet-estimate]').tap();
+    const trip = page.locator('#trip-estimator[data-enhanced] [data-trip-row]');
+    await trip.nth(0).locator('[data-price]').fill('2.50');
+    await trip.nth(1).locator('[data-price]').fill('3.25');
+    // A new item from the estimator also matches the aisle dictionary.
+    await page.locator('#trip-estimator [data-add]').tap();
+    await trip.last().locator('[data-item]').fill(tortillas[0]);
+    await trip.last().locator('[data-qty]').fill('1');
+    await trip.last().locator('[data-price]').fill('4.50');
+    await page.locator('[data-return-review]').tap();
+    await page.locator('[data-return-save]').tap();
+    await expect(page).toHaveURL(url => url.pathname === m.path);
+    await expect(rows).toHaveCount(3);
+    const expected = await draft(page);
+    expect(expected.rows.map(row => row.values[2])).toEqual(['','Local 12','']);
+    expect(expected.rows[0].estimateSource.name).toBe(eggs[0]);
+    expect(expected.rows[2].id).toMatch(/^estimate:/);
+    await expect(offer).toHaveAccessibleName(m.action + ' (1)');
+    await offer.tap();
+    expected.rows[0].values[2] = eggs[2];
+    await page.reload();
+    await expect(offer).toBeHidden();
+    expect(await draft(page)).toMatchObject(expected);
+    await page.locator('[data-sheet-estimate]').tap();
+    await expect(trip).toHaveCount(3);
+    expect(await trip.locator('[data-price]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(['2.50','3.25','4.50']);
+  });
+
   test('quick entries stay unassigned until accepted in Store mode on ' + m.path, async ({page}) => {
     await page.goto(m.path + '#worksheet');
     const offer = page.locator('[data-suggest-aisles]');

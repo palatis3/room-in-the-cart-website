@@ -264,7 +264,7 @@ LINK_LABELS = {
     "list": ("Make a grocery list", "Hacer una lista de compras"),
     "pantry": ("Count what’s in the pantry", "Revisar lo que hay en la despensa"),
     "meals": ("Plan dinner with what you have", "Planear la cena con lo que tienes"),
-    "recipes": ("Use a saved recipe", "Usar una receta guardada"),
+    "recipes": ("Cook scrambled eggs with tomatoes", "Preparar huevos con jitomate"),
     "receipt": ("Check a grocery receipt", "Revisar un ticket de compra"),
 }
 

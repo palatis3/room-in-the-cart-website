@@ -18,7 +18,7 @@ const journeys = {
     'food#pantry-dinner', 'calculator', 'shared#copy', 'receipt', 'features#saved-comparisons', 'help#offline'],
   household: [...common, 'household#hh-plans', 'household#milk-check', 'household#hh-seats', 'household#saved-week',
     'restock', 'pickup#backup-dinner', 'batch', 'features#permission-help', 'pricebook#compare-basket',
-    'free#iphone-availability', 'meals#weekly-menu', 'help#renewal', 'help#household'],
+    'free#iphone-availability', 'meals#wm-plan-title', 'help#renewal', 'help#household'],
 };
 
 async function checkLanding(page, url, language) {

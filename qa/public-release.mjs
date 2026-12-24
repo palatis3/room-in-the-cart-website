@@ -139,6 +139,33 @@ for (const host of [apex, preview]) {
     assert.ok(html.includes(`<meta name="robots" content="${previewed ? 'noindex' : 'index'},follow">`), url);
     assert.equal(result.headers.get('ETag'), previewed ? null : '"artifact"', url);
   }
+  for (const language of ['en-US', 'es-MX']) {
+    const path = '/assets/cooking/tomato-eggs-' + language + '.mp4';
+    const url = host + path;
+    const movie = await worker.fetch(new Request(url), {ASSETS});
+    assert.equal(movie.status, 200);
+    assert.equal(movie.headers.get('Accept-Ranges'), 'bytes');
+    assert.match(movie.headers.get('Cache-Control'), /must-revalidate/);
+    const content = Buffer.from(await movie.arrayBuffer());
+    assert.equal(content.toString('ascii',4,8), 'ftyp');
+    assert.ok(content.length < 4 * 1024 * 1024, 'Keep the cooking demo small for phones and range responses');
+    for (const [range, start, end] of [['0-1',0,1], ['160-231',160,231], ['-44',content.length-44,content.length-1],
+      [(content.length-10) + '-',content.length-10,content.length-1], ['0-' + content.length,0,content.length-1]]) {
+      const part = await worker.fetch(new Request(url, {headers:{Range:'bytes=' + range}}), {ASSETS});
+      assert.equal(part.status, 206, url);
+      assert.equal(part.headers.get('X-Robots-Tag'), previewed ? exclude : index);
+      assert.equal(part.headers.get('Content-Range'), 'bytes ' + start + '-' + end + '/' + content.length);
+      assert.deepEqual(Buffer.from(await part.arrayBuffer()), content.subarray(start, end + 1));
+    }
+    const outside = await worker.fetch(new Request(url, {headers:{Range:'bytes=' + content.length + '-'}}), {ASSETS});
+    assert.equal(outside.status, 416);
+    assert.equal(outside.headers.get('Content-Range'), 'bytes */' + content.length);
+    const stale = await worker.fetch(new Request(url, {headers:{Range:'bytes=0-1','If-Range':'"old"'}}), {ASSETS});
+    assert.equal(stale.status, 200);
+    const head = await worker.fetch(new Request(url, {method:'HEAD',headers:{Range:'bytes=0-1'}}), {ASSETS});
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
+  }
   for (const path of [current + 'favicon.png', '/assets/favicon.png', '/sitemap.xml', '/robots.txt']) {
     const response = await worker.fetch(new Request(host + path), { ASSETS });
     assert.equal(response.status, 200, path);

@@ -205,7 +205,8 @@ def run(indexing="prelaunch"):
             assert movie['duration'] == 'PT36S' and uploaded.utcoffset() is not None, path
             for field, attr, ext in [('thumbnailUrl','poster','jpg'), ('contentUrl','src','mp4')]:
                 link = p.videos[0][attr]
-                assert movie[field] == ORIGIN + link and link.endswith(f'/cooking/tomato-eggs-{p.lang}.{ext}'), path
+                assert link == f'/assets/cooking/tomato-eggs-{p.lang}.{ext}', path
+                assert movie[field] == ORIGIN + link, path
                 with disk_target(link, output).open('rb') as asset:
                     header = asset.read(12)
                 assert (header[4:8] == b'ftyp' if ext == 'mp4' else header.startswith(bytes.fromhex('FFD8FF'))), link

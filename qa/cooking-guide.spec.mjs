@@ -28,6 +28,9 @@ for (const path of [en, es]) {
     await page.goto(path);
     const data = await extract(page);
     const video = page.locator('#watch video');
+    const card = page.locator('[download].cook-save-card');
+    await expect(card).toHaveAttribute('href', await page.locator('#recipe-imports a[href$=".png"]').getAttribute('href'));
+    await expect(card).toHaveAttribute('href', new RegExp('recipe-card-' + data.inLanguage + '[.]png$'));
     await expect(video).toHaveAttribute('preload', 'none');
     await expect(video).toHaveAttribute('poster', new URL(data.video.thumbnailUrl).pathname);
     await expect(video).toHaveAttribute('src', new URL(data.video.contentUrl).pathname);
@@ -46,6 +49,7 @@ for (const path of [en, es]) {
     await expect(dialog).toBeVisible();
     await expect(next).toBeFocused();
     await expect(back).toBeDisabled();
+    await expect(dialog.locator('[data-cook-rate]')).toBeHidden();
     for (const {text} of data.recipeInstructions) {
       await expect(page.locator('#cook-current')).toHaveText(text);
       await next.press('Enter');
@@ -132,7 +136,15 @@ test('a reader must opt in and can edit or withdraw across languages', async ({p
   await page.goto(origin + en);
   await expect(summary).toHaveText('No ratings yet.');
   expect((await extract(page)).aggregateRating).toBeUndefined();
-  await rate.locator('summary').click();
+  await page.locator('[data-cook-open]').click();
+  await expect(page.locator('[data-cook-rate]')).toBeHidden();
+  await page.locator('[data-cook-next]').click();
+  await page.locator('[data-cook-next]').click();
+  await page.locator('[data-cook-rate]').click();
+  await expect(rate.locator('summary')).toBeFocused();
+  await expect(confirm).not.toBeChecked();
+  await expect(rate.locator('input:checked')).toHaveCount(0);
+  expect(calls).toEqual([]);
   await rate.locator('[value="4"]').check();
   await save.click();
   expect(calls).toEqual([]);

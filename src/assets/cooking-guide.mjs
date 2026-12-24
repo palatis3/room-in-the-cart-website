@@ -10,6 +10,8 @@ function cookingMode() {
   const back = dialog.querySelector('[data-cook-back]');
   const next = dialog.querySelector('[data-cook-next]');
   const count = dialog.querySelector('[data-cook-count]');
+  const rate = dialog.querySelector('[data-cook-rate]');
+  const feedback = document.querySelector('[data-recipe-feedback]');
   const current = dialog.querySelector('#cook-current');
   let index = 0;
   function show(i) {
@@ -17,6 +19,7 @@ function cookingMode() {
     count.textContent = t(`Step ${i + 1} of ${steps.length}`, `Paso ${i + 1} de ${steps.length}`);
     current.textContent = steps[i].textContent;
     next.textContent = i === steps.length - 1 ? t('Done', 'Listo') : t('Next', 'Siguiente');
+    rate.hidden = i !== steps.length - 1 || feedback.hidden;
     if (!i && back === document.activeElement) next.focus();
     back.disabled = !i;
   }
@@ -31,6 +34,7 @@ function cookingMode() {
   open.hidden = false;
   open.addEventListener('click', () => {
     show(0);
+    dialog.returnValue = '';
     dialog.showModal();
     positionStep();
   });
@@ -40,7 +44,15 @@ function cookingMode() {
     else { show(index + 1); positionStep(); }
   });
   dialog.querySelector('[data-cook-close]').addEventListener('click', () => dialog.close());
+  rate.addEventListener('click', () => dialog.close('rate'));
   dialog.addEventListener('close', () => {
+    // Finishing never sends a score or checks the cooking confirmation.
+    if (dialog.returnValue === 'rate' && !feedback.hidden) {
+      feedback.querySelector('details').open = true;
+      feedback.querySelector('summary').focus({preventScroll:true});
+      feedback.scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
     open.focus({preventScroll:true});
     open.scrollIntoView({block:'nearest',behavior:'instant'});
   });

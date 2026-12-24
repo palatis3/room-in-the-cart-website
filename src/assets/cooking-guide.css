@@ -74,6 +74,7 @@
   #main .fg-recipes .cook-tools { margin-top: .65rem; }
   #main .fg-recipes .cook-tools [data-recipe-servings] { margin: 0; }
   #main .fg-recipes .fg-recipe-source { align-self: start; }
+  #main .fg-recipes .cook-save-card { display: inline-block; align-content: center; min-height: 44px; }
   #main .fg-recipes .fg-recipe-source [data-copy-result]:empty { display: none; }
   #main .fg-recipes .cook-nutrition { margin-top: 1rem; border-block: 1px solid var(--ft-rule); }
   #main .fg-recipes .cook-nutrition summary, #main .cook-feedback summary {
@@ -110,6 +111,9 @@
   }
   #cook-view::backdrop { background: rgb(37 14 37 / .65); }
   #main #cook-view :is(.cook-top, .cook-foot) { justify-content: space-between; }
+  #main #cook-view .cook-top { gap: .75rem; }
+  #main #cook-view .cook-top img { width: 3.3rem; height: auto; }
+  #main #cook-view [data-cook-rate] { margin-top: .7rem; }
   #main #cook-view #cook-title {
     flex: 1 1 9rem;
     font: 730 1.15rem/1.2 var(--text-face);
@@ -179,6 +183,7 @@
   .cook-stars { gap: .35rem; }
   .cook-stars label { flex: 1; padding-inline: .25rem; }
   .cook-clock dt { font-size: .88rem; }
+  #main #cook-view .cook-top img { display: none; }
   .cook-clock dd { font-size: 1.12rem; }
 }
 @media (forced-colors:active) {

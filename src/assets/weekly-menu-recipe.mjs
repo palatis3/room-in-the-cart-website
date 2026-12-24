@@ -8,13 +8,23 @@ const tr = (locale, en, es) => locale === 'es-MX' ? es : en;
 const h = value => String(value).replace(/[&<>"']/g, token => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[token]);
 const round = value => Math.round(value * 1e6) / 1e6;
 const number = (locale, value) => value.toLocaleString(locale, { maximumFractionDigits: 4 });
-function quantity(locale, amount, unit) {
+function unitLabel(locale, amount, unit) {
   let unitName = units[unit][locale === 'es-MX' ? 1 : 0];
   if (amount === 1 || (unit === 'cup' && amount > 0 && amount < 1)) {
     const singular = { pzas: 'pza', cans: 'can', latas: 'lata', cups: 'cup', tazas: 'taza', bunches: 'bunch', manojos: 'manojo', cdas: 'cda', cdtas: 'cdta', bags: 'bag', bolsas: 'bolsa' };
     unitName = singular[unitName] || unitName;
   }
-  return number(locale, amount) + ' ' + unitName;
+  return unitName;
+}
+
+function quantity(locale, amount, unit) {
+  return number(locale, amount) + ' ' + unitLabel(locale, amount, unit);
+}
+
+// The list reads an ungrouped decimal. Format the known numeric amount
+// directly so a shopper's own comma-separated text is never reinterpreted.
+export function listQuantity(locale, amount, unit) {
+  return round(amount) + ' ' + unitLabel(locale, amount, unit);
 }
 
 function recipe(locale, id, servings) {

@@ -125,8 +125,9 @@ for (const market of markets) {
     await send.click();
     for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check();
     await page.locator('[data-confirm-import]').click();
-    await expect(page.locator('[data-transfer-status]')).toContainText(es ? '2 faltantes' : '2 known shortages');
-    await expect(page.locator('[data-transfer-status]')).toContainText(es ? 'al gusto' : 'to taste');
+    await expect(page.locator('[data-transfer-status]')).toHaveText(es
+      ? 'Agregaste 2 huevos y 1½ jitomates. Revisa si tienes orégano.'
+      : 'Added 2 eggs and 1½ tomatoes. Check your oregano.');
     await viewList.click();
     expect(new URL(page.url()).pathname).toBe(grocery);
     expect(new URL(page.url()).search).toBe('');
@@ -146,7 +147,8 @@ for (const market of markets) {
     await ingredientRows.last().locator('[name=name]').fill('Unknown stock');
     await ingredientRows.last().locator('[name=amount]').fill('2');
     await send.click();
-    await expect(page.locator('[data-transfer-status]')).toContainText(es ? '3 faltantes' : '3 known shortages');
+    await expect(page.locator('[data-transfer-status]')).toContainText(es ? '1 producto agregado' : '1 item added');
+    await expect(page.locator('[data-transfer-status]')).not.toContainText(/(?:^| )0 /);
     await expect(page.locator('[data-transfer-status]')).toContainText(es ? 'cuánto tienes de 1' : '1 ingredient still needs');
     await page.reload();
     await send.click();

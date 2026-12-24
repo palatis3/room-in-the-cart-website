@@ -2,7 +2,7 @@ import {reviewPlanImport} from './list-import.mjs';
 import {readDraft, saveDraft, worksheetKey} from './shopping-drafts.mjs';
 import {savedPantry, pantrySummary, dateHelp} from './weekly-menu-pantry.js';
 import { weeks } from './weekly-menu-food.js';
-import {units, tr, h, round, number, quantity, recipe, mealAmounts, featuredRecipe} from './weekly-menu-recipe.mjs';
+import {units, tr, h, round, number, quantity, listQuantity, recipe, mealAmounts, featuredRecipe} from './weekly-menu-recipe.mjs';
 import {starterFoods, matchDinners, foodAmounts} from './weekly-menu-matches.js';
 
 const keyFor = (name, unit) => unit + '|' + name.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -211,10 +211,10 @@ function houseValue(nights) {
   return counts.size === 1 ? [...counts][0] : 0;
 }
 
-function dinnerShortages(locale, meal) {
+function dinnerShortages(locale, meal, formatQuantity = quantity) {
   return meal.missing.map(([id, amount]) => {
     const [, name, unit] = weeks[locale].groceries.find(food => food[0] === id);
-    return {id, name, quantity: quantity(locale, amount, unit), mealTitle: meal.title};
+    return {id, name, quantity: formatQuantity(locale, amount, unit), mealTitle: meal.title};
   });
 }
 
@@ -574,7 +574,7 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     const servings = finderServings(Number(finder.elements.matchDay.value));
     const meal = matchDinners(locale, foods, servings).find(match => match.id === button.dataset.shopMatch);
     if (!meal || !finder.reportValidity()) return;
-    const lines = dinnerShortages(locale, meal).map(line => ({...line, mealServings:servings}));
+    const lines = dinnerShortages(locale, meal, listQuantity).map(line => ({...line, mealServings:servings}));
     const saved = await reviewPlanImport(lines, 'dinner:' + meal.id, locale, button);
     if (saved === 'cancelled') return;
     if (saved && saved !== 'unchanged') {
@@ -1166,10 +1166,12 @@ function mountWeek(root, locale, state, mode, write, open, signal, initialVisit)
     if (btn.matches('[data-weekly-shop]') && applyOpenEdits(true)) {
       const lines = shoppingList(state).filter(row => row.buy > 0 && row.checkedQuantity !== row.buy).map(row => {
         const amount = row.sale === 'pack' && row.basis !== 1
-          ? row.count + ' × ' + quantity(locale, row.basis, row.unit)
-          : quantity(locale, row.buy, row.unit);
+          ? row.count + ' × ' + listQuantity(locale, row.basis, row.unit)
+          : listQuantity(locale, row.buy, row.unit);
         const sample = weeks[locale].groceries.find(([,name,unit]) => name === row.name && unit === row.unit);
         const userPrice = mode === 'personal' || row.priceEntered || row.price !== sample?.[4];
+        // The displayed price basis identifies existing weekly quotes. Keep
+        // that label stable when refreshing the editable shopping quantity.
         return {id:row.key, name:row.name, quantity:amount, pricing:{
           currency:weeks[locale].currency, count:String(round(row.count)), basisLabel:quantity(locale, row.basis, row.unit),
           price:userPrice && row.price != null ? row.price.toFixed(2) : '',

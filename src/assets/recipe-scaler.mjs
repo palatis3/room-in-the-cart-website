@@ -532,12 +532,16 @@ export function enhanceScaler(root) {
     };
     const { calc, recipe } = result;
     const lines = [];
-    let unknown = 0, seasonings = 0;
+    const names = [], seasonings = [];
+    let unknown = 0;
     for (const [i, row] of calc.rows.entries()) {
-      if (row.taste) { seasonings++; continue; }
+      if (row.taste) { seasonings.push(recipe.ingredients[i].name.trim()); continue; }
       if (!row.hasStock) { unknown++; continue; }
       if (!row.gap?.n) continue;
       const ingredient = recipe.ingredients[i];
+      if (ingredient.name.trim().toLowerCase() === ingredient.unit.trim().toLowerCase()) {
+        names.push(namedAmount(ingredient, row.gap));
+      }
       lines.push({ id: ingredientLocale + ':' + ingredient.id, name: ingredient.name.trim(), quantity: amountWithUnit(row.gap, ingredient.unit.trim()) });
     }
     const parts = [];
@@ -548,16 +552,29 @@ export function enhanceScaler(root) {
       return;
     }
     if (lines.length) {
-      parts.push(lines.length === 1 ? c.oneSelected : fill(c.manySelected,{n:lines.length}));
       const receipt = readDraft(worksheetKey('list'))?.importReceipt;
-      if (receipt) parts.push(importSummary(receipt) + '.');
-      parts.push(c.listReady);
+      // Name the actual groceries for a small, wholly new addition. A merge,
+      // change or skipped item needs the actual outcome from the receipt.
+      const ours = receipt?.source === recipe.recipeKey;
+      if (ours && receipt.added === lines.length && !receipt.updated && !receipt.removed &&
+          !receipt.kept?.length && names.length === lines.length && names.length <= 2 &&
+          names.join('').length <= 75) {
+        parts.push(fill(c.addedGroceries, {items:ingredientList.format(names)}));
+      } else if (ours) {
+        parts.push(importSummary(receipt) + '.');
+        if (receipt.kept?.length) parts.push(c.reviewKept);
+      } else {
+        parts.push(c.listReady);
+      }
       openList.hidden = false;
     } else {
-      parts.push(seasonings === calc.rows.length ? c.tasteOnly : unknown ? c.noKnown : c.fullyStocked);
+      parts.push(seasonings.length === calc.rows.length ? c.tasteOnly : unknown ? c.noKnown : c.fullyStocked);
     }
     if (unknown) parts.push(unknown === 1 ? c.oneUnknown : fill(c.manyUnknown, {n: unknown}));
-    if (seasonings && seasonings < calc.rows.length) parts.push(seasonings === 1 ? c.oneSeasoning : fill(c.manySeasonings, {n: seasonings}));
+    if (seasonings.length && seasonings.length < calc.rows.length) {
+      if (seasonings.length === 1 && /^or[ée]gano$/i.test(seasonings[0])) parts.push(c.checkOregano);
+      else parts.push(seasonings.length === 1 ? c.oneSeasoning : fill(c.manySeasonings, {n:seasonings.length}));
+    }
     showOutcome(parts.join(' '));
   });
   printButton.addEventListener('click', () => { if (validate()) window.print(); });

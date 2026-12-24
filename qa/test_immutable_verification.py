@@ -31,9 +31,10 @@ image = next(tag['content'] for tag in home.elements['meta'] if tag.get('propert
 image = urlsplit(image).path
 assert style.startswith('/assets/v/') and image.startswith('/assets/v/')
 favicon = '/assets/favicon.png'
+video = '/assets/cooking/tomato-eggs-es-MX.mp4'
 assert [tag['href'] for tag in home.elements['link'] if tag.get('rel') == 'icon'] == [favicon]
 manifest = {name: {'sha256': sha256((DIST / name).read_bytes()).hexdigest()}
-            for name in (style[1:], image[1:], favicon[1:], 'es/index.html')}
+            for name in (style[1:], image[1:], favicon[1:], video[1:], 'es/index.html')}
 
 
 def exercise(folder, faulty):
@@ -65,6 +66,11 @@ def exercise(folder, faulty):
         if path.endswith('this-page-does-not-exist-ritc-qa'):
             doc = 'es/404.html' if path.startswith('/es/') else '404.html'
             return 404, url, headers, (DIST / doc).read_bytes()
+        if path.startswith('/assets/cooking/'):
+            is_movie = path.endswith('.mp4')
+            headers['Content-Type'] = 'video/mp4' if is_movie else 'image/jpeg'
+            if is_movie and not (faulty and path == video):
+                headers['Accept-Ranges'] = 'bytes'
         if path.startswith('/assets/v/'):
             headers.replace_header('Cache-Control', 'public,max-age=31536000,immutable')
         name = path.lstrip('/') + ('index.html' if path.endswith('/') else '')
@@ -91,12 +97,13 @@ def exercise(folder, faulty):
         failed = verify_site.main()
     result = json.loads(report.read_text())
     assert failed == faulty, result['issues']
+    assert requests[video] == 2
     assert requests[favicon] == 2  # Revalidated files never reuse an immutable digest.
     assert requests[style] == 1 and requests['/es/'] == 2
     if faulty:
         assert requests[image] == 2 and result['reusedImmutableAssets'] == 1
-        assert len(result['issues']) == 9, result['issues']
-        for label in ('/ stable search icon', favicon + ' asset response', favicon + ' asset cache policy',
+        assert len(result['issues']) == 10, result['issues']
+        for label in (video + ' asset response', '/ stable search icon', favicon + ' asset response', favicon + ' asset cache policy',
                       style + ' packaged file', image + ' asset indexing policy',
                       '/es/ packaged file', '/support one-hop redirect',
                       '/features/ indexing response', '/es/funciones/ indexing meta'):

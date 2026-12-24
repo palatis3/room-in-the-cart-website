@@ -104,7 +104,8 @@ def recipe_card(locale):
 <span data-recipe-twice hidden>{t("For both meals, buy 4 more eggs and 2 tomatoes.", "Para las dos comidas compra 4 huevos más y 2 jitomates.")}</span>
 <a href="#example">{t("Plan tomorrow’s servings", "Planear las porciones de mañana")} <span aria-hidden="true">↓</span></a></p>
 <div class="fg-recipe-source" id="recipe-source" tabindex="-1"><button hidden class="button" type="button" data-copy-recipe="{source}">{t("Copy the recipe link", "Copiar el enlace de la receta")}</button>
-<a class="text-link" data-recipe-address href="{source}">{t("Recipe link", "Enlace de la receta")}</a><noscript>{t("Use the link’s menu to copy its address.", "Usa el menú del enlace para copiar la dirección.")}</noscript><button type="button" class="text-link" hidden data-print-recipe>{t("Print recipe", "Imprimir receta")}</button><span data-copy-result role="status"></span></div>
+<a class="text-link" data-recipe-address href="{source}">{t("Recipe link", "Enlace de la receta")}</a><noscript>{t("Use the link’s menu to copy its address.", "Usa el menú del enlace para copiar la dirección.")}</noscript><button type="button" class="text-link" hidden data-print-recipe>{t("Print recipe", "Imprimir receta")}</button><a class="text-link cook-save-card" href="/assets/recipe-card-{locale}.png" download>{t("Save recipe card", "Guardar la receta como imagen")}</a>
+<span data-copy-result role="status"></span></div>
 <script id="recipe-data" type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></div>'''
 
 
@@ -116,12 +117,13 @@ def kitchen_controls(locale):
     stars = ''.join(f'<label><input type="radio" required name="stars" value="{i}" aria-label="{i} {t("of", "de")} 5 · {name}">'
                     f'<span aria-hidden="true">★</span><span class="cook-score">{i}</span></label>' for i, name in enumerate(labels, 1))
     return f'''<dialog id="cook-view" aria-labelledby="cook-title" aria-describedby="cook-current">
-<div class="cook-top"><h2 id="cook-title">{RECIPE[locale][0]}</h2>
+<div class="cook-top"><img width="64" height="64" alt="" src="/assets/tool-pear-cook.webp"><h2 id="cook-title">{RECIPE[locale][0]}</h2>
 <button type="button" data-cook-close>{t("Close", "Cerrar")}</button></div>
 <div aria-live="polite" aria-atomic="true">
 <p data-cook-count tabindex="-1"></p><p id="cook-current"></p></div>
 <div class="cook-foot"><button type="button" data-cook-back>{t("Back", "Atrás")}</button>
 <button type="button" class="button" data-cook-next autofocus>{t("Next", "Siguiente")}</button></div>
+<button type="button" data-cook-rate hidden>{t("Made it? Rate this recipe", "¿Ya la preparaste? Califica la receta")}</button>
 </dialog>
 <section class="cook-feedback" data-recipe-feedback hidden aria-labelledby="rate-title">
 <h2 id="rate-title">{t("How did your eggs turn out?", "¿Cómo te quedaron los huevos?")}</h2>

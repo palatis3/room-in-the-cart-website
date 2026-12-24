@@ -9,6 +9,47 @@ async function add(page, name, amount) {
   await item.press('Enter');
 }
 
+for (const [es, name, amount, picked, count, symbol, translated] of [
+  [false, 'Milk', '1.5 L', '0.25', '1.50', 'L', 'Precio por litro'],
+  [true, 'Arroz', '1½ kg', '0.5', '1.500', 'kg', 'Price per kilo'],
+  [false, 'Rice', '750g', '200', '750.0', 'g', 'Precio por gramo'],
+  [true, 'Leche', '500 mililitros', '200', '500.00', 'mL', 'Price per milliliter'],
+]) {
+  test('keep a direct price per ' + symbol + ' and a partial pickup across languages', async ({page}) => {
+    const list = es ? '/es/lista-del-super/' : '/grocery-list/';
+    await page.goto(list + '#worksheet');
+    await add(page, name, amount);
+    await page.locator('[data-list-view=store]').click();
+    await page.locator('[data-partial-for]').click();
+    await page.locator('[data-pick-editor] input').fill(picked);
+    await page.locator('[data-pick-editor] [type=submit]').click();
+    await page.locator('[data-sheet-estimate]').click();
+    const row = page.locator('#trip-estimator[data-enhanced] [data-trip-row]');
+    await row.locator('[data-price-basis]').click();
+    await row.locator('[data-price]').fill('2.20');
+    await page.locator('[data-return-review]').click();
+    await page.locator('[data-return-save]').click();
+    await expect(page).toHaveURL(url => url.pathname === list);
+    await page.getByRole('banner').locator('a[hreflang]').click();
+    await page.locator('[data-sheet-estimate]').click();
+    await expect(row.locator('[data-price-label]')).toHaveText(translated);
+    await expect(row.locator('[data-qty]')).toHaveAccessibleName((es ? 'Quantity' : 'Cantidad') + ' (' + symbol + ')');
+    await row.locator('[data-qty]').fill(count);
+    await row.locator('[data-price]').fill('2.30');
+    await page.locator('[data-return-review]').click();
+    await expect(page.locator('[data-return-cart]')).toBeHidden();
+    const line = page.locator('[data-return-lines] li');
+    await expect(line).toContainText(amount);
+    await expect(line).toContainText('2.30 / ' + symbol);
+    await page.locator('[data-return-save]').click();
+    await expect(page).toHaveURL(url => url.pathname === (es ? '/grocery-list/' : '/es/lista-del-super/'));
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('roominthecart:worksheet:v1:list')).rows[0]);
+    expect(saved.values.slice(0,2)).toEqual([name, amount]);
+    expect(saved.partial).toEqual({amount:Number(picked), quantity:amount});
+    expect(saved.pricing.prices).toEqual({[es ? 'MXN' : 'USD']:'2.30'});
+  });
+}
+
 for (const es of [false, true]) {
   const list = es ? '/es/lista-del-super/' : '/grocery-list/';
   const code = es ? 'MXN' : 'USD';

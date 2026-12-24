@@ -1,26 +1,11 @@
-import {sheetPricing, validTrip, returnEstimate, packTargets, packOverlaps, priceOnlyMatches} from './shopping-prices.mjs';
+import {sheetPricing, validTrip, returnEstimate, packTargets, packOverlaps, priceOnlyMatches, priceOptions, confirmedMetricPrice} from './shopping-prices.mjs';
 import {bothPackPrices, dinnerPackNotice, proposedDinnerPacks, displayPack, entryPurchase, isShelfPack, orderKey, purchaseCoverage, purchaseGap, purchaseText, wholePackCount} from './pack-amounts.mjs';
-import {foodPriceOption, scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
+import {scaled, worksheetPriceBasis} from './worksheet-quantity.mjs';
 import { clearDraft, existingDraft, listTransferReceipt, readDraft, saveDraft, tripKey, validSheet, worksheetKey } from './shopping-drafts.mjs';
 export {worksheetPriceBasis};
 
 // Quantities have six decimal places. Round each purchased line to the nearest cent.
 const quantityScale = 1_000_000n;
-
-function priceOptions(quantity) {
-  const basis = worksheetPriceBasis(quantity) || foodPriceOption(quantity);
-  if (!basis) return [];
-  if (basis.unit !== 'g' && basis.unit !== 'ml') return [basis];
-  // A shelf price per kg or L is optional. Only offer an exact conversion
-  // that fits the quantity field, without rounding the shopper's request.
-  const amount = scaled(basis.qty, 6);
-  if (amount % 1000n) return [basis];
-  const converted = amount / 1000n;
-  const fraction = String(converted % quantityScale).padStart(6, '0').replace(/0+$/, '');
-  const qty = String(converted / quantityScale) + (fraction ? '.' + fraction : '');
-  if (scaled(qty, 6) === null) return [basis];
-  return [basis, basis.unit === 'g' ? {unit:'kg', symbol:'kg', qty} : {unit:'l', symbol:'L', qty}];
-}
 
 export function estimateTrip(rows, limit) {
   const lines = rows.map(({ qty, price, shelfPack }) => {
@@ -567,10 +552,9 @@ export function enhanceEstimate(section) {
     const options = priceOptions(entry.sourceQty);
     const [basis, metric] = options;
     const selected = options.find(option => option.unit === entry.priceBasis);
-    const converted = metric && !entry.checkoutPack && (entry.basisLabel
-      ? entry.basisLabel === metric.symbol : selected === metric);
+    const measure = confirmedMetricPrice(entry, options);
     const qtyLabel = entry.dinnerNeed ? c.checkoutQty : c.qty;
-    setText(row.querySelector('label[for$="-qty"]'), converted ? qtyLabel + ' (' + metric.symbol + ')' : qtyLabel);
+    setText(row.querySelector('label[for$="-qty"]'), measure ? qtyLabel + ' (' + measure.symbol + ')' : qtyLabel);
     const metricButton = row.querySelector('[data-metric-price]');
     metricButton.hidden = !metric || !!selected || !!entry.basisLabel || !!entry.checkoutPack;
     if (!metricButton.hidden) setText(metricButton, c.confirmUnit.replace('{unit}', c.units[metric.unit]));
@@ -583,7 +567,7 @@ export function enhanceEstimate(section) {
     if (entry.basisLabel || entry.checkoutPack) {
       controls.hidden = false;
       const view = packDisplay(entry);
-      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : converted ? c.units[metric.unit] : view.basisLabel);
+      const label = c.unitPrice.replace('{unit}', entry.checkoutPack ? c.units.pack : measure ? c.units[measure.unit] : view.basisLabel);
       setText(row.querySelector('[data-source-qty]'), (view.quantity ? sourceLabel + ' · ' + view.quantity + '. ' : '') + (entry.checkoutPack ? packSize(entry.basisLabel) : label));
       setText(row.querySelector('[data-price-label]'), label);
       row.querySelector('[data-price-basis]').hidden = true;
@@ -593,7 +577,7 @@ export function enhanceEstimate(section) {
     if (controls.hidden) return;
     const unit = basis ? c.units[(selected || basis).unit] : '';
     const original = sourceLabel + ' · ' + (entry.sourceQty || c.emptyQty) +
-      (metric && (!selected || converted) ? ' = ' + metric.qty + ' ' + metric.symbol : '');
+      (metric && (!selected || measure === metric) ? ' = ' + metric.qty + ' ' + metric.symbol : '');
     const help = metric ? c.metricReview : basis ? c.quantityReview.replace('{unit}', unit).replace('{qty}', basis.qty) : c.unknownUnit;
     setText(row.querySelector('[data-source-qty]'), selected ? original : original + '. ' + help);
     setText(row.querySelector('[data-price-label]'), selected ? c.unitPrice.replace('{unit}', unit) : c.price);

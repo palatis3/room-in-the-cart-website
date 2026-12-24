@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {initialState, shoppingList} from '../src/assets/weekly-menu.js';
+import {quantity, listQuantity} from '../src/assets/weekly-menu-recipe.mjs';
+import {pickupBasis, worksheetPriceBasis} from '../src/assets/worksheet-quantity.mjs';
+
+test('generated weekly amounts stay measurable without accepting ambiguous manual separators', () => {
+  for (const locale of ['en-US', 'es-MX']) {
+    assert.equal(quantity(locale, 1200, 'g'), '1,200 g');
+    assert.equal(pickupBasis('1,200 g'), null);
+    assert.equal(worksheetPriceBasis('1,200 g'), null);
+    assert.deepEqual(pickupBasis(listQuantity(locale, 1200, 'g')), {total:1200, unit:'g', whole:false});
+    assert.deepEqual(worksheetPriceBasis(listQuantity(locale, 1250.5, 'ml')), {qty:'1250.5', unit:'ml'});
+    assert.equal(listQuantity(locale, 1, 'bag'), locale === 'es-MX' ? '1 bolsa' : '1 bag');
+  }
+});
 
 test('Mexican week combines tortillas, protects lunch and rounds the remaining quantity to packs', () => {
   const state = initialState('es-MX');

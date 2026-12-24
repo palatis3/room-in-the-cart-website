@@ -235,7 +235,9 @@ const intents = [
     ids:['task-meals','task-batch','plan-three-dinners','task-household'], specific:true},
   {terms:/^(?:recipes? by ingredients?|recetas? por ingredientes?|que (?:hago de |puedo )?cenar hoy|what to (?:make|cook) for dinner)$/,
     ids:['task-meals','what-can-i-make'], action:'dinner', nativeId:'what-can-i-make', foods:[], specific:true},
-  {terms:/^(?:(?:scrambled )?eggs? with tomato(?:es)?|huevos? con (?:jitomates?|tomates?))(?: (?:for two|para dos))?$/,
+  // The planner calls the published dish “Tomato eggs”. A list of foods
+  // such as “eggs and tomatoes” still goes to the ingredient finder.
+  {terms:/^(?:(?:how to make|how do i make|recipe for|como (?:hacer|preparar)|receta de) )?(?:tomato eggs|(?:scrambled )?eggs? with tomato(?:es)?|huevos?(?: revueltos?)? con (?:jitomates?|tomates?))(?: (?:for (?:two|2)|para (?:dos|2)))?(?: recipe)?$/,
     ids:['task-recipes','task-scaler','task-library'], action:'sample', specific:true},
   {terms:/^(?:recipe (?:scaler|serving(?: size)? calculator|multiplier)|(?:how to )?(?:halve|double|scale) (?:my |a |the )?recipe|calculadora de (?:porciones|ingredientes)(?: para recetas)?|(?:como )?(?:duplicar|ajustar) (?:una |la )?receta)$/,
     ids:['task-scaler'], action:'scale', specific:true},

@@ -1121,9 +1121,9 @@ if (worksheet) {
       if (sampleOnly) return suggestions;
       for (const row of rows.rows) {
         const [name, , aisle] = fields(row);
-        // Leave imports, home inventory and shoppers’ own aisle labels alone.
+        // Pricing a manual row also sets estimateSource. Only new estimator rows get the estimate: prefix.
         if (aisle.value || checkFor(row).checked || row.dataset.recipeName ||
-            row.dataset.combined || row.dataset.estimateSource || row.dataset.demoAmount) continue;
+            row.dataset.combined || row.dataset.id.startsWith('estimate:') || row.dataset.demoAmount) continue;
         const label = defaultGroceryAisle(document.documentElement.lang, savedValue(name));
         if (label) suggestions.push({aisle, label});
       }

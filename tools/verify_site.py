@@ -157,7 +157,8 @@ def main():
               url + ' exact locale pair and x-default')
         ids = {a['id'] for elements in tags.values() for a in elements if 'id' in a}
         hrefs = [urljoin(url,t['href']) for t in tags['a'] if t.get('href')]
-        for tag, attr in [('img','src'),('source','src'),('script','src'),('link','href')]:
+        for tag, attr in [('img','src'),('source','src'),('script','src'),('link','href'),
+                              ('video','src'),('video','poster')]:
             for t in tags[tag]:
                 if tag=='link' and t.get('rel') not in ('stylesheet','icon','preload','apple-touch-icon','manifest'):
                     continue
@@ -213,12 +214,18 @@ def main():
         cache = head.get('Cache-Control', '')
         immutable = versioned and 'immutable' in cache and 'max-age=31536000' in cache
         icon = url == origin + '/assets/favicon.png'
-        cache_ok = ('must-revalidate' in cache and 'immutable' not in cache) if icon else immutable
+        cooking = url.startswith(origin + '/assets/cooking/')
+        cache_ok = ('must-revalidate' in cache and 'immutable' not in cache) if icon or cooking else immutable
         robots_ok = policy_matches(robots_header(head))
         ok = status == 200 and final == url and bool(body)
         if icon:
             ok = (ok and body.startswith(b'\x89PNG\r\n\x1a\n') and
                   body[12:16] == b'IHDR' and body[16:24] == (64).to_bytes(4, 'big') * 2)
+        if cooking and url.endswith('.mp4'):
+            ok = (ok and head.get('Content-Type', '').split(';')[0] == 'video/mp4' and
+                  head.get('Accept-Ranges', '').lower() == 'bytes' and body[4:8] == b'ftyp')
+        if cooking and url.endswith('.jpg'):
+            ok = ok and head.get('Content-Type', '').split(';')[0] == 'image/jpeg' and body[:3] == b'\xff\xd8\xff'
         digest = None
         if args.manifest and ok and final == url and immutable and robots_ok:
             digest = sha256(body).hexdigest()

@@ -44,6 +44,7 @@ EMAIL = "hello@roominthecart.com"
 # affected the full site. Rebuilds and asset fingerprint changes do not reset dates.
 SITE_REFRESH = "2026-12-23"
 LAST_EDIT = {
+    "features": "2026-12-24",
     "home": "2026-12-24", "household": "2026-12-24", "meals": "2026-12-24",
     "scaler": "2026-12-24", "recipes": recipe_details.PUBLISHED, "list": "2026-12-24",
     "receipt": "2026-12-24", "food": "2026-12-24", "estimate": "2026-12-24",
@@ -470,9 +471,12 @@ def build(indexing="prelaunch"):
     asset_prefix = build_assets(SRC, output, indexing)
 
     def page_assets(markup):
-        # Search engines identify the site by a stable favicon URL. Both the
-        # browser icon and the small wordmark source can reuse that same file.
-        return reserve_native_screens(markup).replace("/assets/", asset_prefix).replace(asset_prefix + "favicon.png", "/assets/favicon.png")
+        # Keep search surfaces that are fetched separately at stable, revalidated
+        # URLs. Changes to unrelated CSS must not create a new video or thumbnail.
+        result = reserve_native_screens(markup).replace("/assets/", asset_prefix)
+        for resource in ("favicon.png", "cooking/"):
+            result = result.replace(asset_prefix + resource, "/assets/" + resource)
+        return result
 
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     hreflang = "http://www.w3.org/1999/xhtml"

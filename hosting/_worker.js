@@ -142,6 +142,20 @@ export default {
         headers.get("Content-Type")?.includes("text/html")) {
       headers.append("Server-Timing", 'pack-counts;desc="available"');
     }
+    // Pages can return the entire movie even for a two-byte browser probe.
+    // Forward native 206 responses unchanged. Supply ranges for our two small
+    // static movies when the assets binding ignores a single-range request.
+    if (asset.status === 200 && /^\/assets\/cooking\/tomato-eggs-(en-US|es-MX)\.mp4$/.test(url.pathname)) {
+      headers.set('Accept-Ranges', 'bytes');
+      const range = request.headers.get('Range');
+      const validator = request.headers.get('If-Range');
+      const current = !validator || (validator === headers.get('ETag') && !validator.startsWith('W/')) ||
+        validator === headers.get('Last-Modified');
+      const match = range?.match(/^bytes=(\d*)-(\d*)$/i);
+      if (request.method === 'GET' && current && match && (match[1] || match[2])) {
+        return movieRange(asset, headers, match[1], match[2]);
+      }
+    }
     let body = asset.body;
     if (previewDocument && asset.status === 200) {
       for (const name of ["ETag", "Content-Length", "Content-Encoding", "Last-Modified"]) headers.delete(name);
@@ -157,6 +171,23 @@ export default {
     });
   },
 };
+
+async function movieRange(asset, headers, from, to) {
+  const movie = await asset.arrayBuffer();
+  const size = movie.byteLength;
+  const start = from ? Number(from) : Math.max(0, size - Number(to));
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+  if (start > end || start >= size) {
+    headers.set('Content-Range', 'bytes */' + size);
+    headers.set('Content-Length', '0');
+    headers.set('Cache-Control', 'no-store');
+    headers.set('X-Robots-Tag', robots);
+    return new Response(null, {status:416, headers});
+  }
+  headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+  headers.set('Content-Length', String(end - start + 1));
+  return new Response(movie.slice(start, end + 1), {status:206, headers});
+}
 
 // Bound the stream itself, including requests with no declared content length.
 async function readRating(request) {

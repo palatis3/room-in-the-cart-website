@@ -408,7 +408,7 @@ def membership_help(locale):
 </div></section>
 <nav class="plan-next" aria-label="{t("Free tools and availability", "Herramientas gratis y disponibilidad")}">
 <a href="{route("free", locale)}#iphone-availability">{t("Check iPhone availability", "Consultar la disponibilidad para iPhone")}</a>
-<a href="{route("meals", locale)}#weekly-menu">{t("Try the free web planner", "Arma tu menú gratis en la web")} <span aria-hidden="true">→</span></a></nav>'''
+<a href="{route("meals", locale)}#wm-plan-title">{t("Try the free web planner", "Arma tu menú gratis en la web")} <span aria-hidden="true">→</span></a></nav>'''
 
 
 def render(locale):
