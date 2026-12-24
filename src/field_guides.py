@@ -525,7 +525,7 @@ def recipe_example(locale):
 <div class="cook-basket"><dl><div><dt>{t("Recipe total", "Total de la receta")}</dt><dd data-recipe-total>{t("4 eggs and 1 tomato", "4 huevos y 1 jitomate")}</dd></div>
 <div><dt>{t("To buy", "Por comprar")}</dt><dd data-recipe-buy aria-live="polite">{t("1 tomato", "1 jitomate")}</dd></div></dl>
 <a class="button" data-recipe-plan-servings href="{route('scaler', locale)}?recipe=tomato-eggs#card-servings">{t("Adjust servings", "Ajustar porciones")} <span aria-hidden="true">→</span></a>
-<p class="fg-sample-note"><span data-recipe-adjustment>{t("The original recipe serves two. The calculator starts with two servings.", "La receta original rinde dos porciones. La calculadora empieza con dos.")}</span> {t("Your list changes only if you add what’s missing.", "Tu lista solo cambia si agregas lo que falta.")}</p></div></section>'''
+<p class="fg-sample-note"><span data-recipe-adjustment>{t("The original recipe serves two. The calculator starts with two servings.", "La receta original rinde dos porciones. La calculadora empieza con dos.")}</span> {t("Adjust servings freely. Sending the amounts again can change or remove groceries you added earlier.", "Ajusta las porciones sin cambiar tu lista. Si vuelves a enviar las cantidades, algunos productos pueden cambiar o quitarse de la lista.")}</p></div></section>'''
 
 
 def recipe_imports(locale):

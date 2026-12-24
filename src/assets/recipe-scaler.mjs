@@ -563,16 +563,18 @@ export function enhanceScaler(root) {
           names.join('').length <= 75) {
         parts.push(fill(c.addedGroceries, {items:ingredientList.format(names)}));
       } else if (ours) {
-        parts.push(importSummary(receipt) + '.');
+        if (!receipt.kept?.length || receipt.added || receipt.updated || receipt.removed) {
+          parts.push(importSummary(receipt) + '.');
+        }
         if (receipt.kept?.length) {
           const kept = receipt.kept.map(entry => {
             const item = lines.find(line => line.name + ' · ' + line.quantity === entry);
             if (!item) return null;
-            const original = example.ingredients.find(row => ingredientLocale + ':' + row.id === item.id);
-            return original?.name === item.name ? item.name.toLocaleLowerCase(locale) : item.name;
+            const original = starter.ingredients.find(row => ingredientLocale + ':' + row.id === item.id);
+            return original?.name === item.name ? item.name.toLocaleLowerCase(ingredientLocale) : item.name;
           });
           parts.push(kept.length <= 3 && kept.every(Boolean) && kept.join('').length <= 75
-            ? fill(c.keptItems, {items:ingredientList.format(kept)}) : c.reviewKept);
+            ? fill(c.skippedItems, {items:ingredientList.format(kept)}) : c.reviewKept);
         }
       } else {
         parts.push(c.listReady);

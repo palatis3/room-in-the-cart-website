@@ -90,8 +90,19 @@ export function applyCombination(row, line, key, locale) {
   return true;
 }
 
-export function obsoleteParts(rows, key, lines) {
-  const wanted = new Set(lines.map(line => line.id));
+// Use the same IDs for the review and the saved list. A blank stock count
+// cannot tell us whether an earlier purchase is still needed.
+export function retainedIngredientIds(lines, recipe) {
+  const ids = new Set(lines.map(line => line.id));
+  for (const item of recipe.ingredients) {
+    if (item.taste || (typeof item.have === 'string' && !item.have.trim())) {
+      ids.add(recipe.locale + ':' + item.id);
+    }
+  }
+  return ids;
+}
+
+export function obsoleteParts(rows, key, wanted) {
   return rows.flatMap(row => [baseContribution(row), ...(row.combined?.parts || [])].filter(part =>
     part && part.key === key && !part.id.startsWith('retained:') && !wanted.has(part.id)).map(part => ({row,part})));
 }

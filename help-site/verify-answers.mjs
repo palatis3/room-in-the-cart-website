@@ -7,10 +7,11 @@ const tasks = {
     ['download',['download','where can I install the app'],['no public App Store download'],'https://roominthecart.com/features/#web-tools'],
     ['barcode',['barcode','barcode won’t scan'],['type the digits'],'../privacy?lang=en#barcode-en'],
     ['currency',['pesos','dollars','Can I estimate my grocery list in pesos?'],['USD or MXN'],'https://roominthecart.com/tools/grocery-cost-estimator/#trip-estimator'],
-    ['household', ['How much does the plan cost in Mexico?', 'Is it free in Mexico?', 'Can I subscribe to Household in Mexico?', 'Can I buy the plan in pesos?', 'How much is the plan in Mexico?'],
+    ['household', ['How much does the plan cost in Mexico?', 'Is it free in Mexico?', 'Can I subscribe to Household in Mexico?', 'Can I buy the plan in pesos?', 'How much is the plan in Mexico?',
+      'How much does it cost in Mexico?', 'How much is it a year?'],
       ['will be free in the U.S. and Mexico', 'USD 24.99 per year in the U.S.', 'New subscriptions are unavailable in the Mexico App Store'],
       'https://roominthecart.com/free/#compare-plans'],
-    ['share-list', ['Can I send my list via WhatsApp?', 'Can I share my grocery list on WhatsApp?'],
+    ['share-list', ['Can I send my list via WhatsApp?', 'Can I share my grocery list on WhatsApp?', 'Do I need to pay to share a list?', 'How much does it cost to share a grocery list?'],
       ['Choose how to send', 'Free sends a dated copy'], 'https://roominthecart.com/free/#milk-check'],
     ['signin-code', ['my code didn’t arrive', "didn't get my code", 'resend login code'], ['Email me a code', 'Verify code'], '#contact-en'],
     ['message-safety', ['block sender', 'report an unwanted message'], ['My requests', 'Review family requests', 'Include an excerpt', 'Confirm block'], '../privacy?lang=en#reporting-en'],
@@ -24,10 +25,11 @@ const tasks = {
     ['download',['descargar','dónde instalar la app'],['no está disponible para descargar'],'https://roominthecart.com/es/funciones/#web-tools'],
     ['barcode',['código de barras','no lee el codigo de barras'],['escribe los números'],'../privacy?lang=es#barcode-es'],
     ['currency',['pesos','dólares','¿Puedo calcular mi lista en pesos?'],['MXN o USD'],'https://roominthecart.com/es/herramientas/calcular-gasto-del-super/#trip-estimator'],
-    ['household', ['¿Cuánto cuesta el plan en México?', '¿Es gratis en México?', '¿Puedo contratar Hogar en México?', 'Comprar el plan en pesos', 'cual es el precio del plan en pesos'],
+    ['household', ['¿Cuánto cuesta el plan en México?', '¿Es gratis en México?', '¿Puedo contratar Hogar en México?', 'Comprar el plan en pesos', 'cual es el precio del plan en pesos',
+      '¿Cuánto cuesta en México?', '¿Cuánto cuesta al año?'],
       ['será gratis en México y EE. UU.', 'En la App Store de México no puedes contratar el plan Hogar', 'El precio previsto en EE. UU. es de USD 24.99 al año'],
       'https://roominthecart.com/es/plan-gratis/#compare-plans'],
-    ['share-list', ['¿Puedo enviar mi lista por WhatsApp?', '¿Cómo mando mi lista del súper por WhatsApp?'],
+    ['share-list', ['¿Puedo enviar mi lista por WhatsApp?', '¿Cómo mando mi lista del súper por WhatsApp?', '¿Cuánto cuesta compartir una lista?', '¿Hay que pagar para enviar una lista del súper?'],
       ['Elegir cómo enviarlo', 'Con el plan gratis envías una copia con fecha'], 'https://roominthecart.com/es/plan-gratis/#milk-check'],
     ['signin-code', ['no me llega el código', 'no me llega el codigo', 'código'], ['Enviarme un código por correo', 'Verificar código'], '#contact-es'],
     ['message-safety', ['mensaje', 'bloquear', 'reportar un mensaje', 'mensaje molesto'], ['Mis solicitudes', 'Revisar solicitudes de la familia', 'Incluir un fragmento', 'Confirmar bloqueo'], '../privacy?lang=es#reporting-es'],
@@ -59,6 +61,49 @@ export async function verifyHelpAnswers(browser, base) {
         for (const instruction of instructions) assert.ok(text.includes(instruction), instruction);
         assert.ok(await copy.locator('a[href="' + destination + '"]').isVisible(), destination);
         await expect(page).toHaveURL(url => url.hash === '#' + key + '-' + lang);
+      }
+      // A rating search brings the recipe actions to the top of the browser
+      // answer. Clearing it must put the original list instructions back.
+      const mx = lang === 'es';
+      await page.goto(base + '/support/?lang=' + lang);
+      const search = article.getByRole('searchbox');
+      const browserAnswer = article.locator('#browser-' + lang);
+      const heading = browserAnswer.locator('summary h3');
+      const originalTitle = await heading.textContent();
+      const first = browserAnswer.locator('.answer-copy > :first-child');
+      const originalFirst = await first.textContent();
+      for (const query of mx
+        ? ['eliminar mi calificación', 'editar mi calificacion', '¿Cómo cambio la calificación de los huevos con jitomate?']
+        : ['remove my rating', 'edit my recipe rating', 'How can I change my tomato egg rating?']) {
+        await search.fill(query);
+        await expect(visible, query).toHaveCount(1);
+        await expect(heading, query).toBeVisible();
+        await expect(heading, query).toContainText(mx ? 'calificación de la receta' : 'recipe rating');
+      }
+      await search.press('Enter');
+      await expect(page).toHaveURL(url => url.hash === '#browser-' + lang);
+      await expect(first).toBeVisible();
+      for (const step of mx
+        ? ['mismo navegador', 'Actualizar calificación', 'Eliminar mi calificación', 'antes de borrar los datos del sitio', 'sigue contando en el promedio']
+        : ['same browser', 'Update rating', 'Remove my rating', 'before clearing site data', 'leaves your rating in the average']) {
+        await expect(first).toContainText(step);
+      }
+      await expect(first.locator('a')).toHaveAttribute('href', 'https://roominthecart.com/' + (mx ? 'es/recetas/' : 'recipes/'));
+      await search.fill('');
+      await expect(heading).toHaveText(originalTitle);
+      await expect(first).toHaveText(originalFirst);
+      for (const query of mx
+        ? ['eliminar mi calificación de la App Store', 'editar mi reseña de la app']
+        : ['remove my App Store rating', 'edit my App Store review']) {
+        await search.fill(query);
+        await expect(browserAnswer, query).toBeHidden();
+      }
+      for (const [query, answer] of [
+        [mx ? '¿Cuánto cuesta mi lista compartida?' : 'How much does my shared list cost?', 'estimate-list'],
+        [mx ? 'costo de envío' : 'delivery fee', 'receipt-fee'],
+      ]) {
+        await search.fill(query);
+        await expect(visible.first(), query).toHaveAttribute('id', answer + '-' + lang);
       }
       const unrelated = lang === 'es'
         ? ['¿Es gratis WhatsApp en México?', '¿Puedo enviar mi ticket por WhatsApp?', '¿Cuánto cuesta un plan de comidas en México?']

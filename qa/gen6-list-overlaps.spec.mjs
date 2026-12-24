@@ -49,6 +49,20 @@ for (const market of markets) {
     expect(kept[1].values[1]).toBe('Family size');
   });
 
+  test('declining a new tomato does not imply the tomato was already on the list on ' + market.scaler, async ({page}) => {
+    await personalRow(page,market,market.egg,'1 dozen');
+    await page.goto(market.scaler);
+    await page.locator('[data-transfer]').click();
+    const review = page.getByRole('dialog');
+    await review.getByRole('checkbox').last().uncheck();
+    await review.locator('[data-confirm-import]').click();
+    await expect(page.locator('[data-transfer-status]')).toHaveText(market.eggs === 'Huevos'
+      ? 'Omitiste huevos y jitomates. Revisa si tienes orégano.'
+      : 'Skipped eggs and tomatoes. Check your oregano.');
+    const saved = (await persisted(page)).rows.filter(r => r.values[0]);
+    expect(saved.map(r => r.values[0])).toEqual([market.egg]);
+  });
+
   test('recipe shortage may stay off the list and repeated confirmed additions retain source identity on ' + market.scaler, async ({page}) => {
     await personalRow(page,market,market.egg,'1 dozen');
     await page.goto(market.scaler);
@@ -58,8 +72,8 @@ for (const market of markets) {
     await expect(review).toContainText('1 dozen');
     await review.locator('[data-confirm-import]').click();
     await expect(page.locator('[data-transfer-status]')).toHaveText(market.eggs === 'Huevos'
-      ? '1 producto agregado. Dejaste huevos sin cambios en tu lista. Revisa si tienes orégano.'
-      : '1 item added. You kept eggs as listed. Check your oregano.');
+      ? '1 producto agregado. Omitiste huevos. Revisa si tienes orégano.'
+      : '1 item added. Skipped eggs. Check your oregano.');
     await page.locator('[data-open-list]').click();
     const before = (await persisted(page)).rows.filter(r => r.values[0]);
     expect(before).toHaveLength(2);

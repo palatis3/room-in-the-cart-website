@@ -184,6 +184,16 @@ def run(indexing="prelaunch"):
             assert article['mainEntity'] == {'@id': recipe['@id']}, path
             assert recipe['recipeYield'] == 2, path
             assert len(recipe['recipeIngredient']) == 3, path
+            instructions = recipe['recipeInstructions']
+            assert len(instructions) == 4, path
+            for step, slug in zip(instructions, ('prep', 'whisk', 'tomato', 'eggs')):
+                anchor = f'step-{slug}'
+                assert step['@type'] == 'HowToStep' and step['name'] and step['text'], path
+                assert step['name'] in ' '.join(p.main_text) and step['text'] in ' '.join(p.main_text), path
+                assert step['url'] == recipe['url'] + '#' + anchor and anchor in p.identifiers, path
+                scene = f'/assets/cooking/{anchor}.jpg'
+                assert step['image'] == ORIGIN + scene and any(i.get('src') == scene for i in p.images), path
+                assert disk_target(scene, output).read_bytes().startswith(bytes.fromhex('FFD8FF')), scene
             assert recipe['keywords'] == ('un solo sartén, tres ingredientes, cocina para dos' if spanish
                                           else 'one skillet, three ingredients, cooking for two'), path
             visible = ' '.join(p.main_text)

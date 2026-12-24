@@ -23,13 +23,16 @@ Run the following from the repository root after installing the project dependen
 ```sh
 python3 -B src/build.py
 node tools/render-recipe-cards.mjs
+node tools/render-cooking-guide.mjs --steps
 FFMPEG=/path/to/ffmpeg node tools/render-cooking-guide.mjs
 python3 -B src/build.py
 python3 -B qa/seo-audit.py
 npm run test:browser -- cooking-guide.spec.mjs
 ```
 
-The card renderer reads the built recipe. The movie renderer draws the silent instructions with the site's pear, fonts and serving illustration. Pass `--samples` for a storyboard. Check the actions and doneness cues in both languages. The 36-second movies use native controls and wait for the reader to start playback. The three written steps cover the same actions.
+The card renderer reads the built recipe. The movie renderer draws the silent instructions with the site's pear, fonts and serving illustration. Pass `--samples` for a storyboard. Check the actions and doneness cues in both languages. The 36-second movies use native controls and wait for the reader to start playback. The four written steps cover the same actions.
+
+The `--steps` option redraws both the 240 px and 640 px step illustrations from the same scenes without re-encoding the videos. Each `HowToStep` uses its visible name, instructions, stable fragment and corresponding full-resolution drawing. Preserve the fragments when editing the copy. Keep the video markers at the start of the corresponding actions and test the return link. The current chapters start at 5, 11, 17 and 23 seconds. Readers without JavaScript still have the written method, drawings and native player.
 
 Keep the first upload instant on each [VideoObject](https://developers.google.com/search/docs/appearance/structured-data/video) when redeploying unchanged movies. Use the date of a substantive edit for each sitemap entry in [build.py](../src/build.py). Avoid resetting dates on routine builds. Check [Google’s recipe requirements](https://developers.google.com/search/docs/appearance/structured-data/recipe) when adding fields.
 

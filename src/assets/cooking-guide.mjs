@@ -5,7 +5,7 @@ const t = (en, mx) => es ? mx : en;
 function cookingMode() {
   const open = document.querySelector('[data-cook-open]');
   const dialog = document.getElementById('cook-view');
-  const steps = [...document.querySelectorAll('#cook-method li')];
+  const steps = [...document.querySelectorAll('#cook-method .cook-step-text')];
   if (!dialog?.showModal || !steps.length) return;
   const back = dialog.querySelector('[data-cook-back]');
   const next = dialog.querySelector('[data-cook-next]');
@@ -57,6 +57,46 @@ function cookingMode() {
     open.scrollIntoView({block:'nearest',behavior:'instant'});
   });
 }
+
+function enableChapters() {
+  const player = document.querySelector('#cook-video');
+  const back = document.querySelector('[data-cook-return]');
+  if (!player?.canPlayType('video/mp4') || !back) return;
+  let start = null;
+  function seek() {
+    if (start === null || !player.readyState) return;
+    player.currentTime = start;
+    start = null;
+  }
+  player.addEventListener('loadedmetadata', seek);
+  const controls = [...document.querySelectorAll('#cook-method [data-cook-at]')];
+  function fallback() {
+    for (const control of controls) control.hidden = true;
+  }
+  player.addEventListener('error', fallback);
+  controls.forEach((control, index) => {
+    control.hidden = false;
+    control.addEventListener('click', () => {
+      start = Number(control.dataset.cookAt);
+      const item = control.closest('li');
+      back.href = '#' + item.id;
+      back.textContent = t('Return to step ', 'Volver al paso ') + (index + 1);
+      back.hidden = false;
+      seek();
+      // Start within the original gesture. On a first play, metadata can arrive
+      // later. Native video controls remain available if playback is declined.
+      player.play().catch(() => {});
+      player.focus({preventScroll:true});
+      player.scrollIntoView({block:'center', behavior:'instant'});
+    });
+  });
+  back.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    player.pause();
+    start = null;
+  });
+}
+enableChapters();
 
 const printRecipe = document.querySelector('[data-print-recipe]');
 if (typeof window.print === 'function') {

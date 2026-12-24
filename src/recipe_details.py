@@ -23,7 +23,8 @@ RECIPE = {
         "one skillet, three ingredients, cooking for two",
         "Fold four beaten eggs into softened tomato with a pinch of oregano. Cook gently until the eggs are fully set.",
         ("4 eggs", "1 tomato", "Dried oregano to taste"),
-        ("Wash and dice the tomato. In a bowl, beat the eggs until the yolks and whites blend.",
+        ("Wash the tomato and cut it into small, even pieces.",
+         "In a bowl, beat the eggs until the yolks and whites blend.",
          "Cook the tomato in a nonstick skillet over medium heat until soft and most of the juice has evaporated. Add a spoonful of water if it sticks.",
          "Pour in the eggs and add the oregano. Gently fold the eggs until fully set with no liquid egg left. Divide between two plates.")),
     "es-MX": (
@@ -31,7 +32,8 @@ RECIPE = {
         "un solo sartén, tres ingredientes, cocina para dos",
         "Agrega cuatro huevos batidos al jitomate ya suave y añade una pizca de orégano. Revuelve con suavidad hasta que cuajen.",
         ("4 huevos", "1 jitomate", "Orégano seco al gusto"),
-        ("Lava y pica el jitomate en cubitos. En un tazón, bate los huevos hasta que se mezclen las yemas y las claras.",
+        ("Lava el jitomate y córtalo en cubitos del mismo tamaño.",
+         "En un tazón, bate los huevos hasta que se mezclen las yemas y las claras.",
          "Cocina el jitomate en un sartén antiadherente a fuego medio hasta que se suavice y se evapore casi todo el jugo. Si se pega, agrega una cucharada de agua.",
          "Vierte los huevos y agrega el orégano. Revuelve con suavidad hasta que cuajen por completo y no quede huevo líquido. Reparte en dos platos.")),
 }
@@ -50,6 +52,41 @@ def video_data(locale, description):
     }
 
 
+# Keep the anchors stable and the order aligned with the four video chapters.
+CHAPTERS = (
+    ("prep", 5, "Dice the tomato", "Pica el jitomate",
+     "Small tomato pieces on a cutting board", "Jitomate en cubitos sobre una tabla de cocina"),
+    ("whisk", 11, "Beat the eggs", "Bate los huevos",
+     "A whisk in a bowl of beaten eggs", "Un batidor en un tazón con huevos batidos"),
+    ("tomato", 17, "Soften the tomato", "Suaviza el jitomate",
+     "Diced tomato steaming in a skillet", "Jitomate en cubitos soltando vapor en un sartén"),
+    ("eggs", 23, "Fold until set", "Revuelve hasta que cuajen",
+     "Soft curds of cooked egg folded through the tomato", "Huevos ya cuajados mezclados con el jitomate"),
+)
+
+
+def method(locale, source, directions):
+    """Build visible chapters and search data from the exact same actions."""
+    items, steps = [], []
+    assert len(directions) == len(CHAPTERS)
+    for (slug, second, name_en, name_es, alt_en, alt_es), text in zip(CHAPTERS, directions):
+        name = local(locale, name_en, name_es)
+        alt = local(locale, alt_en, alt_es)
+        anchor = "step-" + slug
+        path = "/assets/cooking/" + anchor
+        steps.append({"@type": "HowToStep", "name": name, "text": text,
+                      "url": source + "#" + anchor, "image": SITE + path + ".jpg"})
+        watch = local(locale, f"Play from {second} seconds", f"Ver desde el segundo {second}")
+        link = local(locale, "Link to this step", "Enlace a este paso")
+        items.append(f'''<li id="{anchor}" tabindex="-1">
+<span class="cook-scene"><img loading="lazy" decoding="async" src="{path}.jpg" width="640" height="640"
+ srcset="{path}-240.jpg 240w, {path}.jpg 640w" sizes="84px" alt="{escape(alt)}">
+<button type="button" hidden data-cook-at="{second}" aria-controls="cook-video" aria-label="{watch} · {escape(name)}">
+<span aria-hidden="true">▶ 0:{second:02d}</span></button></span>
+<strong class="cook-step-name"><a href="#{anchor}" aria-label="{escape(name)} · {link}">{escape(name)}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m10 14 4-4m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-1 1-3 3a5 5 0 0 1-7-7l3-3"/></svg></a></strong> <span class="cook-step-text">{escape(text)}</span></li>''')
+    return "".join(items), steps
+
+
 def recipe_card(locale):
     def t(en, es):
         return local(locale, en, es)
@@ -57,6 +94,7 @@ def recipe_card(locale):
     source = SITE + route("recipes", locale)
     image = "/assets/tomato-eggs.webp"
     video = video_data(locale, description)
+    steps, instructions = method(locale, source, directions)
     schema = {
         "@context": "https://schema.org", "@type": "Recipe", "name": name, "recipeYield": SERVINGS,
         "image": SITE + image, "@id": source + "#recipe-card", "inLanguage": locale, "url": source,
@@ -66,11 +104,10 @@ def recipe_card(locale):
         "prepTime": f"PT{PREP}M", "cookTime": f"PT{COOKING}M", "totalTime": f"PT{PREP+COOKING}M",
         "nutrition": {"@type": "NutritionInformation", "calories": f"{CALORIES} kcal"},
         "recipeIngredient": ingredients,
-        "recipeInstructions": [{"@type": "HowToStep", "text": step} for step in directions],
+        "recipeInstructions": instructions,
         "video": video,
     }
     items = "".join(f"<li>{escape(item)}</li>" for item in ingredients)
-    steps = "".join(f"<li>{escape(step)}</li>" for step in directions)
     sizes = "(max-width: 55rem) 90vw, (max-width: 86rem) 44vw, 36rem"
     avif = ", ".join(f"/assets/tomato-eggs-{width}.avif {width}w" for width in (400, 720, 1040))
     webp = ", ".join(f"/assets/tomato-eggs-{width}.webp {width}w" for width in (560, 720))
@@ -95,8 +132,9 @@ def recipe_card(locale):
 </div>
 <div class="cook-movie" id="watch" tabindex="-1">
 <h3>{t("See how the eggs come together", "Así se preparan los huevos")}</h3>
-<p>{t("Silent animation", "Animación sin sonido")} · {DURATION} {t("seconds", "segundos")}</p>
-<video controls playsinline preload="none" width="1280" height="720" aria-label="{video["name"]}" aria-describedby="cook-method" poster="{video["thumbnailUrl"].removeprefix(SITE)}" src="{video["contentUrl"].removeprefix(SITE)}"></video>
+<p id="cook-duration">{t("Silent animation", "Animación sin sonido")} · {DURATION} {t("seconds", "segundos")}</p>
+<video id="cook-video" controls playsinline preload="none" width="1280" height="720" aria-label="{video["name"]}" aria-describedby="cook-duration" aria-details="cook-method" poster="{video["thumbnailUrl"].removeprefix(SITE)}" src="{video["contentUrl"].removeprefix(SITE)}"></video>
+<a class="cook-return" data-cook-return hidden href="#cook-method">{t("Back to the recipe steps", "Volver a los pasos de la receta")}</a>
 <p data-recipe-description>{description}</p>
 </div>
 <p class="fg-recipe-shortage"><strong>{t("Already have 4 eggs and oregano?", "¿Ya tienes 4 huevos y orégano?")}</strong>

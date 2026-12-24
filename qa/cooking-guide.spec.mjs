@@ -24,6 +24,51 @@ async function exerciseRatings(page, respond) {
 
 for (const path of [en, es]) {
   const spanish = path === es;
+  test('each illustrated recipe step links to its own instructions and video chapter ' + path, async ({page}) => {
+    // Exercise the browser controls even on CI images without the H.264 codec.
+    await page.addInitScript(() => {
+      const media = HTMLVideoElement.prototype;
+      media.canPlayType = () => 'probably';
+      media.play = function () {
+        this.dataset.requested = 'yes';
+        return Promise.resolve();
+      };
+      media.pause = function () { this.dataset.requested = 'no'; };
+      Object.defineProperty(media,'readyState',{get(){return 1;}});
+      Object.defineProperty(media,'currentTime',{set(s){this.dataset.second = String(s);}});
+    });
+    await page.goto(path);
+    await page.setViewportSize({width:320,height:680});
+    const data = await extract(page);
+    const player = page.locator('#cook-video');
+    const back = page.locator('[data-cook-return]');
+    await expect(back).toBeHidden();
+    for (const [i, description] of data.recipeInstructions.entries()) {
+      const id = new URL(description.url).hash;
+      const item = page.locator(id);
+      const second = [5, 11, 17, 23][i];
+      await page.goto(path + id);
+      await expect(item.locator('.cook-step-name')).toHaveText(description.name);
+      await expect(item.locator('.cook-step-name a')).toHaveAttribute('href',id);
+      await expect(item.locator('.cook-step-name')).toBeInViewport();
+      await expect(item.locator('.cook-step-text')).toHaveText(description.text);
+      await expect(item.locator('img')).toHaveAttribute('src',new URL(description.image).pathname);
+      expect(await item.locator('img').evaluate(async image => {await image.decode();return image.naturalWidth > 0;})).toBe(true);
+      const [nameBox,sceneBox] = await Promise.all([item.locator('.cook-step-name').boundingBox(),item.locator('img').boundingBox()]);
+      expect(nameBox.y).toBeLessThan(sceneBox.y + sceneBox.height / 2);
+      const watch = item.getByRole('button');
+      await expect(watch).toHaveAccessibleName(new RegExp(description.name));
+      await watch.click();
+      await expect(player).toBeInViewport();
+      await expect(player).toHaveAttribute('data-requested','yes');
+      await expect(player).toHaveAttribute('data-second',String(second));
+      await expect(back).toHaveAttribute('href',id);
+      await back.click();
+      await expect(player).toHaveAttribute('data-requested','no');
+      await expect(item.locator('.cook-step-name')).toBeInViewport();
+    }
+  });
+
   test('recipe steps, video and print use the same visible dish ' + path, async ({page}) => {
     await page.goto(path);
     const data = await extract(page);
@@ -35,7 +80,8 @@ for (const path of [en, es]) {
     await expect(video).toHaveAttribute('poster', new URL(data.video.thumbnailUrl).pathname);
     await expect(video).toHaveAttribute('src', new URL(data.video.contentUrl).pathname);
     await expect(video).toHaveAccessibleName(data.video.name);
-    await expect(video).toHaveAttribute('aria-describedby', 'cook-method');
+    await expect(video).toHaveAttribute('aria-details', 'cook-method');
+    await expect(video).toHaveAccessibleDescription(spanish ? 'Animación sin sonido · 36 segundos' : 'Silent animation · 36 seconds');
     const clock = await page.locator('.cook-clock time').evaluateAll(list => list.map(time => time.dateTime));
     expect(clock).toEqual([data.prepTime, data.cookTime, data.totalTime]);
     await page.locator('.cook-jumps [href="#watch"]').click();
@@ -81,7 +127,7 @@ for (const path of [en, es]) {
       const page = await context.newPage();
       await page.goto(baseURL + path);
       await expect(page.locator('.cook-ingredients li')).toHaveCount(3);
-      await expect(page.locator('#cook-method li')).toHaveCount(3);
+      await expect(page.locator('#cook-method li')).toHaveCount(4);
       await expect(page.locator('[data-cook-open]')).toBeHidden();
       await expect(page.locator('[data-recipe-feedback]')).toBeHidden();
       await expect(page.locator('[data-print-recipe]')).toBeHidden();
@@ -138,8 +184,10 @@ test('a reader must opt in and can edit or withdraw across languages', async ({p
   expect((await extract(page)).aggregateRating).toBeUndefined();
   await page.locator('[data-cook-open]').click();
   await expect(page.locator('[data-cook-rate]')).toBeHidden();
-  await page.locator('[data-cook-next]').click();
-  await page.locator('[data-cook-next]').click();
+  for (const step of (await extract(page)).recipeInstructions.slice(1)) {
+    await page.locator('[data-cook-next]').click();
+    await expect(page.locator('#cook-current')).toHaveText(step.text);
+  }
   await page.locator('[data-cook-rate]').click();
   await expect(rate.locator('summary')).toBeFocused();
   await expect(confirm).not.toBeChecked();

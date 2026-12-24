@@ -31,6 +31,26 @@ for (const es of [false, true]) {
     expect((await readList(page)).rows.map(r => r.values)).toEqual(before.rows.map(r => r.values));
   });
 
+  test('an unknown tomato count leaves the last saved amount on the list on ' + path, async ({page}) => {
+    await page.goto(path + '?recipe=tomato-eggs#card-servings');
+    const transfer = page.locator('[data-transfer]');
+    const result = page.locator('[data-transfer-status]');
+    await transfer.click();
+    await expect(page.locator('[data-open-list]')).toBeVisible();
+    const before = await readList(page);
+    expect(before.rows).toHaveLength(1);
+    expect(before.rows[0].values[1]).toBe(es ? '1 jitomate' : '1 tomato');
+    await control(page).nth(1).fill('');
+    await transfer.click();
+    await expect(result).toContainText(es ? 'cuánto tienes de 1' : '1 ingredient still needs');
+    await expect(result).not.toContainText(/removed|eliminado|deshacer|undo/i);
+    expect((await readList(page)).rows).toEqual(before.rows);
+    await control(page).nth(1).fill('1');
+    await transfer.click();
+    await expect(result).toContainText(es ? '1 producto eliminado' : '1 item removed');
+    expect((await readList(page)).rows).toHaveLength(0);
+  });
+
   test('a fully stocked recipe with no previous transfer makes no list or undo claim on ' + path, async ({page}) => {
     await page.goto(path);
     await setStock(page);

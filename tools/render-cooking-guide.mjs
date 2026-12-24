@@ -1,6 +1,7 @@
 // Build two silent 16:9 cooking demonstrations from the site's artwork.
 // Usage: FFMPEG=/path/to/ffmpeg node tools/render-cooking-guide.mjs
-// Pass --samples to review storyboard frames without encoding either movie.
+// Pass --samples to review storyboard frames or --steps to render the four
+// square method illustrations without encoding either movie.
 import { chromium } from 'playwright';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,7 @@ import { join } from 'node:path';
 const media = fileURLToPath(new URL('../src/media/', import.meta.url));
 const output = join(media, 'cooking');
 const samples = process.argv.includes('--samples');
+const stepsOnly = process.argv.includes('--steps');
 const proof = join(tmpdir(), 'ritc-recipe-proof');
 const fps = 24;
 const duration = 36;
@@ -242,6 +244,24 @@ function setup({ spanish, body, title, chef, dish }) {
     }
     return canvas.toDataURL('image/jpeg',n === 13 * 24 ? .82 : .92).split(',')[1];
   }
+  // Reuse the original drawing routines so each method illustration matches
+  // the action at its corresponding point in the video. No baked-in labels.
+  window.stepArtwork = ({index,size}) => {
+    canvas.width=canvas.height=size;
+    c.scale(size/640,size/640);
+    c.fillStyle=['#f9c3a4','#e7efa6','#ebdeef','#ffe2bd'][index];
+    c.fillRect(0,0,640,640);
+    for(let j=0;j<12;j++){
+      rect(j*58,0,29,640,0,'#ffffff2a');
+      rect(0,j*58,640,29,0,'#ffffff2a');
+    }
+    at(320,317,0,()=>{
+      if(index===0)cuttingBoard(4.7);
+      else if(index===1)whisk(3);
+      else pan(index===2?3.7:5.9,index===3);
+    });
+    return canvas.toDataURL('image/jpeg',.85).split(',')[1];
+  };
   window.frame=frame;
   return Promise.all([chefImage.decode(),dishImage.decode(),...fonts.map(f=>f.load())]).then(()=>true);
 }
@@ -255,6 +275,17 @@ try {
     await page.evaluate(setup, {spanish:lang==='es-MX',body:await dataURL('fonts/figtree-latin-wght-normal.woff2','font/woff2'),
       title:await dataURL('fonts/bitter-latin-800.woff2','font/woff2'),chef:await dataURL('tool-pear-cook.webp','image/webp'),
       dish:await dataURL('tomato-eggs.webp','image/webp')});
+    if(stepsOnly){
+      for (const [i,name] of ['prep','whisk','tomato','eggs'].entries()) {
+        for(const size of [240,640]){
+          const data=await page.evaluate(spec=>window.stepArtwork(spec),{index:i,size});
+          const suffix=size===640?'':'-'+size;
+          await writeFile(join(output,'step-'+name+suffix+'.jpg'),Buffer.from(data,'base64'));
+        }
+      }
+      await page.close();
+      break;
+    }
     const frame = async n => Buffer.from(await page.evaluate(n=>window.frame(n),n),'base64');
     const key='tomato-eggs-'+lang;
     if(samples) {
