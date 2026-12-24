@@ -13,7 +13,7 @@ const tasks = {
       ['will be free in the U.S. and Mexico', 'USD 24.99 per year in the U.S.', 'New subscriptions are unavailable in the Mexico App Store'],
       'https://roominthecart.com/free/#compare-plans'],
     ['share-list', ['Can I send my list via WhatsApp?', 'Can I share my grocery list on WhatsApp?', 'Do I need to pay to share a list?', 'How much does it cost to share a grocery list?'],
-      ['Choose how to send', 'Free sends a dated copy'], 'https://roominthecart.com/free/#milk-check'],
+      ['Choose how to send', 'Free sends a dated copy', 'U.S. Household plan', 'USD 24.99 per year', 'New subscriptions are unavailable in the Mexico App Store'], 'https://roominthecart.com/free/#milk-check'],
     ['signin-code', ['my code didn’t arrive', "didn't get my code", 'resend login code'], ['Email me a code', 'Verify code'], '#contact-en'],
     ['message-safety', ['block sender', 'report an unwanted message'], ['My requests', 'Review family requests', 'Include an excerpt', 'Confirm block'], '../privacy?lang=en#reporting-en'],
     ['food-reminder', ['remind me before food expires', 'reminder', 'food'], ['My check day', 'Save check date', 'Turn on daily notifications'], 'https://roominthecart.com/iphone/food-inventory/#package-date'],
@@ -33,7 +33,7 @@ const tasks = {
       ['será gratis en México y EE. UU.', 'En la App Store de México no puedes contratar el plan Hogar', 'El precio previsto en EE. UU. es de USD 24.99 al año'],
       'https://roominthecart.com/es/plan-gratis/#compare-plans'],
     ['share-list', ['¿Puedo enviar mi lista por WhatsApp?', '¿Cómo mando mi lista del súper por WhatsApp?', '¿Cuánto cuesta compartir una lista?', '¿Hay que pagar para enviar una lista del súper?'],
-      ['Elegir cómo enviarlo', 'Con el plan gratis envías una copia con fecha'], 'https://roominthecart.com/es/plan-gratis/#milk-check'],
+      ['Elegir cómo enviarlo', 'Con el plan gratis envías una copia con fecha', 'plan Hogar de EE. UU.', 'USD 24.99 al año', 'En la App Store de México no puedes contratarlo'], 'https://roominthecart.com/es/plan-gratis/#milk-check'],
     ['signin-code', ['no me llega el código', 'no me llega el codigo', 'código'], ['Enviarme un código por correo', 'Verificar código'], '#contact-es'],
     ['message-safety', ['mensaje', 'bloquear', 'reportar un mensaje', 'mensaje molesto'], ['Mis solicitudes', 'Revisar solicitudes de la familia', 'Incluir un fragmento', 'Confirmar bloqueo'], '../privacy?lang=es#reporting-es'],
     ['food-reminder', ['recordatorio', 'fecha de caducidad', 'avísame antes de que caduque'], ['Mi día de revisión', 'Guardar fecha de revisión', 'Activar las notificaciones diarias'], 'https://roominthecart.com/es/iphone/inventario-de-alimentos/#package-date'],
@@ -63,6 +63,12 @@ export async function verifyHelpAnswers(browser, base) {
         const text = await copy.innerText();
         for (const instruction of instructions) assert.ok(text.includes(instruction), instruction);
         assert.ok(await copy.locator('a[href="' + destination + '"]').isVisible(), destination);
+        if (key === 'share-list') {
+          const guide = lang === 'es' ? '/es/iphone/lista-del-super-compartida/' : '/iphone/shared-grocery-list/';
+          const price = copy.locator('p').nth(1);
+          await expect(price).toContainText('USD 24.99');
+          await expect(price.locator('a')).toHaveAttribute('href', 'https://roominthecart.com' + guide + '#web-copy');
+        }
         await expect(page).toHaveURL(url => url.hash === '#' + key + '-' + lang);
       }
       // A rating search brings the recipe actions to the top of the browser

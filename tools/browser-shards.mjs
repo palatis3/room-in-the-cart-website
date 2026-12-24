@@ -21,9 +21,10 @@ export default class BrowserShards {
     }
 
     // Shard 1 also runs the prelaunch and public checks before its browsers.
-    // Convert their roughly 45s of wall time into the same worker-seconds.
+    // Its extra setup took a median 130s across the five timing runs.
+    // Charge the time before the browsers start to each available worker.
     const shards = Array.from({ length: 4 }, () => ({ seconds: 0, selectors: [] }));
-    shards[0].seconds = 45 * config.workers;
+    shards[0].seconds = 130 * config.workers;
     const longestFirst = [...groups].sort(([a, aSeconds], [b, bSeconds]) =>
       bSeconds - aSeconds || a.localeCompare(b, 'en'));
     for (const [selector, seconds] of longestFirst) {
